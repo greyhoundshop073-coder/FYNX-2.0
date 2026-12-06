@@ -1,7 +1,11 @@
 # FYNX 2.0 — Engineering, Delivery and Continuity Rules
 Status: Governing project rules. Adapted from the old FYNX repository's AGENTS.md, Reference-to-Implementation Standard, and Reality Audit instructions. The old app's rebuild restriction is intentionally not carried forward: FYNX 2.0 is a fresh-start project, and old code is reference-only until individually approved.
 
-## 1. Product and scope integrity
+## 1. Professional engineering standard
+- `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md` is the governing technical quality and maintainability baseline for architecture, module boundaries, APIs, data integrity, mobile engineering, tests, CI/CD, reliability, observability, recovery, performance, supply-chain security and release readiness.
+- Every task and feature must apply its relevant requirements. The standard's proposed numerical thresholds must be set from evidence, not guessed. Document and approve risk-based exceptions; never bypass legal, privacy, financial-integrity or critical security requirements.
+
+## 2. Product and scope integrity
 - Maintain one canonical master specification, feature register, navigation map, decision log and release backlog.
 - New discussions add to the existing plan; they never silently replace or erase earlier decisions.
 - Record each decision with status (proposed, agreed, rejected, superseded), rationale, affected features and date.
