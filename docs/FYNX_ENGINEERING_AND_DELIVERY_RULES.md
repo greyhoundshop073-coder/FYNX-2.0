@@ -26,6 +26,30 @@ USER INTENT → ENTRY POINT → VISIBLE CONTROL → CLIENT STATE → AUTHENTICAT
 
 A feature is not complete if any link is missing, fake, unreachable, stale, local-only when server state is required, or incorrect. Every visible control must do what its label promises. Never fabricate users, posts, messages, products, transactions, uploads, statistics, delivery, or success states.
 
+
+## 3A. Feature-complete implementation rule — no isolated controls
+A visible control is the entry point to a capability, not the capability itself. Never ship a button, icon, menu item, badge, counter, tab, filter or screen as a disconnected visual shell. Before implementation, investigate and specify the complete capability and the related functions a user reasonably expects to work with it.
+
+For every feature/control, complete this checklist:
+1. **User outcome:** What is the user trying to accomplish? What makes the action understandable, discoverable and easy?
+2. **Research and learning:** Inspect authoritative platform guidance and mature products that solve the same user problem. Compare interaction patterns, accessibility, edge cases and failure handling. Record sources, observations and what FYNX will adopt, adapt or reject. Do not copy branding or assume a competitor's implementation is correct.
+3. **Capability family:** Identify the directly related functions that make the feature useful, including creation/activation, state changes, undo/reversal where appropriate, counts/status, detail/history, notifications, privacy, permissions, moderation, reporting, settings, empty/loading/error/offline states and accessibility. Include only functions relevant to that capability; do not add unrelated scope.
+4. **Placement and interaction:** Decide where it belongs, how users discover it, hierarchy/priority, labels/icons, touch target, confirmation, feedback, disabled/loading states, keyboard/screen-reader behavior and how it behaves on compact and expanded screens.
+5. **End-to-end contract:** Define client state, API/realtime events, server validation and authorization, database ownership/constraints, idempotency/concurrency, notifications/analytics and external provider/storage dependencies.
+6. **Lifecycle and edge cases:** Cover first use, repeat use, rapid taps, duplicate requests, undo, deleted/blocked/private accounts, changed permissions, stale data, network loss/reconnect, concurrent changes, abuse, rate limits and service failure as applicable.
+7. **Verification:** Add unit, integration, API/DB, UI and end-to-end regression tests appropriate to risk. Verify accessibility and visual placement. Test the real user journey on representative devices. Capture runtime evidence from the exact commit.
+8. **Completion gate:** Do not mark GREEN or move on while a directly related required path is missing, broken, misleading or unverified. Record any consciously deferred adjacent capability with its reason, dependency and release target.
+
+### Example: Like/reaction capability (illustrative checklist, not a request to implement only a like button)
+A like control is not complete merely because it changes color. Investigate and design: toggle/undo behavior; authenticated ownership; server persistence; duplicate-tap/idempotency and concurrency; accurate count and state on feed/detail/profile; optimistic UI rollback on failure; pagination/cache/reconnect consistency; private/deleted/blocked content rules; notification preferences and deduplication; abuse/rate limits; accessibility label/state; touch target; and tests for all relevant paths. Determine whether FYNX needs a reaction set beyond Like through product research and a recorded decision. Do not assume every social app needs the same behavior.
+
+### Research quality and responsibility
+- Research the specific problem before choosing an interaction pattern; use platform documentation for platform behavior and credible product UX research for usability patterns, plus hands-on comparison of relevant mature apps where available.
+- Distinguish observed behavior, published guidance, inference and FYNX decisions. Cite and date material research in the project research notes.
+- Research informs the decision; it does not override FYNX's agreed product scope, security rules or user needs.
+- The project lead/implementer is responsible for proactively discovering dependencies, making routine engineering decisions, maintaining the plan and reporting concise evidence. Ask the user only for genuine product/business choices or approvals that cannot responsibly be inferred; do not transfer engineering investigation to the user.
+- Before pushing, run the relevant checks locally/CI and inspect likely failure causes. A push is not a test strategy. If a defect is found, report it honestly, stop dependent work, diagnose and correct it; never conceal or dismiss it.
+
 ## 4. Before and after every push
 Before push: inspect current branch/HEAD, implementation and callers, UI entry/destination, client/backend/data path, workflows/tests/verifiers, root cause, scope and diff.
 After push: inspect exact commit/diff; confirm only intended files changed; re-trace the journey; inspect Android/iOS/backend CI relevant to the change; run regressions; install and test the exact build where possible; test real devices for camera, media, push and realtime behavior.
