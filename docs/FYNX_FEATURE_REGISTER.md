@@ -43,3 +43,48 @@ Status: inventory baseline; release placement needs review. V means mentioned in
 | OBS-001 | Platform | Logs, metrics, traces, crash and service health | Proposed |
 
 Each feature must be expanded using the full feature specification template in the master specification. Old-repository mentions are not proof of working functionality.
+
+## Expanded feature inventory — all product sessions
+The entries below ensure the register covers the complete product, not only the latest Marketplace and AI discussions. These are planned capabilities; release priority and implementation status must be tracked separately.
+
+| ID | Domain | Feature groups | Status |
+|---|---|---|---|
+| ID-003 | Identity | Email/phone verification, device/session management, trusted devices, logout all sessions, account recovery and deletion | Proposed |
+| ID-004 | Profiles | Profile photo/cover, bio, links, privacy, profile completeness, personal/business mode and verification badges | Proposed |
+| SOC-003 | Social | Home feed ranking, following/follower lists, friend requests/relationships, profile activity and suggested connections | Proposed |
+| SOC-004 | Social | Post detail, threaded comments/replies, reactions, saves, reshares, mentions, hashtags and post privacy/audience | Proposed |
+| SOC-005 | Stories/status | Create/view stories, expiry, audience controls, reactions/replies, viewer list and story privacy | Proposed / V |
+| SOC-006 | Groups/communities | Create/join groups, public/private membership, roles, invite links, group feed, group chat, moderation and leave/report | Proposed / V |
+| SOC-007 | Social safety | Block/mute/restrict, hide content, comment controls, report posts/profiles and appeals | Proposed |
+| CRT-002 | Create/media | Camera/gallery permissions, capture, upload progress, drafts, crop, rotate, text overlays and basic image editing | Proposed / V |
+| CRT-003 | Create/media | Video capture/upload, trimming, captions, thumbnail selection, playback, compression and upload recovery | Proposed / V |
+| CRT-004 | Create/media | Media library, reuse existing uploads, content processing, transcoding, thumbnails and storage lifecycle | Proposed |
+| MSG-004 | Messaging | Message requests, inbox filtering, attachments, image/video messages, voice notes and shared media | Proposed / V |
+| MSG-005 | Messaging | Group membership/roles, invite/remove, admin controls, mute, pin, search, report and leave group | Proposed / V |
+| MSG-006 | Messaging | Message edit/delete policy, reply/thread, reactions, forwarding, typing/presence and delivery/read receipts | Proposed / V |
+| NTF-002 | Notifications | In-app notification centre, unread state, preferences, quiet controls, push delivery and deep-link routing | Proposed |
+| NTF-003 | Notifications | Social, chat, marketplace/order, wallet/security and AI task notification types with deduplication | Proposed |
+| SRCH-002 | Search | Global search for people, posts, groups, products, shops and categories with permission-aware results | Proposed |
+| SRCH-003 | Search | Search suggestions, recent searches, filters, ranking, typo handling and empty/error states | Proposed |
+| WAL-004 | Wallet | Wallet onboarding, balance display, currency, transaction detail, receipts and downloadable statements | Proposed |
+| WAL-005 | Wallet | Deposits/funding, withdrawals/payouts, internal transfers, bill payments where supported, limits and fees | Open / V |
+| WAL-006 | Wallet | Payment status, reversals, failed/pending states, reconciliation, fraud checks, disputes and support cases | Proposed |
+| SAF-002 | Trust & safety | Complaints/cases, evidence, moderation queues, policy enforcement, appeals and escalation | Proposed |
+| SAF-003 | Trust & safety | Spam/abuse detection, rate limits, device/session risk, suspicious activity alerts and account protection | Proposed |
+| ADM-002 | Admin | Admin dashboard, user/profile controls, seller verification, listing moderation and order/dispute support | Proposed |
+| ADM-003 | Admin | Announcements, reports, support tooling, role-based access, staff audit logs and sensitive-action approval | Proposed |
+| BIZ-001 | Business | Business profiles, shop identity, staff roles/permissions, shop settings and customer contact channels | Proposed |
+| BIZ-002 | Business | Seller onboarding, seller centre, product/inventory/order operations and seller support | Proposed |
+| GLO-002 | Platform | Multiple languages, locale formats, currency display, time zones, country/region settings and RTL readiness | Proposed |
+| REL-001 | Platform | Weak-network behavior, offline/retry queues, upload resume, reconnect and graceful service degradation | Proposed |
+| OBS-002 | Platform | Crash reporting, performance monitoring, logs/traces, alerting, service health and incident audit | Proposed |
+| PAY-001 | Payments | Payment-provider abstraction, checkout authorization, signed webhooks, idempotency and settlement reconciliation | Open |
+| PAY-002 | Payments | Refunds, chargebacks/disputes, transfer reversals, payout reconciliation and financial audit | Open |
+
+## Explicit scope guardrails carried from prior planning
+- Keep Wallet in scope: balance/history, receipts, and provider-supported funding, withdrawals, transfers and bill payments subject to legal/provider approval.
+- Exclude Money Planner, budget calendars, personal task management and duplicate standalone tools.
+- Keep first media tools practical: camera/gallery, crop/rotate/text, basic video trimming and captions. Advanced effects/Face FX and music/licensing are later decisions.
+- Postpone conventional voice/video calls unless a later release decision changes; do not confuse these with AI voice/realtime assistant capabilities.
+- Postpone seller advertising, advanced business analytics/reports and automation/scheduling until the core marketplace and seller journeys are reliable.
+- Stories, groups, unified notifications, global search and basic delivery tracking are part of the product plan and must not disappear simply because a different module is being discussed.
