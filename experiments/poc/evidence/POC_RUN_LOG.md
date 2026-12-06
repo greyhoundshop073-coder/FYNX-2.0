@@ -200,3 +200,51 @@ These are one-run, runner-specific results from synthetic no-op jobs. The pg-bos
 - Backend session fixtures remain in-memory; no persistent session store, refresh-token lifecycle, password/OAuth auth or realtime socket access revocation is proven.
 - Queue comparison is a single-run no-op smoke test. Retry/backoff, crash/restart, outage recovery, dead-letter and multi-process recovery remain open.
 - Keep PR #4 draft and do not merge experimental code into `main`. No paid services or production integrations are authorized.
+
+
+## Run #33 — queue retry and fresh-worker recovery added by parallel workstream
+
+- Exact tested commit: `666bcbbb580597eb7ca665bab7381c90456e966b`.
+- Workflow run #33: `47697428695`.
+- Overall result: **PASS — all four jobs succeeded** (`backend`, `expo`, `flutter`, `postgres-redis`).
+- This commit includes a queue-reliability contribution from the parallel workstream. I inspected and retained that change rather than creating a duplicate implementation.
+
+### Queue retry/recovery behavior
+
+The new `npm run test:queue-reliability` step passed for both adapters:
+
+- **pg-boss 10.3.2:** a producer instance committed a queued job and stopped; a fresh pg-boss worker instance then fetched it, failed once by deliberate synthetic exception, and retried to completion. Assertion: exactly two handler attempts and one successful completion.
+- **BullMQ 5.58.5:** the job was added before the Worker started; the fresh Worker then failed once deliberately and completed on its configured retry. Assertion: exactly two handler attempts and one successful completion.
+- Output marker: `QUEUE_POC_RELIABILITY_RESULT=PASS`.
+- This verifies a queued job can be picked up after a new worker process/instance is created within the same running database/Redis service. It does **not** simulate killing a process mid-handler, restarting PostgreSQL/Redis, network partition/failover, dead-letter processing, or multi-node deployment.
+
+### Repeated integration results
+
+- PostgreSQL final-stock contention: 40 concurrent attempts, exactly one reservation succeeded.
+- Duplicate request replay did not reserve twice.
+- Out-of-stock attempt rolled back without leaving an idempotency/reservation row.
+- 40 concurrent duplicate event deliveries committed one business effect.
+- Expo: typecheck and Android JS bundle export passed.
+- Flutter 3.38.1 / Dart 3.10.0: static analysis and all 3 task-lab widget tests passed.
+- Backend: typecheck, 3 Jest security/HTTP suites with 14 passing tests, 5 domain contract tests, and canonical/Expo/Flutter fixture-parity check passed.
+
+### Run #33 queue measurements
+
+| Adapter | Jobs | Concurrency | Enqueue | End-to-end | Throughput | p50 | p95 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PostgreSQL + pg-boss 10.3.2 | 250 | 8 | 247 ms | 16,012 ms | 15.61 jobs/s | 7,880 ms | 14,768 ms | 15,754 ms |
+| Redis + BullMQ 5.58.5 | 250 | 8 | 148 ms | 173 ms | 1,445.09 jobs/s | 1 ms | 4 ms | 7 ms |
+
+Still a one-run synthetic no-op workload, CI-runner/container-specific; pg-boss's 0.5-second polling model is material. This is not a production-capacity or statistically robust comparison and does not select a production queue.
+
+- Workflow: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47697428695
+- Raw benchmark artifact: `fynx-poc-queue-benchmark-47697428695`
+- Artifact ID: `16007936473` (597 bytes; 7-day Actions retention).
+
+### Remaining limits
+
+- The mobile candidates remain task-lab harnesses, not complete user journeys or production clients. Real OS media picker/upload, durable API-backed posts/profile/messages, realtime networking, platform cold/warm deep links, server-backed acting-role enforcement, native APK/iOS app builds and physical-device accessibility remain unverified.
+- Backend auth/session fixtures are in-memory. Persistent session storage, refresh-token lifecycle, password/OAuth flows and realtime socket revocation remain unimplemented.
+- Queue outage/restart, mid-handler process kill, dead-letter and multi-process recovery are not yet tested.
+- Product/UX shared script `PUX-P0-04` remains marked proposed in its source document; no formal approval was inferred.
+- No production stack recommendation has been made. PR #4 remains draft; no merge to `main`, paid cloud provisioning, live payments, production credentials or real user data.
