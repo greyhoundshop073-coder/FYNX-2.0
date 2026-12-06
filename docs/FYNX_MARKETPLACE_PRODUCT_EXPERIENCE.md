@@ -42,6 +42,23 @@ Unlisting/deleting a product must prevent new purchase actions while preserving 
 - Receipts and fee breakdown.
 - Verified-purchase reviews only; review edits/moderation and abuse reporting.
 
+### Product-list research rules
+- Provide category-relevant filters rather than a generic oversized filter list.
+- Support combining multiple values in a filter group where appropriate.
+- Show active filters as removable chips and provide clear-all.
+- Show result counts where they help users understand the effect of a filter.
+- On compact mobile screens, use a filter sheet/drawer with a clear “Show results” action; do not refresh the list unpredictably while users are still choosing filters.
+- Preserve selected filters, sort and scroll position when a user opens a product and returns.
+- Show essential scan information in product cards: image, title/type, price, rating and rating count when trustworthy, plus meaningful variants/availability.
+- Represent variants within a canonical listing where possible rather than flooding search with duplicate cards.
+- Category-specific attributes must be structured so buyers can compare relevant details.
+
+### Product-detail research rules
+- Make variant availability visible before the buyer commits to a selection.
+- Present key product information, seller identity, price and fulfillment clearly.
+- Keep the primary action and seller-contact action visually distinct.
+- Avoid hiding essential buying information behind multiple expandable sections.
+
 ## 4. Seller experience
 ### Seller onboarding
 - Create business/shop profile; identity/business verification appropriate to risk and market.
