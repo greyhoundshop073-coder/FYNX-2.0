@@ -154,3 +154,49 @@ No result from run #12 or run #15 is carried forward as evidence of later code. 
 Run #23 confirms that the Expo bundle now resolves its own fixture asset and the three JSON fixture copies are byte-identical. The current mobile task lab remains an initial local mock harness, not complete end-to-end product behavior or device UX acceptance.
 
 The queue result from this run is a single CI-runner smoke comparison. Retain the earlier run #21 numbers as that run's own raw evidence only; do not merge numbers from different runs into one measurement. The next workflow change stores the benchmark JSON as a short-lived CI artifact for exact per-run inspection.
+
+
+## Run #25 — first fully green four-job validation of the expanded POC
+
+- Exact head: `b4f81897474f510ed737886ee0b0ae246cab6c6c`.
+- Workflow run #25: `47696928471`.
+- Runner: GitHub-hosted Ubuntu 26.04.1; Node.js 22.18.0 / npm 10.9.3. Flutter job uses Flutter 3.38.1 stable and Dart 3.10.0.
+- Overall: **PASS — all four jobs completed successfully**.
+
+| Job | Verified commands / behavior | Result |
+|---|---|---|
+| Backend | `npm run typecheck`; `npm run test:security`; `npm run test:contracts`; `npm run test:fixtures` | PASS. 3 Jest suites / 14 security and HTTP tests; 5 domain contract tests; canonical and mobile fixture JSON byte-identical. |
+| Expo | `npm run typecheck`; `npm run export:android` | PASS. Android JavaScript bundle exported. This is not an APK or native/device test. |
+| Flutter | `flutter analyze`; `flutter test` | PASS. 3 widget tests passed: all 12 task cards / fixture load, sign-in state transition, duplicate publish suppression. No physical-device run. |
+| PostgreSQL + Redis | `npm run test:postgres`; `npm run benchmark:queues` | PASS. Transactional inventory/rollback/idempotency integration and 250-job queue smoke comparison on each adapter. Raw JSON artifact uploaded. |
+
+### Run #25 queue measurements
+
+| Adapter | Jobs | Concurrency | Enqueue | End-to-end | Throughput | p50 | p95 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PostgreSQL + pg-boss 10.3.2 | 250 | 8 | 214 ms | 16,014 ms | 15.61 jobs/s | 7,900 ms | 14,813 ms | 15,798 ms |
+| Redis + BullMQ 5.58.5 | 250 | 8 | 123 ms | 148 ms | 1,689.19 jobs/s | 1 ms | 3 ms | 5 ms |
+
+These are one-run, runner-specific results from synthetic no-op jobs. The pg-boss worker uses eight separately registered workers with the pinned v10.3.2 minimum 0.5-second poll interval; the observed throughput is strongly influenced by that polling model. This is an initial POC signal, not a production-capacity comparison or final architecture selection. Retry/restart/outage tests, workload with real handler logic and repeated statistically meaningful runs remain outstanding.
+
+- Raw benchmark artifact: `fynx-poc-queue-benchmark-47696928471`
+- Artifact ID: `16007790548` (595 bytes; downloadable from Actions run #25)
+- Backend job ID: `146231926441`
+- Expo job ID: `146231926500`
+- Flutter job ID: `146231926139`
+- PostgreSQL/Redis job ID: `146231926526`
+
+### Additional implementation verified in this run
+
+- Added HTTP-level NestJS tests for missing/invalid bearer credentials, expired/revoked sessions, valid owner access, cross-user private-resource denial and health endpoint shape.
+- Corrected Flutter assertions to inspect state in the active task card after scrolling; all three widget tests now pass.
+- Expo and Flutter bundle their own byte-identical fixture assets. CI compares them with the canonical `experiments/poc/contracts/phase0-fixtures.json`.
+- Queue benchmark output is saved as a run-specific artifact rather than relying only on console logs.
+
+### Still not complete
+
+- The 12-task mobile app is an initial deterministic local task lab, not a fully implemented FYNX client. Media picker/upload, persistent API-backed profile/posts/messages, realtime delivery/reconnect, OS cold/warm deep links, role authorization backed by server and physical accessibility testing remain unverified.
+- No native Android APK/iOS app or physical-device tests are claimed.
+- Backend session fixtures remain in-memory; no persistent session store, refresh-token lifecycle, password/OAuth auth or realtime socket access revocation is proven.
+- Queue comparison is a single-run no-op smoke test. Retry/backoff, crash/restart, outage recovery, dead-letter and multi-process recovery remain open.
+- Keep PR #4 draft and do not merge experimental code into `main`. No paid services or production integrations are authorized.
