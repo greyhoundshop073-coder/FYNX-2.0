@@ -72,7 +72,7 @@ export class MessagingController {
     @Query('afterId') afterId?: string,
     @Query('limit') limit?: string,
   ) {
-    const session = this.sessions.authenticate(bearerToken(authorization));
+    const session = await this.sessions.authenticate(bearerToken(authorization));
     const cursor = afterId === undefined ? 0 : Number(afterId);
     const pageSize = limit === undefined ? 100 : Number(limit);
     if (!Number.isSafeInteger(cursor) || cursor < 0) {
