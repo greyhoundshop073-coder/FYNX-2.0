@@ -20,6 +20,13 @@ These are distinct roles.
 ## Reliability/security
 PostgreSQL authoritative for durable state. Wallet uses append-only double-entry ledger, idempotency and server authority. Messages persist before broadcast and deduplicate. Media uses authorized uploads and size/type validation. Jobs retry idempotently. Use least privilege, server-side ownership checks, secret rotation, rate limits, audit logs, privacy-aware retention and observability. Region/locale/currency must be explicit. Add Redis or multi-region only for measured needs.
 
+## Compliance architecture
+- `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md` is a governing register alongside security and engineering rules.
+- Build consent/policy versioning, data inventory/deletion orchestration, age/region capability policy, UGC moderation, marketplace policy engine, payment/store-billing separation, vendor/SDK registry, AI governance, compliance evidence, support/complaints and incident response into the architecture.
+- Separate Apple/Google digital-goods billing from external physical-goods payments; classify every SKU and storefront before enabling purchase.
+- No live wallet, custody/escrow, payout or regulated financial capability without jurisdiction-specific legal review and written provider approval.
+- No third-party SDK/provider is adopted without terms, data processing, security, privacy, retention, transfer and exit review.
+
 ## CI/release
 PR checks: formatting, lint, type checks, unit/integration/security/build. UI/E2E and screenshot checks protect critical journeys. Artifacts must identify exact commits. Green compilation alone is not completion; real-device smoke tests are required.
 
