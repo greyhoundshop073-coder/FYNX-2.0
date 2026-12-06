@@ -61,13 +61,17 @@ async function benchmarkPgBoss(connectionString: string, runId: string): Promise
   await boss.start();
   try {
     await boss.createQueue(queueName);
-    await boss.work(queueName, { localConcurrency: CONCURRENCY, batchSize: 1 }, async (jobs: any) => {
-      const batch = Array.isArray(jobs) ? jobs : [jobs];
-      for (const job of batch) {
-        latencies.push(Math.max(0, Date.now() - Number(job?.data?.enqueuedAt ?? Date.now())));
-      }
-      completed += batch.length;
-    });
+    // pg-boss 10.3.2 has no concurrency option on work(); each work() call
+    // registers one polling worker. Eight workers keep this comparable to
+    // BullMQ's Worker(concurrency: 8). The pinned version requires >=0.5s polling.
+    for (let workerIndex = 0; workerIndex < CONCURRENCY; workerIndex += 1) {
+      await boss.work(queueName, { batchSize: 1, pollingIntervalSeconds: 0.5 }, async (jobs: any[]) => {
+        for (const job of jobs) {
+          latencies.push(Math.max(0, Date.now() - Number(job?.data?.enqueuedAt ?? Date.now())));
+        }
+        completed += jobs.length;
+      });
+    }
 
     const startedAt = Date.now();
     for (let index = 0; index < JOB_COUNT; index += 1) {

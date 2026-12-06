@@ -132,7 +132,7 @@ export default function App() {
           <Action label="Open USER-B public post" onPress={() => pushRoute("Post:POST-B1")} />
           <Action label="Back to prior route" onPress={goBack} disabled={routeStack.length === 1} />
         </View>
-        <Text style={textStyle}>Private post {fixtures.users[1].privatePosts[0]} is not part of this view.</Text>
+        <Text style={textStyle}>Private post {fixtures.users[1]?.privatePosts?.[0] ?? "private fixture"} is not part of this view.</Text>
       </TaskCard>
 
       <TaskCard id="TASK-03" title="Edit own profile and recover save">
