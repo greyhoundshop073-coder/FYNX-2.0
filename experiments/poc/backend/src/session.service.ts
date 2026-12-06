@@ -25,6 +25,12 @@ export class SessionService {
     return session;
   }
 
+  revokeCurrentSession(token: string | undefined): { revoked: true } {
+    const session = this.authenticate(token);
+    session.revoked = true;
+    return { revoked: true };
+  }
+
   getPrivateResource(ownerId: string, token: string | undefined) {
     const session = this.authenticate(token);
     if (session.subjectId !== ownerId) {
