@@ -19,6 +19,8 @@ AI is a core product domain. Capabilities and release placement require provider
 - Draft message text but never send without confirmation.
 - Summarize only analytics the seller is authorized to see.
 
+See FYNX_SECURITY_PRIVACY_AI_RULES.md for the mandatory AI capability boundary, authorization, privacy, confirmation and security rules.
+
 ## Safety and privacy
 Consequential actions (send, publish, list, change settings, initiate payment) require explicit confirmation. AI cannot bypass server authorization or access unrelated private data. Disclose provider processing, define retention/deletion, minimize sensitive context, validate tool schemas/output, rate-limit, audit actions and provide fallback when AI is unavailable.
 
