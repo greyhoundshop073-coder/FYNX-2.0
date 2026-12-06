@@ -46,3 +46,14 @@ The test does **not** implement a WebSocket gateway, push transport, offline cli
 - Database triggers reject UPDATE/DELETE of posted journal headers and entries, and reject adding new ledger rows after the journal-creation transaction.
 
 This is a journal-integrity experiment only. It does not provide a wallet, hold customer funds, initiate payments, or implement payout/escrow behavior.
+
+
+## NestJS messaging HTTP API
+
+With the disposable schema fixtures configured, the POC API exposes:
+- `POST /poc/conversations/:conversationId/messages` — authenticated member sends a message with an idempotency key and optional canonical product reference.
+- `GET /poc/conversations/:conversationId/messages?afterId=<message-id>&limit=<1..100>` — authenticated member reads history or reconnects from a message cursor.
+
+The controller derives the sender from the synthetic bearer session; it does not accept a caller-supplied sender ID. The database service checks conversation membership, persists the message and outbox event in one transaction, and suppresses duplicate requests by the unique idempotency key.
+
+CI exercises the HTTP routes against an ephemeral PostgreSQL schema. This is a Phase 0 API experiment only; it has no live WebSocket/outbox dispatcher, push transport, session refresh, production identity provider or production database migrations.

@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test:fixtures": "node ../contracts/verify-fixtures.mjs",
     "test:queue-reliability": "node test/queue-reliability.mjs",
-    "test:ledger": "node test/postgres-ledger-integration.mjs"
+    "test:ledger": "node test/postgres-ledger-integration.mjs",
+    "test:messaging-api": "jest --runInBand --runTestsByPath test/messaging.api.integration.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.1.6",

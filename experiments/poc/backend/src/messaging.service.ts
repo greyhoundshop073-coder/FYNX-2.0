@@ -1,0 +1,144 @@
+import { ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { PoolClient } from 'pg';
+import { PostgresPoolService } from './postgres-pool.service';
+
+type SendMessageInput = {
+  conversationId: string;
+  senderId: string;
+  idempotencyKey: string;
+  body: string;
+  contextProductId?: string | null;
+};
+
+type MessageRow = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  context_product_id: string | null;
+  created_at: Date | string;
+};
+
+function safeSchemaName(): string {
+  const value = process.env.POC_MESSAGING_SCHEMA ?? 'fynx_poc_messaging';
+  if (!/^[a-z0-9_]{1,48}$/.test(value)) {
+    throw new InternalServerErrorException('Invalid isolated POC schema name');
+  }
+  return value;
+}
+
+@Injectable()
+export class MessagingService {
+  private readonly messagesTable: string;
+  private readonly membersTable: string;
+  private readonly outboxTable: string;
+
+  constructor(private readonly database: PostgresPoolService) {
+    const schema = safeSchemaName();
+    this.messagesTable = `"${schema}"."messages"`;
+    this.membersTable = `"${schema}"."conversation_members"`;
+    this.outboxTable = `"${schema}"."outbox"`;
+  }
+
+  private assertPocMode(): void {
+    if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
+      throw new InternalServerErrorException('Messaging API requires the isolated POC database configuration');
+    }
+  }
+
+  private async assertMember(client: PoolClient, conversationId: string, userId: string): Promise<void> {
+    const result = await client.query(
+      `SELECT 1 FROM ${this.membersTable} WHERE conversation_id = $1 AND user_id = $2`,
+      [conversationId, userId],
+    );
+    if (result.rowCount !== 1) throw new ForbiddenException('Conversation membership required');
+  }
+
+  private shape(row: MessageRow) {
+    return {
+      id: String(row.id),
+      conversationId: row.conversation_id,
+      senderId: row.sender_id,
+      body: row.body,
+      contextProductId: row.context_product_id,
+      createdAt: row.created_at,
+    };
+  }
+
+  async sendMessage(input: SendMessageInput) {
+    this.assertPocMode();
+    const client = await this.database.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await this.assertMember(client, input.conversationId, input.senderId);
+
+      const inserted = await client.query<MessageRow>(
+        `INSERT INTO ${this.messagesTable}
+          (conversation_id, sender_id, idempotency_key, body, context_product_id)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (conversation_id, sender_id, idempotency_key) DO NOTHING
+         RETURNING id, conversation_id, sender_id, body, context_product_id, created_at`,
+        [
+          input.conversationId,
+          input.senderId,
+          input.idempotencyKey,
+          input.body,
+          input.contextProductId ?? null,
+        ],
+      );
+
+      if (inserted.rowCount === 0) {
+        const existing = await client.query<MessageRow>(
+          `SELECT id, conversation_id, sender_id, body, context_product_id, created_at
+           FROM ${this.messagesTable}
+           WHERE conversation_id = $1 AND sender_id = $2 AND idempotency_key = $3`,
+          [input.conversationId, input.senderId, input.idempotencyKey],
+        );
+        if (existing.rowCount !== 1) throw new InternalServerErrorException('Idempotent message record was not found');
+        await client.query('COMMIT');
+        return { message: this.shape(existing.rows[0]), duplicate: true };
+      }
+
+      const message = inserted.rows[0];
+      const eventKey = `message.created:${message.id}`;
+      const payload = {
+        messageId: String(message.id),
+        conversationId: input.conversationId,
+        senderId: input.senderId,
+        contextProductId: input.contextProductId ?? null,
+      };
+      await client.query(
+        `INSERT INTO ${this.outboxTable} (event_key, event_type, aggregate_id, payload)
+         VALUES ($1, 'message.created', $2, $3::jsonb)`,
+        [eventKey, String(message.id), JSON.stringify(payload)],
+      );
+
+      await client.query('COMMIT');
+      return { message: this.shape(message), duplicate: false };
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async readMessages(input: { conversationId: string; userId: string; afterId: number; limit: number }) {
+    this.assertPocMode();
+    const client = await this.database.pool.connect();
+    try {
+      await this.assertMember(client, input.conversationId, input.userId);
+      const result = await client.query<MessageRow>(
+        `SELECT id, conversation_id, sender_id, body, context_product_id, created_at
+         FROM ${this.messagesTable}
+         WHERE conversation_id = $1 AND id > $2
+         ORDER BY id ASC
+         LIMIT $3`,
+        [input.conversationId, input.afterId, input.limit],
+      );
+      return result.rows.map((row) => this.shape(row));
+    } finally {
+      client.release();
+    }
+  }
+}

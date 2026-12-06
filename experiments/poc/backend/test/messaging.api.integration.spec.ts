@@ -1,0 +1,193 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { AddressInfo } from 'node:net';
+import { Pool } from 'pg';
+import { AppModule } from '../src/app.module';
+
+describe('PostgreSQL-backed messaging HTTP API', () => {
+  let app: INestApplication | undefined;
+  let ddlPool: Pool;
+  let baseUrl: string;
+  const schema = `fynx_message_api_${process.pid}_${Date.now()}`;
+  const table = (name: string) => `"${schema}"."${name}"`;
+  const endpoint = '/poc/conversations/CONVO-A/messages';
+
+  beforeAll(async () => {
+    if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required for the messaging API integration test');
+    process.env.POC_MODE = 'true';
+    process.env.POC_MESSAGING_SCHEMA = schema;
+
+    ddlPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
+    await ddlPool.query(`CREATE SCHEMA "${schema}"`);
+    await ddlPool.query(
+      `CREATE TABLE ${table('conversations')} (
+        id text PRIMARY KEY,
+        created_at timestamptz NOT NULL DEFAULT now()
+      )`,
+    );
+    await ddlPool.query(
+      `CREATE TABLE ${table('conversation_members')} (
+        conversation_id text NOT NULL REFERENCES ${table('conversations')}(id) ON DELETE CASCADE,
+        user_id text NOT NULL,
+        PRIMARY KEY (conversation_id, user_id)
+      )`,
+    );
+    await ddlPool.query(
+      `CREATE TABLE ${table('messages')} (
+        id bigserial PRIMARY KEY,
+        conversation_id text NOT NULL REFERENCES ${table('conversations')}(id) ON DELETE CASCADE,
+        sender_id text NOT NULL,
+        idempotency_key text NOT NULL,
+        body text NOT NULL CHECK (length(trim(body)) > 0),
+        context_product_id text,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (conversation_id, sender_id, idempotency_key)
+      )`,
+    );
+    await ddlPool.query(
+      `CREATE TABLE ${table('outbox')} (
+        id bigserial PRIMARY KEY,
+        event_key text NOT NULL UNIQUE,
+        event_type text NOT NULL,
+        aggregate_id text NOT NULL,
+        payload jsonb NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        published_at timestamptz
+      )`,
+    );
+    await ddlPool.query(`INSERT INTO ${table('conversations')} (id) VALUES ('CONVO-A')`);
+    await ddlPool.query(
+      `INSERT INTO ${table('conversation_members')} (conversation_id, user_id)
+       VALUES ('CONVO-A', 'user-a'), ('CONVO-A', 'user-b')`,
+    );
+
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    await app.listen(0, '127.0.0.1');
+    const address = app.getHttpServer().address() as AddressInfo;
+    baseUrl = `http://127.0.0.1:${address.port}`;
+  }, 20_000);
+
+  afterAll(async () => {
+    if (app) await app.close();
+    if (ddlPool) {
+      await ddlPool.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => undefined);
+      await ddlPool.end();
+    }
+    delete process.env.POC_MESSAGING_SCHEMA;
+  });
+
+  async function http(
+    method: 'GET' | 'POST',
+    path: string,
+    token?: string,
+    body?: Record<string, unknown>,
+  ): Promise<Response> {
+    const headers: Record<string, string> = {};
+    if (token) headers.authorization = `Bearer ${token}`;
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    return fetch(`${baseUrl}${path}`, {
+      method,
+      headers,
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  }
+
+  it('requires a valid session and server-side conversation membership', async () => {
+    const payload = { idempotencyKey: 'outsider-1', body: 'must not persist' };
+    expect((await http('POST', endpoint, undefined, payload)).status).toBe(401);
+    expect((await http('POST', endpoint, 'demo-token-user-c', payload)).status).toBe(403);
+    expect((await http('GET', endpoint, 'demo-token-user-c')).status).toBe(403);
+
+    const count = await ddlPool.query(`SELECT count(*)::int AS count FROM ${table('messages')}`);
+    expect(count.rows[0].count).toBe(0);
+  });
+
+  it('persists messages and suppresses a duplicate HTTP submission', async () => {
+    const payload = {
+      idempotencyKey: 'http-user-a-message-1',
+      body: 'Synthetic HTTP message from USER-A',
+      contextProductId: 'PRODUCT-A',
+    };
+    const firstResponse = await http('POST', endpoint, 'demo-token-user-a', payload);
+    expect(firstResponse.status).toBe(201);
+    const first = await firstResponse.json() as {
+      message: { id: string; conversationId: string; senderId: string; body: string; contextProductId: string };
+      duplicate: boolean;
+    };
+    expect(first.duplicate).toBe(false);
+    expect(first.message).toMatchObject({
+      conversationId: 'CONVO-A',
+      senderId: 'user-a',
+      body: payload.body,
+      contextProductId: 'PRODUCT-A',
+    });
+
+    const duplicateResponse = await http('POST', endpoint, 'demo-token-user-a', payload);
+    expect(duplicateResponse.status).toBe(201);
+    const duplicate = await duplicateResponse.json() as typeof first;
+    expect(duplicate.duplicate).toBe(true);
+    expect(duplicate.message.id).toBe(first.message.id);
+
+    const outbox = await ddlPool.query(
+      `SELECT count(*)::int AS count, min(event_type) AS event_type
+       FROM ${table('outbox')} WHERE aggregate_id = $1`,
+      [first.message.id],
+    );
+    expect(outbox.rows[0].count).toBe(1);
+    expect(outbox.rows[0].event_type).toBe('message.created');
+  });
+
+  it('supports authorized reads and cursor-based reconnect catch-up', async () => {
+    const firstReadResponse = await http('GET', endpoint, 'demo-token-user-b');
+    expect(firstReadResponse.status).toBe(200);
+    const firstRead = await firstReadResponse.json() as {
+      messages: Array<{ id: string; body: string; contextProductId: string | null }>;
+    };
+    expect(firstRead.messages).toHaveLength(1);
+    const firstMessageId = firstRead.messages[0].id;
+    expect(firstRead.messages[0].contextProductId).toBe('PRODUCT-A');
+
+    const replyResponse = await http(
+      'POST',
+      endpoint,
+      'demo-token-user-b',
+      { idempotencyKey: 'http-user-b-message-1', body: 'Synthetic reply from USER-B' },
+    );
+    expect(replyResponse.status).toBe(201);
+    const reply = await replyResponse.json() as { message: { id: string }; duplicate: boolean };
+    expect(reply.duplicate).toBe(false);
+
+    const catchUpResponse = await http('GET', `${endpoint}?afterId=${firstMessageId}`, 'demo-token-user-a');
+    expect(catchUpResponse.status).toBe(200);
+    const catchUp = await catchUpResponse.json() as { messages: Array<{ id: string; body: string }> };
+    expect(catchUp.messages).toHaveLength(1);
+    expect(catchUp.messages[0].id).toBe(reply.message.id);
+    expect(catchUp.messages[0].body).toBe('Synthetic reply from USER-B');
+
+    const counts = await ddlPool.query(
+      `SELECT
+        (SELECT count(*)::int FROM ${table('messages')}) AS messages,
+        (SELECT count(*)::int FROM ${table('outbox')}) AS outbox`,
+    );
+    expect(counts.rows[0]).toMatchObject({ messages: 2, outbox: 2 });
+  });
+
+  it('validates request bounds and denies access after membership revocation', async () => {
+    expect((await http('GET', `${endpoint}?afterId=-1`, 'demo-token-user-a')).status).toBe(400);
+    expect((await http('GET', `${endpoint}?limit=101`, 'demo-token-user-a')).status).toBe(400);
+    expect((await http('POST', endpoint, 'demo-token-user-a', {
+      idempotencyKey: 'empty-message',
+      body: '   ',
+    })).status).toBe(400);
+
+    await ddlPool.query(
+      `DELETE FROM ${table('conversation_members')} WHERE conversation_id = 'CONVO-A' AND user_id = 'user-b'`,
+    );
+    expect((await http('GET', endpoint, 'demo-token-user-b')).status).toBe(403);
+    expect((await http('POST', endpoint, 'demo-token-user-b', {
+      idempotencyKey: 'revoked-member-send',
+      body: 'must be denied',
+    })).status).toBe(403);
+  });
+});

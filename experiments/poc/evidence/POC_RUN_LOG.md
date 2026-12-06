@@ -384,3 +384,14 @@ This is a one-run, runner-specific synthetic no-op workload. Polling interval, h
 ### Status update
 
 The ledger test's previously recorded pending status is now resolved by runs #41 and #42. Current verified database coverage includes inventory, message persistence/outbox and double-entry journal invariants. Mobile end-to-end parity, platform media/deep links, persistent session lifecycle, real realtime delivery, OS process-kill recovery and database/Redis service outage/failover remain open.
+
+
+## Next vertical-slice implementation — PostgreSQL-backed NestJS messaging HTTP API added, validation pending
+
+- Added `POST /poc/conversations/:conversationId/messages` and `GET /poc/conversations/:conversationId/messages` in the isolated NestJS API.
+- Authenticated sender identity comes from the synthetic bearer session; the request cannot choose another sender ID.
+- Added PostgreSQL pool lifecycle provider and a messaging service that checks server-side conversation membership, performs idempotent message insertion, writes `message.created` to the outbox in the same transaction, and supports ordered cursor-based history reads.
+- Added a synthetic outsider token for explicit HTTP BOLA tests.
+- Added `test/messaging.api.integration.spec.ts` and `npm run test:messaging-api`, run in CI against an ephemeral PostgreSQL schema.
+- HTTP tests cover missing auth, outsider denial, send, duplicate submission, server-side sender scope, product-reference propagation, recipient history, reconnect cursor, request bounds and membership revocation.
+- **Status: pending CI validation.** This is the first backend API-backed message slice; mobile clients are not yet wired to it, and no live WebSocket, outbox dispatcher, push notification, offline queue or delivery receipt is implemented.
