@@ -11,7 +11,8 @@
     "test:contracts": "node --test test/contracts.test.mjs",
     "test:postgres": "node test/postgres-integration.mjs",
     "benchmark:queues": "tsx src/queue-benchmark.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:fixtures": "node ../contracts/verify-fixtures.mjs"
   },
   "dependencies": {
     "@nestjs/common": "11.1.6",

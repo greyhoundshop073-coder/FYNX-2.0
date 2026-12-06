@@ -54,7 +54,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
   @override
   void initState() {
     super.initState();
-    rootBundle.loadString('../../contracts/phase0-fixtures.json').then((value) {
+    rootBundle.loadString('assets/phase0-fixtures.json').then((value) {
       if (!mounted) return;
       final decoded = jsonDecode(value) as Map<String, dynamic>;
       setState(() {
@@ -177,6 +177,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText('Contract: ${fixturesReady ? fixtures['contract']['id'] : 'loading shared fixture'}'),
                 taskText('Fixture: $userA / $userB / SHOP-A / STAFF-A / CONVO-A / PRODUCT-A'),
                 taskText('Current route: $currentRoute · navigation depth: ${routeStack.length}'),
+                taskText('Current session: ${session.name}'),
                 Wrap(children: [
                   action('System Back', goBack, enabled: routeStack.length > 1),
                   action('Network online', () => setState(() { networkOnline = true; notice = 'Network is online.'; })),

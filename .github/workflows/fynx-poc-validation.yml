@@ -35,6 +35,8 @@ jobs:
         run: npm run test:security
       - name: Dependency-free domain contract tests
         run: npm run test:contracts
+      - name: Verify identical Expo and Flutter synthetic fixtures
+        run: npm run test:fixtures
   postgres-redis:
     runs-on: ubuntu-latest
     timeout-minutes: 10

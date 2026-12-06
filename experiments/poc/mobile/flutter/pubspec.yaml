@@ -14,4 +14,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - ../../contracts/phase0-fixtures.json
+    - assets/phase0-fixtures.json

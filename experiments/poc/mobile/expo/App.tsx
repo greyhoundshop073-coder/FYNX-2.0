@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import fixtures from "../../contracts/phase0-fixtures.json";
+import fixtures from "./assets/phase0-fixtures.json";
 
 type SessionState = "signed-out" | "active" | "expired" | "revoked";
 type Route = "Home" | "Profile:USER-B" | "Post:POST-B1" | "Conversation:CONVO-A" | "Unavailable";
@@ -107,6 +107,7 @@ export default function App() {
         <Text style={textStyle}>Fixture: USER-A / USER-B / SHOP-A / STAFF-A / CONVO-A / PRODUCT-A</Text>
         <Text style={textStyle}>Current route: {currentRoute}</Text>
         <Text style={textStyle}>Navigation depth: {routeStack.length}</Text>
+        <Text style={textStyle}>Current session: {session}</Text>
         <View style={styles.actions}>
           <Action label="System Back" onPress={goBack} disabled={routeStack.length === 1} />
           <Action label="Network online" onPress={() => { setNetworkOnline(true); setNotice("Network is online."); }} />

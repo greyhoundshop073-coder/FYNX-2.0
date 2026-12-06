@@ -103,3 +103,38 @@ Pinned package types and the 10.3.2 upstream worker documentation were inspected
 | Native builds / devices | Unverified; Expo job exports an Android JS bundle only, not an APK/device run. |
 
 No result from run #12 or run #15 is carried forward as evidence of later code. The new corrective commit must pass its own exact CI run before current validation can be marked green.
+
+
+## Run #21 — first working end-to-end queue comparison
+
+- Exact head: `249fcf58b1ad5b67c081ec37fc59d41f6e92a157`.
+- Workflow run: #21, ID `47696243139`.
+- Overall result: **FAIL** because Expo Android bundle export and Flutter widget tests failed. Backend and PostgreSQL/Redis jobs completed successfully.
+
+### Passed at this exact SHA
+
+- Backend job: `npm run typecheck`, `npm run test:security` (2 suites, 8 tests) and `npm run test:contracts` (5 tests) all passed.
+- PostgreSQL integration: passed the concurrent last-unit inventory test (40 attempts, one successful reservation), duplicate replay suppression, rollback of an unavailable reservation and concurrent duplicate-event idempotency (40 deliveries, one committed effect).
+- Queue comparison completed successfully for 250 synthetic no-op jobs at configured concurrency 8 on each adapter. Raw measurements from the runner log:
+
+| Adapter | Enqueue | End-to-end | Throughput | p50 latency | p95 latency | Max latency |
+|---|---:|---:|---:|---:|---:|---:|
+| PostgreSQL + pg-boss 10.3.2 | 463 ms | 16,017 ms | 15.61 jobs/s | 7,823 ms | 14,563 ms | 15,545 ms |
+| Redis + BullMQ 5.58.5 | 204 ms | 229 ms | 1,091.70 jobs/s | 2 ms | 7 ms | 11 ms |
+
+- Interpretation: this is a **single-run synthetic no-op smoke comparison** on one GitHub-hosted runner/container setup. It is not statistically powered and is not a production-capacity comparison. pg-boss's 0.5-second polling interval is a material part of this result. No production queue choice is made.
+- PostgreSQL integration/queue job ID: `146229762876`.
+- Backend job ID: `146229762957`.
+
+### Failed at this exact SHA
+
+- Expo typecheck passed, but Android JS bundle export failed because Metro would not bundle a JSON file outside the Expo app's module resolution boundary (`../../contracts/phase0-fixtures.json`). This is packaging, not a domain/task assertion failure.
+- Flutter static analysis passed. The fixture/task-card widget test passed. Two interaction tests failed because the test attempted to tap widgets outside the visible test viewport; the scroll test setup did not bring those controls into the hit-test region. This is a test harness issue; the UI state transitions still need a passing automated interaction test.
+- Expo job ID: `146229762533`.
+- Flutter job ID: `146229762852`.
+
+### Follow-up corrections now prepared
+
+- Each mobile app will bundle an identical copy of the shared JSON fixtures inside its own project directory. A CI verifier will compare the canonical fixture file and both copies byte-for-byte to prevent drift.
+- The Flutter widget tests will use `scrollUntilVisible` plus a pump before taps and assert visible session/idempotency status.
+- These corrections require a new exact-SHA CI run; run #21 remains a failure and is not rewritten as green.
