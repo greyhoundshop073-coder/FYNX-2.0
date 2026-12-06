@@ -4,11 +4,14 @@ Status: proposed; main navigation is not locked.
 ## Navigation principles
 One canonical route per screen; no duplicate destinations; stable main navigation; predictable back behavior; secure deep links; clear auth/role requirements; explicit loading, empty, error and offline states.
 
+## Evidence from old FYNX navigation
+The inspected old Android shell uses five bottom destinations: Home, Chat, Friends, Marketplace and More. Marketplace already has a dedicated tab. Calls, Stories, Groups, AI, Seller Center, Advertising and other destinations are secondary routes. This confirms that a five-tab shell can keep Marketplace prominent, but it does not prove the old route hierarchy is optimal. FYNX 2.0 must map the full user journey and test discoverability before deciding.
+
 ## Main navigation candidates
 - **A (5 tabs):** Home, Discover, Create, Messages, Me. Marketplace is a first-class destination within Discover and linked from Home, product links and Me.
 - **B (6 tabs):** Home, Discover, Create, Messages, Marketplace, Me. Marketplace has a dedicated tab.
 
-Choose only after comparing user journeys, tab width, labels, accessibility and responsive behavior.
+Choose only after comparing user journeys, tab width, labels, accessibility and responsive behavior. Compare the old five-tab model (Marketplace dedicated) against the proposed five-tab model (Discover and Create dedicated), and test six tabs rather than assuming they fit.
 
 ## Screen tree
 - Onboarding: welcome, sign-in, sign-up, recovery, verification.
