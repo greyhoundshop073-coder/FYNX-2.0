@@ -265,3 +265,56 @@ Still a one-run synthetic no-op workload, CI-runner/container-specific; pg-boss'
 - Product context is stored as a product reference only, not a price/stock/order snapshot.
 - This is a PostgreSQL persistence/security contract, not an implementation of a WebSocket gateway, event publisher, offline queue, push transport, delivery receipts or E2EE.
 - **Status: pending validation.** No test result will be reported until a CI run completes at the exact commit containing this addition.
+
+
+## Run #37 — durable PostgreSQL messaging/outbox contract added and passed
+
+- Exact tested implementation commit: `767a7cb1cc8e14a19fbd039ca680dba738ca2d09`.
+- Workflow run #37: `47698022890`.
+- Overall result: **PASS — all four jobs completed successfully** (`backend`, `expo`, `flutter`, `postgres-redis`).
+- PostgreSQL/Redis job: `146235400696`; Expo: `146235400928`; Flutter: `146235400886`; Backend: `146235400892`.
+
+### New messaging persistence integration checks
+
+`npm run test:messaging` passed against the disposable PostgreSQL service:
+
+- Outsider USER-C cannot read or send to CONVO-A; denied attempts cause no message side effect.
+- 32 concurrent sends from USER-A using the same idempotency key resolve to exactly one persisted message; the remaining 31 resolve to that existing message.
+- A single `message.created` outbox event is committed in the same transaction as that new message. A separate pool read after commit sees the message and the corresponding outbox row together.
+- The other authorized participant USER-B can read the persisted message.
+- USER-B's reply can be retrieved by USER-A using the last-message-ID reconnect cursor; catch-up is ordered and returns only later messages.
+- Replaying the original idempotency key returns the same message ID and produces no extra outbox event.
+- Removing USER-B from conversation membership blocks subsequent reads and sends.
+- Output marker: `POSTGRES_MESSAGING_RESULT=PASS`.
+
+This is database-backed message persistence, membership authorization, idempotency and an outbox record contract. It does **not** implement a live WebSocket gateway, push transport, event dispatcher, offline client queue, delivery/read receipts, end-to-end encryption or multi-device sync.
+
+### Existing checks repeated in run #37
+
+- PostgreSQL inventory contention/rollback/idempotency suite: PASS (40 concurrent final-stock attempts yielded one reservation; duplicate replay suppressed; failed reservation rolled back; 40 duplicate event deliveries caused one committed effect).
+- Queue retry/fresh-worker test: PASS for pg-boss and BullMQ; each queued job was picked up by a fresh worker, deliberately failed once and then completed on its configured retry.
+- Backend: TypeScript, 3 Jest suites / 14 security+HTTP tests, 5 domain contract tests and shared fixture parity all passed.
+- Expo: TypeScript check and Android JS bundle export passed.
+- Flutter: analysis and all 3 task-lab widget tests passed.
+
+### Run #37 queue smoke measurements
+
+| Adapter | Jobs | Concurrency | Enqueue | End-to-end | Throughput | p50 | p95 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PostgreSQL + pg-boss 10.3.2 | 250 | 8 | 226 ms | 16,025 ms | 15.60 jobs/s | 7,885 ms | 14,798 ms | 15,784 ms |
+| Redis + BullMQ 5.58.5 | 250 | 8 | 160 ms | 186 ms | 1,344.09 jobs/s | 2 ms | 4 ms | 8 ms |
+
+Single-run synthetic no-op measurements, specific to this hosted runner and pinned pg-boss polling model; not a production-capacity comparison or final queue recommendation.
+
+- Workflow: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47698022890
+- Raw queue benchmark artifact: `fynx-poc-queue-benchmark-47698022890`
+- Artifact ID: `16008405840` (596 bytes; 7-day Actions retention).
+
+### Remaining gaps
+
+- Task-lab mobile UI is not completed product behavior. Actual media picker/upload, backend-connected profile/posts/messages, live WebSocket delivery/reconnect, OS deep links, server-backed acting identity, native device builds and accessibility/device testing remain unverified.
+- Messaging outbox is persisted but no production event dispatcher/socket broadcaster is implemented or claimed.
+- Backend session fixtures remain in-memory; persistent session lifecycle and socket-level revocation remain open.
+- Queue retry test does not kill a process mid-handler or restart PostgreSQL/Redis; database failover, network partitions, dead-letter operations and multi-node deployment remain untested.
+- PUX-P0-04 is still labelled proposed in the Product/UX source document; no formal UX acceptance approval is inferred.
+- All work remains isolated under `experiments/poc/`; no production stack decision, merge to `main`, paid cloud resource, live payment integration or real-user-data use.
