@@ -1,6 +1,8 @@
 # FYNX 2.0 — Design System and Responsive Quality Standard
 Status: visual direction agreed; tokens and screen specifications to be finalized.
 
+See FYNX_UI_NAVIGATION_INTERACTION_RULES.md for the governing UI/navigation contract and FYNX_ENGINEERING_AND_DELIVERY_RULES.md for screenshot verification gates.
+
 ## Visual direction
 Clean premium mirror-glass language: silver/white/soft metallic surfaces, restrained translucent panels, subtle borders/highlights, controlled shadows, strong contrast and readable typography. Glass is a material, not a mandate: use opaque surfaces where readability/accessibility/performance needs it.
 
