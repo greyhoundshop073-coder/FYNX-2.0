@@ -1,0 +1,27 @@
+# FYNX 2.0 — Architecture Decisions
+Status: principles recorded; stack not locked.
+
+## Repository boundary
+Preserve old `greyhoundshop073-coder/FYNX` as reference. Do not build FYNX 2.0 inside it. New private repository: `greyhoundshop073-coder/FYNX-2.0`.
+
+## Mobile stack
+Blueprints disagree: React Native + Expo versus Flutter; old app is Kotlin/Jetpack Compose. Run a proof of concept with equivalent navigation, safe-area, font-scale, keyboard, responsive, media, chat/realtime, accessibility, UI/screenshot tests, build reliability and maintenance criteria. Do not choose based on popularity alone.
+
+## Backend
+Provisional modular monolith plus separately deployed worker(s), not premature microservices. Modules: identity/access, profiles/social, feed/content/media, messaging, marketplace/orders, wallet/ledger/payments, AI, notifications, trust/safety and admin/audit.
+
+## Infrastructure responsibilities
+- GitHub: source, review and CI.
+- Railway: API and worker hosting/deployment.
+- Neon: PostgreSQL.
+- Cloudflare R2: object/media storage.
+These are distinct roles.
+
+## Reliability/security
+PostgreSQL authoritative for durable state. Wallet uses append-only double-entry ledger, idempotency and server authority. Messages persist before broadcast and deduplicate. Media uses authorized uploads and size/type validation. Jobs retry idempotently. Use least privilege, server-side ownership checks, secret rotation, rate limits, audit logs, privacy-aware retention and observability. Region/locale/currency must be explicit. Add Redis or multi-region only for measured needs.
+
+## CI/release
+PR checks: formatting, lint, type checks, unit/integration/security/build. UI/E2E and screenshot checks protect critical journeys. Artifacts must identify exact commits. Green compilation alone is not completion; real-device smoke tests are required.
+
+## Open decisions
+Mobile/backend framework, launch market/currency, payment provider/compliance, realtime and push providers, AI provider/data terms, deployment environments and secret ownership.
