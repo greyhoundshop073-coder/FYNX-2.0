@@ -40,6 +40,7 @@ export default function App() {
   const [postText, setPostText] = useState("A synthetic FYNX post for the Phase 0 task script.");
   const [audience, setAudience] = useState("Followers");
   const [postPublished, setPostPublished] = useState(false);
+  const [publishOutcome, setPublishOutcome] = useState("not published");
   const [messageText, setMessageText] = useState("Hello from USER-A");
   const [lastMessageId, setLastMessageId] = useState("message-online-1");
   const [pendingMessage, setPendingMessage] = useState("");
@@ -76,10 +77,12 @@ export default function App() {
       return;
     }
     if (postPublished) {
+      setPublishOutcome("duplicate suppressed");
       setNotice("Duplicate publish suppressed by the same synthetic idempotency key.");
       return;
     }
     setPostPublished(true);
+    setPublishOutcome("accepted");
     setNotice("Mock server accepted POST-A1. Audience: " + audience + ".");
   };
 
@@ -169,6 +172,7 @@ export default function App() {
           <Action label="Repeat publish tap" onPress={publish} />
         </View>
         <Text style={textStyle}>Audience: {audience} · canonical post status: {postPublished ? "accepted" : "draft"}</Text>
+        <Text style={textStyle}>Last publish outcome: {publishOutcome}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-06" title="Message, reconnect and deduplicate">

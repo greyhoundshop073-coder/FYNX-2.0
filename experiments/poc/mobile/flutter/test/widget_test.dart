@@ -14,7 +14,7 @@ void main() {
     expect(find.text('TASK-12'), findsOneWidget);
   });
 
-  testWidgets('session controls update the mock session state', (tester) async {
+  testWidgets('session control updates the visible session state in TASK-01', (tester) async {
     await tester.pumpWidget(const FynxPocApp());
     await tester.pumpAndSettle();
     final list = find.byType(Scrollable).first;
@@ -23,10 +23,10 @@ void main() {
     await tester.tap(find.text('Sign in as USER-A'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Current session: active'), findsOneWidget);
+    expect(find.text('Server session state: active · fixture SESSION-VALID'), findsOneWidget);
   });
 
-  testWidgets('repeated publish is suppressed by the same synthetic idempotency key', (tester) async {
+  testWidgets('repeated publish is suppressed with one canonical post outcome', (tester) async {
     await tester.pumpWidget(const FynxPocApp());
     await tester.pumpAndSettle();
     final list = find.byType(Scrollable).first;
@@ -39,6 +39,7 @@ void main() {
     await tester.tap(find.text('Repeat publish tap'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Duplicate publish suppressed by the same synthetic idempotency key.'), findsOneWidget);
+    expect(find.text('Audience: Followers · canonical post status: accepted'), findsOneWidget);
+    expect(find.text('Last publish outcome: duplicate suppressed'), findsOneWidget);
   });
 }

@@ -84,7 +84,15 @@ jobs:
       - name: PostgreSQL transactional and idempotency integration tests
         run: npm run test:postgres
       - name: PostgreSQL pg-boss versus Redis BullMQ comparison
-        run: npm run benchmark:queues
+        run: npm run benchmark:queues | tee ../evidence/queue-benchmark-run.json
+      - name: Upload raw queue benchmark result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynx-poc-queue-benchmark-${{ github.run_id }}
+          path: experiments/poc/evidence/queue-benchmark-run.json
+          if-no-files-found: warn
+          retention-days: 7
   expo:
     runs-on: ubuntu-latest
     defaults:

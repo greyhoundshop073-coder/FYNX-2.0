@@ -38,6 +38,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
   String postText = 'A synthetic FYNX post for the Phase 0 task script.';
   String audience = 'Followers';
   bool postPublished = false;
+  String publishOutcome = 'not published';
   String messageText = 'Hello from USER-A';
   String lastMessageId = 'message-online-1';
   String pendingMessage = '';
@@ -98,10 +99,14 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
     if (postText.trim().isEmpty) {
       setState(() => notice = 'Post validation failed: text is required.');
     } else if (postPublished) {
-      setState(() => notice = 'Duplicate publish suppressed by the same synthetic idempotency key.');
+      setState(() {
+        publishOutcome = 'duplicate suppressed';
+        notice = 'Duplicate publish suppressed by the same synthetic idempotency key.';
+      });
     } else {
       setState(() {
         postPublished = true;
+        publishOutcome = 'accepted';
         notice = 'Mock server accepted POST-A1. Audience: $audience.';
       });
     }
@@ -244,6 +249,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                   action('Repeat publish tap', publishPost),
                 ]),
                 taskText('Audience: $audience · canonical post status: ${postPublished ? 'accepted' : 'draft'}'),
+                taskText('Last publish outcome: $publishOutcome'),
               ]),
               taskCard('TASK-06', 'Message, reconnect and deduplicate', [
                 taskText('CONVO-A · ${networkOnline ? 'connected' : 'offline'} · ${messages.length} persisted messages'),

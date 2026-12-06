@@ -138,3 +138,19 @@ No result from run #12 or run #15 is carried forward as evidence of later code. 
 - Each mobile app will bundle an identical copy of the shared JSON fixtures inside its own project directory. A CI verifier will compare the canonical fixture file and both copies byte-for-byte to prevent drift.
 - The Flutter widget tests will use `scrollUntilVisible` plus a pump before taps and assert visible session/idempotency status.
 - These corrections require a new exact-SHA CI run; run #21 remains a failure and is not rewritten as green.
+
+
+## Run #23 — mobile fixture packaging validated, Flutter task assertions still failing
+
+- Exact head: `12bb5ea0072182b8c3a9253ead66a8299bb25bc2`.
+- Workflow run #23, ID `47696617505`.
+- Overall result: **FAIL** because 2 Flutter widget interaction assertions failed.
+- Expo job: **PASS** — TypeScript typecheck and Android JavaScript bundle export both succeeded using the app-local fixture asset.
+- Backend job: **PASS** — TypeScript typecheck, 8 Jest security tests, 5 domain contract tests, and canonical-vs-Expo-vs-Flutter fixture parity check passed.
+- PostgreSQL/Redis job: **PASS** — DB transaction integration and the queue benchmark completed.
+- Flutter analysis: **PASS**. Flutter fixture/task-card smoke test passed. Two interaction tests still failed because their assertions looked for transient status text in a ListView card that had been recycled after scrolling; the next change moves the assertions to state displayed inside the active task card.
+- Flutter job ID: `146230931931`; Expo job ID: `146230931984`; backend job ID: `146230931630`; PostgreSQL/Redis job ID: `146230931894`.
+
+Run #23 confirms that the Expo bundle now resolves its own fixture asset and the three JSON fixture copies are byte-identical. The current mobile task lab remains an initial local mock harness, not complete end-to-end product behavior or device UX acceptance.
+
+The queue result from this run is a single CI-runner smoke comparison. Retain the earlier run #21 numbers as that run's own raw evidence only; do not merge numbers from different runs into one measurement. The next workflow change stores the benchmark JSON as a short-lived CI artifact for exact per-run inspection.
