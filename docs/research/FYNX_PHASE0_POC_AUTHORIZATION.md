@@ -97,7 +97,21 @@ Before comparative scoring:
 - Both mobile candidates use equivalent mock API behavior and equivalent test data.
 - Backend experiments remain independently runnable and do not depend on either mobile candidate.
 
-## 6. Evidence and acceptance
+## 6. Professional engineering evidence added to DEC-025
+
+The POC must also provide evidence against the governing Professional Engineering Standard, within the isolated scope:
+- Demonstrate enforced module boundaries and dependency direction; include at least one automated architecture/boundary check or explain why it is not feasible in the spike.
+- Demonstrate backward-compatible API/contract evolution with a versioned or additive change and a compatibility test.
+- Demonstrate a safe database migration using an expand/migrate/contract sequence (or a clearly documented equivalent miniature proof), including rollback/forward-recovery reasoning. Do not perform destructive production-style migrations.
+- Test retry, idempotency, timeout, partial failure, worker crash/restart and dependency outage without duplicate business effects or false success.
+- Emit structured, correlated logs and basic metrics for critical flows; prove sensitive values are redacted and document how failures would be diagnosed.
+- Include reproducible CI checks for formatting/lint, static/type checks, unit/integration tests, builds and dependency/security scanning where practical. Explicitly list any unavailable scanner or platform check.
+- Record a small workload model and baseline for critical API/worker operations; report methodology and limitations rather than inventing scale claims.
+- Include a concise threat model and operational runbook for the spike's critical paths, including recovery and data-integrity checks.
+
+These additions do not expand DEC-025 into production authorization or permit cloud provisioning, real user data or live financial operations.
+
+## 7. Evidence and acceptance
 
 The handoff must include:
 - Exact branch and commit SHA.
