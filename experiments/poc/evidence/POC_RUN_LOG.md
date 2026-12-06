@@ -425,3 +425,14 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - The new integration test starts a membership deletion transaction, waits until the HTTP send is blocked on the membership row lock, commits revocation, and asserts the send returns 403 with no persisted message.
 - The 16-way concurrent idempotency regression test remains included from commit `33587efc2256a2f3755d672b8daed3922fd35629`.
 - Workflow lookup for the latest test commit `a237bf8911fafd343c52fb83257c5efbf3f836ba` currently returns no push or pull-request run. **All changes in this section are pending CI validation; no pass is claimed.**
+
+
+## Synthetic current-session revocation endpoint — validation pending
+
+- Implementation commits:
+  - `0015ca53d5168d8c42bdf12ef8a83751894e3514` adds current-token-only revocation to the synthetic session service.
+  - `ce24056dfdd2f86af2b78f9f73abbaa29619605b` exposes `POST /poc/session/revoke`; the endpoint accepts no target session identifier and revokes only the bearer token presented by the caller.
+  - `91f4503b7c09bb162e06ad3c97e64fdcb3e98907` adds a unit test proving revocation of USER-A's token does not revoke USER-B's token.
+  - `ee5c0e67c0f60a0b8efd28a627d1409ecdcef0fa` adds HTTP integration coverage: revoke USER-C's current session, then verify subsequent identity and message requests return 401 while USER-A remains valid.
+- This is deliberately an in-memory synthetic session lifecycle experiment. It does **not** prove persistent revocation across API restarts or distributed instances; durable session storage remains open.
+- Workflow lookup for latest test commit `ee5c0e67c0f60a0b8efd28a627d1409ecdcef0fa` returns no run. **All membership-race and session-revocation changes remain pending CI validation.**
