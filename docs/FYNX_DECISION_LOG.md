@@ -1,0 +1,21 @@
+# FYNX 2.0 — Decision Log
+
+| ID | Topic | Decision/direction | Status |
+|---|---|---|---|
+| DEC-001 | Product identity | Connected platform for social, communication, discovery and commerce | Agreed |
+| DEC-002 | Brand line | “Connect. Discover. Trade.” | Proposed |
+| DEC-003 | Fresh start | Separate FYNX 2.0 project; preserve old FYNX as reference | Agreed |
+| DEC-004 | Money Planner | Exclude from initial scope; Wallet remains separate | Agreed |
+| DEC-005 | AI | Core product domain, not late add-on | Agreed |
+| DEC-006 | Marketplace | Full buyer/seller ecosystem with distinctive experiences | Agreed |
+| DEC-007 | Visual identity | Clean premium mirror-glass direction | Agreed |
+| DEC-008 | Layout | Measured, responsive, no duplicate headings/clipping/misalignment; screenshot approval | Agreed |
+| DEC-009 | Old UI | Do not use old layout as design template | Agreed |
+| DEC-010 | Main navigation | Five versus six tabs | Open |
+| DEC-011 | Mobile framework | Proof of concept required | Open |
+| DEC-012 | Backend | Modular monolith provisional | Proposed |
+| DEC-013 | Infrastructure | Railway API/workers; Neon PostgreSQL; R2 media; GitHub source/CI | Proposed |
+| DEC-014 | Launch market | Nigeria-first versus multi-market sequence | Open |
+| DEC-015 | AI Studio | Photo editing, image/video generation and creative scope | Open |
+| DEC-016 | Calls | Voice/video call release placement | Open |
+| DEC-017 | Checkout | Checkout/escrow/payment release scope depends on providers/compliance | Open |
