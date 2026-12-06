@@ -14,6 +14,7 @@ Repository: `greyhoundshop073-coder/FYNX` (public; default branch main). This is
 - Master execution checklist still has uncompleted Home, social, messaging, marketplace, camera/media and release checks. Reconcile contradictory checklists.
 - Global readiness document covers locale/currency, realtime, media, privacy, weak networks and observability.
 - Android app is Kotlin/Jetpack Compose (compileSdk 36, minSdk 26, Java 17) with CameraX, Firebase Messaging and WebRTC dependencies.
+- The old app shell has five bottom tabs: Home, Chat, Friends, Marketplace and More. Calls, Stories, Groups, AI, Seller Center and Advertising are secondary routes. Marketplace is directly accessible; the broader route hierarchy and discoverability still need a journey audit.
 - Backend package is Node.js ESM using Express, PostgreSQL, WebSockets and AWS S3 SDK.
 - The old marketplace master architecture defines one canonical product identity shared across Marketplace, optional Home feed posts, business profiles, ads, buyer orders, reviews, seller chat, inventory and analytics.
 - It specifies a protected buyer journey: payment, held funds, seller fulfillment, buyer inspection/confirmation and payout eligibility; disputes freeze payout/refund until authorized resolution.
