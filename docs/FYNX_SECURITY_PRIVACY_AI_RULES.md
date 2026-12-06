@@ -40,5 +40,12 @@ Status: Governing requirements; detailed threat model, data map and compliance r
 - Protected custody/escrow, payment flows, wallet deposits/withdrawals/transfers and bill payment require legal, regulatory and licensed-provider approval for the launch market before real-money activation.
 - Do not imply FYNX itself holds customer funds or offers regulated financial services until the legal and provider structure is confirmed.
 
-## 5. Security verification
+## 5. Compliance integration
+- Apply `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md` to every data flow, provider, SDK, AI integration, marketplace category and financial capability.
+- Privacy notices, consent, data-subject requests, deletion/retention, processor contracts and international transfers must match actual system behavior.
+- UGC safety requires report/block/moderation/appeal controls and an operational response process, not only automated filtering.
+- Age, country, store billing and prohibited-category restrictions must be enforced server-side where applicable.
+- No live regulated payment, wallet custody, escrow, remittance, lending or payout feature without jurisdiction-specific legal review and required provider/regulatory approval.
+
+## 6. Security verification
 Test authentication/session expiry, authorization boundaries, private messages/media, privacy settings, AI scope/tool permissions, malicious inputs/uploads, rate limits, webhook signature/replay, duplicate/delayed provider events, concurrent inventory, payout/refund races, audit logs, deletion/retention, failure and recovery. Review dependencies and known vulnerabilities before release.
