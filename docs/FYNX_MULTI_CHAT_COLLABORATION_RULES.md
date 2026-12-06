@@ -1,0 +1,137 @@
+# FYNX 2.0 — Multi-Chat Collaboration and Workstream Rules
+
+Status: Governing rules for every ChatGPT conversation, agent or contributor working on FYNX 2.0.
+Applies to planning, research, design, implementation, testing, release and operations.
+
+## 1. One project, one source of truth
+- The GitHub repository `greyhoundshop073-coder/FYNX-2.0` on `main` is the shared project record. The old `greyhoundshop073-coder/FYNX` repository remains reference-only and must not be changed.
+- The canonical master specification, feature register, navigation map, architecture decisions, decision log, roadmap, compliance register and these collaboration rules govern all chats.
+- Chat history is not the source of truth. A decision, requirement, discovery or completed task that matters must be written into the appropriate repository document or code and committed.
+- No chat may silently create a competing plan, duplicate feature, alternative master document or conflicting implementation.
+- If a chat discovers a conflict, it must stop the affected work, identify the exact conflicting records and ask the Project Lead chat to reconcile them. Do not guess which instruction wins.
+
+## 2. Chat structure and how many to use
+
+### Planning and foundation phase — use 3 chats
+1. **Chat 1: Project Lead / Control Tower (this primary project chat).** Owns the master plan, priorities, decisions, task assignments, cross-chat dependencies, integration, user updates and final acceptance. It alone coordinates shared scope and decides when work is ready to split or merge.
+2. **Chat 2: Product, UX and Design.** Owns research and proposals for user journeys, feature completeness, navigation, screen maps, interaction patterns, design system, accessibility and visual acceptance criteria. It does not independently change canonical scope or overwrite the master specification.
+3. **Chat 3: Architecture, Security and Compliance.** Owns technical comparisons/POCs, backend and data contracts, security/privacy threat analysis, provider/platform/legal applicability research, architecture options and technical risk findings. It does not select a legally consequential market/payment model on the user's behalf.
+
+Only the Project Lead closes Phase 0 and approves the baseline. Product and architecture findings are proposals until reconciled and recorded.
+
+### Implementation and release phase — use 6 chats total
+Keep Chat 1 as Project Lead / Control Tower and activate five specialist chats only when their dependencies and interfaces are stable:
+4. **Mobile App and Design System:** mobile shell, navigation, reusable components, responsive screens, accessibility and client-side journeys.
+5. **Backend, Data and Infrastructure:** APIs, authorization, database, storage, jobs, realtime, observability and deployment infrastructure.
+6. **Social, Messaging and Marketplace:** social graph/content, chat, media journeys, product catalogue, seller/buyer journeys and connected commerce capabilities.
+7. **AI and Integrations:** assistant, AI Studio, tool registry, model/provider integrations, voice, permissions, metering and safety.
+8. **QA, Security, Compliance and Release:** independent test strategy, regression, device/build verification, threat/privacy review, store/provider gates, release evidence and operational readiness.
+
+The six-chat execution structure is a maximum, not a requirement to keep every chat active. Do not open all specialist chats prematurely. A specialist may cover more than one related domain if work volume is small. The Project Lead may split a specialist only when parallel work can proceed without overlapping ownership.
+
+## 3. Every chat must use focused, high-effort working practice
+- At the start of a substantial task, use ChatGPT Think mode when it is available to the user. If it is not available, still work carefully and systematically; do not pretend the mode was enabled.
+- Read this collaboration rule and the relevant current repository documents before doing work. Do not rely on a copied old chat summary if the current repository has changed.
+- Treat the assigned task as work to finish, not merely discuss. Investigate, make routine technical decisions, execute the agreed scope, verify it and provide evidence.
+- Do not stop at a plan, mockup, button shell, partial screen, isolated API or untested code when the assignment requires a complete feature.
+- Do not silently narrow the task, skip difficult connected paths, or leave unfinished work scattered across unrelated commits.
+- If blocked by a real dependency, permission, unavailable tool or user decision, finish all independent work that can safely be completed, document the blocker precisely and hand over a clean, usable state.
+- Do not claim work, tests, builds, screenshots, deployments or approvals that have not actually happened.
+
+ChatGPT mode is selected by the user in the product interface; these project rules cannot force a particular model mode. The required working standard applies regardless of mode.
+
+## 4. Assignment contract — no work starts without a clear boundary
+Every task sent to a specialist chat must state:
+1. Task ID and title.
+2. Desired user outcome and reason.
+3. Exact scope and explicit out-of-scope items.
+4. Canonical specification/feature IDs and decisions to follow.
+5. Files, modules, screens, APIs or components the chat owns.
+6. Dependencies and interfaces it must not change unilaterally.
+7. Required connected journeys and failure/abuse/accessibility cases.
+8. Acceptance criteria and required tests/evidence.
+9. Branch/commit/PR or documentation handoff expectation.
+10. Definition of complete and any release gate.
+
+The Project Lead assigns one owner per task and one owner per file/module during a work batch. Two chats must not edit the same file or implementation surface simultaneously unless the Project Lead explicitly coordinates a shared change.
+
+## 5. Ownership, boundaries and no scattered work
+- Each specialist owns its assigned work from investigation through implementation, tests, documentation and handoff.
+- Complete a coherent vertical slice wherever possible: UI → client state → API/realtime → server authorization → database/provider → updated UI → failure recovery → tests.
+- Do not split a single user journey across chats unless the contracts are explicitly defined and the Project Lead tracks the integration.
+- Shared contracts (API schemas, event names, data ownership, navigation routes, design tokens, permissions) must be agreed and recorded before parallel implementation.
+- Do not create duplicate components, endpoints, tables, design systems, feature flags or documentation for the same responsibility.
+- Keep commits focused on one coherent task. Avoid a stream of tiny commits for fragments that could be delivered as one safe, reviewable batch. Do not combine unrelated risky changes into one giant commit.
+- A specialist must not change another specialist's owned files, public contracts or decisions without first coordinating through the Project Lead.
+- Never leave half-integrated branches, undocumented local changes or ambiguous ownership. A handoff must say exactly what is complete, what remains and how to verify it.
+
+## 6. Immediate rule-following and escalation
+Whenever a chat receives a FYNX task, it must immediately:
+1. Identify itself as the assigned workstream and confirm the task boundary.
+2. Read the governing project rules and relevant current source-of-truth documents.
+3. Check current branch/HEAD and existing implementation before editing.
+4. Record newly discovered requirements, conflicts, dependencies and risks.
+5. Follow the engineering, security, UI and compliance rules applicable to the task.
+6. Begin the actual work without asking the user to repeat information already in the repository.
+7. Escalate only genuine product/business/legal decisions, missing permissions or blocking dependencies.
+
+If any instruction conflicts with safety, law, platform policy, provider terms or security rules, stop the affected action, explain the conflict and propose a compliant route. A task deadline never authorizes bypassing a required gate.
+
+## 7. Shared handoff protocol
+A specialist chat must provide a handoff in this exact structure:
+
+- **Task ID / workstream**
+- **Status:** GREEN / YELLOW / RED / BLOCKED
+- **What was delivered:** exact features, files and user journeys
+- **Repository evidence:** branch, commit SHA, PR or document link
+- **Verification:** exact commands/checks, results, workflow run links, device/build/runtime evidence
+- **Known defects or gaps:** explicit list; write “None found in tested scope” only when supported
+- **Dependencies/contracts changed:** exact details and compatibility notes
+- **Decisions needed:** only genuine user/Project Lead decisions
+- **Next safe action:** one concrete next step
+
+A chat must not call work GREEN merely because it pushed a commit or a build passed. Use the project's completion states: GREEN means the complete assigned scope and required evidence pass; YELLOW means partially complete or incompletely verified; RED means broken or incorrect; BLOCKED means a named external dependency prevents safe continuation.
+
+## 8. Integration and merge gate
+The Project Lead:
+- checks the handoff against the assignment and canonical feature register;
+- fetches and reviews the actual diff and exact commit;
+- checks ownership boundaries, duplicate work, API/data/navigation/design contract compatibility;
+- runs or verifies required CI and regression checks;
+- checks relevant compliance and security gates;
+- resolves integration defects before accepting the work;
+- updates the master specification, feature register, roadmap and decision log where required;
+- marks the task status and assigns the next dependency-ready task.
+
+A specialist's report is not proof by itself. The repository, tests, workflow results and runtime evidence are authoritative.
+
+## 9. Work queue and continuity
+Maintain a single prioritized work queue in the Project Lead chat and repository. Each task has one status: BACKLOG, READY, IN PROGRESS, BLOCKED, REVIEW, DONE or DEFERRED.
+- READY tasks have complete scope, owner, dependencies and acceptance criteria.
+- IN PROGRESS tasks have one accountable owner.
+- BLOCKED tasks name the exact blocker and independent work that can continue.
+- REVIEW tasks have a complete handoff and are awaiting integration/acceptance.
+- DONE tasks have accepted evidence and repository updates.
+- DEFERRED tasks retain rationale and a revisit trigger; they are not silently forgotten.
+At the end of a session, the Project Lead records current HEAD, completed tasks, active owners, blockers and the next dependency-ready tasks in the repository or canonical work queue. New chats must read this record before continuing.
+
+## 10. User communication and sharing work
+- The Project Lead tells the user when a task is ready to be shared with another chat, why it is ready, which chat to open, and provides the complete copy-and-paste assignment.
+- Do not ask the user to distribute work before interfaces and ownership are ready.
+- The user should not need to manually explain project history to each chat. Give each new chat a self-contained assignment with links to the governing repository documents.
+- Report meaningful milestones, blockers and decisions; do not flood the user with routine internal chatter.
+- Ask the user only for decisions that materially affect product direction, legal/business commitments, money movement, launch markets or other matters that cannot safely be inferred.
+- The Project Lead remains accountable for ensuring that all chat outputs become one coherent FYNX product, not disconnected pieces.
+
+## 11. Copy-and-paste opening instruction for every new FYNX chat
+
+You are a specialist working on FYNX 2.0. Your assigned task is the only scope you own; do not create a competing project plan or modify another workstream's files/contracts without coordination. Before work, read:
+- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/main/docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md
+- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/main/docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md
+- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/main/docs/FYNX_2.0_MASTER_SPECIFICATION.md
+- the relevant feature, design, architecture, security and compliance documents named in your assignment.
+
+Use Think mode when available. Investigate the current repository state; do not rely on stale chat history. Finish the complete assigned scope end to end, including related journeys, backend/data/security behavior, failure states, tests and evidence. Do not leave fake controls, disconnected code, undocumented gaps or scattered partial work. Respect file ownership and shared contracts. Record decisions and discoveries in the proper canonical documents. Do not claim unverified success. If blocked, finish safe independent work and provide a precise handoff using section 7. The Project Lead / Control Tower chat owns cross-workstream coordination and acceptance.
+
+## 12. Change control
+These rules may be improved, but changes must be recorded in the decision log and reviewed by the Project Lead. A chat cannot waive the collaboration, security, compliance or evidence requirements for convenience.
