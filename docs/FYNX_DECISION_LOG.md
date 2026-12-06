@@ -19,3 +19,8 @@
 | DEC-015 | AI Studio | Photo editing, image/video generation and creative scope | Open |
 | DEC-016 | Calls | Voice/video call release placement | Open |
 | DEC-017 | Checkout | Checkout/escrow/payment release scope depends on providers/compliance | Open |
+| DEC-018 | Compliance baseline | Adopt a living compliance register covering app stores, payment providers, privacy/regulation, AI, APIs/SDKs, IP, marketplace, safety and operations | Agreed |
+| DEC-019 | Store billing | Separate digital in-app purchases from physical Marketplace payments; classify every SKU by storefront | Agreed |
+| DEC-020 | Regulated funds | No live Wallet, custody/escrow, transfer or payout until jurisdiction-specific legal review and written provider approval | Agreed |
+| DEC-021 | Privacy/UGC | Consent, deletion, age/safety controls, reporting, blocking and moderation are architecture-level requirements | Agreed |
+| DEC-022 | Vendor governance | Every SDK/provider requires terms, privacy, security, data-transfer and exit review before adoption | Agreed |
