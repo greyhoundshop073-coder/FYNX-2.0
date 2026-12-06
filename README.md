@@ -6,6 +6,7 @@ Fresh-start product foundation. The old FYNX repository is preserved as a refere
 The full initial foundation pack is being committed in this repository. It covers the master product specification, feature register, navigation/screen map, AI ecosystem, mirror-glass responsive design rules, architecture decisions, old-project audit, roadmap and decision log.
 
 ## Mandatory contributor gate
+**Start here:** [FYNX_READ_FIRST.md](FYNX_READ_FIRST.md) is the required first reading for every chat, agent and contributor. No FYNX task begins until its governing-document reading and startup declaration are complete.
 Every chat, agent and contributor must first read the root `AGENTS.md` and the full current governing documents listed there before any FYNX work. Record the documents read, branch/HEAD, task owner and applicable decisions in the task handoff. PRs must complete the governance checklist. A chat summary or filename is not a substitute for reading the current documents.
 
 ## Governing rules (read before implementation)
