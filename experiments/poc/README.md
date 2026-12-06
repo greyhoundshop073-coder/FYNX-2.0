@@ -1,7 +1,39 @@
-# FYNX Phase 0 isolated technical POC
+# Phase 0 Technical POC
 
-Disposable experiments only; not production application code. Synthetic users/media only, mock payments only, local disposable PostgreSQL/Redis only. No cloud resources, real customer data, production credentials, live money, custody, escrow or payouts. Never commit secrets. Old FYNX remains read-only; no old code is copied.
+**Authorization:** DEC-025 (2026-12-06)  
+**Branch:** `poc/phase0-technical-validation`  
+**Status:** IN PROGRESS — isolated experiments only
 
-Workspaces: mobile/expo (React Native + Expo), mobile/flutter (Flutter), backend (NestJS API/worker and queue experiments), evidence (run records). Product/UX owns the shared versioned journey/task script; comparative UX scoring remains blocked until supplied.
+## Boundaries
+- All code in this directory is disposable experimental code.
+- Synthetic fixtures only; mock payment adapter only.
+- No paid/cloud services, production credentials, live payment providers, production data, or merge to `main`.
+- Product/UX owns shared task scripts and expected route/back behavior. Architecture owns technical instrumentation and comparative evidence.
 
-Initial scaffold only: no build, integration/security suite, queue benchmark or device test is claimed as passed. Record exact commit, OS/runner, versions, commands, exit codes and outputs in evidence/POC_RUN_LOG.md.
+## Experiment layout
+- `mobile/expo`: React Native + Expo candidate.
+- `mobile/flutter`: Flutter candidate.
+- `backend`: NestJS API/worker and security/data-integrity tests.
+- `queue`: PostgreSQL-backed job vs Redis/BullMQ benchmark harness and results.
+- `evidence`: pinned toolchains, commands, environment, raw results, defects and recommendation.
+
+## Execution order
+1. Freeze shared task scripts with Product/UX; do not invent UX acceptance behavior.
+2. Build equivalent mobile task slices against the same mock API and synthetic fixtures.
+3. Implement backend security and data-integrity contracts with automated adversarial tests.
+4. Run queue candidates under the same workload; retain raw measurements and limitations.
+5. Run supported clean builds and repeated reliability tests; record unavailable platforms as UNVERIFIED.
+6. Publish recommendation only after all hard gates have evidence.
+
+## Current execution environment
+- Node.js: v22.16.0
+- npm: 10.9.0
+- Git: 2.47.3
+- Flutter SDK: NOT INSTALLED
+- Dart SDK: NOT INSTALLED
+- Docker: NOT INSTALLED
+
+Flutter/Dart and Docker are currently unavailable in this execution environment. Flutter builds and containerized PostgreSQL/Redis parity are therefore blocked/unverified until a permitted runner/toolchain is available. No pass will be inferred.
+
+## Evidence rule
+A source file or successful commit is not a passing test. Every result must include exact command, environment, commit SHA, output/exit status, and tested behavior. Failed, skipped, and unverified checks remain explicit.
