@@ -1,0 +1,32 @@
+# FYNX 2.0 — AI Product Specification
+AI is a core product domain. Capabilities and release placement require provider validation and detailed design.
+
+## AI surfaces
+1. FYNX Assistant with user-scoped conversation history.
+2. Contextual writing in post composer, listings and approved message fields.
+3. AI Shopping Assistant using real catalogue data and access controls.
+4. AI Seller Assistant for listings, replies and authorized shop insights.
+5. AI Search and recommendations, with clear sponsored-result labeling.
+6. AI Voice: speech input/output and possible realtime conversation.
+7. AI Studio: creative workspace; exact scope of writing, photo editing, video editing, generation and templates remains open.
+8. AI History and Files with user controls and retention rules.
+9. AI Settings for privacy, consent, usage, connected tools and capability availability.
+
+## Integration examples
+- Suggest captions; user reviews before publishing.
+- Suggest product descriptions/attributes; seller verifies accuracy.
+- Natural-language shopping search returns actual catalogue items.
+- Draft message text but never send without confirmation.
+- Summarize only analytics the seller is authorized to see.
+
+## Safety and privacy
+Consequential actions (send, publish, list, change settings, initiate payment) require explicit confirmation. AI cannot bypass server authorization or access unrelated private data. Disclose provider processing, define retention/deletion, minimize sensitive context, validate tool schemas/output, rate-limit, audit actions and provide fallback when AI is unavailable.
+
+## Technical building blocks
+AI gateway/provider abstraction, task-based model routing, scoped conversation store, authorized retrieval, permissioned tool registry, streaming/cancellation, usage metering, safety evaluations and privacy-aware observability.
+
+## Open decisions
+AI Studio exact scope; image/video generation; Release 1 features; model/provider and fallback; voice provider/cost/latency; history defaults and retention; quotas/tiers; regional data processing.
+
+## Old-plan conflict
+Old FYNX build documentation excludes AI image/video generation while mentioning AI creation assistance and an AI photo editor. FYNX 2.0 must explicitly resolve what AI Studio means rather than silently include or exclude these capabilities.
