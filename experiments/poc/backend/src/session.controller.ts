@@ -10,8 +10,8 @@ export class SessionController {
   constructor(private readonly sessions: SessionService) {}
 
   @Get('me')
-  me(@Headers('authorization') authorization?: string) {
-    const session = this.sessions.authenticate(bearerToken(authorization));
+  async me(@Headers('authorization') authorization?: string) {
+    const session = await this.sessions.authenticate(bearerToken(authorization));
     return { subjectId: session.subjectId, synthetic: true };
   }
 
@@ -21,7 +21,7 @@ export class SessionController {
   }
 
   @Get('users/:ownerId/private')
-  privateResource(
+  async privateResource(
     @Param('ownerId') ownerId: string,
     @Headers('authorization') authorization?: string,
   ) {
