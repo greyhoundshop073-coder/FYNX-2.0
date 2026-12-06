@@ -1,41 +1,79 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { Injectable, OnModuleInit, Optional, UnauthorizedException } from '@nestjs/common';
+import { PostgresPoolService } from './postgres-pool.service';
 
-export type SyntheticSession = {
-  subjectId: string;
-  expiresAt: number;
-  revoked: boolean;
-};
+export type SyntheticSession = { subjectId: string; expiresAt: number; revoked: boolean };
+const DEMO_SESSIONS: Array<[string, SyntheticSession]> = [
+  ['demo-token-user-a', { subjectId: 'user-a', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
+  ['demo-token-user-b', { subjectId: 'user-b', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
+  ['demo-token-user-c', { subjectId: 'user-c', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
+  ['demo-token-expired', { subjectId: 'user-a', expiresAt: 0, revoked: false }],
+  ['demo-token-revoked', { subjectId: 'user-a', expiresAt: Number.MAX_SAFE_INTEGER, revoked: true }],
+];
+function tokenHash(token: string): string {
+  return createHash('sha256').update(token, 'utf8').digest('hex');
+}
 
 @Injectable()
-export class SessionService {
-  private readonly sessions = new Map<string, SyntheticSession>([
-    ['demo-token-user-a', { subjectId: 'user-a', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
-    ['demo-token-user-b', { subjectId: 'user-b', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
-    ['demo-token-user-c', { subjectId: 'user-c', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
-    ['demo-token-expired', { subjectId: 'user-a', expiresAt: 0, revoked: false }],
-    ['demo-token-revoked', { subjectId: 'user-a', expiresAt: Number.MAX_SAFE_INTEGER, revoked: true }],
-  ]);
-
-  authenticate(token: string | undefined): SyntheticSession {
+export class SessionService implements OnModuleInit {
+  private readonly sessions = new Map<string, SyntheticSession>(DEMO_SESSIONS);
+  private readonly persistent: boolean;
+  constructor(@Optional() private readonly database?: PostgresPoolService) {
+    this.persistent = process.env.POC_MODE === 'true' && Boolean(process.env.DATABASE_URL) && Boolean(database);
+  }
+  async onModuleInit(): Promise<void> {
+    if (!this.persistent || !this.database) return;
+    await this.database.pool.query(`
+      CREATE TABLE IF NOT EXISTS public.fynx_poc_sessions (
+        token_hash char(64) PRIMARY KEY, subject_id text NOT NULL,
+        expires_at_ms bigint NOT NULL, revoked boolean NOT NULL DEFAULT false,
+        created_at timestamptz NOT NULL DEFAULT now(), revoked_at timestamptz
+      )`);
+    for (const [token, session] of DEMO_SESSIONS) {
+      await this.database.pool.query(
+        `INSERT INTO public.fynx_poc_sessions (token_hash, subject_id, expires_at_ms, revoked)
+         VALUES ($1, $2, $3, $4) ON CONFLICT (token_hash) DO NOTHING`,
+        [tokenHash(token), session.subjectId, String(session.expiresAt), session.revoked],
+      );
+    }
+  }
+  async authenticate(token: string | undefined): Promise<SyntheticSession> {
     if (!token) throw new UnauthorizedException('Missing synthetic bearer token');
+    if (this.persistent && this.database) {
+      const result = await this.database.pool.query<{subject_id:string;expires_at_ms:string;revoked:boolean}>(
+        `SELECT subject_id, expires_at_ms, revoked FROM public.fynx_poc_sessions WHERE token_hash = $1`,
+        [tokenHash(token)],
+      );
+      const row = result.rows[0];
+      if (!row || row.revoked || Number(row.expires_at_ms) <= Date.now()) {
+        throw new UnauthorizedException('Invalid, expired or revoked session');
+      }
+      return { subjectId: row.subject_id, expiresAt: Number(row.expires_at_ms), revoked: row.revoked };
+    }
     const session = this.sessions.get(token);
     if (!session || session.revoked || session.expiresAt <= Date.now()) {
       throw new UnauthorizedException('Invalid, expired or revoked session');
     }
-    return session;
+    return { ...session };
   }
-
-  revokeCurrentSession(token: string | undefined): { revoked: true } {
-    const session = this.authenticate(token);
-    session.revoked = true;
+  async revokeCurrentSession(token: string | undefined): Promise<{revoked:true}> {
+    await this.authenticate(token);
+    if (this.persistent && this.database && token) {
+      const result = await this.database.pool.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false AND expires_at_ms > $2`,
+        [tokenHash(token), String(Date.now())],
+      );
+      if (result.rowCount !== 1) throw new UnauthorizedException('Session is no longer active');
+    } else if (token) {
+      const session = this.sessions.get(token);
+      if (session) session.revoked = true;
+    }
     return { revoked: true };
   }
-
-  getPrivateResource(ownerId: string, token: string | undefined) {
-    const session = this.authenticate(token);
-    if (session.subjectId !== ownerId) {
-      throw new UnauthorizedException('Resource is not accessible to this principal');
-    }
+  async getPrivateResource(ownerId: string, token: string | undefined) {
+    const session = await this.authenticate(token);
+    if (session.subjectId !== ownerId) throw new UnauthorizedException('Resource is not accessible to this principal');
     return { ownerId, resourceId: `private-${ownerId}`, synthetic: true };
   }
 }
