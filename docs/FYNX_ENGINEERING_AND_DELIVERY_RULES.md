@@ -77,7 +77,16 @@ A generated mockup or old screenshot is not proof of runtime implementation.
 ## 7. Navigation and interaction
 For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTURE BACK → EXACT PREVIOUS DESTINATION with state preserved. No unexpected Home jumps, loops, dead ends, duplicate routes, lost drafts or unexplained reloads. Navigation is part of the feature, not polish.
 
-## 8. Security and collaboration
+## 8. Compliance and external-platform gate
+- `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md` is a governing project document. Every feature specification and implementation batch must identify applicable laws, storefront rules, provider contracts, API/SDK terms, data obligations and required evidence.
+- Do not add a provider, SDK, API scope, monetization path, content category or country without the required due diligence and policy review.
+- Classify every monetized SKU and transaction by platform, storefront and physical/digital nature before implementing payment routing.
+- Account deletion, privacy rights, consent, age/region eligibility, UGC moderation, IP complaints, user support and incident response must be implemented as real end-to-end capabilities.
+- Regulated financial activity, live custody/escrow, wallet funding/withdrawals and seller payouts remain disabled until applicable legal review and written provider approval are recorded.
+- A feature cannot be marked GREEN if a relevant legal, store, provider, privacy, safety or operational gate is unknown, failed or unowned. Record any permitted launch limitation explicitly.
+- Re-check living policies before store submissions and material provider/model/SDK/country changes; update the register and decision log with evidence.
+
+## 9. Security and collaboration
 - Backend is authoritative for identity, ownership, privacy, permissions, money and other consequential state.
 - No API/provider secrets in mobile binaries or client code.
 - Never bypass authorization, webhook verification, payment protection, ownership or privacy for testing convenience.
