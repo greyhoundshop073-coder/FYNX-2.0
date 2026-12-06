@@ -7,7 +7,7 @@
     "start": "nest start",
     "start:worker": "node dist/worker.js",
     "test": "jest --runInBand",
-    "test:security": "jest --runInBand --testPathPattern=security",
+    "test:security": "jest --runInBand --testPathPatterns=security",
     "benchmark:queues": "tsx src/queue-benchmark.ts",
     "typecheck": "tsc --noEmit"
   },
