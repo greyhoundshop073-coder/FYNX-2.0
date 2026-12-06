@@ -333,3 +333,54 @@ Single-run synthetic no-op measurements, specific to this hosted runner and pinn
   - Database triggers block UPDATE and DELETE of posted journal headers and entries; an inserted `posting_xid` plus a BEFORE INSERT trigger prevents adding rows to a previously committed journal.
 - This is a ledger integrity proof only, not a wallet, payment, escrow, custody or payout implementation.
 - **Status: pending validation** at the next CI run. No passing result is claimed yet.
+
+
+## Run #41 / #42 — double-entry ledger database invariants passed
+
+- Exact tested code commit: `ea1f0d8e6719402b4129d03349eee869776ca359`.
+- Push run #41: `47698846572` — all four jobs passed.
+- Pull-request run #42: `47698850748` — all four jobs passed.
+- Jobs: backend, Expo, Flutter and PostgreSQL/Redis.
+- PostgreSQL/Redis job ID: `146237995234`.
+
+### Ledger integration evidence
+
+`npm run test:ledger` passed against PostgreSQL 17.6:
+
+- Application posting rejected an unbalanced debit/credit payload before a journal header or entries were created.
+- A deferred PostgreSQL constraint trigger rejected a direct SQL transaction that tried to commit a journal containing only one debit.
+- 32 concurrent identical posting requests with the same idempotency key produced one journal and two balanced entries.
+- Reusing that key with a different amount/request fingerprint was rejected.
+- An `xid8` posting transaction marker plus a BEFORE INSERT trigger rejected adding ledger rows after the journal-creation transaction.
+- Append-only triggers rejected UPDATE and DELETE of posted journal data.
+- Final query confirmed the two entries remained unchanged and balanced.
+- Output marker: `POSTGRES_LEDGER_RESULT=PASS`.
+
+This proves a narrow append-only double-entry journal invariant using integer minor units. It is not a wallet, funds custody, payment processor, escrow or seller payout implementation; no funds move.
+
+### All test groups passed at this commit
+
+- Inventory/transaction checks: final unit reserved once under 40 concurrent attempts; idempotency replay suppressed; insufficient-stock transaction rolled back; 40 duplicate event deliveries produced one effect.
+- Messaging checks: membership authorization, 32 concurrent duplicate sends resulting in one durable message and one outbox event, ordered cursor catch-up, duplicate suppression and membership revocation.
+- Ledger checks: balance, direct-SQL deferred database constraint, concurrent idempotency, idempotency conflict and insert/update/delete immutability.
+- Queue reliability: pg-boss and BullMQ both recovered a queued job with a fresh worker and retried after one intentional failure.
+- Backend: TypeScript, 3 Jest suites / 14 security+HTTP tests, 5 domain contract tests and fixture parity.
+- Expo: typecheck and Android JavaScript bundle export.
+- Flutter: Flutter 3.38.1 / Dart 3.10.0 analysis and 3 widget tests.
+
+### Run #42 queue smoke measurements
+
+| Adapter | Jobs | Concurrency | Enqueue | End-to-end | Throughput | p50 | p95 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PostgreSQL + pg-boss 10.3.2 | 250 | 8 | 229 ms | 16,249 ms | 15.39 jobs/s | 8,102 ms | 15,032 ms | 16,003 ms |
+| Redis + BullMQ 5.58.5 | 250 | 8 | 179 ms | 204 ms | 1,225.49 jobs/s | 2 ms | 6 ms | 15 ms |
+
+This is a one-run, runner-specific synthetic no-op workload. Polling interval, hosted runner and container conditions materially affect measurements; no production queue decision is made.
+
+- Pull-request workflow: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47698850748
+- Raw benchmark artifact: `fynx-poc-queue-benchmark-47698850748`
+- Artifact ID: `16008302816` (590 bytes; Actions artifact retention is 7 days).
+
+### Status update
+
+The ledger test's previously recorded pending status is now resolved by runs #41 and #42. Current verified database coverage includes inventory, message persistence/outbox and double-entry journal invariants. Mobile end-to-end parity, platform media/deep links, persistent session lifecycle, real realtime delivery, OS process-kill recovery and database/Redis service outage/failover remain open.
