@@ -129,6 +129,18 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     expect(duplicate.duplicate).toBe(true);
     expect(duplicate.message.id).toBe(first.message.id);
 
+    const changedBody = await http('POST', endpoint, 'demo-token-user-a', {
+      ...payload,
+      body: 'Changed content must not reuse the original idempotency key',
+    });
+    expect(changedBody.status).toBe(409);
+
+    const changedProduct = await http('POST', endpoint, 'demo-token-user-a', {
+      ...payload,
+      contextProductId: 'PRODUCT-B',
+    });
+    expect(changedProduct.status).toBe(409);
+
     const outbox = await ddlPool.query(
       `SELECT count(*)::int AS count, min(event_type) AS event_type
        FROM ${table('outbox')} WHERE aggregate_id = $1`,
