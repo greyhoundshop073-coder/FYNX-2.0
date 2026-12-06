@@ -34,7 +34,7 @@ export class MessagingController {
     @Headers('authorization') authorization: string | undefined,
     @Body() payload: MessagePayload,
   ) {
-    const session = this.sessions.authenticate(bearerToken(authorization));
+    const session = await this.sessions.authenticate(bearerToken(authorization));
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new BadRequestException('Message payload must be an object');
     }
