@@ -42,7 +42,7 @@ Status: inventory baseline; release placement needs review. V means mentioned in
 | GLO-001 | Platform | Locale, language, currency, timezone | Proposed |
 | OBS-001 | Platform | Logs, metrics, traces, crash and service health | Proposed |
 
-Each feature must be expanded using the full feature specification template in the master specification. Old-repository mentions are not proof of working functionality.
+Every feature must follow FYNX_ENGINEERING_AND_DELIVERY_RULES.md, FYNX_UI_NAVIGATION_INTERACTION_RULES.md and FYNX_SECURITY_PRIVACY_AI_RULES.md. Each feature must be expanded using the full feature specification template in the master specification. Old-repository mentions are not proof of working functionality.
 
 ## Expanded feature inventory — all product sessions
 The entries below ensure the register covers the complete product, not only the latest Marketplace and AI discussions. These are planned capabilities; release priority and implementation status must be tracked separately.
