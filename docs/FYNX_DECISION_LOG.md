@@ -25,3 +25,4 @@
 | DEC-021 | Privacy/UGC | Consent, deletion, age/safety controls, reporting, blocking and moderation are architecture-level requirements | Agreed |
 | DEC-022 | Vendor governance | Every SDK/provider requires terms, privacy, security, data-transfer and exit review before adoption | Agreed |
 | DEC-023 | Multi-chat collaboration | One Project Lead chat controls the source of truth; use three chats during Phase 0 and up to six total during implementation, with explicit task/file ownership and verified handoffs | Agreed |
+| DEC-024 | Old FYNX experience retention | Every relevant session/workstream must inspect old-project evidence and classify prior capabilities ADOPT/ADAPT/REJECT/INVESTIGATE, preserving valuable outcomes without blind copying | Agreed |
