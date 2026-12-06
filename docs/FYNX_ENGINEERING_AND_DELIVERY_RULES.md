@@ -14,10 +14,10 @@ Status: Governing project rules. Adapted from the old FYNX repository's AGENTS.m
 - Money Planner, budget calendars and personal task management are excluded from initial FYNX 2.0 scope. Wallet is a separate planned financial system and remains in scope.
 - Conventional voice/video calls are currently proposed for a later release; AI voice is a separate capability and remains in the AI plan.
 
-## 2. Preserve old FYNX experience without blind copying
+## 3. Preserve old FYNX experience without blind copying
 For every feature with a predecessor or related behavior in the old FYNX app, consult `docs/FYNX_OLD_REPOSITORY_AUDIT.md` and `docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md` before designing or coding. Inspect relevant old source, tests, contracts and runtime evidence where available. Explicitly classify useful prior behavior as ADOPT, ADAPT, REJECT or INVESTIGATE and record evidence/reasons. Preserve proven user outcomes, workflows, edge cases and security/business rules; do not blindly copy old UI, styling, architecture, providers or unverified code. Compare old and new journeys to prevent accidental loss of valuable capabilities. Mark uncertain behavior for investigation rather than guessing. This is required in every session/workstream where prior FYNX experience is relevant; the old repository remains read-only.
 
-## 3. Investigate before coding
+## 4. Investigate before coding
 Before each implementation batch:
 1. Confirm repository, branch, current HEAD, scope and files owned by the workstream.
 2. Read the relevant FYNX 2.0 specifications and decision log.
