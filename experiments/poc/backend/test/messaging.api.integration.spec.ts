@@ -150,6 +150,36 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     expect(outbox.rows[0].event_type).toBe('message.created');
   });
 
+  it('serializes concurrent duplicate HTTP submissions into one durable message and outbox event', async () => {
+    const payload = {
+      idempotencyKey: 'http-concurrent-user-a-message-1',
+      body: 'Concurrent synthetic message from USER-A',
+      contextProductId: 'PRODUCT-A',
+    };
+    const responses = await Promise.all(
+      Array.from({ length: 16 }, () => http('POST', endpoint, 'demo-token-user-a', payload)),
+    );
+    expect(responses.every((response) => response.status === 201)).toBe(true);
+
+    const results = await Promise.all(
+      responses.map(async (response) => response.json() as Promise<{
+        message: { id: string };
+        duplicate: boolean;
+      }>),
+    );
+    expect(results.filter((result) => !result.duplicate)).toHaveLength(1);
+    expect(new Set(results.map((result) => result.message.id)).size).toBe(1);
+
+    const persisted = await ddlPool.query(
+      `SELECT
+        (SELECT count(*)::int FROM ${table('messages')} WHERE idempotency_key = $1) AS messages,
+        (SELECT count(*)::int FROM ${table('outbox')} WHERE event_type = 'message.created'
+          AND aggregate_id = (SELECT id::text FROM ${table('messages')} WHERE idempotency_key = $1)) AS outbox`,
+      [payload.idempotencyKey],
+    );
+    expect(persisted.rows[0]).toMatchObject({ messages: 1, outbox: 1 });
+  });
+
   it('supports authorized reads and cursor-based reconnect catch-up', async () => {
     const firstReadResponse = await http('GET', endpoint, 'demo-token-user-b');
     expect(firstReadResponse.status).toBe(200);
