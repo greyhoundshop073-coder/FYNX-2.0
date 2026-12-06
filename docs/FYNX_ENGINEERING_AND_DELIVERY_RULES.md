@@ -86,7 +86,15 @@ For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTUR
 - A feature cannot be marked GREEN if a relevant legal, store, provider, privacy, safety or operational gate is unknown, failed or unowned. Record any permitted launch limitation explicitly.
 - Re-check living policies before store submissions and material provider/model/SDK/country changes; update the register and decision log with evidence.
 
-## 9. Security and collaboration
+## 9. Multi-chat collaboration and ownership
+- `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md` governs every ChatGPT chat/workstream working on FYNX 2.0.
+- Use one Project Lead / Control Tower chat as the sole coordinator and canonical decision integrator. Use three chats during Phase 0 (Project Lead, Product/UX, Architecture/Security/Compliance); expand to six total during implementation only when interfaces and dependencies are stable.
+- Every specialist receives a written task contract, one accountable owner, explicit file/module boundaries, dependencies, acceptance criteria and evidence requirements before starting.
+- No parallel editing of the same files or unilateral changes to shared contracts. Record durable discoveries and decisions in the repository, not only in chat history.
+- Specialists finish their assigned scope end to end, provide the required handoff, and never leave undocumented partial work. The Project Lead reviews diffs, verifies evidence, integrates changes and updates canonical planning records.
+- Use Think mode when available for substantial work; the project rules apply regardless of mode and do not claim to control the ChatGPT mode selector.
+
+## 10. Security and collaboration
 - Backend is authoritative for identity, ownership, privacy, permissions, money and other consequential state.
 - No API/provider secrets in mobile binaries or client code.
 - Never bypass authorization, webhook verification, payment protection, ownership or privacy for testing convenience.
