@@ -1,0 +1,224 @@
+# FYNX 2.0 — Phase 0 Cross-Workstream Reconciliation and POC Readiness
+
+**Workstream:** Project coordination support / Architecture, Security and Compliance  
+**Date:** 2026-12-06  
+**Status:** YELLOW — review package and controlled POC plan; not an approved baseline  
+**Base:** `main` at `ee98d7437d3abe5ca588a640bc7d31ccfcb3b9c3`  
+**Related proposals:** Product/UX PR #1; Architecture/Security/Compliance PR #2
+
+> This is a coordination artifact. It does not amend canonical specifications or approve production implementation. Project Lead retains authority to reconcile and approve Phase 0 decisions.
+
+## 1. Purpose and current repository evidence
+
+This review connects the two specialist Phase 0 proposals and turns their recommendations into one controlled next-work package.
+
+Verified repository state at review:
+- `main` contains the governing documentation and no mobile/backend application implementation.
+- The repository root contains `.github/`, `README.md` and `docs/`; there is no existing app or API source tree to extend.
+- Product/UX PR #1 adds one research document only: `docs/research/FYNX_PRODUCT_UX_PHASE0_ROUTE_JOURNEY_PROPOSAL.md` (578 lines).
+- Architecture PR #2 adds one research document only: `docs/research/FYNX_ARCHITECTURE_SECURITY_COMPLIANCE_PHASE0_REPORT.md` (569 lines).
+- Both PRs are open drafts targeting `main`; both are mergeable/clean at the time checked.
+- The FYNX foundation Actions workflow completed successfully for both proposal commits.
+- No POC, app build, API test, device test, security test, legal review or provider approval has been executed by these reports.
+
+The green foundation check validates the repository's configured foundation workflow; it does not validate either proposal's technical recommendations or prove an application works.
+
+## 2. Cross-workstream reconciliation
+
+### 2.1 Compatible recommendations
+
+| Topic | Product/UX proposal | Architecture proposal | Reconciled direction |
+|---|---|---|---|
+| Canonical navigation | One route per destination, exact return behavior, role-aware access | Mobile POC must exercise nested navigation, system back and deep links | Use one shared scripted journey suite for both navigation candidates and both mobile frameworks |
+| Marketplace | Product detail is canonical; product-linked chat is contextual, not authoritative | Catalogue, Orders, Payments and Wallet/Ledger have separate ownership | Keep canonical listing identity and explicit module ownership; chat never becomes price/stock/order authority |
+| Seller experience | Seller Centre is a role-aware workspace, not automatically a primary tab | Separate seller/catalogue/order responsibilities and server-side authorization | Test seller access from both shell options; enforce shop membership/role on server |
+| Create and media | Home Create retains the three agreed intents: Post, Status, Marketplace; media is contextual | Shared Media capability owns upload lifecycle and processing | Keep camera/gallery as a reusable capability invoked from relevant flows, not a new Home Create intent |
+| Wallet and checkout | Wallet is a distinct route; transaction screens must show authoritative server states | Custody, escrow, payout and live wallet operations are gated | POC uses mock provider/test data only; no live money, custody or claims of escrow |
+| AI | Consequential actions need user review/confirmation | AI tools are authenticated, scoped server capabilities | POC must prove authorization and explicit confirmation for any consequential tool action |
+| Old FYNX | Preserve proven user outcomes; do not copy UI blindly | Adopt/adapt/reject/investigate old patterns; source is not runtime proof | Old repository remains read-only; record capability-level lessons and regression intent |
+
+### 2.2 Decisions that remain OPEN
+
+1. Five-tab versus six-tab primary navigation.
+2. React Native + Expo versus Flutter.
+3. Backend framework details and queue technology. NestJS modular monolith is the preferred candidate, not an approved final decision; PostgreSQL-backed jobs must be compared with Redis/BullMQ using evidence.
+4. E2EE policy and its impact on server-side search, moderation, AI context, history and recovery.
+5. Launch market/currency and legal/provider scope.
+6. Wallet operations, custody/protected-funds model and seller payout model.
+7. Age policy, child-safety controls and moderation operating ownership.
+8. AI Studio first-release capability boundary and AI vendor/data terms.
+9. Release 1 slice, team capacity and rollout cohort.
+
+No item above should be silently inferred from the user's location, an old provider integration, or the presence of a route in a proposal.
+
+### 2.3 UX-to-architecture contract gaps to close during POC
+
+- Define typed route parameters and canonical entity IDs for notification/deep-link entry, including cold start, warm start, expired session, deleted target and permission changes.
+- Ensure the same authorization rules apply to screen entry, API requests, WebSocket subscription and event delivery.
+- Define state ownership for filters, scroll position, drafts, cart and selected identity so back/return behavior is deterministic.
+- Test localization with long strings and Nigerian language expansion; ensure the architecture has locale-aware formatting and server/client language negotiation without hardcoding language assumptions.
+- Define deletion propagation across PostgreSQL, R2, search indexes, logs, AI provider data and backups; UX deletion confirmation must match actual deletion/retention behavior.
+- Specify the minimum moderation/report/block/appeal operation needed for any UGC pilot; a UI route without an assigned operator and case workflow is not a complete capability.
+- Define the data contract for product-linked chat: listing reference is contextual; authoritative listing price, stock and transaction status are fetched from their owning services.
+- Agree a single shared list of critical journeys and route IDs before scoring mobile candidates.
+
+## 3. POC principles and isolation
+
+The repository currently has no app/API implementation. Therefore POCs must be explicitly isolated experiments, not the first production app disguised as a spike.
+
+Rules:
+- Create dedicated POC directories/branches only after Project Lead approves the POC contract and named owners.
+- Never merge experimental dependencies, sample credentials, test data or temporary shortcuts into `main` as production defaults.
+- Use synthetic accounts, synthetic media and a mock payment provider. No real customer data, payment credentials, wallet funds or seller payouts.
+- No secrets in source, logs, screenshots or mobile bundles.
+- Use separate disposable development resources; do not connect a POC to production services.
+- Preserve exact commit SHA, toolchain versions, commands, logs, device/OS matrix, screenshots, test results and known defects.
+- A POC score cannot override a critical security, privacy, accessibility, data-integrity or build failure.
+- Old FYNX remains read-only. Reuse test scenarios and verified requirements, not copied production code.
+
+## 4. Shared UX task suite for navigation and mobile framework POCs
+
+Run the same scripted tasks on both navigation candidates (five tabs and six tabs) and both mobile candidates (React Native + Expo and Flutter). Record completion, first-tap accuracy, time, wrong destination, backtracking, state loss and participant confusion.
+
+Critical tasks:
+1. Find a product from the primary shell and open its canonical product detail.
+2. Search for a person and open the correct profile.
+3. Open a shop from a social post and return to the exact post.
+4. Start a Post, save a draft, leave and resume without losing content.
+5. Publish a Status with an audience choice and verify its temporary-sharing destination.
+6. Open a message request, accept/decline according to policy and reach the conversation.
+7. From a product detail, open seller chat, then return to the exact product with scroll and selected variant preserved.
+8. Reach Seller Centre as an authorized shop member; verify a non-member cannot access it.
+9. Open Wallet transaction history and distinguish pending, failed, reversed and confirmed states using mock records only.
+10. Open a notification/deep link on cold and warm starts; verify exact destination and safe back behavior.
+11. Change personal/business identity and verify inaccessible cached routes are invalidated.
+12. Change locale and test long labels, dates, currency and accessibility scaling.
+
+The Product/UX proposal's task-based shell comparison remains the source for candidate-specific route coverage. Navigation selection is not made by counting tabs or by preference alone.
+
+## 5. Mobile framework POC contract
+
+Candidates: React Native + Expo and Flutter.
+
+Implement equivalent, minimal test slices only:
+- Sign-in/session lifecycle against the same mock API: login, refresh, expiry, logout and server-side revocation.
+- Nested navigation, notification/deep link, cold/warm start, system back and preserved state.
+- Profile read/edit with validation and loading/empty/error states.
+- Feed scrolling with representative images/video.
+- Camera/gallery selection, preview, authorized upload, retry and cancellation using the same test storage contract.
+- One-to-one messaging with persist-before-broadcast, reconnect/catch-up and duplicate prevention.
+- Push receipt/tap routing using test credentials and documented platform setup.
+- Accessibility semantics, large text (including 200% scaling), keyboard, safe areas, compact and expanded layouts.
+- Localization stress fixture with long Nigerian-language strings and locale-aware date/number/currency formatting.
+
+Measure:
+- Reproducible clean builds and build duration.
+- Critical journey pass rate and route/back correctness.
+- Crash-free scripted sessions and memory/performance observations.
+- P95 usable first-screen rendering and local navigation interaction on agreed reference devices.
+- Media success/retry and reconnect correctness.
+- Accessibility defects and text/layout overflow.
+- Test automation quality, native dependency friction and maintainability.
+- Developer setup complexity and documented escape hatches for native integrations.
+
+Hard gates:
+- 100% of agreed critical route/back tests pass.
+- Zero unauthorized access after logout/revocation.
+- No critical crash in the scripted suite.
+- No critical clipping/overlap; essential flows usable at 200% text scaling.
+- Messages do not duplicate after reconnect and persist before broadcast.
+- Media upload is authenticated, bounded and recoverable.
+- At least three consecutive clean builds per supported platform in the chosen CI/build environment.
+- No unresolved critical security/accessibility/data-integrity defect.
+
+Use the Architecture report's proposed weighted score only after hard gates pass. Record actual values rather than assigning scores from impressions.
+
+## 6. Backend and architecture POC contract
+
+Preferred candidate to test: NestJS modular monolith with separate API and worker processes. Keep Fastify as an adapter option only if compatibility/performance tests justify it. Queue decision remains open.
+
+Minimal modules in the spike:
+- Identity & Access: synthetic users, sessions, revocation and resource authorization.
+- Profiles: owner-scoped CRUD.
+- Media: short-lived upload authorization and test object lifecycle.
+- Messaging: durable message persistence, idempotency, delivery and reconnect.
+- Notifications: queued delivery job with retry and deduplication.
+- Marketplace Catalogue + Inventory: canonical listing and atomic reservation.
+- Orders: minimal state machine with no real payment.
+- Payments: mock provider adapter, signed test webhook and event idempotency.
+- Wallet/Ledger: append-only balanced journal demonstration; no real wallet funding or transfer.
+- Audit: actor, action, resource, timestamp and outcome for sensitive operations.
+
+Required adversarial tests:
+1. User A cannot read or mutate User B's profile, messages, listing, order or financial records by changing identifiers.
+2. Revoked/expired sessions are rejected by REST and WebSocket paths.
+3. Duplicate and out-of-order webhook events create exactly one valid business effect.
+4. Invalid webhook signatures are rejected without leaking secrets or sensitive payloads to logs.
+5. Concurrent inventory reservation cannot oversell the same final unit.
+6. Every posted journal balances debits and credits; posted entries are immutable and corrections use reversal entries.
+7. Job retry, worker restart and duplicate delivery do not repeat a business effect.
+8. Database outage returns safe errors; service recovers without falsely reporting success.
+9. Unauthorized staff and cross-shop access are rejected and audited.
+10. Consequential AI tool calls require authenticated scope and explicit user confirmation; no arbitrary database access.
+
+Queue comparison:
+- PostgreSQL-backed queue: assess operational simplicity, transaction coupling, throughput, scheduling, retry, visibility and recovery.
+- Redis/BullMQ: assess throughput, delayed/repeat jobs, isolation, observability, operational burden and recovery.
+- Select only from measured workload and failure tests. Do not add Redis merely because it is familiar.
+
+## 7. Data, privacy, security and operations evidence required
+
+Before any real pilot:
+- Data inventory with purpose, legal basis, sensitivity, owner, recipients, region, retention, deletion and backup expiry.
+- Vendor/SDK register with data flows, subprocessors, DPA, processing regions, retention, security and exit path.
+- Threat model covering account takeover, BOLA/IDOR, media abuse, spam, scraping, payment fraud, staff misuse, AI tool abuse and denial of service.
+- E2EE decision and documented consequences for moderation/search/AI/recovery.
+- Age policy and child-safety operating model.
+- Report/block/appeal workflow with staffed moderation and escalation.
+- Account export/deletion workflow and verified downstream propagation.
+- Incident response, backup/restore rehearsal and service/provider reconciliation plan.
+- Jurisdiction-specific counsel and written provider approval before any live payment, stored value, custody, escrow or payout capability.
+- App Store / Google Play policy classification for every monetized SKU and UGC capability.
+
+Nigeria-related privacy and financial questions remain applicability/legal-review items, not settled legal conclusions. A user's apparent location does not itself select FYNX's launch market.
+
+## 8. Proposed execution order and ownership
+
+| Order | Work item | Proposed owner | Output | Gate |
+|---|---|---|---|---|
+| 0 | Project Lead reviews PR #1 and #2 and approves the POC contract | Project Lead | Approved scope, owners, decision IDs | Required before POC code |
+| 1 | Freeze shared task scripts and route/back scenarios | Product/UX + Project Lead | Versioned test script | Before mobile comparison |
+| 2 | Create isolated RN/Expo and Flutter spikes | Mobile POC owner(s) | Separate exact-commit builds and evidence | No production merge |
+| 3 | Create isolated NestJS/API + worker spike | Architecture/backend owner | API, DB, job and security test evidence | No production merge |
+| 4 | Compare queue options and recovery | Backend owner | Evidence-based queue decision | No premature Redis |
+| 5 | Reconcile data/vendor/compliance/operational gaps | Architecture + Product + Project Lead | Named owners and open-risk register | Before pilot |
+| 6 | Project Lead records approved decisions in canonical documents | Project Lead only | Updated master spec, decision log, roadmap | Phase 0 exit |
+
+This order permits independent spike work after approval, but does not authorize parallel edits to shared canonical contracts.
+
+## 9. Required decision record before execution
+
+Project Lead must record:
+- POC owner(s), repository branch boundaries and review requirements.
+- Exact candidate versions/toolchains and supported device/OS matrix.
+- Whether UX shell testing is internal heuristic testing or participant testing; if participant testing, consent and privacy handling.
+- Approved test infrastructure and synthetic-data rules.
+- POC duration/capacity and stop conditions.
+- Hard-gate interpretation and evidence format.
+- Whether backend POC includes a minimal E2EE feasibility spike or records it as a separate decision experiment.
+- Whether Phase 0 requires a small external usability test before navigation selection.
+
+## 10. Handoff and current status
+
+**Status: YELLOW.** This document reconciles the specialist proposals and prepares controlled POC execution. It does not approve the final mobile/backend stack or production implementation.
+
+Verified:
+- Both specialist PRs remain draft, open and clean/mergeable at the time of review.
+- The configured FYNX foundation workflow passed on both proposal commits.
+- The repository currently contains documentation only; there is no existing application/API code to extend.
+- No technical POC has yet been executed.
+
+Next action:
+- Project Lead reviews PR #1, PR #2 and this coordination plan, then approves/adjusts the POC contract and names owners. After that approval, begin the isolated POC batch and publish exact-commit evidence.
+
+No canonical master specification, feature register, navigation map, architecture decision record, roadmap or decision log was modified.
