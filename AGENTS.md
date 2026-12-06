@@ -2,18 +2,22 @@
 
 This repository is governed by the following documents. These instructions apply to every coding agent, assistant, chat, human contributor and workstream.
 
+## First and mandatory reading
+
+The first document every FYNX contributor must open and read in full is [`FYNX_READ_FIRST.md`](FYNX_READ_FIRST.md). It defines the stop-before-work gate, the required governing-document reading list, the startup declaration and the Project Lead's enforcement responsibilities. Do not begin any task before completing it.
+
 ## Stop-before-work rule
 
 Before investigating, planning, editing, coding, reviewing or running a task, read the current full text of:
 
-1. `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`
-2. `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md`
-3. `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`
-4. `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`
-5. `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`
-6. `docs/FYNX_2.0_MASTER_SPECIFICATION.md`
-7. `docs/FYNX_DECISION_LOG.md`
-8. The exact feature, UX, navigation, architecture, research and authorization documents relevant to the assigned task.
+1. `FYNX_READ_FIRST.md` (first; read in full)\n2. `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`
+3. `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md`
+4. `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`
+5. `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`
+6. `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`
+7. `docs/FYNX_2.0_MASTER_SPECIFICATION.md`
+8. `docs/FYNX_DECISION_LOG.md`
+9. The exact feature, UX, navigation, architecture, research and authorization documents relevant to the assigned task.
 
 Read from the current repository branch, not stale chat summaries. If a required document cannot be accessed, stop the affected work and report the exact blocker. Do not claim compliance without reading.
 
