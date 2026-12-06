@@ -395,3 +395,22 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - Added `test/messaging.api.integration.spec.ts` and `npm run test:messaging-api`, run in CI against an ephemeral PostgreSQL schema.
 - HTTP tests cover missing auth, outsider denial, send, duplicate submission, server-side sender scope, product-reference propagation, recipient history, reconnect cursor, request bounds and membership revocation.
 - **Status: pending CI validation.** This is the first backend API-backed message slice; mobile clients are not yet wired to it, and no live WebSocket, outbox dispatcher, push notification, offline queue or delivery receipt is implemented.
+
+
+## Run #45 — authenticated messaging HTTP API passed
+
+- Implementation SHA: `98d4afac26ac78bb327372e1f90eec421d9a220a`.
+- Workflow run #45: `47699486512` — **all four jobs passed**: backend, Expo, Flutter and PostgreSQL/Redis.
+- PostgreSQL/Redis job `146240019472` passed transaction/idempotency, durable messaging/outbox/reconnect, NestJS messaging HTTP API, double-entry ledger, queue reliability and pg-boss/BullMQ comparison steps.
+- Backend job `146240019883` passed TypeScript, security unit tests, dependency-free domain contracts and Expo/Flutter fixture parity.
+- Expo job `146240019743` passed TypeScript and Android JavaScript bundle export.
+- Flutter job `146240019841` passed static analysis and widget tests.
+- Messaging API integration coverage at this SHA: authentication required; outsider/member authorization; message persistence; duplicate replay; changed-payload idempotency conflict; product context; recipient history; cursor catch-up; request bounds; membership revocation.
+- Run URL: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47699486512
+- Scope remains synthetic and disposable. Static in-memory demo sessions are not evidence of persistent session lifecycle; no WebSocket gateway or outbox dispatcher is present.
+
+## Follow-on regression test — concurrent HTTP idempotency (pending)
+
+- Commit: `33587efc2256a2f3755d672b8daed3922fd35629`.
+- Added a 16-request concurrent HTTP replay test using one authenticated sender and one idempotency key. It asserts all responses succeed, exactly one response creates the message, all responses reference one message ID, and PostgreSQL contains exactly one message and one outbox event.
+- Workflow lookup for this exact commit currently returns no push or pull-request run. **Validation is pending; no pass is claimed for this commit.**
