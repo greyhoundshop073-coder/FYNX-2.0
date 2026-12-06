@@ -83,6 +83,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: PostgreSQL transactional and idempotency integration tests
         run: npm run test:postgres
+      - name: Queue retry and worker-recovery integration tests
+        run: npm run test:queue-reliability
       - name: PostgreSQL pg-boss versus Redis BullMQ comparison
         run: npm run benchmark:queues | tee ../evidence/queue-benchmark-run.json
       - name: Upload raw queue benchmark result
