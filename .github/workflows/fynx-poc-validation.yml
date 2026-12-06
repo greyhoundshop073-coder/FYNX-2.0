@@ -35,6 +35,54 @@ jobs:
         run: npm run test:security
       - name: Dependency-free domain contract tests
         run: npm run test:contracts
+  postgres-redis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: fynx_poc
+          POSTGRES_PASSWORD: local_only_poc_password
+          POSTGRES_DB: fynx_poc
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fynx_poc -d fynx_poc"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:8.2.1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    env:
+      POC_MODE: "true"
+      DATABASE_URL: postgres://fynx_poc:local_only_poc_password@127.0.0.1:5432/fynx_poc
+      REDIS_URL: redis://127.0.0.1:6379
+      POC_QUEUE_JOB_COUNT: "250"
+      POC_QUEUE_CONCURRENCY: "8"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: PostgreSQL transactional and idempotency integration tests
+        run: npm run test:postgres
+      - name: PostgreSQL pg-boss versus Redis BullMQ comparison
+        run: npm run benchmark:queues
   expo:
     runs-on: ubuntu-latest
     defaults:

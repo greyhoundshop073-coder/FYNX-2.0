@@ -9,6 +9,7 @@
     "test": "jest --runInBand",
     "test:security": "jest --runInBand --testPathPatterns=security",
     "test:contracts": "node --test test/contracts.test.mjs",
+    "test:postgres": "node test/postgres-integration.mjs",
     "benchmark:queues": "tsx src/queue-benchmark.ts",
     "typecheck": "tsc --noEmit"
   },

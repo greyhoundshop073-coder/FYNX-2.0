@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { Pool } from 'pg';
+
+if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
+  throw new Error('Refusing PostgreSQL integration tests: set POC_MODE=true and DATABASE_URL for the disposable POC database');
+}
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 20 });
+const schema = `fynx_poc_${process.pid}_${Date.now()}`;
+const q = (table) => `"${schema}"."${table}"`;
+
+async function reserveOnce(idempotencyKey, sku) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const inserted = await client.query(
+      `INSERT INTO ${q('reservations')} (idempotency_key, sku)
+       VALUES ($1, $2)
+       ON CONFLICT (idempotency_key) DO NOTHING
+       RETURNING idempotency_key`,
+      [idempotencyKey, sku],
+    );
+    if (inserted.rowCount === 0) {
+      await client.query('COMMIT');
+      return 'duplicate';
+    }
+
+    const updated = await client.query(
+      `UPDATE ${q('inventory')}
+       SET available = available - 1
+       WHERE sku = $1 AND available >= 1
+       RETURNING available`,
+      [sku],
+    );
+    if (updated.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return 'unavailable';
+    }
+    await client.query('COMMIT');
+    return 'reserved';
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function applyEventOnce(key) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const receipt = await client.query(
+      `INSERT INTO ${q('event_receipts')} (event_key)
+       VALUES ($1)
+       ON CONFLICT (event_key) DO NOTHING
+       RETURNING event_key`,
+      [key],
+    );
+    if (receipt.rowCount === 1) {
+      await client.query(`UPDATE ${q('effect_counter')} SET effect_count = effect_count + 1 WHERE id = 1`);
+    }
+    await client.query('COMMIT');
+    return receipt.rowCount === 1 ? 'applied' : 'duplicate';
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function main() {
+  try {
+    await pool.query(`CREATE SCHEMA "${schema}"`);
+    await pool.query(`CREATE TABLE ${q('inventory')} (
+      sku text PRIMARY KEY,
+      available integer NOT NULL CHECK (available >= 0)
+    )`);
+    await pool.query(`CREATE TABLE ${q('reservations')} (
+      idempotency_key text PRIMARY KEY,
+      sku text NOT NULL REFERENCES ${q('inventory')}(sku)
+    )`);
+    await pool.query(`CREATE TABLE ${q('event_receipts')} (event_key text PRIMARY KEY)`);
+    await pool.query(`CREATE TABLE ${q('effect_counter')} (id integer PRIMARY KEY CHECK (id = 1), effect_count integer NOT NULL CHECK (effect_count >= 0))`);
+    await pool.query(`INSERT INTO ${q('inventory')} (sku, available) VALUES ('final-unit', 1), ('out-of-stock', 0)`);
+    await pool.query(`INSERT INTO ${q('effect_counter')} (id, effect_count) VALUES (1, 0)`);
+
+    const inventoryAttempts = await Promise.all(
+      Array.from({ length: 40 }, (_, index) => reserveOnce(`reserve-${index}`, 'final-unit')),
+    );
+    assert.equal(inventoryAttempts.filter((value) => value === 'reserved').length, 1, 'exactly one concurrent buyer can reserve the final unit');
+    assert.equal(inventoryAttempts.filter((value) => value === 'unavailable').length, 39, 'all competing buyers must see unavailable');
+    const winnerKey = `reserve-${inventoryAttempts.indexOf('reserved')}`;
+    assert.equal(await reserveOnce(winnerKey, 'final-unit'), 'duplicate', 'replaying the winning idempotency key must not reserve twice');
+    const stock = await pool.query(`SELECT available FROM ${q('inventory')} WHERE sku = 'final-unit'`);
+    assert.equal(stock.rows[0].available, 0);
+    const reservationCount = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservations')}`);
+    assert.equal(reservationCount.rows[0].count, 1);
+    process.stdout.write('PASS PostgreSQL transactional inventory: 40 concurrent attempts, exactly one reservation, duplicate replay suppressed\n');
+
+    assert.equal(await reserveOnce('no-stock-request', 'out-of-stock'), 'unavailable');
+    const rolledBack = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservations')} WHERE idempotency_key = 'no-stock-request'`);
+    assert.equal(rolledBack.rows[0].count, 0, 'failed reservation must not leave an idempotency record');
+    process.stdout.write('PASS PostgreSQL rollback: failed reservation leaves no reservation/idempotency row\n');
+
+    const eventResults = await Promise.all(Array.from({ length: 40 }, () => applyEventOnce('webhook-event-1')));
+    assert.equal(eventResults.filter((value) => value === 'applied').length, 1, 'one event effect must be committed');
+    assert.equal(eventResults.filter((value) => value === 'duplicate').length, 39);
+    const effectCount = await pool.query(`SELECT effect_count FROM ${q('effect_counter')} WHERE id = 1`);
+    assert.equal(effectCount.rows[0].effect_count, 1, 'database side effect must run once for concurrent duplicate event delivery');
+    process.stdout.write('PASS PostgreSQL durable idempotency: 40 concurrent duplicate event deliveries produce one business effect\n');
+    process.stdout.write('POSTGRES_POC_INTEGRATION_RESULT=PASS\n');
+  } finally {
+    await pool.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => undefined);
+    await pool.end();
+  }
+}
+
+main().catch((error) => {
+  process.stderr.write(`PostgreSQL POC integration failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  process.exitCode = 1;
+});
