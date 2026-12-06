@@ -264,6 +264,20 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     }
   });
 
+  it('revokes only the authenticated current session and blocks its next request', async () => {
+    expect((await http('GET', '/poc/me', 'demo-token-user-c')).status).toBe(200);
+    const revoke = await http('POST', '/poc/session/revoke', 'demo-token-user-c');
+    expect(revoke.status).toBe(201);
+    expect(await revoke.json()).toEqual({ revoked: true });
+
+    expect((await http('GET', '/poc/me', 'demo-token-user-c')).status).toBe(401);
+    expect((await http('POST', endpoint, 'demo-token-user-c', {
+      idempotencyKey: 'revoked-session-send',
+      body: 'must not be accepted',
+    })).status).toBe(401);
+    expect((await http('GET', '/poc/me', 'demo-token-user-a')).status).toBe(200);
+  });
+
   it('validates request bounds and denies access after membership revocation', async () => {
     expect((await http('GET', `${endpoint}?afterId=-1`, 'demo-token-user-a')).status).toBe(400);
     expect((await http('GET', `${endpoint}?limit=101`, 'demo-token-user-a')).status).toBe(400);
