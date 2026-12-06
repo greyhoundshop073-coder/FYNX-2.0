@@ -248,3 +248,20 @@ Still a one-run synthetic no-op workload, CI-runner/container-specific; pg-boss'
 - Queue outage/restart, mid-handler process kill, dead-letter and multi-process recovery are not yet tested.
 - Product/UX shared script `PUX-P0-04` remains marked proposed in its source document; no formal approval was inferred.
 - No production stack recommendation has been made. PR #4 remains draft; no merge to `main`, paid cloud provisioning, live payments, production credentials or real user data.
+
+
+## Next backend reliability slice — durable messaging test added, validation pending
+
+- Added `experiments/poc/backend/test/postgres-messaging-integration.mjs` and `npm run test:messaging`.
+- Added the test to the isolated `postgres-redis` GitHub Actions job.
+- Contract coverage:
+  - conversation membership authorizes both read and send; outsider attempts are denied without side effects;
+  - 32 concurrent sends with the same idempotency key resolve to one persisted message;
+  - a single `message.created` outbox event is committed in the same transaction as the message;
+  - the authorized other participant can read after commit;
+  - message-ID cursor catch-up returns subsequent messages in deterministic order;
+  - duplicate replay creates no second outbox event;
+  - membership revocation blocks subsequent reads and sends.
+- Product context is stored as a product reference only, not a price/stock/order snapshot.
+- This is a PostgreSQL persistence/security contract, not an implementation of a WebSocket gateway, event publisher, offline queue, push transport, delivery receipts or E2EE.
+- **Status: pending validation.** No test result will be reported until a CI run completes at the exact commit containing this addition.
