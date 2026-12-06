@@ -81,6 +81,23 @@ The entries below ensure the register covers the complete product, not only the 
 | PAY-001 | Payments | Payment-provider abstraction, checkout authorization, signed webhooks, idempotency and settlement reconciliation | Open |
 | PAY-002 | Payments | Refunds, chargebacks/disputes, transfer reversals, payout reconciliation and financial audit | Open |
 
+## Compliance and governance feature groups
+
+| ID | Domain | Feature groups | Status |
+|---|---|---|---|
+| CMP-001 | Compliance | Policy register, jurisdiction/storefront applicability, owners, version monitoring and evidence | Proposed |
+| CMP-002 | Privacy | Consent/policy versioning, data inventory, data-subject requests, deletion orchestration and retention | Proposed |
+| CMP-003 | Trust & safety | UGC moderation, report/block, appeals, child-safety escalation and prohibited-content controls | Proposed |
+| CMP-004 | Marketplace compliance | Seller verification, prohibited/restricted product taxonomy, buyer/seller terms, complaints and takedowns | Proposed |
+| CMP-005 | Payments compliance | Store billing classification, provider approval, KYC/AML partner controls, webhook audit and reconciliation | Open / gated |
+| CMP-006 | AI governance | Provider terms, data-use consent, model registry, safety evaluation, user confirmation and audit | Proposed |
+| CMP-007 | Vendor governance | SDK/API inventory, privacy manifests, data processing terms, sub-processors, SBOM and risk review | Proposed |
+| CMP-008 | Operational compliance | Incident response, breach notification, support cases, regulator requests and release evidence | Proposed |
+| CMP-009 | Accessibility | WCAG/platform accessibility targets, audits and assistive-technology regression | Proposed |
+| CMP-010 | IP & licensing | Copyright complaints, counter-notices, media/music licences and asset provenance | Proposed |
+
+Every CMP feature follows `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`; the register is not a substitute for legal advice or provider approval.
+
 ## Explicit scope guardrails carried from prior planning
 - Keep Wallet in scope: balance/history, receipts, and provider-supported funding, withdrawals, transfers and bill payments subject to legal/provider approval.
 - Exclude Money Planner, budget calendars, personal task management and duplicate standalone tools.
