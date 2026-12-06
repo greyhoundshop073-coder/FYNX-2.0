@@ -5,6 +5,12 @@ Fresh-start product foundation. The old FYNX repository is preserved as a refere
 ## Planning documents
 The full initial foundation pack is being committed in this repository. It covers the master product specification, feature register, navigation/screen map, AI ecosystem, mirror-glass responsive design rules, architecture decisions, old-project audit, roadmap and decision log.
 
+## Governing rules (read before implementation)
+- docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md — investigation, implementation, push, verification and completion gates.
+- docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md — positioning, navigation continuity, responsive layout and visual rules.
+- docs/FYNX_SECURITY_PRIVACY_AI_RULES.md — privacy, authorization, AI capabilities, money and marketplace security.
+- docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md — what was adopted, adapted or deliberately not carried forward from the old repository.
+
 ## Non-negotiable engineering principles
 - No unapproved reuse of old UI layouts.
 - Every feature must have an end-to-end journey, clear screen placement, data/API contract, permissions and tests.
