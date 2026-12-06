@@ -436,3 +436,26 @@ The ledger test's previously recorded pending status is now resolved by runs #41
   - `ee5c0e67c0f60a0b8efd28a627d1409ecdcef0fa` adds HTTP integration coverage: revoke USER-C's current session, then verify subsequent identity and message requests return 401 while USER-A remains valid.
 - This is deliberately an in-memory synthetic session lifecycle experiment. It does **not** prove persistent revocation across API restarts or distributed instances; durable session storage remains open.
 - Workflow lookup for latest test commit `ee5c0e67c0f60a0b8efd28a627d1409ecdcef0fa` returns no run. **All membership-race and session-revocation changes remain pending CI validation.**
+
+
+## Run #79 — isolated messaging history fixture corrected
+
+- Fix commit: `b9541a015e20920d2b9d1bd68396168bb547ab89`.
+- Workflow run #79: `47707544878`.
+- Exact tested head: `b9541a015e20920d2b9d1bd68396168bb547ab89`.
+- Overall result: **PASS — all four jobs succeeded** (`backend`, `expo`, `flutter`, `postgres-redis`).
+- Failure root cause: the per-test reset correctly truncated messages and reset identities, but the cursor/history test assumed one pre-existing message. That hidden dependency produced the earlier two-message contamination when tests shared state and then zero messages after isolation.
+- Correction: the history test now creates its initial message through the authenticated HTTP API, asserts the returned persisted message, reads it as the other conversation member, then verifies cursor catch-up returns only the subsequent reply. Production messaging service/query behavior was not changed.
+- PostgreSQL-backed NestJS messaging API integration: **1 suite, 7 tests passed**. This includes authorization, message persistence, duplicate request handling, payload conflict handling, 16-way concurrent idempotency, history/cursor catch-up, membership-revocation race, session revocation and request bounds.
+- Other checks at the same SHA:
+  - Backend: typecheck, **3 security suites / 15 tests**, dependency-free contract tests and fixture parity passed.
+  - Expo: TypeScript typecheck and Android JavaScript bundle export passed (not a native APK or device test).
+  - Flutter: static analysis and widget tests passed (no physical-device run).
+  - PostgreSQL/Redis: transaction/idempotency tests, durable messaging/outbox/reconnect, ledger integrity, queue retry/fresh-worker recovery and queue comparison passed.
+- Queue smoke comparison (250 synthetic no-op jobs, concurrency 8, one run per adapter):
+  - PostgreSQL + pg-boss 10.3.2: 15.63 jobs/s; 15,991 ms end-to-end; p50 7,842 ms; p95 14,735 ms; max 15,704 ms.
+  - Redis + BullMQ 5.58.5: 783.70 jobs/s; 319 ms end-to-end; p50 3 ms; p95 9 ms; max 14 ms.
+  - These are single-run runner-specific smoke measurements, not a statistically robust production benchmark and do not select a production queue.
+- Raw artifact: [fynx-poc-queue-benchmark-47707544878](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707544878/artifacts/16011732600).
+- Run: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707544878
+- Remaining: real device/native builds, realtime transport and dispatcher, multi-instance durable sessions, process-kill/DB-restart recovery and broader mobile task acceptance remain unverified. Keep PR #4 draft; do not merge to `main`.
