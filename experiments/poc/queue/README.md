@@ -33,3 +33,16 @@ The CI workflow starts ephemeral PostgreSQL and Redis service containers for the
 - Removing conversation membership prevents later reads and sends.
 
 The test does **not** implement a WebSocket gateway, push transport, offline client queue, outbox dispatcher, delivery receipts or end-to-end encryption. It validates persistence and authorization boundaries only.
+
+
+## Double-entry ledger contract
+
+`npm run test:ledger` validates an isolated, synthetic journal:
+- Integer minor-unit amounts only; all entries in one three-letter currency.
+- Debits and credits must balance and be positive.
+- Concurrent duplicate postings with the same idempotency key produce one journal.
+- Reusing a key with a different request payload is rejected.
+- A deferred database constraint rejects unbalanced direct SQL writes at commit.
+- Database triggers reject UPDATE/DELETE of posted journal headers and entries, and reject adding new ledger rows after the journal-creation transaction.
+
+This is a journal-integrity experiment only. It does not provide a wallet, hold customer funds, initiate payments, or implement payout/escrow behavior.

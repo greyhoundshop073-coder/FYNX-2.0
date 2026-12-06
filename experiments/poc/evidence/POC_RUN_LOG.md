@@ -318,3 +318,18 @@ Single-run synthetic no-op measurements, specific to this hosted runner and pinn
 - Queue retry test does not kill a process mid-handler or restart PostgreSQL/Redis; database failover, network partitions, dead-letter operations and multi-node deployment remain untested.
 - PUX-P0-04 is still labelled proposed in the Product/UX source document; no formal UX acceptance approval is inferred.
 - All work remains isolated under `experiments/poc/`; no production stack decision, merge to `main`, paid cloud resource, live payment integration or real-user-data use.
+
+
+## Next backend integrity slice — double-entry ledger database contract added, validation pending
+
+- Added `experiments/poc/backend/test/postgres-ledger-integration.mjs` and `npm run test:ledger`.
+- CI runs it against the same disposable PostgreSQL service.
+- Contract coverage:
+  - Positive integer minor-unit entries and single-currency postings.
+  - Unbalanced application-level posting rejected before journal creation.
+  - Deferred database constraint trigger rejects an unbalanced direct SQL write at commit.
+  - 32 concurrent requests with one idempotency key produce exactly one balanced journal.
+  - Reusing an idempotency key with a different balanced amount/payload is rejected.
+  - Database triggers block UPDATE and DELETE of posted journal headers and entries; an inserted `posting_xid` plus a BEFORE INSERT trigger prevents adding rows to a previously committed journal.
+- This is a ledger integrity proof only, not a wallet, payment, escrow, custody or payout implementation.
+- **Status: pending validation** at the next CI run. No passing result is claimed yet.
