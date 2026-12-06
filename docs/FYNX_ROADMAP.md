@@ -23,8 +23,11 @@ The plan deliberately separates (a) product scope, (b) implementation order and 
 - Run equivalent mobile framework proof-of-concepts (React Native/Expo and Flutter) covering navigation, safe areas, font scaling, keyboard, scrolling, media, realtime, accessibility, screenshot tests and repeatable builds.
 - Define backend framework proof-of-concept and module boundaries; retain modular monolith plus worker as provisional architecture.
 - Resolve launch-market sequence and the legal/provider discovery needed for wallet and marketplace payments.
+- Complete a feature-to-obligation map using `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`; inventory data, SDKs, vendors, app-store billing categories and restricted marketplace categories.
+- Define age position, moderation operations, privacy/data rights, consent, deletion, incident response and legal review owners before social/UGC pilot.
+- Obtain provider due diligence and written approval for the intended business model before payment integration; no production funds flow during discovery.
 - Define the minimum AI capability set that makes AI visibly core from the first coherent release; define AI Studio boundaries.
-**Exit gate:** approved product/release matrix, navigation decision, framework decision supported by POC evidence, architecture decision record, and a complete dependency map. Do not begin production feature implementation while these are unresolved.
+**Exit gate:** approved product/release matrix, navigation decision, framework decision supported by POC evidence, architecture decision record, complete dependency map, compliance applicability matrix, vendor/data inventory and named owners for legal/provider questions. Do not begin production feature implementation while these are unresolved.
 
 ### Phase 1 — Engineering foundation
 **Goal:** create a reliable, testable application skeleton.
@@ -110,6 +113,7 @@ The plan deliberately separates (a) product scope, (b) implementation order and 
 - Accessibility review, performance/load tests, media/realtime soak tests, security/privacy review and dependency scanning.
 - Backup/restore and disaster-recovery rehearsal; migration rollback plan; support/moderation staffing and incident runbooks.
 - Store compliance, privacy disclosures, account deletion, data export/retention and release monitoring.
+- Complete all applicable gates in `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`, including legal/provider sign-offs, app-store metadata, reviewer access, SDK declarations, moderation staffing and incident/support readiness.
 - Staged rollout with crash/performance/business metrics and rollback criteria.
 **Exit gate:** release candidate passes quality gates on the exact commit; no unresolved critical/high security or data-integrity issues; operational owners and rollback plan exist.
 
