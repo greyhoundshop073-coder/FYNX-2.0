@@ -1,0 +1,30 @@
+# FYNX 2.0 — Design System and Responsive Quality Standard
+Status: visual direction agreed; tokens and screen specifications to be finalized.
+
+## Visual direction
+Clean premium mirror-glass language: silver/white/soft metallic surfaces, restrained translucent panels, subtle borders/highlights, controlled shadows, strong contrast and readable typography. Glass is a material, not a mandate: use opaque surfaces where readability/accessibility/performance needs it.
+
+## Shared tokens
+Centralize colors, spacing, typography/line heights, radii, borders, icon sizes, elevation/blur, control heights, touch targets, breakpoints and motion/reduced-motion rules. Initial 4/8/12/16/24/32 spacing rhythm is a proposal to validate, not a rigid rule.
+
+## Layout rules
+- Exactly one primary title/header owner per screen.
+- No duplicate headings or redundant labels.
+- Align edges to a consistent grid.
+- Use responsive constraints and intrinsic sizing, not absolute pixel positioning.
+- Define fixed, sticky and scrollable regions.
+- Respect status/navigation bars, cutouts, rounded corners and home indicators.
+- Primary actions remain reachable; overlays must not cover important content.
+- Text wraps/truncates intentionally; no accidental overflow.
+- Related buttons share height, baseline, padding and states.
+- Cards share deliberate padding and image ratios.
+- Loading, empty, error, success and offline states are designed.
+
+## Device/accessibility matrix
+Representative compact, standard and large Android; small and large iPhone with safe areas; tablet/foldable where supported. Test font scaling, display zoom/density, portrait and supported landscape, keyboard, gesture/three-button navigation, themes, long translations and RTL if supported. It is not feasible to physically test every model; combine device profiles, screenshot tests and representative real devices.
+
+## Screen approval
+Define purpose/content/route → compose full screen → measure layout → test responsive/edge cases → approve reference → implement shared components → capture exact-build screenshot → compare → test interactions and failure states → fix before sign-off.
+
+## Acceptance checklist
+No duplicate headings; correct top placement; no clipping/side drift/blank gaps; aligned grid; consistent controls; accessible text; correct insets; keyboard/scroll/back behavior; all states; functional controls; small/standard/large viewport checks; runtime screenshot matches approved design.
