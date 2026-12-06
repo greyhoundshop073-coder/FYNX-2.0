@@ -30,3 +30,5 @@
 | DEC-026 | Professional engineering standard | Adopt `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md` as the governing baseline for maintainability, modular architecture, backward-compatible evolution, testing, CI/CD, reliability, observability, recovery, security, performance and release readiness | Agreed |
 
 | DEC-027 | Mandatory governing-document read gate | Require every FYNX chat, agent and contributor to read current governing rules and task-relevant source-of-truth documents before work; enforce through repository contributor instructions, task opening records and PR checklist | Agreed |
+
+| DEC-028 | Mandatory FYNX READ FIRST protocol | Adopt root `FYNX_READ_FIRST.md` as the first required reading for every FYNX chat, agent and contributor; require full governing-document reading and a startup declaration before work; enforce through `AGENTS.md`, specialist assignment text and PR/work-log evidence. This is auditable process enforcement, not an automatic platform lock. | Agreed |
