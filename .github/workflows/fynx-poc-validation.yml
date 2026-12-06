@@ -1,0 +1,72 @@
+name: FYNX isolated POC validation
+on:
+  push:
+    branches: [poc/phase0-technical-validation]
+    paths: ["experiments/poc/**", ".github/workflows/fynx-poc-validation.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["experiments/poc/**", ".github/workflows/fynx-poc-validation.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fynx-poc-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+          cache: npm
+          cache-dependency-path: experiments/poc/backend/package.json
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Security unit tests
+        run: npm run test:security
+  expo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/poc/mobile/expo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - run: node --version && npm --version
+        name: Capture toolchain
+      - run: npm install --no-audit --no-fund
+        name: Install dependencies
+      - run: npm run typecheck
+        name: Typecheck
+      - run: npm run export:android
+        name: Android JS bundle export
+  flutter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/poc/mobile/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.1"
+          channel: stable
+      - run: flutter --version && dart --version
+        name: Capture toolchain
+      - run: flutter pub get
+        name: Resolve packages
+      - run: flutter analyze
+        name: Static analysis
+      - run: flutter test
+        name: Widget tests

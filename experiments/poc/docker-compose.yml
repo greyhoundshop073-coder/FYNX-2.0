@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_USER: fynx_poc
+      POSTGRES_PASSWORD: local_only_poc_password
+      POSTGRES_DB: fynx_poc
+    ports: ["55432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fynx_poc -d fynx_poc"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    tmpfs: ["/var/lib/postgresql/data"]
+  redis:
+    image: redis:8.2.1
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["56379:6379"]
+    tmpfs: ["/data"]

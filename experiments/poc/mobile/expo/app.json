@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "FYNX POC Expo",
+    "slug": "fynx-poc-expo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.fynx.poc.expo"
+    }
+  }
+}
