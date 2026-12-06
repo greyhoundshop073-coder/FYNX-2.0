@@ -215,6 +215,55 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     expect(counts.rows[0]).toMatchObject({ messages: 2, outbox: 2 });
   });
 
+  it('serializes message sends against concurrent conversation-membership revocation', async () => {
+    const revocation = await ddlPool.connect();
+    let sendResponse: Response | undefined;
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `DELETE FROM ${table('conversation_members')}
+         WHERE conversation_id = 'CONVO-A' AND user_id = 'user-b'`,
+      );
+
+      const sendPromise = http('POST', endpoint, 'demo-token-user-b', {
+        idempotencyKey: 'send-racing-with-revocation',
+        body: 'This message must not pass a committed revocation',
+      });
+
+      let waitingForMembershipLock = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const waiting = await ddlPool.query(
+          `SELECT 1
+           FROM pg_stat_activity
+           WHERE wait_event_type = 'Lock'
+             AND query ILIKE '%FOR KEY SHARE%'
+             AND pid <> pg_backend_pid()
+           LIMIT 1`,
+        );
+        if (waiting.rowCount === 1) {
+          waitingForMembershipLock = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waitingForMembershipLock).toBe(true);
+
+      await revocation.query('COMMIT');
+      sendResponse = await sendPromise;
+      expect(sendResponse.status).toBe(403);
+
+      const persisted = await ddlPool.query(
+        `SELECT count(*)::int AS count
+         FROM ${table('messages')}
+         WHERE idempotency_key = 'send-racing-with-revocation'`,
+      );
+      expect(persisted.rows[0].count).toBe(0);
+    } finally {
+      await revocation.query('ROLLBACK').catch(() => undefined);
+      revocation.release();
+    }
+  });
+
   it('validates request bounds and denies access after membership revocation', async () => {
     expect((await http('GET', `${endpoint}?afterId=-1`, 'demo-token-user-a')).status).toBe(400);
     expect((await http('GET', `${endpoint}?limit=101`, 'demo-token-user-a')).status).toBe(400);
