@@ -414,3 +414,14 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - Commit: `33587efc2256a2f3755d672b8daed3922fd35629`.
 - Added a 16-request concurrent HTTP replay test using one authenticated sender and one idempotency key. It asserts all responses succeed, exactly one response creates the message, all responses reference one message ID, and PostgreSQL contains exactly one message and one outbox event.
 - Workflow lookup for this exact commit currently returns no push or pull-request run. **Validation is pending; no pass is claimed for this commit.**
+
+
+## Membership-revocation race hardening — validation pending
+
+- Implementation commit: `4c2fb2425c4321d12394add099a43c0a723c3a0a`.
+- Message-send authorization now selects the conversation-membership row `FOR KEY SHARE`, holding that permission lock through the send transaction. A concurrent membership deletion must wait; if revocation commits first, the send is denied instead of relying on a stale authorization read.
+- History reads now run authorization and retrieval in one transaction and hold the same membership row lock until the read completes, closing the gap between permission check and history query.
+- Regression test commit: `a237bf8911fafd343c52fb83257c5efbf3f836ba`.
+- The new integration test starts a membership deletion transaction, waits until the HTTP send is blocked on the membership row lock, commits revocation, and asserts the send returns 403 with no persisted message.
+- The 16-way concurrent idempotency regression test remains included from commit `33587efc2256a2f3755d672b8daed3922fd35629`.
+- Workflow lookup for the latest test commit `a237bf8911fafd343c52fb83257c5efbf3f836ba` currently returns no push or pull-request run. **All changes in this section are pending CI validation; no pass is claimed.**
