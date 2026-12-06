@@ -16,6 +16,13 @@ Status: inventory baseline; release placement needs review. V means mentioned in
 | MKT-007 | Marketplace | Cart, checkout, payment, order confirmation | Open |
 | MKT-008 | Marketplace | Fulfilment, tracking, returns, refunds, disputes | Open |
 | MKT-009 | Marketplace | Verified reviews, seller centre, inventory, promotions, analytics | Proposed |
+| MKT-010 | Marketplace | Canonical product identity shared across Marketplace, Home, business profile, ads, chat, orders and reviews | Proposed |
+| MKT-011 | Marketplace | Campaign advertising with review, budgets, targeting, payment and metrics | Open |
+| MKT-012 | Marketplace | Fee breakdown, immutable order fee snapshot and seller net accounting | Open |
+| MKT-013 | Marketplace | Protected order lifecycle, escrow state machine and dispute-safe release/refund | Open / V |
+| MKT-014 | Marketplace | Delivery vs pickup handover, evidence, inspection and completion | Proposed / V |
+| MKT-015 | Marketplace | Inventory reservation, expiry, cancellation and concurrency protection | Proposed / V |
+| MKT-016 | Marketplace | Provider webhook, verification, refund, transfer and reconciliation | Open / V |
 | MSG-001 | Messaging | One-to-one/group chat, requests, attachments, voice notes | Proposed / V |
 | MSG-002 | Messaging | Delivery/read status, retries, reconnect, search | Proposed / V |
 | MSG-003 | Messaging | Voice/video calling | Open / V |
