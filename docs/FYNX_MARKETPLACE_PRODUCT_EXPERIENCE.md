@@ -77,6 +77,8 @@ Unlisting/deleting a product must prevent new purchase actions while preserving 
 - Reviews and customer messages; shop settings, policies, team permissions and support.
 - Never show payout as successful until provider verification and backend ledger reconciliation confirm it.
 
+The governing security, privacy and financial controls are in FYNX_SECURITY_PRIVACY_AI_RULES.md; engineering verification gates are in FYNX_ENGINEERING_AND_DELIVERY_RULES.md.
+
 ## 5. Trust, protected transactions and financial correctness
 Keep separate state machines for order, payment/provider, protected funds/custody, inventory reservation, fulfillment/inspection, refund/dispute and seller payout.
 
