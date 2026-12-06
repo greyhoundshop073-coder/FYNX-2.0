@@ -6,6 +6,7 @@ Fresh-start product foundation. The old FYNX repository is preserved as a refere
 The full initial foundation pack is being committed in this repository. It covers the master product specification, feature register, navigation/screen map, AI ecosystem, mirror-glass responsive design rules, architecture decisions, old-project audit, roadmap and decision log.
 
 ## Governing rules (read before implementation)
+- docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md — chat structure, work ownership, handoffs, integration and no-scattered-work rules.
 - docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md — app-store, payment-provider, privacy, regulatory, AI, marketplace, SDK and external-platform obligations.
 - docs/FYNX_ROADMAP.md — dependency-aware delivery phases, parallel workstreams, release gates and open decisions.
 - docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md — investigation, feature-complete implementation, research, push, verification and completion gates.
