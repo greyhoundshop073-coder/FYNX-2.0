@@ -6,6 +6,9 @@ Repository: `greyhoundshop073-coder/FYNX` (public; default branch main). This is
 - AGENTS.md and reference implementation standard require inspect-before-code, measured layout, real functionality, runtime screenshots, interaction/regression testing and honest reporting.
 - FYNX_BUILD_PLAN.md documents social profiles/follows, chat/groups, camera/media, marketplace protected orders, notifications, trust/safety, admin and AI flows.
 - Old build plan records authenticated AI assistant conversations, attachments and voice/realtime transport.
+- Source inspection found persistent AI conversation create/list/load/delete, authenticated image attachment handling, bounded history, a strict allowlisted tool registry, user-scoped data access, confirmation-gated message sending and server-side provider credentials.
+- The old AI security verifier asserts that payment/refund/purchase/transfer/delete/settings actions are unavailable as AI writes, and checks abuse limits and authenticated realtime tool execution. These are source/verifier findings, not independent runtime certification.
+- The old Android AI panel contains a Money Planner shortcut. That shortcut is explicitly not carried into FYNX 2.0 initial scope because Money Planner was excluded; Wallet remains separate.
 - That plan excludes AI image/video generation while mentioning AI creation assistance and AI photo editor; resolve conflict for AI Studio.
 - Build plan marks some integration certification complete but leaves authenticated visual certification and other runtime/release checks pending.
 - Master execution checklist still has uncompleted Home, social, messaging, marketplace, camera/media and release checks. Reconcile contradictory checklists.
