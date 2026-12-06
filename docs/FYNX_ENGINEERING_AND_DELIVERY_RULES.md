@@ -10,7 +10,10 @@ Status: Governing project rules. Adapted from the old FYNX repository's AGENTS.m
 - Money Planner, budget calendars and personal task management are excluded from initial FYNX 2.0 scope. Wallet is a separate planned financial system and remains in scope.
 - Conventional voice/video calls are currently proposed for a later release; AI voice is a separate capability and remains in the AI plan.
 
-## 2. Investigate before coding
+## 2. Preserve old FYNX experience without blind copying
+For every feature with a predecessor or related behavior in the old FYNX app, consult `docs/FYNX_OLD_REPOSITORY_AUDIT.md` and `docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md` before designing or coding. Inspect relevant old source, tests, contracts and runtime evidence where available. Explicitly classify useful prior behavior as ADOPT, ADAPT, REJECT or INVESTIGATE and record evidence/reasons. Preserve proven user outcomes, workflows, edge cases and security/business rules; do not blindly copy old UI, styling, architecture, providers or unverified code. Compare old and new journeys to prevent accidental loss of valuable capabilities. Mark uncertain behavior for investigation rather than guessing. This is required in every session/workstream where prior FYNX experience is relevant; the old repository remains read-only.
+
+## 3. Investigate before coding
 Before each implementation batch:
 1. Confirm repository, branch, current HEAD, scope and files owned by the workstream.
 2. Read the relevant FYNX 2.0 specifications and decision log.
@@ -20,14 +23,14 @@ Before each implementation batch:
 6. Define visual, functional, security and regression acceptance criteria.
 7. Group related work into coherent batches; do not bundle unrelated risky changes to make a larger push.
 
-## 3. End-to-end feature completion
+## 4. End-to-end feature completion
 Every feature is traced:
 USER INTENT → ENTRY POINT → VISIBLE CONTROL → CLIENT STATE → AUTHENTICATED API/REALTIME → SERVER AUTHORIZATION → DATABASE/STORAGE/PROVIDER → RESPONSE → UPDATED UI → COMPLETION → BACK/RETURN STATE.
 
 A feature is not complete if any link is missing, fake, unreachable, stale, local-only when server state is required, or incorrect. Every visible control must do what its label promises. Never fabricate users, posts, messages, products, transactions, uploads, statistics, delivery, or success states.
 
 
-## 3A. Feature-complete implementation rule — no isolated controls
+## 4A. Feature-complete implementation rule — no isolated controls
 A visible control is the entry point to a capability, not the capability itself. Never ship a button, icon, menu item, badge, counter, tab, filter or screen as a disconnected visual shell. Before implementation, investigate and specify the complete capability and the related functions a user reasonably expects to work with it.
 
 For every feature/control, complete this checklist:
@@ -50,19 +53,19 @@ A like control is not complete merely because it changes color. Investigate and 
 - The project lead/implementer is responsible for proactively discovering dependencies, making routine engineering decisions, maintaining the plan and reporting concise evidence. Ask the user only for genuine product/business choices or approvals that cannot responsibly be inferred; do not transfer engineering investigation to the user.
 - Before pushing, run the relevant checks locally/CI and inspect likely failure causes. A push is not a test strategy. If a defect is found, report it honestly, stop dependent work, diagnose and correct it; never conceal or dismiss it.
 
-## 4. Before and after every push
+## 5. Before and after every push
 Before push: inspect current branch/HEAD, implementation and callers, UI entry/destination, client/backend/data path, workflows/tests/verifiers, root cause, scope and diff.
 After push: inspect exact commit/diff; confirm only intended files changed; re-trace the journey; inspect Android/iOS/backend CI relevant to the change; run regressions; install and test the exact build where possible; test real devices for camera, media, push and realtime behavior.
 If any relevant check is RED, stop the sequence, investigate the actual failure and fix it before moving on. A successful push or green compile is not a GREEN feature.
 
-## 5. Completion states and evidence
+## 6. Completion states and evidence
 - GREEN: implementation, correct placement, full journey, required backend/storage integration, relevant tests/builds and applicable real-device evidence pass.
 - YELLOW: exists but incomplete or not fully verified.
 - RED: visible but broken, disconnected, misleading or functionally incorrect.
 - MISSING: capability does not exist.
 Report code review, build, automated tests, runtime behavior, visual match, regressions and remaining issues separately. Never claim all works if only a build ran. Never mark a verifier green by weakening/deleting a meaningful test or adding marker-only code.
 
-## 6. Visual/reference implementation
+## 7. Visual/reference implementation
 When a screenshot/reference is supplied:
 - inspect the full-resolution reference and current screen/parent/navigation/components;
 - measure viewport, safe areas, region bounds, margins, gaps, alignment, typography, radii, icon sizes and fixed/scrollable behavior;
@@ -74,10 +77,10 @@ When a screenshot/reference is supplied:
 - test controls, states, adjacent journeys and regressions.
 A generated mockup or old screenshot is not proof of runtime implementation.
 
-## 7. Navigation and interaction
+## 8. Navigation and interaction
 For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTURE BACK → EXACT PREVIOUS DESTINATION with state preserved. No unexpected Home jumps, loops, dead ends, duplicate routes, lost drafts or unexplained reloads. Navigation is part of the feature, not polish.
 
-## 8. Compliance and external-platform gate
+## 9. Compliance and external-platform gate
 - `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md` is a governing project document. Every feature specification and implementation batch must identify applicable laws, storefront rules, provider contracts, API/SDK terms, data obligations and required evidence.
 - Do not add a provider, SDK, API scope, monetization path, content category or country without the required due diligence and policy review.
 - Classify every monetized SKU and transaction by platform, storefront and physical/digital nature before implementing payment routing.
@@ -86,7 +89,7 @@ For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTUR
 - A feature cannot be marked GREEN if a relevant legal, store, provider, privacy, safety or operational gate is unknown, failed or unowned. Record any permitted launch limitation explicitly.
 - Re-check living policies before store submissions and material provider/model/SDK/country changes; update the register and decision log with evidence.
 
-## 9. Multi-chat collaboration and ownership
+## 10. Multi-chat collaboration and ownership
 - `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md` governs every ChatGPT chat/workstream working on FYNX 2.0.
 - Use one Project Lead / Control Tower chat as the sole coordinator and canonical decision integrator. Use three chats during Phase 0 (Project Lead, Product/UX, Architecture/Security/Compliance); expand to six total during implementation only when interfaces and dependencies are stable.
 - Every specialist receives a written task contract, one accountable owner, explicit file/module boundaries, dependencies, acceptance criteria and evidence requirements before starting.
@@ -94,7 +97,7 @@ For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTUR
 - Specialists finish their assigned scope end to end, provide the required handoff, and never leave undocumented partial work. The Project Lead reviews diffs, verifies evidence, integrates changes and updates canonical planning records.
 - Use Think mode when available for substantial work; the project rules apply regardless of mode and do not claim to control the ChatGPT mode selector.
 
-## 10. Security and collaboration
+## 11. Security and collaboration
 - Backend is authoritative for identity, ownership, privacy, permissions, money and other consequential state.
 - No API/provider secrets in mobile binaries or client code.
 - Never bypass authorization, webhook verification, payment protection, ownership or privacy for testing convenience.
