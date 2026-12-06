@@ -100,6 +100,70 @@ Run the same scripted tasks on both low-fidelity prototypes. Measure task comple
 
 Do not treat the number of tabs as the only measure. Check whether each task is discoverable and whether the route hierarchy is understandable without instruction. If user testing cannot be run in Phase 0, mark the decision evidence-limited and have the Project Lead decide whether a small usability test is a Phase 0 exit dependency.
 
+### Repeatable navigation concept validation protocol
+
+Run this as a **separate Product/UX usability exercise**, not as part of the Expo-versus-Flutter technical score. The technical framework comparison uses the shared TASK-01–TASK-12 contract; this protocol evaluates whether the five-tab or six-tab information architecture is easier to discover and use.
+
+**Prototype parity rules**
+
+- Build two low-fidelity interactive prototypes from the same screen inventory, copy, content, synthetic accounts and task destinations.
+- The only intentional difference is Marketplace's primary-navigation placement: Candidate A exposes it prominently from Discover and preserves the contextual entry points listed above; Candidate B adds a dedicated Marketplace tab. Do not give either candidate better search results, more helpful labels, extra shortcuts or more complete screens.
+- In Candidate A, the Discover landing page must visibly expose Marketplace as a first-class destination. Hiding it behind an overflow menu or multiple nested screens would not test the proposed Candidate A.
+- Keep direct contextual links to a product or shop equivalent in both candidates. A contextual product link must open the same canonical product detail, regardless of which shell is used.
+- Use the same start state and reset the prototype to that state before each task. Record prototype version and viewport so the comparison can be reproduced.
+
+**Task set**
+
+Present these prompts without naming the tab or route the participant should use. Use the same wording and synthetic content in both variants.
+
+| Test ID | Participant prompt | Successful end state to observe |
+|---|---|---|
+| NAV-01 | Find the synthetic PRODUCT-A listing for the item described in the task card | Correct product detail opens and the participant can identify the selected listing |
+| NAV-02 | Find USER-B and open their public profile | Correct public profile opens without exposing private content |
+| NAV-03 | From the supplied Home post, open the shop belonging to its author | Correct SHOP-A storefront opens from the post context |
+| NAV-04 | Start a new social post | Post composer opens; no accidental Status or Marketplace flow |
+| NAV-05 | Create a temporary Status update | Status composer opens as a distinct creation intent from an ordinary post |
+| NAV-06 | Find and open the supplied message request | Correct request/conversation opens in Messages |
+| NAV-07 | As the shop owner, find the workspace for managing SHOP-A | Seller Centre opens under the correct business identity |
+| NAV-08 | Find the read-only Wallet transaction history screen in the prototype | Correct history screen opens; no live money action is offered or implied |
+| NAV-09 | From PRODUCT-A, start a seller conversation and return to the item | Ask-seller opens the conversation with PRODUCT-A context; Back returns to the exact product detail |
+
+For NAV-08, include the task only if the Project Lead confirms the Wallet history screen belongs in the navigation prototype. Treat it as a read-only discovery task; it does not authorize wallet implementation, funding, transfer or other financial operations. If excluded, mark it **NOT IN SCOPE** for both variants rather than silently scoring it.
+
+**Session procedure**
+
+1. Obtain the Project Lead's approval for the prototype scope, participant approach and consent/recording process before recruiting or recording anyone.
+2. Use a counterbalanced order: alternate which candidate is shown first across participants. Explain that both are prototypes and do not teach the navigation labels or routes.
+3. Run the same task prompts in both variants. Do not coach participants toward the intended path; if help is needed, record the task as assisted rather than an unassisted pass.
+4. Reset to the same starting state between tasks. Keep viewport, text scale, fixture data and prototype response behavior equivalent.
+5. After each task, ask the participant to rate confidence from 1–5 and briefly describe what they expected the selected control to do. Ask label-comprehension questions after task execution, not before it.
+6. Repeat the key Marketplace-discovery tasks at a compact viewport and with enlarged text. Record any truncation, overflow, inaccessible target or loss of discoverability.
+7. Do not infer statistical significance from a small exploratory sample. Report the number and type of participants, recruitment limits and whether findings are directional only.
+
+**Measures and recording**
+
+For each participant × candidate × task, record:
+
+- unassisted completion, assisted completion or failure;
+- first meaningful action and whether it was correct;
+- completion time using the same start/stop definition;
+- wrong destinations, backtracks, extra steps and moderator prompts;
+- whether the participant understood the selected label and could predict its destination;
+- confidence rating (1–5) and the participant's explanation;
+- compact-width / enlarged-text defects and any accessibility barrier;
+- exact prototype version, task reset state and any deviation from the script.
+
+Report per-task outcomes for each candidate before calculating any aggregate. Do not allow a strong result on easy tasks to conceal a failed Marketplace, Seller Centre, messaging or creation journey.
+
+**Interpretation and decision guardrails**
+
+- Compare task-level discoverability and successful completion first; use time and tap count as supporting evidence, not the only decision criteria.
+- Candidate A is viable only if participants can find Marketplace from the Discover landing page without coaching and can still reach Seller Centre through a clear, role-appropriate route.
+- Candidate B is viable only if the extra primary destination remains readable, reachable and understandable at compact widths and enlarged text, without making the rest of the shell confusing.
+- Check whether participants distinguish universal Discover/search from Marketplace-specific browsing in both variants.
+- Record contradictory findings and unresolved route confusion. If neither candidate meets the acceptance criteria, revise the concepts and retest rather than selecting a winner by preference or tab count.
+- Product/UX reports the evidence and recommendation; the Project Lead alone closes the navigation decision and updates canonical documents.
+
 ### Navigation behavior common to both candidates
 
 - Main destinations retain their own navigation state when switching tabs where practical.
