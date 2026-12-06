@@ -38,5 +38,8 @@ Release 1 must be coherent and safe, not overloaded. Checkout, escrow, regulated
 - Do not introduce microservices prematurely.
 - Do not claim scale, payment readiness or AI capability without evidence.
 
+## Compliance and external-platform obligations
+FYNX must comply by design with applicable laws, app-store review and billing rules, payment-provider contracts, privacy/security obligations, AI provider terms, marketplace restrictions, intellectual-property rights and third-party SDK/API policies. The governing register is `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`. Compliance applies to product scope, architecture, user journeys, data flows, APIs, operational processes and release gates. No regulated or provider-dependent feature may be activated without documented legal/provider approval. Storefront and jurisdiction rules must be checked for each country and monetized SKU.
+
 ## Feature specification template
 Every feature needs: ID, user problem, target persona, entry points/screen placement, full/alternate journeys, UI states/actions, data/API contract, permissions/security, notifications/analytics/moderation, dependencies/failure recovery, release priority, acceptance tests/runtime evidence, status and decision history.
