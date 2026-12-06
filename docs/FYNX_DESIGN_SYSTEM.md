@@ -20,6 +20,11 @@ Centralize colors, spacing, typography/line heights, radii, borders, icon sizes,
 - Cards share deliberate padding and image ratios.
 - Loading, empty, error, success and offline states are designed.
 
+## Adaptive layout model
+Use available window dimensions rather than device-brand detection. Start with compact, medium and expanded window classes; allow layouts to flex between breakpoints rather than snapping to a few fixed device sizes. Consider changing navigation from bottom bar on compact widths to rail/drawer patterns on larger widths when task flows and item count justify it. Window size class can change during rotation, split-screen and fold/unfold, so recompute layout while the app is running.
+
+Android's common adaptive guidance uses compact width below 600dp, medium from 600dp to below 840dp, and expanded from 840dp upward. These are starting platform breakpoints, not a substitute for testing actual content and ergonomics.
+
 ## Device/accessibility matrix
 Representative compact, standard and large Android; small and large iPhone with safe areas; tablet/foldable where supported. Test font scaling, display zoom/density, portrait and supported landscape, keyboard, gesture/three-button navigation, themes, long translations and RTL if supported. It is not feasible to physically test every model; combine device profiles, screenshot tests and representative real devices.
 
