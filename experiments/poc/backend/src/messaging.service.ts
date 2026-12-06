@@ -48,7 +48,7 @@ export class MessagingService {
 
   private async assertMember(client: PoolClient, conversationId: string, userId: string): Promise<void> {
     const result = await client.query(
-      `SELECT 1 FROM ${this.membersTable} WHERE conversation_id = $1 AND user_id = $2`,
+      `SELECT 1 FROM ${this.membersTable} WHERE conversation_id = $1 AND user_id = $2 FOR KEY SHARE`,
       [conversationId, userId],
     );
     if (result.rowCount !== 1) throw new ForbiddenException('Conversation membership required');
@@ -131,6 +131,9 @@ export class MessagingService {
     this.assertPocMode();
     const client = await this.database.pool.connect();
     try {
+      await client.query('BEGIN');
+      // Hold the membership row lock until the history read completes so a
+      // concurrent revocation cannot slip between authorization and retrieval.
       await this.assertMember(client, input.conversationId, input.userId);
       const result = await client.query<MessageRow>(
         `SELECT id, conversation_id, sender_id, body, context_product_id, created_at
@@ -140,7 +143,11 @@ export class MessagingService {
          LIMIT $3`,
         [input.conversationId, input.afterId, input.limit],
       );
+      await client.query('COMMIT');
       return result.rows.map((row) => this.shape(row));
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
     } finally {
       client.release();
     }
