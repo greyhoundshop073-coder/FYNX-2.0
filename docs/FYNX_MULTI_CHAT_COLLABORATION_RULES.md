@@ -10,7 +10,21 @@ Applies to planning, research, design, implementation, testing, release and oper
 - No chat may silently create a competing plan, duplicate feature, alternative master document or conflicting implementation.
 - If a chat discovers a conflict, it must stop the affected work, identify the exact conflicting records and ask the Project Lead chat to reconcile them. Do not guess which instruction wins.
 
-## 2. Chat structure and how many to use
+## 2. Old FYNX experience must be carried forward intelligently
+Every FYNX 2.0 chat and every substantial feature assignment must consult the old-project evidence before proposing or implementing a replacement. The old app contains lessons, working patterns, user journeys and implementation experience that must not be lost merely because FYNX 2.0 is a fresh start.
+
+Required process for each relevant feature:
+1. Read `docs/FYNX_OLD_REPOSITORY_AUDIT.md` and `docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md`, then inspect the exact old source, tests, API, data model or screenshots when the audit points to relevant implementation details.
+2. Record what the old app actually did, separating verified source behavior, test/verifier claims, runtime-proven behavior, documented intent and unverified assumptions. Never describe source presence as proof of production readiness.
+3. Classify each relevant old capability or lesson as **ADOPT**, **ADAPT**, **REJECT** or **INVESTIGATE** for FYNX 2.0, with reasons and evidence. ADOPT means retain a proven requirement/pattern; ADAPT means preserve the valuable experience while redesigning its implementation for FYNX 2.0; REJECT means explain why it conflicts with current scope, safety, usability or architecture; INVESTIGATE means evidence is insufficient.
+4. Preserve valuable user outcomes, edge cases, business rules, security controls, workflows and operational lessons. Do not blindly copy old UI, styling, architecture, providers, dependencies, code or incomplete components.
+5. Compare old and proposed journeys so users do not lose useful capabilities or familiar task outcomes accidentally. Identify intentional changes and any capability that is deferred or excluded, with rationale and release target.
+6. Update the feature register/master specification or relevant design/architecture/security document when the finding changes FYNX 2.0 scope or requirements. Add significant durable discoveries to the decision log/research notes. Do not create a parallel old-feature catalogue.
+7. If old behavior cannot be inspected or its correctness is uncertain, preserve it as an open investigation rather than inventing details or silently dropping it.
+
+This review is mandatory across sessions and specialist chats, not a one-time migration step. The old repository remains read-only reference material; do not modify it.
+
+## 3. Every chat must use focused, high-effort working practice
 
 ### Planning and foundation phase — use 3 chats
 1. **Chat 1: Project Lead / Control Tower (this primary project chat).** Owns the master plan, priorities, decisions, task assignments, cross-chat dependencies, integration, user updates and final acceptance. It alone coordinates shared scope and decides when work is ready to split or merge.
