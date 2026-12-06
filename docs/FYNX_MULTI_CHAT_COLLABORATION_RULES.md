@@ -43,7 +43,6 @@ Keep Chat 1 as Project Lead / Control Tower and activate five specialist chats o
 
 The six-chat execution structure is a maximum, not a requirement to keep every chat active. Do not open all specialist chats prematurely. A specialist may cover more than one related domain if work volume is small. The Project Lead may split a specialist only when parallel work can proceed without overlapping ownership.
 
-## 3. Every chat must use focused, high-effort working practice
 - At the start of a substantial task, use ChatGPT Think mode when it is available to the user. If it is not available, still work carefully and systematically; do not pretend the mode was enabled.
 - Read this collaboration rule and the relevant current repository documents before doing work. Do not rely on a copied old chat summary if the current repository has changed.
 - Treat the assigned task as work to finish, not merely discuss. Investigate, make routine technical decisions, execute the agreed scope, verify it and provide evidence.
