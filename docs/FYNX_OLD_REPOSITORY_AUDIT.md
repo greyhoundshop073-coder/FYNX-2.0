@@ -12,6 +12,12 @@ Repository: `greyhoundshop073-coder/FYNX` (public; default branch main). This is
 - Global readiness document covers locale/currency, realtime, media, privacy, weak networks and observability.
 - Android app is Kotlin/Jetpack Compose (compileSdk 36, minSdk 26, Java 17) with CameraX, Firebase Messaging and WebRTC dependencies.
 - Backend package is Node.js ESM using Express, PostgreSQL, WebSockets and AWS S3 SDK.
+- The old marketplace master architecture defines one canonical product identity shared across Marketplace, optional Home feed posts, business profiles, ads, buyer orders, reviews, seller chat, inventory and analytics.
+- It specifies a protected buyer journey: payment, held funds, seller fulfillment, buyer inspection/confirmation and payout eligibility; disputes freeze payout/refund until authorized resolution.
+- It details fee decomposition and order fee snapshots, inventory reservation/expiry, separate delivery and pickup handover, provider webhooks, refund/transfer reconciliation, seller payout controls and product/business/post advertising.
+- Paystack is named in the old architecture as payment/transfer rail, but the document explicitly requires validating live custody/settlement against provider capability and Nigerian regulation. This is not approval to reuse Paystack or launch live money in FYNX 2.0.
+- Source search located dedicated marketplace lifecycle/security verifier scripts and Android marketplace UI code. Their presence is evidence of implementation artifacts, not proof every scenario passes on-device.
+- The old repository latest inspected main commit is ccfb41b726f2ebc722ee94f92379065c465a8073 (Cloudflare R2 EU jurisdiction endpoint). Five associated push workflows reported completed/success at inspection time. This is a snapshot, not a guarantee of current CI or app runtime correctness.
 
 ## Risks
 1. Different checklists report different completion states; verify against source, CI and runtime.
