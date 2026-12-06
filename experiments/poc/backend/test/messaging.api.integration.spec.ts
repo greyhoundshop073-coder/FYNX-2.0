@@ -192,14 +192,37 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
   });
 
   it('supports authorized reads and cursor-based reconnect catch-up', async () => {
+    // Seed this scenario through the public API. The beforeEach reset deliberately
+    // removes all prior-test messages, so history must not depend on test order.
+    const seedResponse = await http(
+      'POST',
+      endpoint,
+      'demo-token-user-a',
+      {
+        idempotencyKey: 'history-seed-user-a-message-1',
+        body: 'Synthetic history seed from USER-A',
+        contextProductId: 'PRODUCT-A',
+      },
+    );
+    expect(seedResponse.status).toBe(201);
+    const seed = await seedResponse.json() as {
+      message: { id: string; body: string; contextProductId: string | null };
+      duplicate: boolean;
+    };
+    expect(seed.duplicate).toBe(false);
+
     const firstReadResponse = await http('GET', endpoint, 'demo-token-user-b');
     expect(firstReadResponse.status).toBe(200);
     const firstRead = await firstReadResponse.json() as {
       messages: Array<{ id: string; body: string; contextProductId: string | null }>;
     };
     expect(firstRead.messages).toHaveLength(1);
+    expect(firstRead.messages[0]).toMatchObject({
+      id: seed.message.id,
+      body: 'Synthetic history seed from USER-A',
+      contextProductId: 'PRODUCT-A',
+    });
     const firstMessageId = firstRead.messages[0].id;
-    expect(firstRead.messages[0].contextProductId).toBe('PRODUCT-A');
 
     const replyResponse = await http(
       'POST',
