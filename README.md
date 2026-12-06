@@ -1,0 +1,17 @@
+# FYNX 2.0
+
+Fresh-start product foundation. The old FYNX repository is preserved as a reference and is not the development target.
+
+## Planning documents
+The full initial foundation pack is being committed in this repository. It covers the master product specification, feature register, navigation/screen map, AI ecosystem, mirror-glass responsive design rules, architecture decisions, old-project audit, roadmap and decision log.
+
+## Non-negotiable engineering principles
+- No unapproved reuse of old UI layouts.
+- Every feature must have an end-to-end journey, clear screen placement, data/API contract, permissions and tests.
+- Responsive layouts must be measured and validated on representative small, standard and large devices.
+- No duplicated headings, misaligned controls, clipped content or unexplained whitespace.
+- No fake interactions or unverified claims of completion.
+- A green build is necessary but not sufficient; runtime behavior and visual evidence are required.
+
+## Status
+Foundation planning only. Product scope, navigation, mobile framework, launch market and several release boundaries remain subject to investigation and approval. Money Planner is excluded from the initial FYNX 2.0 scope; Wallet remains a distinct planned system. AI and Marketplace are core product domains.
