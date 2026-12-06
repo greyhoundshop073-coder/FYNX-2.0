@@ -77,6 +77,17 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     delete process.env.POC_MESSAGING_SCHEMA;
   });
 
+  beforeEach(async () => {
+    // Each HTTP test starts with the same isolated conversation state. Without
+    // this reset, earlier sends leak into later history/cursor assertions.
+    await ddlPool.query(`TRUNCATE TABLE ${table('messages')}, ${table('outbox')} RESTART IDENTITY`);
+    await ddlPool.query(
+      `INSERT INTO ${table('conversation_members')} (conversation_id, user_id)
+       VALUES ('CONVO-A', 'user-a'), ('CONVO-A', 'user-b')
+       ON CONFLICT (conversation_id, user_id) DO NOTHING`,
+    );
+  });
+
   async function http(
     method: 'GET' | 'POST',
     path: string,
