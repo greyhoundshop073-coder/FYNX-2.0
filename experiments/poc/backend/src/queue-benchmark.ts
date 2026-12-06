@@ -61,10 +61,12 @@ async function benchmarkPgBoss(connectionString: string, runId: string): Promise
   await boss.start();
   try {
     await boss.createQueue(queueName);
-    await boss.work(queueName, { teamSize: CONCURRENCY }, async (job: any) => {
-      const data = Array.isArray(job) ? job[0]?.data : job?.data;
-      latencies.push(Math.max(0, Date.now() - Number(data?.enqueuedAt ?? Date.now())));
-      completed += Array.isArray(job) ? job.length : 1;
+    await boss.work(queueName, { localConcurrency: CONCURRENCY, batchSize: 1 }, async (jobs: any) => {
+      const batch = Array.isArray(jobs) ? jobs : [jobs];
+      for (const job of batch) {
+        latencies.push(Math.max(0, Date.now() - Number(job?.data?.enqueuedAt ?? Date.now())));
+      }
+      completed += batch.length;
     });
 
     const startedAt = Date.now();
