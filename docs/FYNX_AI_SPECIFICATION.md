@@ -25,6 +25,19 @@ Consequential actions (send, publish, list, change settings, initiate payment) r
 ## Technical building blocks
 AI gateway/provider abstraction, task-based model routing, scoped conversation store, authorized retrieval, permissioned tool registry, streaming/cancellation, usage metering, safety evaluations and privacy-aware observability.
 
+## Reusable capability evidence found in old FYNX source (not runtime-certified)
+- Authenticated, user-scoped AI conversations with create/list/load/delete operations.
+- Persistent user/assistant messages and image attachments linked to authenticated media ownership.
+- Bounded conversation history and context hints that are explicitly non-authoritative.
+- Text assistant provider integration with server-side credentials; provider credentials are not placed in Android client code.
+- Realtime voice sessions through a server-side session endpoint and Android WebRTC transport.
+- A shared allowlisted tool registry with strict JSON argument validation and authenticated user scope.
+- Message sending is prepared as a pending action; the user must separately confirm, and the backend performs the send.
+- The old security verifier asserts that payments, refunds, purchases, transfers, deletions and settings changes are unavailable as AI actions.
+- Abuse limits exist for assistant, direct tool and realtime session endpoints in the old backend verification design.
+
+These are source-level findings from inspected files and verifier assertions. They do not establish production safety, provider availability, cost, quality or on-device runtime reliability.
+
 ## Open decisions
 AI Studio exact scope; image/video generation; Release 1 features; model/provider and fallback; voice provider/cost/latency; history defaults and retention; quotas/tiers; regional data processing.
 
