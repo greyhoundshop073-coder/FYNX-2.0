@@ -1,0 +1,113 @@
+# FYNX 2.0 — Marketplace Product Experience Specification
+Version 0.1 · Derived from the old FYNX marketplace architecture and expanded as a FYNX 2.0 product proposal. Not an approval for live payments.
+
+## 1. Marketplace promise
+Make discovering, evaluating, buying and selling feel simple while the platform strictly protects identity, inventory, payment state, fulfillment, disputes and seller payout.
+
+A buyer-facing promise should be understandable: pay → payment protection is confirmed → seller fulfills → buyer inspects/confirms → eligible seller payout. If a problem is reported, the financial outcome is frozen for authorized review.
+
+## 2. One canonical product
+A product/listing is one authoritative record. Marketplace detail, Home feed product card, business storefront, paid promotion, share link, seller chat context, buyer order, review, stock and analytics reference that same product ID. Do not copy price, seller, stock or transaction state into separate surface-specific product records.
+
+Unlisting/deleting a product must prevent new purchase actions while preserving valid historical order and review records according to retention policy.
+
+## 3. Buyer experience and screen placement
+### Marketplace landing
+- Search field at the top, with recent searches and suggestions.
+- Clear category entry and curated shelves.
+- Personalized/relevant, trending and nearby shelves only when data quality and consent support them.
+- Distinguish sponsored placements visibly.
+- Avoid stacking multiple competing hero banners or repeating Marketplace title inside the same page.
+
+### Search and category results
+- Filters: category-specific attributes, price range, condition, location/delivery availability, seller rating/verification and availability.
+- Sorting: relevance, newest, price, rating and popularity where meaningful.
+- Active filter chips, clear-all, result count, pagination/infinite loading, empty/error/retry states.
+- Preserve search/filter state when opening a product and returning.
+
+### Product detail
+- Product media gallery with consistent aspect ratio and accessible zoom.
+- Title, price and currency, stock/availability, condition, variants/specifications.
+- Seller identity, verification state, reputation and shop link.
+- Delivery/pickup choices and estimated fees only when available from authoritative services.
+- Clear primary action: Add to cart/Buy (when checkout is enabled); secondary action: Ask seller.
+- Save/wishlist, share and report listing.
+- Transparent policies, return/dispute eligibility and item-specific warnings.
+- Product-linked chat includes product ID/context; chat is not authoritative for price, stock or order state.
+
+### Buyer tools
+- Wishlist and named collections; recently viewed; product comparison using normalized category attributes.
+- Optional price/stock alerts with notification controls.
+- Order list and clear timeline with payment, fulfillment, delivery/pickup, inspection, dispute and refund states.
+- Receipts and fee breakdown.
+- Verified-purchase reviews only; review edits/moderation and abuse reporting.
+
+## 4. Seller experience
+### Seller onboarding
+- Create business/shop profile; identity/business verification appropriate to risk and market.
+- Seller terms, contact and fulfillment settings.
+- Payout destination verification only when legally/provider supported.
+- Explain verification state and required next steps.
+
+### Seller Centre
+- Overview: orders needing action, stock warnings, performance summary.
+- Products: create/edit/unlist, media, variants, attributes and moderation status.
+- Inventory: stock, reserved quantity, low-stock alerts and adjustment audit.
+- Orders: new, paid, preparing, shipped/ready for pickup, delivered/inspection, completed, disputed/cancelled.
+- Fulfillment: shipping evidence/tracking or explicit pickup handover.
+- Promotions: coupons/campaigns only when supported.
+- Analytics: views, conversion, sales, returns and promotion results with definitions.
+- Reviews and customer messages; shop settings, policies, team permissions and support.
+- Never show payout as successful until provider verification and backend ledger reconciliation confirm it.
+
+## 5. Trust, protected transactions and financial correctness
+Keep separate state machines for order, payment/provider, protected funds/custody, inventory reservation, fulfillment/inspection, refund/dispute and seller payout.
+
+Core invariants: no payout during active dispute/conflicting refund; no successful refund and payout for same order; no duplicate payment/refund/payout; mobile callbacks are not authoritative; verify provider signature/reference/amount/currency/order ownership; reconcile delayed/out-of-order events idempotently; use transactional state changes; never trust client totals or identities; expire/release inventory reservations safely; seller cannot manufacture buyer receipt; scope evidence and explicit admin roles; audit every financial transition.
+
+Protected-funds or escrow must not launch until legal counsel and the selected licensed provider confirm the custody, settlement, refund and payout structure for the launch jurisdiction. Old Paystack references are historical architecture evidence only, not a final provider decision.
+
+## 6. Pricing and fee transparency
+Checkout displays product subtotal, delivery/pickup cost, marketplace fee (if any), payment fee treatment, discount/credit and final total. Server calculates amounts and snapshots the applied fee policy when payment commits. Provider fee, platform fee and seller net proceeds remain distinct.
+
+## 7. Fulfillment
+Delivery and pickup are separate flows. Delivery may capture carrier/tracking and delivery evidence. Pickup requires explicit handover confirmation. Both feed buyer order timeline and inspection eligibility. Automatic completion stops when an active dispute exists.
+
+## 8. Advertising and discovery
+Campaigns may promote canonical products, businesses or posts. Campaigns need separate approval, budget, targeting, payment, status, metrics and audit records. Ads link to existing products; they do not create duplicate stock or checkout systems. Paid placements are labeled and cannot override seller eligibility, privacy or relevance safeguards.
+
+## 9. AI inside Marketplace
+- Buyer: natural-language search, compare options, explain product differences and provide a buyer checklist from available listing facts.
+- Seller: draft descriptions, suggest missing attributes, improve photo checklist and draft customer replies.
+- Trust: explain warning signals carefully; never assert fraud as fact without evidence.
+- Generated claims must be checked against actual listing data; seller confirms generated listing content before publishing.
+- AI cannot alter price, stock, payment, order or payout state without explicit confirmation and server authorization.
+
+## 10. Navigation and visual hierarchy
+Marketplace needs a first-class, easy-to-find entry. Dedicated bottom tab versus Discover sub-destination remains open. Do not bury Marketplace behind multiple menus. Seller Centre is a role-aware secondary workspace, not another consumer bottom tab.
+
+Mirror-glass visual language is restrained: product photos remain clear, text contrast stays high, filter chips/cards align to a grid, and surfaces do not compete with product information. One screen title only; no repeated Marketplace heading in nested sections. Primary action position remains consistent.
+
+## 11. Release staging proposal
+- MVP foundation: catalogue, categories, search/filter, product detail, seller shops, seller onboarding, product-linked chat, wishlist, moderation/reporting.
+- Transaction release gate: cart/checkout, payment-provider integration, protected funds/custody, orders, fulfillment, inspection, disputes, refunds, payouts and reconciliation only after provider/legal/security sign-off and adversarial testing.
+- Growth capabilities: promotions, ads, advanced analytics, compare/price alerts, richer seller tools and AI shopping/seller assistance.
+
+These are proposals; final release boundaries must be approved after market/provider decisions.
+
+## 12. Acceptance journeys
+1. Buyer discovers product, filters, opens detail, saves, returns to search with filters retained.
+2. Buyer opens seller chat from product; both parties see correct product context.
+3. Seller creates listing; validation, media upload, moderation, stock and publish state are correct.
+4. Seller unlists item; new purchase is blocked while old order history remains intact.
+5. Checkout computes server total and fee snapshot; duplicate taps/retries do not create duplicate charges.
+6. Delayed/duplicate/out-of-order payment webhooks reconcile idempotently.
+7. Seller fulfills using delivery or pickup-specific confirmation.
+8. Buyer confirms correct item or opens dispute; dispute freezes conflicting payout/refund.
+9. Authorized resolution creates exactly one valid financial outcome.
+10. Provider payout/refund failure or reversal is reconciled and shown accurately.
+11. Ad points to canonical product; expired/unlisted product cannot be purchased from stale ad/feed card.
+12. AI-generated description is reviewed by seller; AI cannot publish or change price/stock without confirmation.
+
+## 13. Evidence and status
+This spec is a product proposal informed by FYNX_MARKETPLACE_MASTER_ARCHITECTURE.md in the old repository. The old source contains substantial marketplace code and verifier scripts, but none of the above is certified for FYNX 2.0 until independently implemented and tested.
