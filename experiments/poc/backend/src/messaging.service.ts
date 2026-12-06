@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { PostgresPoolService } from './postgres-pool.service';
 
@@ -95,6 +95,10 @@ export class MessagingService {
           [input.conversationId, input.senderId, input.idempotencyKey],
         );
         if (existing.rowCount !== 1) throw new InternalServerErrorException('Idempotent message record was not found');
+        const prior = existing.rows[0];
+        if (prior.body !== input.body || prior.context_product_id !== (input.contextProductId ?? null)) {
+          throw new ConflictException('Idempotency key was already used with a different message payload');
+        }
         await client.query('COMMIT');
         return { message: this.shape(existing.rows[0]), duplicate: true };
       }
