@@ -1,7 +1,24 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter/material.dart' show Scrollable;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fynx_poc_flutter/main.dart';
+
+Future<Map<String, dynamic>> loadCanonicalFeedFixture(WidgetTester tester) async {
+  // Asset I/O must run outside the widget test's fake-async zone. This still
+  // reads the real checked-in asset and makes the UI tests deterministic.
+  final raw = await tester.runAsync(
+    () => rootBundle.loadString('assets/feed-performance-fixture.json'),
+  );
+  if (raw == null) throw StateError('Feed performance fixture asset did not load');
+  final fixture = jsonDecode(raw) as Map<String, dynamic>;
+  if (fixture['entries'] is! List || (fixture['entries'] as List).length != 300) {
+    throw StateError('Feed performance fixture must contain exactly 300 entries');
+  }
+  return fixture;
+}
 
 void main() {
   testWidgets('loads shared fixtures and exposes all twelve task cards', (tester) async {
@@ -44,7 +61,8 @@ void main() {
     expect(find.text('Last publish outcome: duplicate suppressed'), findsOneWidget);
   });
   testWidgets('Feed Performance Lab lazily builds the canonical 300-entry feed', (tester) async {
-    await tester.pumpWidget(const FynxPocApp());
+    final fixture = await loadCanonicalFeedFixture(tester);
+    await tester.pumpWidget(FynxPocApp(feedFixtureLoader: () async => fixture));
     await tester.pumpAndSettle();
 
     final openFeedButton = find.byKey(const ValueKey('open-feed-performance-lab'));
@@ -76,7 +94,8 @@ void main() {
   });
 
   testWidgets('Feed Performance Lab remains renderable at 200 percent text scale', (tester) async {
-    await tester.pumpWidget(const FynxPocApp());
+    final fixture = await loadCanonicalFeedFixture(tester);
+    await tester.pumpWidget(FynxPocApp(feedFixtureLoader: () async => fixture));
     await tester.pumpAndSettle();
     final openFeedButton = find.byKey(const ValueKey('open-feed-performance-lab'));
     await tester.ensureVisible(openFeedButton);
@@ -88,7 +107,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     await tester.tap(find.byKey(const ValueKey('feed-text-scale-toggle')));
-    await tester.pumpAndSettle();
+    // One frame is enough for the synchronous scale toggle. Avoid waiting for
+    // an indeterminate progress animation if fixture loading regresses.
+    await tester.pump();
 
     expect(find.text('200% text'), findsNothing);
     expect(find.text('100%'), findsOneWidget);
