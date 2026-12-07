@@ -219,7 +219,7 @@ Sources checked on 2026-12-07; recheck before each release or vendor decision.
    - Schedule 7: designation and classification of controllers/processors of major importance.
 3. Apple App Review Guidelines, especially 1.2 (UGC), 3.1 (payments), and 5.1.1 (data collection/storage): https://developer.apple.com/app-store/review/guidelines/
 4. Apple Human Interface Guidelines — Managing Accounts: https://developer.apple.com/design/human-interface-guidelines/managing-accounts
-5. Google Play Developer Program Policy — current UGC requirements and policy scope (effective-date text shown on official page): https://support.google.com/googleplay/android-developer/answer/9857753
+5. Google Play Developer Program Policy — current UGC requirements and policy scope (effective-date text shown on official page): https://support.google.com/googleplay/android-developer/answer/18265346
 6. Google Play User Data policy — privacy, Data safety, SDK disclosure and account deletion: https://support.google.com/googleplay/android-developer/answer/10144311
 7. Google Play UGC moderation guidance: https://support.google.com/googleplay/android-developer/answer/12923286
 8. Central Bank of Nigeria — Payment Service Providers register and payment-system references: https://www.cbn.gov.ng/PaymentsSystem/PSPs.html
