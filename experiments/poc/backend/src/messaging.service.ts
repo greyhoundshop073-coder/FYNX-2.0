@@ -2,10 +2,11 @@ import { ConflictException, ForbiddenException, Injectable, InternalServerErrorE
 import { PoolClient } from 'pg';
 import { PostgresPoolService } from './postgres-pool.service';
 import { MarketplaceService } from './marketplace.service';
+import { SessionService } from './session.service';
 
 type SendMessageInput = {
   conversationId: string;
-  senderId: string;
+  sessionToken: string | undefined;
   idempotencyKey: string;
   body: string;
   contextProductId?: string | null;
@@ -37,6 +38,7 @@ export class MessagingService {
   constructor(
     private readonly database: PostgresPoolService,
     private readonly marketplace: MarketplaceService,
+    private readonly sessions: SessionService,
   ) {
     const schema = safeSchemaName();
     this.messagesTable = `"${schema}"."messages"`;
@@ -74,7 +76,9 @@ export class MessagingService {
     const client = await this.database.pool.connect();
     try {
       await client.query('BEGIN');
-      await this.assertMember(client, input.conversationId, input.senderId);
+      const session = await this.sessions.authenticateInTransaction(client, input.sessionToken);
+      const senderId = session.subjectId;
+      await this.assertMember(client, input.conversationId, senderId);
 
       const inserted = await client.query<MessageRow>(
         `INSERT INTO ${this.messagesTable}
@@ -84,7 +88,7 @@ export class MessagingService {
          RETURNING id, conversation_id, sender_id, body, context_product_id, created_at`,
         [
           input.conversationId,
-          input.senderId,
+          senderId,
           input.idempotencyKey,
           input.body,
           input.contextProductId ?? null,
@@ -96,7 +100,7 @@ export class MessagingService {
           `SELECT id, conversation_id, sender_id, body, context_product_id, created_at
            FROM ${this.messagesTable}
            WHERE conversation_id = $1 AND sender_id = $2 AND idempotency_key = $3`,
-          [input.conversationId, input.senderId, input.idempotencyKey],
+          [input.conversationId, senderId, input.idempotencyKey],
         );
         if (existing.rowCount !== 1) throw new InternalServerErrorException('Idempotent message record was not found');
         const prior = existing.rows[0];
@@ -122,7 +126,7 @@ export class MessagingService {
       const payload = {
         messageId: String(message.id),
         conversationId: input.conversationId,
-        senderId: input.senderId,
+        senderId: senderId,
         contextProductId: input.contextProductId ?? null,
       };
       await client.query(
@@ -141,14 +145,15 @@ export class MessagingService {
     }
   }
 
-  async readMessages(input: { conversationId: string; userId: string; afterId: number; limit: number }) {
+  async readMessages(input: { conversationId: string; sessionToken: string | undefined; afterId: number; limit: number }) {
     this.assertPocMode();
     const client = await this.database.pool.connect();
     try {
       await client.query('BEGIN');
+      const session = await this.sessions.authenticateInTransaction(client, input.sessionToken);
       // Hold the membership row lock until the history read completes so a
       // concurrent revocation cannot slip between authorization and retrieval.
-      await this.assertMember(client, input.conversationId, input.userId);
+      await this.assertMember(client, input.conversationId, session.subjectId);
       const result = await client.query<MessageRow>(
         `SELECT id, conversation_id, sender_id, body, context_product_id, created_at
          FROM ${this.messagesTable}

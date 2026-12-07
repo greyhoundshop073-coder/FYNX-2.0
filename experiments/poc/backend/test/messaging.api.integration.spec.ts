@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
@@ -467,6 +468,88 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
       body: 'must not be accepted',
     })).status).toBe(401);
     expect((await http('GET', '/poc/me', 'demo-token-user-a')).status).toBe(200);
+  });
+
+  it('rejects a message send when session revocation commits before transactional authorization', async () => {
+    const revocation = await ddlPool.connect();
+    const rawToken = 'demo-token-user-a';
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    let sendPromise: Promise<Response> | undefined;
+    let committed = false;
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false`,
+        [tokenHash],
+      );
+      sendPromise = http('POST', endpoint, rawToken, {
+        idempotencyKey: 'message-session-revocation-race',
+        body: 'This message must not commit after session revocation',
+      });
+      let waiting = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const result = await ddlPool.query(
+          `SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+           AND query ILIKE '%FOR SHARE%' AND query ILIKE '%fynx_poc_sessions%'
+           AND pid <> pg_backend_pid() LIMIT 1`,
+        );
+        if (result.rowCount === 1) { waiting = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waiting).toBe(true);
+      await revocation.query('COMMIT');
+      committed = true;
+      expect((await sendPromise).status).toBe(401);
+      const count = await ddlPool.query(
+        `SELECT count(*)::int AS count FROM ${table('messages')}
+         WHERE idempotency_key = 'message-session-revocation-race'`,
+      );
+      expect(count.rows[0].count).toBe(0);
+      const outbox = await ddlPool.query(
+        `SELECT count(*)::int AS count FROM ${table('outbox')}`,
+      );
+      expect(outbox.rows[0].count).toBe(0);
+    } finally {
+      if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
+      await sendPromise?.catch(() => undefined);
+      revocation.release();
+    }
+  });
+
+  it('rejects a message history read when session revocation commits before transactional authorization', async () => {
+    const revocation = await ddlPool.connect();
+    const rawToken = 'demo-token-user-b';
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    let readPromise: Promise<Response> | undefined;
+    let committed = false;
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false`,
+        [tokenHash],
+      );
+      readPromise = http('GET', endpoint, rawToken);
+      let waiting = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const result = await ddlPool.query(
+          `SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+           AND query ILIKE '%FOR SHARE%' AND query ILIKE '%fynx_poc_sessions%'
+           AND pid <> pg_backend_pid() LIMIT 1`,
+        );
+        if (result.rowCount === 1) { waiting = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waiting).toBe(true);
+      await revocation.query('COMMIT');
+      committed = true;
+      expect((await readPromise).status).toBe(401);
+    } finally {
+      if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
+      await readPromise?.catch(() => undefined);
+      revocation.release();
+    }
   });
 
   it('validates request bounds and denies access after membership revocation', async () => {

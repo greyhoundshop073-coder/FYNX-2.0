@@ -6,7 +6,6 @@ import {
   Param,
   Query,
 } from '@nestjs/common';
-import { SessionService } from './session.service';
 import { MarketplaceService } from './marketplace.service';
 
 function bearerToken(authorization?: string): string | undefined {
@@ -24,10 +23,7 @@ function boundedInteger(value: string | undefined, fallback: number, min: number
 
 @Controller('poc/marketplace')
 export class MarketplaceController {
-  constructor(
-    private readonly marketplace: MarketplaceService,
-    private readonly sessions: SessionService,
-  ) {}
+  constructor(private readonly marketplace: MarketplaceService) {}
 
   @Get('listings')
   async search(
@@ -38,7 +34,6 @@ export class MarketplaceController {
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
   ) {
-    await this.sessions.authenticate(bearerToken(authorization));
     if (query !== undefined && query.length > 120) {
       throw new BadRequestException('Search query must be 120 characters or fewer');
     }
@@ -50,6 +45,7 @@ export class MarketplaceController {
       throw new BadRequestException('sort must be newest, price_asc or price_desc');
     }
     return this.marketplace.searchListings({
+      sessionToken: bearerToken(authorization),
       query,
       category,
       sort: selectedSort as 'newest' | 'price_asc' | 'price_desc',
@@ -63,10 +59,9 @@ export class MarketplaceController {
     @Param('productId') productId: string,
     @Headers('authorization') authorization?: string,
   ) {
-    await this.sessions.authenticate(bearerToken(authorization));
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(productId)) {
       throw new BadRequestException('Invalid product reference');
     }
-    return this.marketplace.getListing(productId);
+    return this.marketplace.getListing(productId, bearerToken(authorization));
   }
 }

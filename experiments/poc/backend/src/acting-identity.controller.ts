@@ -30,8 +30,7 @@ export class ActingIdentityController {
 
   @Get('acting-identities')
   async list(@Headers('authorization') authorization?: string) {
-    const session = await this.sessions.authenticate(bearerToken(authorization));
-    return this.identities.listActingIdentities(session.subjectId);
+    return this.identities.listActingIdentities(bearerToken(authorization));
   }
 
   @Post('acting-identity')
@@ -39,13 +38,13 @@ export class ActingIdentityController {
     @Headers('authorization') authorization: string | undefined,
     @Body() payload: unknown,
   ) {
-    const session = await this.sessions.authenticate(bearerToken(authorization));
     const body = objectPayload(payload);
 
     if (body.type === 'personal') {
       if (body.shopId !== undefined) {
         throw new BadRequestException('Personal identity selection must not include a shopId');
       }
+      const session = await this.sessions.authenticate(bearerToken(authorization));
       return this.identities.selectPersonalIdentity(session.subjectId);
     }
 
@@ -53,7 +52,7 @@ export class ActingIdentityController {
       if (typeof body.shopId !== 'string' || !body.shopId.trim() || body.shopId.length > 64) {
         throw new BadRequestException('A valid shopId is required for shop identity selection');
       }
-      return this.identities.getShopContext(session.subjectId, body.shopId);
+      return this.identities.getShopContext(bearerToken(authorization), body.shopId);
     }
 
     throw new BadRequestException('Identity type must be personal or shop');
@@ -64,8 +63,7 @@ export class ActingIdentityController {
     @Param('shopId') shopId: string,
     @Headers('authorization') authorization?: string,
   ) {
-    const session = await this.sessions.authenticate(bearerToken(authorization));
-    return this.identities.getShopContext(session.subjectId, shopId);
+    return this.identities.getShopContext(bearerToken(authorization), shopId);
   }
 
   @Get('shops/:shopId/settings/:settingKey')
@@ -74,7 +72,6 @@ export class ActingIdentityController {
     @Param('settingKey') settingKey: string,
     @Headers('authorization') authorization?: string,
   ) {
-    const session = await this.sessions.authenticate(bearerToken(authorization));
-    return this.identities.readOwnerSetting(session.subjectId, shopId, settingKey);
+    return this.identities.readOwnerSetting(bearerToken(authorization), shopId, settingKey);
   }
 }

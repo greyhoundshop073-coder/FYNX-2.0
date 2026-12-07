@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { PostgresPoolService } from './postgres-pool.service';
+import { SessionService } from './session.service';
 
 type VariantRecord = {
   variantId: string;
@@ -32,6 +33,7 @@ type SearchInput = {
   sort: 'newest' | 'price_asc' | 'price_desc';
   limit: number;
   offset: number;
+  sessionToken: string | undefined;
 };
 
 function safeSchemaName(): string {
@@ -47,7 +49,10 @@ export class MarketplaceService {
   private readonly listingsTable: string;
   private readonly variantsTable: string;
 
-  constructor(private readonly database: PostgresPoolService) {
+  constructor(
+    private readonly database: PostgresPoolService,
+    private readonly sessions: SessionService,
+  ) {
     const schema = safeSchemaName();
     this.listingsTable = `"${schema}"."listings"`;
     this.variantsTable = `"${schema}"."listing_variants"`;
@@ -86,91 +91,92 @@ export class MarketplaceService {
     this.assertPocMode();
     const query = input.query?.trim() || null;
     const category = input.category?.trim() || null;
-    const count = await this.database.pool.query<{ total: number }>(
-      `SELECT count(*)::int AS total
-       FROM ${this.listingsTable} AS listing
-       WHERE listing.status = 'ACTIVE'
-         AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
-         AND ($2::text IS NULL OR listing.category = $2)`,
-      [query, category],
-    );
-
-    const rows = await this.database.pool.query<ListingRow>(
-      `SELECT
-         listing.product_id,
-         listing.seller_shop_id,
-         listing.title,
-         listing.description,
-         listing.category,
-         listing.created_at,
-         COALESCE(
-           jsonb_agg(jsonb_build_object(
-             'variantId', variant.variant_id,
-             'label', variant.label,
-             'sku', variant.sku,
-             'priceMinor', variant.price_minor,
-             'currency', variant.currency,
-             'availableStock', variant.available_stock
-           ) ORDER BY variant.variant_id) FILTER (WHERE variant.variant_id IS NOT NULL),
-           '[]'::jsonb
-         ) AS variants
-       FROM ${this.listingsTable} AS listing
-       LEFT JOIN ${this.variantsTable} AS variant ON variant.product_id = listing.product_id
-       WHERE listing.status = 'ACTIVE'
-         AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
-         AND ($2::text IS NULL OR listing.category = $2)
-       GROUP BY listing.product_id, listing.seller_shop_id, listing.title,
-                listing.description, listing.category, listing.created_at
-       ORDER BY
-         CASE WHEN $3 = 'price_asc' THEN min(variant.price_minor) END ASC NULLS LAST,
-         CASE WHEN $3 = 'price_desc' THEN min(variant.price_minor) END DESC NULLS LAST,
-         CASE WHEN $3 = 'newest' THEN listing.created_at END DESC NULLS LAST,
-         listing.product_id ASC
-       LIMIT $4 OFFSET $5`,
-      [query, category, input.sort, input.limit, input.offset],
-    );
-
-    return {
-      items: rows.rows.map((row) => this.shape(row)),
-      total: count.rows[0].total,
-      limit: input.limit,
-      offset: input.offset,
-      sort: input.sort,
-      filters: { query, category },
-      synthetic: true,
-    };
+    const client = await this.database.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await this.sessions.authenticateInTransaction(client, input.sessionToken);
+      const count = await client.query<{ total: number }>(
+        `SELECT count(*)::int AS total FROM ${this.listingsTable} AS listing
+         WHERE listing.status = 'ACTIVE'
+           AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
+           AND ($2::text IS NULL OR listing.category = $2)`,
+        [query, category],
+      );
+      const rows = await client.query<ListingRow>(
+        `SELECT listing.product_id, listing.seller_shop_id, listing.title,
+                listing.description, listing.category, listing.created_at,
+                COALESCE(
+                  jsonb_agg(jsonb_build_object(
+                    'variantId', variant.variant_id, 'label', variant.label,
+                    'sku', variant.sku, 'priceMinor', variant.price_minor,
+                    'currency', variant.currency, 'availableStock', variant.available_stock
+                  ) ORDER BY variant.variant_id) FILTER (WHERE variant.variant_id IS NOT NULL),
+                  '[]'::jsonb
+                ) AS variants
+         FROM ${this.listingsTable} AS listing
+         LEFT JOIN ${this.variantsTable} AS variant ON variant.product_id = listing.product_id
+         WHERE listing.status = 'ACTIVE'
+           AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
+           AND ($2::text IS NULL OR listing.category = $2)
+         GROUP BY listing.product_id, listing.seller_shop_id, listing.title,
+                  listing.description, listing.category, listing.created_at
+         ORDER BY
+           CASE WHEN $3 = 'price_asc' THEN min(variant.price_minor) END ASC NULLS LAST,
+           CASE WHEN $3 = 'price_desc' THEN min(variant.price_minor) END DESC NULLS LAST,
+           CASE WHEN $3 = 'newest' THEN listing.created_at END DESC NULLS LAST,
+           listing.product_id ASC
+         LIMIT $4 OFFSET $5`,
+        [query, category, input.sort, input.limit, input.offset],
+      );
+      const response = {
+        items: rows.rows.map((row) => this.shape(row)),
+        total: count.rows[0].total,
+        limit: input.limit,
+        offset: input.offset,
+        sort: input.sort,
+        filters: { query, category },
+        synthetic: true,
+      };
+      await client.query('COMMIT');
+      return response;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally { client.release(); }
   }
 
-  async getListing(productId: string) {
+  async getListing(productId: string, sessionToken: string | undefined) {
     this.assertPocMode();
-    const result = await this.database.pool.query<ListingRow>(
-      `SELECT
-         listing.product_id,
-         listing.seller_shop_id,
-         listing.title,
-         listing.description,
-         listing.category,
-         listing.created_at,
-         COALESCE(
-           jsonb_agg(jsonb_build_object(
-             'variantId', variant.variant_id,
-             'label', variant.label,
-             'sku', variant.sku,
-             'priceMinor', variant.price_minor,
-             'currency', variant.currency,
-             'availableStock', variant.available_stock
-           ) ORDER BY variant.variant_id) FILTER (WHERE variant.variant_id IS NOT NULL),
-           '[]'::jsonb
-         ) AS variants
-       FROM ${this.listingsTable} AS listing
-       LEFT JOIN ${this.variantsTable} AS variant ON variant.product_id = listing.product_id
-       WHERE listing.product_id = $1 AND listing.status = 'ACTIVE'
-       GROUP BY listing.product_id, listing.seller_shop_id, listing.title,
-                listing.description, listing.category, listing.created_at`,
-      [productId],
-    );
-    if (result.rowCount !== 1) throw new NotFoundException('Active canonical product listing not found');
-    return this.shape(result.rows[0]);
+    const client = await this.database.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await this.sessions.authenticateInTransaction(client, sessionToken);
+      const result = await client.query<ListingRow>(
+        `SELECT listing.product_id, listing.seller_shop_id, listing.title,
+                listing.description, listing.category, listing.created_at,
+                COALESCE(
+                  jsonb_agg(jsonb_build_object(
+                    'variantId', variant.variant_id, 'label', variant.label,
+                    'sku', variant.sku, 'priceMinor', variant.price_minor,
+                    'currency', variant.currency, 'availableStock', variant.available_stock
+                  ) ORDER BY variant.variant_id) FILTER (WHERE variant.variant_id IS NOT NULL),
+                  '[]'::jsonb
+                ) AS variants
+         FROM ${this.listingsTable} AS listing
+         LEFT JOIN ${this.variantsTable} AS variant ON variant.product_id = listing.product_id
+         WHERE listing.product_id = $1 AND listing.status = 'ACTIVE'
+         GROUP BY listing.product_id, listing.seller_shop_id, listing.title,
+                  listing.description, listing.category, listing.created_at`,
+        [productId],
+      );
+      if (result.rowCount !== 1) throw new NotFoundException('Active canonical product listing not found');
+      const listing = this.shape(result.rows[0]);
+      await client.query('COMMIT');
+      return listing;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally { client.release(); }
   }
 
   async assertProductConversationContext(

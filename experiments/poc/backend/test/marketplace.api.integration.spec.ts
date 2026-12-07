@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
@@ -126,6 +127,41 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
     });
     expect((await get('/poc/marketplace/listings/PRODUCT-HIDDEN')).status).toBe(404);
     expect((await get('/poc/marketplace/listings/PRODUCT-MISSING')).status).toBe(404);
+  });
+
+  it('rejects catalogue detail when session revocation commits before transactional authorization', async () => {
+    const revocation = await pool.connect();
+    const rawToken = 'demo-token-user-b';
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    let listingPromise: Promise<Response> | undefined;
+    let committed = false;
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false`,
+        [tokenHash],
+      );
+      listingPromise = get('/poc/marketplace/listings/PRODUCT-A', rawToken);
+      let waiting = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const result = await pool.query(
+          `SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+           AND query ILIKE '%FOR SHARE%' AND query ILIKE '%fynx_poc_sessions%'
+           AND pid <> pg_backend_pid() LIMIT 1`,
+        );
+        if (result.rowCount === 1) { waiting = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waiting).toBe(true);
+      await revocation.query('COMMIT');
+      committed = true;
+      expect((await listingPromise).status).toBe(401);
+    } finally {
+      if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
+      await listingPromise?.catch(() => undefined);
+      revocation.release();
+    }
   });
 
   it('rejects unsupported sort values and invalid pagination bounds', async () => {

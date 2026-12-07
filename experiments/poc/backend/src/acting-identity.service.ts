@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { PostgresPoolService } from './postgres-pool.service';
+import { SessionService } from './session.service';
 
 type ShopRole = 'OWNER' | 'CATALOG_EDITOR' | 'SUPPORT';
 
@@ -17,7 +18,10 @@ const ROLE_CAPABILITIES: Record<ShopRole, string[]> = {
 
 @Injectable()
 export class ActingIdentityService implements OnModuleInit {
-  constructor(private readonly database: PostgresPoolService) {}
+  constructor(
+    private readonly database: PostgresPoolService,
+    private readonly sessions: SessionService,
+  ) {}
 
   private get enabled(): boolean {
     return process.env.POC_MODE === 'true' && Boolean(process.env.DATABASE_URL);
@@ -74,58 +78,63 @@ export class ActingIdentityService implements OnModuleInit {
     );
   }
 
-  async listActingIdentities(userId: string) {
+  async listActingIdentities(token: string | undefined) {
     this.assertEnabled();
-    const memberships = await this.database.pool.query<{
-      shop_id: string;
-      role: ShopRole;
-      membership_version: string;
-    }>(
-      `SELECT shop_id, role, membership_version
-       FROM public.fynx_poc_shop_memberships
-       WHERE user_id = $1 AND active = true
-       ORDER BY shop_id ASC`,
-      [userId],
-    );
-
-    return {
-      identities: [
-        { type: 'personal', id: userId },
-        ...memberships.rows.map((membership) => ({
-          type: 'shop',
-          id: membership.shop_id,
-          role: membership.role,
-          membershipVersion: Number(membership.membership_version),
-        })),
-      ],
-    };
+    const client = await this.database.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const session = await this.sessions.authenticateInTransaction(client, token);
+      const memberships = await client.query<{
+        shop_id: string; role: ShopRole; membership_version: string;
+      }>(
+        `SELECT shop_id, role, membership_version FROM public.fynx_poc_shop_memberships
+         WHERE user_id = $1 AND active = true ORDER BY shop_id ASC FOR SHARE`,
+        [session.subjectId],
+      );
+      await client.query('COMMIT');
+      return {
+        identities: [
+          { type: 'personal', id: session.subjectId },
+          ...memberships.rows.map((membership) => ({
+            type: 'shop', id: membership.shop_id, role: membership.role,
+            membershipVersion: Number(membership.membership_version),
+          })),
+        ],
+      };
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally { client.release(); }
   }
 
-  async getShopContext(userId: string, shopId: string) {
+  async getShopContext(token: string | undefined, shopId: string) {
     this.assertEnabled();
-    const membership = await this.database.pool.query<{
-      role: ShopRole;
-      membership_version: string;
-    }>(
-      `SELECT role, membership_version
-       FROM public.fynx_poc_shop_memberships
-       WHERE shop_id = $1 AND user_id = $2 AND active = true`,
-      [shopId, userId],
-    );
-
-    if (membership.rowCount !== 1) {
-      throw new ForbiddenException('Active shop membership is required');
-    }
-
-    const { role, membership_version: membershipVersion } = membership.rows[0];
-    return {
-      identity: { type: 'shop', id: shopId },
-      actorId: userId,
-      role,
-      capabilities: ROLE_CAPABILITIES[role],
-      membershipVersion: Number(membershipVersion),
-      synthetic: true,
-    };
+    const client = await this.database.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const session = await this.sessions.authenticateInTransaction(client, token);
+      const membership = await client.query<{
+        role: ShopRole; membership_version: string;
+      }>(
+        `SELECT role, membership_version FROM public.fynx_poc_shop_memberships
+         WHERE shop_id = $1 AND user_id = $2 AND active = true FOR SHARE`,
+        [shopId, session.subjectId],
+      );
+      if (membership.rowCount !== 1) {
+        throw new ForbiddenException('Active shop membership is required');
+      }
+      const { role, membership_version: membershipVersion } = membership.rows[0];
+      const result = {
+        identity: { type: 'shop', id: shopId }, actorId: session.subjectId,
+        role, capabilities: ROLE_CAPABILITIES[role],
+        membershipVersion: Number(membershipVersion), synthetic: true,
+      };
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally { client.release(); }
   }
 
   async selectPersonalIdentity(userId: string) {
@@ -177,12 +186,13 @@ export class ActingIdentityService implements OnModuleInit {
     };
   }
 
-  async readOwnerSetting(userId: string, shopId: string, settingKey: string) {
+  async readOwnerSetting(token: string | undefined, shopId: string, settingKey: string) {
     this.assertEnabled();
     const client = await this.database.pool.connect();
     try {
       await client.query('BEGIN');
-      const result = await this.getOwnerSetting(client, userId, shopId, settingKey);
+      const session = await this.sessions.authenticateInTransaction(client, token);
+      const result = await this.getOwnerSetting(client, session.subjectId, shopId, settingKey);
       await client.query('COMMIT');
       return result;
     } catch (error) {

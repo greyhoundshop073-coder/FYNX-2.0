@@ -9,7 +9,6 @@ import {
   Query,
 } from '@nestjs/common';
 import { MessagingService } from './messaging.service';
-import { SessionService } from './session.service';
 
 type MessagePayload = {
   idempotencyKey?: unknown;
@@ -23,10 +22,7 @@ function bearerToken(authorization?: string): string | undefined {
 
 @Controller('poc/conversations')
 export class MessagingController {
-  constructor(
-    private readonly messaging: MessagingService,
-    private readonly sessions: SessionService,
-  ) {}
+  constructor(private readonly messaging: MessagingService) {}
 
   @Post(':conversationId/messages')
   async send(
@@ -34,7 +30,6 @@ export class MessagingController {
     @Headers('authorization') authorization: string | undefined,
     @Body() payload: MessagePayload,
   ) {
-    const session = await this.sessions.authenticate(bearerToken(authorization));
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new BadRequestException('Message payload must be an object');
     }
@@ -64,7 +59,7 @@ export class MessagingController {
 
     return this.messaging.sendMessage({
       conversationId,
-      senderId: session.subjectId,
+      sessionToken: bearerToken(authorization),
       idempotencyKey: payload.idempotencyKey,
       body: payload.body,
       contextProductId: typeof payload.contextProductId === 'string' ? payload.contextProductId : null,
@@ -78,7 +73,6 @@ export class MessagingController {
     @Query('afterId') afterId?: string,
     @Query('limit') limit?: string,
   ) {
-    const session = await this.sessions.authenticate(bearerToken(authorization));
     const cursor = afterId === undefined ? 0 : Number(afterId);
     const pageSize = limit === undefined ? 100 : Number(limit);
     if (!Number.isSafeInteger(cursor) || cursor < 0) {
@@ -90,7 +84,7 @@ export class MessagingController {
 
     const messages = await this.messaging.readMessages({
       conversationId,
-      userId: session.subjectId,
+      sessionToken: bearerToken(authorization),
       afterId: cursor,
       limit: pageSize,
     });
