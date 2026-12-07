@@ -14,8 +14,26 @@ const SECRET = 'fynx-poc-webhook-secret-for-tests-32b';
 
 type QueryLog = Array<{ sql: string; params?: unknown[] }>;
 
-function sign(body: string): string {
-  return `sha256=${createHmac('sha256', SECRET).update(Buffer.from(body)).digest('hex')}`;
+function sign(
+  body: string,
+  timestampSeconds = Math.floor(Date.now() / 1000),
+): { signature: string; timestamp: string } {
+  const timestamp = String(timestampSeconds);
+  const signature = `sha256=${createHmac('sha256', SECRET)
+    .update(`${timestamp}.`)
+    .update(Buffer.from(body))
+    .digest('hex')}`;
+  return { signature, timestamp };
+}
+
+/**
+ * Signed delivery against the current contract: the HMAC covers
+ * `<timestamp>.<body>` and the signed timestamp is checked for skew, so both
+ * parts have to travel with the request.
+ */
+function deliver(service: PaymentWebhookService, body: string) {
+  const { signature, timestamp } = sign(body);
+  return service.receive(Buffer.from(body), signature, timestamp);
 }
 
 function makeClient(options: {
@@ -89,7 +107,7 @@ describe('payment webhook ordering and idempotency', () => {
     });
     const service = build({ log, state: { last_sequence: '1', last_event_id: 'evt-1' } });
 
-    const result = await service.receive(Buffer.from(body), sign(body));
+    const result = await deliver(service, body);
 
     expect(result.applied).toBe(true);
     expect(result.stale).toBe(false);
@@ -112,7 +130,7 @@ describe('payment webhook ordering and idempotency', () => {
     });
     const service = build({ log, state: { last_sequence: '9', last_event_id: 'evt-9' } });
 
-    const result = await service.receive(Buffer.from(body), sign(body));
+    const result = await deliver(service, body);
 
     expect(result.applied).toBe(false);
     expect(result.stale).toBe(true);
@@ -134,7 +152,7 @@ describe('payment webhook ordering and idempotency', () => {
     });
     const service = build({ log });
 
-    await service.receive(Buffer.from(body), sign(body));
+    await deliver(service, body);
 
     const lock = log.find((entry) => /pg_advisory_xact_lock/.test(entry.sql));
     expect(lock).toBeDefined();
@@ -152,7 +170,7 @@ describe('payment webhook ordering and idempotency', () => {
     });
     const service = build({ log, state: { last_sequence: '4', last_event_id: 'evt-4' } });
 
-    const result = await service.receive(Buffer.from(body), sign(body));
+    const result = await deliver(service, body);
 
     expect(result.applied).toBe(true);
     expect(result.sequence).toBeNull();
@@ -182,7 +200,7 @@ describe('payment webhook ordering and idempotency', () => {
       },
     });
 
-    const result = await service.receive(Buffer.from(body), sign(body));
+    const result = await deliver(service, body);
 
     expect(result.duplicate).toBe(true);
     expect(result.applied).toBe(false);
@@ -206,9 +224,7 @@ describe('payment webhook ordering and idempotency', () => {
       existingEvent: { event_type: 'payment.refunded', payload_hash: 'f'.repeat(64) },
     });
 
-    await expect(service.receive(Buffer.from(body), sign(body))).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    await expect(deliver(service, body)).rejects.toBeInstanceOf(ConflictException);
     expect(log.some((entry) => /^ROLLBACK/.test(entry.sql))).toBe(true);
   });
 
@@ -241,7 +257,7 @@ describe('payment webhook ordering and idempotency', () => {
     });
     const service = build({ log });
 
-    await expect(service.receive(Buffer.from(body), sign(body))).rejects.toThrow(
+    await expect(deliver(service, body)).rejects.toThrow(
       /sequence must be a non-negative safe integer/,
     );
     expect(log).toHaveLength(0);
