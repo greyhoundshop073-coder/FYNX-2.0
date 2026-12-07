@@ -451,3 +451,14 @@ Scope: static review of the isolated POC and governing documents; not a penetrat
 - Added CI wiring to the task scope after inspecting the current POC workflow: `.github/workflows/fynx-poc-validation.yml` must explicitly execute `test/profile.api.integration.spec.ts`. The workflow currently runs individual PostgreSQL-backed Jest suites and does not run all `*.spec.ts` tests automatically; without this step, the new TASK-03 suite would be silently omitted.
 - The task branch also owns the new isolated evidence note `experiments/poc/evidence/TASK03_PROFILE_API.md`. No change is made to the shared TASK-01–TASK-12 user script or the Architecture chat's webhook/integrity test files.
 - This is a narrowly scoped CI/evidence extension required to make the TASK-03 test discoverable and auditable; it does not alter other workstream acceptance or POC workflow behavior.
+
+### POC-TASK03-PROFILE-API-02 — implementation handoff — 2026-12-07T16:54Z
+
+- **Status:** IN PROGRESS / YELLOW — backend files and regression suite added; no test execution or typecheck pass claimed.
+- **Task branch / exact HEAD:** `poc/task03-profile-api` @ `3bef8cabb2845c313eb26bc721489029c7a703d8`.
+- **Draft integration PR:** https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/9 — base `poc/phase0-technical-validation` at `8517ac149d65bf0a9c4ea61f51da33b0f0ab0168`; PR is open, draft, unmerged. GitHub currently reports it mergeable; this is not a test result or authorization to merge.
+- **Files:** `.github/workflows/fynx-poc-validation.yml`; `experiments/poc/backend/src/app.module.ts`; new `profile.controller.ts` and `profile.service.ts`; new `test/profile.api.integration.spec.ts`; new `evidence/TASK03_PROFILE_API.md`.
+- **Tests added:** eight integration scenarios covering persistence/read-back, owner derivation and client ID rejection, malformed/oversized/NUL input, Unicode boundary, SQL/HTML-like text, expired/revoked/missing sessions, concurrent updates and simulated DB write failure. The workflow now invokes this test file in the PostgreSQL job.
+- **Verification:** TypeScript typecheck NOT RUN; Jest/PostgreSQL suite NOT RUN; exact-head Actions NOT RUN. The existing runner-admission problem remains unresolved. No GREEN claim.
+- **Remaining:** obtain an inspectable runner-backed or approved local disposable-PostgreSQL test run; review any failures and fix root causes; Project Lead review/acceptance. Mobile pending-save and failed-draft-retention behavior remains outside this backend PR and must be verified by the appropriate mobile/Product-UX owner.
+- **Safety:** DEC-025 synthetic-only. No merge, production code, deployment, paid infrastructure, credentials, real customer data or live financial activity.
