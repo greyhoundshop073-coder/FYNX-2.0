@@ -566,4 +566,16 @@ Other key product/architecture decisions:
 - Decisions needed: launch country, wallet scope, protected-funds requirement, messaging E2EE, age policy and provider/business approvals.
 - Next safe action: Project Lead reviews this report alongside Product/UX findings, reconciles conflicts and assigns the controlled POC batch.
 
+
+
+## 18. P0-007 data, privacy, vendor and platform register — 2026-12-07
+
+The detailed screening inventory is maintained in [FYNX_PHASE0_DATA_VENDOR_COMPLIANCE_REGISTER.md](FYNX_PHASE0_DATA_VENDOR_COMPLIANCE_REGISTER.md).
+
+The register was prepared after inspecting the current Phase 0 technical POC source, package manifests, SQL and integration tests. It distinguishes synthetic POC data from product-planned data and unselected vendors. The current POC does not use real user records or live media/payment/AI/notification providers.
+
+The Nigeria screening identifies a material legal-review gate: the NDPC's 2025 GAID names e-commerce and software enabling communication among DPIA circumstances, and Schedule 7 includes the e-commerce sector and public social-media app proprietors in its major-importance framework. The report does not determine FYNX's legal classification. A qualified Nigerian privacy counsel and appropriately accredited/certified DPO must assess the actual entity, roles, scope and filing requirements before any in-scope real-user pilot.
+
+**Current workstream outcome:** ARCH-001 research remains a proposal; P0-007 screening register is delivered as supporting evidence; compliance status remains **YELLOW / APPROVALS AND IMPLEMENTATION OPEN**. No jurisdiction, DPO, DCPMI classification, DPIA, vendor, payment-provider, store or legal approval is claimed.
+
 This report is a specialist proposal and must not be treated as the approved architecture baseline.
