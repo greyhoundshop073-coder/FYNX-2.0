@@ -189,3 +189,13 @@ The proposed gate model follows established lifecycle practice: define transitio
 ## 11. Project Owner review requested
 
 This is a researched, reconciled proposal, not yet a Project Owner-approved change to the governing roadmap. Review the Phase 0–12 names, ordering, feature crosswalk and completion distinction. Once approved, this structure becomes the single numbered roadmap and all workstreams must use it. Until then, all current work remains explicitly Phase 0 and the interim Phase 0 reporting directive already posted on PRs #1–#4 applies.
+
+
+### 9.1 Live status recheck after the audit handoff (2026-12-07 08:42 UTC)
+
+- PR #4 advanced to commit `881bfc6743e3f3de03d25eb3f3f96e5af09d5119` (`Fix Flutter feed navigation target and widget interaction`).
+- Exact-head POC workflow run #191 (`47782636310`) is running. At this check, Expo and backend jobs have passed; PostgreSQL/Redis and Flutter are still running. No overall pass is claimed.
+- The source fix gives the Feed Performance Lab entry action a stable key, pushes through the root navigator and makes the widget tests wait for route transition/fixture loading. The full test result must be inspected before accepting the fix.
+- The POC workflow still has no visible `run-name` containing Phase 0; the Architecture workstream has been directed to add `FYNX PHASE 0 — Isolated Technical POC` to the Actions run display.
+- The Expo, Flutter and Node pins listed in Section 9 have not yet changed in the fetched current POC files. The requested stable-toolchain assessment remains open.
+- These updates do not close Phase 0. Native device validation and complete mobile TASK-01–TASK-12 parity remain outstanding.
