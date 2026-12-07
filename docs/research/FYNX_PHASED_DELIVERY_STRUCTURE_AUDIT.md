@@ -80,27 +80,25 @@ Each feature ID has one primary delivery phase. Cross-cutting foundations may be
 
 | Feature IDs | Primary phase | Scope / boundary |
 |---|---:|---|
-| ID-001–ID-004 | 3 | Registration, authentication journeys, profiles, verification, privacy, account/device/session controls. Platform primitives begin in 2. |
-| SOC-001–SOC-007 | 3 | Feed, posts, comments, reactions, follows/relationships, Status/Stories, groups/communities and social safety. |
-| CRT-001–CRT-004 | 3 | Composer, camera/gallery, drafts, image/video creation and media-library journeys. Shared media infrastructure begins in 2. |
-| MSG-001–MSG-006 | 4 | One-to-one/group messaging, requests, attachments, voice notes, delivery/read, reconnect, search and group controls. Conventional calls remain separately decision-gated. |
-| NTF-001–NTF-003 | 4 | Notification centre, preferences, push/deep-link delivery and deduplicated domain notification types; cross-domain completion in 9–10. |
-| MKT-001–MKT-006, MKT-009–MKT-010 | 5 | Marketplace discovery, catalogue/search/detail, variants, shops, wishlist/collections/compare, seller operations, canonical product identity and product-context chat. |
-| BIZ-001–BIZ-002 | 5 | Business identity, shop/team roles, seller onboarding and seller operations. |
-| SRCH-001–SRCH-003 | 5 | Permission-aware universal search, results, suggestions, recent searches and filters across available FYNX domains. |
-| AI-001–AI-005 | 6 | Assistant, contextual writing, shopping/seller assistance, voice/search/recommendations and AI Studio; scope/provider/cost/privacy decisions must be approved. |
-| WAL-001–WAL-006 | 7 | Wallet overview/history/receipts, ledger, limits/risk and money-operation states. Funding, transfers, withdrawals and payouts stay disabled unless Phase 8/legal gates are met. |
-| MKT-007–MKT-008, MKT-012–MKT-016 | 8 | Cart, checkout, order lifecycle, fee snapshots, protected-funds state, fulfillment, inventory reservation, provider webhooks, refunds/disputes/payout reconciliation. |
-| PAY-001–PAY-002 | 8 | Provider payment abstraction, signed events, idempotency, refunds/chargebacks/transfers and reconciliation. Sandbox only until approved. |
+| ID-001, ID-002, ID-003, ID-004 | 3 | Registration, authentication journeys, profiles, verification, privacy, account/device/session controls. Platform primitives begin in 2. |
+| SOC-001, SOC-002, SOC-003, SOC-004, SOC-005, SOC-006, SOC-007 | 3 | Feed, posts, comments, reactions, follows/relationships, Status/Stories, groups/communities and social safety. |
+| CRT-001, CRT-002, CRT-003, CRT-004 | 3 | Composer, camera/gallery, drafts, image/video creation and media-library journeys. Shared media infrastructure begins in 2. |
+| MSG-001, MSG-002, MSG-003, MSG-004, MSG-005, MSG-006 | 4 | One-to-one/group messaging, requests, attachments, voice notes, delivery/read, reconnect, search and group controls. Conventional calls remain separately decision-gated. |
+| NTF-001, NTF-002, NTF-003 | 4 | Notification centre, preferences, push/deep-link delivery and deduplicated domain notification types; cross-domain completion in 9–10. |
+| MKT-001, MKT-002, MKT-003, MKT-004, MKT-005, MKT-006, MKT-009, MKT-010 | 5 | Marketplace discovery, catalogue/search/detail, variants, shops, wishlist/collections/compare, seller operations, canonical product identity and product-context chat. |
+| BIZ-001, BIZ-002 | 5 | Business identity, shop/team roles, seller onboarding and seller operations. |
+| SRCH-001, SRCH-002, SRCH-003 | 5 | Permission-aware universal search, results, suggestions, recent searches and filters across available FYNX domains. |
+| AI-001, AI-002, AI-003, AI-004, AI-005 | 6 | Assistant, contextual writing, shopping/seller assistance, voice/search/recommendations and AI Studio; scope/provider/cost/privacy decisions must be approved. |
+| WAL-001, WAL-002, WAL-003, WAL-004, WAL-005, WAL-006 | 7 | Wallet overview/history/receipts, ledger, limits/risk and money-operation states. Funding, transfers, withdrawals and payouts stay disabled unless Phase 8/legal gates are met. |
+| MKT-007, MKT-008, MKT-012, MKT-013, MKT-014, MKT-015, MKT-016 | 8 | Cart, checkout, order lifecycle, fee snapshots, protected-funds state, fulfillment, inventory reservation, provider webhooks, refunds/disputes/payout reconciliation. |
+| PAY-001, PAY-002 | 8 | Provider payment abstraction, signed events, idempotency, refunds/chargebacks/transfers and reconciliation. Sandbox only until approved. |
 | MKT-011 | 9 | Campaign advertising, promotion review, budgets, targeting, billing classification and analytics; later/decision-gated, not a prerequisite for basic Marketplace. |
-| SAF-001–SAF-003 | 9 | Report, block, mute, appeals, moderation cases, abuse/risk controls and operational workflows. Baseline enforcement begins in 2–5. |
-| ADM-001–ADM-003 | 9 | Separate role-based admin/support/moderation console, staff permissions, sensitive-action approval and audit. |
-| GLO-001–GLO-002 | 9 | Localization, language, locale/currency/time-zone, country/region and RTL readiness. Framework primitives begin in 2; domain tests throughout. |
+| SAF-001, SAF-002, SAF-003 | 9 | Report, block, mute, appeals, moderation cases, abuse/risk controls and operational workflows. Baseline enforcement begins in 2–5. |
+| ADM-001, ADM-002, ADM-003 | 9 | Separate role-based admin/support/moderation console, staff permissions, sensitive-action approval and audit. |
+| GLO-001, GLO-002 | 9 | Localization, language, locale/currency/time-zone, country/region and RTL readiness. Framework primitives begin in 2; domain tests throughout. |
 | REL-001 | 9 | Weak-network, offline/retry, resumable upload, reconnect and graceful degradation. Reliability foundations begin in 2. |
-| OBS-001–OBS-002 | 9 | Logs, metrics, traces, crash/performance monitoring, alerting and service health. Instrumentation begins in 2. |
-| CMP-001–CMP-010 | 9 | Compliance governance, privacy, UGC, Marketplace, payments, AI, vendor, operational, accessibility and IP controls. Requirements start in 1; final evidence/release sign-off in 11. |
-
-The Master Specification and Feature Register remain authoritative for feature meaning. This crosswalk controls sequencing; it does not approve every feature for the first public release.
+| OBS-001, OBS-002 | 9 | Logs, metrics, traces, crash/performance monitoring, alerting and service health. Instrumentation begins in 2. |
+| CMP-001, CMP-002, CMP-003, CMP-004, CMP-005, CMP-006, CMP-007, CMP-008, CMP-009, CMP-010 | 9 | Compliance governance, privacy, UGC, Marketplace, payments, AI, vendor, operational, accessibility and IP controls. Requirements start in 1; final evidence/release sign-off in 11. |
 
 ## 6. Work that must be cross-cutting in every phase
 
