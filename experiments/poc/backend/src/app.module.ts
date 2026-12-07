@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ActingIdentityController } from './acting-identity.controller';
 import { MarketplaceController } from './marketplace.controller';
 import { PaymentWebhookController } from './payment-webhook.controller';
@@ -17,6 +17,7 @@ import { SessionService } from './session.service';
 import { PrivateResourceAccessService } from './private-resource-access.service';
 import { RateLimitGuard, RateLimiter } from './rate-limit';
 import { ApiExceptionFilter } from './http/api-errors';
+import { RequestIdInterceptor } from './http/request-id.interceptor';
 
 @Module({
   controllers: [
@@ -42,6 +43,7 @@ import { ApiExceptionFilter } from './http/api-errors';
     // bucket with @RateLimit(...). The error filter guarantees one envelope for
     // all failures, including 429 and unexpected exceptions.
     { provide: APP_GUARD, useClass: RateLimitGuard },
+    { provide: APP_INTERCEPTOR, useClass: RequestIdInterceptor },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
   ],
 })
