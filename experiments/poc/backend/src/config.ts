@@ -33,6 +33,17 @@ export type BackendConfig = {
   webhookSecretConfigured: boolean;
   sessionTtlMs: number;
   rateLimit: RateLimitSettings;
+  network: NetworkSettings;
+};
+
+export type NetworkSettings = {
+  /** Interface the HTTP listener binds to. */
+  host: string;
+  port: number;
+  /** Exact origins allowed to call the API from a browser. Empty means none. */
+  corsOrigins: string[];
+  /** True only when the operator explicitly allowed a non-loopback bind. */
+  remoteBindAcknowledged: boolean;
 };
 
 export class ConfigurationError extends Error {
@@ -135,6 +146,15 @@ export function describeConfig(config: BackendConfig): Record<string, unknown> {
     rateLimit: { ...config.rateLimit },
   };
 }
+
+/**
+ * Network posture for the isolated POC.
+ *
+ * The backend is a local validation harness, not a public service, so it binds
+ * to loopback unless an operator deliberately opts in to a wider address for
+ * authorized mobile testing. CORS is an explicit allowlist: a wildcard or an
+ * implied "any origin" is refused, because the POC carries bearer tokens.
+ */
 
 /** Reads the session lifetime for services that cannot receive the config. */
 export function sessionTtlMs(env: NodeJS.ProcessEnv = process.env): number {
