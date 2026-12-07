@@ -111,3 +111,13 @@ For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTUR
 - Preserve approved decisions and known-good behavior; change them only with evidence and a recorded decision.
 - Do not merge protected branches or make destructive infrastructure changes without explicit authorization.
 - Keep commit history focused and reports evidence-based.
+
+
+## 17. Current platform APIs, responsive layout and screenshot evidence
+
+- FYNX 2.0 is not a visual port of the old FYNX app. Old app material is functional reference evidence only; classify prior behavior ADOPT / ADAPT / REJECT / INVESTIGATE. Do not copy old screen geometry, old emulator dimensions, obsolete libraries or deprecated platform APIs.
+- Use current stable and officially supported Android/iOS SDKs and framework integrations compatible with the agreed minimum OS versions. Pin exact toolchain/dependency versions, check deprecations and platform release notes, and verify current Google Play target API and Apple submission requirements at release time. Do not silently move to preview SDKs or beta APIs.
+- Use adaptive, density-independent layout constraints and actual available window dimensions; respect Android edge-to-edge/system insets and Apple safe areas/system features. Reflow for supported font scaling, orientation, resizing, keyboard, foldables/tablets and accessibility settings.
+- Screenshot evidence must identify exact commit/build, Android Emulator or Xcode Simulator profile, OS/API/runtime, resolution, density/display scale, font scale, orientation, navigation mode and relevant safe-area/system-bar settings. Compare native-size captures; never stretch/crop or tune all layouts to one emulator.
+- Emulator/simulator screenshots are not substitutes for representative physical-device checks. Record untested devices/platforms as BLOCKED or UNTESTED; do not claim broad compatibility from one screenshot.
+- Follow docs/research/FYNX_DEVICE_AND_SCREENSHOT_VALIDATION_STANDARD.md for the repeatable device matrix and visual evidence process.

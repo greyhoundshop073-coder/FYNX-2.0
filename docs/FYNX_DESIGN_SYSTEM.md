@@ -35,3 +35,21 @@ Define purpose/content/route → compose full screen → measure layout → test
 
 ## Acceptance checklist
 No duplicate headings; correct top placement; no clipping/side drift/blank gaps; aligned grid; consistent controls; accessible text; correct insets; keyboard/scroll/back behavior; all states; functional controls; small/standard/large viewport checks; runtime screenshot matches approved design.
+
+
+## Current-platform implementation baseline
+
+- Use current stable, officially supported Android and Apple SDK/toolchain releases compatible with the selected framework and the project's supported OS range. Pin exact versions and record them in build evidence. Re-check official release notes, deprecation notices and store target-API requirements before each release.
+- Prefer documented, non-deprecated platform APIs and current framework-supported integrations. Do not adopt preview/beta APIs for release-critical paths unless separately approved and isolated.
+- Android layouts must be edge-to-edge and adaptive for supported Android versions, with correct system-bar insets, gesture/navigation modes, display cutouts, window resizing and fold/unfold behavior. Meet Google Play's current target API deadline; at this document's 2026-12-07 update, Android 16 / API 36 is the published Play target baseline from August 2026.
+- Apple layouts must follow the current Human Interface Guidelines, respect safe areas and system features (including Dynamic Island), support Dynamic Type and adapt to size classes, orientation, multitasking and supported window configurations. Do not imitate another platform's system chrome.
+- A platform being current does not mean every newest OS feature is mandatory. Support the agreed minimum OS range, use stable APIs, provide graceful fallbacks and test real supported devices.
+
+## Screenshot and emulator/device fidelity
+
+- A screenshot is evidence of a particular build on a particular device profile, not a universal design canvas.
+- Capture Android screenshots from current Android Studio Emulator system images and named device profiles with recorded resolution, density (DPI), API level, font scale, display size, orientation, navigation mode and system-bar/inset configuration. Use profiles representative of compact, standard and large phones; include foldable/tablet profiles where supported.
+- Capture iOS screenshots from current Xcode Simulator runtimes and named Apple device profiles; record device model, simulator/runtime version, display scale, orientation, Dynamic Type setting and safe-area configuration.
+- Never stretch, crop, rescale or use a mismatched old-phone screenshot as proof of layout correctness. Compare screenshots at their native logical/device dimensions; annotate any normalization used for side-by-side review.
+- Use responsive layout constraints based on available window dimensions, density-independent units and safe areas. Never tune the entire interface to one emulator's pixel dimensions or hard-code positions from a screenshot.
+- Include a real-device check for representative Android hardware and iPhone hardware before visual sign-off when those platforms are supported. Emulator/simulator screenshots supplement, but do not replace, device validation.
