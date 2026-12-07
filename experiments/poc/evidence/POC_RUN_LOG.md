@@ -927,3 +927,16 @@ Claiming one event at a time adds database round trips compared with reserving a
 - PR #4 remains draft/open and unmerged.
 - Current technical branch head before this evidence-only update: `95a5f848ff2c2eed07c0e96ea65be3da5e6257ac`.
 - Outbox lease ownership correction: **IMPLEMENTED / LOCAL SIMULATION PASS / POSTGRESQL REGRESSION TEST ADDED BUT NOT RUN**.
+
+## FYNX PHASE 0 | FYNX-P0-005 | Outbox lease regression — exact-head CI execution checkpoint — 2026-12-07T13:02Z
+
+- Code/test commit: `95a5f848ff2c2eed07c0e96ea65be3da5e6257ac` (normalizes the outbox regression test success output; includes the one-at-a-time claim and heartbeat changes recorded above).
+- PR #4 current branch head at review: `bc5d8368f9faa7321770b1fb9ae12681010f6f88` (evidence-only update after the code/test commit).
+- Exact code-head push workflow: run #259, ID `47823813728`.
+- Initial attempt: all six jobs completed FAILURE with `steps: []`; job records had no runner assignment/log URL. No application command ran. Classification: **CI EXECUTION BLOCKED BEFORE STEPS / SOURCE UNVERIFIED**, not a source-code test failure.
+- Failed jobs were re-run using GitHub's failed-job rerun operation. The same workflow run returned to **QUEUED** on read-back. The rerun has not yet produced runner-backed steps or logs at the time of this checkpoint.
+- This run's matrix includes backend, PostgreSQL/Redis, Expo, Flutter, native Android and native iOS simulator jobs. None of those checks can be called passed until the rerun actually executes.
+- Source inspection at exact code SHA confirmed the outbox dispatcher claims one event immediately before handling, renews the lease with the event ID and lock token, uses conditional acknowledgement, and clears the heartbeat timer in `finally`. The PostgreSQL regression script includes sequential-claim and slow-handler lease-heartbeat cases.
+- A local fake-store temporal simulation previously passed both scenarios, but it does not substitute for PostgreSQL execution. The new PostgreSQL cases remain **ADDED / NOT YET RUN**.
+- Scope remains DEC-025 synthetic POC only. No production files, credentials, provider services, customer data, live money movement or deployment were changed.
+- Next action: inspect the queued rerun until it reaches a terminal state; if steps execute, inspect all six job results and logs, fix only evidenced source/test failures, and rerun the exact new head. If jobs again fail before runner assignment, preserve the run evidence and escalate the runner-execution blocker without speculative application edits.
