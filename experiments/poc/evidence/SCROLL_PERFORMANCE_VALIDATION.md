@@ -197,7 +197,7 @@ A source audit found two gaps that the earlier Flutter-only widget coverage did 
 
 Corrections now committed:
 
-- Expo's large-text mode doubles the primary feed text styles, expands cards to a minimum 280dp with content-driven height, and disables fixed-row `getItemLayout` while variable-height text is active. Normal-scale fixed geometry remains unchanged.
+- Expo's large-text mode doubles the primary feed text styles, expands cards to a minimum 280dp with content-driven height, and disables fixed-row `getItemLayout` while variable-height text is active. Normal-scale fixed geometry remains unchanged. The lab also reads React Native `useWindowDimensions().fontScale`; an OS font scale of 1.8 or higher automatically activates the expanded layout even when the in-lab toggle is off.
 - The shared fixture verifier now enforces the Expo large-text geometry and Flutter's 2x `TextScaler` plus variable-height list behavior, so a future regression fails the backend fixture-contract job.
 - Expo app configuration now declares the stable iOS bundle identifier `com.fynx.poc.expo`.
 - The POC workflow now has explicit native Android and iOS build jobs for both candidates. Expo native projects are generated with `expo prebuild`; Flutter platform projects are generated in CI because they are intentionally absent from the isolated source tree. Android builds compile release APKs; iOS builds compile unsigned release/simulator outputs. Build outputs are uploaded as short-retention CI artifacts.
