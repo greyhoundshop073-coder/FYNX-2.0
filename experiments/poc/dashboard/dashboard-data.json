@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "project": "FYNX 2.0",
   "branch": "poc/phase0-technical-validation",
-  "updatedAt": "2026-12-07T11:07:00Z",
-  "note": "FYNX PHASE 0 | FYNX-P0-008 | Exact code implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed all six POC jobs in run #241. Later docs-only commits e77e310b93b1b32dd03caeb191ca8ea6347a4f24 (run #242) and 09b54b40999a1a0511d7d602ea98e107fd4cba1c (run #243) failed before any job step; attempts produced no step logs. This is CI execution blocked/unverified, not evidence of a source-code regression. PR #3 governance run #130 has the same pre-step failure. See POC_RUN_LOG.md and coordination ledger. Physical-device runtime remains unverified.",
+  "updatedAt": "2026-12-07T11:10:00Z",
+  "note": "FYNX PHASE 0 | FYNX-P0-008 | Exact implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. Subsequent dashboard/evidence-only and workflow-trigger-filter validation runs #242–#248 have pre-step job failures with missing logs; runs #244–#246 also had macOS iOS jobs queued while other jobs failed. No workflow commands executed on those failed jobs. Latest docs/config validation remains CI-BLOCKED / UNVERIFIED, not a source-code regression. The POC workflow now excludes dashboard/evidence/README-only paths from the full native build matrix. See POC_RUN_LOG.md.",
   "workstreams": [
     {
       "workstream": "product-ux",
@@ -90,7 +90,7 @@
         "No genuine app UI screenshots or physical-device runtime/profiler evidence yet.",
         "Current-stable SDK upgrade remains gated by minimum Android/iOS policy confirmation.",
         "Expo/Flutter task labs remain predominantly simulated; native picker, deep-link delivery, realtime client behavior and complete API-backed journeys remain unverified.",
-        "Exact implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed run #241; later dashboard-only commits #242/#243 are blocked before job execution and have no logs."
+        "Exact implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed run #241; later docs/dashboard and CI filter validation runs #242–#248 are blocked before job execution, with no logs."
       ],
       "nextSteps": [
         "Install and exercise the POC on the OPPO A5 CPH2727 (record actual OS/build, dp dimensions, density, font scale and navigation mode); capture genuine screens and profiler evidence.",
@@ -186,7 +186,7 @@
       "displayName": "QA / Validation",
       "owner": "QA and validation contributors",
       "status": "in_progress",
-      "summary": "Implementation commit 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. Subsequent docs-only CI runs #242/#243 failed before any job steps and expose no logs; they remain CI-BLOCKED/UNVERIFIED, not source-code failures. Phase 0 remains active.",
+      "summary": "Implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. Runs #242–#248 for docs/dashboard and CI path-filter updates have repeated pre-step job failures with no logs; #244–#246 also left iOS jobs queued while other jobs failed. The latest documentation/workflow configuration is CI-BLOCKED / UNVERIFIED; no source-level failure has been identified.",
       "branch": "poc/phase0-technical-validation",
       "commit": "598103148d382afe3f6d2af80e453523fee29382",
       "updatedAt": "2026-12-07T10:57:00Z",
@@ -235,16 +235,16 @@
           "notes": "Run #241 built both iOS simulator apps without signing; this is not a physical iPhone test."
         },
         {
-          "name": "Dashboard/docs-only exact-head validation (#242/#243)",
+          "name": "Docs/dashboard + CI path-filter validation (#242–#248)",
           "status": "blocked",
-          "commit": "09b54b40999a1a0511d7d602ea98e107fd4cba1c",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47805459028",
-          "notes": "All six jobs failed within seconds with zero steps and no downloadable logs. No source-code command ran; do not classify as a code regression or as a pass. Repeated reruns reproduced the pre-step failure."
+          "commit": "c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47807052179",
+          "notes": "Runs #242–#248 repeatedly failed before workflow steps with no downloadable logs; #244–#246 had macOS iOS jobs queued at last check. No source command ran. POC path filter excludes dashboard/evidence/README-only changes; its workflow-file validation run itself is blocked."
         }
       ],
       "blockers": [
         "CI success does not establish physical-device behavior, end-to-end task completion, full product scope or Phase 0 exit.",
-        "Dashboard/docs-only commits #242 and #243: all jobs failed before steps; runner/job logs unavailable, so exact-head validation is blocked. PR #3 governance run #130 has the same pre-step failure."
+        "Runs #242–#248: failed before job steps with no logs; #244–#246 had iOS jobs queued at last check. Exact docs/workflow validation remains blocked."
       ],
       "nextSteps": [
         "Track unresolved task/device/security evidence separately and rerun all required checks on every subsequent implementation commit."
