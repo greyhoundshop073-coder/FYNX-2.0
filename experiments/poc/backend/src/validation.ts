@@ -55,11 +55,9 @@ export function requireIdentifier(value: unknown, field: string, max = 128): str
 }
 
 export function requireIdempotencyKey(value: unknown): string {
-  return requireString(value, 'A valid idempotency key is required', {
-    min: 1,
-    max: 128,
-    pattern: /^[A-Za-z0-9._:-]+$/,
-  });
+  // Client-generated keys are opaque: bound the length, but do not impose a
+  // charset that would reject an existing mobile client's key format.
+  return requireString(value, 'A valid idempotency key is required', { min: 1, max: 128 });
 }
 
 export function optionalString(value: unknown, field: string, options: StringOptions = {}): string | undefined {
