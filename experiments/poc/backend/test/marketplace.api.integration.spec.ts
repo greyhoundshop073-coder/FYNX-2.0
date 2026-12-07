@@ -133,7 +133,7 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       title: 'Synthetic blue jacket',
       variants: expect.arrayContaining([
         expect.objectContaining({ variantId: 'VARIANT-A-BLUE', priceMinor: '150000', currency: 'NGN', availableStock: 2 }),
-        expect.objectContaining({ variantId: 'VARIANT-A-LAST', priceMinor: 180000, availableStock: 1 }),
+        expect.objectContaining({ variantId: 'VARIANT-A-LAST', priceMinor: '180000', availableStock: 1 }),
       ]),
       synthetic: true,
     });

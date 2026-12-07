@@ -16,4 +16,4 @@ Coverage:
 - Positive balanced debit/credit ledger validation.
 - AI consequential execution requiring authenticated matching scope and fresh explicit confirmation.
 
-**Limitations:** these are domain-level unit tests, not proof of HTTP/WebSocket authorization, database transaction isolation, multi-process concurrency, durable idempotency, cryptographic webhook signature verification, ledger immutability, or NestJS integration. Those remain required follow-on tests.
+**Limitations:** these are domain-level unit tests, not proof of HTTP/WebSocket authorization, database transaction isolation, multi-process concurrency, ledger immutability, or full payment/order settlement. The separate PostgreSQL-backed NestJS webhook integration suite verifies raw-body HMAC-SHA256 validation, durable event-ID idempotency and conflicting-replay rejection. It is a synthetic receipt test, not a live payment adapter or settlement implementation.

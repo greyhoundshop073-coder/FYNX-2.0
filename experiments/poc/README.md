@@ -43,5 +43,7 @@ The older local-environment snapshot from the initial setup is not a current CI 
 
 The Phase 0 workflow uses `npm ci` for the backend, Expo and PostgreSQL/Redis jobs, plus `flutter pub get --enforce-lockfile` for Flutter. The lockfiles were generated from the actual pinned CI toolchains. Regenerate and review them whenever direct dependencies or toolchains change.
 
+**Hosted-runner cost control:** native Android and native iOS build jobs are manual milestone checks, not automatic on every backend or mobile code push. Use `workflow_dispatch` and explicitly enable `run_native_android` and/or `run_native_ios` when a native build is required. The iOS job consumes macOS hosted compute. All third-party workflow actions are pinned to full commit SHAs.
+
 ## Evidence rule
 A source file or successful commit is not a passing test. Every result must include exact command, environment, commit SHA, output/exit status, and tested behavior. Failed, skipped, and unverified checks remain explicit.
