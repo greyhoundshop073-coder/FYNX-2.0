@@ -150,3 +150,24 @@ Repository instructions and assignment text make the requirement explicit and au
 ---
 
 **Required first action for every FYNX chat: READ THIS DOCUMENT, then read the governing documents, then declare completion, then begin work.**
+
+
+## 10. Mandatory phase and task identification
+
+Every FYNX contributor must identify the current approved delivery phase and assigned task before substantive work. Read `docs/FYNX_ROADMAP.md` and the current phase/task record; do not rely on an old chat message or a remembered phase number.
+
+For every meaningful chat update, GitHub PR/issue comment, work-log entry and handoff, the first line must be:
+
+```text
+FYNX PHASE <n> | FYNX-P<n>-<task> / <existing task ID> | <STATUS>
+```
+
+Use the same identifiers in PR titles/descriptions, commit subjects, GitHub Actions run names, dashboard entries, evidence paths and phase-exit reports. Existing approved task IDs (including TASK-01–TASK-12 and POC-PERF-01) remain intact and must be mapped to the current phase/task; do not rename or reinterpret them.
+
+The Project Lead declares one active phase. Workstreams may work in parallel only within that phase where ownership and interfaces are clear. A specialist chat cannot advance the project or mark a phase complete on its own.
+
+A phase is not DONE because a document or code change was pushed. Mandatory tasks, acceptance criteria, evidence, exact-commit tests, defects and dependencies must be reviewed. Failed, skipped, missing, pending or untested mandatory checks prevent phase completion. The Project Lead reviews and recommends a gate; the Project Owner approves the transition.
+
+If a later phase reveals a requirement missed in an earlier phase, record the original phase/task and formally reopen it. Do not hide an earlier-phase omission inside a later work item.
+
+**Current baseline while DEC-029 is pending approval:** Phase 0 remains active under DEC-025. The proposed Phase 0–12 lifecycle in the roadmap is not yet an approved phase transition or authorization to start production work.
