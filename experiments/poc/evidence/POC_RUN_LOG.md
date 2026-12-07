@@ -895,7 +895,9 @@ The dispatcher previously claimed up to the configured batch size in one SQL tra
 - The worker renews the event lease with an update constrained by event ID, lock token and unpublished state before invoking the handler. If ownership has already changed, it skips the handler.
 - While the asynchronous handler is active, a heartbeat extends the lease at one-third of the configured lease duration. Conditional acknowledgement remains lock-token-bound.
 - The consumer must remain idempotent on `eventKey`: at-least-once delivery is still the contract, and a worker can fail after an external side effect.
-- `e147835c5445695f8c789b98f84b2c0b381d646f` and `9c99698d360f3e0edb4f9aa7f5a8d7447b0c34ca`: added and hardened the PostgreSQL regression case.
+- `e147835c5445695f8c789b98f84b2c0b381d646f`: added the initial slow-handler heartbeat regression.
+- `9ce3c464e360c06f42a97f1d1b5b968697f23c1a`: added the second regression proving an unstarted event remains claimable by another worker rather than being pre-reserved in a sequential batch.
+- `9c99698d360f3e0edb4f9aa7f5a8d7447b0c34ca` and `dd306bb3cdc322a443d074a85bed128f217c1482`: bounded the handler-start waits and clear their timers on both success and failure.
 
 ### Regression cases added
 
@@ -921,5 +923,5 @@ Claiming one event at a time adds database round trips compared with reserving a
 
 - All changes remain inside the DEC-025 synthetic POC; no production credential, provider, customer data or live money movement was introduced.
 - PR #4 remains draft/open and unmerged.
-- Current technical branch head before this evidence-only update: `9ce3c464e360c06f42a97f1d1b5b968697f23c1a`.
+- Current technical branch head before this evidence-only update: `dd306bb3cdc322a443d074a85bed128f217c1482`.
 - Outbox lease ownership correction: **IMPLEMENTED / LOCAL SIMULATION PASS / POSTGRESQL REGRESSION TEST ADDED BUT NOT RUN**.
