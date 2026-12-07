@@ -583,3 +583,40 @@ A later independent source review found that the earlier statement in the POC ev
 **Verification boundary:** the source diff and regression assertions were inspected, and the JavaScript JSON parsing failure mechanism was reproduced locally. The PostgreSQL-backed Marketplace API test, backend build/Jest suite and exact-head CI have **NOT RUN** for these commits. The earlier GitHub Actions runner-initialization blocker remains unresolved. This correction is **IMPLEMENTED / DIFF-REVIEWED / REGRESSION-ASSERTION-ADDED / POSTGRES-EXECUTION-UNVERIFIED**, not a PostgreSQL pass.
 
 This addendum supersedes any earlier statement that the BIGINT serialization path was already verified as safe. Latest source/test commit: `d0046f89891945b533481b78b64d158e8f342087`; subsequent POC evidence-log commit: `a35dc282c8dff5d76273f353ca626c28d329b9cd`. PR #4 remains draft/open/unmerged and is not a production merge candidate. No production code, real customer data, live payment/provider, paid infrastructure or deployment was involved.
+
+
+## 20. Exact-head POC and CI status recheck — 2026-12-07 16:24 UTC
+
+This dated addendum supersedes any earlier implication that the last observed CI result applies to the latest POC source.
+
+### Repository and pull-request state
+
+- Architecture/Security/Compliance PR #2 remains **OPEN / DRAFT** on `research/architecture-security-compliance-phase0`, head `5866aef6a04454c89b93e5a71c2c343132614b0d`. This report is specialist research for Project Lead review; it is not a production architecture decision.
+- Isolated technical POC PR #4 remains **OPEN / DRAFT / UNMERGED** on `poc/phase0-technical-validation`, head `a35dc282c8dff5d76273f353ca626c28d329b9cd`. Its latest source/test commit is `d0046f89891945b533481b78b64d158e8f342087`; the current PR head is a later evidence-log-only commit.
+- The current POC branch is 45 commits ahead of the last run-241 tested code SHA `598103148d382afe3f6d2af80e453523fee29382`. Run #241 therefore cannot validate the later session, outbox, webhook, ledger-helper or Marketplace changes.
+
+### Exact-head workflow evidence
+
+- POC push run #265, ID `47845301860`, was associated with the latest source/test SHA `d0046f89891945b533481b78b64d158e8f342087` and completed with overall conclusion **FAILURE**.
+- Inspection of all six job records shows the four ordinary jobs (backend, PostgreSQL/Redis, Expo and Flutter) each had `runner_id: 0`, no runner name and an empty step list. The Android and iOS native-build jobs were **SKIPPED** by the configured manual gates.
+- Consequently, run #265 executed **zero application build or test steps**. It is a runner/job-initialization failure, not evidence that the application tests passed or failed. Do not attribute it to a specific billing/quota cause without the inaccessible account usage or check annotation evidence.
+- The later evidence-only branch head `a35dc282c8dff5d76273f353ca626c28d329b9cd` triggered no additional POC push run, consistent with the documentation/evidence path filter.
+- The new outbox PostgreSQL regressions, webhook signature/replay integration tests, ledger-helper tests and Marketplace BIGINT/currency API regressions remain **ADDED / NOT EXECUTED ON A RUNNER / SOURCE UNVERIFIED**. Source inspection and the local JSON-number precision reproduction do not replace PostgreSQL or NestJS execution.
+
+### Current technical disposition
+
+- Session/private-resource authorization, acting-identity/shop membership, durable messaging/outbox, synthetic webhook receipt, ledger invariant helper and Marketplace catalogue checks remain bounded POC slices—not complete product journeys or production services.
+- TASK-11 remains **PARTIAL**: backend HTTP authorization/revocation and an explicit protected-subscription authorization check exist, but actual WebSocket handshake/termination, mobile cache eviction, deep-link/cached re-entry and device acceptance are not demonstrated.
+- TASK-06 remains **PARTIAL**: persistent HTTP messaging and transactional outbox exist, but a real authenticated WebSocket lifecycle, offline queue and multi-device reconnect/catch-up are not proven.
+- TASK-03, TASK-04, TASK-05 and TASK-07 still lack their complete API-backed profile, media-upload, social-publish and notification/deep-link journeys.
+- POC-PERF-01 remains **IN_PROGRESS** despite the earlier Flutter widget-test remediation and lockfile verification; physical-device profiling, media transfer/decode traces and device screenshot comparison remain unverified.
+- P0-007 remains engineering/compliance screening only. Nigerian counsel and an appropriately qualified DPO must determine actual NDPA/GAID, DCPMI and DPIA applicability; no provider, store, legal or regulator approval is claimed.
+
+### Next safe actions
+
+1. Diagnose the account/repository-level Actions job-initialization failure using the owner-visible Actions usage and check annotations before spending further reruns. Do not add billing or incur charges merely to force a run.
+2. Once runner execution is available, run the current exact code SHA through backend and PostgreSQL/Redis checks; inspect actual steps/logs and fix only evidenced failures.
+3. Continue the assigned backend security/reliability work only after recording a non-overlapping claim with the Project Lead; preserve Product/UX task ownership and POC-PERF-01 file ownership.
+4. Keep PR #2 and PR #4 draft/unmerged, keep Phase 0 active, and do not promote any POC recommendation into a production decision.
+
+**Status remains YELLOW.** This recheck adds current evidence and does not close ARCH-001, P0-005, P0-006, P0-007 or Phase 0.
