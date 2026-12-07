@@ -237,3 +237,18 @@ This dated addendum supersedes the older run #241 / #242–#248 snapshot above w
 - Continue to preserve the single approved Product/UX TASK-01–TASK-12 baseline. Architecture owns technical mappings and backend-only tests; it must not redefine user-facing acceptance.
 - Outstanding: diagnose runner initialization with actual evidence; run exact-head backend/PostgreSQL/Redis/native/mobile checks; complete API-backed mobile journeys and physical-device profiling; finish the remaining threat-model, vendor/data, retention/deletion, backup/restore and operational evidence.
 - Guardrails unchanged: no production implementation, paid/cloud provisioning, production credentials, real customer data, live financial operations or PR merge. Phase 0 remains open; no framework, queue, market, E2EE or payment-provider decision is made here.
+
+ 
+---
+
+## 12. Backend security and exact-head recheck — 2026-12-07T13:23Z
+
+This dated addendum supersedes the run #259 snapshot in Section 11 where it conflicts with the current PR #4 state.
+
+- Current PR #4 implementation/test SHAs: `cf790cbdd7f98e100bd6d7f17fcc82910f350967` and `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`. The latest POC run-log evidence-only commit is `21e2f96fc33f3b322764d5720bf19e46f807e6f5`.
+- New code includes a synthetic signed payment webhook receipt, HMAC-SHA256 over raw bytes, constant-time signature comparison, PostgreSQL event-ID idempotency, safe-integer/BigInt ledger helper and BIGINT-safe marketplace price strings.
+- Run #260 and #261 both failed before runner allocation. Each run's four normal jobs have `runner_id: 0`, empty runner name, zero steps and no logs. Native Android/iOS jobs were skipped by explicit manual gates.
+- Exact #261 job IDs: backend `146664935925`, PostgreSQL/Redis `146664935431`, Expo `146664935805`, Flutter `146664936163`; native Android `146664938322` and native iOS `146664938248` were skipped.
+- No application/test command ran; all new code remains unverified. The account-level cause is not confirmed because billing/usage and check annotation details are not exposed through the available connection.
+- Backend implementation coverage remains partial: sessions/private-resource, messaging/outbox, acting identity, marketplace catalogue and product-context chat, ledger DB invariants, and synthetic webhook receipt. Profile/media/notification/order lifecycle/payment settlement, actual WebSocket/E2EE, full AI tool registry, migration/DR/observability and complete API-backed mobile journeys remain absent or unverified.
+- The POC is not production-ready; Phase 0 remains active. Keep PR #3 and #4 draft/unmerged and preserve the approved Product/UX task script as the only user-journey baseline.

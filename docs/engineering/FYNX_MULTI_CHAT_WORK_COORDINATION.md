@@ -296,3 +296,40 @@ The CI cost correction is partially verified with direct event evidence:
 - The backend outbox dispatcher source and PostgreSQL regression tests were inspected. Source review found the one-event claim, token-bound lease renewal/heartbeat, conditional acknowledgement and timer cleanup; PostgreSQL execution of the new cases remains unverified because CI did not execute. No speculative source change was made.
 - PR #3 handoff comments posted: #7482908069 (Phase 0 workstream handoff) and #7482929500 (run #259 rerun job IDs and zero-step status). This append makes the repository ledger agree with those comments.
 - Next: obtain an actual runner-backed execution or a concrete GitHub job-initialization diagnostic; then execute PostgreSQL-backed outbox regression tests and continue the assigned backend/security matrix. Keep PR #3 and #4 draft/unmerged and Phase 0 active.
+
+
+ 
+### FYNX PHASE 0 | FYNX-P0-005 / FYNX-P0-008 | Backend security and exact-head CI update — 2026-12-07T13:23Z
+
+- PR #4 implementation commit: `cf790cbdd7f98e100bd6d7f17fcc82910f350967`; follow-up test/documentation commit: `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`; latest evidence-only POC run-log commit: `21e2f96fc33f3b322764d5720bf19e46f807e6f5`. Current PR #4 branch head is the latest evidence-only commit; CI #261 tested `aa0add5...`.
+- Backend changes now include raw-body HMAC-SHA256 verification with constant-time comparison, a synthetic PostgreSQL webhook receipt/idempotency record, safe-integer/BigInt ledger-helper validation, and PostgreSQL BIGINT marketplace price serialization as decimal strings. New tests cover invalid signatures, duplicate/conflicting webhook replays, malformed events and unsafe amounts; marketplace regression covers a price above `Number.MAX_SAFE_INTEGER`.
+- Run #260 (`47829529193`, code SHA `cf790cb...`) and run #261 (`47829668030`, code/test SHA `aa0add5...`) each created four normal jobs that failed before runner assignment. All four have `runner_id: 0`, empty runner name, zero steps and no downloadable logs. Native Android and iOS jobs were correctly skipped by the new manual workflow gates.
+- Run #261 job IDs: PostgreSQL/Redis `146664935431`; Expo `146664935805`; backend `146664935925`; Flutter `146664936163`; skipped iOS `146664938248`; skipped Android `146664938322`.
+- No new source/test command executed in either run. The new webhook, ledger and marketplace tests remain NOT RUN / SOURCE UNVERIFIED. Do not report the commit green.
+- The previous run #259 iOS queued job ended cancelled. Native build jobs are now manual milestone checks; this reduces unnecessary macOS/Android hosted compute for backend-only changes.
+- The available repository connection does not expose the account Actions billing/usage page or the failure annotation text. Account usage/billing or another account/repository-level runner restriction remains a high-priority hypothesis, not a confirmed cause. No repeated rerun is recommended until that is diagnosed.
+- Scope remains DEC-025 isolated synthetic POC. No production services, credentials, real customer data, live payment provider, paid cloud resource or deployment changed.
+
+**Backend POC acceptance crosswalk — current evidence, not Phase 0 completion**
+
+Implemented technical slices:
+- Session fixtures, session revocation, transaction-scoped authorization and private-resource grant checks.
+- Durable messaging HTTP API, membership enforcement, idempotency and transactional outbox.
+- Server-authoritative acting identity/shop-role API.
+- Read-only marketplace catalogue and product-context chat checks.
+- PostgreSQL double-entry ledger database invariant test harness (not a complete ledger service).
+- Synthetic signed webhook receipt and event-ID idempotency (not a payment adapter or settlement engine).
+
+Still absent or not proven:
+- Full profile API/persistence and all approved profile journeys.
+- Real media upload authorization, object storage lifecycle, moderation and recovery.
+- Notification delivery transport/provider, scheduling and end-to-end retry/deduplication.
+- Order lifecycle/state machine, payment adapter, settlement/refund integration and actual ledger posting.
+- WebSocket authentication/teardown, live realtime delivery, E2EE, offline queue and full reconnect behavior.
+- AI tool/capability registry and server-side consequential-action workflow beyond the pure invariant helper.
+- Versioned migration/rollback and expand-contract evidence; backup/restore, disaster recovery and multi-instance failover.
+- Structured correlated observability, alerting, load/soak testing and a complete threat-model-to-test trace.
+- Complete API-backed Expo/Flutter TASK-01–TASK-12 journeys, native build evidence on a manually requested milestone run, and physical-device validation.
+
+The approved Product/UX TASK-01–TASK-12 script remains the only user-facing acceptance baseline. Architecture/Backend may add technical test IDs and instrumentation, but must not invent or replace UX acceptance. Phase 0 remains active and the POC is not production-ready.
+

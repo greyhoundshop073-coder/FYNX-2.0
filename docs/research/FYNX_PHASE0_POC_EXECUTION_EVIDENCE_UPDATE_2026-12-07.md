@@ -103,3 +103,18 @@ This addendum updates the older exact-head evidence in Sections 1–6 without de
 - Source review of `experiments/poc/backend/src/outbox-dispatcher.service.ts` and `experiments/poc/backend/test/outbox-dispatcher.integration.ts` found one-event claiming, token-bound lease renewal/heartbeat, conditional acknowledgement and heartbeat cleanup. The PostgreSQL regression cases added for sequential claiming and slow-handler lease heartbeat remain NOT RUN against PostgreSQL on the latest code because CI did not execute.
 - No production files, credentials, paid resources, real user data, customer funds or deployment were touched. No source edit was justified while the workflow produced no execution trace.
 - Next required evidence: a runner-backed exact-head run with inspectable logs; successful PostgreSQL execution of the new outbox cases; then full security/reliability matrix and cross-workstream reconciliation. Phase 0 remains open.
+
+ 
+---
+
+## 8. Exact-head follow-up — 2026-12-07T13:23Z
+
+- Implementation SHA: `cf790cbdd7f98e100bd6d7f17fcc82910f350967`.
+- Follow-up test/documentation SHA: `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`.
+- Latest POC run-log evidence commit: `21e2f96fc33f3b322764d5720bf19e46f807e6f5`.
+- Run #260 / `47829529193` and run #261 / `47829668030` both failed before runner allocation: four ordinary jobs per run, `runner_id: 0`, no runner name, empty steps, no downloadable logs. The two native build jobs were skipped in both runs by the new manual gates.
+- Run #261 job IDs: PostgreSQL/Redis `146664935431`, backend `146664935925`, Expo `146664935805`, Flutter `146664936163`; native Android `146664938322` and native iOS `146664938248` skipped.
+- Signed webhook receipt, ledger helper, marketplace price precision changes and their regression tests are implemented but NOT RUN. Do not call them passed.
+- The runner/account restriction remains undiagnosed; billing/usage and annotation details are not visible through the connector. Do not trigger repeated expensive runs until the account-level cause is inspected.
+- POC remains synthetic and isolated. Payment receipt is not settlement; ledger DB tests are not a ledger service; media/profile/notifications/orders, full realtime/E2EE, disaster recovery and complete API-backed mobile journeys remain incomplete or unverified.
+- Phase 0 remains open; no production authorization or merge is implied.
