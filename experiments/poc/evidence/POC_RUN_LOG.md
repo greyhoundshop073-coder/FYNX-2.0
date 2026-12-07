@@ -499,3 +499,16 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - Exact source-head workflow run `47761047229` was queued when recorded. **Validation is pending; no pass is claimed until the backend typecheck and PostgreSQL integration job complete.**
 - **Scope limitations:** the mobile task labs still use local simulated identity switching and are not connected to these endpoints. Client-side cache invalidation, cached-route reopening, native platform behavior and end-to-end Expo/Flutter TASK-08 execution remain UNTESTED. The membership version is exposed as a cache invalidation signal; no client cache implementation is claimed.
 - This is an isolated synthetic POC authorization slice, not production identity, shop administration or payout functionality.
+
+
+## POC-TASK08-AUTHZ-01 — backend verification result
+
+- Exact implementation/test commit: `fbc9bdcf0c72c8545364b044b1891826092f61f9`.
+- POC workflow run #165: `47761249907` — completed **FAIL overall** because Flutter static analysis failed; this does not invalidate the independently passing backend/Expo/PostgreSQL jobs.
+- Backend job: **PASS** — npm install, TypeScript typecheck, security tests, dependency-free contract tests and shared-fixture verifier all passed.
+- PostgreSQL/Redis job: **PASS** — transactional/idempotency, messaging/outbox/reconnect, messaging HTTP API, TASK-08 acting-identity/shop-role authorization, outbox recovery, durable session revocation, double-entry ledger, queue recovery and queue comparison steps all passed.
+- TASK-08 integration suite: **PASS** — the dedicated seven-case NestJS/PostgreSQL suite verified personal/shop selection, authenticated actor derivation, forged owner/actor claim rejection, OWNER-only setting access, STAFF-A denial, cross-user denial, malformed requests, role-version changes and revocation denial.
+- Expo job: **PASS** — typecheck and Android JavaScript bundle export passed; this is not a native APK/device test.
+- Flutter job: **FAIL** — static analysis reports seven unresolved `ValueKey` references in `experiments/poc/mobile/flutter/test/widget_test.dart`; widget tests were skipped. The file is within the active POC-PERF-01 ownership claim and was not edited by this task.
+- Overall PR #4 remains **YELLOW / NOT GREEN** until the Flutter owner fixes the import and the full POC workflow passes. No merge or production deployment is authorized.
+- TASK-08 remaining mobile work: wire both clients to the API, show active identity, invalidate role-scoped caches when identity/membership version changes, reopen a cached shop route after switching back, and verify exact back-stack/privacy behavior on supported device profiles. These are not covered by this backend slice.
