@@ -150,7 +150,10 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     );
     expect(denied.status).toBe(403);
     expect(await denied.json()).toMatchObject({
-      message: 'Owner permission is required for this shop setting',
+      error: {
+        code: 'forbidden',
+        message: 'Owner permission is required for this shop setting',
+      },
     });
   });
 
