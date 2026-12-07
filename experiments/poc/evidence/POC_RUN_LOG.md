@@ -623,3 +623,12 @@ Commits:
 - Fix commit: `de72c1896cb68e7bbb3f6db423fd6d8f854d59ac`.
 - Run #219 (`47792416397`) on the SDK Manager fix head is in progress. Its backend job has passed; Expo, Flutter, PostgreSQL/Redis and both native platform jobs are still running at the time of this entry. Native Android/iOS results are not yet claimed.
 - Additional Expo avatar typography/geometry at 200% and verifier coverage were committed after the #219 head (`68c0a8b48a155d847018195268b755bfdf6c91b2`, `c40bee6835d94ab40912050ba1fe5ae2757e0e42)); these changes require an exact-head rerun before final verification.
+
+
+### Expo iOS native-build root-cause correction
+
+- Run #216 iOS native build also exposed a real workflow defect. The job used `find ios -maxdepth 3 -name '*.xcworkspace'`, which selected the nested `ios/FYNXPOCExpo.xcodeproj/project.xcworkspace` instead of the CocoaPods-integrated top-level `ios/FYNXPOCExpo.xcworkspace`.
+- Xcode's build plan consequently showed only `Target 'FYNXPOCExpo' ... (no dependencies)`; the Pods project was absent, so Swift could not resolve Expo module maps and failed with `no such module 'Expo'`. CocoaPods itself had installed all 74 pods successfully. This was workspace selection in our new CI command, not a missing Expo dependency.
+- Corrected discovery to search only the top level of `ios/`, ensuring the generated CocoaPods workspace is selected.
+- Fix commit: `15c0027b6683237a4be1f1b086c4e20934cb27de`.
+- The next exact-head workflow must verify the corrected workspace selection. Run #216 remains a historical failed run; do not rewrite it or claim the iOS native build passed based on it.
