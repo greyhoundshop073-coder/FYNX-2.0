@@ -483,3 +483,19 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - Exact current-head POC CI run #142: `47741759473` — **QUEUED** at the time this entry was written. No current-head CI pass is claimed.
 - A partial earlier run failed at commit `2e9cd45cdd541ed0b32b5ea8976129ad77b744c0` because the fixture verifier referenced the Expo lab file before that file had been added. The current head includes the file; the exact-head rerun is pending.
 - No native release/profile build, physical-device trace, frame-time/jank/memory result or image decode/transfer measurement has been produced. The benchmark remains **YELLOW / NOT YET TESTED**. No framework choice or production performance claim is made.
+
+
+## POC-TASK08-AUTHZ-01 — server-authoritative acting identity and shop roles
+
+- Acceptance source: Project Lead-approved `docs/research/FYNX_PRODUCT_UX_PHASE0_POC_USER_TASK_SCRIPT.md`, TASK-08. Approved Product/UX source version: `def7892d1f93c7b42a21c98608b84a2445969ae2`; restored approval copy commit: `1d8ac540d08873e9e4189827e9c8c18fa11235d6`.
+- Implemented a synthetic PostgreSQL-backed acting-identity API:
+  - `GET /poc/acting-identities` lists the authenticated user's personal identity and active shop memberships.
+  - `POST /poc/acting-identity` selects personal or an authorized shop context. The API derives the actor from the bearer session; client-supplied actor/role fields are ignored.
+  - `GET /poc/shops/:shopId/context` resolves current role, capabilities and membership version from PostgreSQL on every request.
+  - `GET /poc/shops/:shopId/settings/PAYOUT_SETTINGS` enforces OWNER server-side and holds a membership row lock through the protected read.
+- Added deterministic SHOP-A membership fixtures: USER-A / OWNER and STAFF-A / CATALOG_EDITOR. Session storage continues to persist only SHA-256 token hashes.
+- Added PostgreSQL/NestJS integration coverage for identity listing and switching, owner access, STAFF-A denial despite client role claims, cross-user denial, malformed requests, membership revocation and version changes.
+- Source implementation commit before evidence update: `69353dd3766bd5898671521dc777a4fa47066814`.
+- Exact source-head workflow run `47761047229` was queued when recorded. **Validation is pending; no pass is claimed until the backend typecheck and PostgreSQL integration job complete.**
+- **Scope limitations:** the mobile task labs still use local simulated identity switching and are not connected to these endpoints. Client-side cache invalidation, cached-route reopening, native platform behavior and end-to-end Expo/Flutter TASK-08 execution remain UNTESTED. The membership version is exposed as a cache invalidation signal; no client cache implementation is claimed.
+- This is an isolated synthetic POC authorization slice, not production identity, shop administration or payout functionality.
