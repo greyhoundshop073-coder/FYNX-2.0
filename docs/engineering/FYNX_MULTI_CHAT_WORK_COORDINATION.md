@@ -133,3 +133,18 @@ Every chat handoff must state:
 - Files: `experiments/poc/backend/test/postgres-integration.mjs` and narrowly scoped TASK-10 evidence in `experiments/poc/evidence/`; coordinate workflow changes only if strictly required.
 - No Product/UX or Project Lead-owned requirements/governance files, no POC-PERF-01 mobile files, no production services, no real customer data, no live payments, and no merge to main.
 - Claimed 2026-12-07T09:18+01:00.
+
+
+### POC-TASK11-SECURITY-01 startup declaration — 2026-12-07
+
+- Workstream: Architecture / Security / Compliance — Phase 0 POC.
+- Repository: greyhoundshop073-coder/FYNX-2.0; implementation branch poc/phase0-technical-validation.
+- Current implementation HEAD at re-entry: c35333e9c9b82c9b4da46a225c915db057b4db95.
+- Governing documents read in full: AGENTS.md, FYNX_READ_FIRST.md, docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md, docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md, docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md, docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md, docs/FYNX_SECURITY_PRIVACY_AI_RULES.md, docs/FYNX_2.0_MASTER_SPECIFICATION.md, docs/FYNX_DECISION_LOG.md, docs/FYNX_ROADMAP.md, docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md, docs/FYNX_FEATURE_REGISTER.md, docs/FYNX_ARCHITECTURE_DECISIONS.md, docs/FYNX_OLD_REPOSITORY_AUDIT.md, docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md.
+- Task-specific documents read: approved TASK-11 in docs/research/FYNX_PRODUCT_UX_PHASE0_POC_USER_TASK_SCRIPT.md including approval record; docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md; experiments/poc/README.md; experiments/poc/backend/README.md; current POC_RUN_LOG.md; docs/dashboard/FYNX_VISUAL_DASHBOARD_HANDOFF.md.
+- Applicable decisions: DEC-025 isolated synthetic POC only; DEC-026 engineering baseline; DEC-027/028 mandatory read gate; Project Lead-approved PUX-P0-04 TASK-01–TASK-12 baseline.
+- Owned scope: backend private-resource grant authorization/revocation and regression tests only. No POC-PERF-01 files, Product/UX acceptance, canonical Project Lead documents or dashboard manifest.
+- Dependencies: existing hashed synthetic sessions and PostgreSQL service; owner/grantee relationship fixtures.
+- Acceptance: owner can revoke a previously granted view; subsequent HTTP and explicit realtime-authorization checks reject access; unrelated users/resources remain isolated; database revocation persists across service instances; no unauthorized side effect; replay is safe. Actual socket teardown and mobile cache/deep-link UX remain explicitly untested.
+- Conflicts/blockers at opening: POC-PERF-01 owns Flutter feed files; its owner has added the missing ValueKey import in commit c35333e9c9b82c9b4da46a225c915db057b4db95. Exact-head CI run #186 (47780573082) is in progress; no pass claimed yet.
+- Confirmation: current FYNX governing and task-specific documents have been read and will be followed.
