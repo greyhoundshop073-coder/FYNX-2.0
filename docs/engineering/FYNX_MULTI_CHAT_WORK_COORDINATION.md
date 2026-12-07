@@ -214,3 +214,18 @@ Every chat handoff must state:
 - The workflow now has an identifiable Phase 0 run name. POC run log, performance validation, README and toolchain assessment record the fix and remaining gates.
 - **Delegated Flutter defect remediation: DONE. Dependency reproducibility remediation: DONE and CI-VERIFIED.**
 - Parent POC-PERF-01 remains **IN PROGRESS**: current-stable SDK upgrade awaits minimum Android/iOS policy confirmation; native Android/iOS builds, physical-device profiler traces, real media decode/transfer profiling and screenshot comparison remain UNTESTED/BLOCKED. No framework recommendation or production performance claim is made.
+
+### POC-TASK11-SECURITY-01 implementation progress — 2026-12-07
+
+FYNX PHASE 0 | FYNX-P0-005 / POC-TASK11-SECURITY-01 | IN_PROGRESS
+
+- Implemented owner-controlled synthetic private-resource VIEW grants and durable revocation under `experiments/poc/backend/src/`.
+- Added PostgreSQL grant rows, transactionally updated revocation state, idempotency/audit records and owner authorization.
+- Added explicit protected-subscription authorization re-check. This is not a WebSocket server or active socket-termination implementation.
+- Added HTTP integration tests for grant access, owner-only revocation, subsequent HTTP/subscription denial, user/resource isolation, replay/conflicting-key behavior, restart durability, in-flight read/revoke locking, session revocation, malformed keys and concurrent same-key revocation retries.
+- Implementation commit: `cf1576a7b91901b907cdab28fe1bb6616e548aab`.
+- Additional concurrent-idempotency regression test commit: `598103148d382afe3f6d2af80e453523fee29382`.
+- Changed files are limited to `experiments/poc/backend/src/private-resource-access.service.ts`, `private-resource-access.controller.ts`, `app.module.ts`, `package.json`, and `test/private-resource-access.api.integration.spec.ts`.
+- Exact-head workflow run #241: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720; tested SHA `598103148d382afe3f6d2af80e453523fee29382`; currently QUEUED. No CI pass is claimed.
+- PR #4 current head was verified as `598103148d382afe3f6d2af80e453523fee29382`, open and draft.
+- Remaining: inspect every exact-head CI job and fix any backend-owned failure. Actual WebSocket connection/termination and mobile cache/deep-link/cached-re-entry/device acceptance remain UNTESTED and outside this backend-only claim.
