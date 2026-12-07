@@ -632,3 +632,11 @@ Commits:
 - Corrected discovery to search only the top level of `ios/`, ensuring the generated CocoaPods workspace is selected.
 - Fix commit: `15c0027b6683237a4be1f1b086c4e20934cb27de`.
 - The next exact-head workflow must verify the corrected workspace selection. Run #216 remains a historical failed run; do not rewrite it or claim the iOS native build passed based on it.
+
+
+### Accessibility-contract verifier correction
+
+- Run #228 (`47793145219`) correctly caught a stale assertion in the source-contract verifier after the Expo layout state was expanded from the in-app toggle to also honor the OS font scale (`fontScale >= 1.8`). The implementation had changed `getItemLayout` to use `expandedText`, but the verifier still expected the former `largeText` expression. The test failure was in our new regression check, not the application build or the fixture.
+- Updated the verifier to assert the current `expandedText` expression. Fix commit: `3666ea7d6c6a3f94bc999a4b5df359b2649ebcea`.
+- Expo now uses variable-height cards both when the lab toggle is enabled and when the device accessibility font scale reaches 1.8 or higher. It scales the avatar geometry and text along with the other feed typography.
+- Exact-head workflow run #232 (`47793495468`) is queued on `d26364f00b8389380c6277407a79257f4450f178`, including the corrected verifier, correct top-level CocoaPods workspace selection, SDK Manager path fix, iOS artifact output path and accurate simulator-only job label. Await its full result before claiming the new native build gate passes.
