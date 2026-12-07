@@ -16,6 +16,7 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required for the messaging API integration test');
     process.env.POC_MODE = 'true';
     process.env.POC_MESSAGING_SCHEMA = schema;
+    process.env.POC_MARKETPLACE_SCHEMA = schema;
 
     ddlPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
     await ddlPool.query(`CREATE SCHEMA "${schema}"`);
@@ -55,10 +56,47 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
         published_at timestamptz
       )`,
     );
-    await ddlPool.query(`INSERT INTO ${table('conversations')} (id) VALUES ('CONVO-A')`);
+    await ddlPool.query(
+      `CREATE TABLE ${table('listings')} (
+        product_id text PRIMARY KEY,
+        seller_shop_id text NOT NULL,
+        title text NOT NULL,
+        description text NOT NULL,
+        category text NOT NULL,
+        status text NOT NULL CHECK (status IN ('ACTIVE', 'UNLISTED', 'DELETED')),
+        created_at timestamptz NOT NULL DEFAULT now()
+      )`,
+    );
+    await ddlPool.query(
+      `CREATE TABLE ${table('listing_variants')} (
+        variant_id text PRIMARY KEY,
+        product_id text NOT NULL REFERENCES ${table('listings')}(product_id) ON DELETE CASCADE,
+        label text NOT NULL,
+        sku text NOT NULL,
+        price_minor bigint NOT NULL CHECK (price_minor > 0),
+        currency char(3) NOT NULL,
+        available_stock integer NOT NULL CHECK (available_stock >= 0)
+      )`,
+    );
+    await ddlPool.query(
+      `INSERT INTO ${table('listings')} (product_id, seller_shop_id, title, description, category, status)
+       VALUES
+         ('PRODUCT-A', 'SHOP-A', 'Synthetic blue jacket', 'Synthetic blue jacket listing', 'fashion', 'ACTIVE'),
+         ('PRODUCT-B', 'SHOP-A', 'Synthetic cotton shirt', 'Synthetic cotton shirt listing', 'fashion', 'ACTIVE')`,
+    );
+    await ddlPool.query(
+      `INSERT INTO ${table('listing_variants')}
+       (variant_id, product_id, label, sku, price_minor, currency, available_stock)
+       VALUES
+         ('VARIANT-A-BLUE', 'PRODUCT-A', 'Blue', 'SKU-A-BLUE', 150000, 'NGN', 2),
+         ('VARIANT-A-LAST', 'PRODUCT-A', 'Limited edition', 'SKU-A-LAST', 180000, 'NGN', 1),
+         ('VARIANT-B-ONE', 'PRODUCT-B', 'Standard', 'SKU-B-ONE', 90000, 'NGN', 5)`,
+    );
+    await ddlPool.query(`INSERT INTO ${table('conversations')} (id) VALUES ('CONVO-A'), ('CONVO-NO-SELLER')`);
     await ddlPool.query(
       `INSERT INTO ${table('conversation_members')} (conversation_id, user_id)
-       VALUES ('CONVO-A', 'user-a'), ('CONVO-A', 'user-b')`,
+       VALUES ('CONVO-A', 'user-a'), ('CONVO-A', 'user-b'),
+              ('CONVO-NO-SELLER', 'user-b'), ('CONVO-NO-SELLER', 'user-c')`,
     );
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -75,6 +113,7 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
       await ddlPool.end();
     }
     delete process.env.POC_MESSAGING_SCHEMA;
+    delete process.env.POC_MARKETPLACE_SCHEMA;
   });
 
   beforeEach(async () => {
@@ -296,6 +335,44 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
       await revocation.query('ROLLBACK').catch(() => undefined);
       revocation.release();
     }
+  });
+
+
+  it('requires an active canonical listing and seller/buyer participants for product-linked chat', async () => {
+    const missingProduct = await http('POST', endpoint, 'demo-token-user-b', {
+      idempotencyKey: 'chat-missing-product',
+      body: 'Ask about a product that does not exist',
+      contextProductId: 'PRODUCT-MISSING',
+    });
+    expect(missingProduct.status).toBe(404);
+
+    const noSeller = await http(
+      'POST',
+      '/poc/conversations/CONVO-NO-SELLER/messages',
+      'demo-token-user-b',
+      {
+        idempotencyKey: 'chat-without-seller',
+        body: 'This conversation has no member of the product seller shop',
+        contextProductId: 'PRODUCT-A',
+      },
+    );
+    expect(noSeller.status).toBe(403);
+
+    const forgedCommercialFacts = await http('POST', endpoint, 'demo-token-user-b', {
+      idempotencyKey: 'chat-forged-commercial-facts',
+      body: 'The chat must not carry its own price or stock authority',
+      contextProductId: 'PRODUCT-A',
+      priceMinor: 1,
+      availableStock: 999,
+      orderStatus: 'PAID',
+    });
+    expect(forgedCommercialFacts.status).toBe(400);
+
+    const persisted = await ddlPool.query(
+      `SELECT count(*)::int AS count FROM ${table('messages')}
+       WHERE idempotency_key IN ('chat-missing-product', 'chat-without-seller', 'chat-forged-commercial-facts')`,
+    );
+    expect(persisted.rows[0].count).toBe(0);
   });
 
   it('revokes only the authenticated current session and blocks its next request', async () => {

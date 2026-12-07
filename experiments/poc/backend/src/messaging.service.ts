@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { PostgresPoolService } from './postgres-pool.service';
+import { MarketplaceService } from './marketplace.service';
 
 type SendMessageInput = {
   conversationId: string;
@@ -33,7 +34,10 @@ export class MessagingService {
   private readonly membersTable: string;
   private readonly outboxTable: string;
 
-  constructor(private readonly database: PostgresPoolService) {
+  constructor(
+    private readonly database: PostgresPoolService,
+    private readonly marketplace: MarketplaceService,
+  ) {
     const schema = safeSchemaName();
     this.messagesTable = `"${schema}"."messages"`;
     this.membersTable = `"${schema}"."conversation_members"`;
@@ -104,6 +108,16 @@ export class MessagingService {
       }
 
       const message = inserted.rows[0];
+      if (input.contextProductId) {
+        // The chat stores only the canonical product ID. Listing, seller and
+        // variant facts remain authoritative in Marketplace, never in chat.
+        await this.marketplace.assertProductConversationContext(
+          client,
+          input.contextProductId,
+          input.conversationId,
+          this.membersTable,
+        );
+      }
       const eventKey = `message.created:${message.id}`;
       const payload = {
         messageId: String(message.id),

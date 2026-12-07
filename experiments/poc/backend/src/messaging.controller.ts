@@ -38,6 +38,12 @@ export class MessagingController {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new BadRequestException('Message payload must be an object');
     }
+    const unsupportedFields = Object.keys(payload).filter(
+      (key) => !['idempotencyKey', 'body', 'contextProductId'].includes(key),
+    );
+    if (unsupportedFields.length > 0) {
+      throw new BadRequestException('Chat accepts message text and a canonical product reference only');
+    }
     if (typeof payload.body !== 'string' || !payload.body.trim() || payload.body.length > 4000) {
       throw new BadRequestException('Message body must contain 1 to 4000 characters');
     }
@@ -51,7 +57,7 @@ export class MessagingController {
     if (
       payload.contextProductId !== undefined &&
       payload.contextProductId !== null &&
-      (typeof payload.contextProductId !== 'string' || payload.contextProductId.length > 128)
+      (typeof payload.contextProductId !== 'string' || !payload.contextProductId.trim() || payload.contextProductId.length > 128)
     ) {
       throw new BadRequestException('Product context must be a product reference');
     }
