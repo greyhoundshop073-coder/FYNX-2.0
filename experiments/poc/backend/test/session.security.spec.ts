@@ -1,8 +1,8 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { SessionService } from '../src/session.service';
 describe('synthetic session authorization gates', () => {
   let service: SessionService;
-  beforeEach(() => { service = new SessionService(); });
+  beforeEach(() => { process.env.POC_MODE = 'true'; service = new SessionService(); });
   it('allows owner access', async () => {
     await expect(service.getPrivateResource('user-a', 'demo-token-user-a')).resolves.toMatchObject({ ownerId: 'user-a' });
   });
@@ -44,6 +44,20 @@ describe('synthetic session authorization gates', () => {
       subjectId: 'user-a',
       revoked: false,
     });
+  });
+
+
+  it('refuses to start or authenticate synthetic sessions outside explicit POC mode', async () => {
+    const originalMode = process.env.POC_MODE;
+    process.env.POC_MODE = 'false';
+    try {
+      const disabledService = new SessionService();
+      await expect(disabledService.onModuleInit()).rejects.toBeInstanceOf(InternalServerErrorException);
+      await expect(disabledService.authenticate('demo-token-user-a')).rejects.toBeInstanceOf(InternalServerErrorException);
+    } finally {
+      if (originalMode === undefined) delete process.env.POC_MODE;
+      else process.env.POC_MODE = originalMode;
+    }
   });
 
 });

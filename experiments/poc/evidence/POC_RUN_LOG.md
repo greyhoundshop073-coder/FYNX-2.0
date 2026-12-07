@@ -776,3 +776,27 @@ Do not mark the corrected dashboard/docs commits green until a fresh exact-head 
 - **Classification: CI EXECUTION BLOCKED / SOURCE RESULT UNVERIFIED.** This is not a source-code or test failure because no runner executed the code. It is also not a passing result. Do not change application code or weaken tests to address a job that never started.
 - The local focused preflight remains limited to the extracted-source TypeScript/runtime harness (100 concurrency repetitions and service-instance isolation). Full repository Jest, PostgreSQL integration, package typecheck/build and the six-job matrix remain unverified until GitHub allocates runners and executes steps.
 - The next valid acceptance event is a fresh exact-head run with actual runner assignment, non-zero steps and inspectable logs. Keep the new session-revocation fix open until that evidence exists.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 | Fail-closed boundary for synthetic demo sessions — 2026-12-07
+
+### Second session-security finding
+
+A wider review of `SessionService`, `SessionController`, `AppModule`, `main.ts` and the CI environment found that the in-memory demo-token fallback was selected whenever persistent mode was not enabled. The service did not assert `POC_MODE=true`. Because the fixed demo bearer tokens are present in the POC source, the controller could authenticate those tokens if the POC module were accidentally bootstrapped in a non-POC environment. The demo controller path is explicitly synthetic, but the fallback was not enforcing that authorization boundary.
+
+### Root-cause correction
+
+- Added a single `assertPocMode()` guard to session service initialization and every authentication path.
+- The Nest module now refuses to initialize the synthetic session service unless `POC_MODE=true`.
+- A direct authentication call also fails closed with `InternalServerErrorException` if POC mode is disabled, so direct service use cannot bypass the bootstrap guard.
+- The in-memory fallback remains available only when the test explicitly sets `POC_MODE=true`; it is not treated as an implicit default.
+- Updated the HTTP session tests to set and restore `POC_MODE` explicitly, and added unit and HTTP regression cases proving demo tokens are rejected when mode is disabled.
+- No production authentication system or live identity provider has been added. This service remains POC-only.
+
+### Verification plan and status
+
+- Source review confirmed the CI backend security test runs in an environment without a global `POC_MODE` setting; tests that intentionally exercise synthetic sessions now set the flag explicitly.
+- PostgreSQL-backed session/messaging/marketplace tests already set `POC_MODE=true` before creating the Nest application.
+- Local preflight is being run against the extracted current service source. Full Jest, HTTP and PostgreSQL package checks remain dependent on the private repository's exact-head GitHub Actions jobs.
+- Exact-head CI has previously been blocked before runner allocation (run #249); that result does not validate this new guard. Do not call this change accepted until actual steps execute on its exact commit.
+- No changes to production files, Product/UX scripts, shared API contracts, payments, cloud resources or deployment.

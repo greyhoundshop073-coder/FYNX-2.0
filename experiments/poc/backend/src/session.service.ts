@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { Injectable, OnModuleInit, Optional, UnauthorizedException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, OnModuleInit, Optional, UnauthorizedException } from '@nestjs/common';
 import { PostgresPoolService } from './postgres-pool.service';
 
 export type SyntheticSession = { subjectId: string; expiresAt: number; revoked: boolean };
@@ -24,7 +24,14 @@ export class SessionService implements OnModuleInit {
   constructor(@Optional() private readonly database?: PostgresPoolService) {
     this.persistent = process.env.POC_MODE === 'true' && Boolean(process.env.DATABASE_URL) && Boolean(database);
   }
+  private assertPocMode(): void {
+    if (process.env.POC_MODE !== 'true') {
+      throw new InternalServerErrorException('Synthetic session service requires POC_MODE=true');
+    }
+  }
   async onModuleInit(): Promise<void> {
+    // Refuse to bootstrap demo credentials in any non-POC environment.
+    this.assertPocMode();
     if (!this.persistent || !this.database) return;
     await this.database.pool.query(`
       CREATE TABLE IF NOT EXISTS public.fynx_poc_sessions (
@@ -41,6 +48,7 @@ export class SessionService implements OnModuleInit {
     }
   }
   async authenticate(token: string | undefined): Promise<SyntheticSession> {
+    this.assertPocMode();
     if (!token) throw new UnauthorizedException('Missing synthetic bearer token');
     if (this.persistent && this.database) {
       const result = await this.database.pool.query<{subject_id:string;expires_at_ms:string;revoked:boolean}>(

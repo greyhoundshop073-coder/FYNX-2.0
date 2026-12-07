@@ -7,7 +7,11 @@ describe('HTTP session and BOLA boundaries', () => {
   let app: INestApplication;
   let baseUrl: string;
 
+  let previousPocMode: string | undefined;
+
   beforeAll(async () => {
+    previousPocMode = process.env.POC_MODE;
+    process.env.POC_MODE = 'true';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     await app.listen(0, '127.0.0.1');
@@ -17,6 +21,8 @@ describe('HTTP session and BOLA boundaries', () => {
 
   afterAll(async () => {
     if (app) await app.close();
+    if (previousPocMode === undefined) delete process.env.POC_MODE;
+    else process.env.POC_MODE = previousPocMode;
   });
 
   async function request(path: string, authorization?: string): Promise<Response> {
@@ -60,4 +66,17 @@ describe('HTTP session and BOLA boundaries', () => {
       syntheticDataOnly: true,
     });
   });
+
+  it('rejects the synthetic demo token when POC mode is disabled', async () => {
+    const previousMode = process.env.POC_MODE;
+    process.env.POC_MODE = 'false';
+    try {
+      const response = await request('/poc/me', 'Bearer demo-token-user-a');
+      expect(response.status).toBe(500);
+    } finally {
+      if (previousMode === undefined) delete process.env.POC_MODE;
+      else process.env.POC_MODE = previousMode;
+    }
+  });
+
 });
