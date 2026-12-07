@@ -140,7 +140,7 @@ describe('TASK-03 authenticated own-profile API', () => {
   });
 
   it('rejects missing, malformed, non-text and oversized bio with field-specific errors', async () => {
-    for (const body of [{}, { bio: 42 }, { bio: null }, { bio: 'x'.repeat(501) }]) {
+    for (const body of [{}, { bio: 42 }, { bio: null }, { bio: 'x'.repeat(501) }, { bio: '\\u0000' }]) {
       const response = await request('PATCH', '/poc/profile/me', 'demo-token-user-a', body);
       expect(response.status).toBe(400);
       await expect(response.json()).resolves.toMatchObject({
@@ -148,6 +148,19 @@ describe('TASK-03 authenticated own-profile API', () => {
         fieldErrors: { bio: expect.any(String) },
       });
     }
+  });
+
+  it('measures the bio limit in Unicode code points', async () => {
+    const atLimit = await patch('😀'.repeat(500));
+    expect(atLimit.status).toBe(200);
+    await expect(atLimit.json()).resolves.toMatchObject({ bio: '😀'.repeat(500) });
+
+    const overLimit = await patch('😀'.repeat(501));
+    expect(overLimit.status).toBe(400);
+    await expect(overLimit.json()).resolves.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      fieldErrors: { bio: expect.any(String) },
+    });
   });
 
   it('treats SQL-like and HTML-like input as inert text and stores it without query injection', async () => {
