@@ -86,6 +86,89 @@ export function boundedEnvInt(
 export const MIN_SESSION_TTL_MS = 60_000;export const MAX_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 export const DEFAULT_SESSION_TTL_MS = 30 * 60 * 1000;
 
+export const DEFAULT_BIND_HOST = '127.0.0.1';
+export const DEFAULT_PORT = 4100;
+
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
+
+/**
+ * Resolves the listener address.
+ *
+ * Loopback is the default. Any other IPv4 address requires the separate
+ * POC_ALLOW_REMOTE_BIND=true acknowledgement, which is what an authorized
+ * mobile developer sets to reach the POC from a device on the same network.
+ * Hostnames are refused so a DNS change cannot silently widen exposure.
+ */
+export function resolveBindHost(env: NodeJS.ProcessEnv = process.env): string {
+  const raw = env.POC_BIND_HOST?.trim();
+  if (!raw) return DEFAULT_BIND_HOST;
+  if (LOOPBACK_HOSTS.has(raw)) return raw;
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(raw) || raw.split('.').some((part) => Number(part) > 255)) {
+    throw new ConfigurationError(
+      'POC_BIND_HOST must be a loopback address or a dotted IPv4 address',
+    );
+  }
+  if (env.POC_ALLOW_REMOTE_BIND !== 'true') {
+    throw new ConfigurationError(
+      'POC_BIND_HOST beyond loopback requires POC_ALLOW_REMOTE_BIND=true for authorized mobile testing',
+    );
+  }
+  return raw;
+}
+
+/** True only when a non-loopback address was explicitly acknowledged. */
+export function remoteBindAcknowledged(host: string): boolean {
+  return !LOOPBACK_HOSTS.has(host);
+}
+
+export function resolvePort(env: NodeJS.ProcessEnv = process.env): number {
+  return envInt(env, 'PORT', DEFAULT_PORT, 1, 65_535);
+}
+
+/**
+ * Parses POC_CORS_ORIGINS as an explicit allowlist of exact origins.
+ *
+ * A wildcard, a path, a query string or a non-HTTP scheme is rejected: the POC
+ * sends bearer tokens, so an implied "any origin" would leak them to any page
+ * the developer happens to open.
+ */
+export function resolveCorsOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
+  const raw = env.POC_CORS_ORIGINS?.trim();
+  if (!raw) return [];
+  const origins = raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  const unique = [...new Set(origins)];
+  for (const origin of unique) {
+    if (origin === '*') {
+      throw new ConfigurationError(
+        'POC_CORS_ORIGINS must list explicit origins; a wildcard is not allowed',
+      );
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(origin);
+    } catch {
+      throw new ConfigurationError(`POC_CORS_ORIGINS entry is not a valid origin: ${origin}`);
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new ConfigurationError(`POC_CORS_ORIGINS entry must use http or https: ${origin}`);
+    }
+    if (parsed.pathname !== '/' || parsed.search !== '' || parsed.hash !== '') {
+      throw new ConfigurationError(
+        `POC_CORS_ORIGINS entry must be an origin without a path: ${origin}`,
+      );
+    }
+    if (parsed.origin !== origin) {
+      throw new ConfigurationError(
+        `POC_CORS_ORIGINS entry must be the exact normalized origin: ${origin}`,
+      );
+    }
+  }
+  return unique;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig {
   const pocMode = env.POC_MODE === 'true';
   if (!pocMode) {
@@ -116,6 +199,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig 
     readMax: envInt(env, 'POC_RATE_LIMIT_READ_MAX', 300, 1, 100_000),
   };
 
+  const host = resolveBindHost(env);
+  const network: NetworkSettings = {
+    host,
+    port: resolvePort(env),
+    corsOrigins: resolveCorsOrigins(env),
+    remoteBindAcknowledged: remoteBindAcknowledged(host),
+  };
+
   return {
     pocMode,
     productionLike,
@@ -129,6 +220,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig 
       MAX_SESSION_TTL_MS,
     ),
     rateLimit,
+    network,
   };
 }
 
@@ -144,6 +236,12 @@ export function describeConfig(config: BackendConfig): Record<string, unknown> {
     webhookSecretConfigured: config.webhookSecretConfigured,
     sessionTtlMs: config.sessionTtlMs,
     rateLimit: { ...config.rateLimit },
+    network: {
+      host: config.network.host,
+      port: config.network.port,
+      corsOriginCount: config.network.corsOrigins.length,
+      remoteBindAcknowledged: config.network.remoteBindAcknowledged,
+    },
   };
 }
 
