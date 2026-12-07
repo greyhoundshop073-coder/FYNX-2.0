@@ -19,4 +19,31 @@ describe('synthetic session authorization gates', () => {
     await expect(service.authenticate('demo-token-expired')).rejects.toBeInstanceOf(UnauthorizedException);
     await expect(service.authenticate('demo-token-revoked')).rejects.toBeInstanceOf(UnauthorizedException);
   });
+
+  it('allows only one concurrent revocation of the same in-memory session', async () => {
+    const attempts = await Promise.allSettled([
+      service.revokeCurrentSession('demo-token-user-a'),
+      service.revokeCurrentSession('demo-token-user-a'),
+    ]);
+    expect(attempts.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(1);
+    const rejected = attempts.filter((attempt) => attempt.status === 'rejected');
+    expect(rejected).toHaveLength(1);
+    if (rejected[0]?.status === 'rejected') {
+      expect(rejected[0].reason).toBeInstanceOf(UnauthorizedException);
+    } else {
+      throw new Error('Expected one concurrent revocation to be rejected');
+    }
+    await expect(service.authenticate('demo-token-user-a')).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.authenticate('demo-token-user-b')).resolves.toMatchObject({ subjectId: 'user-b' });
+  });
+
+  it('does not share mutable demo-session state between service instances', async () => {
+    await service.revokeCurrentSession('demo-token-user-a');
+    const independentService = new SessionService();
+    await expect(independentService.authenticate('demo-token-user-a')).resolves.toMatchObject({
+      subjectId: 'user-a',
+      revoked: false,
+    });
+  });
+
 });

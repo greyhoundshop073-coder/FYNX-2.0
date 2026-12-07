@@ -17,7 +17,9 @@ function tokenHash(token: string): string {
 
 @Injectable()
 export class SessionService implements OnModuleInit {
-  private readonly sessions = new Map<string, SyntheticSession>(DEMO_SESSIONS);
+  private readonly sessions = new Map<string, SyntheticSession>(
+    DEMO_SESSIONS.map(([token, session]) => [token, { ...session }] as const),
+  );
   private readonly persistent: boolean;
   constructor(@Optional() private readonly database?: PostgresPoolService) {
     this.persistent = process.env.POC_MODE === 'true' && Boolean(process.env.DATABASE_URL) && Boolean(database);
@@ -67,8 +69,14 @@ export class SessionService implements OnModuleInit {
       );
       if (result.rowCount !== 1) throw new UnauthorizedException('Session is no longer active');
     } else if (token) {
+      // authenticate() yields before this mutation. Re-check the authoritative
+      // in-memory record after that await so simultaneous revocations cannot
+      // both report success for the same active session.
       const session = this.sessions.get(token);
-      if (session) session.revoked = true;
+      if (!session || session.revoked || session.expiresAt <= Date.now()) {
+        throw new UnauthorizedException('Session is no longer active');
+      }
+      session.revoked = true;
     }
     return { revoked: true };
   }

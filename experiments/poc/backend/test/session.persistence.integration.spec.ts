@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { UnauthorizedException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PostgresPoolService } from '../src/postgres-pool.service';
 import { SessionService } from '../src/session.service';
@@ -59,4 +60,42 @@ describe('PostgreSQL durable synthetic session revocation', () => {
     await restartedSessions.onModuleInit();
     await expect(restartedSessions.authenticate(expiredToken)).rejects.toThrow('Invalid, expired or revoked session');
   });
+
+  it('allows only one concurrent caller to revoke the same persisted session', async () => {
+    const rawToken = 'demo-token-user-c';
+    const hash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+
+    // Restore this dedicated synthetic fixture so the test is repeatable.
+    await pool.query(
+      `UPDATE public.fynx_poc_sessions
+       SET revoked = false, revoked_at = NULL
+       WHERE token_hash = $1`,
+      [hash],
+    );
+
+    const attempts = await Promise.allSettled([
+      sessions.revokeCurrentSession(rawToken),
+      sessions.revokeCurrentSession(rawToken),
+    ]);
+    expect(attempts.filter((attempt) => attempt.status === 'fulfilled')).toHaveLength(1);
+    const rejected = attempts.filter((attempt) => attempt.status === 'rejected');
+    expect(rejected).toHaveLength(1);
+    if (rejected[0]?.status === 'rejected') {
+      expect(rejected[0].reason).toBeInstanceOf(UnauthorizedException);
+    } else {
+      throw new Error('Expected one concurrent persisted revocation to be rejected');
+    }
+
+    const stored = await pool.query(
+      `SELECT revoked, revoked_at
+       FROM public.fynx_poc_sessions
+       WHERE token_hash = $1`,
+      [hash],
+    );
+    expect(stored.rowCount).toBe(1);
+    expect(stored.rows[0]).toMatchObject({ revoked: true });
+    expect(stored.rows[0].revoked_at).toBeTruthy();
+    await expect(sessions.authenticate('demo-token-user-b')).resolves.toMatchObject({ subjectId: 'user-b' });
+  });
+
 });

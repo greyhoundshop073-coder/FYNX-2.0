@@ -721,3 +721,46 @@ Do not mark the corrected dashboard/docs commits green until a fresh exact-head 
 - Re-run the exact workflow commit once runner allocation/logging is restored; inspect each job and logs before marking CI green.
 - Keep run #241's green result scoped to its exact implementation SHA.
 - Physical-device install/runtime, screenshots, profiling and API-backed TASK-01–TASK-12 remain separate open gates.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 | Session revocation concurrency and state isolation — 2026-12-07
+
+### Startup declaration
+
+- **Workstream / role:** Architecture, Security and Compliance — independent technical executor.
+- **Assigned task:** FYNX-P0-005 backend security/reliability POC; supporting session-lifecycle regression tests.
+- **Repository:** `greyhoundshop073-coder/FYNX-2.0`.
+- **Base branch / HEAD:** `poc/phase0-technical-validation` at `92a75bed96bcf2141b14fb957fe7562c2225453f`.
+- **Governing documents read in full:** `AGENTS.md`, `FYNX_READ_FIRST.md`, `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`, `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md`, `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`, `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`, `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`, `docs/FYNX_2.0_MASTER_SPECIFICATION.md`, `docs/FYNX_DECISION_LOG.md`, `docs/FYNX_ROADMAP.md` and `docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md`, read from `main` at `06399cd16cdbcec25925ecf36e278702ca087925`.
+- **Task-specific documents read:** `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md` on `main`; Architecture/Security report `docs/research/FYNX_ARCHITECTURE_SECURITY_COMPLIANCE_PHASE0_REPORT.md` on `research/architecture-security-compliance-phase0` at `30d48b1e8b4f7d44d56829c8ef040cb96aed1fbf`; current `experiments/poc/README.md`, POC run log and backend session/controller/module/persistence/resource-access source and tests on the POC branch; old-repository audit and adoption register on `main`.
+- **Applicable decisions:** DEC-025 (isolated synthetic POC), DEC-026 (engineering standard), DEC-027 (mandatory read gate), DEC-029 (Phase 0 task discipline), and relevant DEC-020/021/022 (financial restrictions, privacy/UGC and vendor governance).
+- **Owner / files:** this workstream owns `experiments/poc/backend/src/session.service.ts`, its session unit and persistence tests, and its technical evidence entry. No Product/UX task script, shared API contract, dashboard, roadmap or production file is changed.
+- **Dependencies:** existing `PostgresPoolService`, isolated `fynx_poc_sessions` test table, synthetic demo tokens, and the existing `test:security` and `test:session-persistence` CI steps.
+- **Acceptance:** one concurrent current-session revocation may succeed; the competing same-token request must be rejected; another user's token must remain active; independent in-memory service instances must not share mutable fixture objects; persisted revocation must remain atomic and survive service re-instantiation.
+- **Blockers:** the local environment has no mounted checkout of the private repository and outbound DNS cannot resolve `github.com`; therefore the complete backend Jest/PostgreSQL package commands cannot be run locally. The focused extracted-source TypeScript/runtime harness is available; exact-head GitHub CI remains mandatory before this task can be called verified.
+
+### Findings and root causes
+
+1. **In-memory concurrent-revocation race:** `revokeCurrentSession` awaited `authenticate`, then unconditionally marked the in-memory record revoked. Two concurrent calls could both authenticate before either mutation and both return success. The persistent PostgreSQL path already uses `UPDATE ... WHERE revoked = false` and checks `rowCount === 1`; the in-memory fallback did not preserve that invariant.
+2. **Mutable demo-fixture aliasing:** `new Map(DEMO_SESSIONS)` copied map entries but retained references to the mutable session objects stored in the module-level fixture array. Revoking a token in one `SessionService` instance therefore altered the fixture state seen by subsequently constructed instances in the same process.
+
+### Changes in this batch
+
+- Clone each synthetic session record while constructing the in-memory map, preventing revocation state from leaking between independent service instances.
+- Re-check the authoritative in-memory session record after the authentication await and reject a second concurrent revocation with `UnauthorizedException('Session is no longer active')`.
+- Add unit regression tests for concurrent revocation winner semantics and per-instance fixture isolation.
+- Add a PostgreSQL integration regression test proving the conditional UPDATE admits one concurrent revocation winner and leaves the other synthetic user session active.
+
+### Local focused preflight
+
+- Reproduced the existing defect with two simultaneous calls: both outcomes were fulfilled, failing the one-winner assertion.
+- Compiled the extracted `session.service.ts` with the installed TypeScript compiler against minimal Nest/PostgreSQL type/runtime shims, then ran the corrected implementation for 100 concurrent-revocation iterations. Each iteration produced exactly one success and one `UnauthorizedException`; the other user's session remained active.
+- Confirmed that revoking a token in one in-memory service instance no longer changes the same synthetic token in a separately constructed instance.
+- **Not run locally:** the full repository Jest suite, real PostgreSQL integration test, complete backend typecheck/build and full six-job workflow. The local runtime harness is focused evidence only; it is not a substitute for the package CI checks.
+
+### CI status and limitations
+
+- The previous exact implementation head `598103148d382afe3f6d2af80e453523fee29382` passed all six jobs in run #241 (`47795273720`); that result is not carried forward to this new source/test change.
+- Earlier docs-only runs #242 and #243 and the subsequent run #246 have shown runner-allocation failures before useful job steps/logs were available. These are tracked separately as CI execution blockers, not relabelled as application failures or passes.
+- Exact-head validation for this session fix is pending. Keep this entry provisional until the backend, PostgreSQL persistence and full required jobs execute on the resulting commit.
+- No production implementation, production credentials, real user data, paid service, live money movement, merge or deployment is involved.
