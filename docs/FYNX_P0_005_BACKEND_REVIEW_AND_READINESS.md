@@ -174,29 +174,82 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 
 ---
 
-## 10. Production-readiness conclusion
+## 10. Connection pooling, dependency failure and observability
+
+| Check | Result |
+| --- | --- |
+| Pool bounded | **fixed** — the pool is capped at 16 clients by default (`POC_DB_POOL_MAX`, bounded 1–100), so a request burst cannot open unbounded connections; the worker uses the same bound |
+| Statement timeout | **fixed** — `statement_timeout` 15s (`POC_DB_STATEMENT_TIMEOUT_MS`, bounded 250ms–120s) and a client-side `query_timeout`, so one slow query cannot pin a client indefinitely |
+| Idle recycling | **verified** — idle clients are recycled after 10s, so a restarted database does not leave stale connections in the pool |
+| Connection release | **verified** — clients are released in `finally` on every path, including error paths |
+| Pool exhaustion visibility | **verified** — `/health/ready` reports `total`/`idle`/`waiting`, so saturation is observable before it becomes a timeout |
+| PostgreSQL unavailable | **verified** — authenticated routes fail closed with 500 (never as an anonymous identity); `/health` stays 200 as a liveness signal while `/health/ready` returns **503** with `database: down` |
+| Redis unavailable | **verified** — `/health/ready` returns 503 with `redis: down`; the API request path does not depend on Redis, so only readiness is affected |
+| Probe safety | **verified** — dependency probes are time-boxed (1.5s) and return booleans/latency only, never driver text, hostnames or connection strings |
+| Startup configuration failure | **verified** — the process refuses to start with a named reason instead of serving with a silent default |
+
+**Residual:** there is no retry/circuit-breaker around transient database errors on the request path. A request fails; the client retries. For the worker, retry and backoff exist (§8). Circuit breaking is a production concern.
+
+## 11. API compatibility and versioning
+
+| Aspect | Decision |
+| --- | --- |
+| URL versioning | none — a single unversioned `/poc` namespace, deliberately, for a synthetic environment |
+| Contract identifier | `API_CONTRACT_VERSION = 2026-12-poc-1`, returned as `apiVersion` in health responses and as the `x-fynx-api-contract` response header |
+| Error contract | one envelope, `{error:{code,message,requestId}}`, on every error path |
+| Compatibility risk | a breaking change to a response body would be silent to a client that does not assert the contract header |
+| Production requirement | real URL or media-type versioning with a deprecation policy |
+
+**Verified:** the contract header is present on ordinary responses and on readiness responses; the error envelope shape is identical for validation failures, authorization failures, throttling and unhandled errors, distinguished only by `code`.
+
+## 12. AI integration readiness
+
+FYNX AI is a core product capability. Nothing AI-specific is implemented in this POC, and no model provider, credential or paid service was introduced. The following records what the backend must provide before AI features can be built on it.
+
+**Already suitable**
+
+- Authorization is server-authoritative and evaluated in SQL inside the transaction, so an assistant acting on behalf of a user can inherit exactly the caller's permissions rather than a parallel model.
+- Conversation membership and message history are server-derived, so an assistant context window can be built from an authorized read path rather than client-supplied ids.
+- Message writes are idempotent and paired with an outbox event in one transaction, which is the correct shape for assistant-generated messages and asynchronous tool results.
+- Error responses are generic in 5xx and never echo internals, so provider failures cannot leak configuration through the API.
+- Rate limiting already distinguishes buckets, so a separate AI budget can be added without changing the contract.
+
+**Gaps that must be decided before AI work starts**
+
+1. **Provider configuration** — no secret storage exists; model credentials need a secret manager, not environment files in a repository.
+2. **Context boundaries** — no endpoint defines what a model may read. A dedicated context-assembly service is needed that enforces conversation membership, shop membership and private-resource grants per request.
+3. **Data minimisation and retention** — no retention or redaction policy exists for message bodies that would be sent to a provider; this is a privacy decision, not a backend detail.
+4. **Tool/action authorization** — any assistant-initiated write (send message, create listing, move money) must pass the same server-side authorization and idempotency path as a human request; the POC's idempotency keys are the right hook.
+5. **Usage controls and cost** — per-user and per-shop token budgets need a durable counter; the current limiter is in-process and unsuitable for billing-grade quotas.
+6. **Auditability** — assistant actions need an append-only record of actor, model, prompt hash and outcome; the `fynx_poc_resource_access_revocations` table is the pattern to follow.
+7. **Failure handling** — provider timeouts and refusals must degrade to a normal user-facing error without partial writes; the outbox pattern already supports this shape.
+8. **Prompt-injection surface** — user-supplied message bodies and product text reach the model; tool calls must never be authorized from model output alone.
+
+None of these was implemented: they require decisions and infrastructure outside this assignment's authorisation.
+
+## 13. Production-readiness conclusion
 
 **POC status: ready for handoff.** All six assigned areas are implemented, regression-tested against real PostgreSQL and Redis, and verified on the exact CI versions. No test was weakened, removed or skipped to reach green.
 
 **Production status: not authorised.** The following must be closed first, in rough priority order:
 
-1. **G-1** rate limiting and abuse protection.
-2. **G-4** versioned migrations, including committed messaging and ledger DDL.
-3. **G-2** configurable bind address and explicit CORS allowlist (also an integration blocker).
-4. **G-6** real session issuance: short TTL, rotation, idle expiry.
-5. **G-7** webhook signed-timestamp window, rejected-event store, and a confirmed provider sequence contract.
-6. **G-5** readiness probe covering PostgreSQL and Redis.
-7. **G-3** global exception filter with generic 500 bodies.
-8. **G-9** TLS, secret management, structured audit logging, metrics and tracing.
-9. **G-10** authorised payment-provider integration under a separate decision.
+1. **G-4 residual** versioned migrations for messaging and ledger DDL, and move `sql/marketplace.sql` and `sql/outbox-dispatcher.sql` into the runner.
+2. **G-2** configurable bind address and explicit CORS allowlist (also an integration blocker).
+3. **G-1 residual** shared rate-limit store so quotas hold across instances and restarts.
+4. **G-7** webhook signed-timestamp window, rejected-event store, and a confirmed provider sequence contract.
+5. **G-6 residual** sliding idle expiry and real credential issuance/recovery flows.
+6. **G-9** TLS, secret management, structured audit logging, metrics and tracing, plus circuit breaking on dependency failure.
+7. **G-8** search indexing at production catalogue size.
+8. **G-10** authorised payment-provider integration under a separate decision.
 
-None of these was implemented here: they are production infrastructure or cross-workstream decisions outside the POC boundary and outside this assignment's authorisation.
+G-1, G-3, G-5 and G-6 (POC scope) are closed by this milestone; what remains above is their production residual, not unfinished POC work.
 
 ---
 
-## 11. Open items for the Project Lead
+## 14. Open items for the Project Lead
 
 1. **Bind address decision (G-2):** change the POC to a configurable `HOST`, or have the integration workstream use a tunnel? Not changed unilaterally because it alters network exposure.
-2. **Migration ownership (G-4):** assign a workstream to own versioned migrations before any shared environment.
-3. **Actions run confirmation:** a GitHub-hosted run for this branch could not be verified from the agent workspace. Confirm via the Actions tab or `gh run list --branch poc/task05-backend-security-reliability`.
-4. **Mobile advisories:** the dependency scan's 52 findings (25 blocking) are all in `experiments/poc/mobile/expo/package-lock.json`, explicitly outside this assignment and left untouched. They remain open and need their own workstream.
+2. **Migration ownership (G-4 residual):** assign a workstream to own versioned migrations for messaging and ledger before any shared environment.
+3. **AI decisions (§12):** provider configuration, retention/redaction policy, usage budgets and tool-action authorization need an owner before AI features start.
+4. **Actions run confirmation:** a GitHub-hosted run for this branch could not be verified from the agent workspace. Confirm via the Actions tab or `gh run list --branch poc/task05-backend-security-reliability`.
+5. **Mobile advisories:** the dependency scan's findings are all in `experiments/poc/mobile/expo/package-lock.json`, explicitly outside this assignment and left untouched. They remain open and need their own workstream.
