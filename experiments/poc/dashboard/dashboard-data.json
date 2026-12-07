@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "FYNX 2.0",
   "branch": "poc/phase0-technical-validation",
-  "updatedAt": "2026-12-07T11:10:00Z",
+  "updatedAt": "2026-12-07T11:12:00Z",
   "note": "FYNX PHASE 0 | FYNX-P0-008 | Exact implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. Subsequent dashboard/evidence-only and workflow-trigger-filter validation runs #242–#248 have pre-step job failures with missing logs; runs #244–#246 also had macOS iOS jobs queued while other jobs failed. No workflow commands executed on those failed jobs. Latest docs/config validation remains CI-BLOCKED / UNVERIFIED, not a source-code regression. The POC workflow now excludes dashboard/evidence/README-only paths from the full native build matrix. See POC_RUN_LOG.md.",
   "workstreams": [
     {
@@ -186,7 +186,7 @@
       "displayName": "QA / Validation",
       "owner": "QA and validation contributors",
       "status": "in_progress",
-      "summary": "Implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. Runs #242–#248 for docs/dashboard and CI path-filter updates have repeated pre-step job failures with no logs; #244–#246 also left iOS jobs queued while other jobs failed. The latest documentation/workflow configuration is CI-BLOCKED / UNVERIFIED; no source-level failure has been identified.",
+      "summary": "Implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. The docs-only path exclusions are now behavior-verified: three subsequent dashboard/evidence-only commits produced no POC workflow runs. However, workflow-change validation runs #247/#248 and prior runs #242–#246 failed before steps or logs (some iOS jobs queued); full runner-backed CI remains blocked.",
       "branch": "poc/phase0-technical-validation",
       "commit": "598103148d382afe3f6d2af80e453523fee29382",
       "updatedAt": "2026-12-07T10:57:00Z",
@@ -235,16 +235,23 @@
           "notes": "Run #241 built both iOS simulator apps without signing; this is not a physical iPhone test."
         },
         {
-          "name": "Docs/dashboard + CI path-filter validation (#242–#248)",
+          "name": "Docs-only POC workflow exclusion behavior",
+          "status": "passed",
+          "commit": "c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/commit/c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf",
+          "notes": "Three later docs/evidence-only commits (manifest 12af0a2, dashboard HTML b2799cf, POC run log 8417ce3) each returned zero POC workflow runs. Workflow file changes still triggered #247/#248. This verifies the intended path-exclusion behavior; it does not verify execution of the full build matrix."
+        },
+        {
+          "name": "Full POC workflow execution after path-filter change",
           "status": "blocked",
           "commit": "c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf",
           "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47807052179",
-          "notes": "Runs #242–#248 repeatedly failed before workflow steps with no downloadable logs; #244–#246 had macOS iOS jobs queued at last check. No source command ran. POC path filter excludes dashboard/evidence/README-only changes; its workflow-file validation run itself is blocked."
+          "notes": "Run #248 failed all six jobs before any step; no downloadable logs. Workflow syntax was accepted and the run created, but runner-backed job execution remains blocked."
         }
       ],
       "blockers": [
         "CI success does not establish physical-device behavior, end-to-end task completion, full product scope or Phase 0 exit.",
-        "Runs #242–#248: failed before job steps with no logs; #244–#246 had iOS jobs queued at last check. Exact docs/workflow validation remains blocked."
+        "Full POC workflow execution remains blocked: runs #242–#248 failed before steps/no logs; #244–#246 also had iOS jobs queued. The docs-only trigger exclusion itself is verified by no workflow runs for three docs/evidence-only commits."
       ],
       "nextSteps": [
         "Track unresolved task/device/security evidence separately and rerun all required checks on every subsequent implementation commit."
