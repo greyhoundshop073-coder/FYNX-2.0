@@ -1,0 +1,50 @@
+name: FYNX Visual Preview
+
+on:
+  push:
+    branches:
+      - poc/fynx-visual-preview
+    paths:
+      - index.html
+      - .github/workflows/fynx-visual-preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fynx-visual-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Validate preview entry point
+        run: |
+          test -s index.html
+          grep -q 'FYNX 2.0' index.html
+          grep -q 'id="home"' index.html
+          grep -q 'id="discover"' index.html
+          grep -q 'id="create"' index.html
+          grep -q 'id="messages"' index.html
+          grep -q 'id="me"' index.html
+          mkdir -p _site
+          cp index.html _site/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@7f6efd819b844ad612f8861dff69ec0ef8c6ec0b
