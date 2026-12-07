@@ -31,23 +31,44 @@ function skip(name: string, detail: string): void {
   process.stdout.write(`SKIP ${name} (${detail})\n`);
 }
 
-const SEARCH_SQL = `
-  SELECT listing.product_id
-  FROM ${SCHEMA}.listings AS listing
-  WHERE listing.status = 'ACTIVE'
-    AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%'
-         OR listing.description ILIKE '%' || $1 || '%')
-    AND ($2::text IS NULL OR listing.category = $2)
-  ORDER BY listing.product_id
-  LIMIT 100`;
+// The service builds predicates conditionally so the pg_trgm indexes stay
+// usable. The measurement has to mirror that shape, otherwise it would only
+// measure the old non-indexable null-guarded form.
+function buildWhere(
+  query: string | null,
+  category: string | null,
+): { where: string; values: unknown[] } {
+  const filters: string[] = [`listing.status = 'ACTIVE'`];
+  const values: unknown[] = [];
+  if (query !== null) {
+    values.push(`%${query}%`);
+    const placeholder = `$${values.length}`;
+    filters.push(
+      `(listing.title ILIKE ${placeholder} OR listing.description ILIKE ${placeholder})`,
+    );
+  }
+  if (category !== null) {
+    values.push(category);
+    filters.push(`listing.category = $${values.length}`);
+  }
+  return { where: filters.join('\n    AND '), values };
+}
 
-const COUNT_SQL = `
+function countSql(where: string): string {
+  return `
   SELECT count(*)::int AS total
   FROM ${SCHEMA}.listings AS listing
-  WHERE listing.status = 'ACTIVE'
-    AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%'
-         OR listing.description ILIKE '%' || $1 || '%')
-    AND ($2::text IS NULL OR listing.category = $2)`;
+  WHERE ${where}`;
+}
+
+function searchSql(where: string): string {
+  return `
+  SELECT listing.product_id
+  FROM ${SCHEMA}.listings AS listing
+  WHERE ${where}
+  ORDER BY listing.product_id
+  LIMIT 100`;
+}
 
 async function seed(pool: Pool): Promise<void> {
   await pool.query(`DELETE FROM ${SCHEMA}.listings WHERE product_id LIKE 'BENCH-%'`);
@@ -152,11 +173,11 @@ async function main(): Promise<void> {
     ];
 
     for (const testCase of cases) {
-      const params = [testCase.query, testCase.category];
-      const sequential = await measure(pool, COUNT_SQL, params, true);
-      const chosen = await measure(pool, COUNT_SQL, params, false);
-      const sequentialIds = await ids(pool, SEARCH_SQL, params);
-      const chosenIds = await ids(pool, SEARCH_SQL, params);
+      const { where, values } = buildWhere(testCase.query, testCase.category);
+      const sequential = await measure(pool, countSql(where), values, true);
+      const chosen = await measure(pool, countSql(where), values, false);
+      const sequentialIds = await ids(pool, searchSql(where), values);
+      const chosenIds = await ids(pool, searchSql(where), values);
 
       process.stdout.write(
         `  ${testCase.label}: seq-scan ${sequential.executionMs.toFixed(3)}ms, ` +
@@ -193,8 +214,14 @@ async function main(): Promise<void> {
     }
 
     // Guard against the index silently changing semantics for short patterns.
-    const oneChar = await measure(pool, COUNT_SQL, ['b', null], false);
-    const oneCharSequential = await measure(pool, COUNT_SQL, ['b', null], true);
+    const oneCharWhere = buildWhere('b', null);
+    const oneChar = await measure(pool, countSql(oneCharWhere.where), oneCharWhere.values, false);
+    const oneCharSequential = await measure(
+      pool,
+      countSql(oneCharWhere.where),
+      oneCharWhere.values,
+      true,
+    );
     check(
       'single-character search stays correct under either plan',
       oneChar.rows >= 1 && oneCharSequential.rows >= 1,
