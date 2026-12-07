@@ -430,3 +430,18 @@ This map is a code-and-document inspection result, not a passing test report. Ru
 
 Scope: static review of the isolated POC and governing documents; not a penetration test, independent legal opinion or production certification. No test pass is claimed.
 
+
+## Append-only task ownership update — 2026-12-07T16:40Z
+
+### POC-TASK03-PROFILE-API-02 — CLAIMED (user-authorized reassignment)
+
+- **Owner:** This ChatGPT chat, acting as the TASK-03 Profile API executor under direct user reassignment. This is a new ownership record; it does not revive the withdrawn claim POC-TASK03-PROFILE-API-01 or transfer any Architecture chat's other P0-003/P0-005/P0-007 work.
+- **Authorization:** The user explicitly instructed this chat to take over TASK-03 Profile API and profile persistence from the prior investigation handoff on 2026-12-07. The Project Lead's PR #3 comment #7489003838 had withdrawn the previous executor's self-assigned claim; this new record reflects the user's later direct reassignment.
+- **Branch / starting HEAD:** poc/phase0-technical-validation @ e41ed333c8dc199df400d17eb7429180697cc553 (PR #4 exact head verified before takeover).
+- **Scope:** DEC-025 synthetic POC backend implementation of the approved TASK-03 own-profile journey: authenticated profile read/update, server-derived subject identity, strict owner-only mutation, field-specific bio validation, PostgreSQL persistence, authoritative read-back, safe failure behavior, and focused HTTP/PostgreSQL regression tests.
+- **Candidate files (reconfirm before edits):** experiments/poc/backend/src/profile.controller.ts, profile.service.ts, app.module.ts (registration only), profile-specific integration/unit tests under experiments/poc/backend/test/, and a narrowly scoped TASK-03 evidence entry. No other workstream-owned files.
+- **Explicit exclusions:** Product/UX user-task wording or screen definitions; mobile UI/task-lab and POC-PERF-01 files; profile photo/cover/media, public privacy controls, follows/counts; production architecture or production services; canonical master specification, shared design/navigation docs, dashboard, and unrelated Architecture/security/data-integrity work.
+- **Acceptance:** USER-A can read and update only USER-A's synthetic bio; USER-B cannot read or modify USER-A's private profile record; identity comes only from the bearer session (no client owner ID); invalid and oversized bio input returns a stable field-specific error; success is returned only after transaction commit and server read-back; a failed database operation returns a safe error and preserves the client's input by not claiming success; expired/revoked/missing sessions are rejected; SQL/HTML payloads are handled as inert text without SQL injection or unsafe rendering assumptions; concurrent updates have deterministic database semantics and tests; typecheck and focused tests are executed where the runtime permits.
+- **Dependencies:** Existing SessionService.authenticateInTransaction, PostgresPoolService, established NestJS controller/service patterns and the approved TASK-03 script. Synthetic fixture users only; DEC-025 remains the governing boundary.
+- **Verification rule:** Existing Actions runner admission failures remain NOT RUN / UNVERIFIED. No test may be reported as passing unless the relevant command actually executes and its result is inspectable. No merge or deployment.
+- **Claimed:** 2026-12-07T16:40Z. Status: CLAIMED / implementation not yet started; investigation and design handoff inherited from the prior chat.
