@@ -1003,3 +1003,26 @@ Claiming one event at a time adds database round trips compared with reserving a
 
 - DEC-025 synthetic fixtures only; no production code, provider credentials, cloud services, real customer data or live money movement.
 - PR #4 remains draft/open/unmerged. The source commit is on `poc/phase0-technical-validation`; no merge or rebase was attempted.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 / TASK-09 technical data-integrity correction — 2026-12-07
+
+### Implementation
+
+- Source/test commit: `da295fc5ce2c0c16ab7ebf752b9fa292d475d7b7`.
+- The marketplace API now rejects `price_asc` and `price_desc` when the filtered active listing set contains more than one currency. PostgreSQL minor-unit values are not comparable across currencies.
+- The API keeps `newest` sorting available for mixed-currency results. Filtering down to a single currency allows numeric minor-unit sorting.
+- The regression fixture now contains an NGN catalogue and a USD listing. The test covers newest sorting, both mixed-currency price-sort rejections, and a single-currency filtered success.
+- No exchange rate, conversion policy, base currency or rounding rule has been invented.
+
+### Verification and limitations
+
+- Exact commit diff reviewed: the currency guard runs inside the existing authenticated listing transaction, uses the same active-listing/title/category filters as the actual query, and counts distinct currencies only for listings with variants. The test data and filtered result expectations were checked against the fixture inserts.
+- The PostgreSQL marketplace API integration test and backend TypeScript/Jest suite have **NOT RUN** for this commit. This environment has no local PostgreSQL/psql/Docker runtime, and the previously observed GitHub runner-initialization blocker remains unresolved.
+- This is **IMPLEMENTED / DIFF-REVIEWED / REGRESSION-TEST-ADDED / EXECUTION-UNVERIFIED**. It is not a PostgreSQL test pass.
+- Product decisions about cross-currency presentation and conversion remain open; this guard is a safe POC boundary, not a final product sorting specification.
+
+### Scope
+
+- Change remains inside the DEC-025 isolated synthetic marketplace POC.
+- No live currency conversion, payment, real seller data, production provider, cloud resource or production deployment was introduced.
