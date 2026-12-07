@@ -39,7 +39,7 @@ async function main() {
         last_error text
       )`);
     await pool.query(`
-      CREATE TABLE ${q('deliveries')} (
+      CREATE TABLE ${q('outbox_deliveries')} (
         event_key text PRIMARY KEY,
         event_type text NOT NULL,
         payload jsonb NOT NULL,
@@ -51,7 +51,7 @@ async function main() {
     const effects = new Map<string, number>();
     const idempotentSink = async (event: { eventKey: string; eventType: string; payload: Record<string, unknown> }) => {
       const inserted = await pool.query(
-        `INSERT INTO ${q('deliveries')} (event_key,event_type,payload)
+        `INSERT INTO ${q('outbox_deliveries')} (event_key,event_type,payload)
          VALUES ($1,$2,$3::jsonb) ON CONFLICT (event_key) DO NOTHING RETURNING event_key`,
         [event.eventKey, event.eventType, JSON.stringify(event.payload)],
       );
@@ -63,7 +63,7 @@ async function main() {
     ]);
     assert.equal(workerA.claimed + workerB.claimed, 20);
     assert.equal(workerA.delivered + workerB.delivered, 20);
-    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM ${q('deliveries')}`)).rows[0].n, 20);
+    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM ${q('outbox_deliveries')}`)).rows[0].n, 20);
     assert.ok([...effects.values()].every((count) => count === 1));
     process.stdout.write('PASS outbox concurrent claims: two workers claimed and delivered 20 events exactly once at the idempotent sink\n');
 
@@ -113,11 +113,24 @@ async function main() {
     assert.equal(second.delivered, 1);
     const duplicateSafe = await pool.query(`
       SELECT o.attempts,o.published_at,d.event_key
-      FROM ${q('outbox')} o JOIN ${q('deliveries')} d ON d.event_key=o.event_key
+      FROM ${q('outbox')} o JOIN ${q('outbox_deliveries')} d ON d.event_key=o.event_key
       WHERE o.event_key='crash-after-effect'`);
     assert.equal(duplicateSafe.rows[0].attempts, 2);
     assert.ok(duplicateSafe.rows[0].published_at);
     process.stdout.write('PASS outbox crash window: retry after side-effect-before-ack produces one idempotent consumer effect\n');
+    // Exercise the worker's real POC inbox sink as well as the injectable
+    // handler contract above.
+    await seed('worker-inbox-delivery', { channel: 'synthetic' });
+    const workerSink = await dispatcher.dispatchToPocInbox({ limit: 1 });
+    assert.equal(workerSink.delivered, 1);
+    const inboxRow = await pool.query(
+      `SELECT event_key,event_type,aggregate_id,payload FROM ${q('outbox_deliveries')} WHERE event_key='worker-inbox-delivery'`,
+    );
+    assert.equal(inboxRow.rowCount, 1);
+    assert.equal(inboxRow.rows[0].event_type, 'poc.test');
+    assert.equal(inboxRow.rows[0].payload.channel, 'synthetic');
+    process.stdout.write('PASS worker inbox: dispatcher persists an idempotent POC delivery record\n');
+
     process.stdout.write('POSTGRES_OUTBOX_DISPATCHER_RESULT=PASS\n');
   } finally {
     await pool.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => undefined);
