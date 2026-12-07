@@ -68,6 +68,7 @@ Do not claim “exactly once” unless the full side-effect boundary is proven. 
 | Task ID | Scope / files | Owner | Branch / starting SHA | Status | Completion evidence |
 |---|---|---|---|---|---|
 | COORD-001 | Establish and maintain multi-chat coordination protocol | Cross-workstream | phase0/cross-workstream-poc-readiness | DONE | Commit `320a9c170ec2f706bdedf02bbf2fd6f1f966fef2`; PR #3; coordination notice posted to PRs #1–#4 |
+| POC-PERF-01 | Equivalent standalone 300-entry Feed Performance Lab; Expo FlatList + Flutter ListView.builder; lazy-list regression tests; no native device claims without traces | Project Lead / POC coordination (single owner for this batch) | poc/phase0-technical-validation @ `e6589962d58c32f7afbfc77c8e42ab284c89ade4` | CLAIMED | Acceptance: same deterministic fixture/order/dimensions and card density; stable keys; lazy construction verified in tests; 200% text layout test where supported; no third-party list dependency; physical-device native profiling reported separately as BLOCKED/UNTESTED until executed. Claimed 2026-12-07T03:16Z. |
 
 ## Rules for every handoff
 
