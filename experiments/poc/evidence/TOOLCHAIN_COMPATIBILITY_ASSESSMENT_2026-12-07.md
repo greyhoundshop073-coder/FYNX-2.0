@@ -67,11 +67,13 @@ The current POC's pins are internally coherent for their older SDK lines, but th
 
 ## 6. Sources checked
 
-- Node.js official downloads and release archive: https://nodejs.org/en/download/current/ and https://nodejs.org/en/download/archive/v26.14.0
+- Node.js official downloads, release schedule and release archive: https://nodejs.org/en/download/current/, https://nodejs.org/en/about/previous-releases and https://nodejs.org/en/download/archive/v26.14.0
 - Expo SDK compatibility reference: https://docs.expo.dev/versions/latest/
 - Expo SDK 58 release notes: https://expo.dev/changelog/sdk-58
 - Expo StatusBar recommended version: https://docs.expo.dev/versions/latest/sdk/status-bar/
 - Expo npm current tags: https://www.npmjs.com/package/expo
+- React Native npm current tags: https://www.npmjs.com/package/react-native
+- expo-status-bar npm current tags: https://www.npmjs.com/package/expo-status-bar
 - Flutter stable release notes/changelog: https://docs.flutter.dev/release/release-notes and https://github.com/flutter/flutter/blob/master/CHANGELOG.md
 - Flutter official stable release notes: https://docs.flutter.dev/release/release-notes/release-notes-3.50.0
 - Flutter official hotfix changelog (3.50.2 / Dart 3.14.2): https://github.com/flutter/flutter/blob/master/CHANGELOG.md
