@@ -84,6 +84,8 @@ jobs:
         run: npm run test:messaging
       - name: NestJS messaging HTTP API integration tests
         run: npm run test:messaging-api
+      - name: PostgreSQL server-side acting identity and shop-role authorization tests
+        run: npm run test:acting-identity
       - name: PostgreSQL transactional outbox claim, retry and crash-recovery integration tests
         run: npm run test:outbox
       - name: PostgreSQL durable session revocation and restart integration tests
