@@ -74,6 +74,17 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
     delete process.env.POC_MARKETPLACE_SCHEMA;
   });
 
+  beforeEach(async () => {
+    // Each listing request starts with active synthetic buyer sessions.
+    for (const token of ['demo-token-user-a', 'demo-token-user-b']) {
+      const hash = createHash('sha256').update(token, 'utf8').digest('hex');
+      await pool.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = false, revoked_at = NULL WHERE token_hash = $1`,
+        [hash],
+      );
+    }
+  });
+
   async function get(path: string, token = 'demo-token-user-a'): Promise<Response> {
     return fetch(`${baseUrl}${path}`, { headers: { authorization: `Bearer ${token}` } });
   }

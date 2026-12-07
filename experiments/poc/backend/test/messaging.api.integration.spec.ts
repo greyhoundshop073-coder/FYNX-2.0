@@ -130,6 +130,17 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     );
   });
 
+  beforeEach(async () => {
+    // Keep synthetic session state independent between API scenarios.
+    for (const token of ['demo-token-user-a', 'demo-token-user-b', 'demo-token-user-c', 'demo-token-staff-a']) {
+      const hash = createHash('sha256').update(token, 'utf8').digest('hex');
+      await ddlPool.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = false, revoked_at = NULL WHERE token_hash = $1`,
+        [hash],
+      );
+    }
+  });
+
   async function http(
     method: 'GET' | 'POST',
     path: string,

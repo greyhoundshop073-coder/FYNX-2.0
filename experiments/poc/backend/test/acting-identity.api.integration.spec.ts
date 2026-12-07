@@ -54,6 +54,17 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     });
   }
 
+  beforeEach(async () => {
+    // Session revocation is reset between cases; role state has its own reset above.
+    for (const token of ['demo-token-user-a', 'demo-token-staff-a']) {
+      const hash = createHash('sha256').update(token, 'utf8').digest('hex');
+      await pool.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = false, revoked_at = NULL WHERE token_hash = $1`,
+        [hash],
+      );
+    }
+  });
+
   it('lists personal and authorized shop identities without trusting client roles', async () => {
     const response = await request('GET', '/poc/acting-identities', 'demo-token-user-a');
     expect(response.status).toBe(200);
