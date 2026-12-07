@@ -683,7 +683,16 @@ This append-only review checks the current isolated POC source after the concurr
 
 ### Integration and next controlled batch
 
-- PR #4 is still draft/open/unmerged and currently reports `mergeable: false` / dirty. The latest comparison recorded by the POC review reports 207 commits ahead and 17 behind `main`; the branch also contains files owned by other workstreams. No unilateral rebase, conflict resolution, merge or edit to another workstream's files is authorized by this review.
+- PR #4 is still draft/open/unmerged and currently reports `mergeable: false` / dirty. A fresh comparison of PR #4 head `8517ac149d65bf0a9c4ea61f51da33b0f0ab0168` against `main` (`06399cd16cdbcec25925ecf36e278702ca087925`) reports **208 commits ahead and 17 behind**. The branch also contains files owned by other workstreams. No unilateral rebase, conflict resolution, merge or edit to another workstream's files is authorized by this review.
 - The defects above should be grouped into one backend data-integrity regression batch after the Project Lead records the non-overlapping claim and integration path. Keep the changes in the existing owned POC backend paths; do not create a second competing implementation or branch.
 - Before any code push, execute typecheck, focused Jest tests, PostgreSQL messaging/ledger/session integration tests and the full exact-head workflow. If GitHub Actions still fails before runner allocation, record the exact check annotations/owner-visible Actions diagnosis and do not call the source GREEN.
 - No code was changed by this static audit. Status: **P0-005 IN PROGRESS / YELLOW; the named source defects remain open, and runtime verification is blocked.** ARCH-001 and P0-007 remain open; no production architecture, legal, provider or regulatory approval is implied.
+
+
+### Evidence correction — current branch comparison and governance check retry — 2026-12-07 16:51 UTC
+
+- The previous Section 22 comparison figure for PR #4 was stale by one commit. Current exact comparison: PR #4 head `8517ac149d65bf0a9c4ea61f51da33b0f0ab0168` against `main` `06399cd16cdbcec25925ecf36e278702ca087925`: **208 ahead / 17 behind**, status `diverged`.
+- The Architecture/Security research branch containing this report is also divergent from `main`: head `09f46ee20da0434e70619581b5ec3cf349602492`, **13 ahead / 19 behind**. GitHub currently reports PR #2 mergeable, but this divergence is an integration consideration and is not to be confused with PR #4's state.
+- PR #2 governance workflow run #154 (`47870636950`) failed in job `Validate product and phase governance` (`146808813885`). The available job record contained no steps and no log URL; the job-log download returned `BlobNotFound`. A single targeted retry was requested. The retry also completed as failure; its job record (`146812486005`) again contained no steps or log URL, and logs remain unavailable.
+- Therefore the governance check is **RED / DIAGNOSIS BLOCKED**, not a confirmed document-validation failure. There is no step output, validator message or annotation text available to identify a source-level cause. No claim is made that the report itself passed validation or that runner initialization is conclusively the cause.
+- No additional repeated reruns will be issued without actionable diagnostics. The workflow owner/repository administrator needs to inspect the failed check's annotations and Actions runner/permission configuration. This specialist cannot repair an unavailable runner or hidden check annotation by changing report prose.
