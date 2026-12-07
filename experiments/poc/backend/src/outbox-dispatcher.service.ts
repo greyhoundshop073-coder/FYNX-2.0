@@ -112,13 +112,21 @@ export class OutboxDispatcher {
    */
   async dispatchToPocInbox(options: { limit?: number; leaseSeconds?: number } = {}) {
     return this.dispatchBatch(async (event) => {
-      await this.database.pool.query(
+      const result = await this.database.pool.query(
         `INSERT INTO ${this.deliveriesTable}
            (event_key, event_type, aggregate_id, payload)
          VALUES ($1, $2, $3, $4::jsonb)
-         ON CONFLICT (event_key) DO NOTHING`,
+         ON CONFLICT (event_key) DO UPDATE
+         SET event_key = EXCLUDED.event_key
+         WHERE ${this.deliveriesTable}.event_type IS NOT DISTINCT FROM EXCLUDED.event_type
+           AND ${this.deliveriesTable}.aggregate_id IS NOT DISTINCT FROM EXCLUDED.aggregate_id
+           AND ${this.deliveriesTable}.payload IS NOT DISTINCT FROM EXCLUDED.payload
+         RETURNING event_key`,
         [event.eventKey, event.eventType, event.aggregateId, JSON.stringify(event.payload)],
       );
+      if (result.rowCount !== 1) {
+        throw new Error('outbox event key was already delivered with different event data');
+      }
     }, options);
   }
 
