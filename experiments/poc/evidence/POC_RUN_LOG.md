@@ -468,3 +468,18 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - Required next implementation: dedicated, non-nested Feed Performance Lab screens using React Native FlatList/VirtualizedList and Flutter ListView.builder with the same deterministic 300-entry synthetic feed fixture.
 - Required evidence: native profile/release builds, same physical-device workload, frame-time/jank metrics, blank-area observations, memory behavior, 200% text scaling and repeated long-scroll runs.
 - Current status: **NOT YET TESTED**. Existing JS bundle export, static analysis and widget tests do not prove native scrolling performance. See the protocol for exact procedure and acceptance gates.
+
+
+## POC-PERF-01 — equivalent feed lab source implementation (CI pending)
+
+- Implementation head: `d7280b4d979037539d5bb52339831ef59bda549a`.
+- Added a canonical 300-entry deterministic fixture at `experiments/poc/contracts/feed-performance-fixture.json` and byte-identical Expo/Flutter asset copies.
+- Fixture has 300 unique stable IDs and a deterministic mix of text-only, image-placeholder and mixed-content entries. Card height is 220 dp, inter-card spacing is 12 dp and the media reservation is 72 dp in both clients.
+- Expo: `FeedPerformanceLab.tsx` uses a standalone FlatList, stable `keyExtractor`, memoized rows, stable fixture data, fixed item geometry and a 200% text demonstration. A direct task-lab entry opens it.
+- Flutter: `feed_performance_lab.dart` uses a standalone ListView.builder, stable ValueKeys, fixed item extent and a 200% text-scale toggle. A direct task-lab entry opens it.
+- Flutter widget tests cover initial lazy construction, scrolling to FEED-0300 and 200% text rendering.
+- `npm run test:fixtures` now checks existing PUX fixture parity, the 300-entry fixture's IDs/content kinds, byte-for-byte parity across all three copies, and source-level FlatList/ListView.builder contracts.
+- Independent repository-source verification confirmed: 300 entries, 300 unique IDs, all three content kinds, byte-identical fixture copies, Expo FlatList/memo/stable-key usage, Flutter ListView.builder/stable-key usage, and the three new Flutter test assertions.
+- Exact current-head POC CI run #142: `47741759473` — **QUEUED** at the time this entry was written. No current-head CI pass is claimed.
+- A partial earlier run failed at commit `2e9cd45cdd541ed0b32b5ea8976129ad77b744c0` because the fixture verifier referenced the Expo lab file before that file had been added. The current head includes the file; the exact-head rerun is pending.
+- No native release/profile build, physical-device trace, frame-time/jank/memory result or image decode/transfer measurement has been produced. The benchmark remains **YELLOW / NOT YET TESTED**. No framework choice or production performance claim is made.
