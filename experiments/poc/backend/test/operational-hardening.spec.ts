@@ -1,7 +1,10 @@
 import { INestApplication } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
-import { AppModule } from '../src/app.module';
+import { HealthController } from '../src/health.controller';
+import { PostgresPoolService } from '../src/postgres-pool.service';
+import { RequestIdInterceptor } from '../src/http/request-id.interceptor';
 import { API_CONTRACT_VERSION } from '../src/api-version';
 import { createShutdownController } from '../src/worker-shutdown';
 
@@ -32,7 +35,12 @@ function restoreEnv(saved: Record<string, string | undefined>): void {
 }
 
 async function startApp(): Promise<{ app: INestApplication; baseUrl: string }> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  // The readiness surface is mounted without AppModule so a probe test never
+  // depends on session bootstrap succeeding against the database under test.
+  const moduleRef = await Test.createTestingModule({
+    controllers: [HealthController],
+    providers: [PostgresPoolService, { provide: APP_INTERCEPTOR, useClass: RequestIdInterceptor }],
+  }).compile();
   const app = moduleRef.createNestApplication();
   await app.listen(0, '127.0.0.1');
   const address = app.getHttpServer().address() as AddressInfo;
