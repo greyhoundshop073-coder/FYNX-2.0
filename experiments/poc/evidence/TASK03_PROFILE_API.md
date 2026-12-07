@@ -7,6 +7,24 @@
 **Task branch:** poc/task03-profile-api  
 **Scope:** DEC-025 synthetic Phase 0 backend only
 
+## Startup declaration
+
+```text
+FYNX STARTUP CHECK — COMPLETED
+Workstream / role: TASK-03 backend executor, reassigned directly by the user
+Assigned task: POC-TASK03-PROFILE-API-02
+Repository: greyhoundshop073-coder/FYNX-2.0
+Starting POC branch / HEAD: poc/phase0-technical-validation @ e41ed333c8dc199df400d17eb7429180697cc553
+Implementation branch: poc/task03-profile-api
+Governing documents read from the current POC repository branch: FYNX_READ_FIRST.md; AGENTS.md; FYNX_MULTI_CHAT_COLLABORATION_RULES.md; FYNX_ENGINEERING_AND_DELIVERY_RULES.md; FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md; FYNX_COMPLIANCE_AND_PLATFORM_RULES.md; FYNX_SECURITY_PRIVACY_AI_RULES.md; FYNX_2.0_MASTER_SPECIFICATION.md; FYNX_DECISION_LOG.md; FYNX_ROADMAP.md; FYNX_UI_NAVIGATION_INTERACTION_RULES.md; FYNX_FEATURE_REGISTER.md; FYNX_ARCHITECTURE_DECISIONS.md; FYNX_PHASE0_POC_AUTHORIZATION.md; FYNX_OLD_REPOSITORY_AUDIT.md; FYNX_OLD_RULES_ADOPTION_REGISTER.md; FYNX_PRODUCT_UX_PHASE0_POC_USER_TASK_SCRIPT.md; FYNX_MULTI_CHAT_WORK_COORDINATION.md (coordination branch).
+Applicable decisions: DEC-023, DEC-024, DEC-025, DEC-026, DEC-027 and DEC-028.
+Owner and files: this chat; profile controller/service, AppModule registration, TASK-03 integration test, POC workflow test step and task-specific evidence note.
+Dependencies: SessionService transaction-scoped authentication; PostgresPoolService; approved Product/UX TASK-03 contract.
+Acceptance: approved TASK-03 bio-only own-profile journey and security/regression criteria recorded above.
+Conflicts/blockers: no overlapping TASK-03 implementation claim remains active; GitHub Actions runner admission remains an external verification blocker.
+Confirmation: current FYNX rules and DEC-025 isolation boundary are followed.
+```
+
 ## Approved user journey
 
 This implementation follows the approved TASK-03 script without changing its wording:
