@@ -170,4 +170,4 @@ A phase is not DONE because a document or code change was pushed. Mandatory task
 
 If a later phase reveals a requirement missed in an earlier phase, record the original phase/task and formally reopen it. Do not hide an earlier-phase omission inside a later work item.
 
-**Current baseline while DEC-029 is pending approval:** Phase 0 remains active under DEC-025. The proposed Phase 0–12 lifecycle in the roadmap is not yet an approved phase transition or authorization to start production work.
+**Current approved baseline (DEC-029):** The Phase 0–12 lifecycle and phase/task reporting rules are approved. Phase 0 remains active under DEC-025. This does not approve Phase 0 exit, Phase 1 commencement or production implementation. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
