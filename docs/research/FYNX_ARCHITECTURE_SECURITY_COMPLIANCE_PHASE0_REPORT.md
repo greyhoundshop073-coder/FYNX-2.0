@@ -620,3 +620,19 @@ This dated addendum supersedes any earlier implication that the last observed CI
 4. Keep PR #2 and PR #4 draft/unmerged, keep Phase 0 active, and do not promote any POC recommendation into a production decision.
 
 **Status remains YELLOW.** This recheck adds current evidence and does not close ARCH-001, P0-005, P0-006, P0-007 or Phase 0.
+
+
+## 21. Concurrent webhook idempotency coverage — 2026-12-07 16:24 UTC
+
+A focused backend regression batch was added after the preceding exact-head status recheck:
+
+- POC source/test commit: `53345bff1bc60f3ba76a9a5fde118122b3385cad`.
+- Added two PostgreSQL-backed HTTP integration cases to `experiments/poc/backend/test/payment-webhook.api.integration.spec.ts`:
+  1. Eight concurrent requests with the same event ID and identical signed raw payload must produce one first acceptance, seven idempotent duplicate responses and exactly one durable receipt.
+  2. Two concurrent, correctly signed but conflicting payloads with the same event ID must produce one accepted request and one conflict; the persisted receipt must match the winning payload and remain unchanged.
+- These tests exercise the database uniqueness/idempotency boundary, not merely sequential duplicate handling. They do not create payment, order or ledger effects.
+- The exact code/test push triggered run #266 (`47867430245`). All four standard jobs failed before runner assignment (`runner_id: 0`, no runner name, zero steps); Android/iOS native jobs were skipped. **No test command ran.**
+- POC evidence-log commits `19c6acd9132fe4774ed2ae495060f1673fa772e0` and `e41ed333c8dc199df400d17eb7429180697cc553` record the implementation and run #266 limitation. Latest POC branch head at this update: `e41ed333c8dc199df400d17eb7429180697cc553`.
+- Classification: **REGRESSION TESTS ADDED / EXACT-HEAD CI BLOCKED BEFORE STEPS / TESTS NOT RUN**. No PostgreSQL or backend build pass is claimed.
+
+This batch does not change the payment API contract or enable a real provider. The webhook remains a synthetic receipt/idempotency demonstration only. PR #4 remains draft/open/unmerged under DEC-025.
