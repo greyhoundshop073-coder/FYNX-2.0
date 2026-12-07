@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "project": "FYNX 2.0",
   "branch": "poc/phase0-technical-validation",
-  "updatedAt": "2026-12-07T10:57:00Z",
-  "note": "FYNX PHASE 0 | FYNX-P0-008 | Current exact-head dashboard snapshot. PR #4 head 598103148d382afe3f6d2af80e453523fee29382 passed all six CI jobs in run #241 (47795273720), including Android release builds for Expo/Flutter and iOS simulator builds for Expo/Flutter. This is CI build evidence only; no physical-device runtime, profiler traces or genuine UI screenshots are claimed.",
+  "updatedAt": "2026-12-07T11:07:00Z",
+  "note": "FYNX PHASE 0 | FYNX-P0-008 | Exact code implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed all six POC jobs in run #241. Later docs-only commits e77e310b93b1b32dd03caeb191ca8ea6347a4f24 (run #242) and 09b54b40999a1a0511d7d602ea98e107fd4cba1c (run #243) failed before any job step; attempts produced no step logs. This is CI execution blocked/unverified, not evidence of a source-code regression. PR #3 governance run #130 has the same pre-step failure. See POC_RUN_LOG.md and coordination ledger. Physical-device runtime remains unverified.",
   "workstreams": [
     {
       "workstream": "product-ux",
@@ -89,7 +89,8 @@
       "blockers": [
         "No genuine app UI screenshots or physical-device runtime/profiler evidence yet.",
         "Current-stable SDK upgrade remains gated by minimum Android/iOS policy confirmation.",
-        "Expo/Flutter task labs remain predominantly simulated; native picker, deep-link delivery, realtime client behavior and complete API-backed journeys remain unverified."
+        "Expo/Flutter task labs remain predominantly simulated; native picker, deep-link delivery, realtime client behavior and complete API-backed journeys remain unverified.",
+        "Exact implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed run #241; later dashboard-only commits #242/#243 are blocked before job execution and have no logs."
       ],
       "nextSteps": [
         "Install and exercise the POC on the OPPO A5 CPH2727 (record actual OS/build, dp dimensions, density, font scale and navigation mode); capture genuine screens and profiler evidence.",
@@ -184,8 +185,8 @@
       "workstream": "qa",
       "displayName": "QA / Validation",
       "owner": "QA and validation contributors",
-      "status": "passed",
-      "summary": "Exact PR #4 head 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. QA status describes this configured CI run only; Phase 0 remains active.",
+      "status": "in_progress",
+      "summary": "Implementation commit 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. Subsequent docs-only CI runs #242/#243 failed before any job steps and expose no logs; they remain CI-BLOCKED/UNVERIFIED, not source-code failures. Phase 0 remains active.",
       "branch": "poc/phase0-technical-validation",
       "commit": "598103148d382afe3f6d2af80e453523fee29382",
       "updatedAt": "2026-12-07T10:57:00Z",
@@ -232,10 +233,18 @@
           "commit": "598103148d382afe3f6d2af80e453523fee29382",
           "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
           "notes": "Run #241 built both iOS simulator apps without signing; this is not a physical iPhone test."
+        },
+        {
+          "name": "Dashboard/docs-only exact-head validation (#242/#243)",
+          "status": "blocked",
+          "commit": "09b54b40999a1a0511d7d602ea98e107fd4cba1c",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47805459028",
+          "notes": "All six jobs failed within seconds with zero steps and no downloadable logs. No source-code command ran; do not classify as a code regression or as a pass. Repeated reruns reproduced the pre-step failure."
         }
       ],
       "blockers": [
-        "CI success does not establish physical-device behavior, end-to-end task completion, full product scope or Phase 0 exit."
+        "CI success does not establish physical-device behavior, end-to-end task completion, full product scope or Phase 0 exit.",
+        "Dashboard/docs-only commits #242 and #243: all jobs failed before steps; runner/job logs unavailable, so exact-head validation is blocked. PR #3 governance run #130 has the same pre-step failure."
       ],
       "nextSteps": [
         "Track unresolved task/device/security evidence separately and rerun all required checks on every subsequent implementation commit."
