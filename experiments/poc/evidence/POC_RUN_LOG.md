@@ -831,3 +831,53 @@ The private-resource access service previously called `SessionService.authentica
 - Full NestJS typecheck/Jest and PostgreSQL integration suite: NOT RUN locally because this execution environment has no mounted repository checkout or PostgreSQL service/CLI.
 - Exact-head GitHub Actions is required. The prior session code commit `1dcb980515955fc1a846f887088b29a658f2bcac` has run #250 / 47809211472; its jobs failed before any runner step and logs returned BlobNotFound. That is a CI infrastructure/execution blocker, not an application-test result.
 - This change does not implement a WebSocket handshake or active socket teardown, mobile cache eviction, deep-link/cached re-entry or physical-device validation. TASK-11 remains incomplete until the shared acceptance contract is covered end-to-end.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 / POC-TASK11-SECURITY-01 | Session-revocation race audit and cross-API hardening — 2026-12-07
+
+### Startup and ownership
+
+- Re-entry startup gate re-read and completed from current branch `poc/phase0-technical-validation` at source baseline `4c287ff37f14c65ad8c504a7d4daedd9efcca7a8`, followed by a live branch refresh before each push.
+- Read in full: `FYNX_READ_FIRST.md`, root `AGENTS.md`, collaboration rules, engineering/delivery rules, Professional Engineering Standard, Compliance and Platform Rules, Security/Privacy/AI Rules, Master Specification, Decision Log, Roadmap, UI/Navigation rules, architecture decisions, old-repository audit and adoption register.
+- Task-specific reading: DEC-025 Phase 0 authorization, approved Product/UX TASK-01–TASK-12 script (TASK-11 acceptance), POC README, POC evidence/run log, session/private-resource/messaging/acting-identity/Marketplace services, controllers and integration tests.
+- Decisions/boundaries: DEC-025 isolated synthetic POC, DEC-026 engineering standard, DEC-027/028 mandatory read gate, DEC-029 numbered phase gates; no production merge/deployment, paid resources, production credentials, real customer data or live money movement.
+- Ownership: backend session/auth transaction boundaries, private-resource access, messaging API service, acting-identity API service, Marketplace catalogue API service and their backend integration tests. No Product/UX acceptance script, mobile client, dashboard or shared API contract was edited.
+
+### Further root cause identified
+
+The original TASK-11 issue (resource grant authorization was checked after a standalone session query) was one instance of a broader time-of-check/time-of-use weakness. Messaging, shop-role/acting-identity and Marketplace catalogue controllers also authenticated a bearer token before the subsequent database-backed operation started. A session could be revoked and committed after the standalone authentication query but before the downstream operation, leaving the operation to use a stale user identity.
+
+### Corrections committed
+
+- `20acfa36ba3f9e17ce1b186e95107a722c63ef82`: added transaction-scoped session authentication using the SHA-256 token hash and `SELECT ... FOR SHARE`; applied it to TASK-11 private-resource reads and owner grant revocation; added two race tests for viewer reads and owner revocation with a concurrently revoked session.
+- `814cce4f2f8a7a06b731c0371cb9887c5b431adc`: extended the same transaction-scoped session check to messaging send/history reads, shop identity/context/owner-setting reads and Marketplace catalogue search/detail. Messaging sender identity is now derived from the locked session row rather than passed as a sender ID. Acting-identity membership and Marketplace/message operations retain their relevant row locks/transaction through the protected read or write. Added PostgreSQL race tests for message send, message history, shop context and catalogue detail.
+- `e5b03a0a23cbc522d6309f9c8939252520605828`: isolated the new test cases by resetting only the synthetic session fixture state before each messaging, acting-identity and Marketplace integration test; this prevents intentional session-revocation tests from affecting later cases.
+
+### Static source preflight
+
+At exact code SHA `e5b03a0a23cbc522d6309f9c8939252520605828`, the edited controller/service/test files were fetched from GitHub and inspected. Structural checks confirmed:
+- DB-backed feature controllers pass the raw bearer token to the service that owns the database transaction; those routes no longer authenticate the session first in the controller.
+- Messaging service validates the session inside the transaction before membership checks and derives `senderId` from the authenticated session row.
+- Messaging history, acting-identity reads and Marketplace catalogue/detail queries use the transaction-scoped session validator.
+- Acting-identity membership rows are read with `FOR SHARE`.
+- The three touched API integration suites reset the test session state and include the new session-revocation race tests.
+- This is source inspection/static preflight only. It does not establish that TypeScript compiles or that PostgreSQL executes the tests successfully.
+
+### Exact-head CI evidence
+
+- Historical baseline: run #241 / `47795273720` passed all six jobs on `598103148d382afe3f6d2af80e453523fee29382`. Its real backend, PostgreSQL/Redis, Expo, Flutter, Android and iOS steps executed successfully. This result validates that SHA only.
+- Current code SHA: `e5b03a0a23cbc522d6309f9c8939252520605828`.
+- Exact-head run #253 / `47812400341`: three attempts were inspected. Each attempt ended FAILURE across six configured jobs; every job record had `steps: null` and `logs_url: null`, and job-log retrieval returned `404 BlobNotFound`. No typecheck, Jest, PostgreSQL, Expo, Flutter or native build command produced executable step output.
+- Classification: **CI EXECUTION FAILED BEFORE RUNNER STEPS / CURRENT SOURCE UNVERIFIED**. It is not correct to report the workflow as green or to label an application test as failing when no command executed. The cause of the runner/job setup failure is not established from available records. The public GitHub Status page reported no active incident during the check; that does not diagnose a repository/account-specific failure.
+- Local repository typecheck and Jest/PostgreSQL integration tests were not run: no working repository checkout or project node_modules/PostgreSQL service/CLI was available in this execution environment.
+
+### Current state and next verification
+
+- Branch/PR code head before this evidence-only update: `e5b03a0a23cbc522d6309f9c8939252520605828`.
+- PR #4 remains open, draft and unmerged.
+- Do not call the expanded session-race hardening accepted until a runner-backed exact-head workflow has actual steps and all relevant backend/PostgreSQL jobs pass.
+- Do not treat this POC's synthetic session table/token mechanism as production authentication.
+
+### TASK-11 limitations remain
+
+The shared Product/UX acceptance script requires HTTP, real-time, cached-path and recovery validation. The backend currently has private-resource HTTP read/revoke and a protected-subscription authorization re-check only. The latter explicitly reports `transport: 'authorization-check-only'`. The Nest app has no WebSocket gateway or active-connection registry; the backend package/lockfile has no WebSocket server dependency. Therefore no actual WebSocket handshake, subscription session, grant-revocation socket teardown or reconnect behavior is implemented. Mobile cache eviction, deep-link/cached re-entry, safe UI state and physical-device verification are likewise not evidenced here and require the mobile/realtime owner and integrated acceptance run. TASK-11 as a whole remains **IN PROGRESS**, not end-to-end complete.
