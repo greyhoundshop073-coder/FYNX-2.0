@@ -207,3 +207,18 @@ This is a researched, reconciled proposal, not yet a Project Owner-approved chan
 - Flutter analysis passed. Three widget tests passed; two Feed Performance Lab widget tests still failed. The route title now appears, but the 300-entry fixture count is absent because the fixture FutureBuilder has not produced data at assertion time; the 200% text test times out in `pumpAndSettle` while the loading indicator continues.
 - Architecture has been asked to fix the fixture-loading/test lifecycle deterministically without weakening assertions, rerun focused/full Flutter tests and then rerun the complete POC workflow.
 - The POC workflow still lacks the required visible Phase 0 run name, and the stable toolchain assessment remains open.
+
+
+---
+
+## 12. Governance status reconciliation — 2026-12-07
+
+This audit was written while the phase structure was still awaiting approval. Its historical findings and recommendation are retained, but its old status label must not be treated as the current project decision.
+
+- **DEC-029 has since been approved on the canonical `main` branch.** The project lifecycle is now formally numbered Phase 0 through Phase 12, with explicit phase gates and exit reviews.
+- **Phase 0 remains ACTIVE.** Approval of the lifecycle structure does not mean Phase 0 has exited, does not certify the POC, and does not authorize production implementation or deployment.
+- The Master Product Specification remains a working foundation document; approval of the phase structure did not approve every product feature, screen, route, market, platform, payment provider or technical framework.
+- DEC-025 continues to limit current technical implementation to isolated synthetic experiments. Production code, production credentials, live providers, real customer data, paid infrastructure and deployment remain outside the authorization.
+- Current canonical governance is read from `main`; workstream branches and PR evidence are supporting records and must not supersede later approved main-branch decisions.
+- Project status should therefore be read as: **Phase lifecycle APPROVED; Phase 0 ACTIVE; product scope and production architecture NOT YET APPROVED; production readiness NOT ESTABLISHED.**
+
