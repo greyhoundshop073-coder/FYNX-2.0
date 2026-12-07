@@ -157,3 +157,14 @@ Every chat handoff must state:
 - Acceptance: owner can revoke a previously granted view; subsequent HTTP and explicit realtime-authorization checks reject access; unrelated users/resources remain isolated; database revocation persists across service instances; no unauthorized side effect; replay is safe. Actual socket teardown and mobile cache/deep-link UX remain explicitly untested.
 - Conflicts/blockers at opening: POC-PERF-01 owns Flutter feed files; its owner has added the missing ValueKey import in commit c35333e9c9b82c9b4da46a225c915db057b4db95. Exact-head CI run #186 (47780573082) is in progress; no pass claimed yet.
 - Confirmation: current FYNX governing and task-specific documents have been read and will be followed.
+
+
+### POC-PERF-01 Flutter CI defect remediation — delegated takeover — 2026-12-07T09:00Z
+
+- Direction: Project Lead/user explicitly instructed the coordinating chat to fix discovered defects rather than merely report them and wait for another chat.
+- Existing POC-PERF-01 ownership remains with Project Lead / POC coordination; this is a delegated continuation of that same workstream, not a second implementation.
+- Scope: diagnose and repair the two failing Flutter Feed Performance Lab widget tests on `poc/phase0-technical-validation`; preserve the 300-entry lazy-build and 200% text-scale acceptance assertions; do not weaken tests or alter Expo/backend behavior.
+- Starting branch HEAD: `881bfc6743e3f3de03d25eb3f3f96e5af09d5119`. Observed failing run #191 (`47782636310`): Flutter analyze PASS; 3 widget tests PASS, 2 FAIL because the bundled feed fixture FutureBuilder never reached data state in the test harness, leaving the indeterminate progress indicator active.
+- Files permitted for this remediation: `experiments/poc/mobile/flutter/lib/feed_performance_lab.dart`, `experiments/poc/mobile/flutter/lib/main.dart`, `experiments/poc/mobile/flutter/test/widget_test.dart`.
+- Acceptance: deterministically load and inject the canonical checked-in 300-entry fixture for widget tests while retaining a production/default asset-loading path; verify the asset path itself; verify lazy construction and FEED-0300 scroll; verify 200% text scale without waiting on an infinite animation; Flutter analyze and full Flutter tests pass; then full POC CI passes on the exact pushed commit.
+- Coordination notice: remediation is being applied by the delegated POC coordination chat under the Project Lead's explicit instruction; no other POC-PERF-01 implementation or fixture is being replaced.
