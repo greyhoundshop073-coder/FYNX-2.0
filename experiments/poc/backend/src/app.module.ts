@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ActingIdentityController } from './acting-identity.controller';
 import { MarketplaceController } from './marketplace.controller';
+import { PaymentWebhookController } from './payment-webhook.controller';
 import { ActingIdentityService } from './acting-identity.service';
 import { MarketplaceService } from './marketplace.service';
+import { PaymentWebhookService } from './payment-webhook.service';
 import { HealthController } from './health.controller';
 import { MessagingController } from './messaging.controller';
 import { SessionController } from './session.controller';
@@ -21,6 +23,7 @@ import { PrivateResourceAccessService } from './private-resource-access.service'
     MessagingController,
     ActingIdentityController,
     MarketplaceController,
+    PaymentWebhookController,
   ],
   providers: [
     SessionService,
@@ -30,6 +33,7 @@ import { PrivateResourceAccessService } from './private-resource-access.service'
     OutboxDispatcher,
     ActingIdentityService,
     MarketplaceService,
+    PaymentWebhookService,
   ],
 })
 export class AppModule {}

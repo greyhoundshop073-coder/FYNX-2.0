@@ -1,0 +1,135 @@
+import { createHash, createHmac } from 'node:crypto';
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { AddressInfo } from 'node:net';
+import { Pool } from 'pg';
+import { AppModule } from '../src/app.module';
+
+describe('DEC-025 synthetic payment webhook signature and idempotency', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let pool: Pool;
+  let previousPocMode: string | undefined;
+  let previousWebhookSecret: string | undefined;
+  const secret = 'fynx-integration-test-webhook-secret-32-bytes-minimum';
+
+  beforeAll(async () => {
+    if (!process.env.DATABASE_URL) {
+      throw new Error('Refusing payment webhook integration tests without the isolated POC PostgreSQL database');
+    }
+    previousPocMode = process.env.POC_MODE;
+    previousWebhookSecret = process.env.POC_WEBHOOK_SECRET;
+    process.env.POC_MODE = 'true';
+    process.env.POC_WEBHOOK_SECRET = secret;
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication({ rawBody: true });
+    await app.listen(0, '127.0.0.1');
+    const address = app.getHttpServer().address() as AddressInfo;
+    baseUrl = 'http://127.0.0.1:' + address.port;
+  }, 20_000);
+
+  afterAll(async () => {
+    if (app) await app.close();
+    await pool?.end();
+    if (previousPocMode === undefined) delete process.env.POC_MODE;
+    else process.env.POC_MODE = previousPocMode;
+    if (previousWebhookSecret === undefined) delete process.env.POC_WEBHOOK_SECRET;
+    else process.env.POC_WEBHOOK_SECRET = previousWebhookSecret;
+  });
+
+  beforeEach(async () => {
+    await pool.query(`DELETE FROM public.fynx_poc_payment_webhook_events
+      WHERE event_id LIKE 'webhook-test-%'`);
+  });
+
+  function sign(rawBody: string): string {
+    return 'sha256=' + createHmac('sha256', secret).update(Buffer.from(rawBody, 'utf8')).digest('hex');
+  }
+
+  async function post(rawBody: string, signature?: string): Promise<Response> {
+    const headers: Record<string, string> = { 'content-type': 'application/json' };
+    if (signature) headers['x-fynx-poc-signature'] = signature;
+    return fetch(baseUrl + '/poc/webhooks/payment', {
+      method: 'POST',
+      headers,
+      body: rawBody,
+    });
+  }
+
+  const validEvent = (id: string, amountMinor = 125000) => JSON.stringify({
+    id,
+    type: 'payment.succeeded',
+    reference: 'POC-ORDER-001',
+    amountMinor,
+    currency: 'NGN',
+  });
+
+  it('accepts a valid raw-body HMAC and stores only the event hash, not the payload or secret', async () => {
+    const body = validEvent('webhook-test-valid');
+    const response = await post(body, sign(body));
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toMatchObject({
+      accepted: true,
+      duplicate: false,
+      eventId: 'webhook-test-valid',
+      eventType: 'payment.succeeded',
+      synthetic: true,
+    });
+    const stored = await pool.query(
+      `SELECT event_id, event_type, payload_hash
+       FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-valid'],
+    );
+    expect(stored.rowCount).toBe(1);
+    expect(stored.rows[0].payload_hash).toBe(createHash('sha256').update(body).digest('hex'));
+    expect(stored.rows[0]).not.toHaveProperty('raw_body');
+    expect(stored.rows[0]).not.toHaveProperty('secret');
+  });
+
+  it('rejects missing or invalid signatures without creating an event receipt', async () => {
+    const body = validEvent('webhook-test-invalid-signature');
+    expect((await post(body)).status).toBe(401);
+    expect((await post(body, 'sha256=' + '0'.repeat(64))).status).toBe(401);
+    const stored = await pool.query(
+      `SELECT count(*)::int AS count FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-invalid-signature'],
+    );
+    expect(stored.rows[0].count).toBe(0);
+  });
+
+  it('accepts an exact duplicate once and rejects a conflicting replay with the same event ID', async () => {
+    const body = validEvent('webhook-test-replay');
+    const first = await post(body, sign(body));
+    expect(first.status).toBe(201);
+    const duplicate = await post(body, sign(body));
+    expect(duplicate.status).toBe(201);
+    await expect(duplicate.json()).resolves.toMatchObject({
+      accepted: true,
+      duplicate: true,
+      eventId: 'webhook-test-replay',
+    });
+    const changed = validEvent('webhook-test-replay', 125001);
+    expect((await post(changed, sign(changed))).status).toBe(409);
+    const stored = await pool.query(
+      `SELECT count(*)::int AS count, min(payload_hash) AS payload_hash
+       FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-replay'],
+    );
+    expect(stored.rows[0].count).toBe(1);
+    expect(stored.rows[0].payload_hash).toBe(createHash('sha256').update(body).digest('hex'));
+  });
+
+  it('rejects malformed JSON and unsafe monetary values even when correctly signed', async () => {
+    const malformed = '{"id":';
+    expect((await post(malformed, sign(malformed))).status).toBe(400);
+    const unsafe = JSON.stringify({
+      id: 'webhook-test-unsafe-amount',
+      type: 'payment.succeeded',
+      reference: 'POC-ORDER-001',
+      amountMinor: Number.MAX_SAFE_INTEGER + 1,
+      currency: 'NGN',
+    });
+    expect((await post(unsafe, sign(unsafe))).status).toBe(400);
+  });
+});

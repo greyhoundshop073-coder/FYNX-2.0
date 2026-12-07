@@ -79,7 +79,7 @@ export class MarketplaceService {
         variantId: variant.variantId,
         label: variant.label,
         sku: variant.sku,
-        priceMinor: Number(variant.priceMinor),
+        priceMinor: String(variant.priceMinor),
         currency: variant.currency,
         availableStock: Number(variant.availableStock),
       })),

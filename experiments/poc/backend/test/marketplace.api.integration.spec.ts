@@ -55,7 +55,8 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
        VALUES
          ('VARIANT-A-BLUE', 'PRODUCT-A', 'Blue', 'SKU-A-BLUE', 150000, 'NGN', 2),
          ('VARIANT-A-LAST', 'PRODUCT-A', 'Limited edition', 'SKU-A-LAST', 180000, 'NGN', 1),
-         ('VARIANT-B-ONE', 'PRODUCT-B', 'Standard', 'SKU-B-ONE', 90000, 'NGN', 5)`,
+         ('VARIANT-B-ONE', 'PRODUCT-B', 'Standard', 'SKU-B-ONE', 90000, 'NGN', 5),
+         ('VARIANT-B-HUGE', 'PRODUCT-B', 'High value', 'SKU-B-HUGE', 9007199254740993, 'NGN', 1)`,
     );
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -131,13 +132,22 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       sellerShopId: 'SHOP-A',
       title: 'Synthetic blue jacket',
       variants: expect.arrayContaining([
-        expect.objectContaining({ variantId: 'VARIANT-A-BLUE', priceMinor: 150000, currency: 'NGN', availableStock: 2 }),
+        expect.objectContaining({ variantId: 'VARIANT-A-BLUE', priceMinor: '150000', currency: 'NGN', availableStock: 2 }),
         expect.objectContaining({ variantId: 'VARIANT-A-LAST', priceMinor: 180000, availableStock: 1 }),
       ]),
       synthetic: true,
     });
     expect((await get('/poc/marketplace/listings/PRODUCT-HIDDEN')).status).toBe(404);
     expect((await get('/poc/marketplace/listings/PRODUCT-MISSING')).status).toBe(404);
+
+    const highValue = await get('/poc/marketplace/listings/PRODUCT-B');
+    expect(highValue.status).toBe(200);
+    const highValueListing = await highValue.json() as {
+      variants: Array<{ variantId: string; priceMinor: string }>;
+    };
+    expect(highValueListing.variants).toEqual(expect.arrayContaining([
+      expect.objectContaining({ variantId: 'VARIANT-B-HUGE', priceMinor: '9007199254740993' }),
+    ]));
   });
 
   it('rejects catalogue detail when session revocation commits before transactional authorization', async () => {
