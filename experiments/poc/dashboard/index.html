@@ -26,7 +26,7 @@
   <article class="card"><div class="metric-label">Current phase</div><div class="metric">Phase 0</div><div class="metric-note"><span class="pill amber">In progress</span></div></article>
   <article class="card"><div class="metric-label">Approved UX tasks</div><div class="metric">12</div><div class="metric-note">Shared comparison baseline</div></article>
   <article class="card"><div class="metric-label">Mobile candidates</div><div class="metric">2</div><div class="metric-note">Expo + Flutter</div></article>
-  <article class="card"><div class="metric-label">Latest POC CI</div><div class="metric">Running</div><div class="metric-note">Latest POC validation #166 is still in progress</div></article>
+  <article class="card"><div class="metric-label">Latest POC CI</div><div class="metric">3 / 4</div><div class="metric-note">Run #166: Flutter analysis failed</div></article>
  </section>
  <section class="content-grid">
   <article class="card" id="preview">
@@ -39,20 +39,20 @@
   <div style="display:grid;gap:16px">
    <article class="card" id="checks"><div class="section-head"><div><h2>Latest quality checks</h2><p>Exact current POC commit</p></div><span class="pill amber">Mixed</span></div>
     <div class="workflow">
-     <div class="workflow-row"><div><strong>Expo</strong><small>Typecheck + Android JS export</small></div><span class="pill amber">Running</span></div>
-     <div class="workflow-row"><div><strong>Backend</strong><small>Typecheck + security/domain tests</small></div><span class="pill amber">Running</span></div>
-     <div class="workflow-row"><div><strong>PostgreSQL / Redis</strong><small>Integration and queue tests</small></div><span class="pill amber">Running</span></div>
-     <div class="workflow-row"><div><strong>Flutter</strong><small>Static analysis + widget tests</small></div><span class="pill amber">Running</span></div>
+     <div class="workflow-row"><div><strong>Expo</strong><small>Typecheck + Android JS export</small></div><span class="pill green">Passed</span></div>
+     <div class="workflow-row"><div><strong>Backend</strong><small>Typecheck + security/domain tests</small></div><span class="pill green">Passed</span></div>
+     <div class="workflow-row"><div><strong>PostgreSQL / Redis</strong><small>Integration and queue tests</small></div><span class="pill green">Passed</span></div>
+     <div class="workflow-row"><div><strong>Flutter</strong><small>Static analysis failed; widget tests skipped</small></div><span class="pill red">Failed</span></div>
      <div class="workflow-row"><div><strong>Foundation docs</strong><small>Required planning documents</small></div><span class="pill green">Passed</span></div>
     </div>
-    <div class="warning">Validation #166 is still running, so no result is being presented as passed or failed. Foundation-document checks for this code snapshot have passed.</div>
-    <p class="hint"><a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693" target="_blank" rel="noopener">Open current POC validation #166 ↗</a> · <a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256689" target="_blank" rel="noopener">Open passing foundation check #87 ↗</a> · <a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/4" target="_blank" rel="noopener">Open draft PR #4 ↗</a></p>
+    <div class="warning">Run #166 completed: Expo, backend and PostgreSQL/Redis passed; Flutter static analysis failed. The widget tests were skipped because analysis failed. Dashboard commits have newer documentation validation runs queued/in progress; they do not erase the Flutter failure on the tested code snapshot.</div>
+    <p class="hint"><a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693" target="_blank" rel="noopener">Open POC validation #166 ↗</a> · <a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256689" target="_blank" rel="noopener">Open passing foundation check #87 ↗</a> · <a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/4" target="_blank" rel="noopener">Open draft PR #4 ↗</a></p>
    </article>
    <article class="card"><div class="section-head"><div><h2>Build progress</h2><p>Current POC evidence, not product completion</p></div></div><div class="task-list">
-    <div class="task"><div class="task-icon">▣</div><div class="task-copy"><strong>Expo task lab</strong><small>Validation #166 running; device verification pending</small></div><span class="task-status">RUNNING</span></div>
-    <div class="task"><div class="task-icon">◈</div><div class="task-copy"><strong>Flutter task lab</strong><small>Validation #166 running; result not yet known</small></div><span class="task-status">RUNNING</span></div>
-    <div class="task"><div class="task-icon">⌘</div><div class="task-copy"><strong>Backend integrity</strong><small>Validation #166 running; prior passing evidence is separately recorded</small></div><span class="task-status">RUNNING</span></div>
-   </div><p class="hint">Only completed checks on the exact referenced commit count as evidence. No production readiness is implied.</p></article>
+    <div class="task"><div class="task-icon">▣</div><div class="task-copy"><strong>Expo task lab</strong><small>Run #166 passed; device verification pending</small></div><span class="task-status" style="color:#16784a">PASSED</span></div>
+    <div class="task"><div class="task-icon">◈</div><div class="task-copy"><strong>Flutter task lab</strong><small>Run #166 static analysis failed</small></div><span class="task-status" style="color:#b42318">FAILED</span></div>
+    <div class="task"><div class="task-icon">⌘</div><div class="task-copy"><strong>Backend integrity</strong><small>Run #166 backend + database integration passed</small></div><span class="task-status" style="color:#16784a">PASSED</span></div>
+   </div><p class="hint">Run #166 tested code commit fbc9bdc. Dashboard/docs commits are separate. Only completed checks on the exact referenced commit count as evidence; no production readiness is implied.</p></article>
   </div>
  </section>
  <section class="card" id="stages" style="margin-top:16px"><div class="section-head"><div><h2>Development stages</h2><p>Dependency-aware roadmap</p></div><span class="pill amber">Phase 0 active</span></div><div class="stage-list">
@@ -63,7 +63,7 @@
   <div class="stage"><span class="stage-number">5</span><div><strong>Marketplace and AI</strong><small>Discovery, seller journeys and permission-safe AI</small></div><span class="pill gray">Not started</span></div>
   <div class="stage"><span class="stage-number">6</span><div><strong>Trust, Wallet and release hardening</strong><small>Financial activation remains subject to legal/provider approval</small></div><span class="pill gray">Not started</span></div>
  </div><div class="bar"><span></span></div><p class="hint">No overall completion percentage is claimed while Phase 0 gates and production scope remain open.</p></section>
- <footer class="footer">Snapshot prepared from repository evidence on 2026-12-07 · Branch: poc/phase0-technical-validation · POC code snapshot: fbc9bdcf0c72c8545364b044b1891826092f61f9 · No cloud deployment or paid service is used.</footer>
+ <footer class="footer">Snapshot prepared from repository evidence on 2026-12-07 · Branch: poc/phase0-technical-validation · POC code snapshot tested by run #166: fbc9bdcf0c72c8545364b044b1891826092f61f9 · No cloud deployment or paid service is used.</footer>
 </main></div>
 <script>
 const screens={
