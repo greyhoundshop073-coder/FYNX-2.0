@@ -60,7 +60,7 @@ export class MessagingController {
     return this.messaging.sendMessage({
       conversationId,
       sessionToken: bearerToken(authorization),
-      idempotencyKey: payload.idempotencyKey,
+      idempotencyKey: payload.idempotencyKey.trim(),
       body: payload.body,
       contextProductId: typeof payload.contextProductId === 'string' ? payload.contextProductId : null,
     });

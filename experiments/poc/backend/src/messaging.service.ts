@@ -73,6 +73,12 @@ export class MessagingService {
 
   async sendMessage(input: SendMessageInput) {
     this.assertPocMode();
+    // Canonicalize at the service boundary so every caller shares the same
+    // durable idempotency identity, even if it bypasses the HTTP controller.
+    const idempotencyKey = idempotencyKey.trim();
+    if (!idempotencyKey || idempotencyKey.length > 128) {
+      throw new ConflictException('A valid message idempotency key is required');
+    }
     const client = await this.database.pool.connect();
     try {
       await client.query('BEGIN');
@@ -89,7 +95,7 @@ export class MessagingService {
         [
           input.conversationId,
           senderId,
-          input.idempotencyKey,
+          idempotencyKey,
           input.body,
           input.contextProductId ?? null,
         ],
@@ -100,7 +106,7 @@ export class MessagingService {
           `SELECT id, conversation_id, sender_id, body, context_product_id, created_at
            FROM ${this.messagesTable}
            WHERE conversation_id = $1 AND sender_id = $2 AND idempotency_key = $3`,
-          [input.conversationId, senderId, input.idempotencyKey],
+          [input.conversationId, senderId, idempotencyKey],
         );
         if (existing.rowCount !== 1) throw new InternalServerErrorException('Idempotent message record was not found');
         const prior = existing.rows[0];

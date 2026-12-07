@@ -34,9 +34,15 @@ function normalizeEntries(entries) {
 
   const currencies = new Set(normalized.map((entry) => entry.currency));
   if (currencies.size !== 1) throw new Error('all journal entries must use the same currency');
-  const debit = normalized.filter((entry) => entry.side === 'debit').reduce((sum, item) => sum + item.amountMinor, 0);
-  const credit = normalized.filter((entry) => entry.side === 'credit').reduce((sum, item) => sum + item.amountMinor, 0);
-  if (debit <= 0 || credit <= 0 || debit !== credit) {
+  // Individually safe amounts can have totals beyond Number.MAX_SAFE_INTEGER.
+  // BigInt prevents distinct minor-unit totals from rounding to the same Number.
+  const debit = normalized
+    .filter((entry) => entry.side === 'debit')
+    .reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
+  const credit = normalized
+    .filter((entry) => entry.side === 'credit')
+    .reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
+  if (debit <= 0n || credit <= 0n || debit !== credit) {
     throw new Error('journal debits and credits must be positive and balanced');
   }
   return normalized;
@@ -53,9 +59,14 @@ function fingerprint(entries) {
 }
 
 async function postJournal({ idempotencyKey, entries }) {
-  if (!idempotencyKey || typeof idempotencyKey !== 'string' || !idempotencyKey.trim()) {
-    throw new Error('journal idempotency key is required');
+  if (
+    typeof idempotencyKey !== 'string' ||
+    !idempotencyKey.trim() ||
+    idempotencyKey.trim().length > 128
+  ) {
+    throw new Error('journal idempotency key must contain 1 to 128 characters');
   }
+  const canonicalIdempotencyKey = idempotencyKey.trim();
   const normalized = normalizeEntries(entries);
   const requestHash = fingerprint(normalized);
   const currency = normalized[0].currency;
@@ -68,13 +79,13 @@ async function postJournal({ idempotencyKey, entries }) {
        VALUES ($1, $2, $3)
        ON CONFLICT (idempotency_key) DO NOTHING
        RETURNING id`,
-      [idempotencyKey, requestHash, currency],
+      [canonicalIdempotencyKey, requestHash, currency],
     );
 
     if (inserted.rowCount === 0) {
       const existing = await client.query(
         `SELECT id, request_hash, currency FROM ${table('journal_transactions')} WHERE idempotency_key = $1`,
-        [idempotencyKey],
+        [canonicalIdempotencyKey],
       );
       if (existing.rowCount !== 1) throw new Error('idempotent journal row not found after conflict');
       if (existing.rows[0].request_hash !== requestHash || existing.rows[0].currency !== currency) {
@@ -133,6 +144,8 @@ async function main() {
          target_journal_id bigint;
          debit_total numeric;
          credit_total numeric;
+         journal_currency char(3);
+         mismatched_currency_count bigint;
        BEGIN
          IF TG_TABLE_NAME = 'journal_transactions' THEN
            target_journal_id := NEW.id;
@@ -145,6 +158,19 @@ async function main() {
          INTO debit_total, credit_total
          FROM ${table('ledger_entries')}
          WHERE journal_id = target_journal_id;
+         SELECT currency INTO journal_currency
+         FROM ${table('journal_transactions')}
+         WHERE id = target_journal_id;
+         IF journal_currency IS NULL THEN
+           RAISE EXCEPTION 'journal header is missing';
+         END IF;
+         SELECT count(*) INTO mismatched_currency_count
+         FROM ${table('ledger_entries')}
+         WHERE journal_id = target_journal_id
+           AND currency <> journal_currency;
+         IF mismatched_currency_count > 0 THEN
+           RAISE EXCEPTION 'ledger entry currency must match journal currency';
+         END IF;
          IF debit_total <= 0 OR credit_total <= 0 OR debit_total <> credit_total THEN
            RAISE EXCEPTION 'journal must balance with positive debit and credit totals';
          END IF;
@@ -208,6 +234,26 @@ async function main() {
       { accountId: 'buyer-clearing', side: 'debit', amountMinor: 125000, currency: 'NGN' },
       { accountId: 'seller-payable', side: 'credit', amountMinor: 125000, currency: 'NGN' },
     ];
+
+    await assert.rejects(
+      postJournal({
+        idempotencyKey: 'unsafe-aggregate-precision',
+        entries: [
+          { accountId: 'debit-a', side: 'debit', amountMinor: 4503599627370496, currency: 'NGN' },
+          { accountId: 'debit-b', side: 'debit', amountMinor: 4503599627370496, currency: 'NGN' },
+          { accountId: 'credit-a', side: 'credit', amountMinor: 9007199254740991, currency: 'NGN' },
+          { accountId: 'credit-b', side: 'credit', amountMinor: 2, currency: 'NGN' },
+        ],
+      }),
+      /balanced/,
+      'exact totals must reject a one-minor-unit imbalance beyond Number safe precision',
+    );
+    const precisionRejected = await pool.query(
+      `SELECT count(*)::int AS count FROM ${table('journal_transactions')}
+       WHERE idempotency_key = 'unsafe-aggregate-precision'`,
+    );
+    assert.equal(precisionRejected.rows[0].count, 0);
+    process.stdout.write('PASS ledger precision: BigInt totals reject unsafe aggregate imbalance\\n');
     await assert.rejects(
       postJournal({
         idempotencyKey: 'unbalanced-journal',
@@ -251,6 +297,39 @@ async function main() {
     );
     assert.equal(directRejected.rows[0].count, 0);
     process.stdout.write('PASS ledger database constraint: deferred trigger rejects unbalanced direct SQL posting\\n');
+
+    const currencyClient = await pool.connect();
+    try {
+      await currencyClient.query('BEGIN');
+      await currencyClient.query(
+        `INSERT INTO ${table('journal_transactions')} (idempotency_key, request_hash, currency)
+         VALUES ('direct-currency-mismatch', 'synthetic-hash', 'NGN')`,
+      );
+      await currencyClient.query(
+        `INSERT INTO ${table('ledger_entries')} (journal_id, account_id, side, amount_minor, currency)
+         SELECT id, 'buyer-clearing', 'debit', 100, 'NGN'
+         FROM ${table('journal_transactions')} WHERE idempotency_key = 'direct-currency-mismatch'`,
+      );
+      await currencyClient.query(
+        `INSERT INTO ${table('ledger_entries')} (journal_id, account_id, side, amount_minor, currency)
+         SELECT id, 'seller-payable', 'credit', 100, 'USD'
+         FROM ${table('journal_transactions')} WHERE idempotency_key = 'direct-currency-mismatch'`,
+      );
+      await assert.rejects(
+        currencyClient.query('COMMIT'),
+        /ledger entry currency must match journal currency/,
+        'database must reject balanced mixed-currency journal entries',
+      );
+      await currencyClient.query('ROLLBACK').catch(() => undefined);
+    } finally {
+      currencyClient.release();
+    }
+    const currencyRejected = await pool.query(
+      `SELECT count(*)::int AS count FROM ${table('journal_transactions')}
+       WHERE idempotency_key = 'direct-currency-mismatch'`,
+    );
+    assert.equal(currencyRejected.rows[0].count, 0);
+    process.stdout.write('PASS ledger currency: deferred trigger rejects mixed-currency journals\\n');
 
     const concurrent = await Promise.all(
       Array.from({ length: 32 }, () =>

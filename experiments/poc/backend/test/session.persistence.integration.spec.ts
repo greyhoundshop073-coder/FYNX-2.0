@@ -23,6 +23,20 @@ describe('PostgreSQL durable synthetic session revocation', () => {
     await pool?.end();
   });
 
+  beforeEach(async () => {
+    // The first scenario revokes USER-A. Restore only this active fixture so
+    // repeated suite runs are independent; expired and pre-revoked fixtures
+    // are intentionally not changed.
+    const rawToken = 'demo-token-user-a';
+    const hash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    await pool.query(
+      `UPDATE public.fynx_poc_sessions
+       SET revoked = false, revoked_at = NULL
+       WHERE token_hash = $1 AND expires_at_ms > $2`,
+      [hash, Date.now()],
+    );
+  });
+
   it('stores only token hashes and keeps revocation across fresh service instances', async () => {
     const rawToken = 'demo-token-user-a';
     const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');

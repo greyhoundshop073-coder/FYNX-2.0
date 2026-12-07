@@ -196,6 +196,16 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     expect(duplicate.duplicate).toBe(true);
     expect(duplicate.message.id).toBe(first.message.id);
 
+    // Whitespace variants are the same caller-supplied idempotency identity.
+    const whitespaceReplay = await http('POST', endpoint, 'demo-token-user-b', {
+      ...payload,
+      idempotencyKey: `  ${payload.idempotencyKey}  `,
+    });
+    expect(whitespaceReplay.status).toBe(201);
+    const whitespaceDuplicate = await whitespaceReplay.json() as typeof first;
+    expect(whitespaceDuplicate.duplicate).toBe(true);
+    expect(whitespaceDuplicate.message.id).toBe(first.message.id);
+
     const changedBody = await http('POST', endpoint, 'demo-token-user-b', {
       ...payload,
       body: 'Changed content must not reuse the original idempotency key',
