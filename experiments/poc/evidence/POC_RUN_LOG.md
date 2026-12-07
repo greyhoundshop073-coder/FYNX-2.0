@@ -1072,3 +1072,13 @@ Claiming one event at a time adds database round trips compared with reserving a
 ### Scope and safety
 
 Synthetic events and the isolated POC database only. No real provider, customer data, production credentials, paid cloud service, live payment or production code was introduced.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 | Run #266 exact-head webhook regression checkpoint — 2026-12-07 16:24 UTC
+
+- Test commit: `53345bff1bc60f3ba76a9a5fde118122b3385cad`.
+- Push workflow run #266: `47867430245`; conclusion **FAILURE**.
+- All four standard jobs (backend, PostgreSQL/Redis, Expo and Flutter) have `runner_id: 0`, empty runner names and zero executed steps. Android and iOS native jobs were skipped by their manual gates.
+- No backend build, Jest test or PostgreSQL integration command ran. The two newly added concurrent webhook tests remain **NOT RUN**.
+- Classification: **CI RUNNER/JOB INITIALIZATION BLOCKED / SOURCE UNVERIFIED**. This run is not a test failure and not a pass. The cause is not established by the available job records.
+- Do not repeatedly rerun while no runner is allocated. Obtain the account/repository Actions usage and check annotation diagnosis first.
