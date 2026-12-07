@@ -252,3 +252,16 @@ This dated addendum supersedes the run #259 snapshot in Section 11 where it conf
 - No application/test command ran; all new code remains unverified. The account-level cause is not confirmed because billing/usage and check annotation details are not exposed through the available connection.
 - Backend implementation coverage remains partial: sessions/private-resource, messaging/outbox, acting identity, marketplace catalogue and product-context chat, ledger DB invariants, and synthetic webhook receipt. Profile/media/notification/order lifecycle/payment settlement, actual WebSocket/E2EE, full AI tool registry, migration/DR/observability and complete API-backed mobile journeys remain absent or unverified.
 - The POC is not production-ready; Phase 0 remains active. Keep PR #3 and #4 draft/unmerged and preserve the approved Product/UX task script as the only user-journey baseline.
+
+ 
+---
+
+## 13. Runner usage diagnostic and governance audit handoff — 2026-12-07T13:24Z
+
+- Runs #260 and #261 confirm the same pre-run failure: four standard jobs per run, `runner_id: 0`, no runner name, zero steps and no logs. Native jobs were skipped by manual gates. No test command ran.
+- This private repository's GitHub-hosted runners consume the account's included compute allowance. Official GitHub documentation states that if the included compute is consumed and there is no valid payment method, usage is blocked. Current baseline rates are $0.006/minute for standard Linux 2-core and $0.062/minute for standard macOS. Sources: https://docs.github.com/en/billing/concepts/product-billing/github-actions and https://docs.github.com/en/billing/reference/actions-runner-pricing
+- Account usage and check-run annotation details are not available through the connector. Quota exhaustion is a hypothesis, not a confirmed root cause. The public GitHub Status page showed Actions operational on 2026-12-07.
+- Owner-side check: GitHub profile → Settings → Billing & Licensing → Usage → GitHub Actions; inspect included compute remaining, budget/usage cap, payment-method restriction and reset date. Do not add a payment method or make the repository public to force CI.
+- Native Android/iOS jobs are now manual milestone jobs. This avoids unnecessary native runner usage on routine code pushes; it does not fix a blocked account allowance.
+- Draft PR #8 (`project-lead/phase0-governance-audit-reconciliation`, head `937a3b895914293d796051eecf5d57fc5ed987cc`) appends the later DEC-029 approval status to the old phased-delivery audit. Phase lifecycle approved; Phase 0 active; product scope and production architecture not yet approved.
+- Dashboard handoff comment #7483378268 requests backend-only status refresh; no UI changes/screenshots are part of this backend batch.

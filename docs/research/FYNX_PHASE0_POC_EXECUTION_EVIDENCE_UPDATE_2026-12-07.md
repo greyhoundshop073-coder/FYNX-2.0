@@ -118,3 +118,14 @@ This addendum updates the older exact-head evidence in Sections 1–6 without de
 - The runner/account restriction remains undiagnosed; billing/usage and annotation details are not visible through the connector. Do not trigger repeated expensive runs until the account-level cause is inspected.
 - POC remains synthetic and isolated. Payment receipt is not settlement; ledger DB tests are not a ledger service; media/profile/notifications/orders, full realtime/E2EE, disaster recovery and complete API-backed mobile journeys remain incomplete or unverified.
 - Phase 0 remains open; no production authorization or merge is implied.
+
+ 
+---
+
+## 9. Billing diagnostic and governance reconciliation — 2026-12-07T13:24Z
+
+- Runs #260 and #261: four standard jobs each failed before runner assignment, `runner_id: 0`, empty runner name, zero steps, no logs; native jobs skipped. No application test executed.
+- GitHub's official docs say private-repository hosted-runner usage consumes included compute and may be blocked after quota exhaustion without a valid payment method. Current baseline rates: Linux 2-core $0.006/minute; macOS $0.062/minute. References: https://docs.github.com/en/billing/concepts/product-billing/github-actions and https://docs.github.com/en/billing/reference/actions-runner-pricing
+- Account billing/usage and check annotation details are not accessible through the current connector. Quota exhaustion is not confirmed. Owner should inspect GitHub Settings → Billing & Licensing → Usage → GitHub Actions before any further reruns or payment changes.
+- PR #8 is a draft audit addendum recording DEC-029 approval; it does not mark Phase 0 complete or approve production architecture.
+- New webhook, ledger and marketplace tests remain NOT RUN. Phase 0 remains active.

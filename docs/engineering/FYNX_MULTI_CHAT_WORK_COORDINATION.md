@@ -333,3 +333,16 @@ Still absent or not proven:
 
 The approved Product/UX TASK-01–TASK-12 script remains the only user-facing acceptance baseline. Architecture/Backend may add technical test IDs and instrumentation, but must not invent or replace UX acceptance. Phase 0 remains active and the POC is not production-ready.
 
+
+ 
+### FYNX PHASE 0 | FYNX-P0-008 | GitHub runner-usage diagnostic and governance audit handoff — 2026-12-07T13:24Z
+
+- New draft PR #8: `project-lead/phase0-governance-audit-reconciliation` → `main`, head `937a3b895914293d796051eecf5d57fc5ed987cc`. It appends the DEC-029 approval correction to the phased-delivery audit without rewriting its historical proposal. PR #8 is open/draft/unmerged.
+- Current POC source/test SHA remains `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`; latest evidence-only POC branch head is `21e2f96fc33f3b322764d5720bf19e46f807e6f5`.
+- Runs #260 and #261 show four standard jobs each failing in 1–2 seconds with `runner_id: 0`, no runner name, zero steps and no logs. Native jobs were skipped by the manual gates. This is a pre-run failure, not an application test failure.
+- The repository is private. GitHub's current billing documentation states that standard GitHub-hosted runners for private repositories draw from the account's included compute usage; after the included amount is consumed, usage is blocked if no valid payment method is configured. GitHub's current published baseline rates are $0.006/minute for standard Linux 2-core and $0.062/minute for standard macOS. Sources: https://docs.github.com/en/billing/concepts/product-billing/github-actions and https://docs.github.com/en/billing/reference/actions-runner-pricing
+- The available GitHub connector cannot read the account's Billing & Licensing usage page or the check-run annotation body. Therefore quota exhaustion is plausible but NOT CONFIRMED; account/repository policy restrictions remain other possibilities. GitHub Status showed Actions operational for 2026-12-07; no public incident is asserted.
+- Required owner-side diagnostic: GitHub profile → Settings → Billing & Licensing → Usage → GitHub Actions. Check included compute remaining, any usage cap/budget, payment-method block, and billing-cycle reset date. Do not add a payment method or incur charges just to force a runner; first inspect current usage. If quota is exhausted, wait for reset or agree a no-cost self-hosted-runner approach. Keep the repository private.
+- Native Android/iOS jobs are now manual milestone checks; standard backend/mobile tests remain triggered on code changes. This reduces unnecessary native compute but cannot fix a depleted account allowance by itself.
+- Dashboard handoff comment #7483378268 asks the Dashboard owner to update only the backend entry and not carry the old run #241 green state forward. No UI changed in this batch; no screenshot is claimed.
+
