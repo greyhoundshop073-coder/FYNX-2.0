@@ -129,7 +129,7 @@ export class MarketplaceService {
                 COALESCE(
                   jsonb_agg(jsonb_build_object(
                     'variantId', variant.variant_id, 'label', variant.label,
-                    'sku', variant.sku, 'priceMinor', variant.price_minor,
+                    'sku', variant.sku, 'priceMinor', variant.price_minor::text,
                     'currency', variant.currency, 'availableStock', variant.available_stock
                   ) ORDER BY variant.variant_id) FILTER (WHERE variant.variant_id IS NOT NULL),
                   '[]'::jsonb
@@ -178,7 +178,7 @@ export class MarketplaceService {
                 COALESCE(
                   jsonb_agg(jsonb_build_object(
                     'variantId', variant.variant_id, 'label', variant.label,
-                    'sku', variant.sku, 'priceMinor', variant.price_minor,
+                    'sku', variant.sku, 'priceMinor', variant.price_minor::text,
                     'currency', variant.currency, 'availableStock', variant.available_stock
                   ) ORDER BY variant.variant_id) FILTER (WHERE variant.variant_id IS NOT NULL),
                   '[]'::jsonb
