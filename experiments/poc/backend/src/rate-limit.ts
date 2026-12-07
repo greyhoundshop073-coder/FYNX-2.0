@@ -104,6 +104,7 @@ type RedisLike = {
   eval(script: string, numberOfKeys: number, key: string, windowMs: string): Promise<unknown>;
   quit(): Promise<unknown>;
   disconnect(): void;
+  on(event: string, handler: (...args: unknown[]) => void): unknown;
   status: string;
 };
 
@@ -242,6 +243,16 @@ export class RateLimiter implements OnModuleDestroy {
   private async connect(redisUrl: string): Promise<RedisLike | null> {
     if (this.client && this.client.status === 'ready') return this.client;
     if (this.connecting) return this.connecting;
+    // A client left in a failed state must be discarded, otherwise a later call
+    // would reuse a socket that can never become ready again.
+    if (this.client) {
+      try {
+        this.client.disconnect();
+      } catch {
+        // already closed
+      }
+      this.client = null;
+    }
 
     this.connecting = (async () => {
       try {
@@ -253,16 +264,25 @@ export class RateLimiter implements OnModuleDestroy {
           commandTimeout: 1_000,
           maxRetriesPerRequest: 1,
           enableOfflineQueue: false,
-          // Keep retrying in the background so a restarted Redis is picked up
-          // without a process restart, but bounded so we never spin hot.
-          retryStrategy: (times: number) => Math.min(times * 200, 2_000),
+          // Bounded reconnect: a restarted Redis is picked up without a process
+          // restart, but a permanently dead endpoint stops retrying instead of
+          // holding the event loop open forever.
+          retryStrategy: (times: number) => (times > 3 ? null : Math.min(times * 200, 1_000)),
         }) as unknown as RedisLike;
-        client.on?.('error', () => undefined);
+        client.on('error', () => undefined);
         await client.connect();
         this.client = client;
         return client;
       } catch (error) {
         this.markUnavailable(error);
+        if (this.client) {
+          try {
+            this.client.disconnect();
+          } catch {
+            // already closed
+          }
+          this.client = null;
+        }
         return null;
       } finally {
         this.connecting = null;
