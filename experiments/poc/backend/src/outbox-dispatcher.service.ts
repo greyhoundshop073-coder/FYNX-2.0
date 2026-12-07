@@ -1,0 +1,133 @@
+import { randomUUID } from 'node:crypto';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Pool, PoolClient } from 'pg';
+import { PostgresPoolService } from './postgres-pool.service';
+
+type OutboxEvent = {
+  id: string;
+  event_key: string;
+  event_type: string;
+  aggregate_id: string;
+  payload: Record<string, unknown>;
+  attempts: number;
+  lock_token: string;
+};
+
+type DeliveryHandler = (event: {
+  eventKey: string;
+  eventType: string;
+  aggregateId: string;
+  payload: Record<string, unknown>;
+}) => Promise<void>;
+
+function tableNames() {
+  const schema = process.env.POC_MESSAGING_SCHEMA ?? 'fynx_poc_messaging';
+  if (!/^[a-z0-9_]{1,48}$/.test(schema)) {
+    throw new InternalServerErrorException('Invalid isolated POC schema name');
+  }
+  return {
+    outbox: `"${schema}"."outbox"`,
+  };
+}
+
+/**
+ * At-least-once outbox dispatcher. Claiming is lease-based and safe across
+ * concurrent workers. Delivery handlers MUST be idempotent on eventKey:
+ * a worker can crash after an external side effect but before acknowledgement.
+ */
+@Injectable()
+export class OutboxDispatcher {
+  private readonly outboxTable = tableNames().outbox;
+
+  constructor(private readonly database: PostgresPoolService) {}
+
+  private assertPocMode() {
+    if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
+      throw new InternalServerErrorException('Outbox dispatcher requires isolated POC database configuration');
+    }
+  }
+
+  private async claim(limit: number, leaseSeconds: number): Promise<OutboxEvent[]> {
+    const client = await this.database.pool.connect();
+    const token = randomUUID();
+    try {
+      await client.query('BEGIN');
+      const result = await client.query<OutboxEvent>(
+        `WITH candidates AS (
+           SELECT id FROM ${this.outboxTable}
+           WHERE published_at IS NULL
+             AND available_at <= now()
+             AND (locked_until IS NULL OR locked_until < now())
+           ORDER BY id
+           FOR UPDATE SKIP LOCKED
+           LIMIT $1
+         )
+         UPDATE ${this.outboxTable} AS o
+         SET lock_token = $2,
+             locked_until = now() + ($3::int * interval '1 second'),
+             attempts = attempts + 1
+         FROM candidates
+         WHERE o.id = candidates.id
+         RETURNING o.id, o.event_key, o.event_type, o.aggregate_id, o.payload,
+                   o.attempts, o.lock_token`,
+        [limit, token, leaseSeconds],
+      );
+      await client.query('COMMIT');
+      return result.rows;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  private async acknowledge(event: OutboxEvent): Promise<boolean> {
+    const result = await this.database.pool.query(
+      `UPDATE ${this.outboxTable}
+       SET published_at = now(), lock_token = NULL, locked_until = NULL, last_error = NULL
+       WHERE id = $1 AND lock_token = $2 AND published_at IS NULL`,
+      [event.id, event.lock_token],
+    );
+    return result.rowCount === 1;
+  }
+
+  private async releaseForRetry(event: OutboxEvent, error: unknown): Promise<void> {
+    const delaySeconds = Math.min(300, 2 ** Math.min(event.attempts, 8));
+    const message = (error instanceof Error ? error.message : String(error)).slice(0, 1000);
+    await this.database.pool.query(
+      `UPDATE ${this.outboxTable}
+       SET available_at = now() + ($3::int * interval '1 second'),
+           lock_token = NULL, locked_until = NULL, last_error = $4
+       WHERE id = $1 AND lock_token = $2 AND published_at IS NULL`,
+      [event.id, event.lock_token, delaySeconds, message],
+    );
+  }
+
+  async dispatchBatch(handler: DeliveryHandler, options: { limit?: number; leaseSeconds?: number } = {}) {
+    this.assertPocMode();
+    const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 20)));
+    const leaseSeconds = Math.max(5, Math.min(300, Math.floor(options.leaseSeconds ?? 30)));
+    const events = await this.claim(limit, leaseSeconds);
+    let delivered = 0;
+    let failed = 0;
+    let lostLease = 0;
+
+    for (const event of events) {
+      try {
+        await handler({
+          eventKey: event.event_key,
+          eventType: event.event_type,
+          aggregateId: event.aggregate_id,
+          payload: event.payload,
+        });
+        if (await this.acknowledge(event)) delivered += 1;
+        else lostLease += 1;
+      } catch (error) {
+        await this.releaseForRetry(event, error);
+        failed += 1;
+      }
+    }
+    return { claimed: events.length, delivered, failed, lostLease };
+  }
+}
