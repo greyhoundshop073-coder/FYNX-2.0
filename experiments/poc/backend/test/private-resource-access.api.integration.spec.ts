@@ -216,6 +216,115 @@ describe('TASK-11 owner-controlled private-resource access revocation', () => {
     }
   });
 
+  it('rejects a private-resource read when session revocation commits before authorization', async () => {
+    const revocation = await pool.connect();
+    const rawToken = 'demo-token-user-a';
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    let readPromise: Promise<Response> | undefined;
+    let committed = false;
+
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `UPDATE public.fynx_poc_sessions
+         SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false`,
+        [tokenHash],
+      );
+
+      readPromise = request(
+        'GET',
+        '/poc/users/user-c/private/PRIVATE-C',
+        rawToken,
+      );
+      let waitingForSessionLock = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const waiting = await pool.query(
+          `SELECT 1 FROM pg_stat_activity
+           WHERE wait_event_type = 'Lock'
+             AND query ILIKE '%FOR SHARE%'
+             AND query ILIKE '%fynx_poc_sessions%'
+             AND pid <> pg_backend_pid()
+           LIMIT 1`,
+        );
+        if (waiting.rowCount === 1) {
+          waitingForSessionLock = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waitingForSessionLock).toBe(true);
+
+      await revocation.query('COMMIT');
+      committed = true;
+      expect((await readPromise).status).toBe(401);
+    } finally {
+      if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
+      await readPromise?.catch(() => undefined);
+      revocation.release();
+    }
+  });
+
+  it('does not allow a revoked owner session to revoke a viewer grant', async () => {
+    const revocation = await pool.connect();
+    const rawToken = 'demo-token-user-b';
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    const path = '/poc/users/user-b/private/PRIVATE-B/grants/user-a/revoke';
+    let mutationPromise: Promise<Response> | undefined;
+    let committed = false;
+
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `UPDATE public.fynx_poc_sessions
+         SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false`,
+        [tokenHash],
+      );
+
+      mutationPromise = request('POST', path, rawToken, {
+        idempotencyKey: 'task11-revoked-owner-session-must-not-revoke-001',
+      });
+      let waitingForSessionLock = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const waiting = await pool.query(
+          `SELECT 1 FROM pg_stat_activity
+           WHERE wait_event_type = 'Lock'
+             AND query ILIKE '%FOR SHARE%'
+             AND query ILIKE '%fynx_poc_sessions%'
+             AND pid <> pg_backend_pid()
+           LIMIT 1`,
+        );
+        if (waiting.rowCount === 1) {
+          waitingForSessionLock = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waitingForSessionLock).toBe(true);
+
+      await revocation.query('COMMIT');
+      committed = true;
+      expect((await mutationPromise).status).toBe(401);
+
+      const grant = await pool.query(
+        `SELECT revoked_at FROM public.fynx_poc_private_resource_grants
+         WHERE resource_id = 'PRIVATE-B'
+           AND owner_id = 'user-b'
+           AND grantee_id = 'user-a'`,
+      );
+      expect(grant.rows[0].revoked_at).toBeNull();
+      const audit = await pool.query(
+        'SELECT count(*)::int AS count FROM public.fynx_poc_resource_access_revocations',
+      );
+      expect(audit.rows[0].count).toBe(0);
+    } finally {
+      if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
+      await mutationPromise?.catch(() => undefined);
+      revocation.release();
+    }
+  });
+
   it('rejects access again after the viewer session itself is revoked', async () => {
     // A separate still-active grant proves this 401 comes from session revocation.
     expect((await request('GET', '/poc/users/user-c/private/PRIVATE-C', 'demo-token-user-a')).status).toBe(200);

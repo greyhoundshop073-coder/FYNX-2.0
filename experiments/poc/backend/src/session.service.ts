@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { PoolClient } from 'pg';
 import { Injectable, InternalServerErrorException, OnModuleInit, Optional, UnauthorizedException } from '@nestjs/common';
 import { PostgresPoolService } from './postgres-pool.service';
 
@@ -67,6 +68,45 @@ export class SessionService implements OnModuleInit {
     }
     return { ...session };
   }
+  /**
+   * Authenticate against the session row inside the caller's transaction.
+   * FOR SHARE conflicts with the UPDATE used by revokeCurrentSession, so the
+   * protected operation and session revocation have a single database order.
+   */
+  async authenticateInTransaction(
+    client: PoolClient,
+    token: string | undefined,
+  ): Promise<SyntheticSession> {
+    this.assertPocMode();
+    if (!token) throw new UnauthorizedException('Missing synthetic bearer token');
+    if (!this.persistent || !this.database) {
+      throw new InternalServerErrorException(
+        'Transactional session authorization requires persistent POC session storage',
+      );
+    }
+
+    const result = await client.query<{
+      subject_id: string;
+      expires_at_ms: string;
+      revoked: boolean;
+    }>(
+      `SELECT subject_id, expires_at_ms, revoked
+       FROM public.fynx_poc_sessions
+       WHERE token_hash = $1
+       FOR SHARE`,
+      [tokenHash(token)],
+    );
+    const row = result.rows[0];
+    if (!row || row.revoked || Number(row.expires_at_ms) <= Date.now()) {
+      throw new UnauthorizedException('Invalid, expired or revoked session');
+    }
+    return {
+      subjectId: row.subject_id,
+      expiresAt: Number(row.expires_at_ms),
+      revoked: row.revoked,
+    };
+  }
+
   async revokeCurrentSession(token: string | undefined): Promise<{revoked:true}> {
     await this.authenticate(token);
     if (this.persistent && this.database && token) {

@@ -136,11 +136,13 @@ export class PrivateResourceAccessService implements OnModuleInit {
     token: string | undefined,
   ): Promise<{ ownerId: string; resourceId: string; viewerId: string; access: AccessLevel }> {
     this.assertEnabled();
-    const session = await this.sessions.authenticate(token);
     const client = await this.database.pool.connect();
 
     try {
       await client.query('BEGIN');
+      // Validate and lock the session inside this transaction. A concurrent
+      // session revocation cannot commit between authentication and the read.
+      const session = await this.sessions.authenticateInTransaction(client, token);
       const access = await this.authorizeInTransaction(
         client,
         ownerId,
@@ -187,28 +189,28 @@ export class PrivateResourceAccessService implements OnModuleInit {
     rawIdempotencyKey: unknown,
   ) {
     this.assertEnabled();
-    const session = await this.sessions.authenticate(token);
-
-    if (session.subjectId !== ownerId) {
-      throw new ForbiddenException('Only the resource owner can revoke this access');
-    }
-    if (granteeId === ownerId) {
-      throw new BadRequestException('The resource owner cannot revoke their own access');
-    }
-    if (
-      typeof rawIdempotencyKey !== 'string' ||
-      rawIdempotencyKey.trim().length === 0 ||
-      rawIdempotencyKey.trim().length > 128
-    ) {
-      throw new BadRequestException('A non-empty idempotencyKey of at most 128 characters is required');
-    }
-
-    const idempotencyKey = rawIdempotencyKey.trim();
-    const requestFingerprint = JSON.stringify({ ownerId, resourceId, granteeId, permission: 'VIEW' });
     const client = await this.database.pool.connect();
 
     try {
       await client.query('BEGIN');
+      // Keep the owner session locked through the grant mutation as well.
+      const session = await this.sessions.authenticateInTransaction(client, token);
+      if (session.subjectId !== ownerId) {
+        throw new ForbiddenException('Only the resource owner can revoke this access');
+      }
+      if (granteeId === ownerId) {
+        throw new BadRequestException('The resource owner cannot revoke their own access');
+      }
+      if (
+        typeof rawIdempotencyKey !== 'string' ||
+        rawIdempotencyKey.trim().length === 0 ||
+        rawIdempotencyKey.trim().length > 128
+      ) {
+        throw new BadRequestException('A non-empty idempotencyKey of at most 128 characters is required');
+      }
+
+      const idempotencyKey = rawIdempotencyKey.trim();
+      const requestFingerprint = JSON.stringify({ ownerId, resourceId, granteeId, permission: 'VIEW' });
 
       const resource = await client.query(
         `SELECT resource_id

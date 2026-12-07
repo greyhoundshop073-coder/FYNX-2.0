@@ -810,3 +810,24 @@ A wider review of `SessionService`, `SessionController`, `AppModule`, `main.ts` 
 - Every job-log download returned `404 BlobNotFound`. No typecheck, Jest, PostgreSQL, mobile build or other application command ran.
 - **Classification: CI EXECUTION BLOCKED / SOURCE RESULT UNVERIFIED.** Do not describe this as a source-code test failure, and do not mark the new guard accepted. The exact code commit still requires runner-backed CI.
 - This repeats the no-runner/no-step behavior seen on run #249. The focused local harness does not replace exact-head CI.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 / POC-TASK11-SECURITY-01 | Session-to-resource transaction race hardening — 2026-12-07
+
+### Root cause
+
+The private-resource access service previously called `SessionService.authenticate()` before opening its PostgreSQL transaction. The authorization result was therefore detached from the resource operation: a concurrent session-revocation UPDATE could commit after authentication but before the resource grant check. The caller could then continue using a session that had already been revoked. The owner-controlled grant-revocation route had the same pre-transaction session check, allowing the same stale-session window around a permission-changing mutation.
+
+### Correction
+
+- Added `SessionService.authenticateInTransaction(client, token)`, which checks the durable token-hash record and acquires `FOR SHARE` on the session row inside the caller's transaction.
+- Moved TASK-11 resource-read and owner grant-revocation authentication inside their existing transactions. The session lock is retained until the protected read/mutation commits or rolls back.
+- The transactional method fails closed unless persistent POC session storage is configured; it does not fall back to process-local demo state for a database-protected resource operation.
+- Added PostgreSQL HTTP integration races for both a viewer read and an owner revocation where the session-revocation transaction obtains its UPDATE lock first. The protected operation must wait, then return 401 after the session revocation commits. The owner-mutation test also asserts no grant or audit mutation occurred.
+
+### Verification status
+
+- Source-level preflight: PASS — reviewed call sites now acquire the session row lock after BEGIN and before reading the resource/grant or applying revocation.
+- Full NestJS typecheck/Jest and PostgreSQL integration suite: NOT RUN locally because this execution environment has no mounted repository checkout or PostgreSQL service/CLI.
+- Exact-head GitHub Actions is required. The prior session code commit `1dcb980515955fc1a846f887088b29a658f2bcac` has run #250 / 47809211472; its jobs failed before any runner step and logs returned BlobNotFound. That is a CI infrastructure/execution blocker, not an application-test result.
+- This change does not implement a WebSocket handshake or active socket teardown, mobile cache eviction, deep-link/cached re-entry or physical-device validation. TASK-11 remains incomplete until the shared acceptance contract is covered end-to-end.
