@@ -1033,6 +1033,7 @@ Claiming one event at a time adds database round trips compared with reserving a
 ### Implementation
 
 - Source fix: `163093398568120183f5c30a28908ae7c86666ba`.
+- Regression-test and evidence commit: `d0046f89891945b533481b78b64d158e8f342087` (extends the existing API test to cover both search and detail projections).
 - Root cause: converting `variant.priceMinor` to a string in TypeScript happened **after** PostgreSQL JSONB numeric values had been parsed by node-postgres into JavaScript `Number`. Values above `Number.MAX_SAFE_INTEGER` could therefore already be rounded.
 - Both Marketplace SQL projections now cast `variant.price_minor::text` before `jsonb_build_object` encodes the result: the catalogue search response and the canonical product-detail response.
 - Extended the existing TASK-09 PostgreSQL API regression to assert the exact `9007199254740993` value through both search and detail. The fixture already contains this value.
