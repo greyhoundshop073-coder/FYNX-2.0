@@ -8,12 +8,18 @@ on:
       - "README.md"
       - "docs/**"
       - ".github/workflows/fynx-foundation.yml"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - "AGENTS.md"
+      - "FYNX_READ_FIRST.md"
   pull_request:
     branches: [main]
     paths:
       - "README.md"
       - "docs/**"
       - ".github/workflows/fynx-foundation.yml"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - "AGENTS.md"
+      - "FYNX_READ_FIRST.md"
   workflow_dispatch:
 
 permissions:
@@ -25,48 +31,107 @@ concurrency:
 
 jobs:
   foundation-integrity:
-    name: Validate product foundation
+    name: Validate product and phase governance
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify required FYNX planning documents
+      - name: Verify required FYNX planning documents and phase traceability
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           import sys
 
           required = [
               "README.md",
+              "AGENTS.md",
+              "FYNX_READ_FIRST.md",
+              ".github/PULL_REQUEST_TEMPLATE.md",
               "docs/FYNX_2.0_MASTER_SPECIFICATION.md",
               "docs/FYNX_FEATURE_REGISTER.md",
               "docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md",
               "docs/FYNX_DESIGN_SYSTEM.md",
               "docs/FYNX_ARCHITECTURE_DECISIONS.md",
               "docs/FYNX_DECISION_LOG.md",
+              "docs/FYNX_ROADMAP.md",
               "docs/FYNX_ROADMAP_AND_ACCEPTANCE.md",
+              "docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md",
+              "docs/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md",
           ]
 
           failures = []
+          contents = {}
           for name in required:
               path = Path(name)
               if not path.is_file():
                   failures.append(f"Missing required document: {name}")
                   continue
               content = path.read_text(encoding="utf-8").strip()
+              contents[name] = content
               if not content:
                   failures.append(f"Required document is empty: {name}")
               elif not content.startswith("#"):
                   failures.append(f"Required document must begin with a Markdown heading: {name}")
 
+          if not failures:
+              roadmap = contents["docs/FYNX_ROADMAP.md"]
+              audit = contents["docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md"]
+              register = contents["docs/FYNX_FEATURE_REGISTER.md"]
+
+              # Every phase must have one canonical heading.
+              for phase in range(13):
+                  heading = re.compile(rf"^### Phase {phase} — ", re.MULTILINE)
+                  if not heading.search(roadmap):
+                      failures.append(f"Roadmap is missing Phase {phase}.")
+
+              # Every feature ID in the register must be mapped in both the roadmap and audit.
+              feature_pattern = re.compile(
+                  r"\b(?:ID|SOC|MKT|MSG|AI|WAL|CRT|NTF|SRCH|SAF|ADM|BIZ|GLO|REL|OBS|PAY|CMP)-\d{3}\b"
+              )
+              feature_ids = sorted(set(feature_pattern.findall(register)))
+              if not feature_ids:
+                  failures.append("No feature IDs were found in the Feature Register.")
+              for feature_id in feature_ids:
+                  if feature_id not in roadmap:
+                      failures.append(f"Feature ID is not mapped in FYNX_ROADMAP.md: {feature_id}")
+                  if feature_id not in audit:
+                      failures.append(f"Feature ID is not mapped in phase audit: {feature_id}")
+
+              # Exactly one phase is marked active; this prevents accidental dual-current phases.
+              active_count = roadmap.count("IN_PROGRESS — ACTIVE")
+              if active_count != 1:
+                  failures.append(
+                      f"Expected exactly one active phase in roadmap; found {active_count}."
+                  )
+
+              # Contributor and PR instructions must carry the same phase/task discipline.
+              phase_header = "FYNX PHASE <n> | FYNX-P<n>-<task>"
+              for name in [
+                  "AGENTS.md",
+                  "FYNX_READ_FIRST.md",
+                  "docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md",
+                  ".github/PULL_REQUEST_TEMPLATE.md",
+              ]:
+                  if phase_header not in contents[name]:
+                      failures.append(f"Missing mandatory phase/task header in {name}.")
+
+              if "docs/FYNX_ROADMAP.md" not in contents["docs/FYNX_ROADMAP_AND_ACCEPTANCE.md"]:
+                  failures.append("Legacy roadmap/acceptance document must point to the canonical roadmap.")
+              if "DEC-029" not in contents["docs/FYNX_DECISION_LOG.md"]:
+                  failures.append("Decision log is missing the proposed phase-governance DEC-029.")
+
           if failures:
-              print("FYNX foundation validation failed:")
+              print("FYNX foundation/phase-governance validation failed:")
               for failure in failures:
                   print(f" - {failure}")
               sys.exit(1)
 
-          print(f"FYNX foundation validation passed ({len(required)} required documents checked).")
+          print(
+              f"FYNX foundation and phase traceability passed: "
+              f"{len(required)} required documents and {len(feature_ids)} feature IDs checked."
+          )
           PY
