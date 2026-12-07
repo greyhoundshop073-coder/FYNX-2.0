@@ -62,7 +62,7 @@ export default function FeedPerformanceLab({ onBack }: { onBack: () => void }) {
         maxToRenderPerBatch={8}
         updateCellsBatchingPeriod={50}
         windowSize={7}
-        getItemLayout={(_, index) => ({ length: 232, offset: 232 * index, index })}
+        getItemLayout={(_, index) => ({ length: 220, offset: 232 * index, index })}
         ItemSeparatorComponent={Separator}
         ListFooterComponent={<Text style={styles.endNote}>End of synthetic feed · 300 entries</Text>}
       />
