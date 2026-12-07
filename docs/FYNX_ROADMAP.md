@@ -1,149 +1,379 @@
-# FYNX 2.0 — Master Delivery Roadmap
-Version 0.1 · 2026-12-06 · Proposed sequencing, not a scope reduction
+# FYNX 2.0 — Master Numbered Delivery Roadmap
 
-## Purpose and operating rule
-This roadmap converts the master specification and feature register into a dependency-aware delivery sequence. It does not silently remove planned capabilities. A feature is complete only when its whole user journey, connected capability family, backend/data/security behavior, failure recovery, tests and runtime evidence pass the governing engineering rules.
+**Version:** 1.0 proposal  
+**Date:** 2026-12-07  
+**Status:** PROPOSED — pending Project Owner approval  
+**Authority:** Project Owner approves phase gates; Project Lead maintains the canonical roadmap, task register and evidence review.
 
-The plan deliberately separates (a) product scope, (b) implementation order and (c) launch eligibility. A capability can remain a core product commitment while its real-money or provider-dependent activation is gated.
+> **One phase at a time.** The active phase is the only phase the team may claim as current. Workstreams may work in parallel inside that phase when ownership and interfaces are clear, but no workstream may advance the project to a later phase. A phase closes only after every mandatory task, acceptance criterion and evidence requirement has passed review and the Project Owner approves the gate.
 
-## Current verified baseline
-- The private repository `greyhoundshop073-coder/FYNX-2.0` exists; default branch is `main`.
-- Product specifications, feature register, navigation map, AI specification, Marketplace experience, design system, architecture decisions, decision log, UI/navigation rules and security rules are present.
-- The engineering rules include the feature-complete/no-isolated-controls gate.
-- No mobile application implementation or APK is claimed by this roadmap.
-- The repository's README references this roadmap file; this document supplies that missing referenced artifact.
+The supporting investigation, conflict analysis, feature crosswalk and current status are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. This document is the single authoritative numbered delivery sequence. The Master Specification and Feature Register remain authoritative for product scope and feature meaning.
 
-## Delivery phases
+## 1. Lifecycle and final completion definition
 
-### Phase 0 — Product and technical lock
-**Goal:** remove ambiguity that would cause rework before implementation.
-- Reconcile every session's requirements into the canonical master specification and feature register.
-- Expand all feature groups into user journeys, screen placement, permissions, API/data ownership, dependencies, lifecycle/failure states and acceptance tests.
-- Decide the first navigation model after task-based comparison of five-tab and six-tab options.
-- Run equivalent mobile framework proof-of-concepts (React Native/Expo and Flutter) covering navigation, safe areas, font scaling, keyboard, scrolling, media, realtime, accessibility, screenshot tests and repeatable builds.
-- Define backend framework proof-of-concept and module boundaries; retain modular monolith plus worker as provisional architecture.
-- Resolve launch-market sequence and the legal/provider discovery needed for wallet and marketplace payments.
-- Complete a feature-to-obligation map using `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`; inventory data, SDKs, vendors, app-store billing categories and restricted marketplace categories.
-- Define age position, moderation operations, privacy/data rights, consent, deletion, incident response and legal review owners before social/UGC pilot.
-- Obtain provider due diligence and written approval for the intended business model before payment integration; no production funds flow during discovery.
-- Define the minimum AI capability set that makes AI visibly core from the first coherent release; define AI Studio boundaries.
-**Exit gate:** approved product/release matrix, navigation decision, framework decision supported by POC evidence, architecture decision record, complete dependency map, compliance applicability matrix, vendor/data inventory and named owners for legal/provider questions. Do not begin production feature implementation while these are unresolved.
+| Phase | Name | Gate outcome |
+|---|---|---|
+| 0 | Product Discovery and Technical Validation | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
+| 1 | Product Blueprint and Architecture Lock | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
+| 2 | Core Platform Foundation | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
+| 3 | Identity, Social and Content Creation | Complete account/profile/social/feed/post/Status/group and creation journeys. |
+| 4 | Messaging, Realtime and Notifications | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
+| 5 | Discovery, Marketplace Core and Seller Operations | Complete discovery, catalogue, product, shop, seller onboarding/listing and seller operations without unapproved live transactions. |
+| 6 | AI Assistant and AI Studio | Safe, useful, user-controlled AI capabilities integrated with authorized FYNX domains. |
+| 7 | Wallet Foundation and Ledger | Accurate wallet records, ledger, receipts and sandbox/non-live flows; no unapproved customer-fund movement. |
+| 8 | Marketplace Transactions and Financial Activation | Full cart/order/payment/protected-funds/fulfillment/refund/dispute/payout lifecycle, only where lawful and provider-approved. |
+| 9 | Trust, Safety, Administration and Global Platform Completion | Operational moderation/admin, privacy/compliance controls, localization, universal platform services and growth capabilities. |
+| 10 | Cross-Domain Integration and Quality Assurance | Approved cross-domain journeys, security, accessibility, performance, resilience, recovery and regression evidence complete. |
+| 11 | Release Candidate, Store Approval and Launch Readiness | Production-ready, store-compliant release candidate with operational, legal/provider, support and rollback gates satisfied. |
+| 12 | Official Launch and Live Operations | Controlled rollout, monitoring, support, incident response, feedback and continuous improvement. |
 
-### Phase 1 — Engineering foundation
-**Goal:** create a reliable, testable application skeleton.
-- Repository conventions, branch protection/review, CI, lint/format/type checks, unit tests, integration tests and build artifacts tied to exact commits.
-- Mobile shell, design tokens, adaptive layout primitives, safe areas, typography, accessibility foundations, navigation/back restoration and screenshot-test harness.
-- Backend skeleton, environment configuration, structured logging, health/readiness checks, API versioning, database migrations and worker/job foundation.
-- Authentication/session architecture, authorization middleware, secrets management and audit primitives.
-- Media upload architecture with signed/authorized upload, validation, processing, storage lifecycle and retry/resume contracts.
-**Exit gate:** reproducible Android and iOS development builds; CI checks; secure authenticated API round trip; migration and test pipeline; representative viewport screenshot tests; no production secrets in clients.
+**When is the app completed?** Phase 11 is the final pre-launch build-completion and release-readiness gate. Once Phase 11 is approved, FYNX 2.0 is a release-ready application. Phase 12 is the official public launch and ongoing operation; it is not another feature-building phase that must finish before the app can launch.
 
-### Phase 2 — Identity, profiles and social foundation
-**Goal:** make the account and social graph real end to end.
-- Registration/sign-in/recovery/verification/session management/account deletion.
-- Personal/business identity, profile editing, privacy and visibility rules.
-- Feed and post creation, media attachment, post detail, comments/replies, reactions, saves, sharing, mentions, hashtags and follows/relationships.
-- Full reaction lifecycle: toggle/undo, persistence, count/state consistency, concurrency, privacy, notifications, abuse controls and tests.
-- Stories/status with audience, expiry, viewer list, replies/reactions and privacy.
-- Groups/communities with membership, roles, invitations, group feed/chat, moderation, reporting and leave flows.
-**Exit gate:** end-to-end tests for creation, viewing, interaction, privacy, moderation, notification and return-state journeys; no fake/local-only social state.
+The roadmap does not silently remove features. Release placement is tracked separately as CORE, GATED, LATER or EXCLUDED (with a Project Owner decision). A GATED or LATER item remains visible in the Feature Register and cannot be reported as implemented.
 
-### Phase 3 — Messaging and shared media
-**Goal:** dependable communication, not just a chat screen.
-- Inbox, message requests and one-to-one/group conversations.
-- Persist-before-broadcast messaging, client-generated idempotency IDs, ordering, retries, reconnect/catch-up and offline states.
-- Attachments, image/video, voice notes, shared media, typing/presence, delivery/read states, reply/edit/delete/forward/reactions and search.
-- Block/report/mute, group roles and notification preferences/deep links.
-- Camera/gallery reused as a shared capability inside post, status, chat and product flows.
-- Conventional voice/video calls remain separately staged until product decision and reliability/provider review; AI voice is not blocked by this.
-**Exit gate:** message lifecycle and reconnect tests; privacy/authorization tests; upload and playback tests; notification/deep-link tests; real-device smoke tests.
+## 2. Phase execution rules
 
-### Phase 4 — Marketplace discovery and seller operations
-**Goal:** establish a useful, differentiated marketplace before activating financial risk.
-- Canonical product/listing identity and category/attribute model.
-- Marketplace landing, categories, search, category-aware filters, sorting, active-filter chips, result counts and state preservation.
-- Product detail, variants/specifications, stock, seller/shop identity, save/share/report and product-linked chat.
-- Seller onboarding and role-aware Seller Centre; product creation/edit/unlist, media, inventory, moderation and order-operation foundations.
-- Wishlist, collections, recently viewed and comparison where category data supports meaningful comparison.
-- Product identity shared consistently with social posts, business profiles, chat, orders, reviews and campaign surfaces.
-**Exit gate:** buyer discovery and seller listing acceptance journeys pass; unlisted products cannot be newly purchased; product context and stock are authoritative; moderation and reporting work.
+1. The Project Lead declares the current phase and assigns task IDs before substantive work.
+2. Every task has one accountable owner, acceptance criteria, dependencies, owned files/modules, evidence and status.
+3. Multiple workstreams may operate concurrently only within the active phase and only after non-overlapping ownership/shared contracts are recorded.
+4. Future-phase work may be researched only when the Project Lead explicitly assigns it; it must not be represented as the active phase or used to bypass the current gate.
+5. Every meaningful update begins with `FYNX PHASE <n> | FYNX-P<n>-<task> / <existing task ID> | <STATUS>`.
+6. Phase/task IDs appear in PR titles/descriptions, commit subjects, GitHub Actions run names, dashboard entries, evidence paths and phase-exit reports.
+7. A workflow is green only when it completed successfully on the exact commit being reported. Pending, queued, skipped, cancelled, missing or untested checks are not green.
+8. Source presence, a mock interaction, a screenshot or a passing build alone does not prove a feature is complete.
+9. If a later phase exposes an earlier-phase omission, formally reopen the original phase/task, fix the root cause, update tests and re-run affected gates.
+10. No phase is DONE until the Project Lead's evidence review and Project Owner's explicit gate approval are recorded.
 
-### Phase 5 — Core AI experience
-**Goal:** deliver useful AI as a first-class FYNX capability, with strict authorization.
-- FYNX Assistant, user-scoped persistent conversations, attachments, history and deletion controls.
-- Contextual writing for posts and listings; user reviews before publish.
-- AI search/shopping against real, permission-filtered catalogue data.
-- Seller assistance for listing drafts, missing attributes and customer-reply drafts.
-- AI voice/realtime capability as a distinct workstream, subject to provider, latency, cost, privacy and safety validation.
-- AI Studio scope decision and implementation plan (writing, image editing/generation, video editing/generation and templates are not assumed to be one indivisible feature).
-- Central capability registry, scoped retrieval, PREPARE/EXECUTE confirmation contracts, quotas, metering, safety evaluations and provider fallback.
-**Exit gate:** no fabricated data; no unconfirmed send/publish/list/settings/payment actions; tool authorization, privacy, deletion, provider failure and usage tests pass.
+## 3. Phase definitions
 
-### Phase 6 — Platform completeness and trust operations
-**Goal:** connect the product domains and make the app supportable.
-- Unified notification centre for social, messaging, marketplace, wallet, security and AI; preferences, deduplication and exact deep links.
-- Universal search across authorized people, posts, groups, products, shops and categories.
-- Reports, blocks, mutes, appeals, moderation queues, seller verification and abuse/rate controls.
-- Role-based admin web console, sensitive-action approval, support cases and audit trails.
-- Localization, language/locale formats, currency/time-zone handling, country/region configuration and RTL readiness.
-- Crash/performance monitoring, structured logs, traces, alerts, service health and incident response.
-**Exit gate:** cross-domain notification/search journeys; moderation and admin authorization tests; privacy/locale checks; observability and operational runbooks.
+### Phase 0 — Product Discovery and Technical Validation
+**Phase ID:** `FYNX-P0`  
+**Current status:** IN_PROGRESS — NOT CLOSED  
+**Purpose:** discover the full FYNX product, inspect old-project lessons, validate the critical user journeys and test technical options before locking the blueprint. DEC-025 authorizes isolated POC experiments only.
 
-### Phase 7 — Wallet foundation (non-production money movement)
-**Goal:** implement accurate financial records without implying live regulated capability.
-- Wallet UI, authoritative transaction history, transaction detail, receipts/statements and clear pending/failed/reversed states.
-- Append-only double-entry ledger, immutable operation records, idempotency, concurrency controls, reconciliation and audit.
-- Provider sandbox integration only after market/provider selection; never simulate successful real money.
-- Funding, withdrawals, transfers and bill payments remain disabled until jurisdiction, legal model, licensed provider, risk controls and operational reconciliation are approved.
-**Exit gate:** ledger invariants, duplicate/concurrent operation tests, provider sandbox webhook/replay tests, reconciliation tests, security review and legal/provider gate documented.
+**Tasks**
+- `FYNX-P0-001` — Requirements and legacy evidence audit: reconcile all known user requirements, inspect relevant old FYNX source/tests and classify ADOPT / ADAPT / REJECT / INVESTIGATE.
+- `FYNX-P0-002` — Product/UX journey and navigation investigation: route families, screen hierarchy, all major cross-domain journeys, states, back behavior, accessibility and five-/six-tab usability comparison.
+- `FYNX-P0-003` — Architecture/toolchain investigation: mobile candidates, backend/module boundaries, data ownership, API/event contracts, queue, realtime, media, search, notification and infrastructure options.
+- `FYNX-P0-004` — Comparative mobile POC: approved TASK-01–TASK-12 against Expo and Flutter with equivalent fixtures, API behavior, navigation and evidence. Preserve the existing TASK IDs.
+- `FYNX-P0-005` — Backend/security/reliability POC: session and resource authorization, messaging persistence/idempotency, inventory contention, ledger invariants, webhook behavior, outbox/worker recovery and queue comparison.
+- `FYNX-P0-006` — Performance/device validation: equivalent feed benchmark, current stable toolchains, representative Android/iOS builds, real-device checks, screenshot fidelity and accessibility/layout stress.
+- `FYNX-P0-007` — Compliance/platform/vendor discovery: feature-to-obligation map, data/vendor inventory, store/provider constraints, market-dependent legal questions and named owners. This is screening, not legal approval.
+- `FYNX-P0-008` — Cross-workstream reconciliation and visual evidence: reconcile Product/UX and Architecture findings; maintain phase/task IDs, exact commits, workflow evidence, screenshots and open defects.
+- `FYNX-P0-009` — Phase 0 exit review: Project Lead audits every required deliverable and submits the gate recommendation to the Project Owner.
 
-### Phase 8 — Marketplace transaction release (gated)
-**Goal:** enable buying/selling only when the full protected transaction lifecycle is lawful and testable.
-- Cart, server-calculated checkout totals and immutable fee snapshots.
-- Provider payment authorization, signed webhooks, idempotency and settlement reconciliation.
-- Separate order, payment, protected-funds/custody, inventory reservation, fulfillment, inspection, dispute/refund and seller payout state machines.
-- Delivery and pickup handover, evidence, order tracking, returns, disputes, refunds and support.
-- Buyer protection and seller payout only through a confirmed legal/provider structure.
-**Exit gate:** written legal/provider approval for launch market; threat model and adversarial testing; payment/refund/payout race tests; provider certification where required; operational support and reconciliation runbooks. If any gate is unmet, launch marketplace discovery and seller enquiry without live checkout.
+**Entry conditions**
+- DEC-025 authorization and isolation boundaries are in force.
+- READ FIRST and all required governing documents have been read.
+- Product/UX and Architecture/Security/Compliance workstream ownership is recorded.
+- Approved TASK-01–TASK-12 script is available.
 
-### Phase 9 — Release hardening and rollout
-**Goal:** release a coherent, observable, recoverable product.
-- Full regression across critical user journeys and all feature dependencies.
-- Android/iOS representative device matrix; small/standard/large layouts, safe areas, keyboard, font scaling, orientation and supported tablet/foldable states.
-- Accessibility review, performance/load tests, media/realtime soak tests, security/privacy review and dependency scanning.
-- Backup/restore and disaster-recovery rehearsal; migration rollback plan; support/moderation staffing and incident runbooks.
-- Store compliance, privacy disclosures, account deletion, data export/retention and release monitoring.
-- Complete all applicable gates in `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`, including legal/provider sign-offs, app-store metadata, reviewer access, SDK declarations, moderation staffing and incident/support readiness.
-- Staged rollout with crash/performance/business metrics and rollback criteria.
-**Exit gate:** release candidate passes quality gates on the exact commit; no unresolved critical/high security or data-integrity issues; operational owners and rollback plan exist.
+**Exit criteria**
+- All required P0 tasks have a reviewed outcome and evidence; critical POC gates are tested or explicitly remain blockers (never passed by assumption).
+- Both mobile candidates have equivalent, reproducible technical evidence; toolchains are current stable supported versions with exact pins and compatibility rationale.
+- Backend/security/queue/performance evidence is reproducible and limitations are documented.
+- Product/UX route/journey and screen proposals are reconciled; navigation and other open decisions have an evidence-backed recommendation.
+- Compliance/vendor/data screening and all external legal/provider questions have named owners and clear gating; no legal approval is invented.
+- All task ownership, branch heads, CI runs, dashboard evidence and unresolved risks are current.
+- Project Lead's full Phase 0 report is reviewed and the Project Owner approves GO.
 
-## Parallel work strategy
-After Phase 0 decisions and Phase 1 shared contracts are stable, independent workstreams may proceed in parallel:
-- Mobile design system/navigation and screen implementation.
-- Backend domain modules and API contracts.
-- Marketplace catalogue/seller journeys.
-- AI gateway and assistant capabilities.
-- Messaging/realtime/media.
-- Trust, admin, notifications and observability.
-Parallelism is allowed only where shared schemas, route contracts and ownership are agreed. Do not parallelize conflicting edits to the same contract or bypass integration testing.
+**Hard boundary:** Phase 0 is not production implementation. No production app, production service, paid/cloud provisioning, real customer data, live payment or merge of the POC branch to `main` under DEC-025.
 
-## Release priority policy
-- **Core product commitment:** identity, social, messaging, Marketplace, AI, Wallet, media creation, notifications, search, safety/admin and global reliability remain in the master plan.
-- **Release 1 candidate:** choose a coherent slice only after capacity and market decisions; do not silently demote AI, stories, groups, notifications, search or Wallet from the plan.
-- **Conditional activation:** live wallet/payment/escrow/payout functions depend on market, legal and licensed-provider approval.
-- **Later/decision-gated:** conventional voice/video calls, advanced AI Studio generation/editing, advertising, advanced analytics and automation require explicit scope and dependency decisions.
+### Phase 1 — Product Blueprint and Architecture Lock
+**Phase ID:** `FYNX-P1`  
+**Purpose:** turn Phase 0 evidence into one complete, approved product and technical blueprint before production implementation.
 
-## Open decisions requiring product/business approval
-1. First launch market and rollout sequence (Nigeria-first is not assumed).
-2. Navigation model: five or six bottom destinations, based on task testing.
-3. Mobile framework, selected by comparative POC evidence.
-4. AI Studio: exact first-release creative capabilities.
-5. Conventional voice/video calls: release placement.
-6. Marketplace checkout/protected-funds model and provider for the selected jurisdiction.
-7. Wallet provider/legal structure and which operations can be offered.
-8. Release 1 scope/capacity and rollout cohort.
+**Tasks**
+- `FYNX-P1-001` — Final product scope and release matrix: personas, launch-market sequence, release priorities, exclusions, gated/later capabilities and explicit business decisions.
+- `FYNX-P1-002` — Expand every Feature Register entry into the Master Specification template: problem, persona, entry points, full/alternate journeys, UI states, data/API, roles, privacy, analytics, notifications, abuse, dependencies, tests and release placement.
+- `FYNX-P1-003` — Final route/navigation contract: canonical route IDs, screen map, entry/exit/back/deep-link rules, auth/role, state restoration and navigation decision.
+- `FYNX-P1-004` — Complete screen specifications and design system: all approved screens, responsive states, tokens, components, accessibility, localization and visual acceptance references.
+- `FYNX-P1-005` — Architecture decision records: selected mobile/backend stack, module boundaries, data ownership, API/event schemas, migrations, queue, realtime, media, search, notifications and deployment topology.
+- `FYNX-P1-006` — Security/privacy/compliance baseline: threat model, data-flow/retention/deletion map, consent, age/UGC approach, staff roles, vendor/SDK due diligence and financial/provider gating.
+- `FYNX-P1-007` — Traceability and test blueprint: map every feature, route, user journey, acceptance criterion, risk and test to a stable ID and accountable owner.
+- `FYNX-P1-008` — Project Owner blueprint review and production implementation authorization.
 
-Routine engineering choices and investigation remain with the project lead; these are the decisions that materially change product, legal, cost or launch commitments.
+**Exit criteria**
+- No feature-register ID or agreed user requirement is orphaned; every item has a phase/task, owner, dependency and release disposition.
+- No competing route maps, feature catalogues, architecture baselines or decision logs remain.
+- All product-critical choices are approved or explicitly gated with owner, trigger and safe disabled behavior.
+- Architecture/security/compliance decisions and module contracts are documented and reviewed.
+- Project Owner approves the blueprint and separately authorizes Phase 2 production-foundation implementation.
 
-## Delivery reporting format
-For each coherent batch report: commit and changed scope; exact checks run; CI result; runtime/device evidence; visual review; security/data checks; regressions; known limitations; next dependency. Use GREEN/YELLOW/RED/MISSING as defined in the engineering rules. A pushed commit or green compile alone is never a green feature.
+### Phase 2 — Core Platform Foundation
+**Phase ID:** `FYNX-P2`  
+**Purpose:** build the shared technical foundation on which all product domains depend.
+
+**Tasks**
+- `FYNX-P2-001` — Repository, CI/CD, code ownership, dependency/secret scanning, artifact provenance and environment separation.
+- `FYNX-P2-002` — Android/iOS app shell, adaptive navigation primitives, safe areas/insets, design tokens, typography, component library, theme and screenshot harness.
+- `FYNX-P2-003` — Backend modular monolith, API versioning, database schema/migrations, transaction boundaries, worker/job foundation and contract tests.
+- `FYNX-P2-004` — Identity/session security primitives, secure credential storage, authorization middleware, role/ownership policy and audit foundation.
+- `FYNX-P2-005` — Media storage/upload/processing primitives, validation, signed authorization, retry/cancel and lifecycle/deletion.
+- `FYNX-P2-006` — Observability, health/readiness, structured logs, metrics/traces, alerts, error reporting and operational dashboards.
+- `FYNX-P2-007` — Shared notifications, deep-link, search, analytics, feature-flag and configuration foundations.
+- `FYNX-P2-008` — Privacy, consent, retention/deletion, rate limiting, moderation/reporting hooks and secure defaults.
+
+**Exit criteria**
+- Reproducible Android and iOS development builds and exact-commit CI.
+- Secure authenticated API round trip, migrations and automated test pipeline.
+- Stable module/API contracts and no cross-module table ownership violations.
+- Media authorization and lifecycle primitives tested.
+- Observability, security, privacy, rollback and environment controls demonstrably work.
+- Adaptive shell and shared components pass representative viewport/text-scale screenshot checks.
+
+### Phase 3 — Identity, Social and Content Creation
+**Phase ID:** `FYNX-P3`  
+**Primary feature IDs:** ID-001–ID-004; SOC-001–SOC-007; CRT-001–CRT-004.
+
+**Tasks**
+- `FYNX-P3-001` — Registration, sign-in, verification, recovery, session/device management and account deletion.
+- `FYNX-P3-002` — Personal/business profile foundations, profile editing, privacy, verification and relationship model.
+- `FYNX-P3-003` — Feed, post detail, pagination, comments/replies, reactions, saves, shares, mentions, hashtags and follows/connections.
+- `FYNX-P3-004` — Status/Stories lifecycle: audience, expiry, viewer, reply/reaction and privacy.
+- `FYNX-P3-005` — Groups/communities: discovery, create/join, membership, roles, invitations, feed and moderation.
+- `FYNX-P3-006` — Create → Post / Status; camera/gallery, drafts, preview, crop/rotate/basic editing, photo/video upload and publishing.
+- `FYNX-P3-007` — End-to-end social privacy, moderation, notification and state-restoration tests.
+
+**Exit criteria**
+- Complete account/profile/social/content creation journeys with authoritative backend state.
+- Privacy/audience/relationship rules enforced server-side across all entry points.
+- Media upload/retry and publish idempotency work; no fake success.
+- All relevant loading/empty/error/offline/retry/success states and accessibility requirements pass.
+- No isolated controls or local-only business state.
+
+### Phase 4 — Messaging, Realtime and Notifications
+**Phase ID:** `FYNX-P4`  
+**Primary feature IDs:** MSG-001–MSG-006; NTF-001–NTF-003.
+
+**Tasks**
+- `FYNX-P4-001` — Inbox, message requests, request acceptance/decline and privacy.
+- `FYNX-P4-002` — Persistent one-to-one conversations, idempotent send, ordering, retries, reconnect/catch-up and delivery/read states.
+- `FYNX-P4-003` — Attachments, image/video, voice notes and shared media authorization/lifecycle.
+- `FYNX-P4-004` — Group conversations, membership/roles, invitations, mute/leave/report and admin controls.
+- `FYNX-P4-005` — Message search, reply/edit/delete/forward/reactions, typing/presence as approved by the blueprint.
+- `FYNX-P4-006` — Notification centre, preferences, push routing, deduplication and exact deep links.
+- `FYNX-P4-007` — Messaging privacy, abuse, reconnect, offline, multi-device and back-stack regression.
+
+**Exit criteria**
+- Server persistence precedes accepted/broadcast state; retries/replay do not duplicate messages.
+- Authorization is enforced on HTTP, realtime, attachment and history paths.
+- Notification taps reach exact authorized destinations; deleted/private targets fail safely.
+- Keyboard, accessibility, offline and device behaviors pass.
+- Conventional voice/video calling remains separately decision-gated; AI voice is handled in Phase 6.
+
+### Phase 5 — Discovery, Marketplace Core and Seller Operations
+**Phase ID:** `FYNX-P5`  
+**Primary feature IDs:** MKT-001–MKT-006, MKT-009–MKT-010; BIZ-001–BIZ-002; SRCH-001–SRCH-003.
+
+**Tasks**
+- `FYNX-P5-001` — Discover and universal search across authorized people, posts, groups, products, shops and categories.
+- `FYNX-P5-002` — Marketplace landing, category navigation, curated shelves, search, category-aware filters, sorting and result states.
+- `FYNX-P5-003` — Canonical product/listing, variants, attributes, stock, product detail, shop storefront and product identity consistency.
+- `FYNX-P5-004` — Wishlist, collections, recently viewed and meaningful comparison/alerts where approved.
+- `FYNX-P5-005` — Business/shop identity, seller onboarding/verification and role-aware staff membership.
+- `FYNX-P5-006` — Seller Centre, listing create/edit/unlist, media, attributes, inventory management and moderation.
+- `FYNX-P5-007` — Product-linked buyer/seller chat and canonical product reference across social, shop, chat and search.
+- `FYNX-P5-008` — Buyer discovery and seller listing end-to-end acceptance, reporting and state restoration.
+
+**Exit criteria**
+- Buyer discovery and seller listing journeys work end to end.
+- Product identity, seller identity, variants and stock are authoritative and consistent.
+- Unlisted/moderated listings cannot be newly purchased; historical records remain valid.
+- Search is permission-aware and preserves query/filter/scroll state.
+- Marketplace discovery is useful even when checkout is not enabled; no false payment/escrow claim.
+
+### Phase 6 — AI Assistant and AI Studio
+**Phase ID:** `FYNX-P6`  
+**Primary feature IDs:** AI-001–AI-005.
+
+**Tasks**
+- `FYNX-P6-001` — AI gateway, provider abstraction, task routing, quota/metering, fallback and cost controls.
+- `FYNX-P6-002` — User-scoped Assistant conversations, history, attachments, deletion and provider-processing disclosure.
+- `FYNX-P6-003` — Contextual writing for posts, listings and approved message fields; drafts remain user-controlled.
+- `FYNX-P6-004` — Permission-filtered AI search/shopping and grounded recommendations.
+- `FYNX-P6-005` — Seller assistance for listings, product attributes, customer-reply drafts and authorized shop insights.
+- `FYNX-P6-006` — AI voice/realtime and AI Studio capabilities only within the explicitly approved scope.
+- `FYNX-P6-007` — Safety evaluation, prompt/tool abuse, authorization, confirmation, deletion, privacy and provider outage tests.
+
+**Exit criteria**
+- AI uses authenticated, scoped backend capabilities; no direct provider credentials/networking in clients.
+- READ/DISCOVER/PREPARE/EXECUTE boundaries are enforced.
+- Consequential actions require explicit confirmation and fresh server authorization.
+- Generated facts are grounded in authorized data; no fabricated listings, people, orders or analytics.
+- Provider terms, retention, cost, regional processing, quotas and fallbacks are approved.
+- AI Studio scope is explicit; unapproved capabilities are not represented as available.
+
+### Phase 7 — Wallet Foundation and Ledger
+**Phase ID:** `FYNX-P7`  
+**Primary feature IDs:** WAL-001–WAL-006.
+
+**Tasks**
+- `FYNX-P7-001` — Wallet product definition, jurisdiction-specific capability matrix and provider/legal dependency register.
+- `FYNX-P7-002` — Append-only double-entry ledger, currency-specific accounts, immutable posted entries and reversal model.
+- `FYNX-P7-003` — Idempotency, concurrency, audit, reconciliation and financial state integrity.
+- `FYNX-P7-004` — Read-only wallet overview/history/receipts/statements with authoritative pending/failed/reversed states.
+- `FYNX-P7-005` — Sandbox/mock provider and signed test events; no live money.
+- `FYNX-P7-006` — Funding, withdrawal, transfer, bill payment and payout flows remain disabled until Phase 8 approval gates are met.
+
+**Exit criteria**
+- Ledger invariants, immutable records, reversals, concurrency and reconciliation tests pass.
+- UI never fabricates balances or reports a financial success before authoritative confirmation.
+- No real customer funds are moved under this phase.
+- All regulated activities, provider permissions, market and operational owners are explicitly identified.
+- Live operations remain disabled unless separately approved under Phase 8.
+
+### Phase 8 — Marketplace Transactions and Financial Activation
+**Phase ID:** `FYNX-P8`  
+**Primary feature IDs:** MKT-007–MKT-008, MKT-012–MKT-016; PAY-001–PAY-002; gated WAL operations.
+
+**Tasks**
+- `FYNX-P8-001` — Confirm launch jurisdiction, legal model, licensed provider role, storefront billing classification and written provider approval.
+- `FYNX-P8-002` — Cart, server-calculated checkout totals, immutable fee/tax snapshots and inventory reservation.
+- `FYNX-P8-003` — Separate order, payment, protected-funds/custody, inventory, fulfillment, inspection, dispute/refund and payout state machines.
+- `FYNX-P8-004` — Signed provider webhooks, idempotency, delayed/out-of-order replay and settlement reconciliation.
+- `FYNX-P8-005` — Delivery/pickup handover, tracking/evidence, returns, complaints, disputes and refunds.
+- `FYNX-P8-006` — Seller payout eligibility, reserve/hold logic, provider reconciliation and audit.
+- `FYNX-P8-007` — Wallet funding/withdrawal/transfer/bill-payment activation only where lawful and provider-approved.
+- `FYNX-P8-008` — Adversarial financial race, fraud, authorization, chargeback, refund/payout conflict and recovery testing.
+
+**Exit criteria**
+- Written legal/provider approval for the exact jurisdiction and business model; no inference from a provider's general payment licence or API.
+- All payment/order/funds/inventory/fulfillment/dispute/refund/payout states reconcile and pass adversarial tests.
+- No duplicate charge/refund/payout, no oversell and no payout during a blocking dispute.
+- Operational support, complaints, financial reconciliation, audit and incident runbooks are staffed and tested.
+- If the Project Owner explicitly excludes live transactions from the current release, they remain disabled and visibly deferred; they are not marked DONE and the release must not advertise escrow, custody or live wallet functionality.
+
+### Phase 9 — Trust, Safety, Administration and Global Platform Completion
+**Phase ID:** `FYNX-P9`  
+**Primary feature IDs:** SAF-001–SAF-003; ADM-001–ADM-003; GLO-001–GLO-002; REL-001; OBS-001–OBS-002; CMP-001–CMP-010; MKT-011.
+
+**Tasks**
+- `FYNX-P9-001` — Report/block/mute/restrict/appeal and moderation workflows across social, messaging and Marketplace.
+- `FYNX-P9-002` — Moderation queues, evidence handling, policy enforcement, escalation and response operations.
+- `FYNX-P9-003` — Separate role-based admin/support web console, MFA, least privilege, sensitive-action approvals and audit trails.
+- `FYNX-P9-004` — Localization and international readiness: Hausa, Igbo, Yorùbá and approved languages; locale/currency/time-zone/country and RTL support where required.
+- `FYNX-P9-005` — Cross-domain notification/search/analytics, preference and privacy completion.
+- `FYNX-P9-006` — Weak-network resilience, offline/retry, rate limits, graceful degradation and service reliability.
+- `FYNX-P9-007` — Vendor/SDK register, privacy/consent, data-subject requests, retention/deletion, IP/copyright, marketplace restrictions and compliance evidence.
+- `FYNX-P9-008` — Advertising/campaign capabilities only after separate product, policy, store-billing and monetization approval.
+
+**Exit criteria**
+- Safety/reporting/blocking and appeals work across all applicable product surfaces with operational owners.
+- Admin permissions and sensitive actions are scoped, tested and audited.
+- Locale/language/currency/time-zone behavior is correct and accessible.
+- Data inventory, retention/deletion, vendor, SDK and compliance records match actual implementation.
+- Reliability, observability, incident and support processes are operational.
+- Ads and other monetized features are correctly classified and approved or remain disabled.
+
+### Phase 10 — Cross-Domain Integration and Quality Assurance
+**Phase ID:** `FYNX-P10`
+
+**Tasks**
+- `FYNX-P10-001` — Execute all approved Product/UX cross-domain journeys from onboarding through social, messaging, Marketplace, AI, Wallet and settings.
+- `FYNX-P10-002` — Full API/UI/data contract, migration, compatibility and backward/forward-version regression.
+- `FYNX-P10-003` — Security/privacy/abuse penetration and authorization matrix across all domains and transports.
+- `FYNX-P10-004` — Performance/load/soak tests for feed, media, search, messaging, AI, Marketplace and financial paths.
+- `FYNX-P10-005` — Android/iOS device matrix, OPPO A5 physical validation, compact/standard/large, keyboard, safe areas, 200% text and accessibility assistive technology.
+- `FYNX-P10-006` — Localization stress, offline/partial outage, worker/database/provider recovery, backup/restore and disaster-recovery drills.
+- `FYNX-P10-007` — Fix all critical/high-severity defects, add regression tests, re-run exact-commit CI and visual comparison.
+- `FYNX-P10-008` — Project-wide dashboard, evidence and release-scope reconciliation.
+
+**Exit criteria**
+- Every in-scope feature and critical journey has traceable acceptance evidence.
+- No unresolved critical/high security, privacy, data-integrity, crash or accessibility blocker.
+- Supported device, performance, reliability and recovery gates pass.
+- All regression tests and exact-commit CI checks pass; skipped/unavailable checks remain blockers unless explicitly out of scope and approved.
+- All known limitations and accepted risks have an owner and Project Owner decision.
+
+### Phase 11 — Release Candidate, Store Approval and Launch Readiness
+**Phase ID:** `FYNX-P11`
+
+**Tasks**
+- `FYNX-P11-001` — Production environment, secrets, domains, database/storage, backup, monitoring and least-privilege access readiness.
+- `FYNX-P11-002` — Production migration, deployment, rollback/kill-switch and disaster-recovery rehearsal.
+- `FYNX-P11-003` — Apple App Store and Google Play policies, SDK/privacy declarations, billing classification, target API and submission requirements.
+- `FYNX-P11-004` — Legal/provider approvals, privacy notices, terms, seller/buyer terms, account deletion, data export/retention and age/safety obligations.
+- `FYNX-P11-005` — Support/moderation staffing, complaints, incident escalation, vendor contacts and operational runbooks.
+- `FYNX-P11-006` — Build signed release candidates for Android/iOS, verify store metadata/reviewer access and perform final smoke/regression tests.
+- `FYNX-P11-007` — Staged rollout, monitoring thresholds, rollback criteria and Project Owner launch approval.
+
+**Exit criteria**
+- Exact release-candidate commit/artifacts pass all applicable quality, security, privacy, accessibility and store checks.
+- Legal/provider and app-store requirements for the selected release scope are satisfied.
+- Support, moderation, on-call, backup/restore, incident and rollback are ready.
+- No unresolved critical issue; accepted residual risks are explicitly approved.
+- Project Owner approves launch. This is the final pre-launch app-completion gate.
+
+### Phase 12 — Official Launch and Live Operations
+**Phase ID:** `FYNX-P12`
+
+**Tasks**
+- `FYNX-P12-001` — Controlled public rollout by approved cohort/region and store release.
+- `FYNX-P12-002` — Monitor crash-free sessions, startup, ANRs, API, feed, messaging, media, Marketplace, AI, financial reconciliation and cost.
+- `FYNX-P12-003` — Operate support, moderation, complaints, incident response and provider escalation.
+- `FYNX-P12-004` — Collect user feedback and product/quality metrics with appropriate privacy controls.
+- `FYNX-P12-005` — Triage defects and deliver safe maintenance/security releases.
+- `FYNX-P12-006` — Review feature adoption, cost, reliability and future roadmap priorities.
+
+**Exit criteria**
+- Launch monitoring and incident/support operations are active; launch is a milestone, not project termination.
+- Every incident and material defect has a tracked corrective action and regression evidence.
+- Future enhancements are assigned to a new approved release/phase plan without destabilizing current users.
+
+## 4. Feature-to-phase mapping
+
+The full feature crosswalk is in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. Primary mapping:
+
+- Phase 3: ID-001–004, SOC-001–007, CRT-001–004.
+- Phase 4: MSG-001–006, NTF-001–003.
+- Phase 5: MKT-001–006, MKT-009–010, BIZ-001–002, SRCH-001–003.
+- Phase 6: AI-001–005.
+- Phase 7: WAL-001–006.
+- Phase 8: MKT-007–008, MKT-012–016, PAY-001–002 and legally gated Wallet operations.
+- Phase 9: SAF-001–003, ADM-001–003, GLO-001–002, REL-001, OBS-001–002, CMP-001–010 and MKT-011.
+
+Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the primary mapping does not mean security, privacy, accessibility, localization, observability or moderation may be postponed.
+
+## 5. Current phase and task status
+
+**Active phase: Phase 0 — Product Discovery and Technical Validation.** No other phase is active. Phase 0 is IN_PROGRESS and is not approved to close.
+
+Current Phase 0 tasks and evidence are tracked in the coordination ledger, Product/UX PR #1, Architecture/Security/Compliance PR #2, cross-workstream PR #3 and POC PR #4. Existing task IDs remain valid. The exact current POC run must be checked before each status report; the audit records the current known failure and toolchain update requirement.
+
+No production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or POC merge is authorized by DEC-025.
+
+## 6. Reporting, status and phase gate
+
+Use task status: `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`.
+
+Every meaningful update begins with:
+`FYNX PHASE <n> | FYNX-P<n>-<task> / <existing task ID> | <STATUS>`
+
+The same ID is required in PR title/description, commit subject, Actions run name, dashboard entry/evidence path and phase-exit report. The cross-phase foundation workflow is labelled `FYNX GOVERNANCE — ALL PHASES`.
+
+A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped, missing or untested. The Project Lead reviews evidence and recommends GO/HOLD/NO-GO; the Project Owner approves the gate. A later discovery that exposes an earlier-phase omission formally reopens the earlier phase and its affected tasks.
+
+## 7. Release priority and external gates
+
+- Core product scope remains governed by the Master Specification and Feature Register.
+- A feature's phase assignment does not automatically make it part of Release 1.
+- Real-money Wallet operations, protected funds/escrow, Marketplace checkout, refunds, seller payouts and other regulated activity require jurisdiction-specific legal review and written provider approval.
+- If an external approval is unavailable, the capability remains disabled and is not represented as live. The Project Owner must explicitly decide whether it is excluded from the current release and deferred.
+- Conventional voice/video calls, advanced AI Studio generation, ads, advanced analytics and other later capabilities remain visible and decision-gated; they are not silently deleted.
+- No launch market, payment provider or legal model is assumed by this roadmap.
+
+## 8. Governing references
+
+- Master Product Specification: `docs/FYNX_2.0_MASTER_SPECIFICATION.md`
+- Feature Register: `docs/FYNX_FEATURE_REGISTER.md`
+- Architecture Decisions: `docs/FYNX_ARCHITECTURE_DECISIONS.md`
+- Decision Log: `docs/FYNX_DECISION_LOG.md`
+- Engineering/Delivery Rules: `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md`
+- Professional Engineering Standard: `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`
+- Compliance and Platform Rules: `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`
+- Security/Privacy/AI Rules: `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`
+- Phase Structure Audit: `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`
+- Mandatory contributor startup: `FYNX_READ_FIRST.md`
+
+**Status: PROPOSED — awaiting Project Owner approval. Phase 0 remains active.**
