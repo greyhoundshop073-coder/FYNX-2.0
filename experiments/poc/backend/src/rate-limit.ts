@@ -24,6 +24,7 @@ export type RateLimitBucket =
   | 'default'
   | 'session-refresh'
   | 'messaging-send'
+  | 'messaging-read'
   | 'marketplace-read'
   | 'private-resource'
   | 'identity'
@@ -37,6 +38,7 @@ export const RATE_LIMIT_POLICIES: Record<RateLimitBucket, BasePolicy> = {
   default: { limit: 600, windowMs: 60_000 },
   'session-refresh': { limit: 10, windowMs: 60_000 },
   'messaging-send': { limit: 240, windowMs: 60_000 },
+  'messaging-read': { limit: 300, windowMs: 60_000 },
   'marketplace-read': { limit: 300, windowMs: 60_000 },
   'private-resource': { limit: 300, windowMs: 60_000 },
   identity: { limit: 120, windowMs: 60_000 },
