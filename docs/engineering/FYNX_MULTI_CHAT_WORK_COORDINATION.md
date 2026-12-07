@@ -191,3 +191,15 @@ Every chat handoff must state:
 - Additional scope completed: workflow run-name now identifies Phase 0, and toolchain assessment plus POC README and performance evidence were refreshed. Final evidence commits after run #200 are `9fa21fa251edfe2d586d4d42cf596c1a207c0679` (POC run log) and `c336bfd876f65a7bab1cdfa214465a78ac63b963` (scroll validation update); their exact-head CI runs must complete before reporting those later documentation commits as validated.
 - Toolchain upgrade is **NOT DONE**: current latest stable candidates are recorded, but Expo SDK 58 platform requirements need the minimum Android/iOS policy confirmed. No npm package-lock or Flutter pubspec.lock is committed yet.
 - Native Android/iOS builds, physical-device frame/jank/memory/thermal traces, media decode/transfer profiling and screenshot comparison remain UNTESTED/BLOCKED. No framework selection or production performance claim is made.
+
+
+### POC-PERF-01 dependency reproducibility remediation — implementation complete, CI verification pending — 2026-12-07
+
+- Closed the previously recorded missing-lockfile gap by committing actual CI-resolved dependency lockfiles:
+  - Backend npm: `experiments/poc/backend/package-lock.json` — `9a79d81421b7e7bee91fae9aa1083ac46545fa81`.
+  - Expo npm: `experiments/poc/mobile/expo/package-lock.json` — `23a5ae611aa25ac7a8fc2274a8b7a01947972c5b`.
+  - Flutter: `experiments/poc/mobile/flutter/pubspec.lock` — `bc629504f112ff3a7b64d21ddbd53cd9f84a9643`.
+- Updated CI to use `npm ci` in backend, Expo and PostgreSQL/Redis jobs and `flutter pub get --enforce-lockfile` for Flutter. Workflow commit: `f200915ad8015e339cd4a2f3c2a27929b0607583`.
+- Updated POC README, toolchain assessment and run log to reflect committed lockfiles and enforcement.
+- Latest integrated branch head after these changes: `6bb0eaff16b53073ae2f6785acfdb85d75078663`; its exact-head POC CI must pass before the lockfile remediation is marked validated.
+- Current-stable SDK upgrade remains not applied pending minimum Android/iOS platform policy confirmation. Native device profiling remains untested.
