@@ -797,6 +797,16 @@ A wider review of `SessionService`, `SessionController`, `AppModule`, `main.ts` 
 
 - Source review confirmed the CI backend security test runs in an environment without a global `POC_MODE` setting; tests that intentionally exercise synthetic sessions now set the flag explicitly.
 - PostgreSQL-backed session/messaging/marketplace tests already set `POC_MODE=true` before creating the Nest application.
-- Local preflight is being run against the extracted current service source. Full Jest, HTTP and PostgreSQL package checks remain dependent on the private repository's exact-head GitHub Actions jobs.
+- **Local focused preflight: PASS.** The extracted current `session.service.ts` compiled with the installed TypeScript compiler and test shims; runtime checks confirmed 100 concurrent-revocation races each yield exactly one success, per-instance fixture isolation, and rejection by both startup and authentication when `POC_MODE=false`. This is focused harness evidence, not the full package Jest/HTTP/PostgreSQL suite.
 - Exact-head CI has previously been blocked before runner allocation (run #249); that result does not validate this new guard. Do not call this change accepted until actual steps execute on its exact commit.
 - No changes to production files, Product/UX scripts, shared API contracts, payments, cloud resources or deployment.
+
+
+### Exact-head CI result for fail-closed session boundary
+
+- **Code/test commit:** `1dcb980515955fc1a846f887088b29a658f2bcac`.
+- **Workflow run:** [#250 / 47809211472](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47809211472).
+- All six configured jobs failed before executing steps. The first-attempt job records show `runner_id: 0`, an empty `runner_name`, zero steps, and completion in approximately 2–3 seconds. This includes the backend, PostgreSQL/Redis, Expo, Flutter, native Android and native iOS simulator jobs.
+- Every job-log download returned `404 BlobNotFound`. No typecheck, Jest, PostgreSQL, mobile build or other application command ran.
+- **Classification: CI EXECUTION BLOCKED / SOURCE RESULT UNVERIFIED.** Do not describe this as a source-code test failure, and do not mark the new guard accepted. The exact code commit still requires runner-backed CI.
+- This repeats the no-runner/no-step behavior seen on run #249. The focused local harness does not replace exact-head CI.
