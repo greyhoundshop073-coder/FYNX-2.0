@@ -28,6 +28,7 @@ export type RateLimitBucket =
   | 'marketplace-read'
   | 'private-resource'
   | 'identity'
+  | 'health'
   | 'webhook';
 
 type BasePolicy = { limit: number; windowMs: number };
@@ -42,6 +43,7 @@ export const RATE_LIMIT_POLICIES: Record<RateLimitBucket, BasePolicy> = {
   'marketplace-read': { limit: 300, windowMs: 60_000 },
   'private-resource': { limit: 300, windowMs: 60_000 },
   identity: { limit: 120, windowMs: 60_000 },
+  health: { limit: 600, windowMs: 60_000 },
   webhook: { limit: 300, windowMs: 60_000 },
 };
 
