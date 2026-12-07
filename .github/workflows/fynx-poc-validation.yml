@@ -3,7 +3,14 @@ run-name: FYNX PHASE 0 — Isolated Technical POC + Native Builds + Accessibilit
 on:
   push:
     branches: [poc/phase0-technical-validation]
-    paths: ["experiments/poc/**", ".github/workflows/fynx-poc-validation.yml"]
+    # Run the full POC matrix for executable code, fixtures, tests and workflow changes.
+    # Dashboard/evidence/README-only edits must not trigger expensive native builds.
+    paths:
+      - "experiments/poc/**"
+      - "!experiments/poc/dashboard/**"
+      - "!experiments/poc/evidence/**"
+      - "!experiments/poc/README.md"
+      - ".github/workflows/fynx-poc-validation.yml"
   pull_request:
     branches: [main]
     paths: ["experiments/poc/**", ".github/workflows/fynx-poc-validation.yml"]
