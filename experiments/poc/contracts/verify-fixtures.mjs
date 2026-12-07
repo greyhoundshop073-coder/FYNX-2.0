@@ -52,7 +52,7 @@ if (!flutterSource.includes("ListView.builder") || !flutterSource.includes("Valu
   throw new Error("Flutter Feed Performance Lab must use a lazy builder, stable keys and bounded fixture count");
 }
 
-if (!expoSource.includes("getItemLayout={largeText ? undefined") || !expoSource.includes("largeText && styles.largeCard") || !expoSource.includes("largeCopy: { fontSize: 28")) {
+if (!expoSource.includes("getItemLayout={largeText ? undefined") || !expoSource.includes("largeText && styles.largeCard") || !expoSource.includes("largeCopy: { fontSize: 28") || !expoSource.includes("largeAvatarText: { fontSize: 20") || !expoSource.includes("largeAvatar: { width: 40, height: 40")) {
   throw new Error("Expo 200% text mode must use expanded card geometry, doubled text and disable fixed-row layout metadata");
 }
 if (!flutterSource.includes("textScaler: TextScaler.linear(_largeText ? 2.0 : 1.0)") || !flutterSource.includes("itemExtent: _largeText ? null : 232")) {
