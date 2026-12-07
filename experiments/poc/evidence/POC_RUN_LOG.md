@@ -512,3 +512,18 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - Flutter job: **FAIL** — static analysis reports seven unresolved `ValueKey` references in `experiments/poc/mobile/flutter/test/widget_test.dart`; widget tests were skipped. The file is within the active POC-PERF-01 ownership claim and was not edited by this task.
 - Overall PR #4 remains **YELLOW / NOT GREEN** until the Flutter owner fixes the import and the full POC workflow passes. No merge or production deployment is authorized.
 - TASK-08 remaining mobile work: wire both clients to the API, show active identity, invalidate role-scoped caches when identity/membership version changes, reopen a cached shop route after switching back, and verify exact back-stack/privacy behavior on supported device profiles. These are not covered by this backend slice.
+
+
+## POC-TASK09-MARKETPLACE-01 — canonical marketplace catalogue and product-context chat
+
+- Approved acceptance source: Product/UX TASK-09 in `docs/research/FYNX_PRODUCT_UX_PHASE0_POC_USER_TASK_SCRIPT.md`; no Product/UX or Project Lead-owned requirements documents were changed.
+- Implementation commit: `cd5babca6226debc804417d1e41fb5e23745bc4c`; buyer-originated product-enquiry regression refinement: `5e1ffd7309ecb5230ceade7ac549b4e7bb34268f`. Exact tested head: `5e1ffd7309ecb5230ceade7ac549b4e7bb34268f`.
+- Implemented authenticated read-only catalogue endpoints for canonical product listings and detail, nested variant/price/stock facts, bounded query/category filters, newest/price sorting and pagination.
+- Product-linked chat resolves the active listing and seller shop from PostgreSQL, requires an active seller-shop member and a buyer outside that shop in the conversation, and stores only the canonical product ID. Client-supplied price, stock and order fields are rejected; invalid product/seller context rolls back the message and creates no outbox event.
+- POC workflow run #180: `47762840894` — completed **FAIL overall** due the separately owned Flutter static-analysis issue; the TASK-09 implementation checks passed.
+- Backend job: **PASS** — TypeScript typecheck, security tests, domain contract tests and shared-fixture verifier passed.
+- Expo job: **PASS** — TypeScript typecheck and Android JavaScript bundle export passed; no native APK/device test is implied.
+- PostgreSQL/Redis job: **PASS** — the NestJS messaging HTTP API tests, dedicated canonical marketplace/product-context chat tests, TASK-08 acting identity tests, outbox recovery, durable session revocation, ledger integrity, queue recovery and queue comparison all passed.
+- TASK-09-specific verification: **PASS** — `npm run test:marketplace-api` and extended `npm run test:messaging-api` cover canonical PRODUCT-A/SHOP-A identity, variants and stock, search/category filters, price sorting, pagination, unlisted/missing product rejection, buyer-originated product enquiry, seller presence, missing seller denial, and rejection of forged commercial facts.
+- Flutter job: **FAIL** — seven unresolved `ValueKey` references in `experiments/poc/mobile/flutter/test/widget_test.dart` (lines 54, 55, 58, 62, 68, 77 and 82); widget tests were skipped. This is within the active POC-PERF-01 claim and was not modified by this task.
+- **Status: backend TASK-09 slice verified; overall POC remains YELLOW / NOT GREEN.** Mobile client wiring, search/filter/scroll restoration, product-to-chat navigation, native device behavior, seller listing creation/moderation, cart, checkout, payment, order, fulfillment and reservation flows remain outside this package or untested. No production services, real customer data or live payments were introduced.

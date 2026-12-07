@@ -13,6 +13,9 @@
 
 ## Verification
 
+**Verified at exact code head:** `5e1ffd7309ecb5230ceade7ac549b4e7bb34268f` in POC workflow run #180 (`47762840894`). The dedicated marketplace/chat PostgreSQL step passed, as did backend and Expo jobs. The overall run is **FAIL** only because the separately owned Flutter static-analysis job reports seven unresolved `ValueKey` references; widget tests were skipped. See `experiments/poc/evidence/POC_RUN_LOG.md` for the exact run record.
+
+
 - `npm run test:marketplace-api`: PostgreSQL/NestJS catalogue integration tests for PRODUCT-A, variants, stock, search/category filters, price sorting, pagination, unlisted/missing products and input bounds.
 - `npm run test:messaging-api`: extended product-context tests for canonical listing existence, seller/buyer conversation membership, no unauthorized side effect, and rejection of forged commercial facts.
 
