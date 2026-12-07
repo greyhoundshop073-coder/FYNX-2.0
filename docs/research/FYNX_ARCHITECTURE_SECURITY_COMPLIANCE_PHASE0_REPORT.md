@@ -569,3 +569,17 @@ The Nigeria screening identifies a material legal-review gate: the NDPC's 2025 G
 **Current workstream outcome:** ARCH-001 research remains a proposal; P0-007 screening register is delivered as supporting evidence; compliance status remains **YELLOW / APPROVALS AND IMPLEMENTATION OPEN**. No jurisdiction, DPO, DCPMI classification, DPIA, vendor, payment-provider, store or legal approval is claimed.
 
 This report is a specialist proposal and must not be treated as the approved architecture baseline.
+
+
+## 19. TASK-09 BIGINT serialization root-cause correction — 2026-12-07
+
+A later independent source review found that the earlier statement in the POC evidence log that Marketplace BIGINT prices were safely serialized as strings was premature.
+
+- Commit `cf790cbdd7f98e100bd6d7f17fcc82910f350967` changed the TypeScript response mapper from `Number(variant.priceMinor)` to `String(variant.priceMinor)`, but the SQL still placed `variant.price_minor` into a JSONB numeric value. node-postgres parses JSONB numeric values into JavaScript `Number`; converting that already-rounded number to a string cannot restore lost precision.
+- The exact regression fixture uses `9007199254740993`. A local Node.js 22.16.0 reproduction confirmed that parsing this JSON number yields `9007199254740992`, while a JSON string preserves the exact digits.
+- Corrective source commit: `163093398568120183f5c30a28908ae7c86666ba`. Both the catalogue-search and product-detail SQL projections now cast `variant.price_minor::text` before constructing JSONB.
+- Regression coverage commit: `d0046f89891945b533481b78b64d158e8f342087`. The existing TASK-09 PostgreSQL API test now asserts the exact value through both catalogue search and product detail.
+
+**Verification boundary:** the source diff and regression assertions were inspected, and the JavaScript JSON parsing failure mechanism was reproduced locally. The PostgreSQL-backed Marketplace API test, backend build/Jest suite and exact-head CI have **NOT RUN** for these commits. The earlier GitHub Actions runner-initialization blocker remains unresolved. This correction is **IMPLEMENTED / DIFF-REVIEWED / REGRESSION-ASSERTION-ADDED / POSTGRES-EXECUTION-UNVERIFIED**, not a PostgreSQL pass.
+
+This addendum supersedes any earlier statement that the BIGINT serialization path was already verified as safe. Current POC source/evidence head: `d0046f89891945b533481b78b64d158e8f342087`. PR #4 remains draft/open/unmerged and is not a production merge candidate. No production code, real customer data, live payment/provider, paid infrastructure or deployment was involved.
