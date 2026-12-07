@@ -2,186 +2,249 @@
   "schemaVersion": 1,
   "project": "FYNX 2.0",
   "branch": "poc/phase0-technical-validation",
-  "updatedAt": "2026-12-07T06:16:00Z",
-  "note": "Verified CI snapshot: POC run #166 completed with Expo, backend and PostgreSQL/Redis passed; Flutter static analysis failed. Dashboard documentation commits have subsequent validation runs #171/#172 in progress/queued.",
+  "updatedAt": "2026-12-07T10:57:00Z",
+  "note": "FYNX PHASE 0 | FYNX-P0-008 | Current exact-head dashboard snapshot. PR #4 head 598103148d382afe3f6d2af80e453523fee29382 passed all six CI jobs in run #241 (47795273720), including Android release builds for Expo/Flutter and iOS simulator builds for Expo/Flutter. This is CI build evidence only; no physical-device runtime, profiler traces or genuine UI screenshots are claimed.",
   "workstreams": [
     {
       "workstream": "product-ux",
       "displayName": "Product / UX",
       "owner": "Product, UX and Design workstream",
       "status": "in_progress",
-      "summary": "Approved shared 12-task script is restored; implementation evidence and UX review updates must be supplied by its owner.",
-      "branch": "poc/phase0-technical-validation",
-      "commit": "1d8ac540d08873e9e4189827e9c8c18fa11235d6",
-      "updatedAt": null,
+      "summary": "PR #1 contains route/journey and screen-spec proposals plus the approved shared TASK-01–TASK-12 script. Ownership clarification is posted; no acknowledgment or current milestone handoff has been recorded.",
+      "branch": "workstream/product-ux-phase0-route-journeys",
+      "commit": "6eff20ea9e92c51111e66a828cb6b6f43c4441fb",
+      "updatedAt": "2026-12-07T10:57:00Z",
       "screens": [],
       "checks": [],
       "blockers": [
-        "Need workstream handoff with exact current commit and screen evidence."
+        "No genuine implemented-screen screenshots or device evidence supplied; PR #1 is documentation proposals only.",
+        "Product/UX has not yet acknowledged the ownership boundary clarification or identified any Architecture-owned statements in its proposal."
       ],
       "nextSteps": [
-        "Supply screen captures or approved design references for each changed journey."
-      ]
+        "Acknowledge ownership boundary and provide a route/screen requirement-to-Architecture-dependency handoff without changing the approved TASK-01–TASK-12 baseline."
+      ],
+      "phase": 0,
+      "taskIds": [
+        "FYNX-P0-002",
+        "PUX-P0-02",
+        "PUX-P0-03",
+        "PUX-P0-04"
+      ],
+      "phaseStatus": "active"
     },
     {
       "workstream": "architecture",
       "displayName": "Architecture / Mobile",
       "owner": "Architecture workstream",
       "status": "in_progress",
-      "summary": "Expo and Flutter POC work is active; latest CI run must be checked before reporting results.",
+      "summary": "Exact PR #4 head passed all six CI jobs in run #241, including native Android release APK builds and iOS simulator builds for Expo and Flutter. This does not prove physical-device runtime or complete TASK-01–TASK-12 journeys.",
       "branch": "poc/phase0-technical-validation",
-      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-      "updatedAt": null,
+      "commit": "598103148d382afe3f6d2af80e453523fee29382",
+      "updatedAt": "2026-12-07T10:57:00Z",
       "screens": [],
       "checks": [
         {
+          "name": "Backend",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 backend typecheck, security tests, contract tests and fixture parity passed."
+        },
+        {
           "name": "Expo",
           "status": "passed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Expo job passed in POC validation #166."
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 Expo typecheck and Android JS bundle export passed."
         },
         {
-          "name": "Flutter static analysis",
-          "status": "failed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Only failing job in POC validation #166; widget tests did not run after static analysis failed."
+          "name": "Flutter",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 Flutter analyze and all five widget tests passed, including lazy 300-entry feed and 200% text-scale layout."
         },
         {
-          "name": "POC validation #168",
-          "status": "failed",
-          "commit": "f4eb4b0c4c8cc0e43879027687b8a4a8de494fa4",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761461821",
-          "notes": "Dashboard-only commit; Flutter static analysis remains the failing job."
+          "name": "PostgreSQL / Redis integration",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 transactional, messaging, outbox, session, marketplace, ledger and queue checks passed."
+        },
+        {
+          "name": "Native Android release builds (Expo + Flutter)",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 built both Android release APKs in CI; this is not physical-device installation or runtime verification."
+        },
+        {
+          "name": "Native iOS simulator builds (Expo + Flutter)",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 built both iOS simulator apps without signing; this is not a physical iPhone test."
         }
       ],
       "blockers": [
-        "Flutter static analysis fails; widget tests are skipped until it is corrected.",
-        "Awaiting actual emulator/device screenshots from Architecture owner."
+        "No genuine app UI screenshots or physical-device runtime/profiler evidence yet.",
+        "Current-stable SDK upgrade remains gated by minimum Android/iOS policy confirmation.",
+        "Expo/Flutter task labs remain predominantly simulated; native picker, deep-link delivery, realtime client behavior and complete API-backed journeys remain unverified."
       ],
       "nextSteps": [
-        "Send DASHBOARD UPDATE handoff after next meaningful batch."
-      ]
+        "Install and exercise the POC on the OPPO A5 CPH2727 (record actual OS/build, dp dimensions, density, font scale and navigation mode); capture genuine screens and profiler evidence.",
+        "Map TASK-01–TASK-12 to equivalent technical instrumentation and report each candidate's outcome without redefining UX acceptance.",
+        "Resolve minimum OS policy, then evaluate controlled stable-SDK upgrades."
+      ],
+      "phase": 0,
+      "taskIds": [
+        "FYNX-P0-004",
+        "FYNX-P0-005",
+        "FYNX-P0-006",
+        "POC-PERF-01"
+      ],
+      "phaseStatus": "active"
     },
     {
       "workstream": "backend",
       "displayName": "Backend",
       "owner": "Backend workstream",
       "status": "in_progress",
-      "summary": "Backend POC checks are included in the active Phase 0 validation.",
+      "summary": "Backend technical POC checks passed in exact-head run #241; selected backend slices are implemented, but this is not a complete production backend or end-to-end mobile integration.",
       "branch": "poc/phase0-technical-validation",
-      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-      "updatedAt": null,
+      "commit": "598103148d382afe3f6d2af80e453523fee29382",
+      "updatedAt": "2026-12-07T10:57:00Z",
       "screens": [],
       "checks": [
         {
           "name": "Backend",
           "status": "passed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Backend job passed in POC validation #166."
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 backend typecheck, security tests, contract tests and fixture parity passed."
         },
         {
-          "name": "PostgreSQL / Redis",
+          "name": "PostgreSQL / Redis integration",
           "status": "passed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Integration job passed in POC validation #166."
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 transactional, messaging, outbox, session, marketplace, ledger and queue checks passed."
         }
       ],
       "blockers": [
-        "Need backend owner to identify completed feature flows and verified check results."
+        "Media authorization/lifecycle, notification transport, full order/payment workflows, disaster recovery and multi-instance behavior remain incomplete or unverified.",
+        "Mobile clients are not yet fully wired to the backend for all shared UX tasks."
       ],
       "nextSteps": [
-        "Send DASHBOARD UPDATE handoff with exact feature and test evidence."
-      ]
+        "Complete the remaining backend POC acceptance slices and map each to the approved task IDs and explicit technical test IDs."
+      ],
+      "phase": 0,
+      "taskIds": [
+        "FYNX-P0-004",
+        "FYNX-P0-005"
+      ],
+      "phaseStatus": "active"
     },
     {
       "workstream": "security-compliance",
       "displayName": "Security / Compliance",
       "owner": "Architecture, Security and Compliance workstream",
-      "status": "in_progress",
-      "summary": "No new security/compliance handoff has yet been supplied to this dashboard.",
-      "branch": "poc/phase0-technical-validation",
-      "commit": null,
-      "updatedAt": null,
+      "status": "in_review",
+      "summary": "Architecture/security/compliance research report is in PR #2. Latest POC security slice TASK-11 is in PR #4 and exact-head CI passed, but the requested workstream ownership clarification has not been acknowledged.",
+      "branch": "research/architecture-security-compliance-phase0",
+      "commit": "30d48b1e8b4f7d44d56829c8ef040cb96aed1fbf",
+      "updatedAt": "2026-12-07T10:57:00Z",
       "screens": [],
-      "checks": [],
+      "checks": [
+        {
+          "name": "POC TASK-11 exact-head CI",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 all six jobs passed, including backend/PostgreSQL authorization and concurrent revocation regression tests. Client cache eviction, actual WebSocket teardown and device journey remain unverified."
+        }
+      ],
       "blockers": [
-        "Awaiting current workstream status and any review findings."
+        "Architecture report's mobile POC criteria need explicit mapping to the Product/UX script as sole TASK-01–TASK-12 baseline; avoid a competing user-task acceptance suite.",
+        "No acknowledgment of ownership-boundary correction or current report addendum."
       ],
       "nextSteps": [
-        "Provide status, findings, affected screens/flows and evidence paths."
-      ]
+        "Acknowledge ownership boundary; update the report/addendum to reference the approved UX task script and distinguish technical criteria from UX acceptance.",
+        "Complete security slice limitations: active WebSocket lifecycle, client cache invalidation, deep-link re-entry and device verification."
+      ],
+      "phase": 0,
+      "taskIds": [
+        "FYNX-P0-003",
+        "FYNX-P0-007",
+        "POC-TASK11-SECURITY-01"
+      ],
+      "phaseStatus": "active"
     },
     {
       "workstream": "qa",
       "displayName": "QA / Validation",
       "owner": "QA and validation contributors",
-      "status": "in_progress",
-      "summary": "Current Phase 0 CI validation is running; results will be reflected only after completion.",
+      "status": "passed",
+      "summary": "Exact PR #4 head 598103148d382afe3f6d2af80e453523fee29382 passed all six jobs in run #241. QA status describes this configured CI run only; Phase 0 remains active.",
       "branch": "poc/phase0-technical-validation",
-      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-      "updatedAt": null,
+      "commit": "598103148d382afe3f6d2af80e453523fee29382",
+      "updatedAt": "2026-12-07T10:57:00Z",
       "screens": [],
       "checks": [
         {
-          "name": "Foundation checks #87",
+          "name": "Backend",
           "status": "passed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256689",
-          "notes": "Required foundation-document checks passed on this SHA."
-        },
-        {
-          "name": "Flutter static analysis",
-          "status": "failed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Only failing job in POC validation #166; widget tests did not run after static analysis failed."
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 backend typecheck, security tests, contract tests and fixture parity passed."
         },
         {
           "name": "Expo",
           "status": "passed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Passed."
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 Expo typecheck and Android JS bundle export passed."
         },
         {
-          "name": "Backend",
+          "name": "Flutter",
           "status": "passed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Passed."
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 Flutter analyze and all five widget tests passed, including lazy 300-entry feed and 200% text-scale layout."
         },
         {
-          "name": "PostgreSQL / Redis",
+          "name": "PostgreSQL / Redis integration",
           "status": "passed",
-          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
-          "notes": "Passed."
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 transactional, messaging, outbox, session, marketplace, ledger and queue checks passed."
         },
         {
-          "name": "Dashboard integration validation #171",
-          "status": "running",
-          "commit": "f2a590a426e6aadb603ad26f587854618a116a2e",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47762234174",
-          "notes": "Documentation/manifest commit validation still in progress."
+          "name": "Native Android release builds (Expo + Flutter)",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 built both Android release APKs in CI; this is not physical-device installation or runtime verification."
         },
         {
-          "name": "Dashboard HTML validation #172",
-          "status": "running",
-          "commit": "8a4291d425766e62e493478c9e80e301a7bb569a",
-          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47762246143",
-          "notes": "Queued at last check."
+          "name": "Native iOS simulator builds (Expo + Flutter)",
+          "status": "passed",
+          "commit": "598103148d382afe3f6d2af80e453523fee29382",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720",
+          "notes": "Run #241 built both iOS simulator apps without signing; this is not a physical iPhone test."
         }
       ],
       "blockers": [
-        "Need final run conclusions and test artifact links."
+        "CI success does not establish physical-device behavior, end-to-end task completion, full product scope or Phase 0 exit."
       ],
       "nextSteps": [
-        "Confirm all run results against exact SHAs and attach screenshots/artifacts."
-      ]
+        "Track unresolved task/device/security evidence separately and rerun all required checks on every subsequent implementation commit."
+      ],
+      "phase": 0,
+      "taskIds": [
+        "FYNX-P0-008"
+      ],
+      "phaseStatus": "active"
     }
   ]
 }
