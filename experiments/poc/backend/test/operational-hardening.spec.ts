@@ -42,7 +42,7 @@ async function startApp(): Promise<{ app: INestApplication; baseUrl: string }> {
     providers: [PostgresPoolService, { provide: APP_INTERCEPTOR, useClass: RequestIdInterceptor }],
   }).compile();
   const app = moduleRef.createNestApplication();
-  await app.listen(0, '127.0.0.1');
+  await app.listen(0, '0.0.0.0');
   const address = app.getHttpServer().address() as AddressInfo;
   return { app, baseUrl: `http://127.0.0.1:${address.port}` };
 }

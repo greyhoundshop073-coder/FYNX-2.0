@@ -22,7 +22,7 @@ describe('HTTP rate limiting and error envelope', () => {
     process.env.POC_MODE = 'true';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
   }, 15_000);

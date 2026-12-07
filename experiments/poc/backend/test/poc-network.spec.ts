@@ -125,7 +125,7 @@ describe('POC network posture', () => {
     beforeAll(async () => {
       app = await NestFactory.create(NetworkProbeModule, { logger: false });
       applyCors(app, ['http://localhost:8081']);
-      await app.listen(0, '127.0.0.1');
+      await app.listen(0, '0.0.0.0');
       const address = app.getHttpServer().address();
       if (typeof address === 'string' || address === null) {
         throw new Error('expected a TCP address for the probe listener');
