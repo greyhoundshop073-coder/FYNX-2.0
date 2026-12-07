@@ -335,7 +335,9 @@ const server = http.createServer(async (req, res) => {
 
     const pathname = new URL(req.url, `http://${req.headers.host || 'localhost'}`).pathname;
 
-    if (pathname === '/healthz') {
+    // Hosting ingress may rewrite /healthz to /health, so accept both spellings.
+    const normalisedPath = pathname.replace(/\/+$/, '') || '/';
+    if (normalisedPath === '/health' || normalisedPath === '/healthz') {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('ok');
       return;
