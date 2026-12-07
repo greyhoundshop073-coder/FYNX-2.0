@@ -26,6 +26,7 @@ function tableNames() {
   }
   return {
     outbox: `"${schema}"."outbox"`,
+    deliveries: `"${schema}"."outbox_deliveries"`,
   };
 }
 
@@ -36,8 +37,9 @@ function tableNames() {
  */
 @Injectable()
 export class OutboxDispatcher {
-  private readonly outboxTable = tableNames().outbox;
-  private readonly deliveriesTable = this.outboxTable.replace(/\.\"outbox\"$/, '.\"outbox_deliveries\"');
+  private readonly tables = tableNames();
+  private readonly outboxTable = this.tables.outbox;
+  private readonly deliveriesTable = this.tables.deliveries;
 
   constructor(private readonly database: PostgresPoolService) {}
 
