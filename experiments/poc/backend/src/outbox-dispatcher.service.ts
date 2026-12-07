@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { Pool, PoolClient } from 'pg';
 import { PostgresPoolService } from './postgres-pool.service';
 
 type OutboxEvent = {
@@ -38,6 +37,7 @@ function tableNames() {
 @Injectable()
 export class OutboxDispatcher {
   private readonly outboxTable = tableNames().outbox;
+  private readonly deliveriesTable = this.outboxTable.replace(/\.\"outbox\"$/, '.\"outbox_deliveries\"');
 
   constructor(private readonly database: PostgresPoolService) {}
 
@@ -102,6 +102,22 @@ export class OutboxDispatcher {
        WHERE id = $1 AND lock_token = $2 AND published_at IS NULL`,
       [event.id, event.lock_token, delaySeconds, message],
     );
+  }
+
+  /**
+   * POC-only durable inbox sink. It demonstrates the worker handoff without
+   * pretending that a WebSocket, push provider, or external broker is connected.
+   */
+  async dispatchToPocInbox(options: { limit?: number; leaseSeconds?: number } = {}) {
+    return this.dispatchBatch(async (event) => {
+      await this.database.pool.query(
+        `INSERT INTO ${this.deliveriesTable}
+           (event_key, event_type, aggregate_id, payload)
+         VALUES ($1, $2, $3, $4::jsonb)
+         ON CONFLICT (event_key) DO NOTHING`,
+        [event.eventKey, event.eventType, event.aggregateId, JSON.stringify(event.payload)],
+      );
+    }, options);
   }
 
   async dispatchBatch(handler: DeliveryHandler, options: { limit?: number; leaseSeconds?: number } = {}) {
