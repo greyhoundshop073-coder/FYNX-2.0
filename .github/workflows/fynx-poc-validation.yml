@@ -1,5 +1,5 @@
 name: FYNX isolated POC validation
-run-name: FYNX PHASE 0 — Isolated Technical POC + Native Builds + Dynamic Type | ${{ github.ref_name }} | ${{ github.sha }}
+run-name: FYNX PHASE 0 — Isolated Technical POC + Native Builds + Dynamic Type + Contract Fix | ${{ github.ref_name }} | ${{ github.sha }}
 on:
   push:
     branches: [poc/phase0-technical-validation]
