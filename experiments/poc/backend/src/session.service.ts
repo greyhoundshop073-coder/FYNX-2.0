@@ -7,6 +7,7 @@ const DEMO_SESSIONS: Array<[string, SyntheticSession]> = [
   ['demo-token-user-a', { subjectId: 'user-a', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
   ['demo-token-user-b', { subjectId: 'user-b', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
   ['demo-token-user-c', { subjectId: 'user-c', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
+  ['demo-token-staff-a', { subjectId: 'staff-a', expiresAt: Number.MAX_SAFE_INTEGER, revoked: false }],
   ['demo-token-expired', { subjectId: 'user-a', expiresAt: 0, revoked: false }],
   ['demo-token-revoked', { subjectId: 'user-a', expiresAt: Number.MAX_SAFE_INTEGER, revoked: true }],
 ];
