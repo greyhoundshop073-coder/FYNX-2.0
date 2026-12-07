@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
@@ -95,6 +96,26 @@ export class MarketplaceService {
     try {
       await client.query('BEGIN');
       await this.sessions.authenticateInTransaction(client, input.sessionToken);
+
+      // Minor-unit values from different currencies are not comparable. Do
+      // not return a numerically sorted cross-currency catalogue as if they were.
+      if (input.sort !== 'newest') {
+        const currencies = await client.query<{ currency_count: number }>(
+          `SELECT count(DISTINCT variant.currency)::int AS currency_count
+           FROM ${this.listingsTable} AS listing
+           INNER JOIN ${this.variantsTable} AS variant ON variant.product_id = listing.product_id
+           WHERE listing.status = 'ACTIVE'
+             AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
+             AND ($2::text IS NULL OR listing.category = $2)`,
+          [query, category],
+        );
+        if ((currencies.rows[0]?.currency_count ?? 0) > 1) {
+          throw new BadRequestException(
+            'Price sorting requires a single currency in the filtered results; narrow the search or sort by newest',
+          );
+        }
+      }
+
       const count = await client.query<{ total: number }>(
         `SELECT count(*)::int AS total FROM ${this.listingsTable} AS listing
          WHERE listing.status = 'ACTIVE'

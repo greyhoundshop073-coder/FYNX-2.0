@@ -47,7 +47,8 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
        VALUES
          ('PRODUCT-A', 'SHOP-A', 'Synthetic blue jacket', 'Synthetic blue jacket listing', 'fashion', 'ACTIVE', '2026-12-01T00:00:00Z'),
          ('PRODUCT-B', 'SHOP-A', 'Synthetic cotton shirt', 'Synthetic cotton shirt listing', 'fashion', 'ACTIVE', '2026-12-02T00:00:00Z'),
-         ('PRODUCT-HIDDEN', 'SHOP-A', 'Unlisted synthetic item', 'Not available to buyers', 'fashion', 'UNLISTED', '2026-12-03T00:00:00Z')`,
+         ('PRODUCT-C', 'SHOP-B', 'Synthetic imported lamp', 'Synthetic imported lamp listing', 'international', 'ACTIVE', '2026-12-03T00:00:00Z'),
+         ('PRODUCT-HIDDEN', 'SHOP-A', 'Unlisted synthetic item', 'Not available to buyers', 'fashion', 'UNLISTED', '2026-12-04T00:00:00Z')`,
     );
     await pool.query(
       `INSERT INTO ${table('listing_variants')}
@@ -56,7 +57,8 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
          ('VARIANT-A-BLUE', 'PRODUCT-A', 'Blue', 'SKU-A-BLUE', 150000, 'NGN', 2),
          ('VARIANT-A-LAST', 'PRODUCT-A', 'Limited edition', 'SKU-A-LAST', 180000, 'NGN', 1),
          ('VARIANT-B-ONE', 'PRODUCT-B', 'Standard', 'SKU-B-ONE', 90000, 'NGN', 5),
-         ('VARIANT-B-HUGE', 'PRODUCT-B', 'High value', 'SKU-B-HUGE', 9007199254740993, 'NGN', 1)`,
+         ('VARIANT-B-HUGE', 'PRODUCT-B', 'High value', 'SKU-B-HUGE', 9007199254740993, 'NGN', 1),
+         ('VARIANT-C-USD', 'PRODUCT-C', 'Standard', 'SKU-C-USD', 5000, 'USD', 3)`,
     );
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -110,18 +112,37 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
   });
 
   it('supports deterministic price sorting and pagination without duplicating variant cards', async () => {
-    const first = await get('/poc/marketplace/listings?sort=price_asc&limit=1&offset=0');
+    const first = await get('/poc/marketplace/listings?sort=price_asc&category=fashion&limit=1&offset=0');
     const firstPage = await first.json() as { items: Array<{ productId: string; variants: unknown[] }>; total: number };
     expect(first.status).toBe(200);
     expect(firstPage.total).toBe(2);
     expect(firstPage.items).toHaveLength(1);
     expect(firstPage.items[0].productId).toBe('PRODUCT-B');
 
-    const second = await get('/poc/marketplace/listings?sort=price_asc&limit=1&offset=1');
+    const second = await get('/poc/marketplace/listings?sort=price_asc&category=fashion&limit=1&offset=1');
     const secondPage = await second.json() as { items: Array<{ productId: string; variants: unknown[] }> };
     expect(second.status).toBe(200);
     expect(secondPage.items).toHaveLength(1);
     expect(secondPage.items[0].productId).toBe('PRODUCT-A');
+  });
+
+  it('rejects price sorting when the filtered catalogue mixes currencies', async () => {
+    const newest = await get('/poc/marketplace/listings?sort=newest');
+    expect(newest.status).toBe(200);
+    await expect(newest.json()).resolves.toMatchObject({ total: 3 });
+
+    const mixedAscending = await get('/poc/marketplace/listings?sort=price_asc');
+    expect(mixedAscending.status).toBe(400);
+    await expect(mixedAscending.json()).resolves.toMatchObject({
+      message: 'Price sorting requires a single currency in the filtered results; narrow the search or sort by newest',
+    });
+
+    const mixedDescending = await get('/poc/marketplace/listings?sort=price_desc');
+    expect(mixedDescending.status).toBe(400);
+
+    const singleCurrency = await get('/poc/marketplace/listings?sort=price_asc&category=fashion');
+    expect(singleCurrency.status).toBe(200);
+    await expect(singleCurrency.json()).resolves.toMatchObject({ total: 2 });
   });
 
   it('returns canonical product detail and excludes unlisted products', async () => {
