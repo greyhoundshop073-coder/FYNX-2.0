@@ -111,3 +111,14 @@ Every chat handoff must state:
 - Product-context test coverage includes a buyer-originated PRODUCT-A enquiry, active seller membership in the conversation, denial when seller is absent, missing listing rejection, idempotent replay, and rejection of client-supplied price/stock/order fields. Catalogue tests cover variants, available stock, filters, price sorting, pagination, and hidden/missing listings.
 - Full workflow remains **YELLOW / NOT GREEN** because Flutter static analysis reports seven unresolved `ValueKey` references in the POC-PERF-01-owned `experiments/poc/mobile/flutter/test/widget_test.dart`; widget tests are skipped. That file was not changed.
 - Remaining TASK-09 end-to-end work: wire Expo and Flutter screens to these endpoints, preserve search/filter/scroll state across navigation, open seller chat with canonical product context, and verify on supported device profiles. Listing creation/moderation, cart, checkout, payment, order, fulfillment and reservation flows remain out of scope. No production services or live payments were introduced.
+
+
+### POC-TASK11-SECURITY-01 claim — 2026-12-07
+
+- Owner: Architecture / Security / Compliance POC owner.
+- POC branch and starting HEAD: `poc/phase0-technical-validation` @ `b95fcae48afcb2e3c8d9e744ed0a7ec12949f931`.
+- Scope: backend-only TASK-11 server-side resource-access revocation contract under `experiments/poc/backend/src/` and matching PostgreSQL/NestJS tests under `experiments/poc/backend/test/`; synthetic fixtures only.
+- Acceptance: an initially authorized USER-A can read a synthetic private resource; a committed owner-authorized revocation immediately denies subsequent HTTP reads and any subsequent protected subscription authorization check; USER-B and unrelated resources remain isolated; revocation is durable across service instances; no stale success response or unauthorized side effect; replay/idempotency behavior is explicit.
+- Existing session-token revocation is reused, not duplicated. Mobile cache eviction, deep-link UX, and actual WebSocket transport/device behavior remain outside this backend claim and must be marked untested unless separately implemented and evidenced.
+- No Product/UX or Project Lead-owned requirements/governance files, no POC-PERF-01 mobile files, no production services, no real customer data, no live payments, and no merge to main.
+- Claimed 2026-12-07T08:20Z.
