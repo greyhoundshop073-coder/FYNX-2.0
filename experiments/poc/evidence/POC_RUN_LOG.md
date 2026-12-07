@@ -940,3 +940,11 @@ Claiming one event at a time adds database round trips compared with reserving a
 - A local fake-store temporal simulation previously passed both scenarios, but it does not substitute for PostgreSQL execution. The new PostgreSQL cases remain **ADDED / NOT YET RUN**.
 - Scope remains DEC-025 synthetic POC only. No production files, credentials, provider services, customer data, live money movement or deployment were changed.
 - Next action: inspect the queued rerun until it reaches a terminal state; if steps execute, inspect all six job results and logs, fix only evidenced source/test failures, and rerun the exact new head. If jobs again fail before runner assignment, preserve the run evidence and escalate the runner-execution blocker without speculative application edits.
+
+### Run #259 — failed-job rerun attempt checkpoint
+
+- Rerun was requested for failed jobs in run #259 / `47823813728`; GitHub accepted the rerun request.
+- The rerun created new job IDs: `146653511297` (postgres-redis), `146653511311` (backend), `146653511348` (native Android), `146653511392` (Flutter), `146653511565` (Expo), and `146653510917` (native iOS).
+- At the next read-back, five jobs were already FAILURE and the iOS simulator job remained QUEUED. Fetching step summaries for all six returned an empty step list. No test/build command had executed in any of the six jobs at that observation point.
+- Classification remains **CI RUNNER/JOB INITIALIZATION BLOCKED / SOURCE UNVERIFIED**. A queued iOS job is not a pass and must be checked again before treating the run as terminal.
+- Do not change source or weaken tests to address these no-step job failures. The cause is not established by the available GitHub job records.
