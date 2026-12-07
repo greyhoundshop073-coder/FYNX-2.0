@@ -48,7 +48,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Open Feed Performance Lab'));
-    await tester.pumpAndSettle();
+    // The destination briefly shows an indeterminate progress indicator while
+    // its bundled JSON fixture loads; pump through navigation/load without
+    // waiting for the perpetual spinner to settle.
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Feed Performance Lab'), findsOneWidget);
     expect(find.text('300 deterministic synthetic entries'), findsOneWidget);
@@ -73,7 +76,10 @@ void main() {
     await tester.pumpWidget(const FynxPocApp());
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open Feed Performance Lab'));
-    await tester.pumpAndSettle();
+    // The destination briefly shows an indeterminate progress indicator while
+    // its bundled JSON fixture loads; pump through navigation/load without
+    // waiting for the perpetual spinner to settle.
+    await tester.pump(const Duration(seconds: 1));
 
     await tester.tap(find.byKey(const ValueKey('feed-text-scale-toggle')));
     await tester.pumpAndSettle();
