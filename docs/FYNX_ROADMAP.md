@@ -325,13 +325,13 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 The full feature crosswalk is in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. Primary mapping:
 
-- Phase 3: ID-001–004, SOC-001–007, CRT-001–004.
-- Phase 4: MSG-001–006, NTF-001–003.
-- Phase 5: MKT-001–006, MKT-009–010, BIZ-001–002, SRCH-001–003.
-- Phase 6: AI-001–005.
-- Phase 7: WAL-001–006.
-- Phase 8: MKT-007–008, MKT-012–016, PAY-001–002 and legally gated Wallet operations.
-- Phase 9: SAF-001–003, ADM-001–003, GLO-001–002, REL-001, OBS-001–002, CMP-001–010 and MKT-011.
+- Phase 3: ID-001, ID-002, ID-003, ID-004; SOC-001, SOC-002, SOC-003, SOC-004, SOC-005, SOC-006, SOC-007; CRT-001, CRT-002, CRT-003, CRT-004.
+- Phase 4: MSG-001, MSG-002, MSG-003, MSG-004, MSG-005, MSG-006; NTF-001, NTF-002, NTF-003.
+- Phase 5: MKT-001, MKT-002, MKT-003, MKT-004, MKT-005, MKT-006, MKT-009, MKT-010; BIZ-001, BIZ-002; SRCH-001, SRCH-002, SRCH-003.
+- Phase 6: AI-001, AI-002, AI-003, AI-004, AI-005.
+- Phase 7: WAL-001, WAL-002, WAL-003, WAL-004, WAL-005, WAL-006.
+- Phase 8: MKT-007, MKT-008, MKT-012, MKT-013, MKT-014, MKT-015, MKT-016; PAY-001, PAY-002; legally gated Wallet operations.
+- Phase 9: SAF-001, SAF-002, SAF-003; ADM-001, ADM-002, ADM-003; GLO-001, GLO-002; REL-001; OBS-001, OBS-002; CMP-001 through CMP-010; MKT-011.
 
 Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the primary mapping does not mean security, privacy, accessibility, localization, observability or moderation may be postponed.
 
