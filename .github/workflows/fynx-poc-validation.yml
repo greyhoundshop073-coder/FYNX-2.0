@@ -180,7 +180,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   mobile-native-ios:
-    name: Native iOS simulator/device builds (Expo + Flutter)
+    name: Native iOS simulator builds (Expo + Flutter)
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
