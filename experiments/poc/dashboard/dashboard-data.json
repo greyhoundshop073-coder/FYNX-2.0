@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "project": "FYNX 2.0",
+  "branch": "poc/phase0-technical-validation",
+  "updatedAt": "2026-12-07T06:14:00Z",
+  "note": "Initial dashboard integration contract. Workstream statuses are not populated until owners provide commit-linked evidence.",
+  "workstreams": [
+    {
+      "workstream": "product-ux",
+      "displayName": "Product / UX",
+      "owner": "Product, UX and Design workstream",
+      "status": "in_progress",
+      "summary": "Approved shared 12-task script is restored; implementation evidence and UX review updates must be supplied by its owner.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "1d8ac540d08873e9e4189827e9c8c18fa11235d6",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [],
+      "blockers": [
+        "Need workstream handoff with exact current commit and screen evidence."
+      ],
+      "nextSteps": [
+        "Supply screen captures or approved design references for each changed journey."
+      ]
+    },
+    {
+      "workstream": "architecture",
+      "displayName": "Architecture / Mobile",
+      "owner": "Architecture workstream",
+      "status": "in_progress",
+      "summary": "Expo and Flutter POC work is active; latest CI run must be checked before reporting results.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [
+        {
+          "name": "POC validation #166",
+          "status": "running",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Running at last verified check; not yet green."
+        }
+      ],
+      "blockers": [
+        "Need architecture owner to provide updated results and real Expo/Flutter screen captures."
+      ],
+      "nextSteps": [
+        "Send DASHBOARD UPDATE handoff after next meaningful batch."
+      ]
+    },
+    {
+      "workstream": "backend",
+      "displayName": "Backend",
+      "owner": "Backend workstream",
+      "status": "in_progress",
+      "summary": "Backend POC checks are included in the active Phase 0 validation.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [
+        {
+          "name": "POC validation #166",
+          "status": "running",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Backend job status not yet confirmed at manifest creation."
+        }
+      ],
+      "blockers": [
+        "Need backend owner to identify completed feature flows and verified check results."
+      ],
+      "nextSteps": [
+        "Send DASHBOARD UPDATE handoff with exact feature and test evidence."
+      ]
+    },
+    {
+      "workstream": "security-compliance",
+      "displayName": "Security / Compliance",
+      "owner": "Architecture, Security and Compliance workstream",
+      "status": "in_progress",
+      "summary": "No new security/compliance handoff has yet been supplied to this dashboard.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": null,
+      "updatedAt": null,
+      "screens": [],
+      "checks": [],
+      "blockers": [
+        "Awaiting current workstream status and any review findings."
+      ],
+      "nextSteps": [
+        "Provide status, findings, affected screens/flows and evidence paths."
+      ]
+    },
+    {
+      "workstream": "qa",
+      "displayName": "QA / Validation",
+      "owner": "QA and validation contributors",
+      "status": "in_progress",
+      "summary": "Current Phase 0 CI validation is running; results will be reflected only after completion.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [
+        {
+          "name": "POC validation #166",
+          "status": "running",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Run has not completed."
+        },
+        {
+          "name": "Foundation checks #87",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256689",
+          "notes": "Required foundation-document checks passed on this SHA."
+        }
+      ],
+      "blockers": [
+        "Need final run conclusions and test artifact links."
+      ],
+      "nextSteps": [
+        "Confirm all run results against exact SHAs and attach screenshots/artifacts."
+      ]
+    }
+  ]
+}
