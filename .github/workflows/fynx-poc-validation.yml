@@ -22,16 +22,11 @@ jobs:
         with:
           node-version: "22.18.0"
           cache: npm
-          cache-dependency-path: experiments/poc/backend/package.json
+          cache-dependency-path: experiments/poc/backend/package-lock.json
       - name: Capture toolchain
         run: node --version && npm --version
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Export backend lockfile for repository pinning
-        run: |
-          echo "FYNX_BACKEND_LOCKFILE_BEGIN"
-          base64 -w 3000 package-lock.json
-          echo "FYNX_BACKEND_LOCKFILE_END"
+        run: npm ci --no-audit --no-fund
       - name: Typecheck
         run: npm run typecheck
       - name: Security unit tests
@@ -83,7 +78,7 @@ jobs:
       - name: Capture toolchain
         run: node --version && npm --version
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: PostgreSQL transactional and idempotency integration tests
         run: npm run test:postgres
       - name: PostgreSQL durable messaging, outbox and reconnect integration tests
@@ -124,13 +119,8 @@ jobs:
           node-version: "22.18.0"
       - run: node --version && npm --version
         name: Capture toolchain
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
         name: Install dependencies
-      - name: Export Expo lockfile for repository pinning
-        run: |
-          echo "FYNX_EXPO_LOCKFILE_BEGIN"
-          base64 -w 3000 package-lock.json
-          echo "FYNX_EXPO_LOCKFILE_END"
       - run: npm run typecheck
         name: Typecheck
       - run: npm run export:android
@@ -148,13 +138,8 @@ jobs:
           channel: stable
       - run: flutter --version && dart --version
         name: Capture toolchain
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
         name: Resolve packages
-      - name: Export Flutter lockfile for repository pinning
-        run: |
-          echo "FYNX_FLUTTER_LOCKFILE_BEGIN"
-          base64 -w 3000 pubspec.lock
-          echo "FYNX_FLUTTER_LOCKFILE_END"
       - run: flutter analyze
         name: Static analysis
       - run: flutter test
