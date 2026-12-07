@@ -1049,3 +1049,26 @@ Claiming one event at a time adds database round trips compared with reserving a
 
 - DEC-025 synthetic POC only. No live provider, real customer data, production service, paid resource, production deployment or merge to `main`.
 - PR #4 remains draft/open/unmerged.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 | Concurrent synthetic webhook idempotency regressions — 2026-12-07
+
+### Added coverage
+
+- Test commit: `53345bff1bc60f3ba76a9a5fde118122b3385cad`.
+- Extended only `experiments/poc/backend/test/payment-webhook.api.integration.spec.ts`.
+- Concurrent identical delivery case: eight signed requests share one event ID and identical raw payload. Acceptance requires eight successful HTTP responses, exactly one first acceptance, seven idempotent duplicate responses and one durable receipt with the expected SHA-256 hash.
+- Concurrent conflicting-replay case: two correctly signed payloads race with the same event ID but different amounts. Acceptance requires one first acceptance and one HTTP conflict; the one stored receipt must match the winning payload and must not be overwritten.
+- Both cases use the existing isolated NestJS/PostgreSQL integration setup. They do not create a payment, order or ledger business effect.
+
+### Verification status
+
+- Source diff and fixture/SQL expectations were reviewed.
+- The webhook service uses a PostgreSQL unique primary key on `event_id`, `INSERT ... ON CONFLICT DO NOTHING`, then reads the winning receipt under `FOR SHARE`; the new concurrent cases exercise the race at the HTTP/database boundary rather than only calling the service sequentially.
+- The POC's latest prior runner-backed attempt for the previous code SHA was run #265 (`47845301860`) on `d0046f89891945b533481b78b64d158e8f342087`. All four standard jobs failed before runner assignment (`runner_id: 0`, zero steps); native jobs were skipped. It executed no tests.
+- The new tests have **NOT RUN** locally or in CI. No PostgreSQL integration pass, backend build pass or exact-head CI pass is claimed. Run them through the existing backend Jest job once runner execution is restored.
+- Current POC branch head at this append: pending this evidence commit. PR #4 remains draft/open/unmerged under DEC-025.
+
+### Scope and safety
+
+Synthetic events and the isolated POC database only. No real provider, customer data, production credentials, paid cloud service, live payment or production code was introduced.
