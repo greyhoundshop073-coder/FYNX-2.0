@@ -155,37 +155,40 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
 
   it('persists messages and suppresses a duplicate HTTP submission', async () => {
     const payload = {
-      idempotencyKey: 'http-user-a-message-1',
-      body: 'Synthetic HTTP message from USER-A',
+      idempotencyKey: 'http-user-b-product-enquiry-1',
+      body: 'Synthetic buyer enquiry from USER-B about PRODUCT-A',
       contextProductId: 'PRODUCT-A',
     };
-    const firstResponse = await http('POST', endpoint, 'demo-token-user-a', payload);
+    const firstResponse = await http('POST', endpoint, 'demo-token-user-b', payload);
     expect(firstResponse.status).toBe(201);
     const first = await firstResponse.json() as {
       message: { id: string; conversationId: string; senderId: string; body: string; contextProductId: string };
       duplicate: boolean;
     };
     expect(first.duplicate).toBe(false);
+    expect(first.message).not.toHaveProperty('priceMinor');
+    expect(first.message).not.toHaveProperty('availableStock');
+    expect(first.message).not.toHaveProperty('orderStatus');
     expect(first.message).toMatchObject({
       conversationId: 'CONVO-A',
-      senderId: 'user-a',
+      senderId: 'user-b',
       body: payload.body,
       contextProductId: 'PRODUCT-A',
     });
 
-    const duplicateResponse = await http('POST', endpoint, 'demo-token-user-a', payload);
+    const duplicateResponse = await http('POST', endpoint, 'demo-token-user-b', payload);
     expect(duplicateResponse.status).toBe(201);
     const duplicate = await duplicateResponse.json() as typeof first;
     expect(duplicate.duplicate).toBe(true);
     expect(duplicate.message.id).toBe(first.message.id);
 
-    const changedBody = await http('POST', endpoint, 'demo-token-user-a', {
+    const changedBody = await http('POST', endpoint, 'demo-token-user-b', {
       ...payload,
       body: 'Changed content must not reuse the original idempotency key',
     });
     expect(changedBody.status).toBe(409);
 
-    const changedProduct = await http('POST', endpoint, 'demo-token-user-a', {
+    const changedProduct = await http('POST', endpoint, 'demo-token-user-b', {
       ...payload,
       contextProductId: 'PRODUCT-B',
     });
