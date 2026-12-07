@@ -203,3 +203,14 @@ Every chat handoff must state:
 - Updated POC README, toolchain assessment and run log to reflect committed lockfiles and enforcement.
 - Latest integrated branch head after these changes: `6bb0eaff16b53073ae2f6785acfdb85d75078663`; its exact-head POC CI must pass before the lockfile remediation is marked validated.
 - Current-stable SDK upgrade remains not applied pending minimum Android/iOS platform policy confirmation. Native device profiling remains untested.
+
+
+### POC-PERF-01 remediation and reproducibility — final exact-head verification — 2026-12-07
+
+- Latest technical branch head: `6bb0eaff16b53073ae2f6785acfdb85d75078663`.
+- Exact integrated POC workflow run #210 (`47787356203`) completed **SUCCESS** on that exact head. Backend PASS; Expo PASS; PostgreSQL/Redis PASS; Flutter PASS.
+- The previously failing Flutter fixture/lazy-feed and 200% text-scale tests pass. Flutter analyzer reports no issues; all five widget tests pass.
+- Dependency lockfiles are now committed and enforced. Run #207 (`47787281503`) passed all four jobs on `f200915ad8015e339cd4a2f3c2a27929b0607583`; logs confirm `npm ci` in all npm jobs and `flutter pub get --enforce-lockfile` in Flutter. Run #210 independently revalidated the latest docs-integrated exact head.
+- The workflow now has an identifiable Phase 0 run name. POC run log, performance validation, README and toolchain assessment record the fix and remaining gates.
+- **Delegated Flutter defect remediation: DONE. Dependency reproducibility remediation: DONE and CI-VERIFIED.**
+- Parent POC-PERF-01 remains **IN PROGRESS**: current-stable SDK upgrade awaits minimum Android/iOS policy confirmation; native Android/iOS builds, physical-device profiler traces, real media decode/transfer profiling and screenshot comparison remain UNTESTED/BLOCKED. No framework recommendation or production performance claim is made.
