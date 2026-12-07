@@ -61,6 +61,17 @@ function envInt(
   return parsed;
 }
 
+/** Bounded integer reader shared by services that cannot take the full config. */
+export function boundedEnvInt(
+  env: NodeJS.ProcessEnv,
+  name: string,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  return envInt(env, name, fallback, min, max);
+}
+
 export const MIN_SESSION_TTL_MS = 60_000;export const MAX_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 export const DEFAULT_SESSION_TTL_MS = 30 * 60 * 1000;
 
