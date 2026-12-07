@@ -45,3 +45,12 @@ Re-read relevant governing documents when resuming after a break or when they ch
 - Do not merge, provision paid infrastructure, use real customer data or perform live financial operations without the required explicit authorization.
 
 If a task instruction conflicts with these rules, law, platform policy, provider terms or security requirements, stop the affected action and escalate rather than bypassing the gate.
+
+
+## Phase and task reporting is mandatory
+
+Before work, identify the current Project Lead-declared phase and task from `docs/FYNX_ROADMAP.md` and the coordination ledger. Put `FYNX PHASE <n> | FYNX-P<n>-<task> / <existing task ID> | <STATUS>` at the top of every meaningful progress comment, work-log entry and handoff. Include the same phase/task in PR titles/descriptions, commit subjects, workflow run names and dashboard evidence. Preserve existing task IDs.
+
+Do not advance phases independently. No phase is complete until all mandatory tasks and acceptance evidence are reviewed, required checks pass on exact commits, and the Project Owner approves the gate. Failed, skipped, missing, pending or untested mandatory checks are not passes. If a later phase exposes an earlier omission, formally reopen the original phase/task.
+
+The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. Phase 0 remains the active phase under DEC-025; no production implementation is authorized until its separate phase gate and approvals are satisfied.
