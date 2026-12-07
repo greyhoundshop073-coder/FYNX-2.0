@@ -273,3 +273,13 @@ This append-only update supersedes the earlier QUEUED status:
 - Classification: CI EXECUTION BLOCKED / VALIDATION UNVERIFIED. No source/test command ran on these attempts, so this is not a proven source regression. Official GitHub status page showed Actions operational and no matching active public incident; do not state a confirmed outage. No speculative source/test edits made.
 - Cost correction: the broad POC `experiments/poc/**` path filters caused dashboard/evidence/README-only changes to launch the full native-build matrix. Workflow commits bb28aeb3cd8288bfab3a1527f0b138f26e0a2be1 and c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf add ordered negative exclusions for `experiments/poc/dashboard/**`, `experiments/poc/evidence/**` and `experiments/poc/README.md` to both push and pull_request. Workflow-file changes remain included. GitHub docs confirm that negative path patterns after a positive pattern exclude those paths. The workflow commits' own runs #247/#248 failed before steps, so runner-backed validation of the filter is still open.
 - Latest exact evidence and limitations are recorded in POC_RUN_LOG.md and dashboard manifest. Keep PR #3/#4 draft and Phase 0 active.
+
+
+### FYNX PHASE 0 | FYNX-P0-008 | Path-filter behavior verification — 2026-12-07T11:12Z
+
+The CI cost correction is partially verified with direct event evidence:
+
+- After path-filter commits bb28aeb3cd8288bfab3a1527f0b138f26e0a2be1 and c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf, three docs/evidence-only commits were pushed: manifest 12af0a230b8c9ed1fa87fa3697b16c06f1a92116, dashboard HTML b2799cfaf5094d8e86d776089d6f96e7a80b0564, and POC run log 8417ce338b00c9294c3ccd21a0e0589b045eb721.
+- `fetch_commit_workflow_runs(event=push)` returned zero POC workflow runs for all three commits. This directly verifies that dashboard/evidence-only edits no longer launch the expensive native build matrix.
+- Workflow-file commits bb28aeb3cd8288bfab3a1527f0b138f26e0a2be1 and c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf still triggered runs #247/#248, so the workflow changes are not silently excluded.
+- Therefore: docs-only path-exclusion behavior is VERIFIED; full runner-backed POC workflow execution remains BLOCKED because runs #247/#248 failed before steps and expose no logs. Keep these statuses separate.
