@@ -1,0 +1,119 @@
+name: FYNX P0-005 backend validation
+
+# Scope: this workflow exists only so the existing backend + PostgreSQL/Redis
+# checks can actually run for the dedicated FYNX-P0-005 branch.
+#
+# The shared workflow (.github/workflows/fynx-poc-validation.yml) triggers on
+# push to `poc/phase0-technical-validation` and on pull requests into `main`
+# only. This task branch matches neither trigger, and opening a PR into `main`
+# or editing the shared workflow is out of scope. The job definitions below
+# intentionally mirror the shared workflow's `backend` and `postgres-redis`
+# jobs (same pinned action SHAs, node version, service images and commands) so
+# results stay comparable. Native mobile jobs are deliberately excluded.
+on:
+  push:
+    branches: [poc/task05-backend-security-reliability]
+    paths:
+      - "experiments/poc/backend/**"
+      - "experiments/poc/contracts/**"
+      - ".github/workflows/fynx-p0-005-backend-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fynx-p0-005-backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+          cache: npm
+          cache-dependency-path: experiments/poc/backend/package-lock.json
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Security unit tests
+        run: npm run test:security
+      - name: Dependency-free domain contract tests
+        run: npm run test:contracts
+      - name: Verify identical Expo and Flutter synthetic fixtures
+        run: npm run test:fixtures
+
+  postgres-redis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: fynx_poc
+          POSTGRES_PASSWORD: local_only_poc_password
+          POSTGRES_DB: fynx_poc
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fynx_poc -d fynx_poc"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:8.2.1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    env:
+      POC_MODE: "true"
+      DATABASE_URL: postgres://fynx_poc:local_only_poc_password@127.0.0.1:5432/fynx_poc
+      REDIS_URL: redis://127.0.0.1:6379
+      POC_QUEUE_JOB_COUNT: "250"
+      POC_QUEUE_CONCURRENCY: "8"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: PostgreSQL transactional and idempotency integration tests
+        run: npm run test:postgres
+      - name: PostgreSQL durable messaging, outbox and reconnect integration tests
+        run: npm run test:messaging
+      - name: NestJS messaging HTTP API integration tests
+        run: npm run test:messaging-api
+      - name: PostgreSQL server-side acting identity and shop-role authorization tests
+        run: npm run test:acting-identity
+      - name: PostgreSQL canonical marketplace catalogue and product-context chat tests
+        run: npm run test:marketplace-api
+      - name: PostgreSQL transactional outbox claim, retry and crash-recovery integration tests
+        run: npm run test:outbox
+      - name: PostgreSQL durable session revocation and restart integration tests
+        run: npm run test:session-persistence
+      - name: Signed synthetic payment webhook and durable idempotency integration tests
+        run: npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts
+      - name: PostgreSQL double-entry ledger integrity integration tests
+        run: npm run test:ledger
+      - name: Queue retry and worker-recovery integration tests
+        run: npm run test:queue-reliability
