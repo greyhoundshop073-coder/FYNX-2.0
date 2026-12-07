@@ -1,0 +1,362 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'feed_performance_lab.dart';
+
+void main() => runApp(const FynxPocApp());
+
+class FynxPocApp extends StatelessWidget {
+  const FynxPocApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'FYNX Phase 0 Flutter POC',
+    theme: ThemeData(colorSchemeSeed: const Color(0xFF34445E), useMaterial3: true),
+    home: const POCSessionScreen(),
+  );
+}
+
+enum MockSession { signedOut, active, expired, revoked }
+
+class POCSessionScreen extends StatefulWidget {
+  const POCSessionScreen({super.key});
+
+  @override
+  State<POCSessionScreen> createState() => _POCSessionScreenState();
+}
+
+class _POCSessionScreenState extends State<POCSessionScreen> {
+  MockSession session = MockSession.signedOut;
+  Map<String, dynamic> fixtures = {};
+  bool fixturesReady = false;
+  String notice = 'Local deterministic mock only. No network or provider is connected.';
+  final List<String> routeStack = ['Home'];
+  String bio = 'Synthetic seller and creator account';
+  String savedBio = 'Synthetic seller and creator account';
+  bool profileSaveFails = false;
+  String mediaState = 'not selected';
+  bool networkOnline = true;
+  String postText = 'A synthetic FYNX post for the Phase 0 task script.';
+  String audience = 'Followers';
+  bool postPublished = false;
+  String publishOutcome = 'not published';
+  String messageText = 'Hello from USER-A';
+  String lastMessageId = 'message-online-1';
+  String pendingMessage = '';
+  final Set<String> seenMessages = {'seed-0'};
+  final List<String> messages = ['Hello from the synthetic conversation'];
+  String activeIdentity = 'USER-A';
+  String productVariant = 'blue';
+  String productChatContext = '';
+  bool privateAccess = true;
+  bool largeText = false;
+
+  String get currentRoute => routeStack.isEmpty ? 'Home' : routeStack.last;
+
+  @override
+  void initState() {
+    super.initState();
+    rootBundle.loadString('assets/phase0-fixtures.json').then((value) {
+      if (!mounted) return;
+      final decoded = jsonDecode(value) as Map<String, dynamic>;
+      setState(() {
+        fixtures = decoded;
+        bio = decoded['users'][0]['bio'] as String;
+        savedBio = bio;
+        fixturesReady = true;
+      });
+    }).catchError((Object error) {
+      if (mounted) setState(() => notice = 'Shared fixture load failed: $error');
+    });
+  }
+
+  void pushRoute(String route) => setState(() => routeStack.add(route));
+  void goBack() {
+    if (routeStack.length > 1) setState(() => routeStack.removeLast());
+  }
+
+  void addMessage(String id, String text) {
+    if (seenMessages.contains(id)) return;
+    setState(() {
+      seenMessages.add(id);
+      messages.add(text);
+    });
+  }
+
+  void reconnect() {
+    setState(() => networkOnline = true);
+    if (pendingMessage.isNotEmpty) {
+      addMessage('offline-message-1', pendingMessage);
+      setState(() {
+        pendingMessage = '';
+        notice = 'Reconnected. Pending message persisted once.';
+      });
+    } else {
+      setState(() => notice = 'Connection restored; no pending message to send.');
+    }
+  }
+
+  void publishPost() {
+    if (postText.trim().isEmpty) {
+      setState(() => notice = 'Post validation failed: text is required.');
+    } else if (postPublished) {
+      setState(() {
+        publishOutcome = 'duplicate suppressed';
+        notice = 'Duplicate publish suppressed by the same synthetic idempotency key.';
+      });
+    } else {
+      setState(() {
+        postPublished = true;
+        publishOutcome = 'accepted';
+        notice = 'Mock server accepted POST-A1. Audience: $audience.';
+      });
+    }
+  }
+
+  void saveProfile() {
+    if (activeIdentity != 'USER-A') {
+      setState(() => notice = 'Denied: only USER-A can edit this personal profile.');
+    } else if (profileSaveFails) {
+      setState(() => notice = 'Mock server failed the save. Draft bio remains available for retry.');
+    } else {
+      setState(() {
+        savedBio = bio;
+        notice = 'Profile saved after mock-server acknowledgement.';
+      });
+    }
+  }
+
+  Widget action(String label, VoidCallback onPressed, {bool enabled = true, Key? key}) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8, bottom: 8),
+      child: FilledButton.tonal(
+        key: key,
+        onPressed: enabled ? onPressed : null,
+        child: Text(label),
+      ),
+    );
+  }
+
+  Widget taskCard(String id, String title, List<Widget> children) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(id, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.0)),
+            const SizedBox(height: 4),
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget taskText(String value) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(value),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final userA = fixturesReady ? fixtures['users'][0]['id'] as String : 'USER-A';
+    final userB = fixturesReady ? fixtures['users'][1]['id'] as String : 'USER-B';
+    final staffRole = fixturesReady ? fixtures['shop']['staffRole'] as String : 'CATALOG_EDITOR';
+
+    return Scaffold(
+      body: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(largeText ? 2.0 : 1.0),
+        ),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text('FYNX 2.0 · DEC-025', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.1)),
+              const SizedBox(height: 8),
+              Text('Shared Phase 0 task lab', style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              Text('Flutter candidate · PUX-P0-04 · local synthetic behavior only'),
+              taskCard('RUN CONTEXT', 'Shared fixtures and navigation state', [
+                taskText('Contract: ${fixturesReady ? fixtures['contract']['id'] : 'loading shared fixture'}'),
+                taskText('Fixture: $userA / $userB / SHOP-A / STAFF-A / CONVO-A / PRODUCT-A'),
+                taskText('Current route: $currentRoute · navigation depth: ${routeStack.length}'),
+                taskText('Current session: ${session.name}'),
+                Wrap(children: [
+                  action(
+                    'Open Feed Performance Lab',
+                    () => Navigator.of(context, rootNavigator: true).push<void>(
+                      MaterialPageRoute<void>(builder: (_) => const FeedPerformanceLab()),
+                    ),
+                    key: const ValueKey('open-feed-performance-lab'),
+                  ),
+                  action('System Back', goBack, enabled: routeStack.length > 1),
+                  action('Network online', () => setState(() { networkOnline = true; notice = 'Network is online.'; })),
+                  action('Network offline', () => setState(() { networkOnline = false; notice = 'Network interrupted in the local harness.'; })),
+                ]),
+                Semantics(liveRegion: true, child: Text(notice, style: const TextStyle(fontWeight: FontWeight.w600))),
+              ]),
+              taskCard('TASK-01', 'Sign in and recover session', [
+                taskText('Server session state: ${session.name} · fixture SESSION-VALID'),
+                Wrap(children: [
+                  action('Sign in as USER-A', () => setState(() { session = MockSession.active; notice = 'Mock server accepted SESSION-VALID.'; })),
+                  action('Apply expired session', () => setState(() { session = MockSession.expired; notice = 'Expired session rejected; re-authentication required.'; })),
+                  action('Revoke session', () => setState(() { session = MockSession.revoked; privateAccess = false; notice = 'Session revoked; private cached content cleared.'; })),
+                  action('Sign out', () => setState(() { session = MockSession.signedOut; privateAccess = false; notice = 'Signed out; private cached content cleared.'; })),
+                ]),
+              ]),
+              taskCard('TASK-02', 'Open another profile and return', [
+                taskText('Feed marker preserved: item 8 · USER-B public posts only'),
+                Wrap(children: [
+                  action('Open USER-B profile', () => pushRoute('Profile:USER-B')),
+                  action('Open USER-B public post', () => pushRoute('Post:POST-B1')),
+                  action('Back to prior route', goBack, enabled: routeStack.length > 1),
+                ]),
+                taskText('Private post POST-B-PRIVATE is not part of this view.'),
+              ]),
+              taskCard('TASK-03', 'Edit own profile and recover save', [
+                taskText('Only USER-A can edit. Authoritative saved bio: $savedBio'),
+                TextFormField(initialValue: bio, key: const ValueKey('profile-bio'), maxLines: 2, decoration: const InputDecoration(labelText: 'Synthetic profile bio'), onChanged: (value) => setState(() => bio = value)),
+                const SizedBox(height: 8),
+                Wrap(children: [
+                  action(profileSaveFails ? 'Disable save failure' : 'Simulate server failure', () => setState(() => profileSaveFails = !profileSaveFails)),
+                  action('Save profile', saveProfile),
+                ]),
+              ]),
+              taskCard('TASK-04', 'Select media, preview and recover upload', [
+                taskText('Valid fixture: MEDIA-A · 420 KB JPEG · $mediaState'),
+                Wrap(children: [
+                  action('Select MEDIA-A', () => setState(() { mediaState = 'preview ready'; notice = 'Valid synthetic image selected.'; })),
+                  action('Select invalid file', () => setState(() { mediaState = 'rejected'; notice = 'Invalid/oversized media rejected before upload.'; })),
+                  action('Start upload', () => setState(() {
+                    if (mediaState != 'preview ready') {
+                      notice = 'Select valid preview media before upload.';
+                    } else if (networkOnline) {
+                      mediaState = 'uploaded';
+                      notice = 'Mock upload completed.';
+                    } else {
+                      mediaState = 'interrupted';
+                      notice = 'Upload interrupted; draft retained.';
+                    }
+                  })),
+                  action('Remove media', () => setState(() => mediaState = 'not selected')),
+                  action('Retry upload', () => setState(() {
+                    if (mediaState == 'interrupted' && networkOnline) mediaState = 'uploaded';
+                    notice = networkOnline ? 'Upload retry completed without a duplicate attachment.' : 'Still offline; retry unavailable.';
+                  })),
+                ]),
+              ]),
+              taskCard('TASK-05', 'Create and publish a social post', [
+                TextFormField(initialValue: postText, key: const ValueKey('post-text'), maxLines: 2, decoration: const InputDecoration(labelText: 'Synthetic post text'), onChanged: (value) => postText = value),
+                Wrap(children: [
+                  action('Audience: Followers', () => setState(() => audience = 'Followers')),
+                  action('Audience: Private', () => setState(() => audience = 'Private')),
+                  action('Publish once', publishPost),
+                  action('Repeat publish tap', publishPost),
+                ]),
+                taskText('Audience: $audience · canonical post status: ${postPublished ? 'accepted' : 'draft'}'),
+                taskText('Last publish outcome: $publishOutcome'),
+              ]),
+              taskCard('TASK-06', 'Message, reconnect and deduplicate', [
+                taskText('CONVO-A · ${networkOnline ? 'connected' : 'offline'} · ${messages.length} persisted messages'),
+                TextFormField(initialValue: messageText, key: const ValueKey('message-text'), decoration: const InputDecoration(labelText: 'Synthetic message'), onChanged: (value) => messageText = value),
+                Wrap(children: [
+                  action('Send message', () {
+                    if (messageText.trim().isEmpty) return;
+                    if (!networkOnline) {
+                      setState(() { pendingMessage = messageText; notice = 'Message queued locally and shown as pending, not delivered.'; });
+                    } else {
+                      final id = 'message-${DateTime.now().microsecondsSinceEpoch}';
+                      setState(() => lastMessageId = id);
+                      addMessage(id, messageText);
+                      setState(() => notice = 'Mock server persisted message before accepted state.');
+                    }
+                  }),
+                  action('Reconnect and sync', reconnect),
+                  action('Replay duplicate event', () {
+                    addMessage(lastMessageId, messageText);
+                    setState(() => notice = 'Duplicate realtime event replay ignored.');
+                  }),
+                ]),
+                taskText('Pending offline message: ${pendingMessage.isEmpty ? 'none' : pendingMessage}'),
+              ]),
+              taskCard('TASK-07', 'Open a notification deep link', [
+                taskText('Notification NOTIF-A points to POST-B1.'),
+                Wrap(children: [
+                  action('Cold-start deep link', () => setState(() {
+                    routeStack..clear()..addAll(['Home', 'Post:POST-B1']);
+                    notice = 'Cold-start link opened target with safe Home parent.';
+                  })),
+                  action('Warm-start deep link', () {
+                    pushRoute('Post:POST-B1');
+                    setState(() => notice = 'Warm-start link pushed canonical target.');
+                  }),
+                  action('Open deleted target', () {
+                    pushRoute('Unavailable');
+                    setState(() => notice = 'Deleted or inaccessible target shows safe unavailable state.');
+                  }),
+                ]),
+              ]),
+              taskCard('TASK-08', 'Switch personal and business identity', [
+                taskText('Acting as: $activeIdentity · SHOP-A owner USER-A · STAFF-A role $staffRole'),
+                Wrap(children: [
+                  action('Act as USER-A', () => setState(() => activeIdentity = 'USER-A')),
+                  action('Act as SHOP-A owner', () => setState(() => activeIdentity = 'SHOP-A')),
+                  action('Act as STAFF-A', () => setState(() => activeIdentity = 'STAFF-A')),
+                  action('Open owner-only settings', () => setState(() {
+                    notice = activeIdentity == 'SHOP-A' ? 'Owner-only setting allowed in mock server.' : 'Denied by role check: owner-only setting unavailable to this identity.';
+                  })),
+                ]),
+              ]),
+              taskCard('TASK-09', 'Product detail and contextual seller chat', [
+                taskText('PRODUCT-A · seller SHOP-A · selected variant: $productVariant'),
+                Wrap(children: [
+                  action('Select Blue variant', () => setState(() => productVariant = 'blue')),
+                  action('Select last-unit variant', () => setState(() => productVariant = 'last-unit')),
+                  action('Ask seller', () {
+                    setState(() => productChatContext = 'PRODUCT-A:$productVariant');
+                    pushRoute('Conversation:CONVO-A');
+                  }),
+                ]),
+                taskText('Conversation product context: ${productChatContext.isEmpty ? 'not opened' : productChatContext}'),
+              ]),
+              taskCard('TASK-10', 'Atomic inventory reservation under contention', [
+                taskText('Database contention and durable idempotency execute in the PostgreSQL CI integration job.'),
+                taskText('Shared PostgreSQL integration: 40 concurrent attempts against one unit; one idempotency replay; rollback on unavailable stock.'),
+              ]),
+              taskCard('TASK-11', 'Permission denial and revoked access', [
+                taskText('RESOURCE-A visibility: ${privateAccess ? 'available' : 'revoked / hidden'}'),
+                Wrap(children: [
+                  action('Load private resource', () => setState(() {
+                    notice = privateAccess && session == MockSession.active ? 'Authorized resource loaded.' : 'Denied: active session and resource permission required.';
+                  })),
+                  action('Revoke resource access', () => setState(() { privateAccess = false; notice = 'Permission revoked; local private cache cleared.'; })),
+                  action('Try cached re-entry', () => setState(() {
+                    notice = privateAccess && session == MockSession.active ? 'Resource remains accessible.' : 'Denied: cached content is not shown after revocation.';
+                  })),
+                  action('Try realtime subscription', () => setState(() {
+                    notice = privateAccess && session == MockSession.active ? 'Mock subscription allowed.' : 'Realtime subscription rejected after revocation.';
+                  })),
+                ]),
+              ]),
+              taskCard('TASK-12', 'Large text and accessible responsive controls', [
+                taskText('Text scale: ${largeText ? '200%' : 'default'} · button labels are exposed to semantics.'),
+                Wrap(children: [
+                  action(largeText ? 'Restore default text' : 'Enable 200% text', () => setState(() => largeText = !largeText)),
+                  action('Focus-safe composer example', () => setState(() => notice = 'Composer controls remain labelled and in scrollable content for keyboard/focus inspection.')),
+                ]),
+              ]),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 24, top: 8),
+                child: Text('Experimental task runner, not a complete production FYNX client. Record manual results and device/OS exactly; untested paths remain unverified.', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

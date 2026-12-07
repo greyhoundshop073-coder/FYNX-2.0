@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "project": "FYNX 2.0",
+  "branch": "poc/phase0-technical-validation",
+  "updatedAt": "2026-12-07T06:16:00Z",
+  "note": "Verified CI snapshot: POC run #166 completed with Expo, backend and PostgreSQL/Redis passed; Flutter static analysis failed. Dashboard documentation commits have subsequent validation runs #171/#172 in progress/queued.",
+  "workstreams": [
+    {
+      "workstream": "product-ux",
+      "displayName": "Product / UX",
+      "owner": "Product, UX and Design workstream",
+      "status": "in_progress",
+      "summary": "Approved shared 12-task script is restored; implementation evidence and UX review updates must be supplied by its owner.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "1d8ac540d08873e9e4189827e9c8c18fa11235d6",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [],
+      "blockers": [
+        "Need workstream handoff with exact current commit and screen evidence."
+      ],
+      "nextSteps": [
+        "Supply screen captures or approved design references for each changed journey."
+      ]
+    },
+    {
+      "workstream": "architecture",
+      "displayName": "Architecture / Mobile",
+      "owner": "Architecture workstream",
+      "status": "in_progress",
+      "summary": "Expo and Flutter POC work is active; latest CI run must be checked before reporting results.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [
+        {
+          "name": "Expo",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Expo job passed in POC validation #166."
+        },
+        {
+          "name": "Flutter static analysis",
+          "status": "failed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Only failing job in POC validation #166; widget tests did not run after static analysis failed."
+        },
+        {
+          "name": "POC validation #168",
+          "status": "failed",
+          "commit": "f4eb4b0c4c8cc0e43879027687b8a4a8de494fa4",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761461821",
+          "notes": "Dashboard-only commit; Flutter static analysis remains the failing job."
+        }
+      ],
+      "blockers": [
+        "Flutter static analysis fails; widget tests are skipped until it is corrected.",
+        "Awaiting actual emulator/device screenshots from Architecture owner."
+      ],
+      "nextSteps": [
+        "Send DASHBOARD UPDATE handoff after next meaningful batch."
+      ]
+    },
+    {
+      "workstream": "backend",
+      "displayName": "Backend",
+      "owner": "Backend workstream",
+      "status": "in_progress",
+      "summary": "Backend POC checks are included in the active Phase 0 validation.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [
+        {
+          "name": "Backend",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Backend job passed in POC validation #166."
+        },
+        {
+          "name": "PostgreSQL / Redis",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Integration job passed in POC validation #166."
+        }
+      ],
+      "blockers": [
+        "Need backend owner to identify completed feature flows and verified check results."
+      ],
+      "nextSteps": [
+        "Send DASHBOARD UPDATE handoff with exact feature and test evidence."
+      ]
+    },
+    {
+      "workstream": "security-compliance",
+      "displayName": "Security / Compliance",
+      "owner": "Architecture, Security and Compliance workstream",
+      "status": "in_progress",
+      "summary": "No new security/compliance handoff has yet been supplied to this dashboard.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": null,
+      "updatedAt": null,
+      "screens": [],
+      "checks": [],
+      "blockers": [
+        "Awaiting current workstream status and any review findings."
+      ],
+      "nextSteps": [
+        "Provide status, findings, affected screens/flows and evidence paths."
+      ]
+    },
+    {
+      "workstream": "qa",
+      "displayName": "QA / Validation",
+      "owner": "QA and validation contributors",
+      "status": "in_progress",
+      "summary": "Current Phase 0 CI validation is running; results will be reflected only after completion.",
+      "branch": "poc/phase0-technical-validation",
+      "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+      "updatedAt": null,
+      "screens": [],
+      "checks": [
+        {
+          "name": "Foundation checks #87",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256689",
+          "notes": "Required foundation-document checks passed on this SHA."
+        },
+        {
+          "name": "Flutter static analysis",
+          "status": "failed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Only failing job in POC validation #166; widget tests did not run after static analysis failed."
+        },
+        {
+          "name": "Expo",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Passed."
+        },
+        {
+          "name": "Backend",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Passed."
+        },
+        {
+          "name": "PostgreSQL / Redis",
+          "status": "passed",
+          "commit": "fbc9bdcf0c72c8545364b044b1891826092f61f9",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47761256693",
+          "notes": "Passed."
+        },
+        {
+          "name": "Dashboard integration validation #171",
+          "status": "running",
+          "commit": "f2a590a426e6aadb603ad26f587854618a116a2e",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47762234174",
+          "notes": "Documentation/manifest commit validation still in progress."
+        },
+        {
+          "name": "Dashboard HTML validation #172",
+          "status": "running",
+          "commit": "8a4291d425766e62e493478c9e80e301a7bb569a",
+          "url": "https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47762246143",
+          "notes": "Queued at last check."
+        }
+      ],
+      "blockers": [
+        "Need final run conclusions and test artifact links."
+      ],
+      "nextSteps": [
+        "Confirm all run results against exact SHAs and attach screenshots/artifacts."
+      ]
+    }
+  ]
+}

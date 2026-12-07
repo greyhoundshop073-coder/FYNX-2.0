@@ -43,3 +43,13 @@ Use available window dimensions, density, font scale and safe areas rather than 
 
 ## 6. Reference research rule
 Before designing a feature, inspect mature products' interaction conventions for that exact use case, then adapt useful patterns to FYNX. Do not copy competitor branding, fabricate feature parity, add empty tabs, or introduce a feature without real supporting data and a defined user journey.
+
+
+## 7. Current platform and screenshot fidelity (mandatory)
+
+- FYNX 2.0 is a fresh-start product. Old FYNX screens, screenshots, visual dimensions, device profiles and styling are not the visual baseline and must not be copied. Old materials may be inspected only for functional evidence and classified ADOPT / ADAPT / REJECT / INVESTIGATE under the engineering rules.
+- Build against current stable, officially supported Android and Apple SDKs and documented APIs compatible with the selected framework and supported OS range. Pin toolchains, avoid deprecated APIs, and re-check Google Play target API requirements and Apple platform guidance before release. Do not assume beta APIs are production-ready.
+- Respect Android edge-to-edge/system-bar insets, display cutouts, gesture and three-button navigation, adaptive window sizes and fold/unfold. Respect Apple safe areas, Dynamic Island, Dynamic Type, size classes and current platform conventions.
+- Screenshots must come from current named Android Emulator and Xcode Simulator device profiles, with profile, OS/runtime, logical resolution, density/display scale, font scale, orientation and navigation/safe-area settings recorded. Include compact, standard and large profiles; add foldable/tablet profiles where supported.
+- Never use an arbitrary old/small emulator screenshot as the reference for all devices. Never stretch/crop screenshots to make mismatched layouts appear aligned. Review at native dimensions and validate on representative physical devices.
+- No screen passes visual review solely because it resembles a reference screenshot. It must adapt correctly to available window dimensions, safe areas, text scale, keyboard, system UI and real device proportions, with no clipping, drift, overlap or unexplained whitespace.

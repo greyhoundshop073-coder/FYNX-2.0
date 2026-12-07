@@ -1,0 +1,136 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { AddressInfo } from 'node:net';
+import { Pool } from 'pg';
+import { AppModule } from '../src/app.module';
+
+describe('TASK-09 canonical marketplace catalogue API', () => {
+  let app: INestApplication | undefined;
+  let pool: Pool;
+  let baseUrl: string;
+  const schema = `fynx_marketplace_api_${process.pid}_${Date.now()}`;
+  const table = (name: string) => `"${schema}"."${name}"`;
+
+  beforeAll(async () => {
+    if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
+      throw new Error('Refusing marketplace integration tests outside isolated POC PostgreSQL');
+    }
+    process.env.POC_MARKETPLACE_SCHEMA = schema;
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
+    await pool.query(`CREATE SCHEMA "${schema}"`);
+    await pool.query(
+      `CREATE TABLE ${table('listings')} (
+        product_id text PRIMARY KEY,
+        seller_shop_id text NOT NULL,
+        title text NOT NULL,
+        description text NOT NULL,
+        category text NOT NULL,
+        status text NOT NULL CHECK (status IN ('ACTIVE', 'UNLISTED', 'DELETED')),
+        created_at timestamptz NOT NULL DEFAULT now()
+      )`,
+    );
+    await pool.query(
+      `CREATE TABLE ${table('listing_variants')} (
+        variant_id text PRIMARY KEY,
+        product_id text NOT NULL REFERENCES ${table('listings')}(product_id) ON DELETE CASCADE,
+        label text NOT NULL,
+        sku text NOT NULL,
+        price_minor bigint NOT NULL CHECK (price_minor > 0),
+        currency char(3) NOT NULL,
+        available_stock integer NOT NULL CHECK (available_stock >= 0)
+      )`,
+    );
+    await pool.query(
+      `INSERT INTO ${table('listings')}
+       (product_id, seller_shop_id, title, description, category, status, created_at)
+       VALUES
+         ('PRODUCT-A', 'SHOP-A', 'Synthetic blue jacket', 'Synthetic blue jacket listing', 'fashion', 'ACTIVE', '2026-12-01T00:00:00Z'),
+         ('PRODUCT-B', 'SHOP-A', 'Synthetic cotton shirt', 'Synthetic cotton shirt listing', 'fashion', 'ACTIVE', '2026-12-02T00:00:00Z'),
+         ('PRODUCT-HIDDEN', 'SHOP-A', 'Unlisted synthetic item', 'Not available to buyers', 'fashion', 'UNLISTED', '2026-12-03T00:00:00Z')`,
+    );
+    await pool.query(
+      `INSERT INTO ${table('listing_variants')}
+       (variant_id, product_id, label, sku, price_minor, currency, available_stock)
+       VALUES
+         ('VARIANT-A-BLUE', 'PRODUCT-A', 'Blue', 'SKU-A-BLUE', 150000, 'NGN', 2),
+         ('VARIANT-A-LAST', 'PRODUCT-A', 'Limited edition', 'SKU-A-LAST', 180000, 'NGN', 1),
+         ('VARIANT-B-ONE', 'PRODUCT-B', 'Standard', 'SKU-B-ONE', 90000, 'NGN', 5)`,
+    );
+
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    await app.listen(0, '127.0.0.1');
+    const address = app.getHttpServer().address() as AddressInfo;
+    baseUrl = `http://127.0.0.1:${address.port}`;
+  }, 20_000);
+
+  afterAll(async () => {
+    if (app) await app.close();
+    if (pool) {
+      await pool.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => undefined);
+      await pool.end();
+    }
+    delete process.env.POC_MARKETPLACE_SCHEMA;
+  });
+
+  async function get(path: string, token = 'demo-token-user-a'): Promise<Response> {
+    return fetch(`${baseUrl}${path}`, { headers: { authorization: `Bearer ${token}` } });
+  }
+
+  it('returns one canonical PRODUCT-A with authoritative variants and stock', async () => {
+    const response = await get('/poc/marketplace/listings?q=blue&category=fashion');
+    expect(response.status).toBe(200);
+    const result = await response.json() as {
+      items: Array<{ productId: string; sellerShopId: string; variants: Array<{ variantId: string; availableStock: number }> }>;
+      total: number;
+      filters: { query: string; category: string };
+    };
+    expect(result.total).toBe(1);
+    expect(result.filters).toEqual({ query: 'blue', category: 'fashion' });
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].productId).toBe('PRODUCT-A');
+    expect(result.items[0].sellerShopId).toBe('SHOP-A');
+    expect(result.items[0].variants).toEqual([
+      expect.objectContaining({ variantId: 'VARIANT-A-BLUE', availableStock: 2 }),
+      expect.objectContaining({ variantId: 'VARIANT-A-LAST', availableStock: 1 }),
+    ]);
+  });
+
+  it('supports deterministic price sorting and pagination without duplicating variant cards', async () => {
+    const first = await get('/poc/marketplace/listings?sort=price_asc&limit=1&offset=0');
+    const firstPage = await first.json() as { items: Array<{ productId: string; variants: unknown[] }>; total: number };
+    expect(first.status).toBe(200);
+    expect(firstPage.total).toBe(2);
+    expect(firstPage.items).toHaveLength(1);
+    expect(firstPage.items[0].productId).toBe('PRODUCT-B');
+
+    const second = await get('/poc/marketplace/listings?sort=price_asc&limit=1&offset=1');
+    const secondPage = await second.json() as { items: Array<{ productId: string; variants: unknown[] }> };
+    expect(second.status).toBe(200);
+    expect(secondPage.items).toHaveLength(1);
+    expect(secondPage.items[0].productId).toBe('PRODUCT-A');
+  });
+
+  it('returns canonical product detail and excludes unlisted products', async () => {
+    const detail = await get('/poc/marketplace/listings/PRODUCT-A', 'demo-token-user-b');
+    expect(detail.status).toBe(200);
+    await expect(detail.json()).resolves.toMatchObject({
+      productId: 'PRODUCT-A',
+      sellerShopId: 'SHOP-A',
+      title: 'Synthetic blue jacket',
+      variants: expect.arrayContaining([
+        expect.objectContaining({ variantId: 'VARIANT-A-BLUE', priceMinor: 150000, currency: 'NGN', availableStock: 2 }),
+        expect.objectContaining({ variantId: 'VARIANT-A-LAST', priceMinor: 180000, availableStock: 1 }),
+      ]),
+      synthetic: true,
+    });
+    expect((await get('/poc/marketplace/listings/PRODUCT-HIDDEN')).status).toBe(404);
+    expect((await get('/poc/marketplace/listings/PRODUCT-MISSING')).status).toBe(404);
+  });
+
+  it('rejects unsupported sort values and invalid pagination bounds', async () => {
+    expect((await get('/poc/marketplace/listings?sort=popularity')).status).toBe(400);
+    expect((await get('/poc/marketplace/listings?limit=51')).status).toBe(400);
+    expect((await get('/poc/marketplace/listings?offset=-1')).status).toBe(400);
+  });
+});

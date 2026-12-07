@@ -1,0 +1,58 @@
+{
+  "contract": {
+    "id": "PUX-P0-04",
+    "sourceCommit": "def7892d1f93c7b42a21c98608b84a2445969ae2",
+    "status": "proposed",
+    "note": "Shared experimental fixtures only; Project Lead approval of the UX script remains a separate gate."
+  },
+  "users": [
+    {
+      "id": "USER-A",
+      "name": "Amina Demo",
+      "bio": "Synthetic seller and creator account",
+      "posts": ["POST-A1"],
+      "privateResource": "RESOURCE-A"
+    },
+    {
+      "id": "USER-B",
+      "name": "Tunde Demo",
+      "bio": "Synthetic public profile",
+      "publicPosts": ["POST-B1"],
+      "privatePosts": ["POST-B-PRIVATE"]
+    }
+  ],
+  "shop": {
+    "id": "SHOP-A",
+    "owner": "USER-A",
+    "staff": "STAFF-A",
+    "staffRole": "CATALOG_EDITOR",
+    "ownerOnlySetting": "PAYOUT_SETTINGS"
+  },
+  "conversation": {
+    "id": "CONVO-A",
+    "participants": ["USER-A", "USER-B"],
+    "initialMessages": ["Hello from the synthetic conversation"]
+  },
+  "product": {
+    "id": "PRODUCT-A",
+    "seller": "SHOP-A",
+    "variants": [
+      {"id": "blue", "label": "Blue", "stock": 2},
+      {"id": "last-unit", "label": "Limited edition", "stock": 1}
+    ]
+  },
+  "media": [
+    {"id": "MEDIA-A", "kind": "image/jpeg", "sizeBytes": 420000, "valid": true},
+    {"id": "MEDIA-INVALID", "kind": "application/octet-stream", "sizeBytes": 12000000, "valid": false}
+  ],
+  "notification": {
+    "id": "NOTIF-A",
+    "target": "POST-B1"
+  },
+  "sessions": {
+    "valid": "SESSION-VALID",
+    "expired": "SESSION-EXPIRED",
+    "revoked": "SESSION-REVOKED"
+  },
+  "networkProfiles": ["normal", "offline", "reconnect", "delayed-response"]
+}
