@@ -459,3 +459,12 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - Raw artifact: [fynx-poc-queue-benchmark-47707544878](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707544878/artifacts/16011732600).
 - Run: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707544878
 - Remaining: real device/native builds, realtime transport and dispatcher, multi-instance durable sessions, process-kill/DB-restart recovery and broader mobile task acceptance remain unverified. Keep PR #4 draft; do not merge to `main`.
+
+
+## Scroll and feed performance benchmark — required, not yet implemented
+
+- Protocol: `experiments/poc/evidence/SCROLL_PERFORMANCE_VALIDATION.md` (task POC-PERF-01).
+- The current Expo ScrollView and Flutter ListView task labs are not equivalent feed benchmarks.
+- Required next implementation: dedicated, non-nested Feed Performance Lab screens using React Native FlatList/VirtualizedList and Flutter ListView.builder with the same deterministic 300-entry synthetic feed fixture.
+- Required evidence: native profile/release builds, same physical-device workload, frame-time/jank metrics, blank-area observations, memory behavior, 200% text scaling and repeated long-scroll runs.
+- Current status: **NOT YET TESTED**. Existing JS bundle export, static analysis and widget tests do not prove native scrolling performance. See the protocol for exact procedure and acceptance gates.
