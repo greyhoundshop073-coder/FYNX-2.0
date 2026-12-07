@@ -199,3 +199,11 @@ This is a researched, reconciled proposal, not yet a Project Owner-approved chan
 - The POC workflow still has no visible `run-name` containing Phase 0; the Architecture workstream has been directed to add `FYNX PHASE 0 — Isolated Technical POC` to the Actions run display.
 - The Expo, Flutter and Node pins listed in Section 9 have not yet changed in the fetched current POC files. The requested stable-toolchain assessment remains open.
 - These updates do not close Phase 0. Native device validation and complete mobile TASK-01–TASK-12 parity remain outstanding.
+
+
+### 9.2 Exact-head result for POC run #191 (2026-12-07 08:43 UTC)
+
+- Run #191 (`47782636310`) on `881bfc6743e3f3de03d25eb3f3f96e5af09d5119` completed with the Flutter job failing; Expo and backend passed. PostgreSQL/Redis was still running at the time of this check, so no overall pass is claimed.
+- Flutter analysis passed. Three widget tests passed; two Feed Performance Lab widget tests still failed. The route title now appears, but the 300-entry fixture count is absent because the fixture FutureBuilder has not produced data at assertion time; the 200% text test times out in `pumpAndSettle` while the loading indicator continues.
+- Architecture has been asked to fix the fixture-loading/test lifecycle deterministically without weakening assertions, rerun focused/full Flutter tests and then rerun the complete POC workflow.
+- The POC workflow still lacks the required visible Phase 0 run name, and the stable toolchain assessment remains open.
