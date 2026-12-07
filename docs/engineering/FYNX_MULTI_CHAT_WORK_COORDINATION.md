@@ -445,3 +445,9 @@ Scope: static review of the isolated POC and governing documents; not a penetrat
 - **Dependencies:** Existing SessionService.authenticateInTransaction, PostgresPoolService, established NestJS controller/service patterns and the approved TASK-03 script. Synthetic fixture users only; DEC-025 remains the governing boundary.
 - **Verification rule:** Existing Actions runner admission failures remain NOT RUN / UNVERIFIED. No test may be reported as passing unless the relevant command actually executes and its result is inspectable. No merge or deployment.
 - **Claimed:** 2026-12-07T16:40Z. Status: CLAIMED / implementation not yet started; investigation and design handoff inherited from the prior chat.
+
+### POC-TASK03-PROFILE-API-02 — scope addendum — 2026-12-07T16:46Z
+
+- Added CI wiring to the task scope after inspecting the current POC workflow: `.github/workflows/fynx-poc-validation.yml` must explicitly execute `test/profile.api.integration.spec.ts`. The workflow currently runs individual PostgreSQL-backed Jest suites and does not run all `*.spec.ts` tests automatically; without this step, the new TASK-03 suite would be silently omitted.
+- The task branch also owns the new isolated evidence note `experiments/poc/evidence/TASK03_PROFILE_API.md`. No change is made to the shared TASK-01–TASK-12 user script or the Architecture chat's webhook/integrity test files.
+- This is a narrowly scoped CI/evidence extension required to make the TASK-03 test discoverable and auditable; it does not alter other workstream acceptance or POC workflow behavior.
