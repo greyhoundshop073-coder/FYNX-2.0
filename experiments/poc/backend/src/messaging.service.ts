@@ -75,7 +75,7 @@ export class MessagingService {
     this.assertPocMode();
     // Canonicalize at the service boundary so every caller shares the same
     // durable idempotency identity, even if it bypasses the HTTP controller.
-    const idempotencyKey = idempotencyKey.trim();
+    const idempotencyKey = input.idempotencyKey.trim();
     if (!idempotencyKey || idempotencyKey.length > 128) {
       throw new ConflictException('A valid message idempotency key is required');
     }
