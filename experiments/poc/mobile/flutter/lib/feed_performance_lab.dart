@@ -55,6 +55,10 @@ class _FeedPerformanceLabState extends State<FeedPerformanceLab> {
           }
           final fixture = snapshot.data!;
           final entries = fixture['entries'] as List<dynamic>;
+          // Preserve the compact benchmark geometry at normal text size, but
+          // let cards grow at 200% so scaled text is not clipped or overflowed.
+          final itemExtent = _largeText ? 280.0 : 232.0;
+          final cardHeight = itemExtent - 12.0;
           return MediaQuery(
             data: MediaQuery.of(context).copyWith(
               textScaler: TextScaler.linear(_largeText ? 2.0 : 1.0),
@@ -72,18 +76,18 @@ class _FeedPerformanceLabState extends State<FeedPerformanceLab> {
                   child: ListView.builder(
                     key: const ValueKey('feed-performance-list'),
                     itemCount: entries.length,
-                    itemExtent: 232,
+                    itemExtent: _largeText ? null : 232,
                     padding: const EdgeInsets.all(12),
                     itemBuilder: (context, index) {
                       final entry = entries[index] as Map<String, dynamic>;
                       final kind = entry['kind'] as String;
                       return SizedBox(
                         key: ValueKey<String>(entry['id'] as String),
-                        height: 232,
+                        height: itemExtent,
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: SizedBox(
-                            height: 220,
+                            height: cardHeight,
                             child: Card(
                               margin: EdgeInsets.zero,
                               child: Padding(
