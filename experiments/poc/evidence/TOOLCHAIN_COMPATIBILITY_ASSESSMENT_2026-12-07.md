@@ -18,7 +18,7 @@
 | Dart | 3.10.0 (bundled with Flutter 3.38.1) |
 | Expo TypeScript | 5.9.2 |
 
-These versions are exact direct pins, but the repository currently has no committed `package-lock.json` for the Expo or backend npm projects and no committed Flutter `pubspec.lock`. The workflows use `npm install` and `flutter pub get`, so transitive dependency resolution is not reproducible from committed lockfiles. This is a DEC-025 evidence/reproducibility gap and must be closed before treating the toolchain baseline as frozen.
+These versions are exact direct pins. The resolved dependency graphs are now committed in `experiments/poc/backend/package-lock.json`, `experiments/poc/mobile/expo/package-lock.json` and `experiments/poc/mobile/flutter/pubspec.lock`. The workflow enforces the npm lockfiles with `npm ci` and the Flutter lockfile with `flutter pub get --enforce-lockfile`. The lockfiles were generated from the actual pinned CI toolchains; they must be regenerated and reviewed whenever direct dependencies or toolchains change.
 
 ## 2. Latest stable candidates checked on 2026-12-07
 
@@ -51,13 +51,13 @@ If the Project Owner confirms the SDK 58 platform baseline is acceptable, valida
 - expo-status-bar 58.0.5
 - Flutter 3.50.2 stable / Dart 3.14.2
 
-Do not use Expo 59 canary, beta or other prerelease packages for the comparison. Use Expo's `npx expo install --fix` / `npx expo install --check` guidance to align SDK packages, then inspect the resulting diff and exact resolved versions. Generate and commit npm lockfiles for both npm projects and Flutter's pubspec.lock; switch CI to lockfile-enforcing installs (`npm ci` and `flutter pub get --enforce-lockfile`, where supported by the pinned Flutter/Dart version). Run typecheck, Android JS export, Flutter analyze/tests, backend tests and the full POC workflow on the exact upgrade commit. Native Android/iOS builds and physical-device validation remain separate required evidence.
+Do not use Expo 59 canary, beta or other prerelease packages for the comparison. Use Expo's `npx expo install --fix` / `npx expo install --check` guidance to align SDK packages, then inspect the resulting diff and exact resolved versions. Regenerate all three committed lockfiles using the upgraded toolchains and retain lockfile-enforcing CI (`npm ci` and `flutter pub get --enforce-lockfile`). Run typecheck, Android JS export, Flutter analyze/tests, backend tests and the full POC workflow on the exact upgrade commit. Native Android/iOS builds and physical-device validation remain separate required evidence.
 
 ## 5. Decision and remaining work
 
 **Assessment outcome: UPGRADE CANDIDATE IDENTIFIED — NOT YET APPLIED.**
 
-The current POC's pins are internally coherent for their older SDK lines, but they are not the latest stable candidates as of the check date. An immediate blind major upgrade would be unsafe because the target minimum OS/device policy is not yet stated in the POC evidence and the repository lacks committed lockfiles. The next action is to confirm the platform baseline, add reproducible lockfiles, then execute and verify the upgrade as one controlled change. Until then, report the current POC toolchain as pinned-but-outdated and the latest-stable toolchain comparison as incomplete.
+The current POC's pins are internally coherent for their older SDK lines, but they are not the latest stable candidates as of the check date. The three dependency lockfiles are now committed and enforced by CI. An immediate blind major upgrade would still be unsafe because the target minimum OS/device policy is not yet stated in the POC evidence. The next action is to confirm the platform baseline, then execute and verify the candidate SDK upgrade as one controlled change. Until then, report the current POC toolchain as pinned-but-outdated and the latest-stable toolchain comparison as incomplete.
 
 ## 6. Sources checked
 
