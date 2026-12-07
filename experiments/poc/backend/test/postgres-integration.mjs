@@ -47,6 +47,12 @@ async function reserveOnce(idempotencyKey, sku) {
       await client.query('ROLLBACK');
       return 'unavailable';
     }
+    // Audit evidence commits atomically with the inventory reservation.
+    await client.query(
+      `INSERT INTO ${q('reservation_audit')} (idempotency_key, sku, available_after)
+       VALUES ($1, $2, $3)`,
+      [idempotencyKey, sku, updated.rows[0].available],
+    );
     await client.query('COMMIT');
     return 'reserved';
   } catch (error) {
@@ -103,6 +109,12 @@ async function main() {
       idempotency_key text PRIMARY KEY,
       sku text NOT NULL REFERENCES ${q('inventory')}(sku)
     )`);
+    await pool.query(`CREATE TABLE ${q('reservation_audit')} (
+      idempotency_key text PRIMARY KEY REFERENCES ${q('reservations')}(idempotency_key),
+      sku text NOT NULL REFERENCES ${q('inventory')}(sku),
+      available_after integer NOT NULL CHECK (available_after >= 0),
+      recorded_at timestamptz NOT NULL DEFAULT now()
+    )`);
     await pool.query(`CREATE TABLE ${q('event_receipts')} (event_key text PRIMARY KEY, payload_hash text NOT NULL)`);
     await pool.query(`CREATE TABLE ${q('effect_counter')} (id integer PRIMARY KEY CHECK (id = 1), effect_count integer NOT NULL CHECK (effect_count >= 0))`);
     await pool.query(`INSERT INTO ${q('inventory')} (sku, available) VALUES ('final-unit', 1), ('out-of-stock', 0)`);
@@ -119,6 +131,23 @@ async function main() {
     assert.equal(stock.rows[0].available, 0);
     const reservationCount = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservations')}`);
     assert.equal(reservationCount.rows[0].count, 1);
+    const audit = await pool.query(
+      `SELECT a.idempotency_key, a.sku, a.available_after, r.idempotency_key AS reservation_key
+       FROM ${q('reservation_audit')} a
+       JOIN ${q('reservations')} r USING (idempotency_key)`,
+    );
+    assert.equal(audit.rowCount, 1, 'the committed reservation must have exactly one audit row');
+    assert.deepEqual(audit.rows[0], {
+      idempotency_key: winnerKey,
+      sku: 'final-unit',
+      available_after: 0,
+      reservation_key: winnerKey,
+    });
+    assert.equal(
+      (await pool.query(`SELECT count(*)::int AS count FROM ${q('reservation_audit')} WHERE idempotency_key = $1`, [winnerKey])).rows[0].count,
+      1,
+      'duplicate replay must not create another audit row',
+    );
     process.stdout.write('PASS PostgreSQL transactional inventory: 40 concurrent attempts, exactly one reservation, duplicate replay suppressed\n');
 
     await pool.query(`INSERT INTO ${q('inventory')} (sku, available) VALUES ('other-sku', 5)`);
@@ -134,6 +163,10 @@ async function main() {
     assert.equal(await reserveOnce('no-stock-request', 'out-of-stock'), 'unavailable');
     const rolledBack = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservations')} WHERE idempotency_key = 'no-stock-request'`);
     assert.equal(rolledBack.rows[0].count, 0, 'failed reservation must not leave an idempotency record');
+    const failedAudit = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservation_audit')} WHERE idempotency_key = 'no-stock-request'`);
+    assert.equal(failedAudit.rows[0].count, 0, 'failed reservation must not leave an audit record');
+    const auditTotal = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservation_audit')}`);
+    assert.equal(auditTotal.rows[0].count, 1, 'only the committed reservation may have an audit row');
     process.stdout.write('PASS PostgreSQL rollback: failed reservation leaves no reservation/idempotency row\n');
 
     const eventResults = await Promise.all(Array.from({ length: 40 }, () => applyEventOnce('webhook-event-1', { type: 'payment.succeeded', amountMinor: 1250, currency: 'NGN' })));
