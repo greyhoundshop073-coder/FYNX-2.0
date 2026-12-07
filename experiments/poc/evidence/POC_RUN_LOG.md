@@ -578,3 +578,18 @@ Earlier failed runs #191, #194–#197 remain historical failures and are not rew
 - Latest stable candidates identified: Node 26.14.0 LTS; Expo 58.1.1 / React Native 0.88.1 / React 19.3.0 / expo-status-bar 58.0.5; Flutter 3.50.2 / Dart 3.14.2. The upgrade was not applied blindly because Expo SDK 58 changes Android/iOS minimum platform requirements and the intended minimum-device policy is not yet confirmed.
 - No committed npm lockfiles exist for the Expo/backend projects and no Flutter pubspec.lock exists. Transitive dependency reproducibility remains an explicit blocker before the toolchain baseline can be frozen.
 - Native Android release/profile builds, native iOS builds, physical-device frame/jank/memory/thermal traces, image decode/transfer profiling and visual screenshot evidence remain UNTESTED/BLOCKED. This CI pass does not establish native scrolling performance or select Expo/Flutter.
+
+
+## Dependency lockfile remediation — 2026-12-07
+
+The DEC-025 dependency reproducibility gap identified during POC-PERF-01 was corrected:
+
+- Backend npm lockfile: experiments/poc/backend/package-lock.json — commit 9a79d81421b7e7bee91fae9aa1083ac46545fa81.
+- Expo npm lockfile: experiments/poc/mobile/expo/package-lock.json — commit 23a5ae611aa25ac7a8fc2274a8b7a01947972c5b.
+- Flutter lockfile: experiments/poc/mobile/flutter/pubspec.lock — commit bc629504f112ff3a7b64d21ddbd53cd9f84a9643.
+- CI enforcement: workflow commit f200915ad8015e339cd4a2f3c2a27929b0607583 changes all npm installs to npm ci, uses the backend package-lock as the setup-node cache key, and changes Flutter resolution to flutter pub get --enforce-lockfile.
+- Lockfiles were exported from the actual CI dependency-resolution steps using the current pinned Node/npm and Flutter/Dart toolchains; no dependency versions were guessed or manually synthesized.
+- README refresh: 8bf60c5c3a83579f50647e8d3ecf399821b2a876.
+- Toolchain assessment refresh: 69d2e2a18a91798825daff3fd0faa3f5c549b054.
+
+The temporary lockfile-export steps in the workflow were removed after the lockfiles were committed. The final exact-head CI run must confirm npm ci and --enforce-lockfile succeed for all jobs before this remediation is marked validated.
