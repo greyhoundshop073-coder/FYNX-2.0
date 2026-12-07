@@ -1,8 +1,8 @@
 # FYNX 2.0 — Master Numbered Delivery Roadmap
 
-**Version:** 1.0 proposal  
+**Version:** 1.0 approved  
 **Date:** 2026-12-07  
-**Status:** PROPOSED — pending Project Owner approval  
+**Status:** APPROVED — Project Owner approval received 2026-12-07  
 **Authority:** Project Owner approves phase gates; Project Lead maintains the canonical roadmap, task register and evidence review.
 
 > **One phase at a time.** The active phase is the only phase the team may claim as current. Workstreams may work in parallel inside that phase when ownership and interfaces are clear, but no workstream may advance the project to a later phase. A phase closes only after every mandatory task, acceptance criterion and evidence requirement has passed review and the Project Owner approves the gate.
