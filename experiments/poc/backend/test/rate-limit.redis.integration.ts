@@ -176,6 +176,7 @@ async function main(): Promise<void> {
         keyPrefix: PREFIX,
       }),
     );
+    await offline.onModuleDestroy();
   });
 
   await check('local-degrade policy still enforces a limit and marks the response', async () => {
@@ -193,6 +194,7 @@ async function main(): Promise<void> {
     const blocked = await degraded.reserve(`${PREFIX}:degrade`, 2, 60_000, options);
     assert.equal(blocked.allowed, false, 'degraded mode must still refuse the third request');
     assert.equal(resolveFailurePolicy(undefined, { POC_RATE_LIMIT_REDIS_FAILURE_POLICY: 'local-degrade' }), 'local-degrade');
+    await degraded.onModuleDestroy();
   });
 
   const restartPort = 6401;
@@ -268,3 +270,10 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+// Watchdog: a stalled Redis client must fail the suite instead of hanging CI.
+const watchdog = setTimeout(() => {
+  process.stderr.write('redis rate-limit integration: timed out\n');
+  process.exit(1);
+}, 90_000);
+watchdog.unref();
