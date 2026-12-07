@@ -12,7 +12,8 @@ export class PaymentWebhookController {
   receive(
     @Req() request: RawBodyRequest<IncomingMessage>,
     @Headers('x-fynx-poc-signature') signature?: string,
+    @Headers('x-fynx-poc-timestamp') timestamp?: string,
   ) {
-    return this.payments.receive(request.rawBody, signature);
+    return this.payments.receive(request.rawBody, signature, timestamp);
   }
 }
