@@ -27,6 +27,11 @@ jobs:
         run: node --version && npm --version
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Export backend lockfile for repository pinning
+        run: |
+          echo "FYNX_BACKEND_LOCKFILE_BEGIN"
+          base64 -w 3000 package-lock.json
+          echo "FYNX_BACKEND_LOCKFILE_END"
       - name: Typecheck
         run: npm run typecheck
       - name: Security unit tests
@@ -121,6 +126,11 @@ jobs:
         name: Capture toolchain
       - run: npm install --no-audit --no-fund
         name: Install dependencies
+      - name: Export Expo lockfile for repository pinning
+        run: |
+          echo "FYNX_EXPO_LOCKFILE_BEGIN"
+          base64 -w 3000 package-lock.json
+          echo "FYNX_EXPO_LOCKFILE_END"
       - run: npm run typecheck
         name: Typecheck
       - run: npm run export:android
@@ -140,6 +150,11 @@ jobs:
         name: Capture toolchain
       - run: flutter pub get
         name: Resolve packages
+      - name: Export Flutter lockfile for repository pinning
+        run: |
+          echo "FYNX_FLUTTER_LOCKFILE_BEGIN"
+          base64 -w 3000 pubspec.lock
+          echo "FYNX_FLUTTER_LOCKFILE_END"
       - run: flutter analyze
         name: Static analysis
       - run: flutter test
