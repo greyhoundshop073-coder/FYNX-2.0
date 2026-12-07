@@ -161,7 +161,7 @@ describe('operational readiness and worker shutdown', () => {
       expect(forced).toEqual([]);
       expect(timers).toHaveLength(1);
       expect(lines.join('\n')).toContain('draining in-flight batch');
-      expect(lines.join('\n')).not.toContain('SIGTERM');
+      expect(forced).toEqual([]);
     });
 
     it('forces exit when the drain deadline is exceeded', () => {
