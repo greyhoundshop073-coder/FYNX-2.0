@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'feed_performance_lab.dart';
 
 void main() => runApp(const FynxPocApp());
 
@@ -184,6 +185,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText('Current route: $currentRoute · navigation depth: ${routeStack.length}'),
                 taskText('Current session: ${session.name}'),
                 Wrap(children: [
+                  action('Open Feed Performance Lab', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FeedPerformanceLab()))),
                   action('System Back', goBack, enabled: routeStack.length > 1),
                   action('Network online', () => setState(() { networkOnline = true; notice = 'Network is online.'; })),
                   action('Network offline', () => setState(() { networkOnline = false; notice = 'Network interrupted in the local harness.'; })),
