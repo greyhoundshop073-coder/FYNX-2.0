@@ -898,6 +898,7 @@ The dispatcher previously claimed up to the configured batch size in one SQL tra
 - `e147835c5445695f8c789b98f84b2c0b381d646f`: added the initial slow-handler heartbeat regression.
 - `9ce3c464e360c06f42a97f1d1b5b968697f23c1a`: added the second regression proving an unstarted event remains claimable by another worker rather than being pre-reserved in a sequential batch.
 - `9c99698d360f3e0edb4f9aa7f5a8d7447b0c34ca` and `dd306bb3cdc322a443d074a85bed128f217c1482`: bounded the handler-start waits and clear their timers on both success and failure.
+- `95a5f848ff2c2eed07c0e96ea65be3da5e6257ac`: normalized the new test's success output to use a real newline.
 
 ### Regression cases added
 
@@ -911,6 +912,7 @@ Both tests use bounded handler-start timeouts. Existing outbox integration cases
 ### Verification actually performed
 
 - Current branch source and test files were fetched again after the commits; structural checks confirmed one-at-a-time claiming, token-bound ownership renewal, heartbeat scheduling, heartbeat cleanup in `finally`, conditional acknowledgement and both regression scenarios.
+- The existing PostgreSQL/Redis CI job already invokes `npm run test:outbox`; the new PostgreSQL regressions are included in that command without changing or bypassing the workflow.
 - A local Node.js fake-store simulation passed both temporal cases: (a) a 6.5-second handler retained a 5-second lease, the competing worker claimed zero and the event was acknowledged after one attempt; (b) a second worker claimed the next event while worker A was still handling the first, with one claim and one acknowledgement per event.
 - These fake-store simulations do **not** exercise PostgreSQL row locking, real timer/DB scheduling under load, or the NestJS package.
 - The PostgreSQL integration test, full backend TypeScript build, Jest suite and exact-head runner-backed workflow were **not executed in this environment**. Do not report this regression as PostgreSQL-verified or mark the wider reliability POC complete.
@@ -923,5 +925,5 @@ Claiming one event at a time adds database round trips compared with reserving a
 
 - All changes remain inside the DEC-025 synthetic POC; no production credential, provider, customer data or live money movement was introduced.
 - PR #4 remains draft/open and unmerged.
-- Current technical branch head before this evidence-only update: `dd306bb3cdc322a443d074a85bed128f217c1482`.
+- Current technical branch head before this evidence-only update: `95a5f848ff2c2eed07c0e96ea65be3da5e6257ac`.
 - Outbox lease ownership correction: **IMPLEMENTED / LOCAL SIMULATION PASS / POSTGRESQL REGRESSION TEST ADDED BUT NOT RUN**.
