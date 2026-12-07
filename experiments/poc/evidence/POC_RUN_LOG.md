@@ -650,3 +650,12 @@ Commits:
 - The iOS job label now explicitly says simulator builds; it does not imply a physical iPhone build or device test.
 - Workflow hardening commits: `4d0064c457672f9e1a201bf04c7fab64394fec5c` (OS font scale), `a2c1055b29868d75963cdcf212b857787ef1c6a0` (verifier guard), `31196c20d459ebfb98648da2d20e59aed59c00ce` (simulator-only label), `00a1d1226e4477f57c51e10f04db27f186c98e8c` (artifact output path), `3666ea7d6c6a3f94bc999a4b5df359b2649ebcea` (assertion correction), `d26364f00b8389380c6277407a79257f4450f178` (exact-head validation trigger).
 - Exact-head workflow run #232 (`47793495468`) is queued for the full current implementation and workflow. Older runs #216, #219, #225 and #228 remain historical and retain their original failures; the latest exact-head result is the acceptance evidence.
+
+
+### Expo system-font-scale double-scaling correction
+
+A follow-up source review caught a second-order accessibility issue: the first OS font-scale integration reused the in-lab largeText styling flag. On a device already set to 200% system text, that would have applied an additional 2x style multiplier. Corrected the implementation to separate:
+- expandedLayout = inLabToggle || fontScale >= 1.8 for variable-height rows and disabling getItemLayout;
+- largeText (in-lab demo toggle only) for manually doubling styles when the OS is at normal scale. Native OS font scaling is left to React Native and is not multiplied again.
+
+Regression contract now asserts the separate flags and the OS threshold. Commits: 526797f4a9a87aa486f514b32d27bee719bcf957 and 5420a09ad446a3cbe01dd14d734251058a761e88. These latest source/test changes require the next exact-head run; do not claim verification from #232, which predates this correction.
