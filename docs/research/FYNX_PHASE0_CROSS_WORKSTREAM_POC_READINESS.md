@@ -274,3 +274,32 @@ This dated addendum supersedes the run #259 snapshot in Section 11 where it conf
 - PR #8 is open/draft/unmerged, latest head `4918a5c8758671139c19bb82e521917090720846`.
 - The PR includes the append-only DEC-029 status reconciliation in the phased-delivery audit and corrected broken relative links in root `FYNX_READ_FIRST.md`.
 - Repository-tree validation confirms all 10 relative Markdown links in `FYNX_READ_FIRST.md` resolve to existing files. No merge has been performed.
+
+ 
+---
+
+## 15. Approved POC task coverage map — 2026-12-07T13:26Z
+
+
+ 
+## Approved POC task coverage map — TASK-01–TASK-12
+
+The shared user-task script is the exact approved baseline on Product/UX PR #1 and is also copied into the POC branch. PR #1 remains draft/open; approval of the task script does not approve the broader route/journey proposal. The script is not yet on `main`; canonical adoption is a separate Project Lead decision. PR #1 handoff comment: #7483465342.
+
+| Task | Approved user task | Current POC evidence | Status |
+|---|---|---|---|
+| TASK-01 | Sign in and recover session | Synthetic bearer-session fixtures, session lookup/revocation; no real sign-in, recovery or identity provider flow | PARTIAL |
+| TASK-02 | Navigate Home to profile and return | No complete API-backed navigation journey or verified route-state evidence | NOT VERIFIED |
+| TASK-03 | Open and edit own profile | No profile persistence/API slice found in POC backend | NOT IMPLEMENTED |
+| TASK-04 | Select media, preview and recover upload | No media upload authorization, storage lifecycle or recovery API found | NOT IMPLEMENTED |
+| TASK-05 | Create and publish a social post | No social-post/feed API slice found | NOT IMPLEMENTED |
+| TASK-06 | One-to-one message, reconnect and deduplicate | Authenticated HTTP messaging, membership checks, idempotency and transactional outbox; no live WebSocket reconnect/offline delivery proof | PARTIAL |
+| TASK-07 | Deep link to a notification target | No notification delivery/deep-link routing implementation found | NOT IMPLEMENTED |
+| TASK-08 | Switch personal/business acting identity | Server-authoritative personal/shop identity selection and role checks; complete mobile journey not verified | PARTIAL |
+| TASK-09 | Marketplace product detail and contextual chat | Catalogue search/detail and product-context conversation authorization; no listing write, checkout or order/payment workflow | PARTIAL |
+| TASK-10 | Atomic inventory reservation under contention | PostgreSQL reservation/invariant test harness; no order lifecycle API or complete inventory workflow | PARTIAL |
+| TASK-11 | Permission denial and revoked access | Session revocation and private-resource authorization/revocation tests; not a complete cross-resource end-to-end proof | PARTIAL |
+| TASK-12 | Large text, accessibility and responsive navigation | No complete device/resolution/accessibility evidence for the approved journey | NOT VERIFIED |
+
+This map is a code-and-document inspection result, not a passing test report. Runs #260 and #261 executed zero application steps, so the new/changed tests are still NOT RUN. Product/UX retains ownership of the user-facing acceptance criteria; Architecture/Backend may add technical assertions but must not rewrite the task script.
+
