@@ -128,7 +128,32 @@ export class SessionService implements OnModuleInit {
     }
     return { revoked: true };
   }
+  /**
+   * Read a private resource for its owner.
+   *
+   * With persistent session storage the authorization check runs inside a
+   * transaction that holds the session row lock (FOR SHARE), so a concurrent
+   * revokeCurrentSession cannot commit between the ownership check and the
+   * read. Without that lock the check was a plain TOCTOU window.
+   */
   async getPrivateResource(ownerId: string, token: string | undefined) {
+    if (this.persistent && this.database) {
+      const client = await this.database.pool.connect();
+      try {
+        await client.query('BEGIN');
+        const session = await this.authenticateInTransaction(client, token);
+        if (session.subjectId !== ownerId) {
+          throw new UnauthorizedException('Resource is not accessible to this principal');
+        }
+        await client.query('COMMIT');
+        return { ownerId, resourceId: `private-${ownerId}`, synthetic: true };
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
     const session = await this.authenticate(token);
     if (session.subjectId !== ownerId) throw new UnauthorizedException('Resource is not accessible to this principal');
     return { ownerId, resourceId: `private-${ownerId}`, synthetic: true };

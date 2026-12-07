@@ -94,7 +94,7 @@ describe('outbox worker recovery loop', () => {
 
     const stats = await runOutboxWorkerLoop({
       dispatch: async () => {
-        if (stats_ref() > 2) stop = true;
+        if (sleeps.length >= 3) stop = true;
         return { claimed: 0 };
       },
       shouldStop: () => stop,
@@ -102,10 +102,8 @@ describe('outbox worker recovery loop', () => {
       idleDelayMs: 250,
     });
 
-    function stats_ref() { return sleeps.length; }
-
-    expect(stats.idleIterations).toBeGreaterThan(0);
-    expect(sleeps.every((ms) => ms === 250)).toBe(true);
+    expect(stats.idleIterations).toBe(4);
+    expect(sleeps).toEqual([250, 250, 250, 250]);
   });
 
   it('treats a malformed dispatch result as a retryable failure', async () => {
