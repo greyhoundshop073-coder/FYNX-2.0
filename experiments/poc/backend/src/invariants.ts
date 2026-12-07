@@ -36,6 +36,99 @@ export function verifyWebhookSignature(
   return supplied.length === expected.length && timingSafeEqual(expected, supplied);
 }
 
+/**
+ * Signed-timestamp webhook protection.
+ *
+ * The signature covers `${timestamp}.${rawBody}` so a captured signature
+ * cannot be replayed against a different timestamp, and a timestamp outside
+ * the accepted window is refused before any state is read or written.
+ */
+export const DEFAULT_WEBHOOK_MAX_SKEW_SECONDS = 300;
+export const MIN_WEBHOOK_MAX_SKEW_SECONDS = 30;
+export const MAX_WEBHOOK_MAX_SKEW_SECONDS = 3_600;
+
+export type WebhookRejectionReason =
+  | 'signature_invalid'
+  | 'timestamp_missing'
+  | 'timestamp_invalid'
+  | 'timestamp_expired'
+  | 'timestamp_future'
+  | 'payload_invalid'
+  | 'payload_conflict';
+
+export type WebhookSignatureCheck = {
+  ok: boolean;
+  reason?: WebhookRejectionReason;
+  signedAtMs: number | null;
+  skewMs: number | null;
+};
+
+/** Bounded configuration: an unbounded skew window would defeat replay defence. */
+export function resolveWebhookMaxSkewSeconds(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.POC_WEBHOOK_MAX_SKEW_SECONDS;
+  if (raw === undefined || raw.trim() === '') return DEFAULT_WEBHOOK_MAX_SKEW_SECONDS;
+  const parsed = Number(raw);
+  if (
+    !Number.isInteger(parsed) ||
+    parsed < MIN_WEBHOOK_MAX_SKEW_SECONDS ||
+    parsed > MAX_WEBHOOK_MAX_SKEW_SECONDS
+  ) {
+    throw new Error(
+      `POC_WEBHOOK_MAX_SKEW_SECONDS must be an integer between ${MIN_WEBHOOK_MAX_SKEW_SECONDS} and ${MAX_WEBHOOK_MAX_SKEW_SECONDS}`,
+    );
+  }
+  return parsed;
+}
+
+export function webhookSignaturePayload(rawBody: Buffer | string, timestamp: string): Buffer {
+  const body = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(rawBody, 'utf8');
+  return Buffer.concat([Buffer.from(`${timestamp}.`, 'utf8'), body]);
+}
+
+export function verifyTimestampedWebhookSignature(
+  rawBody: Buffer | string,
+  signature: string | undefined,
+  timestamp: string | undefined,
+  secret: string | undefined,
+  maxSkewSeconds: number,
+  nowMs: number = Date.now(),
+): WebhookSignatureCheck {
+  if (!signature || !secret) {
+    return { ok: false, reason: 'signature_invalid', signedAtMs: null, skewMs: null };
+  }
+  if (timestamp === undefined || timestamp.trim() === '') {
+    return { ok: false, reason: 'timestamp_missing', signedAtMs: null, skewMs: null };
+  }
+  const normalized = timestamp.trim();
+  if (!/^\d{1,12}$/.test(normalized)) {
+    return { ok: false, reason: 'timestamp_invalid', signedAtMs: null, skewMs: null };
+  }
+  const signedAtMs = Number(normalized) * 1000;
+  if (!Number.isSafeInteger(signedAtMs)) {
+    return { ok: false, reason: 'timestamp_invalid', signedAtMs: null, skewMs: null };
+  }
+  const skewMs = nowMs - signedAtMs;
+  const toleranceMs = maxSkewSeconds * 1000;
+  if (skewMs > toleranceMs) {
+    return { ok: false, reason: 'timestamp_expired', signedAtMs, skewMs };
+  }
+  if (skewMs < -toleranceMs) {
+    return { ok: false, reason: 'timestamp_future', signedAtMs, skewMs };
+  }
+  const match = /^sha256=([a-f0-9]{64})$/i.exec(signature.trim());
+  if (!match) {
+    return { ok: false, reason: 'signature_invalid', signedAtMs, skewMs };
+  }
+  const expected = createHmac('sha256', secret)
+    .update(webhookSignaturePayload(rawBody, normalized))
+    .digest();
+  const supplied = Buffer.from(match[1], 'hex');
+  const valid = supplied.length === expected.length && timingSafeEqual(expected, supplied);
+  return valid
+    ? { ok: true, signedAtMs, skewMs }
+    : { ok: false, reason: 'signature_invalid', signedAtMs, skewMs };
+}
+
 /** In-memory unit-test registry; durable receipt handling is tested separately. */
 export class SyntheticWebhookRegistry {
   private readonly processed = new Map<string, string>();
