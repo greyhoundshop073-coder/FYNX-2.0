@@ -94,6 +94,18 @@ export class OutboxDispatcher {
     return result.rowCount === 1;
   }
 
+  /** Extend the single in-flight event's lease while its handler is running. */
+  private async renewLease(event: OutboxEvent, leaseSeconds: number): Promise<boolean> {
+    const result = await this.database.pool.query(
+      `UPDATE ${this.outboxTable}
+       SET locked_until = now() + ($3::int * interval '1 second')
+       WHERE id = $1 AND lock_token = $2 AND published_at IS NULL
+       RETURNING id`,
+      [event.id, event.lock_token, leaseSeconds],
+    );
+    return result.rowCount === 1;
+  }
+
   private async releaseForRetry(event: OutboxEvent, error: unknown): Promise<void> {
     const delaySeconds = Math.min(300, 2 ** Math.min(event.attempts, 8));
     const message = (error instanceof Error ? error.message : String(error)).slice(0, 1000);
@@ -134,12 +146,39 @@ export class OutboxDispatcher {
     this.assertPocMode();
     const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 20)));
     const leaseSeconds = Math.max(5, Math.min(300, Math.floor(options.leaseSeconds ?? 30)));
-    const events = await this.claim(limit, leaseSeconds);
+    let claimed = 0;
     let delivered = 0;
     let failed = 0;
     let lostLease = 0;
 
-    for (const event of events) {
+    // Claim one event immediately before handling it. Claiming a whole batch
+    // and then processing sequentially lets later leases expire while those
+    // events are still waiting in this worker's local array.
+    for (let index = 0; index < limit; index += 1) {
+      const [event] = await this.claim(1, leaseSeconds);
+      if (!event) break;
+      claimed += 1;
+
+      // Confirm this worker still owns the claim before starting any external
+      // side effect. A competing worker may have reclaimed an expired lease.
+      if (!(await this.renewLease(event, leaseSeconds))) {
+        lostLease += 1;
+        continue;
+      }
+
+      // Keep long-running handlers leased. If the database becomes unavailable,
+      // this heartbeat may fail; the conditional acknowledgement below remains
+      // authoritative and the consumer must still be idempotent on eventKey.
+      let heartbeatInFlight = false;
+      const heartbeatIntervalMs = Math.max(1000, Math.floor((leaseSeconds * 1000) / 3));
+      const heartbeat = setInterval(() => {
+        if (heartbeatInFlight) return;
+        heartbeatInFlight = true;
+        void this.renewLease(event, leaseSeconds)
+          .catch(() => false)
+          .finally(() => { heartbeatInFlight = false; });
+      }, heartbeatIntervalMs);
+
       try {
         await handler({
           eventKey: event.event_key,
@@ -152,8 +191,10 @@ export class OutboxDispatcher {
       } catch (error) {
         await this.releaseForRetry(event, error);
         failed += 1;
+      } finally {
+        clearInterval(heartbeat);
       }
     }
-    return { claimed: events.length, delivered, failed, lostLease };
+    return { claimed, delivered, failed, lostLease };
   }
 }
