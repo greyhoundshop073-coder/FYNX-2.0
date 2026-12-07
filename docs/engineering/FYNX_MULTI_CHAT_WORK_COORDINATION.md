@@ -134,6 +134,15 @@ Every chat handoff must state:
 - No Product/UX or Project Lead-owned requirements/governance files, no POC-PERF-01 mobile files, no production services, no real customer data, no live payments, and no merge to main.
 - Claimed 2026-12-07T09:18+01:00.
 
+### POC-TASK10-AUDIT-01 completion record — 2026-12-07
+
+- Implementation/test commit: `929a3bf8e2a1fdf615349ea2ce375748a0bfc7b2` on `poc/phase0-technical-validation`.
+- Changed file: `experiments/poc/backend/test/postgres-integration.mjs`.
+- Added a reservation-audit table to the disposable integration schema and insert audit rows in the same transaction as inventory decrement/reservation commit.
+- Regression checks verify one audit row for the sole successful winner, no additional audit row on same-key replay, no audit row for unavailable stock/rolled-back reservation, and audit/reservation join consistency.
+- Run #186 (`47780573082`) executed the exact implementation commit and its PostgreSQL transactional/idempotency integration step passed. The overall run failed later in Flutter widget tests, unrelated to this backend change.
+- No new inventory engine, checkout, payment, production data or production services were introduced.
+
 
 ### POC-TASK11-SECURITY-01 startup declaration — 2026-12-07
 
