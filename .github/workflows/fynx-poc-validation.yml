@@ -87,6 +87,8 @@ jobs:
         run: npm run test:messaging
       - name: NestJS messaging HTTP API integration tests
         run: npm run test:messaging-api
+      - name: PostgreSQL transactional outbox claim, retry and crash-recovery integration tests
+        run: npm run test:outbox
       - name: PostgreSQL durable session revocation and restart integration tests
         run: npm run test:session-persistence
       - name: PostgreSQL double-entry ledger integrity integration tests
