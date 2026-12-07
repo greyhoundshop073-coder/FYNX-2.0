@@ -11,6 +11,7 @@ process.env.POC_MESSAGING_SCHEMA = schema;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 20 });
 const q = (name: string) => `"${schema}"."${name}"`;
 const dispatcher = new OutboxDispatcher({ pool } as never);
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function seed(eventKey: string, payload: Record<string, unknown> = {}) {
   await pool.query(
@@ -158,6 +159,32 @@ async function main() {
     assert.equal(unacknowledged.rows[0].published_at, null);
     assert.match(unacknowledged.rows[0].last_error, /different event data/);
     process.stdout.write('PASS inbox conflict: duplicate key with conflicting data is rejected without overwrite or acknowledgement\\n');
+
+    // A handler longer than the original lease must keep its claim. A second
+    // worker must not duplicate the effect while the first worker is still active.
+    await pool.query(`UPDATE ${q('outbox')} SET available_at=now()+interval '1 hour' WHERE event_key='worker-inbox-conflict'`);
+    await seed('lease-heartbeat');
+    let markHandlerStarted!: () => void;
+    const handlerStarted = new Promise<void>((resolve) => { markHandlerStarted = resolve; });
+    const firstWorkerPromise = dispatcher.dispatchBatch(async (event) => {
+      assert.equal(event.eventKey, 'lease-heartbeat');
+      markHandlerStarted();
+      await pause(6500);
+    }, { limit: 1, leaseSeconds: 5 });
+    await handlerStarted;
+    await pause(5500);
+    let secondHandlerCalled = false;
+    const secondWorker = await dispatcher.dispatchBatch(async () => {
+      secondHandlerCalled = true;
+    }, { limit: 1, leaseSeconds: 5 });
+    assert.equal(secondWorker.claimed, 0, 'the in-flight event lease must be renewed before expiry');
+    assert.equal(secondHandlerCalled, false, 'a second worker must not run the same event handler');
+    const firstWorker = await firstWorkerPromise;
+    assert.equal(firstWorker.delivered, 1);
+    const heartbeatState = await pool.query(`SELECT attempts,published_at FROM ${q('outbox')} WHERE event_key='lease-heartbeat'`);
+    assert.equal(heartbeatState.rows[0].attempts, 1);
+    assert.ok(heartbeatState.rows[0].published_at);
+    process.stdout.write('PASS outbox lease heartbeat: slow handler retains ownership and is not concurrently reclaimed\\n');
 
     process.stdout.write('POSTGRES_OUTBOX_DISPATCHER_RESULT=PASS\n');
   } finally {
