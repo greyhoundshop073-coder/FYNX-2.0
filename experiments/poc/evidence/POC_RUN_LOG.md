@@ -1026,3 +1026,25 @@ Claiming one event at a time adds database round trips compared with reserving a
 
 - Change remains inside the DEC-025 isolated synthetic marketplace POC.
 - No live currency conversion, payment, real seller data, production provider, cloud resource or production deployment was introduced.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 / TASK-09 BIGINT serialization correction — 2026-12-07
+
+### Implementation
+
+- Source fix: `163093398568120183f5c30a28908ae7c86666ba`.
+- Root cause: converting `variant.priceMinor` to a string in TypeScript happened **after** PostgreSQL JSONB numeric values had been parsed by node-postgres into JavaScript `Number`. Values above `Number.MAX_SAFE_INTEGER` could therefore already be rounded.
+- Both Marketplace SQL projections now cast `variant.price_minor::text` before `jsonb_build_object` encodes the result: the catalogue search response and the canonical product-detail response.
+- Extended the existing TASK-09 PostgreSQL API regression to assert the exact `9007199254740993` value through both search and detail. The fixture already contains this value.
+
+### Verification and limitations
+
+- Exact source commit diff reviewed: both JSON projections use the SQL text cast; no uncast `priceMinor` projection remains.
+- A local Node.js 22.16.0 runtime reproduction confirmed the failure mechanism: parsing a JSON numeric `9007199254740993` yields `9007199254740992`, while parsing the JSON string preserves `9007199254740993`.
+- The PostgreSQL-backed Marketplace API integration test, backend TypeScript/Jest suite and exact-head CI have **NOT RUN** for this correction. The previous GitHub Actions runner-initialization blocker remains unresolved; no empty/no-step run is being treated as a test result.
+- Classification: **IMPLEMENTED / DIFF-REVIEWED / REGRESSION-ASSERTION-ADDED / JSON-PARSER-SEMANTICS-REPRODUCED / POSTGRES-EXECUTION-UNVERIFIED**. This is not a PostgreSQL integration pass.
+
+### Scope
+
+- DEC-025 synthetic POC only. No live provider, real customer data, production service, paid resource, production deployment or merge to `main`.
+- PR #4 remains draft/open/unmerged.

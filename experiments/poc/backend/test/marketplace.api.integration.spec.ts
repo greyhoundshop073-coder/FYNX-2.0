@@ -169,6 +169,16 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
     expect(highValueListing.variants).toEqual(expect.arrayContaining([
       expect.objectContaining({ variantId: 'VARIANT-B-HUGE', priceMinor: '9007199254740993' }),
     ]));
+
+    const highValueSearch = await get('/poc/marketplace/listings?sort=newest&category=fashion');
+    expect(highValueSearch.status).toBe(200);
+    const highValueSearchBody = await highValueSearch.json() as {
+      items: Array<{ productId: string; variants: Array<{ variantId: string; priceMinor: string }> }>;
+    };
+    const searchedVariant = highValueSearchBody.items
+      .flatMap((item) => item.variants)
+      .find((variant) => variant.variantId === 'VARIANT-B-HUGE');
+    expect(searchedVariant?.priceMinor).toBe('9007199254740993');
   });
 
   it('rejects catalogue detail when session revocation commits before transactional authorization', async () => {
