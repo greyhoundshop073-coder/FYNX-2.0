@@ -170,4 +170,4 @@ If a later phase reveals a missed requirement belonging to an earlier phase, cre
 
 The cross-phase foundation workflow must be labelled `FYNX GOVERNANCE — ALL PHASES`. Phase-specific GitHub Actions workflows must include their phase number in the visible run name. Dashboard records must include phase, task IDs, exact branch/commit, evidence and status. The Dashboard owner controls the shared manifest; other workstreams send verified updates rather than overwriting other entries.
 
-While DEC-029 and the proposed Phase 0–12 roadmap are pending Project Owner approval, all current work remains Phase 0 under DEC-025. The proposal does not authorize production implementation or a phase transition.
+DEC-029 and the Phase 0–12 roadmap are approved. All current work remains Phase 0 under DEC-025 until its exit gate is satisfied and the Project Owner explicitly approves Phase 1. Roadmap approval does not authorize production implementation.
