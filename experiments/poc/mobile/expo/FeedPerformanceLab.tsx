@@ -35,10 +35,10 @@ const FeedRow = memo(function FeedRow({ item, largeText }: { item: FeedEntry; la
 export default function FeedPerformanceLab({ onBack }: { onBack: () => void }) {
   const [largeText, setLargeText] = useState(false);
   const { fontScale } = useWindowDimensions();
-  const expandedText = largeText || fontScale >= 1.8;
+  const expandedLayout = largeText || fontScale >= 1.8;
   const renderItem = useCallback(
-    ({ item }: { item: FeedEntry }) => <FeedRow item={item} largeText={expandedText} />,
-    [expandedText],
+    ({ item }: { item: FeedEntry }) => <FeedRow item={item} largeText={largeText} />,
+    [largeText],
   );
 
   return (
@@ -67,7 +67,7 @@ export default function FeedPerformanceLab({ onBack }: { onBack: () => void }) {
         maxToRenderPerBatch={8}
         updateCellsBatchingPeriod={50}
         windowSize={7}
-        getItemLayout={expandedText ? undefined : (_, index) => ({ length: 220, offset: 232 * index, index })}
+        getItemLayout={expandedLayout ? undefined : (_, index) => ({ length: 220, offset: 232 * index, index })}
         ItemSeparatorComponent={Separator}
         ListFooterComponent={<Text style={styles.endNote}>End of synthetic feed · 300 entries</Text>}
       />
