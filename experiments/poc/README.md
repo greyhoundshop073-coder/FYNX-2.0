@@ -25,15 +25,18 @@
 5. Run supported clean builds and repeated reliability tests; record unavailable platforms as UNVERIFIED.
 6. Publish recommendation only after all hard gates have evidence.
 
-## Current execution environment
-- Node.js: v22.16.0
-- npm: 10.9.0
-- Git: 2.47.3
-- Flutter SDK: NOT INSTALLED
-- Dart SDK: NOT INSTALLED
-- Docker: NOT INSTALLED
+## CI validation toolchain — checked 2026-12-07
 
-Flutter/Dart and Docker are currently unavailable in this execution environment. Flutter builds and containerized PostgreSQL/Redis parity are therefore blocked/unverified until a permitted runner/toolchain is available. No pass will be inferred.
+The current GitHub Actions workflow pins these versions; the exact runtime versions are captured in each job log:
+
+- Node.js: 22.18.0 (backend and Expo jobs)
+- Expo: 54.0.0; React Native: 0.81.4; React: 19.1.0; expo-status-bar: 3.0.8; TypeScript: 5.9.2
+- Flutter: 3.38.1; Dart: 3.10.0
+- PostgreSQL service: 17.6; Redis service: 8.2.1
+
+The older local-environment snapshot from the initial setup is not a current CI toolchain record. It must not be used as evidence for current builds. CI is the authoritative execution environment for the present POC. The current pins are exact direct versions but are behind the latest stable candidates; see `evidence/TOOLCHAIN_COMPATIBILITY_ASSESSMENT_2026-12-07.md`.
+
+**Reproducibility gap:** the Expo/backend npm projects do not yet commit `package-lock.json`, and the Flutter project does not yet commit `pubspec.lock`. Current CI therefore resolves transitive dependencies at run time. Add and enforce lockfiles before freezing the POC toolchain baseline.
 
 ## Evidence rule
 A source file or successful commit is not a passing test. Every result must include exact command, environment, commit SHA, output/exit status, and tested behavior. Failed, skipped, and unverified checks remain explicit.
