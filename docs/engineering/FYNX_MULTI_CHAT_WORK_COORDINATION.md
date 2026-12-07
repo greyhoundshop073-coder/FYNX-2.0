@@ -122,3 +122,14 @@ Every chat handoff must state:
 - Existing session-token revocation is reused, not duplicated. Mobile cache eviction, deep-link UX, and actual WebSocket transport/device behavior remain outside this backend claim and must be marked untested unless separately implemented and evidenced.
 - No Product/UX or Project Lead-owned requirements/governance files, no POC-PERF-01 mobile files, no production services, no real customer data, no live payments, and no merge to main.
 - Claimed 2026-12-07T08:20Z.
+
+
+### POC-TASK10-AUDIT-01 claim — 2026-12-07
+
+- Owner: Architecture / Security / Compliance POC owner.
+- POC branch and starting HEAD: `poc/phase0-technical-validation` @ `b95fcae48afcb2e3c8d9e744ed0a7ec12949f931`.
+- Scope: extend the existing TASK-10 PostgreSQL inventory contention harness to assert durable reservation audit state for the single winner, duplicate replay and failed/rolled-back attempts. No second inventory engine.
+- Acceptance: preserve the approved TASK-10 concurrency, idempotency and rollback checks; persist audit evidence transactionally with reservation; exactly one audit record for the winner; no audit record for unavailable/rolled-back attempt or duplicate replay; verify audit/inventory/reservation consistency in PostgreSQL CI. Synthetic local disposable database only.
+- Files: `experiments/poc/backend/test/postgres-integration.mjs` and narrowly scoped TASK-10 evidence in `experiments/poc/evidence/`; coordinate workflow changes only if strictly required.
+- No Product/UX or Project Lead-owned requirements/governance files, no POC-PERF-01 mobile files, no production services, no real customer data, no live payments, and no merge to main.
+- Claimed 2026-12-07T09:18+01:00.
