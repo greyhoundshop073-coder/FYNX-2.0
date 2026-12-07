@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { OutboxDispatcher } from './outbox-dispatcher.service';
 import { runOutboxWorkerLoop } from './worker-loop';
+import { boundedEnvInt } from './config';
 
 async function main() {
   if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
@@ -11,10 +12,34 @@ async function main() {
 
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   const dispatcher = app.get(OutboxDispatcher);
+  const shutdownDeadlineMs = boundedEnvInt(
+    process.env,
+    'POC_WORKER_SHUTDOWN_DEADLINE_MS',
+    20_000,
+    1_000,
+    120_000,
+  );
   let stopping = false;
-  const stop = () => { stopping = true; };
-  process.once('SIGINT', stop);
-  process.once('SIGTERM', stop);
+
+  // Two-phase shutdown: the first signal asks the loop to stop claiming and
+  // drain the in-flight event. A second signal (or the deadline below) forces
+  // exit so an orchestrator's SIGKILL never arrives first and leaves a lease to
+  // expire instead of being released deliberately.
+  const stop = (signal: NodeJS.Signals) => {
+    if (stopping) {
+      process.stderr.write(`outbox worker received ${signal} while draining; exiting immediately\n`);
+      process.exit(1);
+    }
+    stopping = true;
+    process.stdout.write(`outbox worker received ${signal}; draining in-flight batch\n`);
+    const deadline = setTimeout(() => {
+      process.stderr.write(`outbox worker shutdown deadline ${shutdownDeadlineMs}ms exceeded; exiting\n`);
+      process.exit(1);
+    }, shutdownDeadlineMs);
+    deadline.unref();
+  };
+  process.once('SIGINT', () => stop('SIGINT'));
+  process.once('SIGTERM', () => stop('SIGTERM'));
 
   process.stdout.write('FYNX isolated POC outbox worker started; delivery target is the idempotent PostgreSQL POC inbox.\n');
   try {
