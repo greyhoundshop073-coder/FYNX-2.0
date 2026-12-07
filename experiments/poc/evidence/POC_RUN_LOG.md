@@ -659,3 +659,28 @@ A follow-up source review caught a second-order accessibility issue: the first O
 - largeText (in-lab demo toggle only) for manually doubling styles when the OS is at normal scale. Native OS font scaling is left to React Native and is not multiplied again.
 
 Regression contract now asserts the separate flags and the OS threshold. Commits: 526797f4a9a87aa486f514b32d27bee719bcf957 and 5420a09ad446a3cbe01dd14d734251058a761e88. These latest source/test changes require the next exact-head run; do not claim verification from #232, which predates this correction.
+
+
+## FYNX PHASE 0 | FYNX-P0-008 | Exact-head review of dashboard and reconciliation corrections — 2026-12-07 11:07 UTC
+
+### Source/document correction verification
+
+- Re-fetched and inspected `docs/research/FYNX_PHASE0_CROSS_WORKSTREAM_POC_READINESS.md` at blob `2cb5235dba1ad0b663f1a61c61270b9e7685891e`.
+- Section 4 now explicitly names the approved Product/UX TASK-01–TASK-12 script as the only user-task and UX acceptance baseline. Architecture may add instrumentation and technical evidence against those IDs; backend-only security/concurrency/ledger/queue tests retain separate technical IDs. The former competing critical-task list is explicitly superseded.
+- Re-fetched and inspected `experiments/poc/dashboard/index.html` at blob `2b25066a931b3a25738f84d6b4d21d5a28c7afdb`: all Phase 0–12 stages are present, stale run #166 status is absent, and the preview is explicitly marked illustrative rather than a real device screenshot.
+- Parsed `experiments/poc/dashboard/dashboard-data.json` successfully. Its current snapshot before this append still described run #242 as queued, so that status was stale and is corrected in the companion dashboard manifest update.
+
+### Exact-head CI result — do not misclassify
+
+- Implementation SHA `598103148d382afe3f6d2af80e453523fee29382`: run #241 (`47795273720`) completed SUCCESS, all six jobs passed. This remains the valid code/test/native-compilation evidence for that exact implementation commit.
+- Dashboard manifest SHA `e77e310b93b1b32dd03caeb191ca8ea6347a4f24`: run #242 (`47805030274`) completed FAILURE across all six jobs.
+- Dashboard HTML SHA `09b54b40999a1a0511d7d602ea98e107fd4cba1c`: run #243 (`47805459028`) completed FAILURE across all six jobs.
+- Governance reconciliation SHA `eccd9dc3ecbc6d168deea7abb3a1f57952496c1c`: run #130 (`47805090065`) completed FAILURE.
+- Inspection of the job records shows zero executed steps; first-attempt jobs report runner ID 0 and no runner name. GitHub's job-log download returns 404 BlobNotFound for every inspected job. Re-running failed jobs twice created fresh attempts but reproduced the same zero-step failure. There is no application/test/build output to diagnose because the runners did not execute the workflow steps.
+- Classification: **CI EXECUTION BLOCKED / SOURCE RESULT UNVERIFIED** for those later docs commits. This is not a green result, but it is also not evidence of a repository code/test failure. No code/test assertions have been weakened or deleted. No speculative workflow change is made without a runner/log trace.
+- Official GitHub status was checked at review time; the status page currently reports Actions operational and lists no matching active incident. Therefore do not claim a confirmed GitHub-wide outage. Escalate with run IDs if retries continue failing before runner assignment.
+- Links: run #241 https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720 ; #242 https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47805030274 ; #243 https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47805459028 ; governance #130 https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47805090065 .
+
+### Remaining verification rule
+
+Do not mark the corrected dashboard/docs commits green until a fresh exact-head run completes with actual executed steps and logs. Keep the #241 implementation pass scoped to its exact SHA. Physical-device runtime, actual OPPO A5 configuration, native interaction and end-to-end TASK-01–TASK-12 remain separate open acceptance work.
