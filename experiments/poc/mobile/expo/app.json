@@ -7,7 +7,8 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fynx.poc.expo"
     },
     "android": {
       "package": "com.fynx.poc.expo"
