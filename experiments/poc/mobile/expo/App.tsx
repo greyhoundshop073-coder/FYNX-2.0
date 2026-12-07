@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import fixtures from "./assets/phase0-fixtures.json";
+import FeedPerformanceLab from "./FeedPerformanceLab";
 
 type SessionState = "signed-out" | "active" | "expired" | "revoked";
 type Route = "Home" | "Profile:USER-B" | "Post:POST-B1" | "Conversation:CONVO-A" | "Unavailable";
@@ -29,6 +30,7 @@ function Action({ label, onPress, disabled = false }: { label: string; onPress: 
 }
 
 export default function App() {
+  const [showFeedPerformanceLab, setShowFeedPerformanceLab] = useState(false);
   const [session, setSession] = useState<SessionState>("signed-out");
   const [notice, setNotice] = useState("Local deterministic mock only. No network or provider is connected.");
   const [routeStack, setRouteStack] = useState<Route[]>(["Home"]);
@@ -99,12 +101,15 @@ export default function App() {
     setNotice("Profile saved after mock-server acknowledgement.");
   };
 
+  if (showFeedPerformanceLab) return <FeedPerformanceLab onBack={() => setShowFeedPerformanceLab(false)} />;
+
   return <SafeAreaView style={styles.safe}>
     <StatusBar style="auto" />
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.eyebrow}>FYNX 2.0 · DEC-025</Text>
       <Text style={styles.heading}>Shared Phase 0 task lab</Text>
       <Text style={[styles.body, textStyle]}>Expo candidate · shared contract PUX-P0-04 · local synthetic behavior only</Text>
+      <Action label="Open Feed Performance Lab" onPress={() => setShowFeedPerformanceLab(true)} />
       <View style={styles.panel}>
         <Text style={styles.section}>Run context</Text>
         <Text style={textStyle}>Fixture: USER-A / USER-B / SHOP-A / STAFF-A / CONVO-A / PRODUCT-A</Text>
