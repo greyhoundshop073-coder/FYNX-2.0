@@ -22,12 +22,6 @@
     "test:outbox": "tsx test/outbox-dispatcher.integration.ts",
     "test:marketplace-api": "jest --runInBand --runTestsByPath test/marketplace.api.integration.spec.ts"
   },
-  "overrides": {
-    "glob": "11.1.0",
-    "multer": "2.5.0",
-    "path-to-regexp": "8.4.0",
-    "picomatch": "4.0.4"
-  },
   "dependencies": {
     "@nestjs/common": "11.1.6",
     "@nestjs/core": "11.1.6",
