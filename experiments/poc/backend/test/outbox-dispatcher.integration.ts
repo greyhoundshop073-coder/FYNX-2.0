@@ -205,7 +205,7 @@ async function main() {
       { eventKey: 'batch-first', attempts: 1, published: true },
       { eventKey: 'batch-second', attempts: 1, published: true },
     ]);
-    process.stdout.write('PASS outbox sequential batch claims: a second worker can claim the next event without duplicate reservation\\n');
+    process.stdout.write('PASS outbox sequential batch claims: a second worker can claim the next event without duplicate reservation\n');
 
     // A handler longer than the original lease must keep its claim. A second
     // worker must not duplicate the effect while the first worker is still active.
