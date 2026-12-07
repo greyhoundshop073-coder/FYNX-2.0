@@ -714,7 +714,7 @@ Do not mark the corrected dashboard/docs commits green until a fresh exact-head 
 - The workflow file itself remains an included path so workflow changes still trigger validation. GitHub's documented path-filter semantics support ordered negative patterns after a positive include.
 - Workflow commits: `bb28aeb3cd8288bfab3a1527f0b138f26e0a2be1` (push filter), `c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf` (pull_request filter).
 - Runs #247 (`47807035037`) and #248 (`47807052179`) were triggered by those workflow-file changes but failed before executing steps. YAML was accepted sufficiently for Actions to create both runs; the actual job execution and path-filter behavior still require a successful runner-backed validation.
-- Dashboard/evidence-only commits no longer match the POC matrix path filters by configuration. No claim is made that this configuration has passed CI yet.
+- **Docs-only exclusion behavior verified:** after the path-filter commits, three docs/evidence-only commits (manifest `12af0a2`, dashboard HTML `b2799cf`, POC run log `8417ce3`) each returned zero POC workflow runs. Workflow-file commits still triggered runs #247/#248. This confirms the intended path filtering behavior; it does not verify the full matrix job execution.
 
 ### Remaining
 
