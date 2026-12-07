@@ -303,3 +303,55 @@ The shared user-task script is the exact approved baseline on Product/UX PR #1 a
 
 This map is a code-and-document inspection result, not a passing test report. Runs #260 and #261 executed zero application steps, so the new/changed tests are still NOT RUN. Product/UX retains ownership of the user-facing acceptance criteria; Architecture/Backend may add technical assertions but must not rewrite the task script.
 
+
+ 
+---
+
+## 16. Independent foundation-readiness assessment — 2026-12-07T13:28Z
+
+
+ 
+## Independent foundation-readiness assessment — 2026-12-07T13:28Z
+
+**Verdict: NOT READY FOR PRODUCTION / NOT YET PROVEN TO CARRY THE COMPLETE FYNX PRODUCT.** The modular-monolith direction and several backend patterns are promising, but the current POC proves only selected technical slices. This is a Phase 0 finding, not a rejection of the project.
+
+### Positive engineering evidence observed
+
+- Session tokens are stored/compared through hashes in the persistent path; session revocation and transaction-scoped authentication have dedicated tests.
+- Private-resource access checks bind session identity, resource ownership and viewer grants; revocation is audited and transactionally guarded.
+- Messaging verifies conversation membership, supports idempotency and writes message/outbox data transactionally.
+- The outbox dispatcher uses row claiming/locking, lease tokens, heartbeat renewal and conditional acknowledgement; PostgreSQL integration cases exist but have not run on the latest code.
+- Acting identity is derived from authenticated session identity and shop membership rather than trusting a client-selected role alone.
+- Marketplace product-context chat checks membership and seller-shop context.
+- The POC now contains a raw-body HMAC-SHA256 webhook receipt, durable event-ID idempotency, safe-integer ledger helper and BIGINT-safe price serialization; these additions are committed but not yet executed by CI.
+
+### High-priority gaps and risks
+
+1. **Acceptance coverage:** the TASK-01–TASK-12 map in Section 15 shows only partial coverage of several tasks and no POC implementation for profile editing, media upload, social publishing or notification deep links. Full mobile journeys and device/accessibility acceptance are not established.
+2. **Commerce and money:** the webhook is only a synthetic receipt; it does not implement a payment adapter, order state machine, settlement, refunds, reconciliation or actual ledger posting. The ledger database test harness is not a wallet/ledger service.
+3. **Realtime and safety:** messaging is an authenticated HTTP/API plus outbox slice; there is no verified WebSocket lifecycle, offline/reconnect behavior, E2EE or complete notification delivery path. AI consequential-action enforcement is represented by a pure helper, not a full server-side tool/capability registry.
+4. **Queue operations:** retry/lease behavior is promising, but poison-event/dead-letter policy, retention, operator replay, alerting and idempotent side-effect behavior under worker crash/database outage are not fully demonstrated. `last_error` and worker stack output need production-grade redaction.
+5. **Database/operations:** POC schema is created through service-startup DDL and standalone SQL, not a versioned expand/contract migration system. Backup/restore, point-in-time recovery, disaster recovery, multi-instance failover, connection/TLS policy and least-privilege database roles are not proven.
+6. **API security/observability:** no central authorization guard or consistent DTO validation layer is established across the POC; rate limiting, security headers/CORS policy, correlation IDs, structured redacted logs, metrics and alerting are not evidenced.
+7. **Marketplace currency correctness:** variant prices are stored as BIGINT, now serialized safely as strings, but price sorting across listings with different currencies is not defined and there is no currency filter/one-currency-per-listing constraint. Keep multi-currency sorting out of acceptance until a currency contract is agreed.
+8. **Verification blocker:** runs #260 and #261 failed before runner assignment with zero steps. Source correctness, TypeScript build, PostgreSQL integration and mobile builds therefore remain unverified at the current SHA.
+
+### Readiness decision
+
+- **Architecture direction:** promising; keep modular-monolith and technology choices provisional until the full product journey, data boundaries and workload assumptions are approved.
+- **POC readiness:** incomplete; the current POC is not a complete demonstration of TASK-01–TASK-12.
+- **Production readiness:** not established; no production implementation or deployment is authorized.
+- **Phase gate:** Phase 0 remains ACTIVE. Do not exit Phase 0 until the approved task matrix is covered, exact-head tests execute, threat model and data/vendor compliance are evidenced, device/performance/restore checks are complete, and open decisions are formally recorded.
+
+### Ordered next engineering work
+
+1. Diagnose GitHub runner/account usage without repeated costly reruns; obtain one inspectable runner-backed run.
+2. Complete the missing API-backed task slices in priority order: profile, media, social publishing, notification deep links, then full messaging reconnect/realtime and marketplace/order/payment journeys.
+3. Define the order/payment/ledger transaction contract, idempotency, settlement/refund and reconciliation before any live-provider work.
+4. Close outbox poison-event, dead-letter, retention, replay and operational alerting behavior.
+5. Introduce versioned migrations, least-privilege DB roles, TLS/connection policy and tested backup/restore.
+6. Add consistent request validation, authorization, rate limiting, redacted structured observability and security/dependency scanning.
+7. Complete physical-device, accessibility, large-text, performance/load/soak and recovery evidence.
+
+Scope: static review of the isolated POC and governing documents; not a penetration test, independent legal opinion or production certification. No test pass is claimed.
+
