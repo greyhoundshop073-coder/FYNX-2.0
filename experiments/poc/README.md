@@ -36,7 +36,12 @@ The current GitHub Actions workflow pins these versions; the exact runtime versi
 
 The older local-environment snapshot from the initial setup is not a current CI toolchain record. It must not be used as evidence for current builds. CI is the authoritative execution environment for the present POC. The current pins are exact direct versions but are behind the latest stable candidates; see `evidence/TOOLCHAIN_COMPATIBILITY_ASSESSMENT_2026-12-07.md`.
 
-**Reproducibility gap:** the Expo/backend npm projects do not yet commit `package-lock.json`, and the Flutter project does not yet commit `pubspec.lock`. Current CI therefore resolves transitive dependencies at run time. Add and enforce lockfiles before freezing the POC toolchain baseline.
+**Dependency reproducibility:** committed lockfiles now pin the resolved dependency graphs for both npm projects and Flutter:
+- `backend/package-lock.json`
+- `mobile/expo/package-lock.json`
+- `mobile/flutter/pubspec.lock`
+
+The Phase 0 workflow uses `npm ci` for the backend, Expo and PostgreSQL/Redis jobs, plus `flutter pub get --enforce-lockfile` for Flutter. The lockfiles were generated from the actual pinned CI toolchains. Regenerate and review them whenever direct dependencies or toolchains change.
 
 ## Evidence rule
 A source file or successful commit is not a passing test. Every result must include exact command, environment, commit SHA, output/exit status, and tested behavior. Failed, skipped, and unverified checks remain explicit.
