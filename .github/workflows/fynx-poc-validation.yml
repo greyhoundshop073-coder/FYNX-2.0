@@ -210,7 +210,7 @@ jobs:
       - name: Build Expo iOS simulator app
         working-directory: experiments/poc/mobile/expo
         run: |
-          WORKSPACE="$(find ios -maxdepth 3 -name '*.xcworkspace' -print -quit)"
+          WORKSPACE="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
           SCHEME="$(xcodebuild -list -json -workspace "$WORKSPACE" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["workspace"]["schemes"][0])')"
           test -n "$WORKSPACE" && test -n "$SCHEME"
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
