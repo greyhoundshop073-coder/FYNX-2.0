@@ -217,3 +217,23 @@ Next action:
 - Project Lead reviews PR #1, PR #2 and this coordination plan, then approves/adjusts the POC contract and names owners. After that approval, begin the isolated POC batch and publish exact-commit evidence.
 
 No canonical master specification, feature register, navigation map, architecture decision record, roadmap or decision log was modified.
+
+
+---
+
+## 11. Live status reconciliation — 2026-12-07T13:10Z
+
+**FYNX PHASE 0 | FYNX-P0-008 | IN PROGRESS**
+
+This dated addendum supersedes the older run #241 / #242–#248 snapshot above where it conflicts with current PR #4 status. Earlier evidence is retained as history.
+
+- Canonical project rules are current on `main`: DEC-029 approves the Phase 0–12 numbered lifecycle, while Phase 0 remains active under DEC-025. The POC branch is an experimental branch and its older copies of canonical documents must not override `main`.
+- PR #4 remains open/draft and unmerged. Current PR head: `75cbf3eea5d332b79fad9c1f2bb6dd35ec76ecfa`. Latest code/test SHA reviewed: `95a5f848ff2c2eed07c0e96ea65be3da5e6257ac`; later branch head is an evidence-only commit.
+- Exact code-head run #259 (`47823813728`), attempt 2: five jobs failed before runner allocation/step execution; iOS job remained queued at last poll. The five failed jobs have empty step lists and no logs. Rerun IDs: `146653511297`, `146653511311`, `146653511348`, `146653511392`, `146653511565`; iOS queued job: `146653510917`.
+- Initial attempt also failed before any step. Correct status: **CI RUNNER/JOB INITIALIZATION BLOCKED — SOURCE UNVERIFIED**. No source command executed, so these runs neither prove a code regression nor prove the latest code passes.
+- Historical run #241 passed on `598103148d382afe3f6d2af80e453523fee29382`; it does not validate later code/test changes.
+- The outbox dispatcher source and PostgreSQL regression tests have been reviewed. The PostgreSQL integration cases remain NOT RUN on the latest code because the workflow never reached a runner. No speculative code/workflow changes were made.
+- PR #3 comments #7482908069 and #7482929500 record the same handoff and rerun details.
+- Continue to preserve the single approved Product/UX TASK-01–TASK-12 baseline. Architecture owns technical mappings and backend-only tests; it must not redefine user-facing acceptance.
+- Outstanding: diagnose runner initialization with actual evidence; run exact-head backend/PostgreSQL/Redis/native/mobile checks; complete API-backed mobile journeys and physical-device profiling; finish the remaining threat-model, vendor/data, retention/deletion, backup/restore and operational evidence.
+- Guardrails unchanged: no production implementation, paid/cloud provisioning, production credentials, real customer data, live financial operations or PR merge. Phase 0 remains open; no framework, queue, market, E2EE or payment-provider decision is made here.
