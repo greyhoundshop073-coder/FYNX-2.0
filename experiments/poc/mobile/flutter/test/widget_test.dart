@@ -42,4 +42,44 @@ void main() {
     expect(find.text('Audience: Followers · canonical post status: accepted'), findsOneWidget);
     expect(find.text('Last publish outcome: duplicate suppressed'), findsOneWidget);
   });
+  testWidgets('Feed Performance Lab lazily builds the canonical 300-entry feed', (tester) async {
+    await tester.pumpWidget(const FynxPocApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Open Feed Performance Lab'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Feed Performance Lab'), findsOneWidget);
+    expect(find.text('300 deterministic synthetic entries'), findsOneWidget);
+    expect(find.byKey(const ValueKey('FEED-0001')), findsOneWidget);
+    expect(find.byKey(const ValueKey('FEED-0300')), findsNothing);
+
+    final feedScrollable = find.descendant(
+      of: find.byKey(const ValueKey('feed-performance-list')),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('FEED-0300')),
+      500,
+      scrollable: feedScrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('FEED-0300')), findsOneWidget);
+  });
+
+  testWidgets('Feed Performance Lab remains renderable at 200 percent text scale', (tester) async {
+    await tester.pumpWidget(const FynxPocApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Feed Performance Lab'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('feed-text-scale-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('200% text'), findsNothing);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.byKey(const ValueKey('FEED-0001')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
