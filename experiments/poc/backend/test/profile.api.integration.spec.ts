@@ -9,6 +9,7 @@ describe('TASK-03 authenticated own-profile API', () => {
   let app: INestApplication | undefined;
   let pool: Pool;
   let baseUrl: string;
+  const previousProfileSchema = process.env.POC_PROFILE_SCHEMA;
   const schema = `fynx_profile_api_${process.pid}_${Date.now()}`;
   const table = `"${schema}"."fynx_poc_profiles"`;
   const tokenHash = (token: string) => createHash('sha256').update(token, 'utf8').digest('hex');
@@ -52,7 +53,8 @@ describe('TASK-03 authenticated own-profile API', () => {
       await pool.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => undefined);
       await pool.end();
     }
-    delete process.env.POC_PROFILE_SCHEMA;
+    if (previousProfileSchema === undefined) delete process.env.POC_PROFILE_SCHEMA;
+    else process.env.POC_PROFILE_SCHEMA = previousProfileSchema;
   });
 
   beforeEach(async () => {
