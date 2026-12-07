@@ -53,10 +53,16 @@ async function main() {
     const idempotentSink = async (event: { eventKey: string; eventType: string; aggregateId: string; payload: Record<string, unknown> }) => {
       const inserted = await pool.query(
         `INSERT INTO ${q('outbox_deliveries')} (event_key,event_type,aggregate_id,payload)
-         VALUES ($1,$2,$3,$4::jsonb) ON CONFLICT (event_key) DO NOTHING RETURNING event_key`,
+         VALUES ($1,$2,$3,$4::jsonb)
+         ON CONFLICT (event_key) DO UPDATE SET event_key = EXCLUDED.event_key
+         WHERE ${q('outbox_deliveries')}.event_type IS NOT DISTINCT FROM EXCLUDED.event_type
+           AND ${q('outbox_deliveries')}.aggregate_id IS NOT DISTINCT FROM EXCLUDED.aggregate_id
+           AND ${q('outbox_deliveries')}.payload IS NOT DISTINCT FROM EXCLUDED.payload
+         RETURNING event_key`,
         [event.eventKey, event.eventType, event.aggregateId, JSON.stringify(event.payload)],
       );
-      if (inserted.rowCount === 1) effects.set(event.eventKey, (effects.get(event.eventKey) ?? 0) + 1);
+      if (inserted.rowCount !== 1) throw new Error('delivery key was reused with different event data');
+      effects.set(event.eventKey, (effects.get(event.eventKey) ?? 0) + 1);
     };
     const [workerA, workerB] = await Promise.all([
       dispatcher.dispatchBatch(idempotentSink, { limit: 20 }),
@@ -131,6 +137,27 @@ async function main() {
     assert.equal(inboxRow.rows[0].event_type, 'poc.test');
     assert.equal(inboxRow.rows[0].payload.channel, 'synthetic');
     process.stdout.write('PASS worker inbox: dispatcher persists an idempotent POC delivery record\n');
+
+    // Reusing a delivery key with conflicting metadata must fail closed.
+    // The previous inbox row must remain intact and the outbox row unacknowledged.
+    await seed('worker-inbox-conflict', { channel: 'expected' });
+    await pool.query(
+      `INSERT INTO ${q('outbox_deliveries')} (event_key,event_type,aggregate_id,payload)
+       VALUES ('worker-inbox-conflict','poc.test','wrong-aggregate','{"channel":"different"}'::jsonb)`,
+    );
+    const conflict = await dispatcher.dispatchToPocInbox({ limit: 1 });
+    assert.equal(conflict.failed, 1);
+    const preserved = await pool.query(
+      `SELECT event_type,aggregate_id,payload FROM ${q('outbox_deliveries')} WHERE event_key='worker-inbox-conflict'`,
+    );
+    assert.equal(preserved.rows[0].aggregate_id, 'wrong-aggregate');
+    assert.equal(preserved.rows[0].payload.channel, 'different');
+    const unacknowledged = await pool.query(
+      `SELECT published_at,last_error FROM ${q('outbox')} WHERE event_key='worker-inbox-conflict'`,
+    );
+    assert.equal(unacknowledged.rows[0].published_at, null);
+    assert.match(unacknowledged.rows[0].last_error, /different event data/);
+    process.stdout.write('PASS inbox conflict: duplicate key with conflicting data is rejected without overwrite or acknowledgement\\n');
 
     process.stdout.write('POSTGRES_OUTBOX_DISPATCHER_RESULT=PASS\n');
   } finally {
