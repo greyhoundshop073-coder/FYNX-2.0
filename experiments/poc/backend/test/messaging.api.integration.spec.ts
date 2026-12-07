@@ -336,7 +336,9 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
           `SELECT 1
            FROM pg_stat_activity
            WHERE wait_event_type = 'Lock'
-             AND query ILIKE '%FOR KEY SHARE%'
+             AND query ILIKE '%conversation_members%'
+             AND query ILIKE '%FOR SHARE%'
+             AND query NOT ILIKE '%FOR KEY SHARE%'
              AND pid <> pg_backend_pid()
            LIMIT 1`,
         );
