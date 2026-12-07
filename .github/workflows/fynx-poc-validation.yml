@@ -9,9 +9,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: fynx-poc-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   backend:
     runs-on: ubuntu-latest
