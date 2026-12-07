@@ -1,0 +1,259 @@
+# FYNX-P0-005 — Backend Integration Handoff
+
+**Workstream:** FYNX-P0-005 (backend security and reliability)
+**Branch:** `poc/task05-backend-security-reliability`
+**Milestone:** FYNX-P0-005-B — Backend Completion, Integration Readiness and Handoff
+**Audience:** the mobile integration workstream, and the Project Lead / Control Tower
+**Status:** handoff-ready for the isolated Phase 0 POC. **Not** production-authorised (see §9).
+
+This document is backend-owned. It does not modify shared governance documents.
+
+---
+
+## 1. Scope and boundaries
+
+The backend under `experiments/poc/backend` is a DEC-025 isolated Phase 0 POC. It uses:
+
+- **synthetic data only** — every response carries `synthetic: true` or `syntheticDataOnly: true`;
+- **no live payment provider** — the payment webhook is a locally signed POC endpoint, not a real provider integration;
+- **no customer data** — demo identities and seeded catalogue only.
+
+The mobile Expo package files are explicitly outside this workstream and were not modified.
+
+---
+
+## 2. Runtime, configuration and how to start it
+
+| Item | Value |
+| --- | --- |
+| Framework | NestJS on Node.js |
+| Verified Node version | **22.18.0** (exact CI version) |
+| Verified database | **PostgreSQL 17.6** (exact CI version) |
+| Verified cache/queue dependency | **Redis 8.2.1** (exact CI version) |
+| Default port | `4100` (`PORT` override) |
+| Bind address | `127.0.0.1` (see §9 gap G-2) |
+| Raw body | enabled (`rawBody: true`) — required for webhook signature verification |
+
+Required environment for the POC API process:
+
+| Variable | Purpose |
+| --- | --- |
+| `POC_MODE` | must be `true`; the worker refuses to start otherwise |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `POC_WEBHOOK_SECRET` | HMAC secret, **minimum 32 characters**; the service refuses shorter values |
+| `PORT` | optional, defaults to `4100` |
+| `POC_MESSAGING_SCHEMA` | optional, defaults to the POC messaging schema |
+| `POC_MARKETPLACE_SCHEMA` | optional, defaults to `fynx_poc_marketplace` |
+
+Worker process (`src/worker.ts`) additionally uses `REDIS_URL`, `POC_QUEUE_JOB_COUNT` and `POC_QUEUE_CONCURRENCY` for the queue reliability check.
+
+---
+
+## 3. Authentication and authorization requirements
+
+**Transport:** every authenticated endpoint takes `Authorization: Bearer <token>`. A missing or malformed header is treated as *no credential*, never as an anonymous identity.
+
+**Session model**
+
+- Tokens are stored **only as a SHA-256 hash** in `public.fynx_poc_sessions`; the raw token is never persisted or logged.
+- A session carries `subject_id`, `expires_at_ms` and a `revoked` flag.
+- `authenticate()` rejects a missing, unknown, expired or revoked token with **401**.
+- Revocation is immediate and server-authoritative: the next request using that token fails, because validity is read from the database on every request, not from a cached claim.
+
+**Authorization rules enforced in SQL, not in the client**
+
+| Area | Rule |
+| --- | --- |
+| Private resource read | caller must be the owner, or hold an active non-revoked grant; the grant row is locked `FOR SHARE` during the check |
+| Protected subscription | same rule, plus a `transport` marker in the response |
+| Grant revocation | **owner only**; a non-owner receives 403 |
+| Conversation read/send | caller must be a row in `conversation_members` for that conversation, locked `FOR SHARE`; non-members receive 403 with **no message side effect** |
+| Acting identity | roles come from `fynx_poc_shop_memberships`; client-supplied roles are ignored |
+| Owner-only shop settings (e.g. `PAYOUT_SETTINGS`) | **owner role only**; admins and staff receive 403 |
+| Marketplace listing detail | public for `ACTIVE`; non-ACTIVE requires seller-shop membership |
+| Marketplace price sort | rejected when the filtered set spans more than one currency |
+
+The POC does **not** trust any role, subject id, shop id or ownership claim supplied in a request body.
+
+---
+
+## 4. API surface
+
+Base path is the origin root. All POC domain routes are namespaced under `/poc`. Responses are JSON.
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/health` | none | liveness; returns `{status, mode, syntheticDataOnly}` |
+| `GET` | `/poc/me` | Bearer | current subject; `{subjectId, synthetic}` |
+| `POST` | `/poc/session/revoke` | Bearer | revokes the presenting session; revocation acknowledgement |
+| `GET` | `/poc/users/:ownerId/private` | Bearer | owner-scoped private view |
+| `GET` | `/poc/users/:ownerId/private/:resourceId` | Bearer | private resource read (owner or granted viewer) |
+| `GET` | `/poc/users/:ownerId/private/:resourceId/subscription/authorize` | Bearer | protected-subscription authorisation decision |
+| `POST` | `/poc/users/:ownerId/private/:resourceId/grants/:granteeId/revoke` | Bearer (owner) | revoke a viewer's grant; body requires `idempotencyKey` |
+| `GET` | `/poc/acting-identities` | Bearer | personal identity plus authorised shop identities and roles |
+| `POST` | `/poc/acting-identity` | Bearer | select personal or shop identity; body `{type, shopId?}` |
+| `GET` | `/poc/shops/:shopId/context` | Bearer | shop context for a member |
+| `GET` | `/poc/shops/:shopId/settings/:settingKey` | Bearer (owner for owner-only keys) | shop setting read |
+| `GET` | `/poc/conversations/:conversationId/messages` | Bearer (member) | message history; `?afterId=&limit=`; returns `{messages}` |
+| `POST` | `/poc/conversations/:conversationId/messages` | Bearer (member) | send; body `{idempotencyKey, body, contextProductId?}` |
+| `GET` | `/poc/marketplace/listings` | none | search; `?q=&category=&sort=&limit=&offset=` |
+| `GET` | `/poc/marketplace/listings/:productId` | none / Bearer | listing detail |
+| `POST` | `/poc/webhooks/payment` | HMAC signature | signed payment event intake |
+
+### Error contract
+
+The API uses the standard NestJS exception shape consistently:
+
+```json
+{ "statusCode": 403, "message": "...", "error": "Forbidden" }
+```
+
+Statuses in use: **400** invalid input, **401** missing/invalid session or bad signature, **403** authenticated but not permitted, **404** unknown listing/resource, **409** idempotency key reused with a different payload, **500** server or configuration failure.
+
+---
+
+## 5. Messaging and notification integration points
+
+**Send path** (`POST /poc/conversations/:conversationId/messages`)
+
+1. Session resolved (401 on failure).
+2. Membership asserted with `SELECT ... FOR SHARE` inside the transaction — a non-member is rejected before any write.
+3. Message inserted with `ON CONFLICT (conversation_id, sender_id, idempotency_key) DO NOTHING RETURNING ...`.
+4. On conflict the stored row is compared against a **payload fingerprint**; an identical replay returns the original message with `duplicate: true`, a *different* payload under the same key returns **409**.
+5. The outbox event is inserted **in the same transaction** as the message, so a message can never exist without its event (or vice versa).
+6. Commit.
+
+**Read path** uses a stable cursor (`afterId`) over the message primary key, so a reconnect cannot re-deliver or skip messages. Verified by a reconnect regression test.
+
+**Guarantees proven against PostgreSQL:** 32 concurrent duplicate sends produce exactly one message and exactly one outbox event; non-member send/read is denied with no message side effect.
+
+---
+
+## 6. Marketplace and inventory integration points
+
+- Catalogue lives in `fynx_poc_marketplace.listings` and `.listing_variants`.
+- Prices are `bigint price_minor` with `CHECK (price_minor > 0)`; stock is `integer available_stock` with `CHECK (available_stock >= 0)` — negative stock is impossible at the database level.
+- Reservation takes `FOR SHARE` locks on the product row and the buyer's shop-membership row, then performs a **conditional** stock decrement, so the loser of a race sees zero affected rows and is rejected rather than overselling.
+- Reservation idempotency is enforced by key; reusing the same key with a **different SKU is rejected without mutating stock**.
+- A failed reservation rolls back completely — no reservation row and no idempotency row survive.
+- A buyer outside the seller's shop cannot reserve.
+
+**Proven:** 40 concurrent attempts on limited stock yield exactly one reservation, with correct rejection of the other 39.
+
+---
+
+## 7. Webhook and outbox behaviour
+
+**Intake** (`POST /poc/webhooks/payment`)
+
+- Header `x-fynx-poc-signature: sha256=<hex>` computed over the **raw body**; comparison is timing-safe.
+- Signature is verified **before** the JSON body is parsed, so an unauthenticated caller cannot reach the parser.
+- Missing, malformed or mismatched signatures are rejected with 401 and no state change.
+- Duplicate `event_id` delivery is absorbed: the first delivery applies the effect, replays return `duplicate: true` with the original outcome.
+
+**Delivery ordering** — this is the FYNX-P0-005 fix. Deduplicating on event id alone allowed an out-of-order arrival (an older event arriving after a newer one) to overwrite newer reference state. The service now resolves events per *reference* using an event **sequence**: an event older than the already-applied sequence is recorded but not applied (`stale: true`), so reference state is monotonic.
+
+**Outbox dispatcher**
+
+- Claims **one event at a time** with `FOR UPDATE SKIP LOCKED`, so two workers never claim the same event.
+- Holds a **lease with a heartbeat**; if a worker dies mid-delivery the lease expires and the event is recoverable.
+- Acknowledgement is **conditional** on still holding the lease, so a recovered event cannot be acknowledged by the worker that lost it.
+- Transient handler failures record a fixed failure code and schedule a bounded exponential retry (capped at 300s).
+- After the attempt ceiling the event is **dead-lettered**, not lost, and not retried forever.
+- Delivery target is an idempotent PostgreSQL POC inbox — no external provider is contacted.
+
+**Proven:** two concurrent workers deliver 20 events exactly once; transient failure retries successfully; an abandoned lease is recovered and delivered; ordering violations are recorded as stale rather than applied.
+
+---
+
+## 8. Database entities and relationships
+
+Created at service start (`onModuleInit`) in schema `public`:
+
+| Table | Key / notes |
+| --- | --- |
+| `fynx_poc_sessions` | PK `token_hash` (SHA-256 of token); `expires_at_ms`, `revoked` |
+| `fynx_poc_shop_memberships` | shop ↔ user with role; PK (shop, user) |
+| `fynx_poc_shop_settings` | shop-scoped settings, owner-gated for sensitive keys |
+| `fynx_poc_private_resources` | PK (resource, owner) |
+| `fynx_poc_private_resource_grants` | PK (resource, grantee); FK to resource with cascade |
+| `fynx_poc_resource_access_revocations` | audit trail; deliberately **no FK** to grants so the audit survives grant deletion |
+| `fynx_poc_payment_webhook_events` | PK `event_id`; reference and event sequence for ordering |
+| `fynx_poc_payment_webhook_reference_state` | PK `reference`; last applied sequence |
+
+Committed SQL:
+
+- `sql/marketplace.sql` → `fynx_poc_marketplace.listings`, `.listing_variants`, plus a partial index on `(category, created_at DESC) WHERE status = 'ACTIVE'`.
+- `sql/outbox-dispatcher.sql` → `fynx_poc_messaging.outbox_deliveries` and `outbox_dispatch_ready_idx`.
+
+**Important for integration:** the messaging tables (`conversations`, `conversation_members`, `messages`, `outbox`) and the ledger tables (`journal_transactions`, `ledger_entries` plus the deferred balance trigger) currently exist **only inside their test harnesses**, not in a committed migration. See gap G-4.
+
+---
+
+## 9. Known limitations and production-readiness gaps
+
+These are recorded deliberately. None of them is a POC blocker; all of them block production authorisation.
+
+| ID | Gap | Impact | Needed before production |
+| --- | --- | --- | --- |
+| G-1 | **No rate limiting or abuse protection** on any route, including the webhook | unauthenticated endpoints can be flooded | add a throttling layer and per-credential quotas |
+| G-2 | Server binds **`127.0.0.1`** and sets no CORS policy | a physical device or emulator cannot reach the API; a browser client is blocked | bind a configurable `HOST` (e.g. `0.0.0.0`) and add an explicit CORS allowlist for POC tooling |
+| G-3 | No global exception filter | framework default shape is used consistently, but a 500 message can echo configuration state (e.g. the webhook secret length requirement) | add a filter returning generic 500 bodies and log detail server-side only |
+| G-4 | **No migration tool** — DDL runs at boot with `CREATE TABLE IF NOT EXISTS`, and two domains have no committed DDL at all | schema drift between environments; messaging/ledger cannot be provisioned by the app | adopt versioned migrations and commit all schemas |
+| G-5 | `/health` does not probe PostgreSQL or Redis | orchestrators cannot distinguish "process up" from "dependency down" | add readiness vs liveness separation |
+| G-6 | Demo session tokens carry `Number.MAX_SAFE_INTEGER` expiry; no rotation, refresh or idle timeout | acceptable only for synthetic POC identities | real session issuance with short TTL, rotation and idle expiry |
+| G-7 | Webhook has **no timestamp tolerance** and **no dead-letter store** for rejected events | replay is bounded only by event-id dedupe; rejected events are not retained for reconciliation | add a signed-timestamp window and a rejected-event store |
+| G-8 | Search uses `ILIKE '%q%'` with no trigram index | sequential scan; fine at POC catalogue size | add `pg_trgm` index or a search service |
+| G-9 | No TLS, no secret manager, no structured audit log, no metrics/tracing | not deployable as a real service | platform-level controls |
+| G-10 | Payment provider is synthetic | no real money movement, no provider reconciliation | authorised provider integration under a separate decision |
+
+**Outstanding decision for the Project Lead:** whether G-2 is changed inside the POC (so devices can reach the API) or handled by a tunnel/proxy on the integration side. This workstream did not change the bind address because it alters the POC's network exposure and was not authorised.
+
+---
+
+## 10. Exact checks and CI evidence
+
+All of the following were executed against the **exact CI versions** — Node **22.18.0**, PostgreSQL **17.6**, Redis **8.2.1** — with `POC_MODE=true` and a real database.
+
+| Command | Result |
+| --- | --- |
+| `npm ci` | pass (718 packages) |
+| `npm run typecheck` | pass, no errors |
+| `npm run test:unit` | **49/49 pass** (7 suites) |
+| `npm run test:security` | **21/21 pass** |
+| `npm run test:contracts` | pass |
+| `npm run test:fixtures` | pass |
+| `npm run test:postgres` | **4/4 pass** — concurrent inventory, idempotency conflict, rollback, 40-way duplicate delivery |
+| `npm run test:messaging` | **4/4 pass** — authorization, 32-way idempotency + outbox, reconnect |
+| `npm run test:messaging-api` | **12/12 pass** |
+| `npm run test:acting-identity` | **8/8 pass** |
+| `npm run test:marketplace-api` | **6/6 pass** |
+| `npm run test:session-persistence` | pass |
+| `npm run test:outbox` | pass — concurrent claims, retry, lease recovery |
+| `npm run test:ledger` | pass — balance, unsafe aggregate, constraint, rollback |
+| `npm run test:queue-reliability` | pass |
+| `npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts` | pass |
+
+**CI workflow:** `.github/workflows/fynx-p0-005-backend-validation.yml` is the branch-scoped workflow (the shared workflow does not trigger on this branch). It is validated with `actionlint` 1.7.7.
+
+**CI coverage defect fixed in this milestone:** the `backend` job ran only the `security` jest pattern, so the messaging-authorization, worker-recovery, webhook-ordering and webhook-service-ordering suites — 28 of the 49 unit tests — were never executed by CI. A `test:unit` script and a "Unit tests" job step were added.
+
+**Actions run evidence:** a GitHub-hosted run could not be confirmed from the agent workspace (private repository, no API credential). Confirm with:
+
+```bash
+gh run list --branch poc/task05-backend-security-reliability --limit 10
+```
+
+The authoritative record is the Actions tab for that branch.
+
+---
+
+## 11. Integration checklist for the mobile workstream
+
+1. Resolve G-2 first — pick either a configurable bind address or a tunnel, otherwise no device can reach the API.
+2. Always send `Authorization: Bearer <token>`; treat any 401 as "re-authenticate", including after a successful sign-in (that is revocation working).
+3. Always send a client-generated `idempotencyKey` on message send and grant revocation. Reuse the key **only** for a true retry of the same payload — reuse with a different payload is a 409 by design.
+4. Treat `duplicate: true` as success and render the returned entity; do not retry.
+5. Page message history with `afterId`; never re-request the whole history on reconnect.
+6. Treat 403 as an authorization outcome to display, not a transient error to retry.
+7. Expect `synthetic: true` everywhere and do not surface POC data as real.
