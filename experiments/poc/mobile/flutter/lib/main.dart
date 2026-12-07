@@ -6,20 +6,24 @@ import 'feed_performance_lab.dart';
 void main() => runApp(const FynxPocApp());
 
 class FynxPocApp extends StatelessWidget {
-  const FynxPocApp({super.key});
+  const FynxPocApp({super.key, this.feedFixtureLoader});
+
+  final FeedFixtureLoader? feedFixtureLoader;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'FYNX Phase 0 Flutter POC',
     theme: ThemeData(colorSchemeSeed: const Color(0xFF34445E), useMaterial3: true),
-    home: const POCSessionScreen(),
+    home: POCSessionScreen(feedFixtureLoader: feedFixtureLoader),
   );
 }
 
 enum MockSession { signedOut, active, expired, revoked }
 
 class POCSessionScreen extends StatefulWidget {
-  const POCSessionScreen({super.key});
+  const POCSessionScreen({super.key, this.feedFixtureLoader});
+
+  final FeedFixtureLoader? feedFixtureLoader;
 
   @override
   State<POCSessionScreen> createState() => _POCSessionScreenState();
@@ -189,7 +193,11 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                   action(
                     'Open Feed Performance Lab',
                     () => Navigator.of(context, rootNavigator: true).push<void>(
-                      MaterialPageRoute<void>(builder: (_) => const FeedPerformanceLab()),
+                      MaterialPageRoute<void>(
+                        builder: (_) => FeedPerformanceLab(
+                          fixtureLoader: widget.feedFixtureLoader,
+                        ),
+                      ),
                     ),
                     key: const ValueKey('open-feed-performance-lab'),
                   ),
