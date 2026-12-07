@@ -614,3 +614,12 @@ Commits:
 **Validation pending:** workflow run #216 (`47792185166`) was queued for head `7eec311254ca9680aa4e03c42af7bba9b7d44880`; the later evidence-only commit above triggers another exact-head run. Neither native compilation nor the new source-contract checks are marked PASS until the latest exact-head workflow finishes. Any red job must be investigated and fixed before this subtask is called green.
 
 **Still unverified after native compilation:** physical-device installation/launch, frame-time/jank traces, memory/GC/thermal behavior, real media decode/transfer, screenshot comparison and the controlled SDK upgrade. This work does not select a framework or make a production performance claim.
+
+
+### Native-build CI failure investigation and correction
+
+- Run #216 (`47792185166`) on implementation head `7eec311254ca9680aa4e03c42af7bba9b7d44880` completed the backend, Expo, Flutter and PostgreSQL/Redis jobs successfully. The new Android native job failed immediately in toolchain capture because the hosted runner does not expose `sdkmanager` on PATH (`sdkmanager: command not found`). The failure was reproduced from the job log, not guessed.
+- Corrected the workflow to locate the SDK Manager executable under `$ANDROID_HOME/cmdline-tools` (or `$ANDROID_SDK_ROOT/cmdline-tools`), verify it exists, persist its exact path in `GITHUB_ENV`, and use that executable for licence acceptance and SDK component installation.
+- Fix commit: `de72c1896cb68e7bbb3f6db423fd6d8f854d59ac`.
+- Run #219 (`47792416397`) on the SDK Manager fix head is in progress. Its backend job has passed; Expo, Flutter, PostgreSQL/Redis and both native platform jobs are still running at the time of this entry. Native Android/iOS results are not yet claimed.
+- Additional Expo avatar typography/geometry at 200% and verifier coverage were committed after the #219 head (`68c0a8b48a155d847018195268b755bfdf6c91b2`, `c40bee6835d94ab40912050ba1fe5ae2757e0e42)); these changes require an exact-head rerun before final verification.
