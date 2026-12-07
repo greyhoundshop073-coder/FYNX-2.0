@@ -527,3 +527,54 @@ The ledger test's previously recorded pending status is now resolved by runs #41
 - TASK-09-specific verification: **PASS** — `npm run test:marketplace-api` and extended `npm run test:messaging-api` cover canonical PRODUCT-A/SHOP-A identity, variants and stock, search/category filters, price sorting, pagination, unlisted/missing product rejection, buyer-originated product enquiry, seller presence, missing seller denial, and rejection of forged commercial facts.
 - Flutter job: **FAIL** — seven unresolved `ValueKey` references in `experiments/poc/mobile/flutter/test/widget_test.dart` (lines 54, 55, 58, 62, 68, 77 and 82); widget tests were skipped. This is within the active POC-PERF-01 claim and was not modified by this task.
 - **Status: backend TASK-09 slice verified; overall POC remains YELLOW / NOT GREEN.** Mobile client wiring, search/filter/scroll restoration, product-to-chat navigation, native device behavior, seller listing creation/moderation, cart, checkout, payment, order, fulfillment and reservation flows remain outside this package or untested. No production services, real customer data or live payments were introduced.
+
+
+## POC-PERF-01 — Flutter feed-test remediation and exact-head validation (2026-12-07)
+
+### Defects found from Run #191
+
+Run #191 (47782636310) at 881bfc6743e3f3de03d25eb3f3f96e5af09d5119 failed two of five Flutter widget tests:
+
+1. The Feed Performance Lab route opened but its fixture-backed FutureBuilder never reached the data state in the widget-test fake-async zone. The expected 300-entry count was absent and the loading indicator remained active.
+2. The 200% text-scale test exposed a real layout defect: the fixed-height feed card could not contain the scaled text and its Column overflowed.
+
+### Root-cause corrections
+
+- FeedPerformanceLab now accepts an optional FeedFixtureLoader; normal app usage retains the default rootBundle.loadString path. The test harness reads the actual checked-in assets/feed-performance-fixture.json through tester.runAsync, validates exactly 300 entries, and injects the completed fixture future. This removes the fake-async asset-I/O race without substituting a different fixture or weakening the acceptance assertions.
+- The 300-entry feed retains its 232dp item extent at normal text scale. At 200% text scale it switches to lazy variable-height rows with a 280dp item extent, allowing scaled text to remain visible without RenderFlex overflow. The regression test asserts the expanded card geometry and checks that no rendering exception is raised.
+- Tests use the completed injected fixture future and pumpAndSettle; fixed-duration waits were removed. The text-scale state change is pumped for one frame rather than waiting on an indeterminate animation.
+- The 300-entry lazy-build/scroll assertion remains intact: FEED-0001 is initially present, FEED-0300 is initially absent, then FEED-0300 becomes visible after scrolling.
+
+### Implementation commits
+
+All commits are on poc/phase0-technical-validation:
+
+- Fixture loader injection: 7918323a9815da8896d0fdffd221f1b91430773a
+- Task-lab route injection: 7209a7ea0ade65ea1d78e11b70384430b814c6db
+- Canonical asset loading in widget tests: b40942e64c7e01e5e4d65187573054228e00342c
+- Remove fixed-duration test waits: bedc67c6a21293426e46135f301813de54e7bddc
+- Responsive 200% feed geometry: c5d773d4e2dd2efb2b67292e807e6d0401254e39
+- Explicit 200% row-height regression assertion: 27042153e3ef75686374c62907b7f303a53f530b
+- Phase 0 workflow run-name: 90dfc0b7c26bbda4f0dbf9752f5ce7507adf8e5f
+- Toolchain compatibility assessment: 62ec06ce7f4ff06e541183e1297553603ae7dd52
+- POC README toolchain/reproducibility refresh: f1ed05d816e039925c8ae924a294d0d85cff6bbb
+
+### Exact-head CI evidence
+
+- **Exact tested head:** f1ed05d816e039925c8ae924a294d0d85cff6bbb
+- **POC workflow run #200:** https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47786151553
+- **Overall result:** PASS / SUCCESS on the exact head.
+- Backend: PASS.
+- Expo: PASS — TypeScript and Android JavaScript bundle export passed.
+- PostgreSQL/Redis: PASS — transactional inventory/idempotency, messaging/outbox/reconnect, HTTP API, acting identity, marketplace/product-context chat, outbox retry/recovery, session persistence, ledger integrity, queue recovery and queue comparison all completed.
+- Flutter: PASS — flutter analyze found no issues; all five widget tests passed, including the canonical 300-entry lazy-feed test and 200% text-scale layout test.
+- Fixture verifier: PASS — shared fixture parity, identical 300-entry feed fixture, Expo FlatList and Flutter ListView.builder source contract.
+
+Earlier failed runs #191, #194–#197 remain historical failures and are not rewritten. Run #198 at 27042153e3ef75686374c62907b7f303a53f530b also passed all four jobs; run #200 verifies the later documentation/run-name changes on the latest integrated head.
+
+### Toolchain and remaining limitations
+
+- Added evidence/TOOLCHAIN_COMPATIBILITY_ASSESSMENT_2026-12-07.md and refreshed the POC README with current CI pins and the lockfile gap.
+- Latest stable candidates identified: Node 26.14.0 LTS; Expo 58.1.1 / React Native 0.88.1 / React 19.3.0 / expo-status-bar 58.0.5; Flutter 3.50.2 / Dart 3.14.2. The upgrade was not applied blindly because Expo SDK 58 changes Android/iOS minimum platform requirements and the intended minimum-device policy is not yet confirmed.
+- No committed npm lockfiles exist for the Expo/backend projects and no Flutter pubspec.lock exists. Transitive dependency reproducibility remains an explicit blocker before the toolchain baseline can be frozen.
+- Native Android release/profile builds, native iOS builds, physical-device frame/jank/memory/thermal traces, image decode/transfer profiling and visual screenshot evidence remain UNTESTED/BLOCKED. This CI pass does not establish native scrolling performance or select Expo/Flutter.
