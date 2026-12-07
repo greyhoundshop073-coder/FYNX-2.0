@@ -161,3 +161,28 @@ The source implementation and static fixture checks do not complete the benchmar
 - React Native FlatList optimization: https://reactnative.dev/docs/optimizing-flatlist-configuration
 - Flutter performance best practices: https://docs.flutter.dev/perf/best-practices
 - Flutter DevTools Performance view: https://docs.flutter.dev/tools/devtools/performance
+
+
+## 10. Latest implementation and CI status — 2026-12-07
+
+The Flutter Feed Performance Lab test defects from Run #191 have been corrected. The implementation now:
+- loads the canonical 300-entry asset through the app's default rootBundle loader, with a deterministic injectable fixture future for widget tests;
+- retains 232dp rows at normal text size and expands to 280dp lazy variable-height rows at 200% text scale;
+- verifies the actual checked-in asset contains exactly 300 entries;
+- verifies lazy initial construction, scroll reachability of FEED-0300 and no 200% text-layout exception/overflow.
+
+**Exact integrated head:** f1ed05d816e039925c8ae924a294d0d85cff6bbb  
+**Exact POC workflow run:** #200 / 47786151553  
+**Full workflow:** PASS — backend, Expo, PostgreSQL/Redis and Flutter jobs all completed successfully on the exact head. Flutter analysis passed and all five widget tests passed.
+
+This CI result verifies source contracts, widget behavior and the isolated backend experiments. It does not constitute native scroll-performance measurement.
+
+**Still UNTESTED / BLOCKED:**
+- Native Android release/profile builds for both candidates.
+- Native iOS builds.
+- Physical-device runs and profiler traces, including frame duration, jank, blank-area exposure, memory, GC and thermal observations.
+- Real media decode/transfer profiling; current media surfaces remain placeholders.
+- Screenshot-based visual comparison on target devices.
+- Current-stable SDK upgrade: latest candidates and platform compatibility are documented in TOOLCHAIN_COMPATIBILITY_ASSESSMENT_2026-12-07.md, but upgrade is pending minimum Android/iOS baseline confirmation and committed dependency lockfiles.
+
+No framework recommendation or production performance claim is made. Continue to report native device profiling as BLOCKED/UNTESTED until traces and device details are committed.
