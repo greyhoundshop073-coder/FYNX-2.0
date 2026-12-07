@@ -84,3 +84,22 @@ No POC result overrides the DEC-025 isolation requirements. Do not merge PR #4 i
 The latest configured CI workflow is green. The remaining work is now broader than repairing that earlier messaging test: complete the comparative UX/mobile evidence, fill the missing backend/security/compliance evidence, reconcile canonical documents, and obtain Project Lead approval.
 
 This addendum records repository evidence only. It does not claim that the listed remaining work has been completed.
+
+
+---
+
+## 7. Exact-head recheck — 2026-12-07T13:10Z
+
+**FYNX PHASE 0 | FYNX-P0-005 / FYNX-P0-008 | IN PROGRESS**
+
+This addendum updates the older exact-head evidence in Sections 1–6 without deleting historical results.
+
+- PR #4 is still open/draft. Current branch HEAD: `75cbf3eea5d332b79fad9c1f2bb6dd35ec76ecfa`.
+- Latest code/test SHA reviewed: `95a5f848ff2c2eed07c0e96ea65be3da5e6257ac`; run #259 (`47823813728`) targets that SHA, not the later evidence-only PR head.
+- Run #259 attempt 1 failed before any runner/step execution. Attempt 2 was requested and accepted; at last poll five jobs had failed with zero steps and no logs, while the native iOS job remained queued.
+- Attempt 2 job IDs: PostgreSQL/Redis `146653511297`; backend `146653511311`; native Android `146653511348`; Flutter `146653511392`; Expo `146653511565`; native iOS queued `146653510917`.
+- Classification: **CI RUNNER/JOB INITIALIZATION BLOCKED — SOURCE UNVERIFIED**. These attempts did not execute test/build commands. They are not green and are not evidence of a source regression. No confirmed public GitHub outage is asserted.
+- Run #241 remains a historical successful run on `598103148d382afe3f6d2af80e453523fee29382`; it cannot be carried forward to the later code/test SHA.
+- Source review of `experiments/poc/backend/src/outbox-dispatcher.service.ts` and `experiments/poc/backend/test/outbox-dispatcher.integration.ts` found one-event claiming, token-bound lease renewal/heartbeat, conditional acknowledgement and heartbeat cleanup. The PostgreSQL regression cases added for sequential claiming and slow-handler lease heartbeat remain NOT RUN against PostgreSQL on the latest code because CI did not execute.
+- No production files, credentials, paid resources, real user data, customer funds or deployment were touched. No source edit was justified while the workflow produced no execution trace.
+- Next required evidence: a runner-backed exact-head run with inspectable logs; successful PostgreSQL execution of the new outbox cases; then full security/reliability matrix and cross-workstream reconciliation. Phase 0 remains open.
