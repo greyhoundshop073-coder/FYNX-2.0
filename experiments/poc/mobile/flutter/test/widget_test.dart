@@ -62,6 +62,7 @@ void main() {
       find.byKey(const ValueKey('FEED-0300')),
       500,
       scrollable: feedScrollable,
+      maxScrolls: 200,
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('FEED-0300')), findsOneWidget);
