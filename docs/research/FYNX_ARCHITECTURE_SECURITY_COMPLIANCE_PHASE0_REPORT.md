@@ -636,3 +636,54 @@ A focused backend regression batch was added after the preceding exact-head stat
 - Classification: **REGRESSION TESTS ADDED / EXACT-HEAD CI BLOCKED BEFORE STEPS / TESTS NOT RUN**. No PostgreSQL or backend build pass is claimed.
 
 This batch does not change the payment API contract or enable a real provider. The webhook remains a synthetic receipt/idempotency demonstration only. PR #4 remains draft/open/unmerged under DEC-025.
+
+
+## 22. P0-005 independent backend integrity audit — 2026-12-07 16:44 UTC
+
+This append-only review checks the current isolated POC source after the concurrent webhook regression batch. It does not change the approved TASK-01–TASK-12 user-facing contract or claim that any test has executed.
+
+### Source baseline and verification boundary
+
+- POC PR #4 branch: `poc/phase0-technical-validation`.
+- Current PR #4 head: `8517ac149d65bf0a9c4ea61f51da33b0f0ab0168`.
+- Comparing the prior webhook code/test commit `53345bff1bc60f3ba76a9a5fde118122b3385cad` with this head shows three commits changing only `experiments/poc/evidence/POC_RUN_LOG.md`. The latest executable source/test baseline therefore remains `53345bff1bc60f3ba76a9a5fde118122b3385cad`.
+- The current head's evidence-only commits are intentionally excluded by the POC workflow path filters; no workflow run is expected for the evidence-only head. The preceding code/test run #266 is the relevant run for the webhook regression batch.
+- Run #266 failed before any ordinary job received a runner or executed a step. It is neither a test pass nor an application-test failure. No backend/Jest/PostgreSQL command has been run for the latest source baseline in this review.
+- Source references inspected at the current POC branch head include:
+  - `messaging.controller.ts` blob `075cf964cb50728465ec4cb47fe3c1e23ea661d8`
+  - `messaging.service.ts` blob `f1fe827d36d36c2b7ac034b5d4a7bcee2dad25e7`
+  - `acting-identity.controller.ts` blob `6390db46ce7f3466258ed3d76c69fd9676240bec`
+  - `acting-identity.service.ts` blob `b9c5383a77f805b038ebc1c991be1cca6c2a098f`
+  - `postgres-ledger-integration.mjs` blob `a9f095e5d106f61cdf4eb251389e06f202f049f1`
+  - `payment-webhook.service.ts` blob `80c3457f629eaae2d266478b39af6f3ffdff2745`
+  - `payment-webhook.api.integration.spec.ts` blob `f1c37e048581bf8d194b4a6d39cd89ad53bdf38c`
+  - `session.persistence.integration.spec.ts` blob `0b9a5e203886401b71df08353ae1a7101e7de194`
+  - `private-resource-access.service.ts` blob `1f3a0b70c991868ef80824fe18162341545ca541`
+  - `outbox-dispatcher.service.ts` blob `0b2cd079665515134f933cf447db079df4e65919`
+
+### Findings requiring correction or explicit acceptance
+
+1. **Message idempotency canonicalization — RED / source defect.** The controller rejects an empty-after-trim key but passes the original string. The service inserts and looks up that unnormalized value. Thus `message-001` and ` message-001 ` can occupy distinct database idempotency keys for the same logical request. Normalize once at the service boundary, validate the normalized value and length there, and use it for both insert and replay lookup. Add an HTTP/PostgreSQL regression proving whitespace-equivalent requests create exactly one message and one outbox event.
+
+2. **Ledger application arithmetic — RED / source defect in the POC helper.** Each `amountMinor` is checked with `Number.isSafeInteger`, but debit and credit totals are reduced using JavaScript `Number`. Multiple individually safe entries can produce an aggregate above `Number.MAX_SAFE_INTEGER`, where equality can be rounded. Aggregate using `BigInt` (or reject any aggregate that cannot be represented exactly) and add a regression whose individual entries are safe but whose total exceeds the safe-integer boundary. PostgreSQL's `numeric` aggregate is exact; that does not repair the JavaScript pre-validation path.
+
+3. **Ledger database currency invariant — RED / direct-SQL gap.** The deferred database trigger checks positive, equal debit and credit totals, but does not assert that every entry currency equals the journal header currency. The application helper currently checks one currency before posting; direct SQL can bypass that helper. Enforce the currency relationship in the database trigger/constraint and test a balanced direct-SQL journal whose entries or header use different currencies. Do not treat an application-only check as the ledger invariant.
+
+4. **Ledger idempotency canonicalization — RED / source defect in the POC helper.** The helper checks that the supplied key is non-empty after trimming but persists and queries the original key. Whitespace-equivalent retries can therefore bypass duplicate protection. Normalize once, enforce the normalized length, and use the canonical key for insert and lookup; add a whitespace-equivalent replay regression.
+
+5. **Personal acting-identity selection session boundary — YELLOW / consistency race.** The personal-selection controller path calls standalone `SessionService.authenticate`, then returns the selected identity, whereas the other acting-identity reads use transaction-scoped session authentication. The selection currently has no persistent mutation, so this is not described as a demonstrated data-write bypass; however, a session revocation can race between standalone authentication and the response. Use the transaction-scoped authorization pattern or explicitly document why this read-only response is allowed to complete after revocation, with a concurrency test.
+
+6. **Session persistence test isolation — RED / repeatability defect.** The integration suite restores the dedicated USER-C fixture before its concurrent-revocation test, but the USER-A fixture used by the first test is not reset by a suite-level `beforeEach`. A previous run can leave USER-A revoked and make the first test depend on database history/test order. Reset only the dedicated synthetic USER-A fixture before the test (or each test that depends on it), and verify repeatability against a reused isolated database.
+
+7. **Webhook concurrency regression — STATIC REVIEWED / EXECUTION BLOCKED.** The current test file contains concurrent identical-event and conflicting-payload/same-event-ID cases. The workflow explicitly invokes that test file in the PostgreSQL/Redis job. The receipt table's unique event ID and insert-conflict/read-winner path are consistent with the intended one-winner receipt invariant on static inspection. Run #266 did not execute the test; no runtime result is claimed. This synthetic endpoint stores a receipt only; it does not call a payment provider, settle an order, or post a ledger journal.
+
+8. **Private-resource realtime boundary — PARTIAL, NOT A WEBSOCKET IMPLEMENTATION.** The protected-subscription method performs an authorization check and explicitly labels its transport as `authorization-check-only`. There is no demonstrated authenticated WebSocket connection registry, active subscription teardown on resource/session revocation, or reconnect authorization lifecycle in this service. TASK-11 remains partial until a real POC transport and revocation/termination tests exist. Mobile cache eviction and deep-link UX remain outside this backend ownership.
+
+9. **Outbox external delivery boundary — PARTIAL, AT-LEAST-ONCE.** The dispatcher has lease-based claiming, heartbeat, bounded retry/dead-letter behavior and a durable synthetic inbox sink. Its own contract correctly requires handlers to be idempotent by event key. It does not demonstrate a real push/WebSocket provider or external notification side effect. A crash after an external effect but before acknowledgement remains the reason at-least-once consumers need durable deduplication. Do not label this exactly-once delivery.
+
+### Integration and next controlled batch
+
+- PR #4 is still draft/open/unmerged and currently reports `mergeable: false` / dirty. The latest comparison recorded by the POC review reports 207 commits ahead and 17 behind `main`; the branch also contains files owned by other workstreams. No unilateral rebase, conflict resolution, merge or edit to another workstream's files is authorized by this review.
+- The defects above should be grouped into one backend data-integrity regression batch after the Project Lead records the non-overlapping claim and integration path. Keep the changes in the existing owned POC backend paths; do not create a second competing implementation or branch.
+- Before any code push, execute typecheck, focused Jest tests, PostgreSQL messaging/ledger/session integration tests and the full exact-head workflow. If GitHub Actions still fails before runner allocation, record the exact check annotations/owner-visible Actions diagnosis and do not call the source GREEN.
+- No code was changed by this static audit. Status: **P0-005 IN PROGRESS / YELLOW; the named source defects remain open, and runtime verification is blocked.** ARCH-001 and P0-007 remain open; no production architecture, legal, provider or regulatory approval is implied.
