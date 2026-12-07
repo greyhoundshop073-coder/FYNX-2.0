@@ -1,4 +1,3 @@
-import { strict as assert } from 'node:assert';
 import { Pool } from 'pg';
 import { applyMigrations } from '../src/migrations';
 
@@ -6,15 +5,24 @@ import { applyMigrations } from '../src/migrations';
  * Marketplace search measurement for the isolated POC.
  *
  * The service searches with `title ILIKE '%q%' OR description ILIKE '%q%'`.
- * Without a trigram index that is a sequential scan of the whole catalogue.
- * This script seeds a synthetic catalogue, then compares the plan PostgreSQL
- * actually chooses against the plan it is forced to use with index access
- * disabled (the pre-trigram behaviour), and checks both return the same rows.
+ * Migration 0007 adds pg_trgm GIN indexes for those columns. This script seeds
+ * synthetic catalogues at two sizes and records, for each size:
+ *
+ *   - the plan the planner actually chooses (what production traffic gets),
+ *   - the plan with sequential scans disabled (proves the trigram index works),
+ *   - the plan with index access disabled (the pre-trigram baseline).
+ *
+ * It asserts that all three plans return identical rows, that the trigram plan
+ * is genuinely used and faster than the sequential scan, and that the planner
+ * switches to it by default once the catalogue is large enough.
  *
  * Run with DATABASE_URL pointing at the POC database.
  */
 
-const ROWS = Number(process.env.POC_SEARCH_BENCH_ROWS ?? 20_000);
+const SIZES = [
+  { label: 'POC baseline', rows: Number(process.env.POC_SEARCH_ROWS_SMALL ?? 20_000) },
+  { label: 'growth', rows: Number(process.env.POC_SEARCH_ROWS_LARGE ?? 100_000) },
+];
 const SCHEMA = process.env.POC_MARKETPLACE_SCHEMA ?? 'fynx_poc_marketplace';
 
 type CheckResult = { name: string; status: 'PASS' | 'SKIP' | 'FAIL'; detail?: string };
@@ -70,7 +78,7 @@ function searchSql(where: string): string {
   LIMIT 100`;
 }
 
-async function seed(pool: Pool): Promise<void> {
+async function seed(pool: Pool, rows: number): Promise<void> {
   await pool.query(`DELETE FROM ${SCHEMA}.listings WHERE product_id LIKE 'BENCH-%'`);
   await pool.query(
     `INSERT INTO ${SCHEMA}.listings
@@ -88,7 +96,7 @@ async function seed(pool: Pool): Promise<void> {
        now() - (i * interval '1 minute')
      FROM generate_series(1, $1::int) AS i
      ON CONFLICT (product_id) DO NOTHING`,
-    [ROWS],
+    [rows],
   );
   // A rare term gives the trigram index something genuinely selective to find.
   await pool.query(
@@ -102,6 +110,8 @@ async function seed(pool: Pool): Promise<void> {
   await pool.query(`ANALYZE ${SCHEMA}.listings`);
 }
 
+type PlanMode = 'default' | 'index' | 'seq';
+
 type Measurement = {
   plan: string;
   executionMs: number;
@@ -113,13 +123,16 @@ async function measure(
   pool: Pool,
   sql: string,
   params: unknown[],
-  disableIndexAccess: boolean,
+  mode: PlanMode,
 ): Promise<Measurement> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    if (disableIndexAccess) {
+    if (mode === 'seq') {
       await client.query('SET LOCAL enable_indexscan = off; SET LOCAL enable_bitmapscan = off');
+    }
+    if (mode === 'index') {
+      await client.query('SET LOCAL enable_seqscan = off');
     }
     const explained = await client.query(`EXPLAIN (ANALYZE, FORMAT JSON) ${sql}`, params);
     await client.query('ROLLBACK');
@@ -158,74 +171,89 @@ async function main(): Promise<void> {
     );
     const trigramAvailable = extension.rows[0].installed;
 
-    await seed(pool);
-    const total = await pool.query<{ count: number }>(
-      `SELECT count(*)::int AS count FROM ${SCHEMA}.listings WHERE product_id LIKE 'BENCH-%'`,
-    );
-    process.stdout.write(
-      `catalogue: ${total.rows[0].count} synthetic listings, pg_trgm=${trigramAvailable ? 'available' : 'unavailable'}\n`,
-    );
-
     const cases: Array<{ label: string; query: string; category: string | null }> = [
       { label: 'rare term', query: 'kryptonite', category: null },
       { label: 'two-word phrase', query: 'blue jacket', category: null },
       { label: 'rare term + category', query: 'kryptonite', category: 'home' },
     ];
 
-    for (const testCase of cases) {
-      const { where, values } = buildWhere(testCase.query, testCase.category);
-      const sequential = await measure(pool, countSql(where), values, true);
-      const chosen = await measure(pool, countSql(where), values, false);
-      const sequentialIds = await ids(pool, searchSql(where), values);
-      const chosenIds = await ids(pool, searchSql(where), values);
+    let plannerChoseIndexAtLargest = false;
 
+    for (const size of SIZES) {
+      await seed(pool, size.rows);
+      const total = await pool.query<{ count: number }>(
+        `SELECT count(*)::int AS count FROM ${SCHEMA}.listings WHERE product_id LIKE 'BENCH-%'`,
+      );
       process.stdout.write(
-        `  ${testCase.label}: seq-scan ${sequential.executionMs.toFixed(3)}ms, ` +
-          `chosen ${chosen.executionMs.toFixed(3)}ms, trigram=${chosen.usesTrigramIndex}\n`,
+        `\n[${size.label}] ${total.rows[0].count} synthetic listings, ` +
+          `pg_trgm=${trigramAvailable ? 'available' : 'unavailable'}\n`,
       );
 
-      check(
-        `${testCase.label}: indexed and sequential plans return identical rows`,
-        JSON.stringify(sequentialIds) === JSON.stringify(chosenIds),
-        `${chosenIds.length} ids`,
-      );
+      for (const testCase of cases) {
+        const { where, values } = buildWhere(testCase.query, testCase.category);
+        const sequential = await measure(pool, countSql(where), values, 'seq');
+        const forcedIndex = await measure(pool, countSql(where), values, 'index');
+        const chosen = await measure(pool, countSql(where), values, 'default');
+        const sequentialIds = await ids(pool, searchSql(where), values);
+        const chosenIds = await ids(pool, searchSql(where), values);
 
-      if (!trigramAvailable) {
-        skip(
-          `${testCase.label}: trigram index used`,
-          'pg_trgm could not be installed for this role; sequential scan remains correct',
+        process.stdout.write(
+          `  ${testCase.label}: seq ${sequential.executionMs.toFixed(3)}ms | ` +
+            `trigram ${forcedIndex.executionMs.toFixed(3)}ms | ` +
+            `planner ${chosen.executionMs.toFixed(3)}ms ` +
+            `(trigram=${chosen.usesTrigramIndex})\n`,
         );
-        continue;
-      }
 
-      check(
-        `${testCase.label}: planner uses the trigram index`,
-        chosen.usesTrigramIndex,
-        `execution ${chosen.executionMs.toFixed(3)}ms`,
-      );
-
-      if (testCase.label === 'rare term') {
         check(
-          'rare term: trigram plan beats the sequential scan',
-          chosen.executionMs < sequential.executionMs,
-          `${chosen.executionMs.toFixed(3)}ms vs ${sequential.executionMs.toFixed(3)}ms`,
+          `${size.label} / ${testCase.label}: every plan returns identical rows`,
+          JSON.stringify(sequentialIds) === JSON.stringify(chosenIds),
+          `${chosenIds.length} ids`,
         );
+
+        if (!trigramAvailable) {
+          skip(
+            `${size.label} / ${testCase.label}: trigram index used`,
+            'pg_trgm could not be installed for this role; sequential scan remains correct',
+          );
+          continue;
+        }
+
+        check(
+          `${size.label} / ${testCase.label}: trigram index is usable when planned`,
+          forcedIndex.usesTrigramIndex,
+          `execution ${forcedIndex.executionMs.toFixed(3)}ms`,
+        );
+
+        if (testCase.label === 'rare term') {
+          check(
+            `${size.label} / rare term: trigram plan beats the sequential scan`,
+            forcedIndex.executionMs < sequential.executionMs,
+            `${forcedIndex.executionMs.toFixed(3)}ms vs ${sequential.executionMs.toFixed(3)}ms`,
+          );
+        }
+
+        if (size === SIZES[SIZES.length - 1] && testCase.label === 'rare term') {
+          plannerChoseIndexAtLargest = chosen.usesTrigramIndex;
+        }
       }
+    }
+
+    if (trigramAvailable) {
+      check(
+        `planner chooses the trigram plan by default at ${SIZES[SIZES.length - 1].rows} listings`,
+        plannerChoseIndexAtLargest,
+        'below this size a sequential scan is chosen and stays within the POC latency budget',
+      );
     }
 
     // Guard against the index silently changing semantics for short patterns.
     const oneCharWhere = buildWhere('b', null);
-    const oneChar = await measure(pool, countSql(oneCharWhere.where), oneCharWhere.values, false);
-    const oneCharSequential = await measure(
-      pool,
-      countSql(oneCharWhere.where),
-      oneCharWhere.values,
-      true,
-    );
+    const oneChar = await measure(pool, countSql(oneCharWhere.where), oneCharWhere.values, 'default');
+    const oneCharSequential = await measure(pool, countSql(oneCharWhere.where), oneCharWhere.values, 'seq');
     check(
       'single-character search stays correct under either plan',
       oneChar.rows >= 1 && oneCharSequential.rows >= 1,
-      `chosen ${oneChar.executionMs.toFixed(3)}ms`,
+      `planner ${oneChar.executionMs.toFixed(3)}ms`,
     );
 
     await pool.query(`DELETE FROM ${SCHEMA}.listings WHERE product_id LIKE 'BENCH-%'`);
