@@ -68,11 +68,9 @@ void main() {
     final openFeedButton = find.byKey(const ValueKey('open-feed-performance-lab'));
     await tester.ensureVisible(openFeedButton);
     await tester.tap(openFeedButton);
-    // Advance through the Material route transition and the asynchronous
-    // bundled-fixture load. Do not use pumpAndSettle while the progress
-    // indicator is active.
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 600));
+    // The injected fixture future is already backed by the canonical asset;
+    // settle only after FutureBuilder has received that completed future.
+    await tester.pumpAndSettle();
 
     expect(find.text('Feed Performance Lab'), findsOneWidget);
     expect(find.text('300 deterministic synthetic entries'), findsOneWidget);
@@ -100,11 +98,9 @@ void main() {
     final openFeedButton = find.byKey(const ValueKey('open-feed-performance-lab'));
     await tester.ensureVisible(openFeedButton);
     await tester.tap(openFeedButton);
-    // Advance through the Material route transition and the asynchronous
-    // bundled-fixture load. Do not use pumpAndSettle while the progress
-    // indicator is active.
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 600));
+    // The injected fixture future is already backed by the canonical asset;
+    // settle only after FutureBuilder has received that completed future.
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('feed-text-scale-toggle')));
     // One frame is enough for the synchronous scale toggle. Avoid waiting for
