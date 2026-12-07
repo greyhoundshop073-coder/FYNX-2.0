@@ -684,3 +684,40 @@ Regression contract now asserts the separate flags and the OS threshold. Commits
 ### Remaining verification rule
 
 Do not mark the corrected dashboard/docs commits green until a fresh exact-head run completes with actual executed steps and logs. Keep the #241 implementation pass scoped to its exact SHA. Physical-device runtime, actual OPPO A5 configuration, native interaction and end-to-end TASK-01–TASK-12 remain separate open acceptance work.
+
+
+## FYNX PHASE 0 | FYNX-P0-008 | Dashboard correction red-check and CI trigger-cost correction — 2026-12-07 11:10 UTC
+
+### Exact source checks
+
+- Readiness reconciliation section 4 at blob `2cb5235dba1ad0b663f1a61c61270b9e7685891e`: one shared Product/UX TASK-01–TASK-12 acceptance source; separate Architecture technical instrumentation and backend-only technical task IDs. Former duplicate task list is explicitly superseded.
+- Dashboard HTML at blob `2b25066a931b3a25738f84d6b4d21d5a28c7afdb`: Phase 0–12 present; stale #166 status removed; visual preview explicitly marked illustrative.
+- Dashboard manifest JSON parsed successfully. Its status snapshot has been refreshed to include CI execution failures #242–#248.
+
+### Exact CI status
+
+- Run #241 on implementation SHA `598103148d382afe3f6d2af80e453523fee29382`: SUCCESS, all six jobs passed.
+- Runs #242–#243 on dashboard manifest/HTML commits: FAILURE. All six jobs fail before steps; job records have no steps and no logs.
+- Runs #244–#246 on follow-on manifest/HTML/run-log commits: five jobs fail before steps; the macOS iOS build job remains queued at the latest inspection. No executable step logs are available.
+- Runs #247–#248 on workflow path-filter commits: all six jobs fail before steps; no logs.
+- Governance run #130 on PR #3 reconciliation commit: FAILURE before steps; no logs.
+- Multiple failed-job reruns were requested and created fresh attempts, but reproduced the same no-step/no-log failure. The first attempt's raw job records showed runner_id 0 and empty runner_name. The job-log API returned 404 BlobNotFound. No code/test/build command ran on these failed attempts.
+- Therefore: **CI EXECUTION BLOCKED / VALIDATION UNVERIFIED**, not green and not a diagnosed code defect. Do not change source/tests speculatively. Official public status page currently reports GitHub Actions operational; no matching active public incident is confirmed.
+
+### Corrective CI-cost change
+
+- Audit found that the POC workflow's broad `experiments/poc/**` path filter was running the entire backend/Expo/Flutter/PostgreSQL/Redis/Android/iOS matrix for dashboard, evidence and README-only changes. That created unnecessary native-build CI load and delay.
+- Updated both `push` and `pull_request` path filters to exclude, after the positive `experiments/poc/**` pattern:
+  - `!experiments/poc/dashboard/**`
+  - `!experiments/poc/evidence/**`
+  - `!experiments/poc/README.md`
+- The workflow file itself remains an included path so workflow changes still trigger validation. GitHub's documented path-filter semantics support ordered negative patterns after a positive include.
+- Workflow commits: `bb28aeb3cd8288bfab3a1527f0b138f26e0a2be1` (push filter), `c1f0f0d52aeabfdf1e6d4d4b6a1f8d26569e88bf` (pull_request filter).
+- Runs #247 (`47807035037`) and #248 (`47807052179`) were triggered by those workflow-file changes but failed before executing steps. YAML was accepted sufficiently for Actions to create both runs; the actual job execution and path-filter behavior still require a successful runner-backed validation.
+- Dashboard/evidence-only commits no longer match the POC matrix path filters by configuration. No claim is made that this configuration has passed CI yet.
+
+### Remaining
+
+- Re-run the exact workflow commit once runner allocation/logging is restored; inspect each job and logs before marking CI green.
+- Keep run #241's green result scoped to its exact implementation SHA.
+- Physical-device install/runtime, screenshots, profiling and API-backed TASK-01–TASK-12 remain separate open gates.
