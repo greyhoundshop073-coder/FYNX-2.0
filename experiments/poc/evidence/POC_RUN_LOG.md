@@ -948,3 +948,32 @@ Claiming one event at a time adds database round trips compared with reserving a
 - At the next read-back, five jobs were already FAILURE and the iOS simulator job remained QUEUED. Fetching step summaries for all six returned an empty step list. No test/build command had executed in any of the six jobs at that observation point.
 - Classification remains **CI RUNNER/JOB INITIALIZATION BLOCKED / SOURCE UNVERIFIED**. A queued iOS job is not a pass and must be checked again before treating the run as terminal.
 - Do not change source or weaken tests to address these no-step job failures. The cause is not established by the available GitHub job records.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 / FYNX-P0-008 | Signed webhook, money precision and runner-cost corrections — 2026-12-07T13:22Z
+
+### Source corrections
+
+- Implementation commit: `cf790cbdd7f98e100bd6d7f17fcc82910f350967`.
+- Follow-up assertion/documentation commit: `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`.
+- Replaced the boolean-only synthetic webhook signature check with HMAC-SHA256 over exact raw request bytes, verified using `timingSafeEqual`.
+- Added isolated POC endpoint `POST /poc/webhooks/payment`, raw-body capture, schema validation and a PostgreSQL receipt table. Event ID is unique; exact replay is idempotent; conflicting payload reuse returns conflict. Only event type and SHA-256 payload hash are stored; raw payload and secret are not stored or logged.
+- Hardened ledger helper: each line is one-sided, non-negative safe-integer minor units; totals are compared with `BigInt`.
+- Marketplace API now serializes PostgreSQL `BIGINT` price values as decimal strings. Regression fixture covers `9007199254740993`, above JavaScript's safe-integer range. Follow-up commit corrected all expected price values to strings.
+- Workflow third-party actions are pinned to verified full commit SHAs. Native Android/iOS build jobs now require explicit manual `workflow_dispatch` inputs; normal backend/mobile code pushes do not start the expensive native build jobs. Standard CI jobs have bounded timeouts.
+
+### Exact-head workflow evidence
+
+- Run #260: `47829529193`, implementation SHA `cf790cbdd7f98e100bd6d7f17fcc82910f350967`. Four ordinary jobs (backend, PostgreSQL/Redis, Expo, Flutter) failed before runner allocation; each has `runner_id: 0`, empty runner name, zero steps and no downloadable log. Native Android and iOS jobs were correctly skipped by the new manual gates.
+- Run #261: `47829668030`, follow-up SHA `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`. The same four ordinary jobs failed before runner allocation; each has `runner_id: 0`, empty runner name and zero steps. Native Android and iOS jobs were correctly skipped.
+- Run #261 ordinary job IDs: PostgreSQL/Redis `146664935431`; Expo `146664935805`; backend `146664935925`; Flutter `146664936163`. Skipped native job IDs: iOS `146664938248`; Android `146664938322`.
+- Run #260 ordinary job IDs: Expo `146664453809`; PostgreSQL/Redis `146664454236`; Flutter `146664454416`; backend `146664454454`. Skipped native job IDs: Android `146664456502`; iOS `146664457543`.
+- The earlier queued iOS job from run #259, `146653510917`, subsequently ended `cancelled`; no iOS build steps ran.
+- Workflow parsing and job gating are evidenced by run creation and the two native jobs being skipped. No application build/test command ran in the four ordinary jobs. **All code and integration tests added in these commits remain NOT RUN / SOURCE UNVERIFIED.**
+- Classification remains **CI RUNNER/JOB INITIALIZATION BLOCKED**. The repository connection does not expose the account's Actions included-usage or billing state, and the available job records do not expose the failure annotation text. Account usage/billing or another account/repository-level runner restriction is a high-priority diagnostic, not a confirmed root cause.
+
+### Scope and next action
+
+- All changes remain inside DEC-025 isolated synthetic POC. No production code, production credentials, live payment provider, customer data, paid cloud resource or deployment was changed.
+- PR #4 remains draft/open/unmerged. Latest branch head at this checkpoint: `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`.
+- Do not report the new webhook, ledger or marketplace tests as passed. Obtain runner-backed execution or inspect the inaccessible GitHub check annotation/account Actions usage before deciding on further CI changes. Avoid repeated reruns while no runner is allocated.
