@@ -160,6 +160,42 @@ async function main() {
     assert.match(unacknowledged.rows[0].last_error, /different event data/);
     process.stdout.write('PASS inbox conflict: duplicate key with conflicting data is rejected without overwrite or acknowledgement\\n');
 
+    // A worker must not reserve a sequential batch of future events. A
+    // second worker should be able to claim the second event while worker A is
+    // still handling the first.
+    await seed('batch-first');
+    await seed('batch-second');
+    let markFirstStarted!: () => void;
+    const firstEventStarted = new Promise<void>((resolve) => { markFirstStarted = resolve; });
+    const firstBatchPromise = dispatcher.dispatchBatch(async (event) => {
+      if (event.eventKey === 'batch-first') {
+        markFirstStarted();
+        await pause(750);
+      } else {
+        throw new Error('worker A must not retain a preclaimed later batch event');
+      }
+    }, { limit: 2, leaseSeconds: 5 });
+    await Promise.race([
+      firstEventStarted,
+      pause(10_000).then(() => { throw new Error('batch lease test did not start its first handler'); }),
+    ]);
+    let secondWorkerEvent: string | undefined;
+    const secondBatchWorker = await dispatcher.dispatchBatch(async (event) => {
+      secondWorkerEvent = event.eventKey;
+    }, { limit: 1, leaseSeconds: 5 });
+    assert.equal(secondBatchWorker.claimed, 1);
+    assert.equal(secondBatchWorker.delivered, 1);
+    assert.equal(secondWorkerEvent, 'batch-second', 'the waiting event must remain available to another worker');
+    const firstBatchWorker = await firstBatchPromise;
+    assert.equal(firstBatchWorker.claimed, 1);
+    assert.equal(firstBatchWorker.delivered, 1);
+    const batchLeaseState = await pool.query(`SELECT event_key,attempts,published_at FROM ${q('outbox')} WHERE event_key IN ('batch-first','batch-second') ORDER BY id`);
+    assert.deepEqual(batchLeaseState.rows.map((row) => ({ eventKey: row.event_key, attempts: row.attempts, published: Boolean(row.published_at) })), [
+      { eventKey: 'batch-first', attempts: 1, published: true },
+      { eventKey: 'batch-second', attempts: 1, published: true },
+    ]);
+    process.stdout.write('PASS outbox sequential batch claims: a second worker can claim the next event without duplicate reservation\\n');
+
     // A handler longer than the original lease must keep its claim. A second
     // worker must not duplicate the effect while the first worker is still active.
     await pool.query(`UPDATE ${q('outbox')} SET available_at=now()+interval '1 hour' WHERE event_key='worker-inbox-conflict'`);
