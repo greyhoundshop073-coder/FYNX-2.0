@@ -167,11 +167,14 @@ async function main() {
     let markHandlerStarted!: () => void;
     const handlerStarted = new Promise<void>((resolve) => { markHandlerStarted = resolve; });
     const firstWorkerPromise = dispatcher.dispatchBatch(async (event) => {
-      assert.equal(event.eventKey, 'lease-heartbeat');
       markHandlerStarted();
+      assert.equal(event.eventKey, 'lease-heartbeat');
       await pause(6500);
     }, { limit: 1, leaseSeconds: 5 });
-    await handlerStarted;
+    await Promise.race([
+      handlerStarted,
+      pause(10_000).then(() => { throw new Error('slow-handler lease test did not start its first handler'); }),
+    ]);
     await pause(5500);
     let secondHandlerCalled = false;
     const secondWorker = await dispatcher.dispatchBatch(async () => {
@@ -184,7 +187,7 @@ async function main() {
     const heartbeatState = await pool.query(`SELECT attempts,published_at FROM ${q('outbox')} WHERE event_key='lease-heartbeat'`);
     assert.equal(heartbeatState.rows[0].attempts, 1);
     assert.ok(heartbeatState.rows[0].published_at);
-    process.stdout.write('PASS outbox lease heartbeat: slow handler retains ownership and is not concurrently reclaimed\\n');
+    process.stdout.write('PASS outbox lease heartbeat: slow handler retains ownership and is not concurrently reclaimed\n');
 
     process.stdout.write('POSTGRES_OUTBOX_DISPATCHER_RESULT=PASS\n');
   } finally {
