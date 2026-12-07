@@ -76,25 +76,20 @@ Rules:
 - A POC score cannot override a critical security, privacy, accessibility, data-integrity or build failure.
 - Old FYNX remains read-only. Reuse test scenarios and verified requirements, not copied production code.
 
-## 4. Shared UX task suite for navigation and mobile framework POCs
+## 4. Single shared UX task and navigation acceptance source
 
-Run the same scripted tasks on both navigation candidates (five tabs and six tabs) and both mobile candidates (React Native + Expo and Flutter). Record completion, first-tap accuracy, time, wrong destination, backtracking, state loss and participant confusion.
+**The approved Product/UX document `docs/research/FYNX_PRODUCT_UX_PHASE0_POC_USER_TASK_SCRIPT.md` is the only user-task and UX acceptance baseline for TASK-01 through TASK-12 across Expo and Flutter.** Product/UX owns task wording, user goals, visible outcomes, route/back expectations and UX acceptance. Do not create or score a second set of user-facing critical tasks in this readiness report, the Architecture report, or the technical harness.
 
-Critical tasks:
-1. Find a product from the primary shell and open its canonical product detail.
-2. Search for a person and open the correct profile.
-3. Open a shop from a social post and return to the exact post.
-4. Start a Post, save a draft, leave and resume without losing content.
-5. Publish a Status with an audience choice and verify its temporary-sharing destination.
-6. Open a message request, accept/decline according to policy and reach the conversation.
-7. From a product detail, open seller chat, then return to the exact product with scroll and selected variant preserved.
-8. Reach Seller Centre as an authorized shop member; verify a non-member cannot access it.
-9. Open Wallet transaction history and distinguish pending, failed, reversed and confirmed states using mock records only.
-10. Open a notification/deep link on cold and warm starts; verify exact destination and safe back behavior.
-11. Change personal/business identity and verify inaccessible cached routes are invalidated.
-12. Change locale and test long labels, dates, currency and accessibility scaling.
+Execution rules:
 
-The Product/UX proposal's task-based shell comparison remains the source for candidate-specific route coverage. Navigation selection is not made by counting tabs or by preference alone.
+- Run the exact approved TASK-01–TASK-12 script from the shared source. Preserve each task's starting state, steps, expected outcome and failure conditions.
+- Architecture maps each existing task ID to the technical instrumentation, backend/API calls, platform hooks, timing and evidence required to test it. That mapping may add technical measurements; it must not rewrite or replace UX acceptance.
+- Keep the five-tab versus six-tab navigation comparison as a separate Product/UX question. Its task wording and scoring remain Product/UX-owned; do not conflate navigation-shell choice with Expo-versus-Flutter framework scoring.
+- Backend-only security, concurrency, ledger, queue and recovery tests retain their own POC task IDs. They are technical acceptance tests, not additional mobile user tasks.
+- Record each TASK-01–TASK-12 outcome separately for each candidate as PASS, FAIL, BLOCKED or NOT RUN, with exact build/device/OS, commit SHA and evidence. A source-level task label or CI build does not count as a completed user journey.
+- If a task cannot be executed because a capability is absent, retain it as BLOCKED/NOT RUN and state the missing capability. Do not silently remove, substitute or mark it passed.
+
+This rule supersedes the independent twelve-item “Critical tasks” list previously in this section. The Product/UX script remains the single source of user-facing acceptance.
 
 ## 5. Mobile framework POC contract
 
