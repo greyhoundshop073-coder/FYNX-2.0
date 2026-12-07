@@ -3,9 +3,12 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { describeConfig, loadConfig } from './config';
 import { requestIdFor } from './http/api-errors';
+import { applyCors } from './http/cors';
 
 async function bootstrap() {
   // Fail fast on unsafe or malformed configuration before the listener starts.
+  // This also validates the bind address and the CORS allowlist, so a typo
+  // cannot silently widen the POC's network exposure.
   const config = loadConfig();
 
   const app = await NestFactory.create(AppModule, { rawBody: true });
@@ -21,14 +24,14 @@ async function bootstrap() {
   });
 
   // The POC binds to loopback by default: it is a local validation harness, not
-  // a public service. POC_BIND_HOST exists only for container-internal runs.
-  const host = process.env.POC_BIND_HOST ?? '127.0.0.1';
-  const port = Number(process.env.PORT ?? 4100);
-  await app.listen(port, host);
+  // a public service. POC_BIND_HOST beyond loopback needs the explicit
+  // POC_ALLOW_REMOTE_BIND acknowledgement for authorized device testing.
+  applyCors(app, config.network.corsOrigins);
+  await app.listen(config.network.port, config.network.host);
 
   // Safe summary: booleans and numbers only, never connection strings or secrets.
   process.stdout.write(
-    `FYNX isolated POC backend listening on ${host}:${port} config=${JSON.stringify(describeConfig(config))}\n`,
+    `FYNX isolated POC backend listening on ${config.network.host}:${config.network.port} config=${JSON.stringify(describeConfig(config))}\n`,
   );
 }
 
