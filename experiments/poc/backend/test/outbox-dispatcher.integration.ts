@@ -42,6 +42,7 @@ async function main() {
       CREATE TABLE ${q('outbox_deliveries')} (
         event_key text PRIMARY KEY,
         event_type text NOT NULL,
+        aggregate_id text NOT NULL,
         payload jsonb NOT NULL,
         delivered_at timestamptz NOT NULL DEFAULT now()
       )`);
@@ -49,11 +50,11 @@ async function main() {
     // Two workers must not claim the same event concurrently.
     for (let i = 0; i < 20; i++) await seed(`parallel-${i}`, { i });
     const effects = new Map<string, number>();
-    const idempotentSink = async (event: { eventKey: string; eventType: string; payload: Record<string, unknown> }) => {
+    const idempotentSink = async (event: { eventKey: string; eventType: string; aggregateId: string; payload: Record<string, unknown> }) => {
       const inserted = await pool.query(
-        `INSERT INTO ${q('outbox_deliveries')} (event_key,event_type,payload)
-         VALUES ($1,$2,$3::jsonb) ON CONFLICT (event_key) DO NOTHING RETURNING event_key`,
-        [event.eventKey, event.eventType, JSON.stringify(event.payload)],
+        `INSERT INTO ${q('outbox_deliveries')} (event_key,event_type,aggregate_id,payload)
+         VALUES ($1,$2,$3,$4::jsonb) ON CONFLICT (event_key) DO NOTHING RETURNING event_key`,
+        [event.eventKey, event.eventType, event.aggregateId, JSON.stringify(event.payload)],
       );
       if (inserted.rowCount === 1) effects.set(event.eventKey, (effects.get(event.eventKey) ?? 0) + 1);
     };
@@ -99,7 +100,7 @@ async function main() {
     // Delivery key makes the retry safe: one business effect, two attempts.
     await seed('crash-after-effect');
     let firstAttempt = true;
-    const crashAfterEffect = async (event: { eventKey: string; eventType: string; payload: Record<string, unknown> }) => {
+    const crashAfterEffect = async (event: { eventKey: string; eventType: string; aggregateId: string; payload: Record<string, unknown> }) => {
       await idempotentSink(event);
       if (firstAttempt) {
         firstAttempt = false;
