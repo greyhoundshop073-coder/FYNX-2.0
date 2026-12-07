@@ -150,7 +150,7 @@ Use Think mode when available. Investigate the current repository state; do not 
 These rules may be improved, but changes must be recorded in the decision log and reviewed by the Project Lead. A chat cannot waive the collaboration, security, compliance or evidence requirements for convenience.
 
 
-## 14. Numbered phase and task discipline
+## 13. Numbered phase and task discipline
 
 The canonical delivery sequence is `docs/FYNX_ROADMAP.md`. Each workstream must read the current approved phase and its task assignment before work. The Project Lead declares one active project phase; parallel work is permitted only inside that phase when ownership and shared contracts are clear.
 
