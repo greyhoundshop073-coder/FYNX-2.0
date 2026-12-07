@@ -1,0 +1,180 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { AddressInfo } from 'node:net';
+import { Pool } from 'pg';
+import { AppModule } from '../src/app.module';
+
+describe('TASK-08 server-authoritative acting identity and shop roles', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let pool: Pool;
+
+  beforeAll(async () => {
+    if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
+      throw new Error('Refusing acting identity tests outside isolated POC PostgreSQL');
+    }
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    await app.listen(0, '127.0.0.1');
+    const address = app.getHttpServer().address() as AddressInfo;
+    baseUrl = `http://127.0.0.1:${address.port}`;
+  }, 20_000);
+
+  afterAll(async () => {
+    if (app) await app.close();
+    await pool?.end();
+  });
+
+  beforeEach(async () => {
+    await pool.query(
+      `UPDATE public.fynx_poc_shop_memberships
+       SET active = true,
+           role = CASE user_id WHEN 'user-a' THEN 'OWNER' ELSE 'CATALOG_EDITOR' END,
+           membership_version = 1,
+           updated_at = now()
+       WHERE shop_id = 'SHOP-A' AND user_id IN ('user-a', 'staff-a')`,
+    );
+  });
+
+  async function request(
+    method: 'GET' | 'POST',
+    path: string,
+    token?: string,
+    body?: Record<string, unknown>,
+  ): Promise<Response> {
+    const headers: Record<string, string> = {};
+    if (token) headers.authorization = `Bearer ${token}`;
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    return fetch(`${baseUrl}${path}`, {
+      method,
+      headers,
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  }
+
+  it('lists personal and authorized shop identities without trusting client roles', async () => {
+    const response = await request('GET', '/poc/acting-identities', 'demo-token-user-a');
+    expect(response.status).toBe(200);
+    const result = await response.json() as { identities: Array<Record<string, unknown>> };
+    expect(result.identities).toEqual([
+      { type: 'personal', id: 'user-a' },
+      { type: 'shop', id: 'SHOP-A', role: 'OWNER', membershipVersion: 1 },
+    ]);
+
+    const selected = await request('POST', '/poc/acting-identity', 'demo-token-user-a', {
+      type: 'shop',
+      shopId: 'SHOP-A',
+      role: 'OWNER',
+      actorId: 'user-b',
+    });
+    expect(selected.status).toBe(201);
+    await expect(selected.json()).resolves.toMatchObject({
+      identity: { type: 'shop', id: 'SHOP-A' },
+      actorId: 'user-a',
+      role: 'OWNER',
+      capabilities: expect.arrayContaining(['PAYOUT_SETTINGS']),
+      membershipVersion: 1,
+    });
+  });
+
+  it('supports switching back to the personal identity', async () => {
+    const response = await request('POST', '/poc/acting-identity', 'demo-token-user-a', {
+      type: 'personal',
+    });
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toMatchObject({
+      identity: { type: 'personal', id: 'user-a' },
+      actorId: 'user-a',
+      synthetic: true,
+    });
+  });
+
+  it('allows the shop owner to read owner-only settings', async () => {
+    const response = await request(
+      'GET',
+      '/poc/shops/SHOP-A/settings/PAYOUT_SETTINGS',
+      'demo-token-user-a',
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      shopId: 'SHOP-A',
+      settingKey: 'PAYOUT_SETTINGS',
+      value: { mode: 'synthetic-test-only' },
+      membershipVersion: 1,
+      synthetic: true,
+    });
+  });
+
+  it('denies STAFF-A access to owner-only settings even when the client claims owner role', async () => {
+    const context = await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-staff-a');
+    expect(context.status).toBe(200);
+    await expect(context.json()).resolves.toMatchObject({
+      identity: { type: 'shop', id: 'SHOP-A' },
+      actorId: 'staff-a',
+      role: 'CATALOG_EDITOR',
+      capabilities: ['CATALOG_MANAGE'],
+      membershipVersion: 1,
+    });
+
+    const denied = await request(
+      'GET',
+      '/poc/shops/SHOP-A/settings/PAYOUT_SETTINGS',
+      'demo-token-staff-a',
+    );
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toMatchObject({
+      message: 'Owner permission is required for this shop setting',
+    });
+  });
+
+  it('denies users without shop membership and does not leak shop context', async () => {
+    expect((await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-user-b')).status).toBe(403);
+    expect((await request(
+      'POST',
+      '/poc/acting-identity',
+      'demo-token-user-b',
+      { type: 'shop', shopId: 'SHOP-A' },
+    )).status).toBe(403);
+  });
+
+  it('re-checks membership after revocation and exposes a new version for cache invalidation', async () => {
+    const before = await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-staff-a');
+    expect(before.status).toBe(200);
+    const beforeContext = await before.json() as { membershipVersion: number };
+    expect(beforeContext.membershipVersion).toBe(1);
+
+    await pool.query(
+      `UPDATE public.fynx_poc_shop_memberships
+       SET active = false, membership_version = membership_version + 1, updated_at = now()
+       WHERE shop_id = 'SHOP-A' AND user_id = 'staff-a'`,
+    );
+
+    expect((await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-staff-a')).status).toBe(403);
+    expect((await request(
+      'GET',
+      '/poc/shops/SHOP-A/settings/PAYOUT_SETTINGS',
+      'demo-token-staff-a',
+    )).status).toBe(403);
+
+    const owner = await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-user-a');
+    expect(owner.status).toBe(200);
+    await expect(owner.json()).resolves.toMatchObject({
+      role: 'OWNER',
+      membershipVersion: 1,
+    });
+  });
+
+  it('rejects malformed identity selection requests', async () => {
+    expect((await request('POST', '/poc/acting-identity', 'demo-token-user-a', {
+      type: 'shop',
+    })).status).toBe(400);
+    expect((await request('POST', '/poc/acting-identity', 'demo-token-user-a', {
+      type: 'unknown',
+    })).status).toBe(400);
+    expect((await request('POST', '/poc/acting-identity', 'demo-token-user-a', {
+      type: 'personal',
+      shopId: 'SHOP-A',
+    })).status).toBe(400);
+  });
+});
