@@ -17,7 +17,8 @@
     "test:queue-reliability": "node test/queue-reliability.mjs",
     "test:ledger": "node test/postgres-ledger-integration.mjs",
     "test:messaging-api": "jest --runInBand --runTestsByPath test/messaging.api.integration.spec.ts",
-    "test:session-persistence": "jest --runInBand --runTestsByPath test/session.persistence.integration.spec.ts"
+    "test:session-persistence": "jest --runInBand --runTestsByPath test/session.persistence.integration.spec.ts",
+    "test:outbox": "tsx test/outbox-dispatcher.integration.ts"
   },
   "dependencies": {
     "@nestjs/common": "11.1.6",
