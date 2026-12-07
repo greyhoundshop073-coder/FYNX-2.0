@@ -67,7 +67,7 @@ Do not claim “exactly once” unless the full side-effect boundary is proven. 
 
 | Task ID | Scope / files | Owner | Branch / starting SHA | Status | Completion evidence |
 |---|---|---|---|---|---|
-| COORD-001 | Establish and maintain multi-chat coordination protocol | Cross-workstream | phase0/cross-workstream-poc-readiness | CLAIMED | This document; PR #3 |
+| COORD-001 | Establish and maintain multi-chat coordination protocol | Cross-workstream | phase0/cross-workstream-poc-readiness | DONE | Commit `320a9c170ec2f706bdedf02bbf2fd6f1f966fef2`; PR #3; coordination notice posted to PRs #1–#4 |
 
 ## Rules for every handoff
 
