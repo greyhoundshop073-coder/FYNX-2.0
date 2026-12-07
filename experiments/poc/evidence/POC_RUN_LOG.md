@@ -897,17 +897,20 @@ The dispatcher previously claimed up to the configured batch size in one SQL tra
 - The consumer must remain idempotent on `eventKey`: at-least-once delivery is still the contract, and a worker can fail after an external side effect.
 - `e147835c5445695f8c789b98f84b2c0b381d646f` and `9c99698d360f3e0edb4f9aa7f5a8d7447b0c34ca`: added and hardened the PostgreSQL regression case.
 
-### Regression case added
+### Regression cases added
 
-The PostgreSQL integration test starts a handler that runs for 6.5 seconds with a 5-second lease. A second dispatcher attempts to claim the same event after 5.5 seconds. It asserts that the second worker claims zero events and does not call its handler, while the original worker acknowledges the event with exactly one recorded attempt. The test has a bounded start timeout so a broken setup fails rather than hanging indefinitely.
+Two PostgreSQL integration cases now cover both parts of the fix:
 
-Existing outbox integration cases remain in place for parallel worker claims, transient retry, expired-lease recovery, crash-after-side-effect idempotency, durable POC inbox delivery and conflicting event-key data.
+1. **No preclaimed waiting event:** worker A starts handling `batch-first` with a batch limit of two. While it is still processing, worker B must be able to claim and deliver `batch-second`. The assertions verify each row was claimed once and both were acknowledged once. The previous whole-batch claim behavior would make worker B claim zero and fail this test.
+2. **Active lease renewal:** a handler runs for 6.5 seconds with a 5-second lease. Worker B attempts after 5.5 seconds and must claim zero events and never call its handler. Worker A must acknowledge with exactly one recorded attempt.
+
+Both tests use bounded handler-start timeouts. Existing outbox integration cases remain in place for parallel worker claims, transient retry, expired-lease recovery, crash-after-side-effect idempotency, durable POC inbox delivery and conflicting event-key data.
 
 ### Verification actually performed
 
-- Current branch source and test files were fetched again after the commits; structural checks confirmed one-at-a-time claiming, token-bound ownership renewal, heartbeat scheduling, heartbeat cleanup in `finally`, conditional acknowledgement and the slow-handler/second-worker assertions.
-- A local Node.js fake-store simulation of the same claim/renew/acknowledgement sequence passed: a 6.5-second handler retained a 5-second lease, the competing worker claimed zero, and the event was acknowledged after one attempt.
-- This fake-store simulation does **not** exercise PostgreSQL row locking, real timer/DB scheduling under load, or the NestJS package.
+- Current branch source and test files were fetched again after the commits; structural checks confirmed one-at-a-time claiming, token-bound ownership renewal, heartbeat scheduling, heartbeat cleanup in `finally`, conditional acknowledgement and both regression scenarios.
+- A local Node.js fake-store simulation passed both temporal cases: (a) a 6.5-second handler retained a 5-second lease, the competing worker claimed zero and the event was acknowledged after one attempt; (b) a second worker claimed the next event while worker A was still handling the first, with one claim and one acknowledgement per event.
+- These fake-store simulations do **not** exercise PostgreSQL row locking, real timer/DB scheduling under load, or the NestJS package.
 - The PostgreSQL integration test, full backend TypeScript build, Jest suite and exact-head runner-backed workflow were **not executed in this environment**. Do not report this regression as PostgreSQL-verified or mark the wider reliability POC complete.
 
 ### Trade-offs and remaining work
@@ -918,5 +921,5 @@ Claiming one event at a time adds database round trips compared with reserving a
 
 - All changes remain inside the DEC-025 synthetic POC; no production credential, provider, customer data or live money movement was introduced.
 - PR #4 remains draft/open and unmerged.
-- Current technical branch head before this evidence-only update: `9c99698d360f3e0edb4f9aa7f5a8d7447b0c34ca`.
+- Current technical branch head before this evidence-only update: `9ce3c464e360c06f42a97f1d1b5b968697f23c1a`.
 - Outbox lease ownership correction: **IMPLEMENTED / LOCAL SIMULATION PASS / POSTGRESQL REGRESSION TEST ADDED BUT NOT RUN**.
