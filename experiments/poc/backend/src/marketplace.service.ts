@@ -198,7 +198,7 @@ export class MarketplaceService {
        WHERE conversation_member.conversation_id = $1
          AND shop_membership.shop_id = $2
          AND shop_membership.active = true
-       FOR SHARE OF shop_membership`,
+       FOR SHARE OF conversation_member, shop_membership`,
       [conversationId, listing.rows[0].seller_shop_id],
     );
     if (sellerMembers.rowCount === 0) {
@@ -214,9 +214,10 @@ export class MarketplaceService {
            FROM public.fynx_poc_shop_memberships AS shop_membership
            WHERE shop_membership.shop_id = $2
              AND shop_membership.user_id = conversation_member.user_id
-             AND shop_membership.active = true
          )
-       LIMIT 1`,
+       ORDER BY conversation_member.user_id
+       LIMIT 1
+       FOR SHARE OF conversation_member`,
       [conversationId, listing.rows[0].seller_shop_id],
     );
     if (buyers.rowCount === 0) {

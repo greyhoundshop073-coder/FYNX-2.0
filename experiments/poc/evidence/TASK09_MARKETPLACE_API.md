@@ -22,3 +22,12 @@
 ## Remaining limitations
 
 Mobile clients are not yet wired to these endpoints; search/filter/scroll restoration and product-to-chat navigation remain untested in Expo/Flutter. No seller listing creation/edit moderation, cart, checkout, payment, order, fulfillment, reservation or live commerce behavior is implemented. The POC catalogue is read-only and synthetic.
+
+
+## Follow-up authorization and concurrency investigation
+
+The initial product-context guard treated a former shop member with an inactive membership row as an external buyer because the buyer predicate filtered only active memberships. That could allow a revoked seller-side account to satisfy the buyer-participant condition. The guard now excludes any user with a membership record for the seller shop, active or inactive.
+
+The product-context participant checks also lock matching conversation-member rows for the duration of the message transaction. This serializes product-context creation against concurrent removal of the seller or buyer participant. Regression coverage verifies that a revoked former staff member is not accepted as a buyer and that removing the seller while a buyer sends a product enquiry results in 403 with no persisted message.
+
+Old-project decision: ADOPT the single canonical product identity across Marketplace and seller chat; ADAPT the older protected transaction lifecycle to this catalogue-only DEC-025 POC. No checkout, custody, escrow, payment, refund or payout path is implemented or authorized here.

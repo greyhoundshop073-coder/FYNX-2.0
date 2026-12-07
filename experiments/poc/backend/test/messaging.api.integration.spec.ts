@@ -92,11 +92,13 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
          ('VARIANT-A-LAST', 'PRODUCT-A', 'Limited edition', 'SKU-A-LAST', 180000, 'NGN', 1),
          ('VARIANT-B-ONE', 'PRODUCT-B', 'Standard', 'SKU-B-ONE', 90000, 'NGN', 5)`,
     );
-    await ddlPool.query(`INSERT INTO ${table('conversations')} (id) VALUES ('CONVO-A'), ('CONVO-NO-SELLER')`);
+    await ddlPool.query(`INSERT INTO ${table('conversations')} (id)
+      VALUES ('CONVO-A'), ('CONVO-NO-SELLER'), ('CONVO-FORMER-STAFF')`);
     await ddlPool.query(
       `INSERT INTO ${table('conversation_members')} (conversation_id, user_id)
        VALUES ('CONVO-A', 'user-a'), ('CONVO-A', 'user-b'),
-              ('CONVO-NO-SELLER', 'user-b'), ('CONVO-NO-SELLER', 'user-c')`,
+              ('CONVO-NO-SELLER', 'user-b'), ('CONVO-NO-SELLER', 'user-c'),
+              ('CONVO-FORMER-STAFF', 'user-a'), ('CONVO-FORMER-STAFF', 'staff-a')`,
     );
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -378,6 +380,81 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
     expect(persisted.rows[0].count).toBe(0);
   });
 
+  it('does not treat a revoked former shop member as an external buyer', async () => {
+    await ddlPool.query(
+      `UPDATE public.fynx_poc_shop_memberships
+       SET active = false, membership_version = membership_version + 1, updated_at = now()
+       WHERE shop_id = 'SHOP-A' AND user_id = 'staff-a'`,
+    );
+    try {
+      const response = await http(
+        'POST',
+        '/poc/conversations/CONVO-FORMER-STAFF/messages',
+        'demo-token-staff-a',
+        {
+          idempotencyKey: 'former-staff-cannot-be-buyer',
+          body: 'A revoked shop member must not be treated as a marketplace buyer',
+          contextProductId: 'PRODUCT-A',
+        },
+      );
+      expect(response.status).toBe(403);
+      const persisted = await ddlPool.query(
+        `SELECT count(*)::int AS count FROM ${table('messages')}
+         WHERE idempotency_key = 'former-staff-cannot-be-buyer'`,
+      );
+      expect(persisted.rows[0].count).toBe(0);
+    } finally {
+      await ddlPool.query(
+        `UPDATE public.fynx_poc_shop_memberships
+         SET active = true, membership_version = membership_version + 1, updated_at = now()
+         WHERE shop_id = 'SHOP-A' AND user_id = 'staff-a'`,
+      );
+    }
+  });
+
+  it('does not commit product chat after the seller leaves the conversation', async () => {
+    const revocation = await ddlPool.connect();
+    let sendPromise: Promise<Response> | undefined;
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `DELETE FROM ${table('conversation_members')}
+         WHERE conversation_id = 'CONVO-A' AND user_id = 'user-a'`,
+      );
+      sendPromise = http('POST', endpoint, 'demo-token-user-b', {
+        idempotencyKey: 'seller-leaves-during-product-chat',
+        body: 'This product enquiry must not commit after seller removal',
+        contextProductId: 'PRODUCT-A',
+      });
+      let waitingForSellerMembershipLock = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const waiting = await ddlPool.query(
+          `SELECT 1 FROM pg_stat_activity
+           WHERE wait_event_type = 'Lock'
+             AND query ILIKE '%FOR SHARE OF conversation_member%'
+             AND pid <> pg_backend_pid()
+           LIMIT 1`,
+        );
+        if (waiting.rowCount === 1) {
+          waitingForSellerMembershipLock = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waitingForSellerMembershipLock).toBe(true);
+      await revocation.query('COMMIT');
+      const response = await sendPromise;
+      expect(response.status).toBe(403);
+      const persisted = await ddlPool.query(
+        `SELECT count(*)::int AS count FROM ${table('messages')}
+         WHERE idempotency_key = 'seller-leaves-during-product-chat'`,
+      );
+      expect(persisted.rows[0].count).toBe(0);
+    } finally {
+      await revocation.query('ROLLBACK').catch(() => undefined);
+      revocation.release();
+    }
+  });
   it('revokes only the authenticated current session and blocks its next request', async () => {
     expect((await http('GET', '/poc/me', 'demo-token-user-c')).status).toBe(200);
     const revoke = await http('POST', '/poc/session/revoke', 'demo-token-user-c');
