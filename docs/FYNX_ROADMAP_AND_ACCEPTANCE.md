@@ -1,28 +1,38 @@
 # FYNX 2.0 — Roadmap and Acceptance Gates
 
-## Planning sequence
-1 Product identity and feature inventory.
-2 Identity/accounts/profiles.
-3 Navigation and screen map.
-4 Social.
-5 Marketplace.
-6 Messaging.
-7 AI ecosystem and Studio.
-8 Wallet.
-9 Create/camera/media.
-10 Search/discovery/notifications.
-11 Trust/safety/admin.
-12 Visual design system and references.
-13 Architecture, stack proof and infrastructure.
-14 Cross-feature journeys.
-15 Release scope, backlog and tests.
-16 Final blueprint review and approval.
+**Status:** The authoritative numbered lifecycle is `docs/FYNX_ROADMAP.md`. This document is retained as a short acceptance reference; it is not a second phase plan or competing 16-step sequence.
 
-## Implementation phases after approval
-Foundation (repo, CI, environments, auth, navigation shell, design tokens, observability); identity/social; messaging; marketplace discovery/shops/enquiries; transactions only after provider/legal/security readiness; AI features; wallet by compliance readiness; admin/safety/performance/release hardening.
+## Canonical delivery sequence
 
-## Feature completion gate
-Approved user journey and placement; all visible actions work; real authorized backend/data contracts; security/privacy/abuse cases; loading/empty/error/offline/retry; risk-appropriate unit/integration/UI/E2E tests; responsive/accessibility; exact-commit platform builds; runtime evidence; regression checks; limitations disclosed.
+Use the approved phase and task IDs in `docs/FYNX_ROADMAP.md`. The supporting research and feature crosswalk are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`.
 
-## Release gate
-Critical journeys pass end-to-end; payments and AI actions have confirmation/auditability; security/dependency review; load tests support stated launch traffic; backups/restore, monitoring/alerts and incident process; privacy/terms/support/data deletion/export; provider onboarding and store compliance.
+While DEC-029 and the proposed Phase 0–12 structure are pending Project Owner approval, Phase 0 remains active under DEC-025. No later phase or production implementation is authorized by the proposal.
+
+## Feature acceptance — mandatory for every feature
+
+A feature is complete only when all applicable items are evidenced on the exact commit:
+
+1. Approved user problem, persona, entry point, complete primary/alternate journey and acceptance criteria.
+2. Canonical screen/route placement, forward/back/deep-link behavior and state restoration.
+3. Real client, API, domain, persistence and authorized backend behavior; no fake or disconnected controls.
+4. Server-side identity, role, ownership, privacy, consent, retention/deletion and audit behavior.
+5. Loading, empty, partial, error, retry, offline/stale, permission-denied, disabled and success states as applicable.
+6. Abuse, concurrency, idempotency, duplicate, timeout, provider-failure and recovery cases.
+7. Unit, integration, contract, regression, security and risk-appropriate end-to-end tests.
+8. Responsive layout, accessibility, localization and exact-build visual/device evidence.
+9. Analytics, notifications, observability, support/runbook and migration/compatibility artifacts where applicable.
+10. Old FYNX evidence classified ADOPT / ADAPT / REJECT / INVESTIGATE where relevant.
+11. Exact commit SHA, CI workflow URLs, tested environment/device, known defects and limitations.
+12. Dashboard update and phase/task record.
+
+## Phase exit acceptance
+
+A phase is not DONE because code or documents have been pushed. Every mandatory phase task must be DONE with reviewable evidence; required checks must pass on the exact commit; unresolved critical/high risks must be resolved or explicitly approved within the current release boundary; the Project Lead must complete the evidence review; and the Project Owner must approve GO.
+
+Failed, skipped, missing, pending or untested mandatory checks are not passes. If later work reveals a missed earlier-phase requirement, formally reopen that phase and rerun the affected gates.
+
+## Release acceptance
+
+Before Phase 11 release approval, critical journeys must pass end to end; security/privacy/dependency review must be complete; device, accessibility, performance and recovery gates must be satisfied; backups/restore, monitoring/alerts and incident processes must be tested; privacy/terms/support/data deletion/export must match actual behavior; provider and app-store requirements for the selected release scope must be satisfied; and rollback/kill-switch readiness must be demonstrated.
+
+**Important:** live Wallet, protected funds/escrow, Marketplace checkout, refunds, seller payouts and other regulated capabilities remain disabled until the selected jurisdiction, legal model and provider approvals are documented. A mock or sandbox test is not live-money readiness.
