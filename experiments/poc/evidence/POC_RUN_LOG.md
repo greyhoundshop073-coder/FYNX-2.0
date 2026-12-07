@@ -640,3 +640,13 @@ Commits:
 - Updated the verifier to assert the current `expandedText` expression. Fix commit: `3666ea7d6c6a3f94bc999a4b5df359b2649ebcea`.
 - Expo now uses variable-height cards both when the lab toggle is enabled and when the device accessibility font scale reaches 1.8 or higher. It scales the avatar geometry and text along with the other feed typography.
 - Exact-head workflow run #232 (`47793495468`) is queued on `d26364f00b8389380c6277407a79257f4450f178`, including the corrected verifier, correct top-level CocoaPods workspace selection, SDK Manager path fix, iOS artifact output path and accurate simulator-only job label. Await its full result before claiming the new native build gate passes.
+
+
+### Final native-build workflow hardening
+
+- Expo feed layout now also observes the actual React Native `useWindowDimensions().fontScale`; device accessibility font scale at or above 1.8 automatically switches to expanded cards and disables fixed-row layout metadata, even without the in-lab toggle. Avatar size and avatar text scale with the rest of the card.
+- The source-contract verifier now checks this OS font-scale behavior as well as the in-lab 2x typography and variable-height geometry. The stale `largeText` layout assertion caught in Run #228 was corrected to assert the actual `expandedText` state.
+- Xcode build now uses `-derivedDataPath ios/build`, matching the configured artifact upload path; without this, Xcode would place the .app under the runner's home DerivedData directory and the artifact upload would fail to find it.
+- The iOS job label now explicitly says simulator builds; it does not imply a physical iPhone build or device test.
+- Workflow hardening commits: `4d0064c457672f9e1a201bf04c7fab64394fec5c` (OS font scale), `a2c1055b29868d75963cdcf212b857787ef1c6a0` (verifier guard), `31196c20d459ebfb98648da2d20e59aed59c00ce` (simulator-only label), `00a1d1226e4477f57c51e10f04db27f186c98e8c` (artifact output path), `3666ea7d6c6a3f94bc999a4b5df359b2649ebcea` (assertion correction), `d26364f00b8389380c6277407a79257f4450f178` (exact-head validation trigger).
+- Exact-head workflow run #232 (`47793495468`) is queued for the full current implementation and workflow. Older runs #216, #219, #225 and #228 remain historical and retain their original failures; the latest exact-head result is the acceptance evidence.
