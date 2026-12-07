@@ -132,7 +132,29 @@ At protocol creation:
 
 Therefore, scrolling performance is **NOT YET TESTED**. This protocol defines the required next POC work; it does not claim that either framework is smooth or selected.
 
-## 9. References
+## 9. Implementation status update — 2026-12-07
+
+The initial source implementation for POC-PERF-01 is now present on `poc/phase0-technical-validation`:
+
+- Expo has a directly reachable, standalone `FlatList` Feed Performance Lab with stable item keys, memoized rows, a stable fixture, reserved media slots and fixed-row layout metadata.
+- Flutter has a directly reachable, standalone `ListView.builder` Feed Performance Lab with stable keys, a fixed item extent and the same card geometry.
+- The canonical fixture and both mobile asset copies are byte-identical and contain 300 unique entries across all three content kinds.
+- Flutter widget tests cover lazy construction, scrolling to the final entry and the 200% text-scale state. The backend fixture verifier checks cross-client fixture parity and the source-level list contracts.
+
+**Exact implementation head:** `d7280b4d979037539d5bb52339831ef59bda549a`.
+
+**CI status:** the current-head POC workflow run #142 (`47741759473`) is queued. Earlier partial-commit failures are not evidence for this final source state. Do not mark this implementation CI-green until the exact current-head jobs finish successfully.
+
+**Still unverified / not claimed:**
+- Native Android release/profile builds for both frameworks.
+- Native iOS builds.
+- Physical-device runs, including frame-time traces, jank, memory and thermal observations.
+- Actual image decode/transfer behavior; the current media surfaces are placeholders.
+- Any production scrolling SLO or framework recommendation.
+
+The source implementation and static fixture checks do not complete the benchmark. Follow sections 3–7 on the same physical device and mark unavailable platform/device runs UNTESTED or BLOCKED.
+
+## 10. References
 
 - React Native performance overview: https://reactnative.dev/docs/performance
 - React Native VirtualizedList: https://reactnative.dev/docs/virtualizedlist
