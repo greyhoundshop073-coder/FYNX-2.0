@@ -87,6 +87,15 @@ class _FeedPerformanceLabState extends State<FeedPerformanceLab> {
                                   children: [
                                     Row(
                                       children: [
+                                        CircleAvatar(
+                                          radius: 14,
+                                          backgroundColor: const Color(0xFFDCE3ED),
+                                          child: Text(
+                                            (entry["author"] as String).split(" ").map((part) => part[0]).join().substring(0, 2),
+                                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
                                             entry['author'] as String,
