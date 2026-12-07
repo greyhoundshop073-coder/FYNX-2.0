@@ -346,3 +346,10 @@ The approved Product/UX TASK-01–TASK-12 script remains the only user-facing ac
 - Native Android/iOS jobs are now manual milestone checks; standard backend/mobile tests remain triggered on code changes. This reduces unnecessary native compute but cannot fix a depleted account allowance by itself.
 - Dashboard handoff comment #7483378268 asks the Dashboard owner to update only the backend entry and not carry the old run #241 green state forward. No UI changed in this batch; no screenshot is claimed.
 
+
+ 
+### FYNX PHASE 0 | FYNX-P0-008 | Read-first link validation and audit PR update — 2026-12-07T13:25Z
+
+- PR #8 remains draft/open/unmerged. It now contains the DEC-029 phased-audit status addendum and the root `FYNX_READ_FIRST.md` relative-link correction. Latest PR #8 head: `4918a5c8758671139c19bb82e521917090720846`.
+- A repository-tree link check on the PR #8 head verified that all 10 relative Markdown targets in `FYNX_READ_FIRST.md` resolve (`AGENTS.md` and the nine `docs/FYNX_*.md` governance files); no missing targets remain in that file.
+- PR #8 changes are governance/documentation only; no production or POC code changed in that PR.

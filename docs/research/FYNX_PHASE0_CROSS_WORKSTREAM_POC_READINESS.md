@@ -265,3 +265,12 @@ This dated addendum supersedes the run #259 snapshot in Section 11 where it conf
 - Native Android/iOS jobs are now manual milestone jobs. This avoids unnecessary native runner usage on routine code pushes; it does not fix a blocked account allowance.
 - Draft PR #8 (`project-lead/phase0-governance-audit-reconciliation`, head `937a3b895914293d796051eecf5d57fc5ed987cc`) appends the later DEC-029 approval status to the old phased-delivery audit. Phase lifecycle approved; Phase 0 active; product scope and production architecture not yet approved.
 - Dashboard handoff comment #7483378268 requests backend-only status refresh; no UI changes/screenshots are part of this backend batch.
+
+ 
+---
+
+## 14. Read-first link validation and audit PR update — 2026-12-07T13:25Z
+
+- PR #8 is open/draft/unmerged, latest head `4918a5c8758671139c19bb82e521917090720846`.
+- The PR includes the append-only DEC-029 status reconciliation in the phased-delivery audit and corrected broken relative links in root `FYNX_READ_FIRST.md`.
+- Repository-tree validation confirms all 10 relative Markdown links in `FYNX_READ_FIRST.md` resolve to existing files. No merge has been performed.
