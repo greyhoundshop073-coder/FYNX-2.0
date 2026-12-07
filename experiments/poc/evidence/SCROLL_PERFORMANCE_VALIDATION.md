@@ -186,3 +186,30 @@ This CI result verifies source contracts, widget behavior and the isolated backe
 - Current-stable SDK upgrade: latest candidates and platform compatibility are documented in TOOLCHAIN_COMPATIBILITY_ASSESSMENT_2026-12-07.md, but upgrade is pending minimum Android/iOS baseline confirmation and committed dependency lockfiles.
 
 No framework recommendation or production performance claim is made. Continue to report native device profiling as BLOCKED/UNTESTED until traces and device details are committed.
+
+
+## 11. Native-build and 200% text-layout remediation — 2026-12-07
+
+A source audit found two gaps that the earlier Flutter-only widget coverage did not detect:
+
+1. The Expo feed's 200% control increased text to only 18sp, kept the card at a fixed 220dp height and continued supplying fixed-row `getItemLayout` metadata. That did not represent a true 200% text-scale layout and could misrepresent row geometry.
+2. The CI workflow only exported the Expo Android JavaScript bundle and ran Flutter analysis/widget tests. It did not generate native projects or compile either candidate for Android/iOS. The Flutter POC checkout also contains no committed `android/` or `ios/` platform folders, so CI must generate those platform projects before native compilation.
+
+Corrections now committed:
+
+- Expo's large-text mode doubles the primary feed text styles, expands cards to a minimum 280dp with content-driven height, and disables fixed-row `getItemLayout` while variable-height text is active. Normal-scale fixed geometry remains unchanged.
+- The shared fixture verifier now enforces the Expo large-text geometry and Flutter's 2x `TextScaler` plus variable-height list behavior, so a future regression fails the backend fixture-contract job.
+- Expo app configuration now declares the stable iOS bundle identifier `com.fynx.poc.expo`.
+- The POC workflow now has explicit native Android and iOS build jobs for both candidates. Expo native projects are generated with `expo prebuild`; Flutter platform projects are generated in CI because they are intentionally absent from the isolated source tree. Android builds compile release APKs; iOS builds compile unsigned release/simulator outputs. Build outputs are uploaded as short-retention CI artifacts.
+- These jobs use the current pinned POC toolchains. This is a native compilation gate, not physical-device profiling and not an SDK upgrade.
+
+Implementation commits:
+- Expo dynamic 200% feed geometry: `cc922da72234b98675394d0f77b564b52362ff46`.
+- Cross-client 200% source-contract regression checks: `b705d43dec45611ed3d0ae5d5557524fd615f3ae`.
+- Explicit Expo iOS bundle identifier: `01c63d67c1267389cf106fb86f5cc3db6311bda4`.
+- Native Android/iOS build workflow: `c3c948b09cf4585d8c24c55b82fd2424c5ed96ce`.
+- Flutter native project generation before compilation: `7eec311254ca9680aa4e03c42af7bba9b7d44880`.
+
+**Validation status at this update:** workflow run #216 (`47792185166`) on exact head `7eec311254ca9680aa4e03c42af7bba9b7d44880` is QUEUED. Do not claim the new native builds or source-contract checks pass until the exact-head run completes. If a job turns red, inspect its logs, correct the root cause and rerun the full exact-head validation.
+
+**Still not established by native compilation:** installation/launch on physical devices, scroll frame-time/jank traces, memory/GC/thermal profiling, actual media decode/transfer profiling, and visual screenshot comparison. Native build success must not be described as physical-device performance acceptance.
