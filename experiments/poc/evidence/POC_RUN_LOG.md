@@ -977,3 +977,29 @@ Claiming one event at a time adds database round trips compared with reserving a
 - All changes remain inside DEC-025 isolated synthetic POC. No production code, production credentials, live payment provider, customer data, paid cloud resource or deployment was changed.
 - PR #4 remains draft/open/unmerged. Latest branch head at this checkpoint: `aa0add5f6edc7857dae312f5d05e389ff6c2edbb`.
 - Do not report the new webhook, ledger or marketplace tests as passed. Obtain runner-backed execution or inspect the inaccessible GitHub check annotation/account Actions usage before deciding on further CI changes. Avoid repeated reruns while no runner is allocated.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 | Outbox poison-event and error-redaction hardening — 2026-12-07
+
+### Implementation
+
+- Source/test commit: `a784367039c24f05b85528de0d002101b5927a7a`.
+- Changed only the DEC-025 outbox dispatcher, its PostgreSQL regression harness/schema migration, worker summary output and backend POC README.
+- Automatic delivery retries are now bounded to eight attempts by default (test/configuration override is clamped to 1–20).
+- At the retry limit, an event is marked with `dead_lettered_at`, its lease is cleared, and it is excluded from future automatic claims. It remains unpublished so the failed delivery is not misrepresented as delivered.
+- Arbitrary handler exception text is no longer persisted. The row stores only the constant `DELIVERY_FAILED` code, avoiding accidental storage of tokens, message fragments or other sensitive details.
+- The worker reports aggregate dead-letter counts. It does not log payloads or raw handler exception text.
+- Added PostgreSQL integration assertions for retry-then-success, error redaction, bounded poison-event handling and exclusion of dead-lettered events. Updated the schema SQL and ready index to match the new state field.
+
+### Verification and limitations
+
+- The exact GitHub commit diff was inspected after commit creation. The integration test source was checked for the expected retry, redaction, dead-letter and no-reclaim assertions.
+- **The PostgreSQL integration test, backend TypeScript build/Jest suite and exact-head GitHub Actions were not run for this commit.** The immediately preceding exact-head runs #260/#261 failed before runner allocation and executed zero steps; no source failure was exposed by those runs. No repeat run was requested because the runner blocker remains unresolved.
+- No local PostgreSQL, Docker, Flutter or Dart runtime is available in this execution environment; a database-backed or mobile-device result cannot be substituted with a source review.
+- Therefore this change is **IMPLEMENTED / DIFF-REVIEWED / TESTS-ADDED / EXECUTION-UNVERIFIED**. It is not a PostgreSQL pass and does not complete P0-005.
+- Dead-letter retention, alerting, operator inspection, audited/manual redrive and replay policy remain open production-operational requirements. Automatic retry suppression alone is not an operational dead-letter management system.
+
+### Scope
+
+- DEC-025 synthetic fixtures only; no production code, provider credentials, cloud services, real customer data or live money movement.
+- PR #4 remains draft/open/unmerged. The source commit is on `poc/phase0-technical-validation`; no merge or rebase was attempted.
