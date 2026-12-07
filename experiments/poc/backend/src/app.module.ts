@@ -3,11 +3,12 @@ import { HealthController } from './health.controller';
 import { MessagingController } from './messaging.controller';
 import { SessionController } from './session.controller';
 import { MessagingService } from './messaging.service';
+import { OutboxDispatcher } from './outbox-dispatcher.service';
 import { PostgresPoolService } from './postgres-pool.service';
 import { SessionService } from './session.service';
 
 @Module({
   controllers: [HealthController, SessionController, MessagingController],
-  providers: [SessionService, PostgresPoolService, MessagingService],
+  providers: [SessionService, PostgresPoolService, MessagingService, OutboxDispatcher],
 })
 export class AppModule {}
