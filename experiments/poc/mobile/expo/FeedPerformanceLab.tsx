@@ -18,7 +18,7 @@ const FeedRow = memo(function FeedRow({ item, largeText }: { item: FeedEntry; la
     <View style={[styles.card, largeText && styles.largeCard]}>
       <View style={styles.topLine}>
         <View style={styles.authorGroup}>
-          <View style={styles.avatar}><Text style={styles.avatarText}>{item.author.split(" ").map(part => part[0]).join("").slice(0, 2)}</Text></View>
+          <View style={[styles.avatar, largeText && styles.largeAvatar]}><Text style={[styles.avatarText, largeText && styles.largeAvatarText]}>{item.author.split(" ").map(part => part[0]).join("").slice(0, 2)}</Text></View>
           <Text numberOfLines={1} style={[styles.author, largeText && styles.largeAuthor]}>{item.author}</Text>
         </View>
         <Text style={[styles.meta, largeText && styles.largeMeta]}>Synthetic · {item.id}</Text>
@@ -97,6 +97,8 @@ const styles = StyleSheet.create({
   avatarText: { color: "#34445e", fontSize: 10, fontWeight: "800" },
   author: { color: "#182131", fontSize: 14, fontWeight: "800", flexShrink: 1 },
   largeCard: { height: undefined, minHeight: 280 },
+  largeAvatar: { width: 40, height: 40, borderRadius: 20 },
+  largeAvatarText: { fontSize: 20 },
   largeAuthor: { fontSize: 28 },
   largeMeta: { fontSize: 20 },
   meta: { color: "#667386", fontSize: 10 },
