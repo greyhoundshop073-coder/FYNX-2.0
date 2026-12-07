@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useState } from "react";
-import { FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, SafeAreaView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import fixture from "./assets/feed-performance-fixture.json";
 
 type FeedEntry = {
@@ -34,9 +34,11 @@ const FeedRow = memo(function FeedRow({ item, largeText }: { item: FeedEntry; la
 
 export default function FeedPerformanceLab({ onBack }: { onBack: () => void }) {
   const [largeText, setLargeText] = useState(false);
+  const { fontScale } = useWindowDimensions();
+  const expandedText = largeText || fontScale >= 1.8;
   const renderItem = useCallback(
-    ({ item }: { item: FeedEntry }) => <FeedRow item={item} largeText={largeText} />,
-    [largeText],
+    ({ item }: { item: FeedEntry }) => <FeedRow item={item} largeText={expandedText} />,
+    [expandedText],
   );
 
   return (
@@ -65,7 +67,7 @@ export default function FeedPerformanceLab({ onBack }: { onBack: () => void }) {
         maxToRenderPerBatch={8}
         updateCellsBatchingPeriod={50}
         windowSize={7}
-        getItemLayout={largeText ? undefined : (_, index) => ({ length: 220, offset: 232 * index, index })}
+        getItemLayout={expandedText ? undefined : (_, index) => ({ length: 220, offset: 232 * index, index })}
         ItemSeparatorComponent={Separator}
         ListFooterComponent={<Text style={styles.endNote}>End of synthetic feed · 300 entries</Text>}
       />
