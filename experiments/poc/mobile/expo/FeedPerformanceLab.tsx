@@ -17,7 +17,10 @@ const FeedRow = memo(function FeedRow({ item, largeText }: { item: FeedEntry; la
   return (
     <View style={styles.card}>
       <View style={styles.topLine}>
-        <Text numberOfLines={1} style={[styles.author, largeText && styles.largeAuthor]}>{item.author}</Text>
+        <View style={styles.authorGroup}>
+          <View style={styles.avatar}><Text style={styles.avatarText}>{item.author.split(" ").map(part => part[0]).join("").slice(0, 2)}</Text></View>
+          <Text numberOfLines={1} style={[styles.author, largeText && styles.largeAuthor]}>{item.author}</Text>
+        </View>
         <Text style={styles.meta}>Synthetic · {item.id}</Text>
       </View>
       <Text numberOfLines={2} ellipsizeMode="tail" style={[styles.copy, largeText && styles.largeCopy]}>{item.text}</Text>
@@ -89,6 +92,9 @@ const styles = StyleSheet.create({
   listContent: { padding: 12 },
   card: { height: 220, padding: 12, borderRadius: 12, backgroundColor: "#ffffff", justifyContent: "space-between", borderWidth: 1, borderColor: "#e0e5ec" },
   topLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  authorGroup: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  avatar: { width: 28, height: 28, borderRadius: 14, backgroundColor: "#dce3ed", alignItems: "center", justifyContent: "center" },
+  avatarText: { color: "#34445e", fontSize: 10, fontWeight: "800" },
   author: { color: "#182131", fontSize: 14, fontWeight: "800", flexShrink: 1 },
   largeAuthor: { fontSize: 18 },
   meta: { color: "#667386", fontSize: 10 },
