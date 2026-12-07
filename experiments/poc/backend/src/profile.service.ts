@@ -5,7 +5,6 @@ import {
   InternalServerErrorException,
   OnModuleInit,
   ServiceUnavailableException,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { PostgresPoolService } from './postgres-pool.service';
