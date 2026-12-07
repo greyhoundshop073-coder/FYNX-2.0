@@ -37,7 +37,7 @@
    </div>
   </article>
   <div style="display:grid;gap:16px">
-   <article class="card" id="checks"><div class="section-head"><div><h2>Latest verified implementation CI</h2><p>Exact tested implementation commit: 598103148d382afe3f6d2af80e453523fee29382</p></div><span class="pill green">6 / 6 passed</span></div>
+   <article class="card" id="checks"><div class="section-head"><div><h2>Latest verified implementation CI (exact SHA only)</h2><p>Exact tested implementation commit: 598103148d382afe3f6d2af80e453523fee29382</p></div><span class="pill green">6 / 6 passed</span></div>
     <div class="workflow">
      <div class="workflow-row"><div><strong>Backend</strong><small>Typecheck, security/domain and contract tests</small></div><span class="pill green">Passed</span></div>
      <div class="workflow-row"><div><strong>Expo</strong><small>Typecheck + Android JavaScript bundle export</small></div><span class="pill green">Passed</span></div>
@@ -46,7 +46,7 @@
      <div class="workflow-row"><div><strong>Native Android</strong><small>Expo + Flutter release APK builds</small></div><span class="pill green">Passed</span></div>
      <div class="workflow-row"><div><strong>Native iOS simulator</strong><small>Expo + Flutter simulator builds without signing</small></div><span class="pill green">Passed</span></div>
     </div>
-    <div class="warning">Run #241 passed all six jobs on the exact implementation SHA. Android APK and iOS simulator build artifacts were produced. This proves CI compilation and automated tests only—not physical-device installation, app runtime, screen layout, frame performance or real media behavior. The dashboard manifest update triggered run #242; it is still queued and is not counted as a pass.</div>
+    <div class="warning">Run #241 passed all six jobs on the exact implementation SHA. Android APK and iOS simulator build artifacts were produced. This proves CI compilation and automated tests only—not physical-device installation, app runtime, screen layout, frame performance or real media behavior. Later dashboard-only runs #242 and #243 failed before executing any job steps; their logs are unavailable. These commits remain CI-BLOCKED / UNVERIFIED, not green and not a proven source regression. The independently verified implementation SHA above remains scoped to run #241 only.</div>
     <p class="hint"><a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720" target="_blank" rel="noopener">Open exact-head POC run #241 ↗</a> · <a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/4" target="_blank" rel="noopener">Open draft PR #4 ↗</a> · <a href="https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/poc/phase0-technical-validation/experiments/poc/dashboard/dashboard-data.json" target="_blank" rel="noopener">Open evidence manifest ↗</a></p>
    </article>
    <article class="card"><div class="section-head"><div><h2>Build progress and remaining proof</h2><p>POC evidence, not product completion</p></div></div><div class="task-list">
