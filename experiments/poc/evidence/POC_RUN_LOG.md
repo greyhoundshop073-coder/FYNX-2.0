@@ -764,3 +764,15 @@ Do not mark the corrected dashboard/docs commits green until a fresh exact-head 
 - Earlier docs-only runs #242 and #243 and the subsequent run #246 have shown runner-allocation failures before useful job steps/logs were available. These are tracked separately as CI execution blockers, not relabelled as application failures or passes.
 - Exact-head validation for this session fix is pending. Keep this entry provisional until the backend, PostgreSQL persistence and full required jobs execute on the resulting commit.
 - No production implementation, production credentials, real user data, paid service, live money movement, merge or deployment is involved.
+
+
+### Exact-head workflow result — run #249; runner allocation blocked
+
+- **Implementation/test commit:** `8ad13e1f7345e36fc6c603a787a8088dd3e22c2a`.
+- **Workflow run:** [#249 / 47807553798](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47807553798).
+- All six configured jobs completed FAILURE within approximately 2–3 seconds, but none executed a step. The first-attempt job records show `runner_id: 0`, an empty `runner_name`, `steps: 0`, and hosted-runner labels (`ubuntu-latest` or `macos-latest`).
+- Every job-log download returned GitHub `404 BlobNotFound`; there is no compiler, test, build or application output to inspect.
+- GitHub's public status page was checked during this investigation and reported **All Systems Operational** with no incidents reported on December 7, 2026: https://www.githubstatus.com/.
+- **Classification: CI EXECUTION BLOCKED / SOURCE RESULT UNVERIFIED.** This is not a source-code or test failure because no runner executed the code. It is also not a passing result. Do not change application code or weaken tests to address a job that never started.
+- The local focused preflight remains limited to the extracted-source TypeScript/runtime harness (100 concurrency repetitions and service-instance isolation). Full repository Jest, PostgreSQL integration, package typecheck/build and the six-job matrix remain unverified until GitHub allocates runners and executes steps.
+- The next valid acceptance event is a fresh exact-head run with actual runner assignment, non-zero steps and inspectable logs. Keep the new session-revocation fix open until that evidence exists.
