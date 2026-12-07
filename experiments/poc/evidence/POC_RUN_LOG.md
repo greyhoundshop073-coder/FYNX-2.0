@@ -881,3 +881,42 @@ At exact code SHA `e5b03a0a23cbc522d6309f9c8939252520605828`, the edited control
 ### TASK-11 limitations remain
 
 The shared Product/UX acceptance script requires HTTP, real-time, cached-path and recovery validation. The backend currently has private-resource HTTP read/revoke and a protected-subscription authorization re-check only. The latter explicitly reports `transport: 'authorization-check-only'`. The Nest app has no WebSocket gateway or active-connection registry; the backend package/lockfile has no WebSocket server dependency. Therefore no actual WebSocket handshake, subscription session, grant-revocation socket teardown or reconnect behavior is implemented. Mobile cache eviction, deep-link/cached re-entry, safe UI state and physical-device verification are likewise not evidenced here and require the mobile/realtime owner and integrated acceptance run. TASK-11 as a whole remains **IN PROGRESS**, not end-to-end complete.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 | Outbox lease ownership and slow-handler recovery — 2026-12-07
+
+### Root cause found
+
+The dispatcher previously claimed up to the configured batch size in one SQL transaction, assigning every claimed row the same lease deadline, and then ran handlers sequentially. A slow first handler could leave later events waiting in the local batch until their leases expired. A second worker could then reclaim an unstarted event, while the first worker would still call its handler using the stale event object. The old acknowledgement check detected the lost token only after the side effect; it did not prevent the duplicate handler invocation.
+
+### Correction committed
+
+- `5e42af3c476f5f34e39f293f56599dbb276647d8`: `dispatchBatch` now claims one event immediately before handling it rather than reserving a sequential backlog.
+- The worker renews the event lease with an update constrained by event ID, lock token and unpublished state before invoking the handler. If ownership has already changed, it skips the handler.
+- While the asynchronous handler is active, a heartbeat extends the lease at one-third of the configured lease duration. Conditional acknowledgement remains lock-token-bound.
+- The consumer must remain idempotent on `eventKey`: at-least-once delivery is still the contract, and a worker can fail after an external side effect.
+- `e147835c5445695f8c789b98f84b2c0b381d646f` and `9c99698d360f3e0edb4f9aa7f5a8d7447b0c34ca`: added and hardened the PostgreSQL regression case.
+
+### Regression case added
+
+The PostgreSQL integration test starts a handler that runs for 6.5 seconds with a 5-second lease. A second dispatcher attempts to claim the same event after 5.5 seconds. It asserts that the second worker claims zero events and does not call its handler, while the original worker acknowledges the event with exactly one recorded attempt. The test has a bounded start timeout so a broken setup fails rather than hanging indefinitely.
+
+Existing outbox integration cases remain in place for parallel worker claims, transient retry, expired-lease recovery, crash-after-side-effect idempotency, durable POC inbox delivery and conflicting event-key data.
+
+### Verification actually performed
+
+- Current branch source and test files were fetched again after the commits; structural checks confirmed one-at-a-time claiming, token-bound ownership renewal, heartbeat scheduling, heartbeat cleanup in `finally`, conditional acknowledgement and the slow-handler/second-worker assertions.
+- A local Node.js fake-store simulation of the same claim/renew/acknowledgement sequence passed: a 6.5-second handler retained a 5-second lease, the competing worker claimed zero, and the event was acknowledged after one attempt.
+- This fake-store simulation does **not** exercise PostgreSQL row locking, real timer/DB scheduling under load, or the NestJS package.
+- The PostgreSQL integration test, full backend TypeScript build, Jest suite and exact-head runner-backed workflow were **not executed in this environment**. Do not report this regression as PostgreSQL-verified or mark the wider reliability POC complete.
+
+### Trade-offs and remaining work
+
+Claiming one event at a time adds database round trips compared with reserving a large batch. Measure this on the POC workload before making throughput claims. Lease heartbeats reduce duplicate work but do not remove at-least-once semantics, consumer idempotency requirements, process-kill validation, database/Redis restart testing or the need for a dead-letter/poison-event policy. The active delivery target remains the synthetic PostgreSQL POC inbox, not a real WebSocket, push provider or external broker.
+
+### Scope and current state
+
+- All changes remain inside the DEC-025 synthetic POC; no production credential, provider, customer data or live money movement was introduced.
+- PR #4 remains draft/open and unmerged.
+- Current technical branch head before this evidence-only update: `9c99698d360f3e0edb4f9aa7f5a8d7447b0c34ca`.
+- Outbox lease ownership correction: **IMPLEMENTED / LOCAL SIMULATION PASS / POSTGRESQL REGRESSION TEST ADDED BUT NOT RUN**.
