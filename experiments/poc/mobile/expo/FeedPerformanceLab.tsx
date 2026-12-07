@@ -10,7 +10,7 @@ type FeedEntry = {
   mediaLabel: string;
 };
 
-const entries = fixture.entries as FeedEntry[];
+const entries = fixture.entries as unknown as FeedEntry[];
 const keyExtractor = (item: FeedEntry) => item.id;
 
 const FeedRow = memo(function FeedRow({ item, largeText }: { item: FeedEntry; largeText: boolean }) {
