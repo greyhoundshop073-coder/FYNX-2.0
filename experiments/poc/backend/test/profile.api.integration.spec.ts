@@ -140,7 +140,7 @@ describe('TASK-03 authenticated own-profile API', () => {
   });
 
   it('rejects missing, malformed, non-text and oversized bio with field-specific errors', async () => {
-    for (const body of [{}, { bio: 42 }, { bio: null }, { bio: 'x'.repeat(501) }, { bio: '\\u0000' }]) {
+    for (const body of [{}, { bio: 42 }, { bio: null }, { bio: 'x'.repeat(501) }, { bio: String.fromCharCode(0) }]) {
       const response = await request('PATCH', '/poc/profile/me', 'demo-token-user-a', body);
       expect(response.status).toBe(400);
       await expect(response.json()).resolves.toMatchObject({
