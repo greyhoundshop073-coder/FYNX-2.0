@@ -120,6 +120,51 @@ describe('DEC-025 synthetic payment webhook signature and idempotency', () => {
     expect(stored.rows[0].payload_hash).toBe(createHash('sha256').update(body).digest('hex'));
   });
 
+  it('serializes concurrent identical deliveries into one receipt and idempotent duplicates', async () => {
+    const body = validEvent('webhook-test-concurrent-identical');
+    const responses = await Promise.all(
+      Array.from({ length: 8 }, () => post(body, sign(body))),
+    );
+
+    expect(responses.map((response) => response.status)).toEqual(Array(8).fill(201));
+    const results = await Promise.all(responses.map((response) => response.json()));
+    expect(results.filter((result) => result.duplicate === false)).toHaveLength(1);
+    expect(results.filter((result) => result.duplicate === true)).toHaveLength(7);
+
+    const stored = await pool.query(
+      `SELECT count(*)::int AS count, min(payload_hash) AS payload_hash
+       FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-concurrent-identical'],
+    );
+    expect(stored.rows[0].count).toBe(1);
+    expect(stored.rows[0].payload_hash).toBe(createHash('sha256').update(body).digest('hex'));
+  }, 20_000);
+
+  it('rejects concurrent conflicting payloads without overwriting the winning receipt', async () => {
+    const bodies = [validEvent('webhook-test-concurrent-conflict', 125000), validEvent('webhook-test-concurrent-conflict', 125001)];
+    const responses = await Promise.all(bodies.map((body) => post(body, sign(body))));
+
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);
+    const acceptedIndex = responses.findIndex((response) => response.status === 201);
+    expect(acceptedIndex).toBeGreaterThanOrEqual(0);
+    const accepted = await responses[acceptedIndex].json();
+    expect(accepted).toMatchObject({
+      accepted: true,
+      duplicate: false,
+      eventId: 'webhook-test-concurrent-conflict',
+      synthetic: true,
+    });
+
+    const stored = await pool.query(
+      `SELECT count(*)::int AS count, min(event_type) AS event_type, min(payload_hash) AS payload_hash
+       FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-concurrent-conflict'],
+    );
+    expect(stored.rows[0].count).toBe(1);
+    expect(stored.rows[0].event_type).toBe('payment.succeeded');
+    expect(stored.rows[0].payload_hash).toBe(createHash('sha256').update(bodies[acceptedIndex]).digest('hex'));
+  }, 20_000);
+
   it('rejects malformed JSON and unsafe monetary values even when correctly signed', async () => {
     const malformed = '{"id":';
     expect((await post(malformed, sign(malformed))).status).toBe(400);
