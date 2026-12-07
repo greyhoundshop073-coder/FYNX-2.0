@@ -11,21 +11,21 @@ The supporting investigation, conflict analysis, feature crosswalk and current s
 
 ## 1. Lifecycle and final completion definition
 
-| Phase | Name | Gate outcome |
-|---|---|---|
-| 0 | Product Discovery and Technical Validation | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
-| 1 | Product Blueprint and Architecture Lock | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
-| 2 | Core Platform Foundation | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
-| 3 | Identity, Social and Content Creation | Complete account/profile/social/feed/post/Status/group and creation journeys. |
-| 4 | Messaging, Realtime and Notifications | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
-| 5 | Discovery, Marketplace Core and Seller Operations | Complete discovery, catalogue, product, shop, seller onboarding/listing and seller operations without unapproved live transactions. |
-| 6 | AI Assistant and AI Studio | Safe, useful, user-controlled AI capabilities integrated with authorized FYNX domains. |
-| 7 | Wallet Foundation and Ledger | Accurate wallet records, ledger, receipts and sandbox/non-live flows; no unapproved customer-fund movement. |
-| 8 | Marketplace Transactions and Financial Activation | Full cart/order/payment/protected-funds/fulfillment/refund/dispute/payout lifecycle, only where lawful and provider-approved. |
-| 9 | Trust, Safety, Administration and Global Platform Completion | Operational moderation/admin, privacy/compliance controls, localization, universal platform services and growth capabilities. |
-| 10 | Cross-Domain Integration and Quality Assurance | Approved cross-domain journeys, security, accessibility, performance, resilience, recovery and regression evidence complete. |
-| 11 | Release Candidate, Store Approval and Launch Readiness | Production-ready, store-compliant release candidate with operational, legal/provider, support and rollback gates satisfied. |
-| 12 | Official Launch and Live Operations | Controlled rollout, monitoring, support, incident response, feedback and continuous improvement. |
+| Phase | Name | Current status | Gate outcome |
+|---|---|---|---|
+| 0 | Product Discovery and Technical Validation | IN_PROGRESS — ACTIVE | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
+| 1 | Product Blueprint and Architecture Lock | NOT_STARTED | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
+| 2 | Core Platform Foundation | NOT_STARTED | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
+| 3 | Identity, Social and Content Creation | NOT_STARTED | Complete account/profile/social/feed/post/Status/group and creation journeys. |
+| 4 | Messaging, Realtime and Notifications | NOT_STARTED | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
+| 5 | Discovery, Marketplace Core and Seller Operations | NOT_STARTED | Complete discovery, catalogue, product, shop, seller onboarding/listing and seller operations without unapproved live transactions. |
+| 6 | AI Assistant and AI Studio | NOT_STARTED | Safe, useful, user-controlled AI capabilities integrated with authorized FYNX domains. |
+| 7 | Wallet Foundation and Ledger | NOT_STARTED | Accurate wallet records, ledger, receipts and sandbox/non-live flows; no unapproved customer-fund movement. |
+| 8 | Marketplace Transactions and Financial Activation | NOT_STARTED | Full cart/order/payment/protected-funds/fulfillment/refund/dispute/payout lifecycle, only where lawful and provider-approved. |
+| 9 | Trust, Safety, Administration and Global Platform Completion | NOT_STARTED | Operational moderation/admin, privacy/compliance controls, localization, universal platform services and growth capabilities. |
+| 10 | Cross-Domain Integration and Quality Assurance | NOT_STARTED | Approved cross-domain journeys, security, accessibility, performance, resilience, recovery and regression evidence complete. |
+| 11 | Release Candidate, Store Approval and Launch Readiness | NOT_STARTED | Production-ready, store-compliant release candidate with operational, legal/provider, support and rollback gates satisfied. |
+| 12 | Official Launch and Live Operations | NOT_STARTED | Controlled rollout, monitoring, support, incident response, feedback and continuous improvement. |
 
 **When is the app completed?** Phase 11 is the final pre-launch build-completion and release-readiness gate. Once Phase 11 is approved, FYNX 2.0 is a release-ready application. Phase 12 is the official public launch and ongoing operation; it is not another feature-building phase that must finish before the app can launch.
 
