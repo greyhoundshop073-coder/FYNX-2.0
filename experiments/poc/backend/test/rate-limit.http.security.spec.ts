@@ -12,6 +12,7 @@ describe('HTTP rate limiting and error envelope', () => {
   const managedEnv = [
     'POC_MODE',
     'POC_RATE_LIMIT_DEFAULT_MAX',
+    'POC_RATE_LIMIT_HEALTH_MAX',
     'POC_RATE_LIMIT_IDENTITY_MAX',
     'POC_RATE_LIMIT_SESSION_REFRESH_MAX',
   ];
@@ -61,7 +62,9 @@ describe('HTTP rate limiting and error envelope', () => {
   }
 
   it('returns 429 with a stable envelope and retry hints once the budget is spent', async () => {
-    process.env.POC_RATE_LIMIT_DEFAULT_MAX = '2';
+    // /health is governed by its own bucket so container probes never consume a
+    // client budget; override that bucket to observe exhaustion cheaply.
+    process.env.POC_RATE_LIMIT_HEALTH_MAX = '2';
 
     const first = await get('/health');
     const second = await get('/health');
