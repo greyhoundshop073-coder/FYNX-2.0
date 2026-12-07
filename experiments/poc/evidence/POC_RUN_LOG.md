@@ -1082,3 +1082,27 @@ Synthetic events and the isolated POC database only. No real provider, customer 
 - No backend build, Jest test or PostgreSQL integration command ran. The two newly added concurrent webhook tests remain **NOT RUN**.
 - Classification: **CI RUNNER/JOB INITIALIZATION BLOCKED / SOURCE UNVERIFIED**. This run is not a test failure and not a pass. The cause is not established by the available job records.
 - Do not repeatedly rerun while no runner is allocated. Obtain the account/repository Actions usage and check annotation diagnosis first.
+
+
+## FYNX PHASE 0 | FYNX-P0-005 | Independent static review and integration blocker — 2026-12-07 16:41 UTC
+
+### Static review of the concurrent webhook regression batch
+
+Reviewed the exact source/test files at POC branch head `e41ed333c8dc199df400d17eb7429180697cc553` and workflow `.github/workflows/fynx-poc-validation.yml`.
+
+**Static findings:**
+- The new test file matches the Jest `.*\.spec\.ts$` discovery pattern.
+- The PostgreSQL/Redis workflow job explicitly invokes `npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts`; the new tests are included in that exact command when the job actually runs.
+- The test starts the Nest application with raw-body capture, sets the isolated POC mode and test-only HMAC secret before module initialization, and uses the ephemeral PostgreSQL service configured by the workflow.
+- The service's database uniqueness path is `INSERT ... ON CONFLICT (event_id) DO NOTHING`, followed by a read of the winning receipt. The concurrent test assertions check one receipt, idempotent duplicates and preservation of the winning payload hash.
+- No deterministic source-level defect was identified in the added test cases during this static pass. This is **not** equivalent to TypeScript/Jest/PostgreSQL execution and cannot be marked GREEN.
+
+### Remaining red items
+
+1. **Execution gate remains RED / UNVERIFIED.** Run #266 is a failure before application steps. Four ordinary jobs have runner_id 0 and zero steps; each has one check annotation, but the available repository connector did not expose the annotation text. Therefore the precise infrastructure/account cause is not established. The webhook tests have not run.
+2. **PR integration gate remains RED.** PR #4 currently reports `mergeable: false`, `mergeable_state: dirty`; the technical branch is divergent from main (207 commits ahead / 17 behind in the current comparison). The branch contains cross-workstream and governance files outside this specialist's ownership. Do not rebase, resolve shared-file conflicts, or merge it unilaterally. Project Lead must coordinate the integration/rebase plan and file ownership.
+3. **Phase 0 remains open.** No production readiness, legal/provider approval, mobile end-to-end acceptance or POC phase exit is implied.
+
+### Decision
+
+Keep this batch **IN PROGRESS / YELLOW**, not GREEN. No further rerun is requested until the Actions initialization failure is diagnosed, and no PR #4 conflict resolution is attempted without Project Lead coordination. After both gates are cleared, execute the exact PostgreSQL/Jest test command, inspect real job logs, fix any reproducible test/source failures, then repeat the exact-head workflow.
