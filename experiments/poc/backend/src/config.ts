@@ -61,8 +61,7 @@ function envInt(
   return parsed;
 }
 
-export const MIN_SESSION_TTL_MS = 60_000;
-export const MAX_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+export const MIN_SESSION_TTL_MS = 60_000;export const MAX_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 export const DEFAULT_SESSION_TTL_MS = 30 * 60 * 1000;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig {
