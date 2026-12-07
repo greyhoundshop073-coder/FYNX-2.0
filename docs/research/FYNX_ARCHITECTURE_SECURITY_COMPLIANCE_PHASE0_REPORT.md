@@ -203,80 +203,70 @@ References:
 - https://developers.cloudflare.com/r2/
 - https://developers.cloudflare.com/r2/platform/security/
 
-## 7. POC plan and acceptance criteria
+## 7. POC plan, technical mapping and current evidence
 
-Status: NOT EXECUTED.
+**Status: YELLOW — POC partially implemented; no comparative user-task acceptance or production decision.**
 
-### 7.1 Mobile POC — same scenarios for both candidates
+**Ownership boundary:** Product/UX owns the exact user-facing task wording, starting state, steps, expected outcomes, route/back behavior and UX acceptance in `docs/research/FYNX_PRODUCT_UX_PHASE0_POC_USER_TASK_SCRIPT.md` (PUX-P0-04). That file is the sole TASK-01–TASK-12 acceptance baseline for both Expo and Flutter. This Architecture report supplies only the technical mapping, instrumentation, API/platform dependencies and evidence status. It does not create a competing task list or change the shared task outcomes. This also acknowledges the Project Lead's ownership clarification on PR #2.
 
-Implement:
-1. Authentication, refresh, expiry and logout.
-2. Navigation with nested destinations and system back.
-3. Profile read/edit form.
-4. Feed scrolling with image/video.
-5. Camera capture and gallery selection.
-6. Upload to the same R2 test bucket.
-7. One-to-one chat.
-8. WebSocket reconnect and catch-up.
-9. Push receipt, tap and deep link.
-10. Accessibility, large text, keyboard and responsive layouts.
+**Evidence snapshot (2026-12-07):** POC source commit `a784367039c24f05b85528de0d002101b5927a7a`; following evidence-log commit `bdb9372900b6365735bd7d52690e0539a4024f50`, on `poc/phase0-technical-validation`. The new outbox regression tests are written but not executed. The latest observed exact-head CI attempts before this source commit, runs #260 and #261, failed before runner allocation with no steps; those runs do not test this new commit. Earlier run #241 passed an earlier SHA only and is historical evidence, not a pass for the current source. No current physical-device or production-provider validation is claimed.
 
-Devices: small/standard/large Android phones, Android tablet, standard/large iPhone and iPad. Use physical devices where possible.
+### 7.1 Mobile POC — technical mapping to the canonical TASK-01–TASK-12 script
 
-Pass criteria:
-- 100% critical route/back journeys pass.
-- Zero unauthorized access after logout/session revocation.
-- No unintended clipping/overlap at supported sizes.
-- Critical content remains usable at 200% text scaling.
-- Keyboard never obscures critical input/actions without recovery.
-- Critical controls have usable labels/semantics.
-- Media capture/select/upload/preview/retry work.
-- Messages persist before delivery and reconnect without duplicates.
-- Push tap routes to correct authorized destination.
-- Three consecutive clean builds per platform.
-- Zero reproducible critical crashes in tested journeys.
-- P95 main-screen usable rendering ≤ 2.5 seconds on agreed reference device/network.
-- P95 local navigation interaction ≤ 200 ms in agreed scenarios.
+Both experimental clients contain the twelve task IDs and matching high-level titles. This proves harness coverage only. The Expo `App.tsx` and Flutter `main.dart` task labs explicitly use local deterministic state for most actions; they are not yet connected to the same end-to-end API and native capability set.
 
-### 7.2 Backend POC
+| Canonical task | Technical component / evidence required | Current technical status |
+|---|---|---|
+| TASK-01 | Session API, server-side expiry/revocation, client credential lifecycle and private-data clearing | **PARTIAL** — synthetic server session authentication/revocation and private-resource tests exist; task-lab sign-in/expiry controls still simulate local state; refresh/device-session lifecycle and end-to-end client integration remain absent |
+| TASK-02 | Native route handling, system Back/gesture, preserved origin state and process restoration | **NOT VERIFIED** — both labs mutate an in-memory route stack; physical Android Back, iOS gesture, native navigation and process restoration are not proven |
+| TASK-03 | Authenticated profile read/update, server ownership check, persistence, validation, failure/retry and client state reconciliation | **BLOCKED** — current clients save local bio state; no profile persistence API/service or shared client integration is present |
+| TASK-04 | Native camera/gallery, media validation, upload authorization, resumable/retry/cancel lifecycle and private object access | **BLOCKED** — media selection/upload is represented by fixture-state transitions; no integrated native picker, authenticated upload or object-storage lifecycle |
+| TASK-05 | Server-authoritative post creation, audience enforcement, idempotent publish and read-back | **BLOCKED** — post composition/publish remains local client state; no social-post API/state machine is present |
+| TASK-06 | Persistent messaging API, idempotency, outbox, authenticated realtime delivery, reconnect/catch-up and multi-device deduplication | **PARTIAL** — PostgreSQL-backed message persistence/idempotency and an outbox POC exist; both clients simulate messaging locally and no authenticated WebSocket lifecycle or cross-device reconnect proof exists |
+| TASK-07 | Notification job/deduplication, native push receipt, cold/warm OS deep link, authorization and deleted-target handling | **BLOCKED** — route-stack buttons simulate the destination; no notification delivery integration or native URL/intent registration exists |
+| TASK-08 | Server-authoritative acting identity, shop membership/role/capability check and client cache invalidation | **PARTIAL** — backend acting-identity authorization API/tests exist; switching identity and owner-only controls in the mobile labs remain simulated |
+| TASK-09 | Canonical catalogue detail, variant/price precision, seller authorization and contextual chat using canonical product identity | **PARTIAL** — authenticated marketplace list/detail and seller-membership context checks exist; mobile listing, variant selection and chat context remain local simulations |
+| TASK-10 | Concurrent inventory reservation, idempotency, rollback and durable audit, linked to an order workflow | **TECHNICAL TEST ONLY** — the isolated PostgreSQL harness exercises 40 contenders for one unit and verifies one winner; this is not a mobile journey or a complete order state machine |
+| TASK-11 | Server revocation across protected HTTP, realtime subscriptions, deep links and local cache | **PARTIAL** — backend private-resource grants/revocation and transactional session checks exist; mobile cache clearing and realtime denial are local UI simulations, not connected-client proof |
+| TASK-12 | OS-level font scaling, screen reader, semantic order, keyboard/focus, contrast and compact/expanded device behavior | **NOT VERIFIED** — basic labels/semantics and a manual 200% harness toggle exist in source; OS accessibility and physical-device acceptance have not been run |
 
-Implement:
-- Registration/login/session renewal/revocation.
-- Two-user data ownership and authorization.
-- Profile CRUD.
-- Signed/authorized media upload.
-- Persistent one-to-one messaging and realtime delivery.
-- Notification jobs.
-- Mock payment provider.
-- Webhook signature validation and duplicate protection.
-- Append-only double-entry ledger posting.
-- Audit events.
+The shared task script defines additional conditions such as latency/offline/reconnect, duplicate actions, unauthorized/deleted resources, long Hausa/Igbo/Yorùbá strings and Android/iOS route behavior. These conditions remain part of Product/UX acceptance; the table above identifies only technical implementation and evidence gaps.
 
-Pass criteria:
-- Zero cross-user unauthorized reads/writes.
-- Revoked sessions rejected.
-- Duplicate webhook produces exactly one financial effect.
-- Invalid webhook rejected and safely logged.
-- Concurrent checkout cannot oversell reserved inventory.
-- Every posted journal balances debits and credits.
-- Failed jobs retry without duplicate business effects.
-- Database outage returns safe errors and recovers cleanly.
-- Sensitive actions are attributable to authorized actors.
+**Mobile comparison gate:** do not recommend Expo or Flutter from task-ID coverage, a task-lab screenshot, source inspection, bundle export or a framework build alone. Each candidate must execute the same approved script against equivalent fixtures and API contracts, with per-task PASS/FAIL/BLOCKED/NOT RUN evidence, exact app build, device/OS, platform settings and screenshots. The current mobile state is not a valid comparative pass.
 
-### 7.3 Scoring
+### 7.2 Backend, security and data-integrity POC
 
-Mobile score:
-- Reliability/build repeatability 20%.
-- Navigation/user journeys 15%.
-- Media/camera 15%.
-- Accessibility/responsiveness 15%.
-- Realtime/notifications 15%.
-- Testing/maintainability 10%.
-- Performance 10%.
+The isolated NestJS/PostgreSQL source contains useful, bounded slices:
 
-Proposed pass: ≥80/100 and no critical failed test.
+- **Identity/session:** synthetic session authentication, expiry and revocation; transactional session locking is used by protected operations.
+- **Private-resource access:** owner/grantee authorization, revocation and idempotent revocation records, with transactional checks.
+- **Acting identity:** shop membership and role/capability checks.
+- **Messaging/outbox:** durable one-to-one message persistence, per-sender idempotency, product-context validation and transactional outbox insertion. The dispatcher uses token-bound leases, heartbeats and conditional acknowledgement. Commit `a784367` adds bounded retries (default eight), a dead-letter timestamp, automatic-claim exclusion for dead-lettered events and a fixed `DELIVERY_FAILED` code instead of persisting arbitrary handler exception text. Its PostgreSQL regressions are added but not run.
+- **Marketplace:** authenticated listing/detail reads, active-listing filtering, canonical product context checks and decimal-string serialization for PostgreSQL BIGINT prices.
+- **Synthetic webhook receipt:** exact-raw-body HMAC-SHA256 validation, strict synthetic event validation, durable event-ID deduplication and conflicting-replay rejection. It stores a receipt/hash; it does **not** settle a payment or create a financial business effect.
+- **Inventory contention harness:** an isolated SQL test demonstrates a single reservation winner under concurrent attempts. It is not yet connected to a complete Order module/state machine.
+- **Ledger experiment:** SQL integration code checks balanced postings, idempotency and append-only behavior in an isolated schema. A complete application-owned ledger posting/reversal service and end-to-end payment/order integration are not implemented.
+- **Queue comparison:** the PostgreSQL and Redis/BullMQ options remain candidates. One benchmark or a source-level implementation is not enough to select a production queue; repeated workload, tail latency, failure/recovery and operational evidence are still required.
 
-Evidence required: exact commit, commands, build logs, automated results, device/OS details, performance captures, screenshots and known defects. Scores cannot compensate for a critical security or data-integrity failure.
+The following approved-POC capabilities remain missing or incomplete: profile CRUD; authenticated media upload and object lifecycle; social post/audience persistence; notification creation/delivery/retry; complete order transitions; payment-to-order-to-ledger business effects (mock only); general audit-event coverage; authenticated WebSocket handshake, authorization, reconnect and termination; process-kill and DB/Redis restart recovery; structured correlation/redaction/metrics and operational runbooks; migration compatibility and API evolution checks; full client-to-server journeys for the mobile task script.
+
+**Verification status:** the POC run log records exact commits and known checks. The two latest observed runner-blocked workflow attempts before `a784367` executed zero steps; no test result from those runs applies to this new commit. The PostgreSQL outbox tests, backend typecheck/build, full Jest suite and exact-head CI for `a784367` remain **NOT RUN / UNVERIFIED**. Historical green results on earlier commits are not carried forward. Static source review is not a substitute for executing PostgreSQL locks, NestJS HTTP flows or multi-worker recovery.
+
+### 7.3 Technical evaluation and pass gates
+
+The weightings below are evaluation proposals only; the Project Owner must approve reference-device policy and thresholds. Do not calculate or publish a framework winner until both candidates complete the same canonical TASK-01–TASK-12 script.
+
+- Reliability/build repeatability: 20%.
+- Navigation and task-journey instrumentation: 15%.
+- Media capability and failure recovery: 15%.
+- Accessibility/responsiveness: 15%.
+- Realtime/notification integration: 15%.
+- Testing/maintainability: 10%.
+- Measured performance: 10%.
+
+Technical measurements should include reproducible clean builds, task outcome rates, P95 usable first-screen rendering, local navigation interaction, crash-free scripted runs, media retry/cancel behavior, reconnect/idempotency, memory and accessibility defects. The previously stated numeric P95 targets are provisional until the reference device, network profile and measurement method are agreed; they are not current achieved results or approved release SLAs.
+
+No weighted score can compensate for a critical authorization, privacy, accessibility or data-integrity failure. Required evidence is the exact commit, pinned toolchain, commands, raw build/test output, device/OS/configuration, performance captures, screenshots and explicit known defects.
 
 ## 8. Security architecture requirements
 
