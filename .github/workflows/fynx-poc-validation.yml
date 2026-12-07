@@ -125,6 +125,101 @@ jobs:
         name: Typecheck
       - run: npm run export:android
         name: Android JS bundle export
+  mobile-native-android:
+    name: Native Android release builds (Expo + Flutter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.1"
+          channel: stable
+      - name: Capture Android build toolchain
+        run: |
+          java -version
+          node --version
+          flutter --version
+          sdkmanager --version
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+      - name: Install Expo dependencies
+        working-directory: experiments/poc/mobile/expo
+        run: npm ci --no-audit --no-fund
+      - name: Generate Expo Android native project
+        working-directory: experiments/poc/mobile/expo
+        run: npx expo prebuild --platform android --no-install --non-interactive
+      - name: Build Expo Android release APK
+        working-directory: experiments/poc/mobile/expo/android
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Build Flutter Android release APK
+        working-directory: experiments/poc/mobile/flutter
+        run: flutter build apk --release
+      - name: Upload native Android build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynx-poc-native-android-${{ github.run_id }}
+          path: |
+            experiments/poc/mobile/expo/android/app/build/outputs/apk/release/*.apk
+            experiments/poc/mobile/flutter/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+  mobile-native-ios:
+    name: Native iOS simulator/device builds (Expo + Flutter)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.1"
+          channel: stable
+      - name: Capture Apple build toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          node --version
+          flutter --version
+      - name: Install Expo dependencies
+        working-directory: experiments/poc/mobile/expo
+        run: npm ci --no-audit --no-fund
+      - name: Generate Expo iOS native project
+        working-directory: experiments/poc/mobile/expo
+        run: npx expo prebuild --platform ios --no-install --non-interactive
+      - name: Install Expo CocoaPods
+        working-directory: experiments/poc/mobile/expo/ios
+        run: pod install
+      - name: Build Expo iOS simulator app
+        working-directory: experiments/poc/mobile/expo
+        run: |
+          WORKSPACE="$(find ios -maxdepth 3 -name '*.xcworkspace' -print -quit)"
+          SCHEME="$(xcodebuild -list -json -workspace "$WORKSPACE" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["workspace"]["schemes"][0])')"
+          test -n "$WORKSPACE" && test -n "$SCHEME"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Build Flutter iOS without signing
+        working-directory: experiments/poc/mobile/flutter
+        run: flutter build ios --release --no-codesign
+      - name: Upload native iOS build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynx-poc-native-ios-${{ github.run_id }}
+          path: |
+            experiments/poc/mobile/expo/ios/build/Build/Products/Release-iphonesimulator/*.app
+            experiments/poc/mobile/flutter/build/ios/iphoneos/Runner.app
+          if-no-files-found: error
+          retention-days: 7
   flutter:
     runs-on: ubuntu-latest
     defaults:
