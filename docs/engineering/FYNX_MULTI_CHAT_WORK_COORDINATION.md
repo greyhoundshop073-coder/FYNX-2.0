@@ -229,3 +229,24 @@ FYNX PHASE 0 | FYNX-P0-005 / POC-TASK11-SECURITY-01 | IN_PROGRESS
 - Exact-head workflow run #241: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720; tested SHA `598103148d382afe3f6d2af80e453523fee29382`; currently QUEUED. No CI pass is claimed.
 - PR #4 current head was verified as `598103148d382afe3f6d2af80e453523fee29382`, open and draft.
 - Remaining: inspect every exact-head CI job and fix any backend-owned failure. Actual WebSocket connection/termination and mobile cache/deep-link/cached-re-entry/device acceptance remain UNTESTED and outside this backend-only claim.
+
+
+### FYNX PHASE 0 | FYNX-P0-006 / POC-PERF-01 | CURRENT STATUS CORRECTION — 2026-12-07T10:57Z
+
+This append-only update supersedes earlier statements that dependency lockfiles and native compilation were still open:
+
+- Backend, Expo and Flutter dependency lockfiles are committed and CI-enforced (npm ci; flutter pub get --enforce-lockfile).
+- PR #4 exact implementation head 598103148d382afe3f6d2af80e453523fee29382 passed POC run #241: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720.
+- All six jobs passed: backend, Expo, Flutter, PostgreSQL/Redis, native Android release builds (Expo + Flutter), and native iOS simulator builds (Expo + Flutter).
+- Native build evidence is CI compilation only. It does not establish installation, launch, rendering, performance or accessibility on a physical device.
+- Parent POC-PERF-01 remains IN_PROGRESS. Outstanding: minimum Android/iOS OS policy decision and controlled current-stable SDK upgrade; install/launch and profile on the agreed OPPO A5 CPH2727 6GB reference device; actual OS/build/dp/density/font-scale/navigation-mode capture; frame/jank/memory/thermal traces; real media decode/transfer profiling; genuine screen captures and visual comparison; equivalent API-backed user journeys.
+- No Expo/Flutter framework decision or production performance claim is authorized by this CI result.
+
+### FYNX PHASE 0 | FYNX-P0-005 / POC-TASK11-SECURITY-01 | BACKEND SLICE VERIFIED — 2026-12-07T10:57Z
+
+This append-only update supersedes the earlier QUEUED status:
+
+- Implementation and concurrent same-idempotency-key regression test are on poc/phase0-technical-validation at 598103148d382afe3f6d2af80e453523fee29382.
+- Exact-head POC run #241 completed SUCCESS: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720. All six workflow jobs passed, including backend and PostgreSQL/Redis integration.
+- Backend slice status: DONE / CI-VERIFIED. It covers owner-only grant revocation, persistent revocation/audit, idempotent and concurrent replay, HTTP/subscription authorization re-check and cross-user/resource isolation.
+- Full TASK-11 remains IN_PROGRESS because actual WebSocket handshake/active socket termination, mobile cache eviction, deep-link/cached re-entry and device-level behavior are not implemented or verified by this backend slice.
