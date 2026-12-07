@@ -53,4 +53,4 @@ Before work, identify the current Project Lead-declared phase and task from `doc
 
 Do not advance phases independently. No phase is complete until all mandatory tasks and acceptance evidence are reviewed, required checks pass on exact commits, and the Project Owner approves the gate. Failed, skipped, missing, pending or untested mandatory checks are not passes. If a later phase exposes an earlier omission, formally reopen the original phase/task.
 
-While the proposed DEC-029 phase lifecycle is pending Project Owner approval, Phase 0 remains the active phase under DEC-025; no production implementation is authorized by this proposal.
+The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. Phase 0 remains the active phase under DEC-025; no production implementation is authorized until its separate phase gate and approvals are satisfied.
