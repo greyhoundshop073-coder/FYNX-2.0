@@ -7,6 +7,7 @@ import { ActingIdentityService } from './acting-identity.service';
 import { MarketplaceService } from './marketplace.service';
 import { PaymentWebhookService } from './payment-webhook.service';
 import { HealthController } from './health.controller';
+import { RootController } from './root.controller';
 import { MessagingController } from './messaging.controller';
 import { SessionController } from './session.controller';
 import { PrivateResourceAccessController } from './private-resource-access.controller';
@@ -21,6 +22,7 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
 
 @Module({
   controllers: [
+    RootController,
     HealthController,
     SessionController,
     PrivateResourceAccessController,
