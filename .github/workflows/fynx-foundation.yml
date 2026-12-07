@@ -60,7 +60,7 @@ jobs:
               "docs/FYNX_ROADMAP.md",
               "docs/FYNX_ROADMAP_AND_ACCEPTANCE.md",
               "docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md",
-              "docs/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md",
+              "docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md",
           ]
 
           failures = []
