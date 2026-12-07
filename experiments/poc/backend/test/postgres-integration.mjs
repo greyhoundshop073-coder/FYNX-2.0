@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { Pool } from 'pg';
 
 if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
@@ -56,17 +57,28 @@ async function reserveOnce(idempotencyKey, sku) {
   }
 }
 
-async function applyEventOnce(key) {
+async function applyEventOnce(key, payload) {
+  const payloadHash = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const receipt = await client.query(
-      `INSERT INTO ${q('event_receipts')} (event_key)
-       VALUES ($1)
+      `INSERT INTO ${q('event_receipts')} (event_key, payload_hash)
+       VALUES ($1, $2)
        ON CONFLICT (event_key) DO NOTHING
        RETURNING event_key`,
-      [key],
+      [key, payloadHash],
     );
+    if (receipt.rowCount === 0) {
+      const existing = await client.query(
+        `SELECT payload_hash FROM ${q('event_receipts')} WHERE event_key = $1`,
+        [key],
+      );
+      if (existing.rowCount !== 1) throw new Error('event receipt was not found after idempotency conflict');
+      if (existing.rows[0].payload_hash !== payloadHash) {
+        throw new Error('event idempotency key was already used with a different payload');
+      }
+    }
     if (receipt.rowCount === 1) {
       await client.query(`UPDATE ${q('effect_counter')} SET effect_count = effect_count + 1 WHERE id = 1`);
     }
@@ -91,7 +103,7 @@ async function main() {
       idempotency_key text PRIMARY KEY,
       sku text NOT NULL REFERENCES ${q('inventory')}(sku)
     )`);
-    await pool.query(`CREATE TABLE ${q('event_receipts')} (event_key text PRIMARY KEY)`);
+    await pool.query(`CREATE TABLE ${q('event_receipts')} (event_key text PRIMARY KEY, payload_hash text NOT NULL)`);
     await pool.query(`CREATE TABLE ${q('effect_counter')} (id integer PRIMARY KEY CHECK (id = 1), effect_count integer NOT NULL CHECK (effect_count >= 0))`);
     await pool.query(`INSERT INTO ${q('inventory')} (sku, available) VALUES ('final-unit', 1), ('out-of-stock', 0)`);
     await pool.query(`INSERT INTO ${q('effect_counter')} (id, effect_count) VALUES (1, 0)`);
@@ -124,9 +136,14 @@ async function main() {
     assert.equal(rolledBack.rows[0].count, 0, 'failed reservation must not leave an idempotency record');
     process.stdout.write('PASS PostgreSQL rollback: failed reservation leaves no reservation/idempotency row\n');
 
-    const eventResults = await Promise.all(Array.from({ length: 40 }, () => applyEventOnce('webhook-event-1')));
+    const eventResults = await Promise.all(Array.from({ length: 40 }, () => applyEventOnce('webhook-event-1', { type: 'payment.succeeded', amountMinor: 1250, currency: 'NGN' })));
     assert.equal(eventResults.filter((value) => value === 'applied').length, 1, 'one event effect must be committed');
     assert.equal(eventResults.filter((value) => value === 'duplicate').length, 39);
+    await assert.rejects(
+      applyEventOnce('webhook-event-1', { type: 'payment.refunded', amountMinor: 1250, currency: 'NGN' }),
+      /different payload/,
+      'reusing an event idempotency key with different event data must be rejected',
+    );
     const effectCount = await pool.query(`SELECT effect_count FROM ${q('effect_counter')} WHERE id = 1`);
     assert.equal(effectCount.rows[0].effect_count, 1, 'database side effect must run once for concurrent duplicate event delivery');
     process.stdout.write('PASS PostgreSQL durable idempotency: 40 concurrent duplicate event deliveries produce one business effect\n');
