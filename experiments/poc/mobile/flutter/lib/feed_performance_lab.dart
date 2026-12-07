@@ -2,15 +2,22 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+typedef FeedFixtureLoader = Future<Map<String, dynamic>> Function();
+
 class FeedPerformanceLab extends StatefulWidget {
-  const FeedPerformanceLab({super.key});
+  const FeedPerformanceLab({super.key, this.fixtureLoader});
+
+  // Tests can supply the same checked-in fixture after loading it through the
+  // asset bundle's real async path. The app keeps the bundled loader by default.
+  final FeedFixtureLoader? fixtureLoader;
 
   @override
   State<FeedPerformanceLab> createState() => _FeedPerformanceLabState();
 }
 
 class _FeedPerformanceLabState extends State<FeedPerformanceLab> {
-  late final Future<Map<String, dynamic>> _fixture = _loadFixture();
+  late final Future<Map<String, dynamic>> _fixture =
+      widget.fixtureLoader?.call() ?? _loadFixture();
   bool _largeText = false;
 
   Future<Map<String, dynamic>> _loadFixture() async {
