@@ -47,11 +47,14 @@ void main() {
     await tester.pumpWidget(const FynxPocApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Open Feed Performance Lab'));
-    // The destination briefly shows an indeterminate progress indicator while
-    // its bundled JSON fixture loads; pump through navigation/load without
-    // waiting for the perpetual spinner to settle.
-    await tester.pump(const Duration(seconds: 1));
+    final openFeedButton = find.byKey(const ValueKey('open-feed-performance-lab'));
+    await tester.ensureVisible(openFeedButton);
+    await tester.tap(openFeedButton);
+    // Advance through the Material route transition and the asynchronous
+    // bundled-fixture load. Do not use pumpAndSettle while the progress
+    // indicator is active.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Feed Performance Lab'), findsOneWidget);
     expect(find.text('300 deterministic synthetic entries'), findsOneWidget);
@@ -75,11 +78,14 @@ void main() {
   testWidgets('Feed Performance Lab remains renderable at 200 percent text scale', (tester) async {
     await tester.pumpWidget(const FynxPocApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open Feed Performance Lab'));
-    // The destination briefly shows an indeterminate progress indicator while
-    // its bundled JSON fixture loads; pump through navigation/load without
-    // waiting for the perpetual spinner to settle.
-    await tester.pump(const Duration(seconds: 1));
+    final openFeedButton = find.byKey(const ValueKey('open-feed-performance-lab'));
+    await tester.ensureVisible(openFeedButton);
+    await tester.tap(openFeedButton);
+    // Advance through the Material route transition and the asynchronous
+    // bundled-fixture load. Do not use pumpAndSettle while the progress
+    // indicator is active.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 600));
 
     await tester.tap(find.byKey(const ValueKey('feed-text-scale-toggle')));
     await tester.pumpAndSettle();

@@ -126,10 +126,11 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
     }
   }
 
-  Widget action(String label, VoidCallback onPressed, {bool enabled = true}) {
+  Widget action(String label, VoidCallback onPressed, {bool enabled = true, Key? key}) {
     return Padding(
       padding: const EdgeInsets.only(right: 8, bottom: 8),
       child: FilledButton.tonal(
+        key: key,
         onPressed: enabled ? onPressed : null,
         child: Text(label),
       ),
@@ -185,7 +186,13 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText('Current route: $currentRoute · navigation depth: ${routeStack.length}'),
                 taskText('Current session: ${session.name}'),
                 Wrap(children: [
-                  action('Open Feed Performance Lab', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FeedPerformanceLab()))),
+                  action(
+                    'Open Feed Performance Lab',
+                    () => Navigator.of(context, rootNavigator: true).push<void>(
+                      MaterialPageRoute<void>(builder: (_) => const FeedPerformanceLab()),
+                    ),
+                    key: const ValueKey('open-feed-performance-lab'),
+                  ),
                   action('System Back', goBack, enabled: routeStack.length > 1),
                   action('Network online', () => setState(() { networkOnline = true; notice = 'Network is online.'; })),
                   action('Network offline', () => setState(() { networkOnline = false; notice = 'Network interrupted in the local harness.'; })),
