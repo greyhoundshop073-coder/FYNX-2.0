@@ -1,25 +1,8 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Post,
-} from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
 import { ActingIdentityService } from './acting-identity.service';
 import { SessionService } from './session.service';
-
-function bearerToken(authorization?: string): string | undefined {
-  return authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
-}
-
-function objectPayload(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new BadRequestException('Request payload must be an object');
-  }
-  return value as Record<string, unknown>;
-}
+import { RateLimit } from './rate-limit';
+import { bearerToken, requireObject } from './validation';
 
 @Controller('poc')
 export class ActingIdentityController {
@@ -29,16 +12,18 @@ export class ActingIdentityController {
   ) {}
 
   @Get('acting-identities')
+  @RateLimit('identity')
   async list(@Headers('authorization') authorization?: string) {
     return this.identities.listActingIdentities(bearerToken(authorization));
   }
 
   @Post('acting-identity')
+  @RateLimit('identity')
   async select(
     @Headers('authorization') authorization: string | undefined,
     @Body() payload: unknown,
   ) {
-    const body = objectPayload(payload);
+    const body = requireObject(payload);
 
     if (body.type === 'personal') {
       if (body.shopId !== undefined) {
@@ -59,6 +44,7 @@ export class ActingIdentityController {
   }
 
   @Get('shops/:shopId/context')
+  @RateLimit('identity')
   async shopContext(
     @Param('shopId') shopId: string,
     @Headers('authorization') authorization?: string,
@@ -67,6 +53,7 @@ export class ActingIdentityController {
   }
 
   @Get('shops/:shopId/settings/:settingKey')
+  @RateLimit('identity')
   async ownerSetting(
     @Param('shopId') shopId: string,
     @Param('settingKey') settingKey: string,
