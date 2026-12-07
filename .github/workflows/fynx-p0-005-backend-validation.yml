@@ -46,6 +46,12 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Typecheck
         run: npm run typecheck
+      # Runs every unit suite that needs no database. Before this step the job
+      # only ran the `security` pattern, so messaging authorization, worker
+      # recovery and webhook ordering suites (28 of the 49 unit tests) were
+      # never executed by CI.
+      - name: Unit tests
+        run: npm run test:unit
       - name: Security unit tests
         run: npm run test:security
       - name: Dependency-free domain contract tests
