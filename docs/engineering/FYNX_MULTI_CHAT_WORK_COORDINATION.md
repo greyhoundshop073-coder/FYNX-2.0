@@ -179,3 +179,15 @@ Every chat handoff must state:
 - Added a Phase 0 Actions run name in workflow commit `90dfc0b7c26bbda4f0dbf9752f5ce7507adf8e5f`; confirmed visible on runs #197–#200.
 - Added `experiments/poc/evidence/TOOLCHAIN_COMPATIBILITY_ASSESSMENT_2026-12-07.md` and refreshed `experiments/poc/README.md`. Latest stable candidate matrix identified; upgrade intentionally not applied pending minimum Android/iOS baseline confirmation and missing committed lockfiles.
 - Latest integrated exact-head validation at `f1ed05d816e039925c8ae924a294d0d85cff6bbb`, POC run #200 (`47786151553`), is still IN_PROGRESS. Do not mark the overall task green until all jobs complete successfully on that exact head.
+
+
+### POC-PERF-01 Flutter CI defect remediation — completion record — 2026-12-07
+
+- Delegated remediation subtask is **DONE**. The parent POC-PERF-01 claim remains **CLAIMED / IN PROGRESS** because current-stable SDK upgrade, committed lockfiles, native builds and physical-device profiling remain open.
+- Final integrated implementation/evidence head: `f1ed05d816e039925c8ae924a294d0d85cff6bbb` on `poc/phase0-technical-validation`.
+- Exact full POC workflow run #200 (`47786151553`) completed SUCCESS on that exact head: backend PASS, Expo PASS, PostgreSQL/Redis PASS, Flutter PASS.
+- Flutter evidence: `flutter analyze` no issues; all five widget tests passed. The two formerly failing POC-PERF-01 tests now verify the canonical 300-entry lazy feed/scroll and responsive 200% text-scale layout.
+- Root causes corrected: fake-async asset loading prevented FutureBuilder completion in widget tests; fixed card geometry caused a 27px RenderFlex overflow at 200% text scale. Tests now load the real fixture through `tester.runAsync` and inject the completed future; production retains its normal rootBundle loader. Cards grow from 232dp to 280dp at 200% text scale and remain lazy.
+- Additional scope completed: workflow run-name now identifies Phase 0, and toolchain assessment plus POC README and performance evidence were refreshed. Final evidence commits after run #200 are `9fa21fa251edfe2d586d4d42cf596c1a207c0679` (POC run log) and `c336bfd876f65a7bab1cdfa214465a78ac63b963` (scroll validation update); their exact-head CI runs must complete before reporting those later documentation commits as validated.
+- Toolchain upgrade is **NOT DONE**: current latest stable candidates are recorded, but Expo SDK 58 platform requirements need the minimum Android/iOS policy confirmed. No npm package-lock or Flutter pubspec.lock is committed yet.
+- Native Android/iOS builds, physical-device frame/jank/memory/thermal traces, media decode/transfer profiling and screenshot comparison remain UNTESTED/BLOCKED. No framework selection or production performance claim is made.
