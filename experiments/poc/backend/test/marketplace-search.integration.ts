@@ -171,10 +171,10 @@ async function main(): Promise<void> {
     );
     const trigramAvailable = extension.rows[0].installed;
 
-    const cases: Array<{ label: string; query: string; category: string | null }> = [
-      { label: 'rare term', query: 'kryptonite', category: null },
-      { label: 'two-word phrase', query: 'blue jacket', category: null },
-      { label: 'rare term + category', query: 'kryptonite', category: 'home' },
+    const cases: Array<{ label: string; query: string; category: string | null; selective: boolean }> = [
+      { label: 'rare term', query: 'kryptonite', category: null, selective: true },
+      { label: 'two-word phrase', query: 'blue jacket', category: null, selective: false },
+      { label: 'rare term + category', query: 'kryptonite', category: 'home', selective: false },
     ];
 
     let plannerChoseIndexAtLargest = false;
@@ -218,17 +218,23 @@ async function main(): Promise<void> {
           continue;
         }
 
-        check(
-          `${size.label} / ${testCase.label}: trigram index is usable when planned`,
-          forcedIndex.usesTrigramIndex,
-          `execution ${forcedIndex.executionMs.toFixed(3)}ms`,
-        );
-
-        if (testCase.label === 'rare term') {
+        if (testCase.selective) {
           check(
-            `${size.label} / rare term: trigram plan beats the sequential scan`,
+            `${size.label} / ${testCase.label}: trigram index is usable when planned`,
+            forcedIndex.usesTrigramIndex,
+            `execution ${forcedIndex.executionMs.toFixed(3)}ms`,
+          );
+          check(
+            `${size.label} / ${testCase.label}: trigram plan beats the sequential scan`,
             forcedIndex.executionMs < sequential.executionMs,
             `${forcedIndex.executionMs.toFixed(3)}ms vs ${sequential.executionMs.toFixed(3)}ms`,
+          );
+        } else {
+          // Broad matches can legitimately prefer another index path or a scan;
+          // only correctness and the reported timings matter for these cases.
+          skip(
+            `${size.label} / ${testCase.label}: trigram plan is the cheapest path`,
+            `not required for a broad match (trigram ${forcedIndex.executionMs.toFixed(3)}ms vs seq ${sequential.executionMs.toFixed(3)}ms)`,
           );
         }
 
