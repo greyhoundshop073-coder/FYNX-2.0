@@ -148,3 +148,26 @@ Use Think mode when available. Investigate the current repository state; do not 
 
 ## 12. Change control
 These rules may be improved, but changes must be recorded in the decision log and reviewed by the Project Lead. A chat cannot waive the collaboration, security, compliance or evidence requirements for convenience.
+
+
+## 14. Numbered phase and task discipline
+
+The canonical delivery sequence is `docs/FYNX_ROADMAP.md`. Each workstream must read the current approved phase and its task assignment before work. The Project Lead declares one active project phase; parallel work is permitted only inside that phase when ownership and shared contracts are clear.
+
+Every meaningful chat update, GitHub PR/issue comment, work-log entry and handoff begins with:
+
+```text
+FYNX PHASE <n> | FYNX-P<n>-<task> / <existing task ID> | <STATUS>
+```
+
+The same phase/task ID must appear in PR titles and descriptions, commit subjects, workflow run names, dashboard entries, evidence paths and phase-exit reports. Existing task IDs (including TASK-01–TASK-12, POC-PERF-01, PUX-P0-04 and ARCH-001) remain unchanged and are mapped to the phase/task register.
+
+Required task status values: `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`. A task owner may report their task DONE only with exact commit and acceptance evidence; that does not close the phase.
+
+A phase cannot be marked DONE while any mandatory task is blocked, failed, skipped, missing or untested. A green workflow alone does not prove phase completion. The Project Lead reviews the evidence and recommends GO/HOLD/NO-GO; the Project Owner approves the transition. No specialist chat may advance the project independently.
+
+If a later phase reveals a missed requirement belonging to an earlier phase, create a traceable defect/change record and formally reopen the original phase/task. Update the original acceptance criteria and rerun affected tests; do not silently absorb the omission into a later phase.
+
+The cross-phase foundation workflow must be labelled `FYNX GOVERNANCE — ALL PHASES`. Phase-specific GitHub Actions workflows must include their phase number in the visible run name. Dashboard records must include phase, task IDs, exact branch/commit, evidence and status. The Dashboard owner controls the shared manifest; other workstreams send verified updates rather than overwriting other entries.
+
+While DEC-029 and the proposed Phase 0–12 roadmap are pending Project Owner approval, all current work remains Phase 0 under DEC-025. The proposal does not authorize production implementation or a phase transition.
