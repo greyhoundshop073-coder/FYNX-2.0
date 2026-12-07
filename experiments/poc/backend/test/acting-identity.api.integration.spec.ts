@@ -107,10 +107,24 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
   });
 
   it('denies STAFF-A access to owner-only settings even when the client claims owner role', async () => {
+    const selected = await request('POST', '/poc/acting-identity', 'demo-token-staff-a', {
+      type: 'shop',
+      shopId: 'SHOP-A',
+      role: 'OWNER',
+      actorId: 'user-a',
+    });
+    expect(selected.status).toBe(201);
+    await expect(selected.json()).resolves.toMatchObject({
+      identity: { type: 'shop', id: 'SHOP-A' },
+      actorId: 'staff-a',
+      role: 'CATALOG_EDITOR',
+      capabilities: ['CATALOG_MANAGE'],
+      membershipVersion: 1,
+    });
+
     const context = await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-staff-a');
     expect(context.status).toBe(200);
     await expect(context.json()).resolves.toMatchObject({
-      identity: { type: 'shop', id: 'SHOP-A' },
       actorId: 'staff-a',
       role: 'CATALOG_EDITOR',
       capabilities: ['CATALOG_MANAGE'],
@@ -138,11 +152,24 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     )).status).toBe(403);
   });
 
-  it('re-checks membership after revocation and exposes a new version for cache invalidation', async () => {
+  it('re-checks role changes and revocation, exposing a version for cache invalidation', async () => {
     const before = await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-staff-a');
     expect(before.status).toBe(200);
     const beforeContext = await before.json() as { membershipVersion: number };
     expect(beforeContext.membershipVersion).toBe(1);
+
+    await pool.query(
+      `UPDATE public.fynx_poc_shop_memberships
+       SET role = 'SUPPORT', membership_version = membership_version + 1, updated_at = now()
+       WHERE shop_id = 'SHOP-A' AND user_id = 'staff-a'`,
+    );
+    const changedRole = await request('GET', '/poc/shops/SHOP-A/context', 'demo-token-staff-a');
+    expect(changedRole.status).toBe(200);
+    await expect(changedRole.json()).resolves.toMatchObject({
+      role: 'SUPPORT',
+      capabilities: ['CUSTOMER_SUPPORT'],
+      membershipVersion: 2,
+    });
 
     await pool.query(
       `UPDATE public.fynx_poc_shop_memberships
