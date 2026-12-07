@@ -593,3 +593,24 @@ The DEC-025 dependency reproducibility gap identified during POC-PERF-01 was cor
 - Toolchain assessment refresh: 69d2e2a18a91798825daff3fd0faa3f5c549b054.
 
 The temporary lockfile-export steps in the workflow were removed after the lockfiles were committed. The final exact-head CI run must confirm npm ci and --enforce-lockfile succeed for all jobs before this remediation is marked validated.
+
+
+## POC-PERF-01 — native build gate and Expo dynamic-text correction (2026-12-07)
+
+A further audit of the actual mobile sources found that Expo's "200% text" switch was not a 200% layout: it only changed text to 18sp, retained a fixed 220dp card and continued to provide fixed-row layout metadata. Expo now doubles the feed text styles, expands cards to content-driven geometry with a 280dp minimum, and removes `getItemLayout` while that variable-height mode is active. Normal-scale fixed geometry is preserved.
+
+The same audit found the CI workflow had no native compilation jobs. Expo was only typechecked and Android-bundle-exported; Flutter only ran analyze/widget tests. The Flutter source checkout also intentionally has no committed native `android/` or `ios/` projects. The workflow now generates Expo native projects using `expo prebuild`, generates the missing Flutter platform projects using `flutter create`, and compiles both candidates for Android release and iOS release/simulator without signing. Native build outputs are uploaded as CI artifacts. Expo app config now includes an explicit iOS bundle identifier.
+
+The shared fixture verifier now checks the Expo dynamic text/card/list geometry and Flutter's actual 2x text scaler with variable-height lazy rows.
+
+Commits:
+- Expo dynamic 200% geometry: `cc922da72234b98675394d0f77b564b52362ff46`.
+- Cross-client layout regression contracts: `b705d43dec45611ed3d0ae5d5557524fd615f3ae`.
+- Expo iOS bundle identifier: `01c63d67c1267389cf106fb86f5cc3db6311bda4`.
+- Native Android/iOS workflow: `c3c948b09cf4585d8c24c55b82fd2424c5ed96ce`.
+- Flutter native project generation: `7eec311254ca9680aa4e03c42af7bba9b7d44880`.
+- Protocol/evidence update: `3711d273f940b4aef60f5eb26170cbcb161918c8`.
+
+**Validation pending:** workflow run #216 (`47792185166`) was queued for head `7eec311254ca9680aa4e03c42af7bba9b7d44880`; the later evidence-only commit above triggers another exact-head run. Neither native compilation nor the new source-contract checks are marked PASS until the latest exact-head workflow finishes. Any red job must be investigated and fixed before this subtask is called green.
+
+**Still unverified after native compilation:** physical-device installation/launch, frame-time/jank traces, memory/GC/thermal behavior, real media decode/transfer, screenshot comparison and the controlled SDK upgrade. This work does not select a framework or make a production performance claim.
