@@ -250,3 +250,14 @@ This append-only update supersedes the earlier QUEUED status:
 - Exact-head POC run #241 completed SUCCESS: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47795273720. All six workflow jobs passed, including backend and PostgreSQL/Redis integration.
 - Backend slice status: DONE / CI-VERIFIED. It covers owner-only grant revocation, persistent revocation/audit, idempotent and concurrent replay, HTTP/subscription authorization re-check and cross-user/resource isolation.
 - Full TASK-11 remains IN_PROGRESS because actual WebSocket handshake/active socket termination, mobile cache eviction, deep-link/cached re-entry and device-level behavior are not implemented or verified by this backend slice.
+
+
+### FYNX PHASE 0 | FYNX-P0-008 | RED-CHECK REVIEW OF OWN CORRECTIONS — 2026-12-07T11:07Z
+
+- Readiness correction verified at blob 2cb5235dba1ad0b663f1a61c61270b9e7685891e: section 4 now has one approved TASK-01–TASK-12 UX acceptance source; no second user-task suite remains. Architecture's technical instrumentation and backend-only tests are explicitly separated.
+- Dashboard HTML correction verified at blob 2b25066a931b3a25738f84d6b4d21d5a28c7afdb: Phase 0–12 are present, old run #166 claim removed, preview labelled illustrative. Manifest JSON parsed successfully, but its 10:57 snapshot was stale about run #242; corrected in the current dashboard update.
+- Exact implementation SHA 598103148d382afe3f6d2af80e453523fee29382 passed run #241 (47795273720), all six jobs.
+- Later docs-only SHA e77e310b93b1b32dd03caeb191ca8ea6347a4f24 failed run #242 (47805030274); dashboard HTML SHA 09b54b40999a1a0511d7d602ea98e107fd4cba1c failed run #243 (47805459028); reconciliation SHA eccd9dc3ecbc6d168deea7abb3a1f57952496c1c failed governance run #130 (47805090065).
+- Inspected job records: zero steps executed; initial job records show runner_id=0 / empty runner name; log downloads return 404 BlobNotFound. Re-ran failed jobs twice; new attempts again failed before any step and expose no logs.
+- Correct classification is CI EXECUTION BLOCKED / SOURCE UNVERIFIED, not green and not a diagnosed source regression. GitHub status page at review time reports Actions operational; no confirmed public incident matches these runs. Do not claim a confirmed outage. No speculative code/workflow edits are made because no workflow command ran and no failure trace exists. Preserve the run IDs for escalation.
+- The dashboard manifest and HTML now record the latest status. POC_RUN_LOG.md records exact commit/run evidence. Keep PR #3 and #4 draft, and do not merge/advance Phase 0.
