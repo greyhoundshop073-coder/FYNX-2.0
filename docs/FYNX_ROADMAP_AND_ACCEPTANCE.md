@@ -6,7 +6,7 @@
 
 Use the approved phase and task IDs in `docs/FYNX_ROADMAP.md`. The supporting research and feature crosswalk are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`.
 
-While DEC-029 and the proposed Phase 0–12 structure are pending Project Owner approval, Phase 0 remains active under DEC-025. No later phase or production implementation is authorized by the proposal.
+DEC-029 and the Phase 0–12 structure are approved by the Project Owner. Phase 0 remains active under DEC-025; this approval does not close Phase 0, authorize Phase 1 or authorize production implementation.
 
 ## Feature acceptance — mandatory for every feature
 
