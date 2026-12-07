@@ -110,6 +110,11 @@ void main() {
     expect(find.text('200% text'), findsNothing);
     expect(find.text('100%'), findsOneWidget);
     expect(find.byKey(const ValueKey('FEED-0001')), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('FEED-0001'))).height,
+      greaterThanOrEqualTo(280),
+      reason: 'Feed cards must grow to preserve content at 200% text scale',
+    );
     expect(tester.takeException(), isNull);
   });
 
