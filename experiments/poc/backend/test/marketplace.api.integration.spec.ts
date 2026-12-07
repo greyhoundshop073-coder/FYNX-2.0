@@ -134,7 +134,11 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
     const mixedAscending = await get('/poc/marketplace/listings?sort=price_asc');
     expect(mixedAscending.status).toBe(400);
     await expect(mixedAscending.json()).resolves.toMatchObject({
-      message: 'Price sorting requires a single currency in the filtered results; narrow the search or sort by newest',
+      error: {
+        code: 'bad_request',
+        message:
+          'Price sorting requires a single currency in the filtered results; narrow the search or sort by newest',
+      },
     });
 
     const mixedDescending = await get('/poc/marketplace/listings?sort=price_desc');
