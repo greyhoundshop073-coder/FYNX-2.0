@@ -243,4 +243,35 @@ describe('TASK-11 owner-controlled private-resource access revocation', () => {
     );
     expect(events.rows[0].count).toBe(0);
   });
+ 
+  it('serializes concurrent revocation retries with one durable audit effect', async () => {
+    const path = '/poc/users/user-b/private/PRIVATE-B/grants/user-a/revoke';
+    const payload = { idempotencyKey: 'task11-concurrent-same-key-revoke-001' };
+    const responses = await Promise.all([
+      request('POST', path, 'demo-token-user-b', payload),
+      request('POST', path, 'demo-token-user-b', payload),
+    ]);
+    expect(responses.map((response) => response.status)).toEqual([201, 201]);
+
+    const results = await Promise.all(responses.map((response) => response.json() as Promise<{
+      revoked: boolean;
+      duplicate: boolean;
+    }>));
+    expect(results.filter((result) => !result.duplicate)).toHaveLength(1);
+    expect(results.filter((result) => result.duplicate)).toHaveLength(1);
+    expect(results.every((result) => result.revoked)).toBe(true);
+
+    const state = await pool.query(
+      `SELECT
+        (SELECT count(*)::int FROM public.fynx_poc_resource_access_revocations
+         WHERE idempotency_key = $1) AS audit_rows,
+        (SELECT count(*)::int FROM public.fynx_poc_private_resource_grants
+         WHERE resource_id = 'PRIVATE-B' AND grantee_id = 'user-a'
+           AND revoked_at IS NOT NULL) AS revoked_grants`,
+      [payload.idempotencyKey],
+    );
+    expect(state.rows[0]).toMatchObject({ audit_rows: 1, revoked_grants: 1 });
+    expect((await request('GET', '/poc/users/user-b/private/PRIVATE-B', 'demo-token-user-a')).status).toBe(403);
+  });
+
 });
