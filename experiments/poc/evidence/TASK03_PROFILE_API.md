@@ -119,7 +119,8 @@ Reference snapshot inspected: old repository commit `ccfb41b726f2ebc722ee94f9237
 4. SQL-like and HTML-like text handling without query injection or cross-user data changes.
 5. Missing, expired and revoked session rejection.
 6. Concurrent updates and committed-state read-back.
-7. Simulated PostgreSQL write failure, safe 503 response and unchanged persisted value.
+7. Unicode code-point boundary and NUL-character validation.
+8. Simulated PostgreSQL write failure, safe 503 response and unchanged persisted value.
 
 The POC workflow now includes an explicit step for this test file; the existing workflow does not automatically execute every Jest integration suite.
 
