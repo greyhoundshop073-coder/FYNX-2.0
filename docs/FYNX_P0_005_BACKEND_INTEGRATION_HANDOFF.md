@@ -2,7 +2,7 @@
 
 **Workstream:** FYNX-P0-005 (backend security and reliability)
 **Branch:** `poc/task05-backend-security-reliability`
-**Milestone:** FYNX-P0-005-B — Backend Completion, Integration Readiness and Handoff
+**Milestone:** FYNX-P0-005-C — Backend Hardening and Final Acceptance
 **Audience:** the mobile integration workstream, and the Project Lead / Control Tower
 **Status:** handoff-ready for the isolated Phase 0 POC. **Not** production-authorised (see §9).
 
@@ -44,6 +44,13 @@ Required environment for the POC API process:
 | `PORT` | optional, defaults to `4100` |
 | `POC_MESSAGING_SCHEMA` | optional, defaults to the POC messaging schema |
 | `POC_MARKETPLACE_SCHEMA` | optional, defaults to `fynx_poc_marketplace` |
+| `POC_SESSION_TTL_MS` | optional, session lifetime; bounded at parse time |
+| `POC_DB_POOL_MAX` | optional, pool cap (default 16, bounded 1–100) |
+| `POC_DB_STATEMENT_TIMEOUT_MS` | optional, per-statement ceiling (default 15000) |
+| `POC_RATE_LIMIT_WINDOW_MS` | optional, limiter window (default 60000) |
+| `POC_RATE_LIMIT_<BUCKET>_MAX` | optional per-bucket budget, e.g. `POC_RATE_LIMIT_SESSION_REFRESH_MAX` |
+
+Every value is validated at startup: an out-of-range or missing required value stops the process with a named reason instead of silently defaulting.
 
 Worker process (`src/worker.ts`) additionally uses `REDIS_URL`, `POC_QUEUE_JOB_COUNT` and `POC_QUEUE_CONCURRENCY` for the queue reliability check.
 
@@ -83,8 +90,10 @@ Base path is the origin root. All POC domain routes are namespaced under `/poc`.
 
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/health` | none | liveness; returns `{status, mode, syntheticDataOnly}` |
+| `GET` | `/health` | none | liveness only; `{status, mode, syntheticDataOnly, apiVersion}` — independent of PostgreSQL and Redis |
+| `GET` | `/health/ready` | none | readiness; **503** when a configured dependency is down, else `{status, dependencies:{database,redis}, pool, apiVersion}` |
 | `GET` | `/poc/me` | Bearer | current subject; `{subjectId, synthetic}` |
+| `POST` | `/poc/session/refresh` | Bearer | rotates the presenting session: returns `{token, subjectId, rotation, expiresAt}` and invalidates the previous token |
 | `POST` | `/poc/session/revoke` | Bearer | revokes the presenting session; revocation acknowledgement |
 | `GET` | `/poc/users/:ownerId/private` | Bearer | owner-scoped private view |
 | `GET` | `/poc/users/:ownerId/private/:resourceId` | Bearer | private resource read (owner or granted viewer) |
@@ -102,13 +111,27 @@ Base path is the origin root. All POC domain routes are namespaced under `/poc`.
 
 ### Error contract
 
-The API uses the standard NestJS exception shape consistently:
+Every error, on every route, uses one envelope:
 
 ```json
-{ "statusCode": 403, "message": "...", "error": "Forbidden" }
+{ "error": { "code": "forbidden", "message": "...", "requestId": "..." } }
 ```
 
-Statuses in use: **400** invalid input, **401** missing/invalid session or bad signature, **403** authenticated but not permitted, **404** unknown listing/resource, **409** idempotency key reused with a different payload, **500** server or configuration failure.
+- `code` is a stable machine-readable string (`bad_request`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `too_many_requests`, `internal_error`) — branch on this, not on the message.
+- `message` is client guidance for 4xx. For 5xx it is a fixed generic string; configuration and driver detail is never returned.
+- `requestId` matches the `x-request-id` response header, so a client can quote it in a bug report. A caller-supplied id is honoured only when safely formatted.
+
+Statuses in use: **400** invalid input, **401** missing/invalid session or bad signature, **403** authenticated but not permitted, **404** unknown listing/resource, **409** idempotency key reused with a different payload, **429** rate limit exceeded, **500** server failure, **503** readiness failure.
+
+### Cross-cutting response headers
+
+| Header | Meaning |
+| --- | --- |
+| `x-fynx-api-contract` | contract identifier (`2026-12-poc-1`); assert it to detect a backend change |
+| `x-request-id` | correlation id, echoed in the error body |
+| `RateLimit-Limit` / `Retry-After` | present on **429** responses |
+
+Rate limiting is applied per bucket. A **429** is a normal outcome, not a bug: wait for `Retry-After` and retry the same idempotency key.
 
 ---
 
@@ -196,12 +219,12 @@ These are recorded deliberately. None of them is a POC blocker; all of them bloc
 
 | ID | Gap | Impact | Needed before production |
 | --- | --- | --- | --- |
-| G-1 | **No rate limiting or abuse protection** on any route, including the webhook | unauthenticated endpoints can be flooded | add a throttling layer and per-credential quotas |
+| G-1 | **Closed for the POC** — fixed-window limiter with per-bucket budgets, 429 + `Retry-After`. Residual: counters are per-process, so quotas do not hold across instances or restarts | flooding is bounded per instance | shared limiter store (Redis) or an edge limiter |
 | G-2 | Server binds **`127.0.0.1`** and sets no CORS policy | a physical device or emulator cannot reach the API; a browser client is blocked | bind a configurable `HOST` (e.g. `0.0.0.0`) and add an explicit CORS allowlist for POC tooling |
-| G-3 | No global exception filter | framework default shape is used consistently, but a 500 message can echo configuration state (e.g. the webhook secret length requirement) | add a filter returning generic 500 bodies and log detail server-side only |
-| G-4 | **No migration tool** — DDL runs at boot with `CREATE TABLE IF NOT EXISTS`, and two domains have no committed DDL at all | schema drift between environments; messaging/ledger cannot be provisioned by the app | adopt versioned migrations and commit all schemas |
-| G-5 | `/health` does not probe PostgreSQL or Redis | orchestrators cannot distinguish "process up" from "dependency down" | add readiness vs liveness separation |
-| G-6 | Demo session tokens carry `Number.MAX_SAFE_INTEGER` expiry; no rotation, refresh or idle timeout | acceptable only for synthetic POC identities | real session issuance with short TTL, rotation and idle expiry |
+| G-3 | **Closed** — one global filter returns a generic `internal_error` body and logs detail server-side only | configuration text no longer reaches a client | no action |
+| G-4 | **Partially closed** — ordered migration runner with a `fynx_poc_schema_migrations` ledger and `pg_advisory_lock` covers the session store. `sql/marketplace.sql` and `sql/outbox-dispatcher.sql` are still applied outside it, and **messaging and ledger DDL still live only in test harnesses** | a fresh environment cannot provision messaging or ledger from the application | move all DDL into the runner before any shared environment |
+| G-5 | **Closed** — `/health` is pure liveness; `/health/ready` probes PostgreSQL and Redis and returns 503 with per-dependency status | orchestrators can distinguish "process up" from "dependency down" | no action |
+| G-6 | **Closed for the POC** — absolute TTL (`POC_SESSION_TTL_MS`), rotation via `/poc/session/refresh`, and reuse detection that revokes the family. Residual: TTL is not sliding, and there is no credential recovery flow | synthetic identities only | sliding idle expiry plus real issuance and recovery |
 | G-7 | Webhook has **no timestamp tolerance** and **no dead-letter store** for rejected events | replay is bounded only by event-id dedupe; rejected events are not retained for reconciliation | add a signed-timestamp window and a rejected-event store |
 | G-8 | Search uses `ILIKE '%q%'` with no trigram index | sequential scan; fine at POC catalogue size | add `pg_trgm` index or a search service |
 | G-9 | No TLS, no secret manager, no structured audit log, no metrics/tracing | not deployable as a real service | platform-level controls |
@@ -219,7 +242,7 @@ All of the following were executed against the **exact CI versions** — Node **
 | --- | --- |
 | `npm ci` | pass (718 packages) |
 | `npm run typecheck` | pass, no errors |
-| `npm run test:unit` | **49/49 pass** (7 suites) |
+| `npm run test:unit` | **78/78 pass** (10 suites) |
 | `npm run test:security` | **21/21 pass** |
 | `npm run test:contracts` | pass |
 | `npm run test:fixtures` | pass |
@@ -228,7 +251,8 @@ All of the following were executed against the **exact CI versions** — Node **
 | `npm run test:messaging-api` | **12/12 pass** |
 | `npm run test:acting-identity` | **8/8 pass** |
 | `npm run test:marketplace-api` | **6/6 pass** |
-| `npm run test:session-persistence` | pass |
+| `npm run test:session-persistence` | **13/13 pass** (2 suites) — durable revocation, restart, private-resource access |
+| `npm run test:session-rotation` | **7/7 pass** — migration ledger idempotency, rotation, reuse detection, expiry, revocation, concurrent refresh |
 | `npm run test:outbox` | pass — concurrent claims, retry, lease recovery |
 | `npm run test:ledger` | pass — balance, unsafe aggregate, constraint, rollback |
 | `npm run test:queue-reliability` | pass |
@@ -251,9 +275,13 @@ The authoritative record is the Actions tab for that branch.
 ## 11. Integration checklist for the mobile workstream
 
 1. Resolve G-2 first — pick either a configurable bind address or a tunnel, otherwise no device can reach the API.
-2. Always send `Authorization: Bearer <token>`; treat any 401 as "re-authenticate", including after a successful sign-in (that is revocation working).
-3. Always send a client-generated `idempotencyKey` on message send and grant revocation. Reuse the key **only** for a true retry of the same payload — reuse with a different payload is a 409 by design.
-4. Treat `duplicate: true` as success and render the returned entity; do not retry.
-5. Page message history with `afterId`; never re-request the whole history on reconnect.
-6. Treat 403 as an authorization outcome to display, not a transient error to retry.
-7. Expect `synthetic: true` everywhere and do not surface POC data as real.
+2. Poll `/health/ready`, not `/health`, before assuming the API is usable; treat **503** as "dependency down", not "app crashed".
+3. Always send `Authorization: Bearer <token>`; treat any 401 as "re-authenticate", including after a successful sign-in (that is revocation working).
+4. Branch on `error.code`, not `error.message`; quote `error.requestId` in any bug report.
+5. Handle **429** as a normal outcome: wait for `Retry-After`, then retry the same idempotency key. Do not treat it as a failure to surface as a crash.
+6. Rotate with `POST /poc/session/refresh` and store the returned token immediately — the previous token is invalid from that moment. A 401 after rotation means the rotated token was reused (treated as theft).
+7. Always send a client-generated `idempotencyKey` on message send and grant revocation. Reuse the key **only** for a true retry of the same payload — reuse with a different payload is a 409 by design.
+8. Treat `duplicate: true` as success and render the returned entity; do not retry.
+9. Page message history with `afterId`; never re-request the whole history on reconnect.
+10. Treat 403 as an authorization outcome to display, not a transient error to retry.
+11. Expect `synthetic: true` everywhere and do not surface POC data as real.
