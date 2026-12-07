@@ -21,6 +21,16 @@ async function reserveOnce(idempotencyKey, sku) {
       [idempotencyKey, sku],
     );
     if (inserted.rowCount === 0) {
+      const existing = await client.query(
+        `SELECT sku FROM ${q('reservations')} WHERE idempotency_key = $1`,
+        [idempotencyKey],
+      );
+      if (existing.rowCount !== 1) {
+        throw new Error('idempotent reservation record was not found after conflict');
+      }
+      if (existing.rows[0].sku !== sku) {
+        throw new Error('idempotency key was already used for a different SKU');
+      }
       await client.query('COMMIT');
       return 'duplicate';
     }
@@ -98,6 +108,16 @@ async function main() {
     const reservationCount = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservations')}`);
     assert.equal(reservationCount.rows[0].count, 1);
     process.stdout.write('PASS PostgreSQL transactional inventory: 40 concurrent attempts, exactly one reservation, duplicate replay suppressed\n');
+
+    await pool.query(`INSERT INTO ${q('inventory')} (sku, available) VALUES ('other-sku', 5)`);
+    await assert.rejects(
+      reserveOnce(winnerKey, 'other-sku'),
+      /different SKU/,
+      'reusing a reservation idempotency key for a different SKU must be rejected',
+    );
+    const otherStock = await pool.query(`SELECT available FROM ${q('inventory')} WHERE sku = 'other-sku'`);
+    assert.equal(otherStock.rows[0].available, 5, 'conflicting replay must not reserve inventory from another SKU');
+    process.stdout.write('PASS PostgreSQL inventory idempotency conflict: same key with different SKU is rejected without stock mutation\n');
 
     assert.equal(await reserveOnce('no-stock-request', 'out-of-stock'), 'unavailable');
     const rolledBack = await pool.query(`SELECT count(*)::int AS count FROM ${q('reservations')} WHERE idempotency_key = 'no-stock-request'`);
