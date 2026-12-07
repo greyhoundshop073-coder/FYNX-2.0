@@ -66,6 +66,58 @@ export class SyntheticWebhookRegistry {
   }
 }
 
+export type WebhookDeliveryDecision = {
+  applied: boolean;
+  stale: boolean;
+  nextSequence: number | null;
+  nextEventId: string | null;
+};
+
+/**
+ * Resolve webhook delivery ordering for a single payment reference.
+ *
+ * FYNX-P0-005 defect: the webhook only deduplicated by event ID. A provider
+ * that re-delivers an older event (a `payment.failed` that lost a race with
+ * `payment.succeeded`) was recorded as the newest state of that reference,
+ * because nothing tracked per-reference progress.
+ *
+ * When the provider supplies a monotonic `sequence`, an event is applied only
+ * if it is strictly newer than the last applied sequence for that reference.
+ * Events without a sequence keep arrival-order semantics, which is the only
+ * ordering information available in that case.
+ */
+export function resolveWebhookDelivery(input: {
+  eventId: string;
+  eventSequence?: number;
+  lastAppliedSequence?: number | null;
+  lastAppliedEventId?: string | null;
+}): WebhookDeliveryDecision {
+  const { eventId, eventSequence } = input;
+  if (eventSequence !== undefined) {
+    if (!Number.isSafeInteger(eventSequence) || eventSequence < 0) {
+      throw new Error('Webhook event sequence must be a non-negative safe integer');
+    }
+  }
+
+  const previousSequence = input.lastAppliedSequence ?? null;
+  const previousEventId = input.lastAppliedEventId ?? null;
+
+  if (eventSequence === undefined) {
+    return { applied: true, stale: false, nextSequence: previousSequence, nextEventId: eventId };
+  }
+
+  if (previousSequence !== null && eventSequence <= previousSequence) {
+    return {
+      applied: false,
+      stale: true,
+      nextSequence: previousSequence,
+      nextEventId: previousEventId,
+    };
+  }
+
+  return { applied: true, stale: false, nextSequence: eventSequence, nextEventId: eventId };
+}
+
 export function reserveInventory(stock: number, quantity: number): number {
   if (!Number.isInteger(stock) || !Number.isInteger(quantity) || quantity < 1 || stock < quantity) {
     throw new Error('Insufficient inventory');
