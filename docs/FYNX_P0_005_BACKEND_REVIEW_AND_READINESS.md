@@ -2,10 +2,10 @@
 
 **Workstream:** FYNX-P0-005 (backend security and reliability)
 **Branch:** `poc/task05-backend-security-reliability`
-**Milestone:** FYNX-P0-005-B
+**Milestone:** FYNX-P0-005-C — Backend Hardening and Final Acceptance
 **Scope:** `experiments/poc/backend` only. Mobile/Expo files are outside this workstream and were not modified.
 
-This review is evidence-based: every "verified" line below corresponds to a check listed in §7 of the handoff, executed against PostgreSQL 17.6 / Redis 8.2.1 / Node 22.18.0. Items marked **gap** are recorded, not silently waived.
+This review is evidence-based: every "verified" line below corresponds to a check listed in §10 of the handoff, executed against PostgreSQL 17.6 / Redis 8.2.1 / Node 22.18.0. Items marked **gap** are recorded, not silently waived. Gaps G-1, G-3, G-5 and G-6 from milestone B were closed inside the POC in milestone C; their residual production concerns are stated where they appear.
 
 ---
 
@@ -20,7 +20,12 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 | Revoked token | **verified** — validity read per request, so revocation takes effect immediately; regression test asserts a post-revocation request fails |
 | Revocation is idempotent | **verified** — conditional update, repeat revocation is safe |
 | Session fixation / role claims | not applicable at POC: no cookie session, no client-supplied roles honoured |
-| Rotation, refresh, idle timeout | **gap G-6** — demo tokens never expire in practice |
+| Expiry enforced | **verified** — `expires_at_ms` is compared server-side on every request; a session past its TTL is refused and revoked |
+| Rotation | **verified** — `POST /poc/session/refresh` issues a new token, invalidates the previous one and extends expiry, all in one transaction |
+| Reuse detection | **verified** — presenting an already-rotated token is treated as theft and revokes the whole rotation family |
+| Concurrent refresh | **verified** — two concurrent refreshes cannot both succeed and leave a usable token |
+| Rotation monotonicity | **verified** — `rotation` has a database `CHECK (rotation >= 0)` and a non-decreasing application invariant |
+| Idle timeout | **gap G-6 residual** — TTL is absolute (`POC_SESSION_TTL_MS`), not sliding; acceptable for synthetic POC identities |
 
 **Residual risk:** revocation correctness depends on the database being reachable; there is no local cache to be stale, which is the safer trade-off for a POC.
 
@@ -72,7 +77,21 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 
 ## 5. Rate limiting and abuse protection
 
-**Gap G-1 — no throttling exists on any route.** Unauthenticated surface (`/health`, `/poc/marketplace/listings`, `/poc/marketplace/listings/:productId`) and the signature-verified webhook can be flooded. Mitigating factors: the webhook verifies HMAC **before** parsing, so unsigned floods cost a hash comparison only; all other write paths require a session. This is not sufficient for production and is recorded as a blocking pre-production item.
+**Gap G-1 is closed for the POC** by a fixed-window limiter applied as a global guard.
+
+| Aspect | Implementation |
+| --- | --- |
+| Buckets | `default`, `session-refresh`, `messaging-send`, `messaging-read`, `marketplace-read`, `private-resource`, `identity`, `health`, `webhook` |
+| Keying | authenticated callers are keyed by a SHA-256 prefix of the token (never the raw token); anonymous callers by socket address |
+| Separation | `/health` has its own bucket so container probes never consume a client budget |
+| Tightest budget | credential rotation (`POC_RATE_LIMIT_SESSION_REFRESH_MAX`, default 10/min) — the endpoint that mints credentials |
+| Overrides | `POC_RATE_LIMIT_<BUCKET>_MAX` and `POC_RATE_LIMIT_WINDOW_MS`, bounded at parse time |
+| Response | **429** with `Retry-After`, `RateLimit-Limit`, and the standard error envelope |
+| Failure mode | limiter state is in-process, so each instance has its own budget |
+
+**Verified:** a spent budget returns 429 with a stable envelope and retry hints; each authenticated principal is counted separately; an anonymous caller is not charged to another user's token; rotation has a tighter budget than ordinary reads.
+
+**Residual (G-1 residual):** per-process counters reset on restart and are not shared between the API and worker processes. A multi-instance deployment needs a shared store (Redis) or an edge limiter. Not implemented here because it changes the POC's dependency surface.
 
 ---
 
@@ -84,8 +103,11 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 | Database driver text in logs | **verified** — the worker logs a **fixed failure code** only; `onFailure` receives `code` and `consecutiveFailures`, never the driver message |
 | Handler error text persisted | **verified** — a fixed failure code is stored on the outbox event |
 | Signature material | **verified** — never logged; comparison is timing-safe |
-| Configuration detail in 500 responses | **gap G-3** — e.g. the webhook secret-length failure surfaces its message to the caller. Low severity (it describes a configuration requirement, not a value), but a generic 500 body is the production target |
-| Stack traces to clients | **verified** absent from domain paths (framework defaults only) |
+| Configuration detail in 500 responses | **fixed (G-3)** — a single global filter returns a generic `internal_error` body; configuration text is logged server-side only |
+| Uniform error contract | **verified** — every error is `{error:{code,message,requestId}}`; 4xx messages are intentional client guidance, 5xx messages are fixed strings |
+| Correlation | **verified** — each response carries `x-request-id`, echoed in the error body; a caller-supplied id is accepted only when it matches a safe character/length pattern |
+| Stack traces to clients | **verified** absent — the filter never serialises an exception or its stack |
+| Configuration validation | **verified** — `config.ts` fails fast at startup with a named reason, so a misconfigured process never serves traffic with a silent default |
 
 ---
 
@@ -109,7 +131,8 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 | --- | --- |
 | Transient dispatch failure | **verified** — recorded with a fixed code and retried with bounded exponential backoff (cap 300s) |
 | Failure escaping the process | **fixed** — the loop previously awaited a single dispatch and let a rejection escape `main()`, terminating the worker on the first transient database error. The loop now backs off, retries, and reports consecutive failures |
-| Graceful shutdown | **verified** — `SIGINT`/`SIGTERM` set a stop flag; the in-flight batch is drained before exit |
+| Graceful shutdown | **fixed** — shutdown is now two-phase: the first `SIGINT`/`SIGTERM` stops claiming new work and drains the in-flight batch, a second signal (or a drain deadline) forces exit. Previously the process exited immediately, so an in-flight delivery could be abandoned mid-transaction |
+| Shutdown deadline | **verified** — a drain that exceeds its deadline forces exit rather than hanging the orchestrator's stop timeout |
 | Lease expiry / crash recovery | **verified** — an abandoned lease is reclaimed and the event delivered |
 | Double acknowledgement after recovery | **verified** prevented — acknowledgement is conditional on still holding the lease |
 | Duplicate delivery by two workers | **verified** — one event claimed once (`SKIP LOCKED`) |
@@ -140,7 +163,8 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 
 **Migration findings:**
 
-- **Gap G-4** — no migration tool. `public.*` tables are created at service start with `CREATE TABLE IF NOT EXISTS`, `sql/marketplace.sql` is applied manually, and the **messaging and ledger schemas exist only in their test harnesses**. Consequence: the application cannot provision a messaging or ledger database by itself, and there is no versioned schema history. This must be resolved before any shared environment.
+- **G-4 partially closed** — an ordered, transactional migration runner now exists (`src/migrations.ts`): migrations `0001_session_store` and `0002_session_rotation` run in a single transaction each, are recorded in `public.fynx_poc_schema_migrations`, and are serialised across the API and worker processes by `pg_advisory_lock`. Boot is idempotent and a partially applied migration cannot be recorded as applied.
+- **G-4 residual** — the runner currently covers the session store only. `sql/marketplace.sql` and `sql/outbox-dispatcher.sql` are still applied outside the runner, and the **messaging and ledger schemas still exist only in their test harnesses**. A fresh environment therefore cannot provision messaging or ledger from the application. This remains a pre-production blocker for a shared environment.
 - Audit table `fynx_poc_resource_access_revocations` intentionally has no FK to grants, so revoking evidence is preserved after grant deletion. This is deliberate, not an omission.
 - `fynx_poc_payment_webhook_events.reference` / event sequence columns are nullable for backward compatibility with already-recorded events; ordering treats a missing sequence as lowest. Noted so a future migration can backfill and tighten to `NOT NULL`.
 
