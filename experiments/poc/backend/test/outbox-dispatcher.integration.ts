@@ -13,6 +13,20 @@ const q = (name: string) => `"${schema}"."${name}"`;
 const dispatcher = new OutboxDispatcher({ pool } as never);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function waitForStart(started: Promise<void>, label: string): Promise<void> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      started,
+      new Promise<void>((_resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error(label)), 10_000);
+      }),
+    ]);
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
 async function seed(eventKey: string, payload: Record<string, unknown> = {}) {
   await pool.query(
     `INSERT INTO ${q('outbox')} (event_key,event_type,aggregate_id,payload)
@@ -175,10 +189,7 @@ async function main() {
         throw new Error('worker A must not retain a preclaimed later batch event');
       }
     }, { limit: 2, leaseSeconds: 5 });
-    await Promise.race([
-      firstEventStarted,
-      pause(10_000).then(() => { throw new Error('batch lease test did not start its first handler'); }),
-    ]);
+    await waitForStart(firstEventStarted, 'batch lease test did not start its first handler');
     let secondWorkerEvent: string | undefined;
     const secondBatchWorker = await dispatcher.dispatchBatch(async (event) => {
       secondWorkerEvent = event.eventKey;
@@ -207,10 +218,7 @@ async function main() {
       assert.equal(event.eventKey, 'lease-heartbeat');
       await pause(6500);
     }, { limit: 1, leaseSeconds: 5 });
-    await Promise.race([
-      handlerStarted,
-      pause(10_000).then(() => { throw new Error('slow-handler lease test did not start its first handler'); }),
-    ]);
+    await waitForStart(handlerStarted, 'slow-handler lease test did not start its first handler');
     await pause(5500);
     let secondHandlerCalled = false;
     const secondWorker = await dispatcher.dispatchBatch(async () => {
