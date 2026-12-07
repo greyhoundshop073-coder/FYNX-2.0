@@ -51,7 +51,8 @@ async function main() {
         available_at timestamptz NOT NULL DEFAULT now(),
         locked_until timestamptz,
         lock_token uuid,
-        last_error text
+        last_error text,
+        dead_lettered_at timestamptz
       )`);
     await pool.query(`
       CREATE TABLE ${q('outbox_deliveries')} (
@@ -93,13 +94,18 @@ async function main() {
     // immediately eligible here to keep the integration test deterministic.
     await seed('retry-once');
     const failed = await dispatcher.dispatchBatch(async (event) => {
-      if (event.eventKey === 'retry-once') throw new Error('intentional transient failure');
+      if (event.eventKey === 'retry-once') {
+        throw new Error('intentional transient failure; token=synthetic-secret-must-not-persist');
+      }
     }, { limit: 1 });
     assert.equal(failed.failed, 1);
-    const retryState = await pool.query(`SELECT attempts,last_error,published_at FROM ${q('outbox')} WHERE event_key='retry-once'`);
+    assert.equal(failed.deadLettered, 0);
+    const retryState = await pool.query(`SELECT attempts,last_error,published_at,dead_lettered_at FROM ${q('outbox')} WHERE event_key='retry-once'`);
     assert.equal(retryState.rows[0].attempts, 1);
-    assert.equal(retryState.rows[0].last_error, 'intentional transient failure');
+    assert.equal(retryState.rows[0].last_error, 'DELIVERY_FAILED');
+    assert.equal(String(retryState.rows[0].last_error).includes('synthetic-secret'), false);
     assert.equal(retryState.rows[0].published_at, null);
+    assert.equal(retryState.rows[0].dead_lettered_at, null);
     await pool.query(`UPDATE ${q('outbox')} SET available_at=now() WHERE event_key='retry-once'`);
     const retried = await dispatcher.dispatchBatch(idempotentSink, { limit: 1 });
     assert.equal(retried.delivered, 1);
@@ -168,10 +174,11 @@ async function main() {
     assert.equal(preserved.rows[0].aggregate_id, 'wrong-aggregate');
     assert.equal(preserved.rows[0].payload.channel, 'different');
     const unacknowledged = await pool.query(
-      `SELECT published_at,last_error FROM ${q('outbox')} WHERE event_key='worker-inbox-conflict'`,
+      `SELECT published_at,last_error,dead_lettered_at FROM ${q('outbox')} WHERE event_key='worker-inbox-conflict'`,
     );
     assert.equal(unacknowledged.rows[0].published_at, null);
-    assert.match(unacknowledged.rows[0].last_error, /different event data/);
+    assert.equal(unacknowledged.rows[0].last_error, 'DELIVERY_FAILED');
+    assert.equal(unacknowledged.rows[0].dead_lettered_at, null);
     process.stdout.write('PASS inbox conflict: duplicate key with conflicting data is rejected without overwrite or acknowledgement\\n');
 
     // A worker must not reserve a sequential batch of future events. A
@@ -232,6 +239,35 @@ async function main() {
     assert.equal(heartbeatState.rows[0].attempts, 1);
     assert.ok(heartbeatState.rows[0].published_at);
     process.stdout.write('PASS outbox lease heartbeat: slow handler retains ownership and is not concurrently reclaimed\n');
+
+    // A poison event must stop retrying after the configured bound. Its
+    // handler error text is deliberately sensitive and must never be stored.
+    await seed('poison-event');
+    const firstPoisonAttempt = await dispatcher.dispatchBatch(async () => {
+      throw new Error('bearer=do-not-store-this-secret');
+    }, { limit: 1, maxAttempts: 2 });
+    assert.equal(firstPoisonAttempt.failed, 1);
+    assert.equal(firstPoisonAttempt.deadLettered, 0);
+    await pool.query(`UPDATE ${q('outbox')} SET available_at=now() WHERE event_key='poison-event'`);
+    const secondPoisonAttempt = await dispatcher.dispatchBatch(async () => {
+      throw new Error('bearer=do-not-store-this-secret');
+    }, { limit: 1, maxAttempts: 2 });
+    assert.equal(secondPoisonAttempt.failed, 1);
+    assert.equal(secondPoisonAttempt.deadLettered, 1);
+    const poisonState = await pool.query(
+      `SELECT attempts,published_at,last_error,dead_lettered_at
+       FROM ${q('outbox')} WHERE event_key='poison-event'`,
+    );
+    assert.equal(poisonState.rows[0].attempts, 2);
+    assert.equal(poisonState.rows[0].published_at, null);
+    assert.equal(poisonState.rows[0].last_error, 'DELIVERY_FAILED');
+    assert.ok(poisonState.rows[0].dead_lettered_at);
+    assert.equal(String(poisonState.rows[0].last_error).includes('do-not-store-this-secret'), false);
+    const afterDeadLetter = await dispatcher.dispatchBatch(async () => {
+      throw new Error('must not be retried');
+    }, { limit: 1, maxAttempts: 2 });
+    assert.equal(afterDeadLetter.claimed, 0);
+    process.stdout.write('PASS outbox poison handling: bounded retries, dead-letter exclusion and safe error code\n');
 
     process.stdout.write('POSTGRES_OUTBOX_DISPATCHER_RESULT=PASS\n');
   } finally {

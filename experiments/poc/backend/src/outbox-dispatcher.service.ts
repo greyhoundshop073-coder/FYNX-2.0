@@ -58,6 +58,7 @@ export class OutboxDispatcher {
         `WITH candidates AS (
            SELECT id FROM ${this.outboxTable}
            WHERE published_at IS NULL
+             AND dead_lettered_at IS NULL
              AND available_at <= now()
              AND (locked_until IS NULL OR locked_until < now())
            ORDER BY id
@@ -106,16 +107,24 @@ export class OutboxDispatcher {
     return result.rowCount === 1;
   }
 
-  private async releaseForRetry(event: OutboxEvent, error: unknown): Promise<void> {
+  private async releaseForRetry(event: OutboxEvent, maxAttempts: number): Promise<boolean> {
+    const deadLetter = event.attempts >= maxAttempts;
     const delaySeconds = Math.min(300, 2 ** Math.min(event.attempts, 8));
-    const message = (error instanceof Error ? error.message : String(error)).slice(0, 1000);
-    await this.database.pool.query(
+    const result = await this.database.pool.query(
       `UPDATE ${this.outboxTable}
-       SET available_at = now() + ($3::int * interval '1 second'),
-           lock_token = NULL, locked_until = NULL, last_error = $4
-       WHERE id = $1 AND lock_token = $2 AND published_at IS NULL`,
-      [event.id, event.lock_token, delaySeconds, message],
+       SET available_at = CASE
+             WHEN $3::boolean THEN available_at
+             ELSE now() + ($4::int * interval '1 second')
+           END,
+           lock_token = NULL,
+           locked_until = NULL,
+           last_error = 'DELIVERY_FAILED',
+           dead_lettered_at = CASE WHEN $3::boolean THEN now() ELSE NULL END
+       WHERE id = $1 AND lock_token = $2 AND published_at IS NULL
+       RETURNING id`,
+      [event.id, event.lock_token, deadLetter, delaySeconds],
     );
+    return deadLetter && result.rowCount === 1;
   }
 
   /**
@@ -142,14 +151,19 @@ export class OutboxDispatcher {
     }, options);
   }
 
-  async dispatchBatch(handler: DeliveryHandler, options: { limit?: number; leaseSeconds?: number } = {}) {
+  async dispatchBatch(
+    handler: DeliveryHandler,
+    options: { limit?: number; leaseSeconds?: number; maxAttempts?: number } = {},
+  ) {
     this.assertPocMode();
     const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 20)));
     const leaseSeconds = Math.max(5, Math.min(300, Math.floor(options.leaseSeconds ?? 30)));
+    const maxAttempts = Math.max(1, Math.min(20, Math.floor(options.maxAttempts ?? 8)));
     let claimed = 0;
     let delivered = 0;
     let failed = 0;
     let lostLease = 0;
+    let deadLettered = 0;
 
     // Claim one event immediately before handling it. Claiming a whole batch
     // and then processing sequentially lets later leases expire while those
@@ -188,13 +202,16 @@ export class OutboxDispatcher {
         });
         if (await this.acknowledge(event)) delivered += 1;
         else lostLease += 1;
-      } catch (error) {
-        await this.releaseForRetry(event, error);
+      } catch {
+        // Persist only a fixed failure code. Handler messages can contain
+        // credentials, payload fragments or personal data and are not safe
+        // for an operational database column.
+        if (await this.releaseForRetry(event, maxAttempts)) deadLettered += 1;
         failed += 1;
       } finally {
         clearInterval(heartbeat);
       }
     }
-    return { claimed, delivered, failed, lostLease };
+    return { claimed, delivered, failed, lostLease, deadLettered };
   }
 }

@@ -22,7 +22,7 @@ async function main() {
     while (!stopping) {
       const result = await dispatcher.dispatchToPocInbox({ limit: 25, leaseSeconds: 30 });
       if (result.claimed > 0) {
-        process.stdout.write(`outbox batch: claimed=${result.claimed} delivered=${result.delivered} failed=${result.failed} lostLease=${result.lostLease}\n`);
+        process.stdout.write(`outbox batch: claimed=${result.claimed} delivered=${result.delivered} failed=${result.failed} deadLettered=${result.deadLettered} lostLease=${result.lostLease}\n`);
       }
       if (result.claimed === 0) await pause(500);
     }
