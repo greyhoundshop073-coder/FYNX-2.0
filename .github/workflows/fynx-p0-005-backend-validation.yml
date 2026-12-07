@@ -117,6 +117,8 @@ jobs:
         run: npm run test:outbox
       - name: PostgreSQL durable session revocation and restart integration tests
         run: npm run test:session-persistence
+      - name: PostgreSQL session rotation, expiry and reuse-detection integration tests
+        run: npm run test:session-rotation
       - name: Signed synthetic payment webhook and durable idempotency integration tests
         run: npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts
       - name: PostgreSQL double-entry ledger integrity integration tests
