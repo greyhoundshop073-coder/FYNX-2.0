@@ -161,6 +161,9 @@ jobs:
       - name: Build Expo Android release APK
         working-directory: experiments/poc/mobile/expo/android
         run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Generate Flutter Android and iOS native projects
+        working-directory: experiments/poc/mobile/flutter
+        run: flutter create --platforms=android,ios --org com.fynx.poc --project-name fynxpocflutter .
       - name: Build Flutter Android release APK
         working-directory: experiments/poc/mobile/flutter
         run: flutter build apk --release
@@ -208,6 +211,9 @@ jobs:
           SCHEME="$(xcodebuild -list -json -workspace "$WORKSPACE" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["workspace"]["schemes"][0])')"
           test -n "$WORKSPACE" && test -n "$SCHEME"
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Generate Flutter Android and iOS native projects
+        working-directory: experiments/poc/mobile/flutter
+        run: flutter create --platforms=android,ios --org com.fynx.poc --project-name fynxpocflutter .
       - name: Build Flutter iOS without signing
         working-directory: experiments/poc/mobile/flutter
         run: flutter build ios --release --no-codesign
