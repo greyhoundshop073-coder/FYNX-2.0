@@ -77,7 +77,7 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 
 ## 5. Rate limiting and abuse protection
 
-**Gap G-1 is closed for the POC** by a fixed-window limiter applied as a global guard.
+**Gap G-1 is closed for the POC** by a fixed-window limiter applied as a global guard, backed by a **shared Redis counter** so one budget is enforced across API instances rather than per process.
 
 | Aspect | Implementation |
 | --- | --- |
@@ -87,11 +87,17 @@ This review is evidence-based: every "verified" line below corresponds to a chec
 | Tightest budget | credential rotation (`POC_RATE_LIMIT_SESSION_REFRESH_MAX`, default 10/min) — the endpoint that mints credentials |
 | Overrides | `POC_RATE_LIMIT_<BUCKET>_MAX` and `POC_RATE_LIMIT_WINDOW_MS`, bounded at parse time |
 | Response | **429** with `Retry-After`, `RateLimit-Limit`, and the standard error envelope |
-| Failure mode | limiter state is in-process, so each instance has its own budget |
+| Failure mode | see *Store* and *Store failure policy* below — the budget is no longer per process |
+| Store | **Redis-backed shared counter** whenever `REDIS_URL` is set (ioredis), so N API instances enforce one budget. The process-local window is only the fallback when no `REDIS_URL` is configured |
+| Atomicity | one Lua script performs `INCR` + `PEXPIRE` and returns the remaining TTL, so two concurrent requests cannot both observe an under-budget count |
+| Store failure policy | `POC_RATE_LIMIT_REDIS_FAILURE_POLICY`: `fail-closed` (default — request is refused, never admitted without a shared decision) or `local-degrade` (serve on the process-local window and mark the decision as degraded) |
+| Provenance | every rate-limited response carries `x-fynx-rate-limit-store` (`redis` or `local`) so a test or operator can prove which store decided |
 
 **Verified:** a spent budget returns 429 with a stable envelope and retry hints; each authenticated principal is counted separately; an anonymous caller is not charged to another user's token; rotation has a tighter budget than ordinary reads.
 
-**Residual (G-1 residual):** per-process counters reset on restart and are not shared between the API and worker processes. A multi-instance deployment needs a shared store (Redis) or an edge limiter. Not implemented here because it changes the POC's dependency surface.
+**Verified against real Redis** by `npm run test:rate-limit` (9 checks, 0 skipped): two API instances sharing one budget, concurrent requests unable to overspend it, an expired window reopening the budget, principals and buckets staying isolated, keys carrying a TTL, a lost store failing closed, `local-degrade` applying only when configured, and enforcement resuming on the shared store after a Redis restart. The suite runs in the branch CI workflow against the `redis:8.2.1` service, so the shared-store claim is CI-evidenced rather than unit-mocked.
+
+**Residual (G-1 residual): closed for the POC.** The shared store is implemented in `src/rate-limit.ts` and proven against real Redis by `npm run test:rate-limit`, which now runs in the branch CI workflow. What remains is operational rather than code: highly-available Redis (or an edge limiter in front of the API), a documented operating position for the store-failure policy, and per-tenant quota reporting. Note the deliberate trade-off — with `REDIS_URL` set, Redis becomes a dependency of request admission, which is exactly what the default `fail-closed` policy makes explicit.
 
 ---
 
@@ -236,7 +242,7 @@ None of these was implemented: they require decisions and infrastructure outside
 
 1. **G-4 residual** versioned migrations for messaging and ledger DDL, and move `sql/marketplace.sql` and `sql/outbox-dispatcher.sql` into the runner.
 2. **G-2** configurable bind address and explicit CORS allowlist (also an integration blocker).
-3. **G-1 residual** shared rate-limit store so quotas hold across instances and restarts.
+3. **G-1 residual** highly-available Redis (or an edge limiter) plus documented per-tenant quotas — the shared store itself is implemented and CI-tested.
 4. **G-7** webhook signed-timestamp window, rejected-event store, and a confirmed provider sequence contract.
 5. **G-6 residual** sliding idle expiry and real credential issuance/recovery flows.
 6. **G-9** TLS, secret management, structured audit logging, metrics and tracing, plus circuit breaking on dependency failure.
