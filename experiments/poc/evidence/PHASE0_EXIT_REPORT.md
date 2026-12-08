@@ -87,10 +87,10 @@ authoritative server path; it does not prove the client journey.
 | TASK-01 | Sign in and recover session | PARTIAL | Server: session persistence, rotation, expiry and revocation suites green (CI #71). Client restart/background resume unverified — no device. |
 | TASK-02 | Home → profile → back | PARTIAL | Feed parity + lazy-list source contract PASS. Flutter widget test exists but was not executed (no Flutter SDK). |
 | TASK-03 | Open and edit own profile | **SERVER VERIFIED** | 8/8 on PostgreSQL locally; CI run #71 step 15 success. Client save-pending indicator and draft retention still unimplemented. |
-| TASK-04 | Media select/preview/upload recovery | UNVERIFIED | No automated evidence; picker/upload is device-bound. |
-| TASK-05 | Create and publish post | PARTIAL | Server idempotency contract PASS (duplicate key applies once). Flutter duplicate-publish widget test not executed. |
+| TASK-04 | Media select/preview/upload recovery | PARTIAL | Server: media registration, retry-safe completion, idempotent re-registration and cross-owner not-found all PASS on PostgreSQL (13/13, `test:social`). Device picker/preview and interrupted-upload recovery unverified — no device. |
+| TASK-05 | Create and publish post | PARTIAL | Server: publish applies once per idempotency key, reused key with different body → 409 without a second row, unowned/unuploaded media refused, 2000-code-point limit and unknown-field rejection PASS. Composer UI and Flutter duplicate-publish widget test not executed. |
 | TASK-06 | Message, reconnect, deduplicate | PARTIAL | Server: messaging, messaging API, outbox and duplicate-key contracts green. Realtime client reconnect/replay unverified. |
-| TASK-07 | Deep link to notification target | UNVERIFIED | Cold/warm start routing is device-bound; no evidence. |
+| TASK-07 | Deep link to notification target | PARTIAL | Server: recipient-scoped target resolution returns a server-supplied route; another recipient gets 404 `NOTIFICATION_NOT_FOUND` (PASS). Cold/warm-start deep-link routing unverified — device-bound. |
 | TASK-08 | Acting identity switch | PARTIAL | Server-enforced role authorization suite green (CI #71). Switcher UI and cache isolation unverified. |
 | TASK-09 | Marketplace detail + contextual chat | **SERVER VERIFIED** | Marketplace API suite green (CI #71); see `TASK09_MARKETPLACE_API.md`. |
 | TASK-10 | Atomic inventory under contention | **SERVER VERIFIED** | Concurrency contract 5/5 locally + backend reservation/ledger suites green (CI #71). |
@@ -125,7 +125,12 @@ Screenshots were **not** fabricated or substituted; none are claimed in this rep
 - Webhook: raw-body signature verification, ordering and replay handling covered.
 - Worker/outbox: claim, retry and crash-recovery covered.
 - Errors: one envelope, generic 5xx in production-like mode, request id correlation, no token or
-  credential material logged.
+  credential material logged. The envelope now also carries an optional upper-snake-case `reason`
+  (e.g. `IDEMPOTENCY_KEY_REUSED`) so a client can distinguish cases sharing one status without
+  parsing free text; `code` stays the stable status-level value and 5xx never exposes a reason.
+- Social journeys (TASK-04/05/07): schema lives in migration `0008_social_journeys`, so a fresh
+  database reproduces it; ownership is derived from the bearer session, and cross-user reads return
+  404 rather than 403 so resource existence is not disclosed.
 - Known limitation: the distributed rate limiter and queue reliability paths were verified on the
   pinned CI versions (Node 22.18.0, PostgreSQL 17.6, Redis 8.2.1) rather than in this sandbox.
 
@@ -143,16 +148,15 @@ assignment. They are neither suppressed nor claimed as resolved, and no clean sc
 
 ## 9. Recommendation: HOLD
 
-**HOLD**, not GO. Backend Phase 0 evidence is complete and reproducible, but four required journeys
-(TASK-04, TASK-07) and the client-side halves of TASK-01/02/05/06/08/12 have no real evidence, and no
-native build or device screenshot exists.
+**HOLD**, not GO. Backend Phase 0 evidence is complete and reproducible, but the client-side halves of
+TASK-01/02/04/05/06/07/08/12 have no real evidence, and no native build or device screenshot exists.
 
 Exit criteria to move to GO:
 
 1. A CI native-build job (or authorized device run) executes `flutter test`, a Flutter build and an
    Expo export at a named commit.
-2. TASK-04 media/upload interruption recovery and TASK-07 cold/warm deep-link routing are exercised on
-   a device and recorded.
+2. TASK-04 interrupted-upload recovery and TASK-07 cold/warm deep-link routing are exercised on a
+   device against the now-verified server contracts and recorded.
 3. TASK-12 accessibility is checked with a screen reader and 200% text on compact and expanded layouts.
 4. Client-side TASK-03 save-pending and failed-save draft retention are implemented and demonstrated.
 5. The Project Owner accepts the bio limit, audience model and AI data-boundary decisions.
@@ -165,6 +169,8 @@ npm run typecheck && npm run test:unit && npm run test:security
 npm run test:contracts && npm run test:fixtures
 POC_MODE=true DATABASE_URL=postgresql://<user>:<pw>@127.0.0.1:55433/fynx_poc \
   npx jest --runInBand --runTestsByPath test/profile.api.integration.spec.ts
+POC_MODE=true DATABASE_URL=postgresql://<user>:<pw>@127.0.0.1:55433/fynx_poc \
+  npm run test:social
 # mobile
 cd experiments/poc/mobile/expo && npm run typecheck
 ```
