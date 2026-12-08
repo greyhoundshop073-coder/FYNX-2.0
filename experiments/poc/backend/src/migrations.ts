@@ -13,6 +13,8 @@ import { Pool } from 'pg';
  *  - `messaging`   conversations, memberships, messages, outbox, deliveries
  *  - `ledger`      journal transactions, entries, balance + append-only guards
  *  - `marketplace` listings, variants, search indexes
+ *  - `public`      also media assets, posts, notifications, idempotency keys
+ *                  (TASK-04/TASK-05/TASK-07 social journeys)
  *
  * Each statement may contain `{schema}` (a quoted identifier) and
  * `{schemaLiteral}` (a single-quoted literal) so the same migration set can be
@@ -455,12 +457,69 @@ const MARKETPLACE_MIGRATIONS: PocMigration[] = [
   },
 ];
 
+const SOCIAL_JOURNEY_MIGRATIONS: PocMigration[] = [
+  {
+    id: '0008_social_journeys',
+    statements: [
+      `CREATE TABLE IF NOT EXISTS {schema}.fynx_poc_media_assets (
+         asset_id text PRIMARY KEY,
+         owner_id text NOT NULL,
+         media_type text NOT NULL CHECK (media_type IN ('image', 'video')),
+         byte_size bigint NOT NULL CHECK (byte_size > 0 AND byte_size <= 26214400),
+         checksum text NOT NULL CHECK (checksum ~ '^[0-9a-f]{64}$'),
+         status text NOT NULL CHECK (status IN ('pending', 'uploaded', 'failed')),
+         created_at timestamptz NOT NULL DEFAULT now(),
+         updated_at timestamptz NOT NULL DEFAULT now()
+       )`,
+      `CREATE INDEX IF NOT EXISTS fynx_poc_media_assets_owner_idx
+         ON {schema}.fynx_poc_media_assets (owner_id, created_at DESC)`,
+      `CREATE TABLE IF NOT EXISTS {schema}.fynx_poc_posts (
+         post_id text PRIMARY KEY,
+         author_id text NOT NULL,
+         body text NOT NULL CHECK (length(trim(body)) > 0),
+         status text NOT NULL CHECK (status IN ('published')),
+         created_at timestamptz NOT NULL DEFAULT now()
+       )`,
+      `CREATE INDEX IF NOT EXISTS fynx_poc_posts_author_idx
+         ON {schema}.fynx_poc_posts (author_id, created_at DESC)`,
+      `CREATE TABLE IF NOT EXISTS {schema}.fynx_poc_post_media (
+         post_id text NOT NULL REFERENCES {schema}.fynx_poc_posts (post_id) ON DELETE CASCADE,
+         asset_id text NOT NULL REFERENCES {schema}.fynx_poc_media_assets (asset_id),
+         position integer NOT NULL CHECK (position >= 0),
+         PRIMARY KEY (post_id, asset_id)
+       )`,
+      `CREATE TABLE IF NOT EXISTS {schema}.fynx_poc_notifications (
+         notification_id text PRIMARY KEY,
+         recipient_id text NOT NULL,
+         target_type text NOT NULL,
+         target_id text NOT NULL,
+         created_at timestamptz NOT NULL DEFAULT now()
+       )`,
+      `CREATE INDEX IF NOT EXISTS fynx_poc_notifications_recipient_idx
+         ON {schema}.fynx_poc_notifications (recipient_id, created_at DESC)`,
+      // One row per (principal, scope, key). The stored request hash lets a
+      // replay return the original resource while a reused key with a different
+      // payload is rejected instead of silently overwriting.
+      `CREATE TABLE IF NOT EXISTS {schema}.fynx_poc_idempotency (
+         principal_id text NOT NULL,
+         scope text NOT NULL,
+         idem_key text NOT NULL,
+         request_hash text NOT NULL,
+         resource_id text,
+         created_at timestamptz NOT NULL DEFAULT now(),
+         PRIMARY KEY (principal_id, scope, idem_key)
+       )`,
+    ],
+  },
+];
+
 export const SESSION_MIGRATION_SET = SESSION_MIGRATIONS;
 export const AUTHORIZATION_MIGRATION_SET = AUTHORIZATION_MIGRATIONS;
 export const WEBHOOK_MIGRATION_SET = WEBHOOK_MIGRATIONS;
 export const MESSAGING_MIGRATION_SET = MESSAGING_MIGRATIONS;
 export const LEDGER_MIGRATION_SET = LEDGER_MIGRATIONS;
 export const MARKETPLACE_MIGRATION_SET = MARKETPLACE_MIGRATIONS;
+export const SOCIAL_JOURNEY_MIGRATION_SET = SOCIAL_JOURNEY_MIGRATIONS;
 
 /** Complete ordered POC schema, applied at API/worker startup. */
 export const POC_MIGRATIONS: PocMigration[] = [
@@ -470,6 +529,7 @@ export const POC_MIGRATIONS: PocMigration[] = [
   ...MESSAGING_MIGRATIONS,
   ...LEDGER_MIGRATIONS,
   ...MARKETPLACE_MIGRATIONS,
+  ...SOCIAL_JOURNEY_MIGRATIONS,
 ];
 
 export const MIGRATION_LEDGER_TABLE = 'public.fynx_poc_schema_migrations';
