@@ -1,0 +1,172 @@
+# FYNX 2.0 — Phase 0 Exit Report (backend hardening branch)
+
+**Branch:** `poc/task05-backend-security-reliability`
+**Authorization:** DEC-025 synthetic Phase 0 POC only. No production implementation, live payment
+provider, real customer data or paid infrastructure was introduced.
+**Report status:** backend evidence complete and reproducible; mobile device evidence outstanding.
+**Recommendation:** **HOLD** (see §9). The backend slice is defensible; the client-side journeys are not
+yet evidenced.
+
+---
+
+## 1. What changed in this cycle
+
+| # | Change | Commit |
+|---|---|---|
+| 1 | TASK-03 (PR #9) merged onto the backend hardening head as a true merge commit (12 TASK-03 commits preserved as ancestors) | `932341ff30932a8b2f89958c9101a652e4b1d8cb` |
+| 2 | TASK-03 PostgreSQL suite wired into the workflow that actually runs on this branch | `f23ae5ed065a4adf89aa70c4628fef547403d1cd` |
+| 3 | Error-envelope reconciliation: hardened `{error:{code,message,requestId}}` envelope now carries bounded field-level detail | `78156e9dfe75f180bbf01c59c6649f4539155f51` |
+| 4 | TASK-03 spec aligned to the real envelope without weakening assertions | `9440a0ceb105ef8ff5c0d791dbc78b10e4c01467` |
+
+Latest recorded run on the branch head: `a2c6e9ee0e2b` (governance workflow, run #269, success).
+
+## 2. Root cause: why a green run did not prove TASK-03
+
+This was **not** a runner outage. It was a workflow-targeting defect.
+
+- The TASK-03 step existed only in `.github/workflows/fynx-poc-validation.yml`, which triggers on
+  `poc/phase0-technical-validation` (and PRs to `main`). It **never ran on this branch**.
+- The workflow that does run here, `.github/workflows/fynx-p0-005-backend-validation.yml`, contained
+  11 PostgreSQL steps and **no profile step**. Run #68 was therefore green while never executing the
+  suite — the earlier "green" was hollow, exactly as suspected.
+
+Evidence chain:
+
+| Run | Commit | Result | TASK-03 step |
+|---|---|---|---|
+| #68 | `932341f` | success | **absent** — not in the workflow at all |
+| #69 | `f23ae5e` | **failure** | step 15 executed → **failed** |
+| #71 | `9440a0c` | success | step 15 executed → **success** |
+
+Run #69 failing on first real execution is the proof the suite had never run before. Its failure was a
+genuine defect, not a flaky test.
+
+## 3. The defect that run #69 exposed, and its fix
+
+The two workstreams had incompatible error contracts:
+
+- TASK-03 expected the flat shape `{ code: 'VALIDATION_ERROR', fieldErrors }` and
+  `{ code: 'PROFILE_SERVICE_UNAVAILABLE' }`.
+- The hardening branch deliberately emits `{ error: { code, message, requestId } }` so internal
+  details never reach a caller.
+
+Resolution (no requirement dropped, no assertion weakened):
+
+- Kept the hardened envelope as the single API error contract.
+- Added `fieldErrorsFromException` in `src/http/api-errors.ts` so TASK-03's field-specific validation
+  requirement survives inside the envelope, bounded by an identifier-like field-name pattern
+  (`^[A-Za-z][A-Za-z0-9_]{0,39}$`) and a 200-character value cap. Unexpected shapes are dropped, so SQL
+  fragments, stack frames or configuration hints cannot ride along.
+- The spec now asserts the real envelope: identical status codes (400/401/503), identical
+  field-specific requirement, plus a `requestId` assertion on the 503 path.
+
+## 4. Verification executed (revision 6)
+
+| Check | Command | Result |
+|---|---|---|
+| Backend typecheck | `npm run typecheck` | PASS |
+| Unit suites | `npm run test:unit` | PASS — 11 suites, 88/88 |
+| Security suites | `npm run test:security` | PASS — 5 suites, 44/44 |
+| Domain contracts | `npm run test:contracts` | PASS — 5/5 |
+| Cross-framework fixture parity | `npm run test:fixtures` | PASS — feed parity, FlatList/ListView.builder contract, 200% text layout contract |
+| TASK-03 PostgreSQL suite | `jest test/profile.api.integration.spec.ts` | PASS — 8/8 |
+| Expo typecheck | `npm run typecheck` (mobile/expo) | PASS |
+| CI run #71 (`9440a0c`) | all jobs/steps | PASS — `backend` and `postgres-redis` jobs success, incl. step 15 TASK-03 |
+
+The CI `postgres-redis` job also exercises messaging, messaging API, acting identity, marketplace,
+outbox recovery, session persistence, session rotation, payment webhook idempotency, ledger integrity
+and queue reliability — all green at `9440a0c`.
+
+## 5. TASK-01 … TASK-12 journey status
+
+Statuses reflect evidence actually produced. "Server verified" means an automated test exercises the
+authoritative server path; it does not prove the client journey.
+
+| Task | Journey | Status | Evidence / gap |
+|---|---|---|---|
+| TASK-01 | Sign in and recover session | PARTIAL | Server: session persistence, rotation, expiry and revocation suites green (CI #71). Client restart/background resume unverified — no device. |
+| TASK-02 | Home → profile → back | PARTIAL | Feed parity + lazy-list source contract PASS. Flutter widget test exists but was not executed (no Flutter SDK). |
+| TASK-03 | Open and edit own profile | **SERVER VERIFIED** | 8/8 on PostgreSQL locally; CI run #71 step 15 success. Client save-pending indicator and draft retention still unimplemented. |
+| TASK-04 | Media select/preview/upload recovery | UNVERIFIED | No automated evidence; picker/upload is device-bound. |
+| TASK-05 | Create and publish post | PARTIAL | Server idempotency contract PASS (duplicate key applies once). Flutter duplicate-publish widget test not executed. |
+| TASK-06 | Message, reconnect, deduplicate | PARTIAL | Server: messaging, messaging API, outbox and duplicate-key contracts green. Realtime client reconnect/replay unverified. |
+| TASK-07 | Deep link to notification target | UNVERIFIED | Cold/warm start routing is device-bound; no evidence. |
+| TASK-08 | Acting identity switch | PARTIAL | Server-enforced role authorization suite green (CI #71). Switcher UI and cache isolation unverified. |
+| TASK-09 | Marketplace detail + contextual chat | **SERVER VERIFIED** | Marketplace API suite green (CI #71); see `TASK09_MARKETPLACE_API.md`. |
+| TASK-10 | Atomic inventory under contention | **SERVER VERIFIED** | Concurrency contract 5/5 locally + backend reservation/ledger suites green (CI #71). |
+| TASK-11 | Permission denial / revoked access | **SERVER VERIFIED** | Private-resource-access and session-revocation suites green (CI #71); see `TASK11_PRIVATE_RESOURCE_ACCESS.md`. |
+| TASK-12 | Large text and responsive navigation | PARTIAL | 200% text layout contract PASS. Screen-reader/keyboard and device layout unverified. |
+
+## 6. Mobile verification (Batch 4) — precise external action required
+
+Executable here: Expo TypeScript typecheck (PASS) and the Expo/Flutter fixture-parity contracts (PASS).
+
+Not executable here: no Flutter/Dart SDK, no Android SDK, no emulator, and native build/device testing
+is outside this environment's supported capability. `mobile/flutter/test/widget_test.dart` contains 5
+widget tests (twelve task cards, TASK-01 session state, duplicate-publish suppression, 300-entry lazy
+feed, 200% text scale) that have **not** been executed.
+
+To close Batch 4, one of these must happen:
+
+1. Add a CI job running `flutter test` and `flutter build apk --debug` (plus `expo export`) — this is
+   the cheapest authorized route and needs no local device; or
+2. Run the Expo and Flutter builds on an authorized workstation/emulator and attach screenshots that
+   name the commit they were produced from.
+
+Screenshots were **not** fabricated or substituted; none are claimed in this report.
+
+## 7. Backend and security evidence summary
+
+- Session authorization is transaction-scoped; revoked sessions are rejected on every tested path.
+- Profile ownership is derived only from the bearer session; client-supplied owner IDs are rejected.
+- Idempotency: duplicate webhook/job keys apply the business effect once.
+- Inventory: concurrent final-unit reservations cannot oversell.
+- Ledger: balanced debit/credit required; invalid amounts rejected; rollback verified.
+- Webhook: raw-body signature verification, ordering and replay handling covered.
+- Worker/outbox: claim, retry and crash-recovery covered.
+- Errors: one envelope, generic 5xx in production-like mode, request id correlation, no token or
+  credential material logged.
+- Known limitation: the distributed rate limiter and queue reliability paths were verified on the
+  pinned CI versions (Node 22.18.0, PostgreSQL 17.6, Redis 8.2.1) rather than in this sandbox.
+
+Dependency advisories: the previously recorded findings are confined to
+`experiments/poc/mobile/expo/package-lock.json`, which the user explicitly placed outside this backend
+assignment. They are neither suppressed nor claimed as resolved, and no clean scan is asserted here.
+
+## 8. Documentation and compliance reconciliation (Batch 5)
+
+- Updated: `TASK03_PROFILE_API.md` (superseded verification status, envelope correction), this report.
+- Not touched: shared governance documents, other workstreams' records, `main`, PR #4.
+- Outstanding product/legal decisions (bio length as a product rule, audience model, wallet/escrow
+  scope, AI provider configuration and data-retention boundaries) remain Project Lead/Product decisions;
+  no approval is implied by this report.
+
+## 9. Recommendation: HOLD
+
+**HOLD**, not GO. Backend Phase 0 evidence is complete and reproducible, but four required journeys
+(TASK-04, TASK-07) and the client-side halves of TASK-01/02/05/06/08/12 have no real evidence, and no
+native build or device screenshot exists.
+
+Exit criteria to move to GO:
+
+1. A CI native-build job (or authorized device run) executes `flutter test`, a Flutter build and an
+   Expo export at a named commit.
+2. TASK-04 media/upload interruption recovery and TASK-07 cold/warm deep-link routing are exercised on
+   a device and recorded.
+3. TASK-12 accessibility is checked with a screen reader and 200% text on compact and expanded layouts.
+4. Client-side TASK-03 save-pending and failed-save draft retention are implemented and demonstrated.
+5. The Project Owner accepts the bio limit, audience model and AI data-boundary decisions.
+
+## 10. Reproducing this evidence
+
+```bash
+# backend, from experiments/poc/backend
+npm run typecheck && npm run test:unit && npm run test:security
+npm run test:contracts && npm run test:fixtures
+POC_MODE=true DATABASE_URL=postgresql://<user>:<pw>@127.0.0.1:55433/fynx_poc \
+  npx jest --runInBand --runTestsByPath test/profile.api.integration.spec.ts
+# mobile
+cd experiments/poc/mobile/expo && npm run typecheck
+```
+
+CI: `.github/workflows/fynx-p0-005-backend-validation.yml` on this branch, run #71 at `9440a0c`.
