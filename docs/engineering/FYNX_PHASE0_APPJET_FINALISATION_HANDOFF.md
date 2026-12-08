@@ -293,3 +293,29 @@ A separate draft proposal is available in PR #13: `docs/engineering/FYNX_ENGINEE
 AppJet must read and reconcile this proposal with the current engineering standard, security/privacy/AI rules, feature register, roadmap and DEC-025 before recommending tooling changes. It consolidates security scanning, dependency/supply-chain protection, web/mobile/API testing, performance, observability, backup/recovery, feature-release controls, accessibility and AI evaluation. It explicitly distinguishes existing capabilities from proposed tools and controls duplication.
 
 This is a proposal, not an approval to install all tools. During Phase 0, inventory existing capabilities and perform only bounded, synthetic, non-production evaluation within DEC-025. Verify current pricing, free-tier limits, licensing, privacy/data processing, regional handling, compatibility and maintenance burden from authoritative sources before recommending adoption. Do not provision paid services, send production/customer data to third parties, deploy production telemetry, or introduce new production infrastructure. Record the selected tool, owner, purpose, data collected, permissions, evidence, cost, alert/triage process and exit plan. Project Owner approval is required for adoption decisions that change architecture, vendors, costs or phase scope.
+
+## 12. Project Lead takeover — TASK-03 CI proof and native-mobile handoff (2026-12-08)
+
+### TASK-03 database test now executed by GitHub Actions
+
+The Project Lead updated the push branch filter in `.github/workflows/fynx-poc-validation.yml` on `poc/task05-backend-security-reliability` so pushes to that branch execute the existing validation workflow.
+
+- Trigger commit: `a2c6e9ee0e2bebe8e71ee2006037929d10ccbf8f`.
+- Workflow run: `48010797280` (run #269).
+- The exact named step **“PostgreSQL authenticated TASK-03 profile API persistence and authorization tests”** is recorded as completed/success.
+- Backend, Expo and Flutter jobs are also recorded completed/success.
+- PostgreSQL/Redis job was still running its queue benchmark/upload when this note was written; do not call the whole run successful until its final conclusion is retrieved.
+- Native Android and iOS simulator jobs were skipped because this was a push event, not a manual dispatch with native inputs. Expo JS export and Flutter analysis/widget tests passed, but they do not prove native build or physical-device acceptance.
+
+This supersedes the earlier statement that the TASK-03 PostgreSQL test had not been executed. The earlier run #48002181927 did not include the profile test step; new run #48010797280 does.
+
+### External mobile verification assigned as a separate handoff
+
+Draft PR #14 contains `docs/engineering/FYNX_PHASE0_MOBILE_NATIVE_DEVICE_VERIFICATION_HANDOFF.md`:
+https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/14
+
+It defines the work requiring native Android/iOS toolchains and real device/emulator access: Expo and Flutter native builds, simulator builds, actual device verification, approved TASK-01–TASK-12 mobile journeys, accessibility and performance evidence. A new chat/mobile executor should read all mandatory governance docs, re-fetch branch heads and work only within DEC-025. PR #14 is an execution handoff, not evidence that mobile builds passed.
+
+### Project Lead ownership
+
+The Project Lead will continue coordinating repository/CI investigation, backend evidence, documentation reconciliation and integration sequencing. The external mobile executor is limited to native build/device verification and must return exact commit/run/device evidence. AppJet should continue the remaining Phase 0 tasks without duplicating this mobile work or claiming unavailable evidence.
