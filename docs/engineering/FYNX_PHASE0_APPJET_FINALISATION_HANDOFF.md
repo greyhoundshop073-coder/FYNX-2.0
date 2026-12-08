@@ -658,3 +658,69 @@ External legal/provider approvals and physical-device evidence may remain OPEN/B
 ### 15.6 Mandatory AppJet resume checkpoint
 
 Before further work, AppJet must report current branch/HEAD, commits since 2f4d816e9fc1f8ba2a6fcdc55f7afe5042556466, current CI runs/failures, other executor changes affecting its work and the exact next batch being executed. Then proceed with grouped changes. Do not return another plan-only document or claim completion based on dashboard ticks. Deliver code where authorized, regression tests and exact evidence. Escalate only decisions/capabilities requiring Project Owner, physical device, qualified counsel or external provider.
+
+
+---
+
+## 16. Live repository re-check — 2026-12-08 10:xx UTC
+
+This section supersedes earlier run/branch snapshots where they differ. It does not close Phase 0.
+
+### 16.1 FYNX-P0-005 backend checkpoint
+
+- Current dedicated branch: `poc/task05-backend-security-reliability`.
+- Current HEAD at this review: `ed8269f3d4cb6ffdbc6457eb2a3d0f08a09bc2dc`.
+- Exact-head GitHub Actions run: [#87 / 48041891416](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48041891416) — **SUCCESS** on this exact SHA.
+- Both jobs passed: `backend` and `postgres-redis`.
+- The PostgreSQL/Redis job passed the configured transactional/idempotency, messaging, messaging HTTP API, acting-identity, Marketplace, outbox, session persistence, session rotation, TASK-03 profile API, TASK-04/05/07 social contracts, webhook, ledger and queue reliability steps.
+- The backend job passed dependency install, typecheck, unit tests, security tests, domain contract tests and fixture parity.
+- Workflow service images are PostgreSQL 17.6 and Redis 8.2.1; Node is pinned to 22.18.0.
+
+**P0-005 is substantially verified, but do not mark final acceptance until these discrepancies are resolved:**
+
+1. `src/rate-limit.ts` now implements both process-local and Redis-shared fixed-window limiting, with atomic Redis increment/TTL and fail-closed default. The backend review document still describes only in-process counters and says Redis sharing is not implemented. Update the canonical backend review to match the actual code, or correct the code if the document is authoritative.
+2. `package.json` defines `test:rate-limit`, and `test/rate-limit.redis.integration.ts` contains real Redis shared-budget, concurrency, failure-policy and restart/recovery checks. Run #87's recorded job steps do **not** include `test:rate-limit`. Add it to the branch-specific workflow and obtain a successful exact-head run proving the test ran against the configured Redis service. Do not count the traceability-matrix statement of 9 passed as CI evidence unless the run and logs show it.
+3. The backend branch contains `docs/engineering/FYNX_PHASE0_APPJET_FINALISATION_HANDOFF.md` with a different content length/blob from the canonical Project-Lead handoff on PR #12. The canonical PR #12 document remains the sole authority. Remove the duplicate from the backend branch or replace it with a short pointer to PR #12; retain backend evidence in backend-owned documents.
+4. The backend branch changed the shared `.github/workflows/fynx-poc-validation.yml` by two lines since the task's stated starting commit. Explain the exact diff and ownership rationale. Revert the shared-workflow change if it is not required and authorized; do not silently alter shared workflow behavior.
+5. Preserve the explicit assignment boundary: comparison from the stated P0-005 starting SHA `8f1a9edb5f7c8d31edaa85100086687ce20ef611` to current HEAD shows no Expo package/lockfile change in this assignment delta. Keep it that way.
+
+### 16.2 POC and native mobile checkpoint
+
+- Current `poc/phase0-technical-validation` HEAD at this review: `8a1dbb49ab8e7bca947a3d4994945b57f5adf465`.
+- Exact-head POC workflow run [#289 / 48034477813](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813) — **SUCCESS**.
+- All six jobs passed: backend, PostgreSQL/Redis, Expo, Flutter, native Android release builds, and native iOS simulator builds.
+- Android artifacts exist: `fynx-poc-native-android-48034477813` (46,298,336 bytes).
+- iOS simulator artifacts exist: `fynx-poc-native-ios-48034477813` (44,497,134 bytes).
+- The Flutter iOS build command is now `flutter build ios --simulator --debug --no-codesign` and verifies `build/ios/iphonesimulator/Runner.app`; the earlier device-vs-simulator target mismatch is corrected in this branch.
+- This is native build evidence, **not** physical-device installation or UX acceptance. No claim is made that the APKs were installed on an OPPO A5, that physical iPhone testing occurred, or that all TASK-01–TASK-12 client journeys passed on devices.
+
+### 16.3 Current Phase 0 integration state
+
+- PR #1 Product/UX: open draft; three proposal/task-script files; route/screen/navigation decisions remain proposals pending reconciliation and owner decisions.
+- PR #2 Architecture/Security/Compliance: open draft; research and compliance/vendor register exist; stack and several market/provider/legal choices remain open/gated.
+- PR #3 Cross-workstream reconciliation: open draft; readiness/parity/evidence records exist but must be refreshed against the current heads and exact runs.
+- PR #4 Technical POC: open draft; current POC branch is 214 commits ahead and 17 behind `main`, compare status diverged, mergeable=false. Do not merge as-is. Reconcile on an isolated integration branch preserving provenance.
+- PR #8 Governance audit reconciliation: open draft; review whether its addendum remains necessary against current main and the approved DEC-029 roadmap.
+- PR #9 TASK-03 profile API: open draft; its work is represented in the backend branch, but PR/base/evidence disposition must be reconciled rather than leaving duplicate paths.
+- PR #10 visual preview: open draft; preview is not native device evidence or production UI acceptance.
+- PR #11 AppJet documentation hardening: open draft; confirm whether it is still needed and reconcile ownership.
+- PR #12 this canonical AppJet handoff: open draft and remains the single authority.
+- PR #14 native mobile handoff: open draft; native build jobs now pass, but physical-device installation, real UX journeys, screenshots, accessibility and performance evidence remain.
+- PR #16 Phase 1 planning: separate draft planning artifact; it does not change the active phase or authorize implementation.
+
+### 16.4 Remaining Phase 0 tasks and evidence gates
+
+| Phase 0 task | Current assessment | Remaining work before Phase 0 GO |
+|---|---|---|
+| P0-001 requirements/legacy audit | PARTIAL | Reconcile every requirement and old-app adoption decision into the canonical Feature Register; assign stable owner, task, release disposition and evidence. |
+| P0-002 product/UX journeys | PARTIAL | Reconcile route/screen proposals, five-vs-six-tab decision, connected journeys, states, back behavior and accessibility; Project Owner decisions remain explicit. |
+| P0-003 architecture/toolchain | PARTIAL | Reconcile mobile/backend/toolchain evidence and lock or explicitly gate stack, module/data ownership, API/event contracts, queue/realtime/media/search/notification choices. |
+| P0-004 comparative mobile POC | PARTIAL | Exact-head CI and native build artifacts pass; establish which TASK journeys are API-backed versus fixtures/mocks, complete equivalent journey evidence and device checks. |
+| P0-005 backend/security/reliability | SUBSTANTIALLY VERIFIED — FINAL RECONCILIATION OPEN | Close §16.1 discrepancies, retain exact run #87, and publish one internally consistent backend handoff. |
+| P0-006 performance/device/accessibility | PARTIAL / DEVICE EVIDENCE OPEN | Install and exercise available Android APK on a representative physical device (prefer OPPO A5 CPH2727 if available); capture exact-SHA screenshots/recordings; screen-reader, 200% text, keyboard/focus, compact layout and feed profiler evidence. iOS simulator build is not physical iPhone testing. |
+| P0-007 compliance/platform/vendor | PARTIAL / EXTERNAL GATES OPEN | Reconcile data/vendor/store/provider register; assign qualified owners to legal questions and obtain written provider/store approvals only where required. No approval is assumed. |
+| P0-008 cross-workstream integration | OPEN | Refresh ledger, resolve PR #4 divergence safely on isolated integration branch, reconcile PRs #1/#2/#3/#8/#9/#10/#11/#12/#14 and keep one canonical source of truth. |
+| P0-009 Phase 0 exit review | NOT STARTED / HOLD | Complete evidence review for P0-001–008, publish consolidated GO/HOLD/NO-GO recommendation, and obtain explicit Project Owner approval. |
+
+**Phase 0 recommendation remains HOLD.** The backend and native build evidence are stronger than the earlier snapshot, but build artifacts do not replace physical-device/user-journey evidence, architecture/product decisions, compliance ownership or cross-workstream integration. Only the Project Owner can close Phase 0.
+
