@@ -210,3 +210,52 @@ This map is a code-and-document inspection result, not a passing test report. Ru
 
 Scope: static review of the isolated POC and governing documents; not a penetration test, independent legal opinion or production certification. No test pass is claimed.
 
+
+
+---
+
+## 12. Live exact-head evidence refresh — 2026-12-08T11:03Z
+
+This dated addendum supersedes earlier run and task-status snapshots above where newer evidence is available. Earlier failed/queued runs remain in history but are not carried forward as active failures when a newer exact-head equivalent run passes.
+
+### 12.1 Technical POC / mobile build matrix
+
+- Branch: `poc/phase0-technical-validation`
+- Exact SHA: `8a1dbb49ab8e7bca947a3d4994945b57f5adf465`
+- Run [#289 / 48034477813](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813): **SUCCESS**.
+- Six successful jobs: backend, PostgreSQL/Redis, Expo, Flutter, native Android release builds, native iOS simulator builds.
+- Artifacts: [Android native build](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16155987563); [iOS simulator build](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16156832646).
+- Flutter iOS simulator now uses `flutter build ios --simulator --debug --no-codesign`; the previous Release-mode simulator error is corrected.
+- These are compile/build/CI results. They do not prove all user journeys, physical iPhone operation, screen-reader acceptance or performance acceptance.
+
+### 12.2 Backend / AppJet exact-head matrix
+
+- Branch: `poc/task05-backend-security-reliability`
+- Exact SHA: `a31392f8d7cd510e05e23b38dc78a4005484d019`
+- Run [#89 / 48045244587](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48045244587): **SUCCESS**.
+- Both `backend` and `postgres-redis` jobs completed successfully.
+- Backend job: dependency install, Node toolchain capture, typecheck, unit tests, security tests, dependency-free domain contract tests and Expo/Flutter synthetic fixture parity all passed.
+- PostgreSQL/Redis job: transactional/idempotency, durable messaging/outbox/reconnect, HTTP messaging, acting-identity/shop-role, Marketplace, outbox recovery, session persistence, session rotation, Redis-server discovery, distributed Redis rate limiting, TASK-03 profile API, TASK-04/05/07 social contracts, signed webhook, ledger and queue recovery steps all completed successfully.
+- The previously omitted `npm run test:rate-limit` is now an explicit workflow step and passed on this exact backend SHA. This resolves the missing-rate-limit execution item from PR #12 Section 16.1.
+- TASK-03 profile code from PR #9 is present on this branch through merge commit `932341ff30932a8b2f89958c9101a652e4b1d8cb`; its eight-scenario PostgreSQL suite was invoked by Run #89 and passed. PR #9 itself remains open/draft and its original branch is retained as provenance; it must not be integrated a second time.
+- The AppJet branch removed its duplicate copy of the Project-Lead-owned PR #12 handoff. Its separate branch-specific workflow now covers evidence-only backend changes. The temporary backend-branch trigger added to the shared POC workflow was reverted; the additive TASK-03 step remains. The P0-005 branch does not change Expo mobile source/lockfiles in this integration delta.
+
+### 12.3 Current client parity boundary (source inspection at POC SHA)
+
+- Expo source blob: `experiments/poc/mobile/expo/App.tsx` @ `ab623771589c36634892d38d97cd88937aa32095`.
+- Flutter source blob: `experiments/poc/mobile/flutter/lib/main.dart` @ `48b23e5b34745189d1fdd5d17efe2b627a9289a6`.
+- Neither file contains an API client/network call. Both identify the app as local deterministic mock behavior. Actions described as accepted by a “mock server” are local state transitions, not calls to the backend run above.
+- Therefore Run #89 does not turn the mobile task lab into backend-integrated journeys. TASK-01–12 remain partial/unverified at client acceptance level as detailed in Section 17 of the existing readiness record.
+
+### 12.4 Integration graph and stale evidence corrections
+
+- `main`: `06399cd16cdbcec25925ecf36e278702ca087925`.
+- POC branch comparison to main: **214 ahead / 17 behind**, status diverged; merge base `fc89b6cf358b6eb7d48278ef8102dd9cb1e5bf6c`.
+- AppJet backend branch comparison to main: **356 ahead / 17 behind**, status diverged; same main merge base `fc89b6cf358b6eb7d48278ef8102dd9cb1e5bf6c`.
+- Backend branch compared with POC: **146 ahead / 4 behind**, status diverged; common base `8f1a9edb5f7c8d31edaa85100086687ce20ef611`.
+- PR #4 is not safe to merge wholesale. Keep it draft/open and preserve its source history. The backend and POC branches must not be merged directly in either direction. Any convergence must be a file-level reviewed integration on a dedicated isolated branch with exact-head retesting.
+- The old POC task map in the prior addenda predates TASK-03/04/05/07 server work now proven on AppJet Run #89. The cross-workstream readiness document's Section 17 is the current P0-001–P0-009 and TASK-01–12 reconciliation matrix; this evidence log intentionally records raw run/branch facts, not a competing task register.
+
+### 12.5 Current evidence recommendation
+
+**HOLD.** Backend POC and native build jobs are green on their respective exact heads, but they are separate branches, client interactions are local simulations, physical-device/accessibility/performance acceptance is incomplete, Product/UX and Architecture decisions remain open, external compliance/provider gates are unresolved, and PR #4 requires safe integration reconciliation. Phase 0 remains active and is not closed.
