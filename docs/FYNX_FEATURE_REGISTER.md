@@ -73,6 +73,8 @@ The entries below ensure the register covers the complete product, not only the 
 | SAF-003 | Trust & safety | Spam/abuse detection, rate limits, device/session risk, suspicious activity alerts and account protection | Proposed |
 | ADM-002 | Admin | Admin dashboard, user/profile controls, seller verification, listing moderation and order/dispute support | Proposed |
 | ADM-003 | Admin | Announcements, reports, support tooling, role-based access, staff audit logs and sensitive-action approval | Proposed |
+| ADM-004 | Owner Admin | Private Project Owner console: platform dashboard, user/seller/marketplace/order oversight, financial reporting, moderation, announcements, AI/platform controls and analytics | Proposed |
+| ADM-005 | Owner Admin Security | Owner-level authority, delegated staff RBAC, step-up confirmation, privileged-action approval and immutable audit/access history | Proposed |
 | BIZ-001 | Business | Business profiles, shop identity, staff roles/permissions, shop settings and customer contact channels | Proposed |
 | BIZ-002 | Business | Seller onboarding, seller centre, product/inventory/order operations and seller support | Proposed |
 | GLO-002 | Platform | Multiple languages, locale formats, currency display, time zones, country/region settings and RTL readiness | Proposed |
@@ -123,7 +125,7 @@ The detailed screen/route catalogue and feature-to-journey behavior are in FYNX_
 | BIZ-001–BIZ-002 | Public Shopfront, Seller Onboarding, Seller Centre, Shop Settings and team roles |
 | AI-001–AI-005 | AI Assistant, History, AI Search/Compare, Seller Assistance and AI Controls |
 | WAL-001–WAL-006 | Wallet Home, History, Receipts and gated funding/withdrawal/transfer routes |
-| SAF-001–SAF-003, ADM-001–ADM-003 | Report/Block/Appeal, Moderation and separate Admin Web routes |
+| SAF-001–SAF-003, ADM-001–ADM-005 | Report/Block/Appeal, staff Admin Web routes and private Owner Admin console with owner-only authority |
 | GLO-001–GLO-002, REL-001, OBS-001–OBS-002, CMP-001–CMP-010 | Shared settings, offline/retry, accessibility, observability, compliance and operations |
 
 A route is not a feature-completion claim. The owning feature still requires full user outcome, data/API, authorization, failure behavior, notifications/analytics where appropriate, tests and evidence.
