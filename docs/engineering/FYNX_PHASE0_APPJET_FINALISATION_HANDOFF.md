@@ -444,3 +444,106 @@ The following work is within the existing AppJet Phase 0 remit and should be com
 - The Project Lead coordinates branch/CI recovery and cross-workstream decisions. AppJet must not wait for the Project Lead to repeat the same investigation; proceed with its owned tasks and report concrete evidence.
 
 **Required immediate action:** Resume the existing AppJet run from saved findings, mark the verified TASK-03 CI result accurately, then execute Priority 1 through Priority 4 in order. Do not leave the task parked at Batch 6 while work within the current environment remains unfinished.
+
+## 14. Latest AppJet work audit and continuation handoff (2026-12-08 08:01 UTC)
+
+This section is based on a fresh inspection of the live GitHub branch, commit history, report, workflow and job-level evidence. It supersedes earlier assumptions that AppJet had made no progress after the dashboard screenshot.
+
+### 14.1 Actual AppJet progress since the dashboard screenshot
+
+The current head of `poc/task05-backend-security-reliability` is:
+
+- `001a2d30d9ab96add261c6f4e9231ed00a7ed780` — AppJet Agent, 2026-12-08 07:32:45 UTC.
+- Its parent is `68d4b04c1884bee28761edd90ab1d16f0a7937bc`, which added `experiments/poc/evidence/PHASE0_EXIT_REPORT.md`.
+- The report was committed after the successful backend test run. The latest two commits are report/evidence-document updates, not additional implementation of TASK-04/05/06/07/08 client journeys.
+- No later AppJet commit was found on this branch at the time of this audit. The branch head and timestamps must be refreshed when AppJet resumes.
+
+AppJet's completed work in this cycle:
+1. Integrated the 12-commit TASK-03 profile branch into backend hardening with true merge commit `932341ff30932a8b2f89958c9101a652e4b1d8cb`; the source commits remain ancestors.
+2. Corrected a genuine mismatch between TASK-03's flat API error assertions and the hardened API error envelope. The shared error envelope remains; bounded field-level validation details are preserved.
+3. Wired the profile PostgreSQL suite into the workflow that actually runs on the backend hardening branch.
+4. Ran the profile suite for the first time, found a real failing contract assertion, corrected it without weakening the requirement, then obtained a green exact test run.
+5. Added/updated `TASK03_PROFILE_API.md` and `PHASE0_EXIT_REPORT.md`.
+
+### 14.2 Exact backend verification — accepted evidence
+
+- Final relevant code/test commit: `9440a0ceb105ef8ff5c0d791dbc78b10e4c01467`.
+- Workflow: `.github/workflows/fynx-p0-005-backend-validation.yml`.
+- Run #71: `48010746223`, event `push`, branch `poc/task05-backend-security-reliability`, conclusion **success**.
+- Both jobs `backend` and `postgres-redis` completed successfully.
+- PostgreSQL job step **“PostgreSQL authenticated TASK-03 profile API persistence and authorization tests”** completed successfully.
+- The same PostgreSQL job also passed transactional/idempotency, durable messaging/outbox/reconnect, messaging HTTP API, acting identity/shop roles, Marketplace/product-context chat, outbox recovery, session persistence, session rotation/expiry/reuse detection, signed synthetic webhook/idempotency, ledger integrity and queue retry/worker recovery.
+- Backend job passed typecheck, all unit tests, security unit tests, dependency-free domain contracts and Expo/Flutter fixture parity.
+
+Run link: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48010746223
+
+The later branch-head commits `68d4b04c1884bee28761edd90ab1d16f0a7937bc` and `001a2d30d9ab96add261c6f4e9231ed00a7ed780` update evidence documents. Run #71 is the exact successful code/test evidence run; do not describe it as a workflow run on the later documentation-only HEAD.
+
+### 14.3 Correction to the AppJet exit report's Flutter statement
+
+The report says the Flutter widget tests were not executed because Flutter SDK is unavailable in AppJet's local sandbox. That is true for the local sandbox, but it must not be presented as though no CI execution exists.
+
+Earlier POC workflow run #47873707062 on `poc/phase0-technical-validation` at `8f1a9edb5f7c8d31edaa85100086687ce20ef611` completed successfully. Its Flutter job explicitly ran **“Widget tests”** and passed. It also passed the Expo job. This is prior-commit evidence, not proof against the newer backend branch head. AppJet must update the report to distinguish:
+- local Flutter execution: unavailable in its sandbox;
+- earlier CI Flutter widget tests: PASS at the exact SHA above;
+- Flutter tests on the latest integrated candidate: require a fresh exact-candidate CI run or a clearly documented equivalent.
+
+Run link: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47873707062
+
+### 14.4 Current task-by-task assessment after AppJet's report
+
+| Task | Evidence accepted | Still required / correct disposition |
+|---|---|---|
+| TASK-01 | Server session persistence, rotation, expiry, revocation suites pass on run #71 | Client restart/background resume and actual session UI remain unverified; native executor handles device slice |
+| TASK-02 | Earlier Flutter widget test job passed on SHA `8f1a9ed`; fixture/list parity contract passes | Must inspect what widget test asserts; actual Home → Profile → back stack/scroll restoration still requires client/native evidence |
+| TASK-03 | Backend profile API server-verified; 8/8 PostgreSQL tests on run #71 | Client save-pending, failed-save draft retention and navigation-away/return still unimplemented/unverified |
+| TASK-04 | No adequate end-to-end evidence identified in AppJet report | AppJet must still complete synthetic upload API/contract, authorization, retry/cancel/idempotency tests if code can support them; native picker/permissions/device recovery to PR #14 |
+| TASK-05 | AppJet reports server idempotency/domain contract pass | No complete authenticated post create/read/feed persistence journey is evidenced in the report; inspect source, add the smallest approved synthetic POC contract and tests if absent; otherwise document exact gap |
+| TASK-06 | Server messaging, API, outbox, reconnect-related persistence/idempotency tests pass | Client realtime/offline reconnect/catch-up is not proven; finish API/source contract tests possible in AppJet, native behavior to PR #14 |
+| TASK-07 | No deep-link resolver/cold/warm route evidence identified | Inspect client route code; implement/test platform-independent notification payload resolver and invalid/deleted/unauthorized-target behavior if permitted; native cold/warm launch evidence to PR #14 |
+| TASK-08 | Server acting-identity and shop-role authorization pass | Client selector, active identity, cache invalidation and route-return remain unverified; complete source/unit/API tests possible without device |
+| TASK-09 | Server marketplace catalogue/product-context chat tests pass on run #71; task evidence file exists | Mobile client connection/search/detail/context-chat route is unverified; no checkout/payment is authorized |
+| TASK-10 | Inventory contention/transactional tests included in run #71 | Inspect exact assertions and record measured concurrency evidence; no mobile UI proof from backend tests |
+| TASK-11 | Server private-resource/session revocation and authorization tests pass on run #71 | Client stale-cache, refresh, deep-link, subscription revocation UX remains unverified; do not overstate server auth as end-to-end |
+| TASK-12 | Fixture parity contract and earlier Flutter widget test CI pass | Determine whether widget test covers 200% text and lazy list; screen reader, focus, keyboard, contrast and actual compact device remain PR #14 |
+
+AppJet's report recommendation **HOLD** is appropriate. It is a backend-focused evidence report and must not be mistaken for completion of FYNX-P0-001 through P0-009.
+
+### 14.5 Work AppJet must continue now
+
+AppJet should resume from branch head `001a2d30d9ab96add261c6f4e9231ed00a7ed780`, after refreshing all branch heads and reading the coordination ledger. Do not repeat TASK-03 implementation or rerun already-proven backend suites without a code change or a clear reason.
+
+**Batch A — correct and strengthen the evidence**
+1. Update the exit report to include the precise run #71 evidence and correct the Flutter local-vs-CI distinction above.
+2. Record exact tested SHA separately from later documentation-only branch HEAD.
+3. Inspect the successful queue benchmark artifact/output and add measured values, environment, workload, repetitions and limitations. If artifact is missing/expired, state that rather than inventing a benchmark conclusion.
+4. Inspect whether TASK-10 concurrency assertions were actually run in #71 and cite the exact test suite/step.
+
+**Batch B — finish AppJet-capable task slices**
+1. Inspect source and tests for TASK-04, TASK-05, TASK-06, TASK-07 and TASK-08. Do not assume they are absent based only on report summaries.
+2. Implement only the smallest approved, synthetic, server/API or platform-independent resolver/contract slice required by the approved task script, where missing. No real media provider, push provider, auth provider, checkout or production service.
+3. For TASK-04, provide synthetic upload initiation/authorization/state transitions/failure/retry/cancel/idempotency tests if the architecture and scope permit; keep OS picker/permission and actual upload interruption UI for PR #14.
+4. For TASK-05, verify whether a server-authoritative synthetic post create/read/feed journey exists. If not, implement and test only an isolated POC slice with authenticated owner, validation, idempotency and persistence. Do not invent a new user requirement or widen task scope.
+5. For TASK-06, finish server/API reconnect/catch-up cursor, membership authorization and deduplication contracts where not already covered. Do not claim real-time client reconnect.
+6. For TASK-07, create/verify a pure payload-to-destination resolver with cold/warm navigation contract tests and unauthorized/deleted/malformed target handling where possible. Keep native app launch integration with PR #14.
+7. For TASK-08, verify role switching, session principal, authorization and cache invalidation contract. Implement only what belongs in the existing POC; no production identity provider.
+8. For TASK-01/02/03/09/10/11, close remaining API/source test gaps and accurately hand native client acceptance to PR #14.
+9. Run full exact-candidate CI after grouped code changes. Record exact SHA and every job/step.
+
+**Batch C — finish Phase 0 records**
+1. Reconcile PR #1 Product/UX and PR #2 Architecture/Security/Compliance with the approved task script and latest POC facts. Preserve workstream file ownership and request explicit owner dispositions; do not silently change another workstream's files.
+2. Reconcile PR #3 ledger/readiness records with run #71 and current branch heads.
+3. Maintain the feature-to-task/screen/API/evidence traceability matrix, with AI, languages, feed/media, Marketplace, messaging/groups, trust/safety, accessibility and compliance visible.
+4. Keep unresolved Project Owner decisions OPEN (five/six tabs, mobile framework choice, identity/auth provider, AI data boundary, jurisdiction/currency/age, E2EE, wallet/escrow/payments).
+5. Complete named compliance owner/evidence/gate matrix without claiming legal, NDPC, Apple, Google Play, Paystack or provider approval.
+6. Reconcile PR #4 divergence on an isolated branch only, preserving unique commits and provenance. No POC merge to main.
+
+**Batch D — handoff and exit pack**
+1. Coordinate with PR #14 without waiting for mobile device work to finish AppJet-owned tasks.
+2. Produce one consolidated status table for P0-001–P0-009 and TASK-01–TASK-12, with PASS/PARTIAL/OPEN/BLOCKED, exact proof, owner and next action.
+3. Distinguish backend verified, client source verified, automated widget verified, native build verified and physical-device verified.
+4. Give a HOLD recommendation while any required acceptance evidence is missing. Project Owner alone approves Phase 0 closure.
+
+### 14.6 Explicit execution rule
+
+Do not leave the AppJet task parked after the backend exit report. Its current report is a useful checkpoint, not the final deliverable. Continue from the saved state and current branch head, complete all AppJet-capable work in grouped changes, run regression tests, and return with commits and evidence rather than another plan-only response.
