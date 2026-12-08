@@ -67,8 +67,15 @@ Me/Profile → Edit Profile/Public Profile/Posts/Videos/Saved/Liked → Orders/P
 ### Notifications
 Home bell → Notifications Centre → exact authorized destination. Notification preferences live under Settings; notifications are not a bottom tab.
 
-### Trust and Admin
-Report/Block/Mute/Appeal routes are contextual from relevant content. Admin and moderation work is a separate role-protected web surface, not part of consumer bottom navigation.
+### Trust, Staff Admin and Owner Admin
+Report/Block/Mute/Appeal routes are contextual from relevant content. Staff Admin and moderation work is a separate role-protected administrative surface, not part of consumer bottom navigation.
+
+The **Owner Admin** console is a separate private platform-owner workspace with the highest authority. It is distinct from:
+- **Me:** the signed-in user's personal profile and account area.
+- **Seller Centre:** the seller's own shop operations workspace.
+- **Staff Admin:** delegated moderation/support/operations access limited by assigned permissions.
+
+Owner Admin routes cover dashboard, users, sellers, Marketplace/listings, orders/disputes, payment/fee reporting, moderation, announcements, AI/platform configuration, analytics, staff permissions and security/audit logs. It must require owner authorization, strong authentication, step-up confirmation for sensitive operations, server-side permission checks and immutable audit events. Staff must never inherit owner privileges. Owner Admin is not a sixth bottom-navigation destination.
 
 ## 5. Global navigation rules
 - One canonical route per destination; contextual entry points reuse it.
