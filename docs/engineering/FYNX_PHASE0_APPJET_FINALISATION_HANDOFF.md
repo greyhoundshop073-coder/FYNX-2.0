@@ -547,3 +547,114 @@ AppJet should resume from branch head `001a2d30d9ab96add261c6f4e9231ed00a7ed780`
 ### 14.6 Explicit execution rule
 
 Do not leave the AppJet task parked after the backend exit report. Its current report is a useful checkpoint, not the final deliverable. Continue from the saved state and current branch head, complete all AppJet-capable work in grouped changes, run regression tests, and return with commits and evidence rather than another plan-only response.
+ 
+## 15. FINAL FOUNDATION-READINESS AND PHASE 0 CLOSEOUT ORDER — 2026-12-08
+
+**Priority: Critical.** This section makes the foundation-readiness evidence explicit. It does not replace DEC-025, the approved TASK-01–TASK-12 script, existing task IDs, workstream ownership or the roadmap.
+
+### 15.1 Objective: finish, do not restart
+
+The objective is to stop cycling through repeated plans and disconnected patches. Resume from the actual latest branch and saved implementation. Preserve completed work. Deliver remaining AppJet-capable work in coherent batches with implementation where authorized, regression tests, exact-commit CI, documentation and handoff.
+
+A checklist tick is not acceptance. A report is not a working POC contract. A green backend suite is not proof of mobile, product, compliance or full-phase completion.
+
+### 15.2 What “foundation readiness” means in Phase 0
+
+DEC-025 remains in force. Phase 0 must leave Phase 1 with an internally consistent, approved blueprint and reproducible POC evidence. It does NOT authorize production app implementation, production credentials, paid provisioning, real customer data, live payments or merging POC work into main.
+
+AppJet must establish one traceable foundation baseline covering:
+
+**A. Product foundation**
+- Product promise, target users, user problems, differentiators and connected journeys.
+- Every Feature Register item mapped to stable feature ID, value, persona, screen/entry point, journey, priority, owner, dependency, acceptance criteria, evidence and release disposition.
+- Explicit coverage of identity/profile, social feed/video, stories/groups, messaging, Marketplace buyer/seller, create/media, notifications/search, AI/AI Studio, trust/safety/moderation, wallet/payment gates, localization and accessibility.
+- Marketplace remains a first-class pillar; Seller Centre remains inside Marketplace; AI remains core; Money Planner remains excluded from initial scope. Wallet remains planned but regulated/provider-dependent money movement is gated.
+- Five vs six tabs and every unapproved product choice remain OPEN until the Project Owner decides.
+
+**B. UX and interaction foundation**
+- Reconciled navigation/screen map and connected journeys, with proposed vs approved states explicit.
+- Each TASK-01–TASK-12 path mapped to screen, action, state, API/data dependency, permission, error/retry/offline behavior, notification, analytics, accessibility and acceptance evidence.
+- Loading, empty, success, validation, permission-denied, offline, retry, revoked access, deleted target and failure states defined where applicable.
+- Responsive design-system baseline: spacing/type scales, components, safe areas, touch targets, font scaling and accessibility requirements.
+- Native screenshots/device evidence stay with the mobile executor; illustrative previews are not substitutes.
+
+**C. Architecture and engineering foundation**
+- Validated architecture decisions for module boundaries, ownership, dependency direction, API conventions/error envelope, authentication/session, authorization, idempotency, outbox/events, queue/worker, realtime, media lifecycle, search, notifications/deep links and observability.
+- Record candidate choices, alternatives, trade-offs, measured evidence, operational burden, cost assumptions and unresolved decisions. POC selection is not production approval.
+- ERD/data dictionary for identity, profiles, social posts/media, messaging, catalogue/inventory, notifications, moderation/audit and order/payment boundaries, including ownership, constraints and indexes.
+- Versioned API contracts/OpenAPI or equivalent for POC routes: request/response/error, auth, pagination, idempotency, rate limits and compatibility.
+- Migration policy and executed evidence for clean bootstrap, forward migration, repeat/idempotency, failure/rollback and schema compatibility.
+- Reproducible pinned toolchain matrix: Node/package manager, Expo/React Native, Flutter/Dart, Android SDK/Gradle/JDK and iOS/Xcode where available.
+- CI matrix for backend, PostgreSQL/Redis, Expo, Flutter and optional native builds; required checks and skipped checks must be explicit.
+- Repository baseline: ownership/review policy, secret and dependency scanning, safe .env.example, setup/test commands, licence/SBOM inventory and no customer data.
+
+**D. Security, privacy, trust and safety foundation**
+- Threat model with assets, actors, trust boundaries, abuse cases, mitigations, tests, residual risk and owner.
+- Data inventory/flow/retention/deletion matrix, data classification, consent/permission model and vendor/SDK/subprocessor inventory.
+- Route-by-route authorization evidence for private resources, sessions, acting identity, moderation, report/block, staff access and audit.
+- AI boundary covering disclosure, consent, provider terms, retention/training, safety, prompt injection/tool use, cost controls and user confirmation for consequential actions.
+- No secrets in repository or mobile binaries; no live providers or financial activity in POC.
+
+**E. Reliability and operations foundation**
+- Queue benchmark raw artifact, environment, workload, warm-up, repetitions, throughput/latency/error metrics and limitations. If missing/expired, rerun; never invent results.
+- Retry/backoff, idempotency, poison/dead-letter/replay/retention, worker shutdown/recovery, outbox and webhook replay tests where a contract exists.
+- Logging/metrics/tracing, correlation, health/readiness semantics, incident severity and recovery/runbook outline.
+- Backup/restore/PITR/failover/TLS/least-privilege controls documented as future gates if drills are not authorized or executed.
+
+**F. Compliance and launch-readiness foundation**
+- Feature-to-obligation map for applicable Nigerian/privacy requirements, Apple/Google policies, provider terms, marketplace consumer/seller duties, UGC moderation, IP/media rights and AI terms.
+- Named owner, evidence, source/checked date, applicability, decision trigger and release gate for every unresolved item.
+- Escalate legal interpretation to qualified counsel/DPO and platform/provider approvals to the relevant authorities. Do not assume approvals, licences or certifications.
+- Wallet funding, withdrawals, escrow/protected funds, settlement and payment-dependent advertising stay disabled until applicable legal/provider/platform gates are met.
+
+### 15.3 Evidence-backed task closure matrix
+
+Update the existing canonical Feature Register, Phase 0 task matrix and approved task-script traceability. Do not create another competing master list. Every P0-001–P0-009 and TASK-01–TASK-12 row must include:
+- Status PASS / PARTIAL / OPEN / BLOCKED (not a generic completed tick).
+- Accountable owner and supporting workstream.
+- Exact branch and HEAD SHA; PR/commit links and changed paths.
+- Test command, exact workflow run/job/step and artifact.
+- What was tested: server/API, client source, simulator/native build, physical device, UX or policy review.
+- Limitations, untested cases, dependencies, next action, reviewer and approval state.
+
+PASS is permitted only when agreed acceptance criteria are evidenced. Otherwise use PARTIAL, OPEN or BLOCKED and explain why.
+
+### 15.4 Four grouped execution batches
+
+**Batch 1 — Stabilize candidate and evidence**
+- Refresh all branch/PR heads and coordination ledger.
+- Correct exit report evidence: run #80 (48017411913) tested code/test commit 7fafa1d...; later 2f4d816... is report-only and must not be represented as the tested code SHA.
+- Reconcile TASK-03 run #71 (48010746223) and earlier evidence without stale contradictions.
+- Correct Flutter status: AppJet local SDK unavailability differs from earlier CI widget-test success; latest candidate status needs exact evidence.
+- Inspect/download queue benchmark artifact and record actual measurements, or rerun.
+- Execute migration suite, clean bootstrap, repeat application and failure/rollback tests.
+
+**Batch 2 — Finish AppJet-capable journey slices**
+- Inspect existing code first; close only missing API/source contracts for TASK-01/02/04/05/06/07/08/09/10/11/12. Do not duplicate passing coverage.
+- Close TASK-04 upload lifecycle, authorization, retry/cancel/idempotency server tests; TASK-05 authenticated post persistence/read/feed; TASK-06 membership, reconnect/catch-up, idempotency and outbox; TASK-07 pure deep-link resolver and malformed/deleted/unauthorized targets; TASK-08 acting identity/role/cache invalidation contracts.
+- Native picker/permissions, native route/back behavior, physical device, screen reader, OS font scaling, native cold/warm launch and profiler traces remain with the mobile executor.
+- Add regression tests for actual defects; do not widen scope or invent provider contracts.
+
+**Batch 3 — Complete the foundation package**
+- Finish product/UX-to-feature-to-task traceability and screen/API dependency map.
+- Finish architecture, module, data, API, security, queue, media, notification and migration decisions, with open choices visible.
+- Finish data-flow, threat model, SDK/vendor, retention/deletion and compliance owner/gate registers.
+- Verify all feature domains are represented, including AI, Hausa/Igbo/Yoruba localization readiness, feed/video, groups, Marketplace, trust/safety, wallet gates and accessibility.
+- Reconcile PRs #1/#2/#3/#8 and the existing coordination ledger. Respect file ownership; obtain owner disposition instead of silently overwriting another workstream.
+
+**Batch 4 — Safe integration and final evidence**
+- Resolve PR #4 divergence only on a dedicated integration branch, preserving unique commits and provenance. Never force-push or merge POC into main.
+- Reconcile profile and backend hardening work with the isolated candidate.
+- Run backend/PostgreSQL/Redis/Expo/Flutter CI on the exact final candidate; run native workflows where available and report skipped jobs accurately.
+- Deliver one Phase 0 exit pack with all task rows, foundation checklist, exact evidence, risks, owner/next action and GO/HOLD/NO-GO recommendation.
+- Project Owner alone authorizes Phase 1. A justified HOLD with named external/device/legal blockers is acceptable; an unsupported GO is not.
+
+### 15.5 Definition of foundation-ready for Project Owner review
+
+The foundation is ready for review only when product scope and feature inventory are coherent; UX journeys/navigation are reconciled; architecture, data ownership, contracts and migrations are consistent and supported by POC evidence; security/privacy/AI/trust-safety controls and compliance gates have owners; both mobile candidates have reproducible evidence and limitations; backend/reliability tests and benchmark evidence are reproducible; toolchains/setup/CI are repeatable; all P0/TASK rows have evidence-backed statuses; and no critical ownership conflict or hidden dependency remains.
+
+External legal/provider approvals and physical-device evidence may remain OPEN/BLOCKED only with an accountable owner, exact evidence requirement and release gate. This is a foundation readiness review, not permission for production implementation. Phase 1 authorization remains a separate Project Owner decision.
+
+### 15.6 Mandatory AppJet resume checkpoint
+
+Before further work, AppJet must report current branch/HEAD, commits since 2f4d816e9fc1f8ba2a6fcdc55f7afe5042556466, current CI runs/failures, other executor changes affecting its work and the exact next batch being executed. Then proceed with grouped changes. Do not return another plan-only document or claim completion based on dashboard ticks. Deliver code where authorized, regression tests and exact evidence. Escalate only decisions/capabilities requiring Project Owner, physical device, qualified counsel or external provider.
