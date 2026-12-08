@@ -29,9 +29,12 @@ const escapeHtml = (value) =>
     .replace(/"/g, '&quot;');
 
 function safeLinkTarget(target) {
-  if (!target || /[&\\\\\\s\\u0000-\\u001f]/.test(target) || target.startsWith('//')) return null;
+  if (!target || /[&\\\s\u0000-\u001f]/.test(target) || target.startsWith('//')) return null;
   if (/^(https?:|mailto:)/i.test(target)) {
-    try { const parsed = new URL(target); if (['http:', 'https:', 'mailto:'].includes(parsed.protocol)) return target; } catch { return null; }
+    try {
+      const parsed = new URL(target);
+      if (['http:', 'https:', 'mailto:'].includes(parsed.protocol)) return target;
+    } catch { return null; }
     return null;
   }
   if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return null;
@@ -40,12 +43,12 @@ function safeLinkTarget(target) {
 
 function inline(text) {
   return text
-    .replace(/`([^`]+)`/g, (_m, code) => `<code>${code}</code>`)
-    .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\\*([^*\\s][^*]*)\\*/g, '$1<em>$2</em>')
-    .replace(/\\[([^\\]]+)\\]\\(([^)\\s]+)\\)/g, (_m, label, target) => {
+    .replace(/[\x60]([^\x60]+)[\x60]/g, (_m, code) => '<code>' + code + '</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label, target) => {
       const safe = safeLinkTarget(target);
-      return safe ? `<a href="${safe}" rel="noopener noreferrer">${label}</a>` : label;
+      return safe ? '<a href="' + safe + '" rel="noopener noreferrer">' + label + '</a>' : label;
     });
 }
 
