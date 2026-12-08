@@ -462,3 +462,74 @@ Scope: static review of the isolated POC and governing documents; not a penetrat
 - **Verification:** TypeScript typecheck NOT RUN; Jest/PostgreSQL suite NOT RUN; exact-head Actions NOT RUN. The existing runner-admission problem remains unresolved. No GREEN claim.
 - **Remaining:** obtain an inspectable runner-backed or approved local disposable-PostgreSQL test run; review any failures and fix root causes; Project Lead review/acceptance. Mobile pending-save and failed-draft-retention behavior remains outside this backend PR and must be verified by the appropriate mobile/Product-UX owner.
 - **Safety:** DEC-025 synthetic-only. No merge, production code, deployment, paid infrastructure, credentials, real customer data or live financial activity.
+
+
+---
+
+## FYNX PHASE 0 | FYNX-P0-008 / P0-001–P0-009 | Cross-workstream live reconciliation — 2026-12-08T11:03Z
+
+**Coordinator:** Project Lead integration/acceptance work. This record supersedes prior status snapshots where they conflict with the exact evidence below; prior entries remain historical and are not deleted.
+
+### A. Current source-of-truth and ownership
+
+| Workstream | Owner / source branch | Current finding |
+|---|---|---|
+| P0-001 legacy requirements audit | Project Lead / canonical main docs | Old Repository Audit and Old Rules Adoption Register exist. Remaining work is feature-by-feature traceability into the existing Feature Register, not a new adoption document. |
+| P0-002 Product/UX | Product/UX / workstream/product-ux-phase0-route-journeys @ 6eff20ea9e92c51111e66a828cb6b6f43c4441fb (PR #1) | Owns user intent, user-task wording, journeys, screen and navigation acceptance, visible states and accessibility outcomes. Approved TASK-01–12 script remains sole shared baseline. Broader routes/screens are draft. Product/UX has not yet acknowledged the posted architecture-dependency boundary clarification. |
+| P0-003 Architecture/toolchain | Architecture/Security/Compliance / research/architecture-security-compliance-phase0 @ 9ef3088c268936917d1c489cafa056740cb73b9b (PR #2) | Owns technical architecture, toolchain, backend/API mechanisms, security/privacy analysis and technical instrumentation. Section 7 now maps to approved TASK-01–12 and no longer competes with UX acceptance. Decisions remain provisional unless in the canonical approved decision log. |
+| P0-004 comparative mobile POC | Mobile/Architecture contributors / poc/phase0-technical-validation @ 8a1dbb49ab8e7bca947a3d4994945b57f5adf465 (PR #4) | Expo/Flutter CI and native builds pass on Run #289. The two clients are still local deterministic mock harnesses with no backend calls; they do not establish end-to-end parity or justify selecting a framework. |
+| P0-005 backend/security/reliability | AppJet / poc/task05-backend-security-reliability @ a31392f8d7cd510e05e23b38dc78a4005484d019 | AppJet owns the backend implementation. Run #89 now passes both jobs on exact HEAD, including the Redis rate-limit suite and the TASK-03, TASK-04/05/07 server contract suites. This coordination assignment does not duplicate or reassign backend implementation. |
+| P0-006 device/performance/accessibility | Mobile Native Verification / PR #14 branch project-lead/phase0-mobile-native-device-handoff @ b3196d6a97f6df203c499beed86c1dbe0f37596e | Native builds are green; physical-device task-by-task, profiler and OS accessibility evidence remains open. User-provided screenshot is launch-only evidence, without recorded device/OS/build telemetry or test-case results. |
+| P0-007 compliance/platform/vendor | Architecture/Security/Compliance / PR #2 | Register and platform research exist. Legal determinations, DPO/DPIA applicability, jurisdiction/age policy, data retention, vendor approvals, app-store operational controls and payment/custody permission remain open. |
+| P0-008 integration/coordination | Project Lead / this PR #3 branch | Owns cross-workstream ledger, evidence matrix, source-of-truth control and safe selective integration. No PR #4 wholesale merge or main change is made. |
+| P0-009 exit review | Project Lead recommends; Project Owner decides | Current recommendation is HOLD. Only Project Owner may approve Phase 0 transition or closure. |
+
+### B. Exact verified CI evidence
+
+1. **POC/native build:** PR #4 branch poc/phase0-technical-validation @ 8a1dbb49ab8e7bca947a3d4994945b57f5adf465; Run [#289 / 48034477813](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813) — SUCCESS, all six jobs. Android artifact [16155987563](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16155987563); iOS simulator artifact [16156832646](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16156832646). Flutter iOS simulator is Debug/no-codesign; Release mode is not used.
+2. **AppJet backend:** poc/task05-backend-security-reliability @ a31392f8d7cd510e05e23b38dc78a4005484d019; Run [#89 / 48045244587](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48045244587) — SUCCESS; backend and postgres-redis jobs both completed successfully. The latter includes PostgreSQL transactional/idempotency, messaging/API, acting identity, Marketplace, outbox, sessions, Redis distributed rate limiting, TASK-03 profile, TASK-04/05/07 social contracts, webhook, ledger and queue reliability.
+3. **Historical AppJet handoff checkpoint:** PR #12 Section 16's Run #87 / 48041891416 succeeded at older SHA ed8269f3d4cb6ffdbc6457eb2a3d0f08a09bc2dc. Run #89 is the newer exact-head evidence and supersedes its missing rate-limit-step limitation.
+4. The POC and backend runs are on different branch heads. Do not use a green run on one branch to certify the other branch's source. No physical iOS-device result is present.
+
+### C. Corrected stale claims and ownership conflicts
+
+- Architecture ownership review: corrected. PR #2 acknowledged the Project Lead ownership instruction and changed its mobile section to consume the approved Product/UX TASK script. The old PR #3/ledger claim that this correction was still outstanding is superseded.
+- Product/UX ownership review: still outstanding. The latest reviewed PR #1 comments contain no acknowledgment of the architecture-dependency boundary request. Do not block the UX author from continuing user-facing work, but mechanism statements must be labelled as Architecture dependencies.
+- TASK-03 profile API: the earlier POC-TASK03-PROFILE-API-02 handoff correctly preserves its original source branch/PR #9. Its commits were integrated into AppJet's backend branch at merge commit 932341ff30932a8b2f89958c9101a652e4b1d8cb; the Run #89 TASK-03 PostgreSQL step passed. PR #9 remains open/draft and its tests/source provenance remain attributable. Do not merge a duplicate copy into another POC branch.
+- Backend handoff duplication: AppJet has removed its duplicate docs/engineering/FYNX_PHASE0_APPJET_FINALISATION_HANDOFF.md. PR #12 on project-lead/phase0-appjet-finalization-handoff remains the sole canonical handoff.
+- Backend workflow: AppJet reverted the unnecessary backend-branch trigger from shared fynx-poc-validation.yml, retained the additive TASK-03 profile test step, and added evidence-path triggering plus npm run test:rate-limit to its dedicated P0-005 workflow. Run #89 proves the revised workflow.
+- PR #15: proposed Flutter simulator --release command is superseded and invalid for the simulator target. PR #4 Run #289 proves the corrected --debug --no-codesign path. Keep PR #15 unmerged; its branch can be closed by the PR owner after this supersession is acknowledged.
+- PR #10 static visual preview remains illustrative only, not native FYNX device UX evidence. PR #11 is AppJet docs-portal hardening, not an app build. PR #14 is the native/device handoff, not device acceptance. PR #16 is a draft planning artifact, not authorization to begin Phase 1.
+
+### D. PR #4 branch graph and integration guard
+
+- main @ 06399cd16cdbcec25925ecf36e278702ca087925.
+- PR #4 POC branch compared with main: **214 ahead / 17 behind**, diverged; merge base fc89b6cf358b6eb7d48278ef8102dd9cb1e5bf6c.
+- AppJet backend branch compared with main: **356 ahead / 17 behind**, diverged; same main merge base.
+- AppJet backend compared with POC: **146 ahead / 4 behind**, diverged; common base 8f1a9edb5f7c8d31edaa85100086687ce20ef611.
+- The changed-file comparison includes AppJet's updated backend implementation, migrations, validation/security, profile/social/rate-limit modules, backend workflow and evidence docs. PR #4 includes isolated mobile POC/native build changes plus governance and cross-workstream material.
+- **Disposition:** do not merge PR #4 wholesale, do not merge AppJet wholesale into PR #4, do not force-push or rewrite either source branch, and do not touch main. Continue only through a dedicated isolated integration line and a reviewed file/commit provenance map. Retain all source branches and PRs until Project Lead has checked conflicts and retested the selected integrated head.
+
+### E. Consolidated P0 status
+
+| P0 | Current status | Blocking acceptance |
+|---|---|---|
+| P0-001 | PARTIAL | Feature-by-feature legacy adoption traceability to owner, dependency, release disposition and acceptance evidence in existing Feature Register. |
+| P0-002 | PARTIAL | UX dependency acknowledgement, final screen/route decisions, five/six-tab decision, connected journey/usability evidence and owner approval. |
+| P0-003 | PARTIAL | Lock or explicitly gate toolchain, module/data ownership, API/event, realtime, queue, media, search and notification architecture; no production selection assumed. |
+| P0-004 | PARTIAL | Equivalent API-backed Expo/Flutter journeys, native OS behavior and framework comparison evidence. |
+| P0-005 | BACKEND POC CI VERIFIED / INTEGRATION PARTIAL | AppJet exact head green; remaining client integration and non-production operational/acceptance gates stay open. |
+| P0-006 | PARTIAL | Exact physical Android and iPhone/device records, task-level screenshots, performance profiler and OS accessibility evidence. |
+| P0-007 | PARTIAL | Qualified legal/DPO determinations, privacy/data decisions, moderation ownership, chosen-vendor diligence and written provider/store approvals where applicable. |
+| P0-008 | IN PROGRESS / OPEN | Selective branch integration, stale PR descriptions/records, ownership acknowledgements and exact-head consolidated retest. |
+| P0-009 | HOLD | No evidence-based GO yet; Project Owner phase-gate approval required. |
+
+### F. Next acceptance handoffs (no backend work duplicated)
+
+1. **Product/UX:** acknowledge the ownership clarification on PR #1 and provide a requirement-to-Architecture-dependency mapping for mechanism-level statements; retain the approved TASK script unchanged.
+2. **Architecture/Security/Compliance:** maintain PR #2's corrected technical map; enumerate each open architecture decision and COM-01–COM-12 with accountable decision owner and evidence needed. No legal conclusion is to be invented.
+3. **Mobile Native Verification:** use PR #14 standard; record actual device model/OS/build SHA; run the implemented portions of TASK-01–12 on actual installed build; add physical profiler and accessibility evidence. Build-only Run #289 is not this evidence.
+4. **AppJet:** no duplicate backend implementation requested. Preserve run #89 and exact branch, provide final handoff pointer/evidence and stay in its P0-005 scope.
+5. **Project Lead integration:** produce a reviewed file-level branch/provenance map before any code convergence; update PR #4/PR #9/PR #14 evidence references only after rechecking exact heads. Keep all PRs draft unless a separate approval says otherwise.
+
+**Consolidated recommendation:** **HOLD**. Backend POC CI and native build CI are green on separate exact heads; the approved user-task outcomes are not yet proven end-to-end, physical device/accessibility/performance evidence is incomplete, product/architecture/compliance decisions remain open and PR #4 still requires safe selective integration. Phase 0 remains active and unclosed.
