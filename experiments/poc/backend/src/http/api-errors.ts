@@ -34,6 +34,13 @@ export type ApiErrorCode =
 export type ApiErrorBody = {
   error: {
     code: ApiErrorCode;
+    /**
+     * Optional specific, machine-readable reason (for example
+     * `IDEMPOTENCY_KEY_REUSED`). `code` stays the stable status-level value so
+     * existing clients keep working; `reason` lets a client distinguish cases
+     * that share a status without parsing free text.
+     */
+    reason?: string;
     message: string;
     requestId: string;
     /**
@@ -100,8 +107,9 @@ function isProductionLike(): boolean {
   return process.env.NODE_ENV === 'production';
 }
 
-const SAFE_FIELD_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+const SAFE_FIELD_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 const MAX_FIELD_MESSAGE = 200;
+const SAFE_REASON = /^[A-Z][A-Z0-9_]{2,39}$/;
 
 /**
  * Preserve client-safe field validation detail from the thrown exception.
@@ -125,12 +133,27 @@ function fieldErrorsFromException(exception: unknown): Record<string, string> | 
   return Object.keys(safe).length > 0 ? safe : undefined;
 }
 
+/**
+ * Preserve a specific reason code authored by the throwing site. Only an
+ * upper-snake-case identifier is forwarded, so internal text (SQL, stack
+ * frames, configuration hints) can never reach a caller through this field.
+ */
+function reasonFromException(exception: unknown): string | undefined {
+  if (!(exception instanceof HttpException)) return undefined;
+  const response = exception.getResponse();
+  if (!response || typeof response !== 'object') return undefined;
+  const candidate = (response as { code?: unknown }).code;
+  if (typeof candidate !== 'string' || !SAFE_REASON.test(candidate)) return undefined;
+  return candidate;
+}
+
 export function buildErrorBody(
   status: number,
   message: string,
   requestId: string,
   productionLike = isProductionLike(),
   fieldErrors?: Record<string, string>,
+  reason?: string,
 ): ApiErrorBody {
   const serverFault = status >= 500;
   const error: ApiErrorBody['error'] = {
@@ -138,6 +161,8 @@ export function buildErrorBody(
     message: serverFault && productionLike ? 'Internal server error' : message,
     requestId,
   };
+  // A 5xx never exposes its internal reason: it could describe infrastructure.
+  if (reason && !serverFault) error.reason = reason;
   if (fieldErrors) error.fieldErrors = fieldErrors;
   return { error };
 }
@@ -173,6 +198,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       requestId,
       isProductionLike(),
       fieldErrorsFromException(exception),
+      reasonFromException(exception),
     );
 
     if (status >= 500) {
