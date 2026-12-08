@@ -304,7 +304,7 @@ The Project Lead updated the push branch filter in `.github/workflows/fynx-poc-v
 - Workflow run: `48010797280` (run #269).
 - The exact named step **“PostgreSQL authenticated TASK-03 profile API persistence and authorization tests”** is recorded as completed/success.
 - Backend, Expo and Flutter jobs are also recorded completed/success.
-- PostgreSQL/Redis job was still running its queue benchmark/upload when this note was written; do not call the whole run successful until its final conclusion is retrieved.
+- The final job-level result was subsequently retrieved: Backend, PostgreSQL/Redis, Expo and Flutter jobs all completed successfully. Native Android and iOS jobs were skipped by design for this push event.
 - Native Android and iOS simulator jobs were skipped because this was a push event, not a manual dispatch with native inputs. Expo JS export and Flutter analysis/widget tests passed, but they do not prove native build or physical-device acceptance.
 
 This supersedes the earlier statement that the TASK-03 PostgreSQL test had not been executed. The earlier run #48002181927 did not include the profile test step; new run #48010797280 does.
@@ -319,3 +319,72 @@ It defines the work requiring native Android/iOS toolchains and real device/emul
 ### Project Lead ownership
 
 The Project Lead will continue coordinating repository/CI investigation, backend evidence, documentation reconciliation and integration sequencing. The external mobile executor is limited to native build/device verification and must return exact commit/run/device evidence. AppJet should continue the remaining Phase 0 tasks without duplicating this mobile work or claiming unavailable evidence.
+
+
+## 13. Explicit AppJet continuation assignment — work available in its environment
+
+**This section is an active instruction, not a request to repeat the investigation.** AppJet must resume from its saved state and execute the following work. Do not wait for the native-device executor to finish before doing this work.
+
+### A. Product/UX coordination — PR #1
+
+PR #1 remains open/draft and its last recorded update is 2026-12-07. Its route/journey and screen-spec content is proposal material, not a final approved navigation decision or tested implementation.
+
+AppJet must:
+1. Read the complete current PR #1 diff and review comments; do not rely on a summary.
+2. Ask the Product/UX owner to explicitly disposition every outstanding review comment and identify any unaddressed TASK-01–TASK-12 acceptance criteria.
+3. Produce a traceability table from each approved task to the proposed screen, route, state, API dependency, expected result and evidence.
+4. Identify decisions that require Project Owner approval (including five-vs-six-tab navigation); do not decide them unilaterally or silently promote proposals to canonical decisions.
+5. Record unresolved items with owner, decision trigger, safe default and downstream dependency.
+6. Keep PR #1's ownership intact. Do not edit Product/UX-owned files unless the owner explicitly hands them over.
+
+### B. Architecture/Security/Compliance coordination — PR #2
+
+PR #2 remains open/draft and its last recorded update is 2026-12-07. The separate workstream's findings mention additional security tests and unresolved ledger/idempotency/session-isolation questions; those findings must be checked against the actual latest diff and executed test evidence.
+
+AppJet must:
+1. Read the complete PR #2 diff, report and compliance register, including comments.
+2. Request a precise disposition from the Architecture owner for every open security/integrity finding: confirmed defect, false positive, accepted POC limitation or later-phase gate.
+3. For each confirmed defect, identify the owning source file, reproduction, severity, fix owner and regression test. Do not change Architecture-owned files without an ownership handoff.
+4. Compare claims against exact commit and executed CI logs. Static review or test source files alone do not count as a passing test.
+5. Reconcile the security and compliance register with the current Feature Register and roadmap, keeping legal/provider approvals explicitly pending unless documentary evidence exists.
+
+### C. AppJet-owned backend and POC completion
+
+The Project Lead has now confirmed the exact TASK-03 PostgreSQL test executed successfully on commit `a2c6e9ee0e2bebe8e71ee2006037929d10ccbf8f`, workflow run `48010797280` (run #269). Backend, PostgreSQL/Redis, Expo and Flutter jobs all completed successfully; native jobs were skipped.
+
+AppJet must:
+1. Update its saved findings and evidence register to cite this exact run. Do not repeat the earlier claim that TASK-03 had not run.
+2. Inspect the exact run logs and map the executed test suite names to TASK-03 acceptance criteria.
+3. Continue TASK-01, TASK-04, TASK-05, TASK-06, TASK-07, TASK-08, TASK-09, TASK-10 and TASK-11 backend/API journeys where they are within AppJet's environment and ownership.
+4. For TASK-04, implement/test only the authorized synthetic media contract and failure/retry/cancel semantics; do not connect real production media storage.
+5. For TASK-05, implement/test authenticated synthetic post create/read and authorization.
+6. For TASK-07, implement/test notification payload/deep-link resolution including cold/warm route handling where the harness supports it.
+7. For TASK-06 and TASK-08/09/11, connect and test the client/API contracts only where within assigned POC scope; clearly distinguish simulated client state from persistent backend behavior.
+8. For TASK-10, retain PostgreSQL contention evidence and ensure the test is part of the exact current validation run.
+9. Add regression tests for every defect fixed. Run exact-head CI after the grouped changes.
+10. Do not duplicate native build, emulator, OPPO device, iOS simulator or physical accessibility tasks assigned through PR #14.
+
+### D. PR #4 and PR #9 integration/reconciliation
+
+1. Re-fetch PR #4 and PR #9 current heads, base SHAs, changed files and merge-conflict status. Previously reported PR #4 divergence/merge conflicts are not permission to discard or squash away unique POC work.
+2. Confirm whether TASK-03 changes from PR #9 are fully represented in the validated backend hardening branch. Avoid duplicate implementations.
+3. Build a file/commit-level integration map for unique POC work. Resolve conflicts in an isolated integration branch, preserving both sides and documenting choices.
+4. Run the complete POC workflow on the resulting exact integration candidate.
+5. Keep both PRs draft until evidence and ownership reviews are complete. Do not merge experimental POC into `main`.
+
+### E. Phase 0 exit pack
+
+AppJet must finish every deliverable it can verify without native-device access:
+- TASK-01–TASK-12 backend/API and harness evidence matrix;
+- exact branch/commit/PR/CI evidence;
+- Product/UX and Architecture review disposition matrix;
+- open security defects and accepted POC limitations;
+- compliance register with owners and external approval gates;
+- Feature Register traceability and decision dependencies;
+- updated coordination ledger;
+- explicit remaining native/device evidence delegated to PR #14;
+- GO/HOLD/NO-GO recommendation.
+
+**Do not stop at writing a blocker list.** Execute all work possible in the current AppJet environment, group related fixes, run tests, and only then label a task BLOCKED. If GitHub log access is missing, use the available repository CI evidence already linked above and specify the exact missing permission/action; do not repeatedly rerun tests without a diagnosis.
+
+**Boundaries remain unchanged:** DEC-025, synthetic data only, no production implementation, paid provisioning, production credentials, customer data, live payments, force-push, branch deletion or unauthorized edits to other workstreams' files. Project Owner alone approves canonical product decisions, Phase 0 closure and Phase 1.
