@@ -235,8 +235,9 @@ governance items above are resolved. This workstream does not declare Phase 0 co
 
 Relocated here during handoff consolidation: this workstream does not carry a modified copy of the
 Project-Lead-owned handoff, so the canonical document stays single-source and merge-safe. Append the
-block below to `docs/engineering/FYNX_PHASE0_APPJET_FINALISATION_HANDOFF.md` on
-`project-lead/phase0-appjet-finalization-handoff` when reviewing PR #12.
+block below to `docs/engineering/FYNX_PHASE0_APPJET_FINALISATION_HANDOFF.md` **on branch
+`project-lead/phase0-appjet-finalization-handoff`** (PR #12) when reviewing that PR. That branch is the
+single canonical location; this branch deliberately holds no copy of the file.
 
 ### Appendix A.1 —  AppJet execution evidence (appended)
 
@@ -371,10 +372,13 @@ Branch-owned validation now runs exclusively through `fynx-p0-005-backend-valida
 `project-lead/phase0-appjet-finalization-handoff` (PR #12). This branch previously carried a copy with an
 appended Section 13, which risked two diverging versions of one document.
 
-**Resolved:** the file on this branch is now byte-identical to the PR #12 version (verified with `diff`
-against `origin/project-lead/phase0-appjet-finalization-handoff`). The Section 13 content moved to
-**Appendix A** below, so the Project Lead can append it to the canonical document during PR #12 review.
-This branch carries exactly one handoff path, unmodified, and cannot conflict on merge.
+**Resolved:** this branch no longer carries the file at all — the duplicate was removed, so exactly one
+canonical handoff exists (PR #12, branch `project-lead/phase0-appjet-finalization-handoff`) and no second
+version can drift from it. The file never existed on `main`, so removing it deletes no `main` content and
+cannot conflict on merge. This workstream's evidence stays in backend-owned documents
+(`PHASE0_EXIT_REPORT.md`, `PHASE0_TRACEABILITY_MATRIX.md`, `RELIABILITY_OPERATIONS_EVIDENCE.md` and the two
+`docs/FYNX_P0_005_*` documents); **Appendix A** below holds the text to append to the canonical handoff
+during PR #12 review.
 
 This workspace has no push access to `project-lead/phase0-appjet-finalization-handoff`, so editing PR #12
 directly is not possible from here; Appendix A is the handoff artefact for that merge.
