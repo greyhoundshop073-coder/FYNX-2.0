@@ -16,6 +16,11 @@ on:
     paths:
       - "experiments/poc/backend/**"
       - "experiments/poc/contracts/**"
+      # Evidence edits change the claims this branch makes about the backend, so
+      # they must re-validate the code those claims describe. Without this path
+      # an evidence-only commit produced no CI run at all, which left the newest
+      # head with no GitHub Actions evidence.
+      - "experiments/poc/evidence/**"
       - ".github/workflows/fynx-p0-005-backend-validation.yml"
   workflow_dispatch:
 
