@@ -124,6 +124,10 @@ jobs:
       # therefore never ran on this branch — a green run here did not execute it.
       - name: PostgreSQL authenticated TASK-03 profile API persistence and authorization tests
         run: npx jest --runInBand --runTestsByPath test/profile.api.integration.spec.ts
+      # TASK-04/05/07 server contracts: media registration and completion,
+      # idempotent post publication and notification target resolution.
+      - name: PostgreSQL TASK-04/05/07 media, post publication and notification target tests
+        run: npm run test:social
       - name: Signed synthetic payment webhook and durable idempotency integration tests
         run: npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts
       - name: PostgreSQL double-entry ledger integrity integration tests
