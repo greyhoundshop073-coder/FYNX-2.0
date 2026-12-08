@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const HOST = process.env.HOST || '0.0.0.0';
 
 const MIME = {
   '.md': 'text/html; charset=utf-8',
@@ -28,12 +28,25 @@ const escapeHtml = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+function safeLinkTarget(target) {
+  if (!target || /[&\\\\\\s\\u0000-\\u001f]/.test(target) || target.startsWith('//')) return null;
+  if (/^(https?:|mailto:)/i.test(target)) {
+    try { const parsed = new URL(target); if (['http:', 'https:', 'mailto:'].includes(parsed.protocol)) return target; } catch { return null; }
+    return null;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return null;
+  return target.startsWith('/') || target.startsWith('#') || !target.startsWith('.') ? target : null;
+}
+
 function inline(text) {
   return text
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+    .replace(/`([^`]+)`/g, (_m, code) => `<code>${code}</code>`)
+    .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\\*([^*\\s][^*]*)\\*/g, '$1<em>$2</em>')
+    .replace(/\\[([^\\]]+)\\]\\(([^)\\s]+)\\)/g, (_m, label, target) => {
+      const safe = safeLinkTarget(target);
+      return safe ? `<a href="${safe}" rel="noopener noreferrer">${label}</a>` : label;
+    });
 }
 
 function renderMarkdown(source) {
@@ -71,7 +84,7 @@ function renderMarkdown(source) {
     if (codeMatch) {
       flushParagraph();
       closeList();
-      html.push(`<pre><code>${codeBlocks[Number(codeMatch[1])]}</code></pre>`);
+      html.push(`<pre><code>${escapeHtml(codeBlocks[Number(codeMatch[1])])}</code></pre>`);
       continue;
     }
 
@@ -318,7 +331,8 @@ ${sections.join('\n')}`;
 }
 
 function resolveTarget(pathname) {
-  const decoded = decodeURIComponent(pathname);
+  let decoded;
+  try { decoded = decodeURIComponent(pathname); } catch { return null; }
   const normalised = path.normalize(decoded).replace(/^([/\\])+/, '');
   const target = path.join(ROOT, normalised);
   if (target !== ROOT && !target.startsWith(ROOT + path.sep)) return null;
@@ -333,7 +347,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const pathname = new URL(req.url, `http://${req.headers.host || 'localhost'}`).pathname;
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
 
     // Hosting ingress may rewrite /healthz to /health, so accept both spellings.
     const normalisedPath = pathname.replace(/\/+$/, '') || '/';
@@ -359,7 +378,13 @@ const server = http.createServer(async (req, res) => {
 
     let stat;
     try {
-      stat = await fs.stat(target);
+      const [rootReal, targetReal] = await Promise.all([fs.realpath(ROOT), fs.realpath(target)]);
+      if (targetReal !== rootReal && !targetReal.startsWith(rootReal + path.sep)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Forbidden');
+        return;
+      }
+      stat = await fs.stat(targetReal);
     } catch {
       stat = null;
     }
@@ -396,9 +421,11 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`FYNX documentation server listening on http://${HOST}:${PORT}`);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  server.listen(PORT, HOST, () => console.log(`FYNX documentation server listening on http://${HOST}:${PORT}`));
+}
+
+export { escapeHtml, inline, renderMarkdown, resolveTarget, safeLinkTarget };
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
