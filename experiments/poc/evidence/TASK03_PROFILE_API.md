@@ -136,3 +136,32 @@ The POC workflow now includes an explicit step for this test file; the existing 
 - No production database, customer data, credentials, paid cloud service, live provider or financial operation is used.
 
 **Current result:** backend implementation and regression suite added; execution evidence remains YELLOW / UNVERIFIED. No merge or deployment is authorized.
+
+## Update 2026-12-08 — integration onto the backend hardening head and verification
+
+This section supersedes the verification bullets above for the integrated state. The original
+pre-integration status is preserved above as history.
+
+### Integration performed
+
+- Target branch: `poc/task05-backend-security-reliability` at `3740598ea077`.
+- Source branch: `poc/task03-profile-api` at `3bef8cabb284` (PR #9).
+- Merge commit: `932341ff30932a8b2f89958c9101a652e4b1d8cb` — a true merge commit, not a squash.
+- All 12 TASK-03 commits are preserved as ancestors of the merged head; `git merge-base --is-ancestor` returns true, so no TASK-03 history was discarded.
+- Single conflict: `experiments/poc/backend/src/app.module.ts`, in the `providers` array. Resolved by keeping both sides — `ProfileService` from TASK-03 plus `RateLimiter`, `APP_GUARD: RateLimitGuard`, `APP_INTERCEPTOR: RequestIdInterceptor` and `APP_FILTER: ApiExceptionFilter` from the backend hardening line. No provider or guard was dropped.
+
+### Verification executed on the merged commit
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript | `npm run typecheck` | PASS (`tsc --noEmit` clean) |
+| Unit suites | `npm run test:unit` | PASS — 11 suites, 88/88 tests |
+| Security suites | `npm run test:security` | PASS — 5 suites, 44/44 tests |
+
+### Verification still outstanding
+
+- `test/profile.api.integration.spec.ts` (the TASK-03 PostgreSQL/Jest suite) was **NOT executed** while performing this merge: the local PostgreSQL 17 cluster carried a stale `postmaster.pid`/shared-memory lock and a fresh `initdb` attempt did not complete before the execution budget was exhausted. This is an environment limitation, not a test result.
+- The workflow step added by PR #9 (`.github/workflows/fynx-poc-validation.yml`, "PostgreSQL authenticated TASK-03 profile API persistence and authorization tests") is present on the merged head and will exercise the suite on the next POC CI run. Until such a run exists, TASK-03 remains YELLOW.
+- The client-side TASK-03 journey (save-pending indicator, draft retention after a failed request, navigation-away/return) remains unimplemented in both mobile clients; this backend slice does not prove it.
+
+**Revised result:** TASK-03 backend is integrated on the backend hardening head and its non-database suites are green; the PostgreSQL-backed suite and the mobile journey remain unverified pending CI execution.
