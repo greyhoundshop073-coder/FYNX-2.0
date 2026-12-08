@@ -21,6 +21,11 @@ on:
       # an evidence-only commit produced no CI run at all, which left the newest
       # head with no GitHub Actions evidence.
       - "experiments/poc/evidence/**"
+      # The two backend-owned documents make specific claims (rate-limit store,
+      # failure policy, error contract) that only a real run can substantiate, so
+      # a documentation correction re-validates the backend instead of landing
+      # unverified. Other docs stay out of scope deliberately.
+      - "docs/FYNX_P0_005_*.md"
       - ".github/workflows/fynx-p0-005-backend-validation.yml"
   workflow_dispatch:
 
