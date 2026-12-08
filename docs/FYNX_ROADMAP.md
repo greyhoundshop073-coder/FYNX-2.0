@@ -53,7 +53,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 **Tasks**
 - `FYNX-P0-001` — Requirements and legacy evidence audit: reconcile all known user requirements, inspect relevant old FYNX source/tests and classify ADOPT / ADAPT / REJECT / INVESTIGATE.
-- `FYNX-P0-002` — Product/UX journey and navigation investigation: route families, screen hierarchy, all major cross-domain journeys, states, back behavior, accessibility and five-/six-tab usability comparison.
+- `FYNX-P0-002` — Product/UX journey and navigation investigation: route families, screen hierarchy, all major cross-domain journeys, states, back behavior and accessibility; reconcile the Project Owner-approved five-tab navigation and remove stale six-tab proposal language unless new evidence is explicitly brought back for owner review.
 - `FYNX-P0-003` — Architecture/toolchain investigation: mobile candidates, backend/module boundaries, data ownership, API/event contracts, queue, realtime, media, search, notification and infrastructure options.
 - `FYNX-P0-004` — Comparative mobile POC: approved TASK-01–TASK-12 against Expo and Flutter with equivalent fixtures, API behavior, navigation and evidence. Preserve the existing TASK IDs.
 - `FYNX-P0-005` — Backend/security/reliability POC: session and resource authorization, messaging persistence/idempotency, inventory contention, ledger invariants, webhook behavior, outbox/worker recovery and queue comparison.
@@ -61,6 +61,8 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 - `FYNX-P0-007` — Compliance/platform/vendor discovery: feature-to-obligation map, data/vendor inventory, store/provider constraints, market-dependent legal questions and named owners. This is screening, not legal approval.
 - `FYNX-P0-008` — Cross-workstream reconciliation and visual evidence: reconcile Product/UX and Architecture findings; maintain phase/task IDs, exact commits, workflow evidence, screenshots and open defects.
 - `FYNX-P0-009` — Phase 0 exit review: Project Lead audits every required deliverable and submits the gate recommendation to the Project Owner.
+
+**Phase 0 master tracking register:** [FYNX Phase 0 Master Deliverable and Exit Register](research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md) is the consolidated index for task status, required evidence, owners, open decisions and exit checks. Specialist reports and POC logs remain the detailed evidence sources; the register does not replace them.
 
 **Entry conditions**
 - DEC-025 authorization and isolation boundaries are in force.
