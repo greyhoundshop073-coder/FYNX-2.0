@@ -1,0 +1,417 @@
+# FYNX 2.0 — Phase 1 Product Blueprint and Architecture Lock Plan
+
+**Phase:** 1 — Product Blueprint and Architecture Lock  
+**Phase ID:** `FYNX-P1`  
+**Status:** DRAFT PLANNING DOCUMENT — Phase 0 remains active; Phase 1 is not started or authorized as the active phase  
+**Authority:** `docs/FYNX_ROADMAP.md` (DEC-029); Project Owner approves phase gates and implementation authorization  
+**Planning branch:** `project-lead/phase1-blueprint-planning`  
+**Scope:** planning and blueprint preparation only; no production implementation
+
+> This document expands the already-approved Phase 1 definition in the master numbered roadmap. It does not replace the roadmap, Master Specification, Feature Register, Navigation and Screen Map, Architecture Decisions, Security/Privacy/AI Rules, Compliance Rules or Decision Log. If a conflict exists, the canonical governing document and recorded decision take precedence. Phase 0 remains the active phase until the Project Owner approves its exit.
+
+---
+
+## 1. Purpose and outcome
+
+Phase 1 converts reviewed Phase 0 findings into one complete, internally consistent, approved product and technical blueprint. It answers, before production implementation begins:
+
+- What exactly is in the first FYNX release, for which users and launch markets?
+- Which features are CORE, GATED, LATER or EXCLUDED, and why?
+- How does every feature work from the user's entry point through UI, API, authorization, data, notifications and recovery?
+- What are the canonical routes, screen hierarchy, navigation and return-state rules?
+- What is the approved visual system and how will screen quality be measured?
+- Which mobile and backend architecture, module boundaries, data ownership, API/event contracts and infrastructure topology are selected?
+- What security, privacy, safety, compliance and vendor controls must exist by design?
+- How will every requirement be traced to implementation tasks and test evidence?
+- What is still undecided, who owns it, and what evidence or approval resolves it?
+
+**Phase 1 deliverable:** an approved blueprint pack that can be handed to Phase 2 implementation teams without requiring them to guess product intent, screen placement, contracts, architecture, security rules or acceptance criteria.
+
+Phase 1 is a planning, specification and architecture-lock phase. Production application implementation belongs to Phase 2, after a separate Project Owner authorization.
+
+## 2. Governing inputs and order of authority
+
+Before Phase 1 execution begins, refresh and read the current versions of:
+
+1. `FYNX_READ_FIRST.md` and `AGENTS.md`.
+2. `docs/FYNX_ROADMAP.md` and `docs/FYNX_DECISION_LOG.md`.
+3. `docs/FYNX_2.0_MASTER_SPECIFICATION.md` and `docs/FYNX_FEATURE_REGISTER.md`.
+4. `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`, `docs/FYNX_DESIGN_SYSTEM.md` and `docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md`.
+5. `docs/FYNX_ARCHITECTURE_DECISIONS.md` and `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`.
+6. `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md` and `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`.
+7. `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md` and `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`.
+8. The approved Phase 0 task script, Phase 0 exit report, old-repository audit/adoption register, architecture/security/compliance findings, mobile parity/device evidence, backend handoff and cross-workstream coordination ledger.
+9. Current open PRs, branch heads, CI evidence, review comments, known defects and decisions.
+
+Phase 0 findings are inputs, not automatic approvals. POC code is evidence and reference only; it is not automatically the production design. Conflicting findings must be reconciled and recorded before a decision is locked.
+
+## 3. Phase 1 execution principles
+
+- One source of truth for each artifact. Update canonical documents; do not create competing feature catalogues, route maps, architecture baselines or decision logs.
+- Preserve all existing feature IDs, task IDs and user requirements. Do not silently remove or rename scope.
+- Every feature has one accountable owner, dependencies, acceptance criteria, release disposition and evidence links.
+- Design complete user journeys, not isolated screens or buttons.
+- Design the full failure lifecycle: loading, empty, validation, permission denied, offline, timeout, retry, duplicate action, stale data, recovery and success.
+- Backend authorization and durable state are authoritative; hiding a client control is not security.
+- No mock, local-only state, screenshot or source file is represented as proof of a working end-to-end capability.
+- No technology is selected because it is fashionable. Decisions must compare evidence, lifecycle cost, maintainability, accessibility, team capability, security and support.
+- No regulated money movement, custody/escrow, wallet funding/withdrawal or payout is enabled without the required legal, regulatory and written provider approvals.
+- Phase 1 may research later-phase capabilities to define boundaries and dependencies, but it must not implement them.
+- Every meaningful update starts with `FYNX PHASE 1 | FYNX-P1-00X | STATUS`.
+- Phase 1 cannot authorize Phase 2 implementation. The Project Owner approves the blueprint and separately authorizes Phase 2.
+
+## 4. Workstream and task plan
+
+### FYNX-P1-001 — Final product scope and release matrix
+
+**Purpose:** turn the complete product inventory into an explicit release plan without losing agreed features.
+
+**Required work**
+1. Reconcile every existing Feature Register ID, all user requirements, old-app adoption findings and Phase 0 discoveries.
+2. Define primary personas and role combinations: visitor, personal member, business owner, seller/staff, buyer, moderator/support and administrator as applicable.
+3. Define launch-market sequence and market-dependent capability rules. Do not assume country, currency, legal classification or provider approval.
+4. Assign every feature one disposition: CORE, GATED, LATER or EXCLUDED. EXCLUDED requires an explicit decision and rationale; GATED requires trigger, owner, evidence and safe disabled behavior.
+5. Define release slices and dependency order across social, messaging, Marketplace, AI, Wallet, safety and platform services.
+6. Preserve Marketplace prominence and the connected product identity across Discover, Home cards, shop/business profiles, contextual chat, notifications and later orders.
+7. Keep Money Planner excluded from initial scope. Keep Wallet visible in the product plan while separating non-regulated display/history capabilities from gated funding, withdrawal, custody, transfer and payout.
+8. Record unresolved commercial/product decisions rather than inventing answers.
+
+**Deliverables**
+- Updated release disposition for every Feature Register ID.
+- Persona and role matrix.
+- Launch-market/currency decision record with unresolved items clearly marked.
+- Release dependency map and explicit exclusions/gates.
+
+**Acceptance**
+- No feature ID is missing, duplicated or silently discarded.
+- Every disposition has rationale, owner, dependency and acceptance implications.
+- Gated capabilities cannot appear enabled in UI or API without their approval gates.
+
+### FYNX-P1-002 — Expand the complete feature specification
+
+**Purpose:** make every feature buildable and testable as a connected capability.
+
+For each Feature Register entry, complete the Master Specification template with:
+
+1. Stable ID, name, problem, user value and target personas.
+2. Entry points, screen placement and related feature links.
+3. Primary journey and meaningful alternate journeys.
+4. Screen content, controls, actions and visible feedback.
+5. Loading, empty, validation, success, failure, offline, retry, permission-denied and disabled states.
+6. Client state, API endpoints, request/response/error contracts and realtime events.
+7. Data entities, ownership, relationships, constraints and lifecycle.
+8. Authentication, role, resource authorization, privacy and consent requirements.
+9. Notifications, deep links, analytics, moderation, reporting and audit requirements where applicable.
+10. Idempotency, concurrency, abuse controls, rate limits and failure recovery.
+11. Dependencies, external services, operational ownership and release disposition.
+12. Unit, API/database, integration, UI, accessibility, security and end-to-end acceptance tests.
+13. Evidence required to call the feature complete.
+
+**Feature coverage must include, at minimum:** identity and profiles; feed, posts, reactions, follows, Status/Stories and groups; Create/media; one-to-one and group messaging; notifications and deep links; Discover and universal search; Marketplace catalogue, product detail, shops, seller onboarding and Seller Centre; AI Assistant and AI Studio; Wallet gates and ledger; trust/safety/moderation/admin; localization; accessibility; privacy/deletion; analytics and observability.
+
+**Acceptance**
+- Every feature has a complete contract or an explicitly recorded unresolved decision.
+- Shared entities and capabilities are reused rather than duplicated.
+- No feature is called ready when its essential journey, state, API, permission or failure path is missing.
+
+### FYNX-P1-003 — Final route and navigation contract
+
+**Purpose:** ensure the whole app feels like one connected product and users never get lost.
+
+**Required work**
+1. Compare the existing five-tab and six-tab candidates against actual journeys, Marketplace discoverability, Create usage, label clarity, touch ergonomics and accessibility.
+2. Preserve the current proposal as a proposal until the evidence-backed navigation decision is approved.
+3. Define canonical route IDs, screen names, parent routes, entry points, exit paths, deep links, authentication and role requirements.
+4. Define system back, gesture/predictive back, close, tab reselect, nested navigation and state restoration.
+5. Specify return behavior for drafts, scroll position, search filters, product context and active conversation.
+6. Define notification-to-route and shared-link behavior, including deleted, private, unauthorized and stale targets.
+7. Define global overlays, sheets, dialogs, search and AI entry points without creating duplicate destinations.
+8. Map all consumer and role-specific routes, including Seller Centre and any separate admin surface.
+
+**Deliverables**
+- One canonical route registry and screen tree.
+- Route transition/back/deep-link matrix.
+- Navigation decision record with evidence and approved choice.
+- Route-level UI/E2E acceptance cases.
+
+**Acceptance**
+- No duplicate route or dead-end.
+- Every route has an authorized entry, exit/back path and failure behavior.
+- Deep links open the exact authorized destination.
+- Main navigation remains usable at compact widths and supported larger window sizes.
+
+### FYNX-P1-004 — Complete screen specifications and design system
+
+**Purpose:** define how FYNX should look and behave before production screens are implemented.
+
+#### A. Visual identity and design tokens
+
+Use the approved clean premium mirror-glass direction: silver/white/soft metallic surfaces, restrained translucency, subtle highlights and borders, controlled shadows, readable contrast and strong content hierarchy. Glass is a material treatment, not a requirement for every surface. Use opaque surfaces when clarity, accessibility or performance requires it.
+
+Define and document:
+- Semantic color tokens for surfaces, text, borders, actions, states and themes.
+- Typography families, scale, weights, line heights, truncation and text scaling.
+- Spacing/grid rhythm, responsive gutters and section spacing.
+- Radii, borders, elevation, blur and shadow limits.
+- Icon family, size, stroke and alignment rules.
+- Button, input, chip, tab, card, sheet, dialog, list, avatar, badge and navigation components.
+- Touch target, focus, pressed, selected, disabled, loading and error states.
+- Motion durations/easing and reduced-motion behavior.
+- Light/dark theme policy and contrast requirements.
+- Compact, medium and expanded layout behavior.
+
+Token values must be measured and approved using real screen content; do not choose arbitrary values and force every screen to fit them.
+
+#### B. Screen-by-screen design specification
+
+For every screen, document:
+- Screen ID, purpose, user/role and entry route.
+- Header/title ownership and hierarchy.
+- Every visible section and its order.
+- Exact content/data source and component type.
+- Primary and secondary actions and their destinations.
+- Fixed, sticky and scrollable regions.
+- Loading, empty, error, offline, permission and success states.
+- Keyboard, safe-area, back, gesture and overlay behavior.
+- Compact/standard/large layouts and font-scale behavior.
+- Accessibility labels, focus order and semantics.
+- Screenshot reference and visual acceptance checklist.
+
+#### C. Critical visual journeys
+
+Produce connected screen sequences, not disconnected mockups, for:
+- Onboarding, registration, login, recovery and session return.
+- Home feed → post detail → profile → return to the exact feed position.
+- Discover → people/content/products/shops results.
+- Marketplace home → category → product card → product detail → shop → contextual seller chat.
+- Create → Post / Status / Marketplace listing entry, respecting the approved Create placement rules.
+- Messages → inbox → request/conversation → attachment → return.
+- Profile → edit → save/failure/retry → return.
+- Me/settings → privacy/security/notifications.
+- Seller identity → Seller Centre → listing/inventory/order operations (with transaction gates respected).
+- AI entry → contextual assistance → user review/confirmation.
+
+#### D. Marketplace visual quality requirements
+
+Marketplace must be prominent and commercially useful. Define:
+- A consistent, responsive product-card system with deliberate image ratio, readable product name, price, seller/shop identity and relevant availability/delivery context.
+- Clear hierarchy between product image, price, title, seller identity and secondary metadata.
+- Compact cards that support browsing many items without oversized wasted space.
+- Product detail with well-ordered gallery, title, price, variants/specifications, stock/availability, seller/shop trust information and clear next action.
+- Distinct buyer and seller actions; no misleading purchase controls before checkout is authorized.
+- Consistent listing appearance across Marketplace, Home cards, shop profiles, shared links and contextual chat.
+- Loading, no-results, unavailable, removed listing, network failure and stale-stock states.
+
+#### E. Responsive and device verification
+
+Use available window dimensions, density, font scale and safe areas—not device-brand-specific layout hacks. Validate compact, standard and large Android/iOS viewports; rotation and resizing where supported; keyboard; system navigation; large text; screen reader; contrast; focus; long translations; and RTL where required.
+
+Use the OPPO A5 CPH2727 as a representative real-device target when available, but do not hardcode its dimensions or claim physical testing without evidence. Use approved screenshot references, emulator profiles and representative real-device runs.
+
+**Acceptance**
+- One design system, no competing theme/token systems.
+- Every approved screen has complete content, action and state specifications.
+- Screen hierarchy is clear, spacing intentional and no duplicated headers, clipping, overlap, hidden actions or unexplained blank space.
+- Critical journey references are reviewed at target viewport sizes.
+- Accessibility and localization requirements are explicit, not postponed as cosmetic polish.
+
+### FYNX-P1-005 — Architecture decision records and contracts
+
+**Purpose:** select a maintainable, secure, supportable architecture based on Phase 0 evidence.
+
+**Required decisions**
+1. Mobile framework/toolchain and rationale from equivalent Expo/Flutter/native POC evidence.
+2. Backend framework/runtime and modular-monolith boundaries; worker separation only where justified.
+3. Module ownership and dependency rules for identity, profiles/social, feed/content/media, messaging, Marketplace, orders, wallet/ledger, AI, notifications, trust/safety and admin.
+4. Canonical data ownership, entity relationships, ERD/data dictionary and cross-module access rules.
+5. API versioning, request/response/error conventions, pagination, validation, authorization and idempotency.
+6. Realtime/event contracts, message ordering, reconnect/catch-up and notification delivery.
+7. Database migration, transaction isolation, constraints, indexing, backup/restore and recovery strategy.
+8. Media upload, storage, processing, authorization, retention and deletion.
+9. Search, cache and queue selection with measurable justification.
+10. Deployment topology, environments, secrets, network boundaries, health checks, scaling and rollback.
+11. Observability: structured logs, metrics, traces, audit, crash reporting, alerting and operational dashboards.
+12. CI/CD, artifact provenance, dependency policy, code ownership and release controls.
+
+**Deliverables**
+- Approved architecture overview and module/dependency map.
+- ERD/data dictionary and data ownership matrix.
+- API contract catalogue and event schemas.
+- Architecture Decision Records with alternatives, evidence, consequences and owner.
+- Environment/deployment topology and migration/recovery plan.
+
+**Acceptance**
+- No ambiguous ownership of critical entities or cross-module write access.
+- API and event contracts are versioned and testable.
+- Migration, rollback, idempotency, concurrency and failure behavior are specified.
+- Selected stack is supported by reproducible Phase 0 evidence and lifecycle rationale.
+
+### FYNX-P1-006 — Security, privacy, safety and compliance baseline
+
+**Purpose:** ensure trust and compliance shape the architecture and journeys from the beginning.
+
+**Required work**
+- Threat model and trust boundaries for mobile, API, workers, database, storage, realtime, AI, admin and external providers.
+- Data inventory, purpose, sensitivity, access roles, retention, deletion/export and audit mapping.
+- Authentication, session lifecycle, authorization matrix, staff/admin privilege boundaries and sensitive-action controls.
+- Consent and policy versioning; privacy settings mapped to real server-side behavior.
+- UGC, marketplace listing, reporting, blocking, appeals, moderation and escalation design.
+- Age/region/country policy and prohibited/restricted category controls where applicable.
+- AI provider/model governance, data-use boundaries, tool permissions, user confirmation, safety evaluation and audit.
+- Vendor/SDK inventory, permissions, data flows, processor terms, security review, transfer/retention and exit strategy.
+- App Store / Google Play classification, digital-goods versus physical-goods payment rules, privacy manifests and review obligations.
+- Nigeria and other proposed launch-market legal questions with qualified owner/advisor and evidence gates; no invented legal conclusions.
+- Payment, wallet, custody/escrow, payout and financial activation gates with written provider/legal approvals.
+
+**Deliverables**
+- Threat model and security control matrix.
+- Data-flow, retention and deletion map.
+- Consent/privacy/UGC/AI design requirements.
+- Compliance applicability register, named owners and evidence gates.
+- Vendor/SDK decision register.
+- Financial capability activation matrix.
+
+**Acceptance**
+- Every sensitive data flow and privileged action has an owner, purpose, authorization and retention/deletion rule.
+- No legal, store or provider approval is assumed.
+- Gated financial features have safe disabled states and explicit approval conditions.
+
+### FYNX-P1-007 — Traceability and test blueprint
+
+**Purpose:** connect requirements to implementation and prove nothing is forgotten.
+
+Create a traceability chain:
+
+`USER REQUIREMENT → FEATURE ID → PERSONA/JOURNEY → ROUTE/SCREEN ID → API/EVENT → DATA OWNER → SECURITY/PRIVACY CONTROL → IMPLEMENTATION TASK → TEST CASE → EVIDENCE`
+
+**Required work**
+- Map every user requirement and Feature Register ID.
+- Map every route/screen and cross-domain journey.
+- Map every API/event and owning module.
+- Map every permission, privacy rule, abuse control and compliance gate.
+- Define unit, contract, API, database, integration, UI, screenshot, accessibility, security, performance and end-to-end tests according to risk.
+- Define exact evidence required for PASS and how BLOCKED/NOT RUN/WAIVED states are represented.
+- Assign accountable owner, reviewers, dependencies and phase task for every item.
+- Establish a change-impact procedure so a changed feature or contract updates dependent screens, APIs and tests.
+
+**Acceptance**
+- No orphaned requirement, feature, route, contract, risk or test.
+- Every task has one accountable owner and measurable acceptance criteria.
+- Evidence rules distinguish source presence, mock behavior, CI, native builds, device behavior and production readiness.
+
+### FYNX-P1-008 — Project Owner blueprint review and Phase 2 authorization
+
+**Purpose:** formally approve the blueprint and decide whether the project is ready to begin implementation.
+
+**Review pack**
+1. Product scope and release matrix.
+2. Expanded Master Specification and Feature Register.
+3. Route/navigation contract and complete screen map.
+4. Design system and screen specifications.
+5. Architecture decisions, ERD, API/event contracts and deployment topology.
+6. Security/privacy/AI/compliance baseline.
+7. Traceability and test blueprint.
+8. Dependency schedule, ownership, risks, open decisions and budget/provider assumptions.
+9. Phase 0 evidence references and any reopened Phase 0 defects.
+10. Phase 1 exit checklist and Phase 2 proposed entry plan.
+
+**Gate rules**
+- Project Lead performs the evidence and consistency review and recommends GO / HOLD / NO-GO.
+- Project Owner reviews and explicitly approves or rejects the blueprint.
+- Approval of Phase 1 does not automatically authorize Phase 2.
+- Phase 2 production foundation work begins only after a separate explicit Project Owner authorization and agreed scope, owners, environments and safeguards.
+
+## 5. Recommended execution sequence and review milestones
+
+| Milestone | Tasks | Review output |
+|---|---|---|
+| P1-M0 — Evidence intake | Phase 0 exit evidence, open decisions and requirements | Evidence index and conflict list |
+| P1-M1 — Product scope | P1-001 | Approved personas, release matrix and gates |
+| P1-M2 — Feature contracts | P1-002 | Complete feature specifications |
+| P1-M3 — Journey and route lock | P1-003 | Canonical route map and navigation decision |
+| P1-M4 — Visual blueprint | P1-004 | Design tokens, screen specs and reference journeys |
+| P1-M5 — Architecture lock | P1-005 | ADRs, module map, ERD, API/event contracts |
+| P1-M6 — Trust and compliance | P1-006 | Threat/data/vendor/compliance baselines |
+| P1-M7 — Verification blueprint | P1-007 | Traceability matrix and test plan |
+| P1-M8 — Owner gate | P1-008 | Signed Phase 1 decision and Phase 2 authorization decision |
+
+Workstreams may run in parallel only after file ownership, shared interfaces and decision dependencies are recorded. Product, UX, architecture, security, compliance and mobile design must review shared contracts together before they are locked.
+
+## 6. Required screen and feature review method
+
+For every screen or capability, use this review sequence:
+
+1. Confirm the user problem, persona and feature ID.
+2. Inspect the existing FYNX 2.0 specification and relevant old-project evidence; classify ADOPT / ADAPT / REJECT / INVESTIGATE.
+3. Research established interaction conventions for the same use case and record what FYNX will adopt or adapt.
+4. Map entry point, primary task, alternate paths and return behavior.
+5. Specify all visible content and controls, including what each control does.
+6. Define UI state, API/data contract, permission and server-side authorization.
+7. Define loading, empty, error, retry, offline, success and disabled behavior.
+8. Check privacy, abuse, moderation, notification, analytics and accessibility implications.
+9. Produce compact, standard and expanded visual references where layout materially changes.
+10. Review spacing, alignment, typography, contrast, touch targets, safe areas, keyboard, scroll and back behavior.
+11. Define functional, visual, accessibility and security acceptance tests.
+12. Obtain Product Owner/Project Owner approval where the decision affects product scope or visual direction.
+
+A screen is not approved because a mockup looks attractive. It must also be usable, accessible, responsive, connected to real contracts and consistent with the complete journey.
+
+## 7. Initial decisions that must remain open until evidence/review
+
+These are not silently decided by this planning document:
+
+- Five-tab versus six-tab main navigation.
+- Final mobile framework and supported toolchain.
+- Final backend framework/runtime and hosting topology.
+- Initial launch-market sequence, currencies and localization scope.
+- Final CORE/GATED/LATER/EXCLUDED disposition for each feature.
+- Search, realtime, push, media processing and AI provider choices.
+- Final design-token values, typography and motion system.
+- Wallet and payment-provider capabilities, legal structure and approval gates.
+- Any advanced capability whose cost, safety or support burden has not been validated.
+
+Each open decision must have a stable DEC identifier, options, evidence, consequences, accountable owner, decision deadline/trigger and safe interim behavior.
+
+## 8. Phase 1 exit checklist
+
+Phase 1 may be recommended for closure only when all are true:
+
+- [ ] Every user requirement and Feature Register ID has a reviewed release disposition.
+- [ ] Every feature has a complete, buildable specification or an explicitly owned decision gate.
+- [ ] One canonical navigation and route contract is approved.
+- [ ] Every approved screen has a complete specification and visual acceptance reference.
+- [ ] One coherent design system covers responsive layouts, accessibility and localization.
+- [ ] Mobile/backend architecture and toolchains are selected with evidence and ADRs.
+- [ ] Module/data ownership, ERD, migrations and API/event contracts are reviewed.
+- [ ] Security, privacy, AI, trust/safety, compliance and vendor controls are specified.
+- [ ] All requirements, routes, APIs, controls, risks, owners and tests are traceable.
+- [ ] No competing source-of-truth documents or unresolved ownership conflicts remain.
+- [ ] Risks, external approvals, dependencies, owners and safe disabled behavior are explicit.
+- [ ] Project Lead's consistency review is complete.
+- [ ] Project Owner explicitly approves Phase 1 closure.
+- [ ] Project Owner separately decides whether to authorize Phase 2 production foundation implementation.
+
+## 9. Phase boundary and prohibited work
+
+Until the Project Owner authorizes the relevant later phase:
+
+- Do not build production mobile screens, backend services or production database migrations under Phase 1.
+- Do not merge isolated Phase 0 POC code into production/main as a shortcut.
+- Do not activate live payments, wallet custody, escrow, payouts or provider transactions.
+- Do not provision paid infrastructure or use real customer data without explicit authorization.
+- Do not claim a feature, screen, native build, device journey, legal approval or provider approval is complete without the required evidence.
+- Do not alter the approved Phase 0 task script or silently change DEC-029.
+
+## 10. Change control
+
+Any scope, navigation, visual, architecture, data, security or compliance change must:
+1. Identify affected feature IDs, routes, contracts, tests and documents.
+2. Explain user value, risk, dependencies and alternatives.
+3. Update the canonical artifact and decision log.
+4. Obtain the correct owner approval.
+5. Update the traceability matrix and downstream acceptance tests.
+6. Preserve previous decision history and supersession rationale.
+
+---
+
+**Planning status:** This document is a structured Phase 1 planning baseline for review. It does not declare Phase 0 complete, Phase 1 active, or Phase 2 authorized.
