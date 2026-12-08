@@ -1,6 +1,5 @@
 import { BadRequestException, Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
 import { ActingIdentityService } from './acting-identity.service';
-import { SessionService } from './session.service';
 import { RateLimit } from './rate-limit';
 import { bearerToken, requireObject } from './validation';
 
@@ -8,7 +7,6 @@ import { bearerToken, requireObject } from './validation';
 export class ActingIdentityController {
   constructor(
     private readonly identities: ActingIdentityService,
-    private readonly sessions: SessionService,
   ) {}
 
   @Get('acting-identities')
