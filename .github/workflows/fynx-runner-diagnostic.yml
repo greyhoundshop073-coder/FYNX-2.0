@@ -1,0 +1,25 @@
+name: FYNX Hosted Runner Diagnostic
+
+on:
+  push:
+    branches:
+      - poc/fynx-visual-preview
+    paths:
+      - .github/workflows/fynx-runner-diagnostic.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke-test:
+    name: Hosted runner smoke test (no Pages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner allocation
+        run: |
+          echo "FYNX hosted runner allocated successfully"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          test "$RUNNER_OS" = "Linux"
