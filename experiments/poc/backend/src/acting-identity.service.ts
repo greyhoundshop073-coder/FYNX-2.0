@@ -137,14 +137,29 @@ export class ActingIdentityService implements OnModuleInit {
     } finally { client.release(); }
   }
 
-  async selectPersonalIdentity(userId: string) {
+  async selectPersonalIdentity(token: string | undefined) {
     this.assertEnabled();
-    return {
-      identity: { type: 'personal', id: userId },
-      actorId: userId,
-      capabilities: ['PERSONAL_PROFILE_READ', 'PERSONAL_PROFILE_EDIT'],
-      synthetic: true,
-    };
+    const client = await this.database.pool.connect();
+    try {
+      await client.query('BEGIN');
+      // Keep the session row locked until the identity response is committed.
+      // A concurrent revocation therefore orders either before this selection
+      // (401) or after it (selection completed while the session was active).
+      const session = await this.sessions.authenticateInTransaction(client, token);
+      const result = {
+        identity: { type: 'personal', id: session.subjectId },
+        actorId: session.subjectId,
+        capabilities: ['PERSONAL_PROFILE_READ', 'PERSONAL_PROFILE_EDIT'],
+        synthetic: true,
+      };
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async getOwnerSetting(client: PoolClient, userId: string, shopId: string, settingKey: string) {
