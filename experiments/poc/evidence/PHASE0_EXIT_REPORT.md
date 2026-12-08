@@ -176,3 +176,57 @@ cd experiments/poc/mobile/expo && npm run typecheck
 ```
 
 CI: `.github/workflows/fynx-p0-005-backend-validation.yml` on this branch, run #71 at `9440a0c`.
+
+## 8. P0-001 … P0-009 status
+
+`P0-001`–`P0-009` identifiers appear **only** inside the three `FYNX_P0_005_*` backend documents. There is
+no canonical register defining P0-001…P0-004 or P0-006…P0-009, so assigning per-ID status to them would be
+invention. Recorded honestly:
+
+| ID | Canonical definition exists | Status | Evidence / next action |
+|---|---|---|---|
+| P0-001 | No | UNKNOWN | Project Lead to define the ID before status can be evidenced |
+| P0-002 | No | UNKNOWN | Same |
+| P0-003 | No | UNKNOWN | Same |
+| P0-004 | No | UNKNOWN | Same |
+| P0-005 | Yes (`docs/FYNX_P0_005_*`) | PASS (backend) | Sessions/authorization, messaging idempotency, inventory concurrency, ledger integrity, webhook replay, worker recovery, migrations, distributed rate limiting, marketplace search, social contracts — all automated on PostgreSQL/Redis |
+| P0-006 | No | UNKNOWN | Same as P0-001 |
+| P0-007 | No | UNKNOWN | Same |
+| P0-008 | No | UNKNOWN | Same |
+| P0-009 | No | UNKNOWN | Same |
+
+**Action for Project Lead:** either publish the P0-001…P0-009 definition register or confirm that
+TASK-01…TASK-12 plus PUX-P0-*, ARCH-001 and POC-PERF-01 are the authoritative Phase 0 identifiers. Until
+then, P0-005 is the only ID whose status this workstream can evidence.
+
+## 9. Defect and risk register
+
+| # | Defect found | Root cause | Status |
+|---|---|---|---|
+| 1 | Social/API errors lost their specific code | Shared filter rebuilt the body from status alone | FIXED — optional `reason` forwarded (upper-snake only, never on 5xx) |
+| 2 | Header-derived field names vanished from `fieldErrors` | Field-name allowlist rejected hyphens | FIXED |
+| 3 | No operator path for a poisoned event | Only detection existed, no replay/visibility | FIXED — `listDeadLetters`/`replayDeadLetter` + tests |
+| 4 | No retention boundary on the queue | No purge capability | FIXED — `purgeAcknowledgedDeliveries`, dead letters retained |
+| 5 | `P0-001…P0-009` undefined | No canonical register | OPEN — Project Lead decision |
+| 6 | Register has no task/owner/disposition columns | Register authored as inventory only | OPEN — needs Project Lead authority to extend |
+| 7 | User data deletion not implemented end-to-end | POC scope | OPEN — largest Phase 1 privacy gap |
+| 8 | No backup/restore, metrics or tracing | POC scope | OPEN — production gate |
+| 9 | Client journeys unverified | No native toolchain here | BLOCKED — mobile workstream |
+| 10 | 25 high advisories in `mobile/expo` lockfile | Outside this assignment | BLOCKED — needs authorization to edit that workspace |
+
+## 10. Phase 1 entry gates (what must be true before implementation starts)
+
+1. Project Owner authorizes Phase 0 closure on the evidence in this report.
+2. Native build + device evidence exists for TASK-01…TASK-12 client journeys.
+3. `P0-001…P0-009` register published or formally retired.
+4. Feature Register extended with task/owner/disposition traceability.
+5. Data deletion, retention windows and legal basis decided before storing real user data.
+6. Backup/restore, monitoring and alerting provider selected and rehearsed.
+7. AI provider, data-use boundary and moderation policy decided before any AI feature.
+8. Payment/wallet scope confirmed against DEC-025 before any provider integration.
+
+## 11. Phase 0 readiness recommendation
+
+**HOLD.** Backend Phase 0 evidence is complete, reproducible and re-verified on the current head. Phase 0
+should not be declared closed, and Phase 1 should not begin, until the client/native evidence and the
+governance items above are resolved. This workstream does not declare Phase 0 complete.
