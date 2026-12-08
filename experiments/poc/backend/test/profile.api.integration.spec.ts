@@ -131,8 +131,7 @@ describe('TASK-03 authenticated own-profile API', () => {
     );
     expect(attemptedOwnerOverride.status).toBe(400);
     await expect(attemptedOwnerOverride.json()).resolves.toMatchObject({
-      code: 'VALIDATION_ERROR',
-      fieldErrors: { bio: expect.any(String) },
+      error: { code: 'bad_request', fieldErrors: { bio: expect.any(String) } },
     });
 
     const ownerA = await request('GET', '/poc/profile/me', 'demo-token-user-a');
@@ -144,8 +143,7 @@ describe('TASK-03 authenticated own-profile API', () => {
       const response = await request('PATCH', '/poc/profile/me', 'demo-token-user-a', body);
       expect(response.status).toBe(400);
       await expect(response.json()).resolves.toMatchObject({
-        code: 'VALIDATION_ERROR',
-        fieldErrors: { bio: expect.any(String) },
+        error: { code: 'bad_request', fieldErrors: { bio: expect.any(String) } },
       });
     }
   });
@@ -158,8 +156,7 @@ describe('TASK-03 authenticated own-profile API', () => {
     const overLimit = await patch('😀'.repeat(501));
     expect(overLimit.status).toBe(400);
     await expect(overLimit.json()).resolves.toMatchObject({
-      code: 'VALIDATION_ERROR',
-      fieldErrors: { bio: expect.any(String) },
+      error: { code: 'bad_request', fieldErrors: { bio: expect.any(String) } },
     });
   });
 
@@ -205,8 +202,11 @@ describe('TASK-03 authenticated own-profile API', () => {
     const response = await patch('__SIMULATE_SERVER_FAILURE__');
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({
-      code: 'PROFILE_SERVICE_UNAVAILABLE',
-      message: 'Profile service is temporarily unavailable. Please retry.',
+      error: {
+        code: 'service_unavailable',
+        message: 'Profile service is temporarily unavailable. Please retry.',
+        requestId: expect.any(String),
+      },
     });
 
     const current = await request('GET', '/poc/profile/me', 'demo-token-user-a');
