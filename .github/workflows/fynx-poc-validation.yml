@@ -37,6 +37,7 @@ permissions:
   contents: read
 jobs:
   backend:
+    if: ${{ hashFiles('experiments/poc/backend/package.json') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -62,6 +63,7 @@ jobs:
       - name: Verify identical Expo and Flutter synthetic fixtures
         run: npm run test:fixtures
   postgres-redis:
+    if: ${{ hashFiles('experiments/poc/backend/package.json') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -136,6 +138,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   expo:
+    if: ${{ hashFiles('experiments/poc/mobile/expo/package.json') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -263,6 +266,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   flutter:
+    if: ${{ hashFiles('experiments/poc/mobile/flutter/pubspec.yaml') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
