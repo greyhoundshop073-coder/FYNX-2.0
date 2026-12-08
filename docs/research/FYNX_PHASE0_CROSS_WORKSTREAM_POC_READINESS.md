@@ -427,3 +427,67 @@ The approved Product/UX script remains unchanged and authoritative. The followin
 **RECOMMENDATION: HOLD.** The backend POC is now reproducibly green on its exact AppJet head and the Expo/Flutter native build matrix is green on its exact POC head. The Phase 0 acceptance contract is not yet satisfied because the clients remain local simulations, physical-device/performance/accessibility evidence is incomplete, product and architecture decisions are open, compliance/legal/provider gates remain unassigned or unresolved, and PR #4 still needs safe file-level integration reconciliation.
 
 This HOLD is not a rejection of FYNX or of the chosen technical direction. It means the evidence is insufficient to recommend transition. Project Owner approval remains the only phase-gate authority.
+
+
+---
+
+## 18. Selective integration result and latest exact-head status — 2026-12-08T11:14Z
+
+This section supersedes the earlier a31392f backend snapshot and the statement that PR #4 still needs a first integration experiment. It does not close Phase 0.
+
+### 18.1 Latest branch heads and verified runs
+
+| Source | Exact head | Exact run | Result |
+|---|---|---|---|
+| POC/native source branch | poc/phase0-technical-validation @ 8a1dbb49ab8e7bca947a3d4994945b57f5adf465 | [#289 / 48034477813](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813) | All six jobs PASS, including Expo/Flutter checks, Android release APK builds and iOS simulator builds. Artifacts: Android [16155987563](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16155987563); iOS simulator [16156832646](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16156832646). |
+| AppJet P0-005 source branch | poc/task05-backend-security-reliability @ 47f15c652d9273eb29faef4162aeebdc5a1b12f8 | [#90 / 48045898999](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48045898999) | Both backend and PostgreSQL/Redis jobs PASS. The exact run includes unit/security/contract checks, Redis distributed rate limit, TASK-03 profile API, TASK-04/05/07 server contracts, webhook, ledger and queue tests. |
+| Selective integration candidate | integration/phase0-selective-2026-12-08 @ 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b | POC [#290 / 48047402112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402112); backend [#91 / 48047402273](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402273) | Both workflows SUCCESS. POC backend, Expo, Flutter, PostgreSQL/Redis and queue benchmark jobs passed. Its native Android/iOS jobs were SKIPPED by their intentional source-branch restriction; native artifacts remain proven by Run #289 on the unchanged mobile source. Dedicated P0-005 backend and PostgreSQL/Redis jobs both passed on the integration commit. |
+
+### 18.2 Integration candidate and provenance
+
+- Candidate branch: integration/phase0-selective-2026-12-08.
+- Candidate commit: 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b.
+- Parent 1: POC branch exact head 8a1dbb49ab8e7bca947a3d4994945b57f5adf465.
+- Parent 2: AppJet exact head 47f15c652d9273eb29faef4162aeebdc5a1b12f8.
+- The POC-side-only delta from the common base was verified to affect only .github/workflows/fynx-poc-validation.yml. That one conflict was resolved by preserving the POC's proven Debug-mode simulator command and [native-build] trigger, then wiring the candidate branch into both appropriate workflow triggers. The separate P0-005 workflow also gained a pull-request trigger targeting the POC integration base.
+- The candidate keeps all AppJet backend implementation, migrations, tests, backend-specific workflow and evidence. No Expo/Flutter application source, mobile lockfile or approved UX task-script wording was changed by this integration.
+- The original POC and AppJet branch refs were not moved, deleted or force-pushed. main was not modified.
+- Current PR #4 POC branch versus AppJet branch: AppJet is 148 commits ahead and the POC branch is four commits ahead from common base 8f1a9edb5f7c8d31edaa85100086687ce20ef611; the candidate unifies them with both histories preserved. Relative to main, POC was 214 ahead/17 behind and AppJet 358 ahead/17 behind, both diverged.
+- The candidate is an isolated review line, not production integration. It must be reviewed through a draft PR against poc/phase0-technical-validation; it must not be merged to main or used to authorize production implementation.
+
+### 18.3 P0-001 traceability correction
+
+A traceability appendix has now been added to the existing canonical docs/FYNX_FEATURE_REGISTER.md on this PR #3 review branch (commit ebf37f908bca74a570ed53e645160f4cbc4777b7). It maps the old repository audit/adoption findings to existing FYNX 2.0 feature IDs and explicit ADOPT / ADAPT / REJECT / INVESTIGATE dispositions. It explicitly rejects automatic reuse of old UI, Kotlin stack and Paystack assumptions, records Money Planner as excluded, and preserves Wallet only as a legally/provider-gated capability. This is an addition to the existing Feature Register, not a competing master.
+
+P0-001 is now IN REVIEW / PARTIAL rather than “unmapped”: Product/UX and Architecture owners must confirm their respective requirement/technical dependency mapping, and all unresolved INVESTIGATE decisions need accountable owners and Project Owner acceptance. A feature ID is not proof of runtime or release acceptance.
+
+### 18.4 Updated P0-001–P0-009 consolidated matrix
+
+| P0 | Current result | Residual acceptance gate |
+|---|---|---|
+| P0-001 Legacy/product requirement reconciliation | IN REVIEW / PARTIAL — legacy findings mapped to existing feature IDs | Product/UX and Architecture sign-off; named decisions for remaining INVESTIGATE items; Project Owner scope acceptance. |
+| P0-002 Product/UX journey and screen specification | PARTIAL | Product/UX response to dependency-boundary review; final screen/route decisions including five-versus-six tabs; connected journey/usability proof. |
+| P0-003 Architecture/toolchain investigation | PARTIAL | Canonical decisions for API/event/data ownership, media, search, notifications, realtime, queue and supported platform policy; proposals remain provisional. |
+| P0-004 Expo/Flutter comparative POC | PARTIAL — toolchain/native builds proven | API-backed equivalent client journeys and comparable native UX/performance/behavior evidence; do not choose a framework on build success alone. |
+| P0-005 Backend/security/reliability POC | BACKEND CI VERIFIED at AppJet SHA 47f15c6 and integration SHA 95f80c0 | Cross-workstream client integration, operational/privacy acceptance and non-production-to-production decision boundary remain open. Backend implementation is AppJet-owned and is not reassigned here. |
+| P0-006 Mobile native/device/performance/accessibility | BUILD MATRIX VERIFIED; PHYSICAL DEVICE ACCEPTANCE PARTIAL | Exact device/OS/build metadata, task-level actual interaction evidence, profiling, OS screen-reader/large-text/keyboard/focus/contrast and physical iPhone coverage. |
+| P0-007 Compliance/platform/vendor | PARTIAL / GATED | Named legal/privacy/DPO decisions, DPIA and age/jurisdiction controls, vendor/subprocessor review, moderation owner and written provider/store approvals as applicable. |
+| P0-008 Cross-workstream integration/coordination | INTEGRATION CANDIDATE GREEN; REVIEW OPEN | Draft integration PR review, source provenance review, PR #1 owner acknowledgement, exact-head review and accepted unresolved risks. |
+| P0-009 Phase 0 exit recommendation | HOLD | No GO recommendation until mandatory tasks/evidence and open decisions are accepted; Project Owner retains final phase authority. |
+
+### 18.5 TASK-01–TASK-12 evidence status remains split by layer
+
+The AppJet server contract suites passing does not make the mobile app end-to-end integrated. Expo App.tsx and Flutter main.dart are still unchanged local deterministic mock clients with no HTTP/API call. Accordingly:
+- TASK-01, 03, 04, 05, 06, 07, 08, 09 and 11 have backend/server test evidence on AppJet Run #90 and the integrated candidate Run #91, but remain PARTIAL at cross-layer/client acceptance.
+- TASK-02 remains NOT VERIFIED for native route/back restoration and full user journey.
+- TASK-10 is backend-only inventory/transaction acceptance and passed its applicable PostgreSQL tests; no mobile task is required for the database concurrency property.
+- TASK-12 remains NOT VERIFIED for OS-level 200% text scale, screen reader/focus/keyboard/contrast and physical viewport checks; passing Flutter widget/static checks does not substitute for OS/device acceptance.
+- Current mobile code still tells users “Local deterministic mock only. No network or provider is connected.” The lab is a technical harness, not the intended FYNX screen design or a connected application.
+
+### 18.6 Recommendation
+
+**CONSOLIDATED RECOMMENDATION: HOLD.**
+
+The branch-level integration candidate is now created and its two configured CI workflows are green on exact commit 95f80c0. The native Android and iOS simulator build matrix is separately green on unchanged mobile source at 8a1dbb4. AppJet's latest exact backend branch and its integrated copy both pass. This resolves important stale evidence and workflow issues.
+
+Phase 0 still cannot be recommended for transition because client journeys are not connected to the server, physical device/accessibility/performance evidence is incomplete, P0-002/P0-003/P0-007 decisions remain open, and the integration candidate still needs draft PR review and Project Owner acceptance. Phase 0 remains active and unclosed.
