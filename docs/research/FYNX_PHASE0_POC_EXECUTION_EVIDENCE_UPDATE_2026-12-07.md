@@ -259,3 +259,40 @@ This dated addendum supersedes earlier run and task-status snapshots above where
 ### 12.5 Current evidence recommendation
 
 **HOLD.** Backend POC and native build jobs are green on their respective exact heads, but they are separate branches, client interactions are local simulations, physical-device/accessibility/performance acceptance is incomplete, Product/UX and Architecture decisions remain open, external compliance/provider gates are unresolved, and PR #4 requires safe integration reconciliation. Phase 0 remains active and is not closed.
+
+
+---
+
+## 13. Selective integration exact-head verification — 2026-12-08T11:14Z
+
+This update supersedes the earlier AppJet SHA a31392f / Run #89 snapshot in Section 12. It records the current branch and run evidence without changing the original branches.
+
+### 13.1 Current AppJet P0-005 branch
+
+- Exact head: 47f15c652d9273eb29faef4162aeebdc5a1b12f8.
+- Run [#90 / 48045898999](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48045898999) — SUCCESS.
+- Both backend and postgres-redis jobs passed. The backend job included typecheck, unit tests, security tests, dependency-free contracts and fixture parity. The PostgreSQL/Redis job passed transactions/idempotency, messaging/outbox/reconnect, HTTP messaging, acting identity, Marketplace, sessions/rotation, Redis rate-limit integration, TASK-03 profile API, TASK-04/05/07 media/post/notification contracts, webhook, ledger and queue recovery.
+
+### 13.2 Two-parent integration candidate
+
+- Branch: integration/phase0-selective-2026-12-08.
+- Exact commit: 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b.
+- Parent 1: POC/native branch 8a1dbb49ab8e7bca947a3d4994945b57f5adf465.
+- Parent 2: AppJet backend branch 47f15c652d9273eb29faef4162aeebdc5a1b12f8.
+- Run [#290 / 48047402112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402112) — SUCCESS for all executed jobs: backend, Expo, Flutter, PostgreSQL/Redis and queue benchmark. The native Android/iOS jobs were intentionally skipped on this integration branch because their conditions restrict builds to the original POC branch; the unchanged mobile source has native build proof from Run #289.
+- Run [#91 / 48047402273](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402273) — SUCCESS; the dedicated AppJet backend and PostgreSQL/Redis jobs both passed on the same integration commit.
+- No source branch was force-pushed or deleted; main was not changed.
+- POC-side-only delta from the common base was the shared POC validation workflow. The candidate preserves its corrected Flutter iOS simulator Debug/no-codesign command and native-build marker while enabling the candidate branch's appropriate push/PR validation. It retains the dedicated backend validation workflow for P0-005.
+- Candidate source comparison shows no Expo/Flutter application, lockfile or approved user-task script changes. The branch convergence is an integration of POC plus backend code and workflow wiring, not a mobile UI/backend API connection.
+
+### 13.3 Current P0-001 traceability appendix
+
+The existing Feature Register on this PR #3 review branch now includes a legacy-to-feature traceability appendix (commit ebf37f908bca74a570ed53e645160f4cbc4777b7). It maps legacy profiles, social, messaging, AI, Marketplace, Wallet, media, notifications, trust, languages and reliability to existing FYNX 2.0 feature IDs and disposition. It rejects automatic reuse of old UI, framework and Paystack choices, and records Money Planner as excluded. P0-001 is now IN REVIEW / PARTIAL pending Product/UX, Architecture and Project Owner acceptance; the new appendix does not claim implementation or release approval.
+
+### 13.4 Client/backend boundary rechecked
+
+Expo App.tsx and Flutter main.dart remain local deterministic mock test harnesses with no network/API calls. All current successful backend tests therefore prove server contracts, not an integrated mobile application. TASK-01/03/04/05/06/07/08/09/11 have server-side test evidence but remain partial at the client journey boundary; TASK-02 and TASK-12 remain not verified for native route restoration and OS accessibility/device behavior. TASK-10's database concurrency property is backend-only and its applicable PostgreSQL tests pass.
+
+### 13.5 Consolidated recommendation
+
+**HOLD.** The latest backend, mobile candidate and two-parent integration workflows pass on their exact heads. Native Android/iOS simulator builds are separately proven on unchanged mobile source. However, cross-layer client journeys remain unconnected, physical-device/performance/OS-accessibility evidence remains incomplete, P0-002/P0-003/P0-007 decisions are open and the candidate requires draft PR review and Project Owner acceptance. Phase 0 remains active and unclosed.
