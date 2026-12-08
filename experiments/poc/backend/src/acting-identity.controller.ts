@@ -29,8 +29,7 @@ export class ActingIdentityController {
       if (body.shopId !== undefined) {
         throw new BadRequestException('Personal identity selection must not include a shopId');
       }
-      const session = await this.sessions.authenticate(bearerToken(authorization));
-      return this.identities.selectPersonalIdentity(session.subjectId);
+      return this.identities.selectPersonalIdentity(bearerToken(authorization));
     }
 
     if (body.type === 'shop') {
