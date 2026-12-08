@@ -43,7 +43,7 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
     ActingIdentityService,
     MarketplaceService,
     PaymentWebhookService,
-<<<<<<< HEAD
+    ProfileService,
     RateLimiter,
     // Every route is rate limited by default; sensitive handlers tighten the
     // bucket with @RateLimit(...). The error filter guarantees one envelope for
@@ -51,9 +51,6 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_INTERCEPTOR, useClass: RequestIdInterceptor },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
-=======
-    ProfileService,
->>>>>>> origin/poc/task03-profile-api
   ],
 })
 export class AppModule {}
