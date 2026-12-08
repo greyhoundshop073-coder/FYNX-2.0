@@ -335,3 +335,22 @@ The backend workflow at candidate commit `95f80c0a8e68bbb994869b1f8838ad3a1d1bda
 
 **P0-005 disposition after this recheck: BACKEND CI VERIFIED FOR THE EXECUTED SYNTHETIC TEST SCOPE; BACKEND ACCEPTANCE STILL PARTIAL.** The previously identified message/ledger/session-isolation/webhook source fixes now have current-source and executed-run evidence as specified above. Migration-trigger execution, personal-selection race handling, live WebSocket subscription lifecycle, external delivery and complete financial/order business effects remain open. Do not mark P0-005 COMPLETE.
 
+---
+
+## 14. Queue benchmark artifact review — P0-003 / P0-005 — 2026-12-08
+
+The queue comparison was checked from the actual downloaded Actions artifacts rather than inferring performance from a successful workflow status.
+
+| Exact source/run | Adapter | Jobs / concurrency | Enqueue | End-to-end | Throughput | Latency p50 / p95 / max |
+|---|---|---:|---:|---:|---:|---:|
+| POC SHA `8a1dbb49ab8e7bca947a3d4994945b57f5adf465`, Run #289 / `48034477813`, artifact `16154299317` | PostgreSQL + pg-boss | 250 / 8 | 248 ms | 16,012 ms | 15.61 jobs/s | 7,872 / 14,770 / 15,755 ms |
+| Same | Redis + BullMQ | 250 / 8 | 143 ms | 168 ms | 1,488.10 jobs/s | 2 / 4 / 5 ms |
+| Candidate SHA `95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b`, Run #291 / `48048253504`, artifact `16160633879` | PostgreSQL + pg-boss | 250 / 8 | 260 ms | 16,006 ms | 15.62 jobs/s | 7,865 / 14,757 / 15,740 ms |
+| Same | Redis + BullMQ | 250 / 8 | 142 ms | 167 ms | 1,497.01 jobs/s | 1 / 4 / 5 ms |
+
+Both artifact payloads label this as a “synthetic no-op jobs” smoke comparison and explicitly warn it is **not** a durability, retry, outage-recovery or production capacity test. The benchmark source uses eight pg-boss polling workers with a 0.5-second minimum polling interval for the pinned version, while BullMQ uses a worker configured with concurrency 8. Consequently the measured result is meaningful as an initial comparison of these exact implementations/configurations, but it is not a neutral benchmark of the underlying databases or queue products.
+
+**P0-003 interpretation:** Redis/BullMQ showed about 95.7–95.8 times the measured throughput and materially lower latency in these two smoke runs. This is evidence to investigate further, not a production queue decision. Required before selection: realistic job payload/service time and batch patterns; multiple independent repetitions with variance; enqueue/ack durability under process kill; PostgreSQL/Redis outage and restart; bounded retry/dead-letter/replay; workload isolation/backpressure; operational alerting, data-loss/recovery behavior and service/cost/security assessment. The queue decision remains **DEFERRED / OPEN**, with PostgreSQL persistence as the authoritative business store.
+
+The POC validation job ran its queue comparison at candidate PR-event Run #291. Backend Run #92 separately passed the queue retry and worker-recovery test step. Neither result supplies a real external notification consumer or a production service recovery guarantee. No paid Redis/managed queue or cloud service is selected or provisioned under DEC-025.
+
