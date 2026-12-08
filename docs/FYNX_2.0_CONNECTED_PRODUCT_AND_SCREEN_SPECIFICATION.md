@@ -573,7 +573,7 @@ The following are functional routes, sheets or focused workspaces required to co
 16. Story Viewer.
 17. Story Composer (uses shared Create Studio).
 18. Video/Reels Viewer.
-19. Creator/Public Profile.
+19. Creator profile entry (opens the canonical Public Profile route #123).
 20. Followers and Following.
 21. Follow/Connection Requests.
 22. Saved Content Collections.
@@ -622,7 +622,7 @@ The following are functional routes, sheets or focused workspaces required to co
 61. Return/Refund Case Detail.
 62. Review and Rating Submission.
 63. Order Cancellation Confirmation.
-64. Multi-seller Checkout Summary and per-seller child orders.
+64. Multi-seller checkout grouping and per-seller child-order model (part of the canonical Checkout route, not a duplicate checkout page).
 
 ### 5.5 Seller and business operations
 65. Seller Onboarding.
@@ -718,7 +718,7 @@ The following are functional routes, sheets or focused workspaces required to co
 
 ### 5.10 Notifications, trust, administration and system
 147. Notifications Centre (VIS-09).
-148. Notification Preferences.
+148. Notification-preference entry alias (reuses the canonical Settings route #138; it is not a second preferences screen).
 149. Notification Deep-Link Fallback.
 150. Report Content/Profile/Message/Listing.
 151. Block/Mute/Restrict Management.
