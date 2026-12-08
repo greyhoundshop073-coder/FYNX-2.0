@@ -124,6 +124,19 @@ jobs:
         run: npm run test:session-persistence
       - name: PostgreSQL session rotation, expiry and reuse-detection integration tests
         run: npm run test:session-rotation
+      # Distributed rate limiting must be proven against the real Redis service, not
+      # only against a fake client in unit tests. The suite exits non-zero when no
+      # Redis is reachable, so a misconfigured job fails rather than passing quietly.
+      - name: Locate a redis-server binary for the restart-recovery scenario
+        run: |
+          if command -v redis-server >/dev/null 2>&1; then
+            echo "REDIS_SERVER_BIN=$(command -v redis-server)" >> "$GITHUB_ENV"
+            echo "restart-recovery scenario enabled: $(command -v redis-server)"
+          else
+            echo "No redis-server binary on this runner; restart-recovery scenario reports SKIP."
+          fi
+      - name: Redis-backed distributed rate limiting integration tests
+        run: npm run test:rate-limit
       # TASK-03 profile API suite. It was previously wired only into
       # fynx-poc-validation.yml, which triggers on poc/phase0-technical-validation and
       # therefore never ran on this branch — a green run here did not execute it.
