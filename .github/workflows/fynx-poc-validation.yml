@@ -2,7 +2,7 @@ name: FYNX isolated POC validation
 run-name: FYNX PHASE 0 — Isolated Technical POC + Native Builds + Accessibility Scale Fix | ${{ github.ref_name }} | ${{ github.sha }}
 on:
   push:
-    branches: [poc/phase0-technical-validation]
+    branches: [poc/phase0-technical-validation, poc/task05-backend-security-reliability]
     # Run the full POC matrix for executable code, fixtures, tests and workflow changes.
     # Dashboard/evidence/README-only edits must not trigger expensive native builds.
     paths:
