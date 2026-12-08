@@ -93,9 +93,9 @@ Use responsive regions, not hard-coded device pixel coordinates. The visual refe
 - Buttons must not be clipped, placed beyond the viewport, crowded against gesture areas or hidden under sticky navigation.
 - The same action must not appear twice in the same visual region without a clear reason.
 
-## 4. Selected visual reference catalogue — 14 documented screens
+## 4. Selected visual reference catalogue — 20 documented screens
 
-This catalogue is the 14-screen reference set discussed in the earlier planning conversations. It is not the complete route count for the application. Additional transactional, onboarding, detail, safety and settings routes are listed later in this document.
+This catalogue is the 20-screen reference set discussed in the planning conversations through 2026-12-08. It is not the complete route count for the application. Additional transactional, onboarding, detail, safety, owner-administration and settings routes are listed later in this document.
 
 ### VIS-01 — Home Dashboard
 **Reference:** watermarked_img_14831533339280642023.jpg  
@@ -488,9 +488,69 @@ This catalogue is the 14-screen reference set discussed in the earlier planning 
 - Ensure the tool strip scrolls horizontally and the final tool is not clipped.
 - Product Listing destination must open the structured listing fields; a social caption alone is not a product listing.
 
-## 5. Supporting route catalogue — required beyond the 14 visual references
+### VIS-15 — Cart
+**Reference:** additional Cart screen supplied by the Project Owner on 2026-12-08.  
+**Status:** Reference supplied; behavior and visual acceptance are being consolidated.
 
-The following are functional routes, sheets or focused workspaces required to complete the connected product. They are not additional bottom-navigation tabs. Their detailed visual mockups are outstanding unless explicitly linked to one of VIS-01–VIS-14.
+**Composition:** Back/title and item count; seller-grouped product rows with image, variant, current price, stock, quantity, remove and save-for-later; seller-specific delivery/pickup choices and fees; valid coupon entry; item subtotal, separate seller delivery fees, discounts/approved fees and total; sticky Continue to Checkout.
+
+**Actions:** Quantity/variant changes revalidate stock and totals server-side; remove has undo/recovery; save-for-later does not reserve stock; seller/product links open canonical Shopfront/Product Details; Continue opens Checkout preserving seller child-order grouping.
+
+**Rules:** Cart is not an order or payment. Show unavailable items and exact separate delivery charges. Use authoritative NGN prices/stock. Do not copy sample people, shops, products, prices or quantities from the image.
+
+### VIS-16 — Checkout and Payment
+**Reference:** additional Checkout and Payment screen supplied by the Project Owner on 2026-12-08.  
+**Status:** Reference supplied; live payment capability remains provider/legal gated.
+
+**Composition:** Back/title and secure-checkout context; buyer contact and address/pickup; seller-separated order summaries and fulfillment instructions; only actually enabled payment methods; subtotal, per-seller delivery fees, approved discounts/fees and final total; accurate buyer-protection explanation; primary Pay/Continue with pending/error recovery.
+
+**Actions:** Address/fulfillment edits recalculate server-side; payment initiation creates a pending provider transaction only; only verified provider events mark payment successful; pending/failed/cancelled/success states are distinct; retry is idempotent; multi-seller checkout creates seller-specific child orders.
+
+**Rules:** Do not show Wallet, escrow, split settlement or delayed payout as enabled without exact legal/provider approval. Separate digital-goods store billing from physical Marketplace payment. Sample names, addresses, card details and totals are placeholders.
+
+### VIS-17 — Orders and Tracking
+**Reference:** additional Orders and Tracking screen supplied by the Project Owner on 2026-12-08.  
+**Status:** Reference supplied; order state and fulfillment evidence must be authoritative.
+
+**Composition:** Back/title and optional order search; status filters; order cards with seller, product, order reference, amount, status and next action; order detail with items/variants, payment state and seller-specific delivery/pickup timeline; dispatch evidence; contact seller, receipt, report problem, eligible return/refund and buyer receipt confirmation; review only after eligible completion.
+
+**Actions:** Read canonical order/payment/fulfillment records; only the buyer can confirm receipt in an eligible state; seller/rider evidence never substitutes for buyer confirmation; disputes pause automatic completion and conflicting financial movement; reviews require eligible completed purchases; multi-seller child orders remain distinct.
+
+**Rules:** Never infer payment, shipment, delivery, receipt, completion or payout from chat or client-only state. Keep order, payment, refund and payout statuses distinct. Sample order references/customer data are placeholders.
+
+### VIS-18 — Marketplace Shopfront
+**Reference:** additional Marketplace Shopfront screen supplied by the Project Owner on 2026-12-08.  
+**Status:** Reference supplied; seller identity and verification must be data-backed.
+
+**Composition:** Back/share/report; cover and shop identity; canonical name/location/verification tier/operating state; Follow and Message; supported rating/review summary; description, policies, delivery coverage and pickup; category/collection navigation; canonical product grid with price and availability.
+
+**Actions:** Follow persists to social graph; Message opens shop-context Open Chat; product opens canonical Product Details; seller-owned policies/coverage display from authoritative records; Report opens shop report; Seller Centre entry is visible only to authorized shop owner/staff.
+
+**Rules:** A decorative badge cannot claim verification. Do not expose private seller/internal admin information. Names, ratings, locations and products shown in the image are placeholders.
+
+### VIS-19 — Groups and Communities
+**Reference:** additional Groups and Communities screen supplied by the Project Owner on 2026-12-08.  
+**Status:** Reference supplied; membership and moderation permissions require explicit rules.
+
+**Composition:** Groups/Communities title, search and create; Discover and My Groups sections; category/topic chips; suggested public groups; cards with image, name, purpose, privacy, member count and Join/View; joined-group list with unread/activity; group detail with description, rules, members/admins, posts and group-chat entry; role-appropriate management actions.
+
+**Actions:** Search returns permission-aware results; public join/private request follows membership policy; Create opens setup for visibility/rules/initial admin; group card opens detail; chat opens Group Chat; admin/moderator actions are server-role-checked; leave/mute/report/block/invite have confirmation and recovery as appropriate.
+
+**Rules:** Discovery, membership and group chat are connected but distinct. Never expose private groups/posts/members to unauthorized users. Sample group names/counts/people are placeholders.
+
+### VIS-20 — Search Results and Filters
+**Reference:** additional Search Results and Filters screen supplied by the Project Owner on 2026-12-08.  
+**Status:** Reference supplied; one universal search contract must serve all entry points.
+
+**Composition:** Back/search field with edit/clear and voice affordance only if supported; result tabs All/People/Posts/Videos/Shops/Products (Groups where relevant); type-specific sort/filter/category controls; recent/trending suggestions or empty state; canonical result cards; loading/no-results/error/offline/pagination states.
+
+**Actions:** Search respects privacy, blocks and deleted content; type switching preserves query and compatible filters; product/shop/person/post/video/group open canonical details; filters update result set and route state; clear resets filters.
+
+**Rules:** No duplicate search bars/headings; no irrelevant filters; sample queries, identities, shops, product names and counts are placeholders.
+
+## 5. Supporting route catalogue — required beyond the 20 visual references
+
+The following are functional routes, sheets or focused workspaces required to complete the connected product. They are not additional bottom-navigation tabs. Their visual reference links are VIS-01–VIS-20 where supplied; a route can still need detailed interaction/state design even when a reference image exists.
 
 ### 5.1 Authentication and first use
 1. Welcome / entry.
@@ -677,7 +737,23 @@ The following are functional routes, sheets or focused workspaces required to co
 164. Unavailable/Deleted/Private Target.
 165. Deep-Link and Session-Resume Fallback.
 
-The 165 entries are a working route/surface catalogue, not 165 independent full-page designs. Some are sheets, drawers, modal states, tabs, or reusable system states. Phase 1 must normalize them into a route registry and identify which are separate screens versus components. Do not report the catalogue as 165 approved screenshots.
+### 5.11 Owner Admin — private platform-owner console
+166. Owner Admin Dashboard — platform health, growth, user/seller/order activity and urgent alerts.
+167. Owner Admin User and Account Management — search, review, restrict, suspend/restore and account-support actions.
+168. Owner Admin Seller and Business Management — seller applications, verification status, shop health and seller restrictions.
+169. Owner Admin Marketplace and Listing Oversight — categories, listings, promotions, prohibited items and marketplace quality.
+170. Owner Admin Orders and Buyer-Protection Cases — order oversight, delivery complaints, disputes, escalation and case outcomes.
+171. Owner Admin Payments, Fees and Financial Reporting — transaction visibility, reconciliation, platform-fee reports, refunds and payout status; no unapproved custody or money movement.
+172. Owner Admin Content, Community and Safety Moderation — reports involving posts, videos, comments, messages, groups and accounts.
+173. Owner Admin Platform Notifications and Announcements — platform-wide notices, operational alerts and audience targeting with approval controls.
+174. Owner Admin AI Governance and Platform Configuration — approved AI capabilities, language/locale settings, platform-wide feature controls and configuration history.
+175. Owner Admin Analytics and Business Reports — platform growth, engagement, marketplace performance and operational reporting.
+176. Owner Admin Staff Roles and Permissions — create/revoke staff access with least privilege and separation of duties.
+177. Owner Admin Security, Access History and Audit Logs — owner/staff sessions, sensitive actions, approval records and security alerts.
+
+**Owner Admin authority boundary:** this is the Project Owner's private, highest-authority administration workspace, distinct from Me/Profile and Seller Centre and distinct from delegated staff Admin roles. It is a separately protected administrative surface, not a consumer bottom-navigation tab. Owner access requires strong authentication and step-up confirmation for sensitive actions. Staff administrators receive only explicitly assigned permissions. Every privileged action is server-authorized and audit-logged; financial controls remain subject to legal/provider approval.
+
+The 177 entries are a working route/surface catalogue, not 177 independent full-page designs. Some are sheets, drawers, modal states, tabs, or reusable system states. Phase 1 must normalize them into a route registry and identify which are separate screens versus components. Do not report the catalogue as 165 approved screenshots.
 
 ## 6. Core connected user journeys
 
@@ -858,9 +934,10 @@ Initial/loading; populated; empty; partial; error/retry; offline/stale; permissi
 | Conventional voice/video calls | Release/operational decision required; do not show active controls unless implemented |
 | LIVE mode | Disabled/Coming Soon until product and operations are approved |
 | Advertising Centre and charging model | Separate product, store-billing, provider and commercial approval |
-| Refined Notifications image | Still required; current written layout is provisional |
-| Settings, Camera and Editor images | Written specs only; visual mockups still required if image-based approval is desired |
-| Cart, checkout, address, order tracking, shopfront, listing form, returns/disputes and advertising screens | Dedicated visual mockups still required |
+| Notifications | Reference supplied; refined compact-row layout and unread-state behavior still need visual acceptance |
+| Settings, Camera and Editor | Written specifications are present; confirm whether separate final images are required before visual lock |
+| Cart, Checkout/Payment, Orders/Tracking, Shopfront, Groups/Communities, Search Results/Filters | Additional references supplied as VIS-15–VIS-20; behavior/state acceptance remains required |
+| Product listing form, address management, returns/refunds/disputes, advertising and Owner Admin detail screens | Supporting route specifications are required; generate separate mockups only where a dedicated visual decision is useful |
 
 ## 11. Phase and delivery boundary
 
@@ -874,4 +951,4 @@ No item is GREEN because it appears in this document. GREEN requires the impleme
 
 - Current FYNX 2.0 governance: Master Specification, Feature Register, Navigation and Screen Map, Decision Log, Design System, UI/Navigation/Interaction Rules, Marketplace Product Experience, Architecture Decisions, Security/Privacy/AI Rules, Compliance Register and Phase 0 Authorization.
 - Old FYNX read-only evidence: old repository commit ccfb41b726f2ebc722ee94f92379065c465a8073; docs/FYNX_MARKETPLACE_MASTER_ARCHITECTURE.md; backend/marketplaceCheckoutOrder.js; backend/marketplaceShipping.js; backend/marketplaceCompletion.js; backend/marketplaceInspectionExpiry.js; backend/marketplaceSettlementWorker.js; backend/marketplacePaystackWebhook.js; and the related marketplace verifier scripts.
-- Selected visual references: filenames recorded in VIS-01–VIS-11. Some source image bytes are not present in this repository; the filename and written description do not substitute for pixel-level image inspection.
+- Selected visual references: filenames recorded in VIS-01–VIS-20. Some source image bytes are not present in this repository; the filename and written description do not substitute for pixel-level image inspection.
