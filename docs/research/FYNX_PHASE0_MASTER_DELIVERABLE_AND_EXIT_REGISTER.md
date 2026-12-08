@@ -354,3 +354,14 @@ Both artifact payloads label this as a “synthetic no-op jobs” smoke comparis
 
 The POC validation job ran its queue comparison at candidate PR-event Run #291. Backend Run #92 separately passed the queue retry and worker-recovery test step. Neither result supplies a real external notification consumer or a production service recovery guarantee. No paid Redis/managed queue or cloud service is selected or provisioned under DEC-025.
 
+---
+
+## 15. Exact-head validation of the expanded exit register — 2026-12-08
+
+- PR #18 remains DRAFT/OPEN, targeting `main`. At the exit-register revision `b06cc8a094284fb872ba07f34cdb9fd6f1d91016`, the exact PR-event governance workflow completed as **Run #197 / `48158783029` — SUCCESS**.
+- Its only job, “Validate product and phase governance”, succeeded. All five recorded steps succeeded, including “Verify required FYNX planning documents and phase traceability”.
+- The check validates required-document presence and DEC-029 phase traceability for that exact PR head. It does not execute application builds, API/mobile user journeys, physical-device tests, accessibility/performance tests, migration tests or legal/provider acceptance.
+- The current PR #18 branch at the time of this addendum is `b06cc8a094284fb872ba07f34cdb9fd6f1d91016`. This addendum itself will trigger a newer exact-head governance check; that result must be reported separately and must not be inferred from Run #197.
+- PR #3 coordination-ledger refresh is committed at `48e2192189e5c6f4f15c4e2db32bf4920439596f`; no matching push or pull-request workflow run was returned for that exact head at this check. Do not claim CI on the new PR #3 head. Its previous governance run #130 relates to its earlier merge ref only.
+- PR #8 read-first link correction head `4918a5c8758671139c19bb82e521917090720846` has governance PR-event Run #140 / `47830391642` SUCCESS (merge ref `4069b309ad90a4e034cc94d0c5992996d4e9d85a`). The patch fixes the relative links on its branch; it is still open/draft, so main is not fixed until reviewed and merged.
+
