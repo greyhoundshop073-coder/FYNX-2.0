@@ -251,7 +251,7 @@ jobs:
       - name: Build Flutter iOS without signing
         working-directory: experiments/poc/mobile/flutter
         run: |
-          flutter build ios --simulator --release --no-codesign
+          flutter build ios --simulator --debug --no-codesign
           test -d build/ios/iphonesimulator/Runner.app
       - name: Upload native iOS build outputs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
