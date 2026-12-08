@@ -32,7 +32,16 @@ export type ApiErrorCode =
   | 'service_unavailable';
 
 export type ApiErrorBody = {
-  error: { code: ApiErrorCode; message: string; requestId: string };
+  error: {
+    code: ApiErrorCode;
+    message: string;
+    requestId: string;
+    /**
+     * Optional field-level validation detail, so the mobile client can point at
+     * the offending input without parsing a free-text message.
+     */
+    fieldErrors?: Record<string, string>;
+  };
 };
 
 export function errorCodeForStatus(status: number): ApiErrorCode {
@@ -91,20 +100,46 @@ function isProductionLike(): boolean {
   return process.env.NODE_ENV === 'production';
 }
 
+const SAFE_FIELD_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+const MAX_FIELD_MESSAGE = 200;
+
+/**
+ * Preserve client-safe field validation detail from the thrown exception.
+ * Only identifier-like field names and short text values are forwarded, so SQL
+ * fragments, stack frames or configuration hints cannot ride along into a
+ * response. Anything unexpected is dropped rather than serialized.
+ */
+function fieldErrorsFromException(exception: unknown): Record<string, string> | undefined {
+  if (!(exception instanceof HttpException)) return undefined;
+  const response = exception.getResponse();
+  if (!response || typeof response !== 'object') return undefined;
+  const candidate = (response as { fieldErrors?: unknown }).fieldErrors;
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return undefined;
+
+  const safe: Record<string, string> = {};
+  for (const [field, value] of Object.entries(candidate as Record<string, unknown>)) {
+    if (!SAFE_FIELD_NAME.test(field)) continue;
+    if (typeof value !== 'string' || value.length === 0) continue;
+    safe[field] = value.length > MAX_FIELD_MESSAGE ? `${value.slice(0, MAX_FIELD_MESSAGE)}…` : value;
+  }
+  return Object.keys(safe).length > 0 ? safe : undefined;
+}
+
 export function buildErrorBody(
   status: number,
   message: string,
   requestId: string,
   productionLike = isProductionLike(),
+  fieldErrors?: Record<string, string>,
 ): ApiErrorBody {
   const serverFault = status >= 500;
-  return {
-    error: {
-      code: errorCodeForStatus(status),
-      message: serverFault && productionLike ? 'Internal server error' : message,
-      requestId,
-    },
+  const error: ApiErrorBody['error'] = {
+    code: errorCodeForStatus(status),
+    message: serverFault && productionLike ? 'Internal server error' : message,
+    requestId,
   };
+  if (fieldErrors) error.fieldErrors = fieldErrors;
+  return { error };
 }
 
 type MinimalRequest = {
@@ -132,7 +167,13 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const requestId = request.requestId ?? requestIdFor(request.headers);
-    const body = buildErrorBody(status, messageFromException(exception), requestId);
+    const body = buildErrorBody(
+      status,
+      messageFromException(exception),
+      requestId,
+      isProductionLike(),
+      fieldErrorsFromException(exception),
+    );
 
     if (status >= 500) {
       // Log identifiers and the stack only. Request bodies, authorization
