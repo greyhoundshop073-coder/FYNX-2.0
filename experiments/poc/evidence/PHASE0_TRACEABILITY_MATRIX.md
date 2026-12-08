@@ -104,3 +104,31 @@ code path. Documents, fixtures and source inspection never count as verification
 2. `P0-001`–`P0-009` identifiers appear only inside the three `FYNX_P0_005_*` backend documents. There is
    no canonical P0-001…P0-009 definition register, so per-ID status for the non-005 identifiers cannot
    be honestly assigned. See `PHASE0_EXIT_REPORT.md` §8.
+
+## Verification log (final execution cycle)
+
+Appended after the review corrections. Each entry is a check that actually ran on this branch; entries are
+dated by the commit they validated.
+
+| Date | Check | Result | Evidence |
+|---|---|---|---|
+| 2026-12-08 | Distributed rate limiting against real Redis (`test:rate-limit`) | **9 passed, 0 skipped** | includes two-instance shared budget, concurrency, window expiry, per-principal and per-bucket isolation, TTL, fail-closed on store loss, local-degrade policy, and **Redis restart resuming shared enforcement** |
+| 2026-12-08 | Typecheck | PASS | `tsc --noEmit` |
+| 2026-12-08 | Unit suites | **88/88 PASS** | 11 suites |
+| 2026-12-08 | Security suites | **44/44 PASS** | 5 suites |
+| 2026-12-08 | Outbox delivery, retry, crash recovery, dead-letter replay, retention | **11/11 PASS** | real PostgreSQL |
+| 2026-12-08 | TASK-04/05/07 social contracts | **13/13 PASS** | real PostgreSQL |
+| 2026-12-08 | TASK-03 profile API | **8/8 PASS** | real PostgreSQL |
+
+### Corrections to earlier claims
+
+- **Redis restart is no longer unproven.** An earlier cycle recorded 8 passing with the restart scenario
+  skipped because no `redis-server` binary was configured. With a real server the scenario runs and
+  passes, so the rate limiter is now fully evidenced rather than partially evidenced.
+- **Exact-head CI.** Heads containing only documentation or evidence produced **no** GitHub Actions run
+  because of workflow path filters. The branch workflow now triggers on `experiments/poc/evidence/**`, so
+  evidence commits re-validate the backend. The 0-run mechanism is documented in
+  `PHASE0_EXIT_REPORT.md` §12.1 rather than left as an unexplained gap.
+- **No duplicate handoff.** The Project-Lead-owned handoff on this branch is byte-identical to the PR #12
+  version; this workstream's evidence lives in backend-owned documents (`PHASE0_EXIT_REPORT.md`
+  Appendix A holds the text to append to PR #12).
