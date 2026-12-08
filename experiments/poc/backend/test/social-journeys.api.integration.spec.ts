@@ -147,7 +147,7 @@ describe('TASK-04/05/07 social journey API', () => {
     const reused = await registerAsset('demo-token-user-a', key, assetBody({ byteSize: 4096 }));
     expect(reused.status).toBe(409);
     await expect(reused.json()).resolves.toMatchObject({
-      error: { code: 'IDEMPOTENCY_KEY_REUSED' },
+      error: { code: 'conflict', reason: 'IDEMPOTENCY_KEY_REUSED' },
     });
   });
 
@@ -173,7 +173,9 @@ describe('TASK-04/05/07 social journey API', () => {
       token: 'demo-token-user-b',
     });
     expect(foreignComplete.status).toBe(404);
-    await expect(foreignComplete.json()).resolves.toMatchObject({ error: { code: 'NOTIFICATION_OR_RESOURCE_NOT_FOUND' } });
+    await expect(foreignComplete.json()).resolves.toMatchObject({
+      error: { code: 'not_found', reason: 'MEDIA_ASSET_NOT_FOUND' },
+    });
 
     const foreignRead = await call('GET', `/poc/media/assets/${asset.assetId}`, { token: 'demo-token-user-b' });
     expect(foreignRead.status).toBe(404);
@@ -264,7 +266,9 @@ describe('TASK-04/05/07 social journey API', () => {
       idempotencyKey: key,
     });
     expect(conflicting.status).toBe(409);
-    await expect(conflicting.json()).resolves.toMatchObject({ error: { code: 'IDEMPOTENCY_KEY_REUSED' } });
+    await expect(conflicting.json()).resolves.toMatchObject({
+      error: { code: 'conflict', reason: 'IDEMPOTENCY_KEY_REUSED' },
+    });
 
     const posts = await pool.query(`SELECT count(*)::int AS total FROM ${s}."fynx_poc_posts"`);
     expect(posts.rows[0].total).toBe(1);
@@ -363,7 +367,9 @@ describe('TASK-04/05/07 social journey API', () => {
   it('does not resolve a notification that belongs to another recipient', async () => {
     const foreign = await call('GET', '/poc/notifications/notification-a-1/target', { token: 'demo-token-user-b' });
     expect(foreign.status).toBe(404);
-    await expect(foreign.json()).resolves.toMatchObject({ error: { code: 'NOTIFICATION_NOT_FOUND' } });
+    await expect(foreign.json()).resolves.toMatchObject({
+      error: { code: 'not_found', reason: 'NOTIFICATION_NOT_FOUND' },
+    });
 
     const unknown = await call('GET', '/poc/notifications/notification-missing/target', { token: 'demo-token-user-a' });
     expect(unknown.status).toBe(404);
