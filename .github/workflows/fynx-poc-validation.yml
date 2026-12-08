@@ -37,7 +37,7 @@ permissions:
   contents: read
 jobs:
   backend:
-    if: ${{ hashFiles('experiments/poc/backend/package.json') != '' }}
+    if: ${{ github.ref == 'refs/heads/poc/phase0-technical-validation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -138,7 +138,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   expo:
-    if: ${{ hashFiles('experiments/poc/mobile/expo/package.json') != '' }}
+    if: ${{ github.ref == 'refs/heads/poc/phase0-technical-validation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -158,7 +158,7 @@ jobs:
       - run: npm run export:android
         name: Android JS bundle export
   mobile-native-android:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_native_android == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/poc/phase0-technical-validation' && inputs.run_native_android == true }}
     name: Native Android release builds (Expo + Flutter)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -213,7 +213,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   mobile-native-ios:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_native_ios == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/poc/phase0-technical-validation' && inputs.run_native_ios == true }}
     name: Native iOS simulator builds (Expo + Flutter)
     runs-on: macos-latest
     timeout-minutes: 60
@@ -266,7 +266,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   flutter:
-    if: ${{ hashFiles('experiments/poc/mobile/flutter/pubspec.yaml') != '' }}
+    if: ${{ github.ref == 'refs/heads/poc/phase0-technical-validation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
