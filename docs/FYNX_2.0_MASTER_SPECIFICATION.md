@@ -46,10 +46,13 @@ Every feature needs: ID, user problem, target persona, entry points/screen place
 
 
 ## Connected screen and journey specification
-The detailed screen-by-screen layout, button contracts, route catalogue, cross-domain journeys and legacy Marketplace behavior are consolidated in [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md). The 14 selected visual references are a reference catalogue, not the complete route inventory or proof of implementation.
+The detailed screen-by-screen layout, button contracts, route catalogue, cross-domain journeys and legacy Marketplace behavior are consolidated in [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md). The 20 selected visual references are a reference catalogue, not the complete route inventory or proof of implementation.
 
 ## Agreed navigation and Marketplace placement
 The primary bottom navigation is Home | Discover | Create | Messages | Me. Marketplace is a prominent destination within Discover and is also reachable from Home product cards and shop/profile links; it is not a sixth tab. Seller Centre is a role-aware workspace inside Marketplace, not a bottom tab. Notifications opens from the Home header bell. The cart/bag action opens Cart, not Marketplace.
+
+## Owner Admin — Project Owner's private control centre
+Me/Profile and Seller Centre are not the platform administration area. FYNX must also provide a separate, private Owner Admin console for the Project Owner, with platform dashboard, user and seller management, Marketplace/listing oversight, order/dispute oversight, financial reporting, content/community moderation, platform announcements, AI/platform configuration, analytics, delegated staff roles and security/audit logs. Owner authority is highest privilege; staff access is least-privilege and explicitly delegated. Owner Admin is not a consumer bottom-navigation tab. Sensitive actions require strong authentication/step-up confirmation and server-side authorization/audit. Financial functions are visibility/reporting only until the relevant legal and provider approvals permit operational money movement.
 
 ## Buyer-protection and delivery product requirement
 FYNX's intended Marketplace promise is that the seller does not receive sale proceeds before the buyer has received the goods and completed the required receipt/inspection conditions. Seller-arranged local delivery and pickup are the launch product model; FYNX does not require its own delivery fleet or a carrier API. The old FYNX 48-hour inspection behavior is a legacy proposal requiring confirmation of the exact duration. Live custody/protected-funds/escrow, delayed settlement, split settlement and seller payout remain gated by DEC-020 and written provider/legal approval. Do not replace the buyer-protection requirement with immediate seller payout.
