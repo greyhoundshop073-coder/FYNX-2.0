@@ -28,6 +28,9 @@ jobs:
       - name: Checkout preview branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
+      - name: Verify GitHub Pages site configuration
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+
       - name: Validate preview entry point
         run: |
           test -s index.html
