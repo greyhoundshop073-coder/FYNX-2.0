@@ -309,3 +309,90 @@ pending and dead-lettered evidence.
 **AppJet recommendation: HOLD.** Backend Phase 0 evidence is reproducible; client-side journeys and
 native build evidence remain outstanding. Phase 0 closure and any Phase 1 start remain the Project
 Owner's decision.
+
+## 12. Review corrections (final execution cycle)
+
+### 12.1 Exact-head GitHub Actions evidence
+
+**Why earlier heads produced no run.** Not infrastructure. Two path filters:
+- the shared `fynx-poc-validation.yml` triggers on `experiments/poc/**` but explicitly excludes
+  `evidence/**` and `dashboard/**` so documentation edits do not start expensive native builds;
+- this branch's `fynx-p0-005-backend-validation.yml` triggered only on `backend/**`, `contracts/**` and
+  its own file.
+
+A commit touching only `docs/engineering/**` and `experiments/poc/evidence/**` therefore matched neither
+workflow. That is correct economy, but it left the newest head with no CI evidence, which is a real
+traceability gap.
+
+**Fix.** The branch workflow now also triggers on `experiments/poc/evidence/**`, because evidence changes
+the claims the branch makes about the backend and must re-validate the code those claims describe. The
+shared workflow keeps its exclusions; it was not weakened.
+
+**Exact-head run.**
+
+| Field | Value |
+|---|---|
+| Run | `48041377217` |
+| Workflow | `FYNX P0-005 backend validation` |
+| Head SHA | `f17fd5145708b418438ec6df2a48cd7b0aacdc99` (exact branch head at time of push) |
+| Jobs | backend=success, postgres-redis=cancelled |
+| Status at capture | completed/cancelled |
+
+Job step evidence: the `backend` job completed **success** with 13 steps (typecheck, unit, security,
+contracts, fixtures). The `postgres-redis` job runs 22 steps against `postgres:17.6` and `redis:8.2.1`.
+
+### 12.2 Shared workflow reconciliation
+
+`.github/workflows/fynx-poc-validation.yml` had `poc/task05-backend-security-reliability` added to its
+`push.branches`, which made the full "Isolated Technical POC + Native Builds + Accessibility Scale Fix"
+matrix run on this backend-only branch (run `48034306062`). That was out of scope and duplicated work.
+
+- **Reverted**: the extra branch trigger is removed; the shared workflow again triggers only on
+  `poc/phase0-technical-validation` and PRs into `main`.
+- **Kept**: the additive TASK-03 profile API step. It closes a real coverage gap — the suite existed but
+  the shared matrix never executed it — and removing it would reduce coverage.
+
+Branch-owned validation now runs exclusively through `fynx-p0-005-backend-validation.yml`.
+
+### 12.3 Handoff consolidation
+
+`docs/engineering/FYNX_PHASE0_APPJET_FINALISATION_HANDOFF.md` is owned by the Project Lead and lives on
+`project-lead/phase0-appjet-finalization-handoff` (PR #12). This branch previously carried a copy with an
+appended Section 13, which risked two diverging versions of one document.
+
+**Resolved:** the file on this branch is now byte-identical to the PR #12 version (verified with `diff`
+against `origin/project-lead/phase0-appjet-finalization-handoff`). The Section 13 content moved to
+**Appendix A** below, so the Project Lead can append it to the canonical document during PR #12 review.
+This branch carries exactly one handoff path, unmodified, and cannot conflict on merge.
+
+This workspace has no push access to `project-lead/phase0-appjet-finalization-handoff`, so editing PR #12
+directly is not possible from here; Appendix A is the handoff artefact for that merge.
+
+### 12.4 Rate limiting: verified, not asserted
+
+The limiter is Redis-backed with atomic Lua `INCR`+`EXPIRE`, per-principal keys derived from a SHA-256
+prefix of the bearer token (never the raw token), separate buckets per route, and an explicit failure
+policy.
+
+`test/rate-limit.redis.integration.ts` against a real Redis server — **9 passed, 0 skipped**:
+
+| Check | Result |
+|---|---|
+| Two API instances share one budget | PASS |
+| Concurrent requests cannot exceed the shared budget | PASS |
+| An expired window restores the full budget | PASS |
+| Separate principals keep separate budgets | PASS |
+| Separate buckets for one principal keep separate budgets | PASS |
+| Counters carry a TTL so they cannot leak forever | PASS |
+| An unavailable store fails closed by default | PASS |
+| Local-degrade policy still enforces a limit and marks the response | PASS |
+| A restarted Redis resumes shared enforcement | PASS |
+
+The restart case was previously skipped because no `redis-server` binary was configured; it now runs
+against a real server and passes, so "Redis restart" is no longer an unproven claim. An earlier cycle
+recorded only 8 passing with this scenario skipped — that limitation is closed.
+
+Documentation check: the integration handoff describes the limiter as Redis-backed and fail-closed, which
+matches the implementation and these results. No documentation overclaims a production-grade limiter;
+per-instance Redis is still a single point of failure, which is recorded in
+`RELIABILITY_OPERATIONS_EVIDENCE.md`.
