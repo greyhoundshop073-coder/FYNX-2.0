@@ -943,7 +943,7 @@ Initial/loading; populated; empty; partial; error/retry; offline/stale; permissi
 
 This is Phase 0 product/legacy/UX reconciliation. It does not authorize production app implementation or live payments.
 
-Phase 0 must finish evidence-based route and journey reconciliation, legacy behavior classification, technical POC review and external dependency identification. Phase 1 then expands every feature and route into the final approved blueprint, closes product decisions, assigns owners and acceptance criteria, and obtains Project Owner approval before production foundation work.
+Phase 0 must finish evidence-based route and journey reconciliation, legacy behavior classification, technical POC review and external dependency identification. Track all nine Phase 0 tasks and their evidence in the [Phase 0 Master Deliverable and Exit Register](research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md). Phase 1 then expands every feature and route into the final approved blueprint, closes product decisions, assigns owners and acceptance criteria, and obtains Project Owner approval before production foundation work.
 
 No item is GREEN because it appears in this document. GREEN requires the implementation, real journey, backend behavior, security, tests, CI and device evidence required by the governing engineering rules.
 
