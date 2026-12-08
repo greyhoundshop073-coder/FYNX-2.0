@@ -296,3 +296,16 @@ Expo App.tsx and Flutter main.dart remain local deterministic mock test harnesse
 ### 13.5 Consolidated recommendation
 
 **HOLD.** The latest backend, mobile candidate and two-parent integration workflows pass on their exact heads. Native Android/iOS simulator builds are separately proven on unchanged mobile source. However, cross-layer client journeys remain unconnected, physical-device/performance/OS-accessibility evidence remains incomplete, P0-002/P0-003/P0-007 decisions are open and the candidate requires draft PR review and Project Owner acceptance. Phase 0 remains active and unclosed.
+
+
+---
+
+## 14. Draft integration PR event recheck — 2026-12-08T11:20Z
+
+Draft PR #17 is open against poc/phase0-technical-validation at head 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b.
+
+- POC PR-event Run [#291 / 48048253504](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48048253504): SUCCESS for backend, Expo, Flutter and PostgreSQL/Redis jobs. Native jobs were SKIPPED by design because the branch's native build conditions target the original POC branch only.
+- P0-005 backend PR-event Run [#92 / 48048253515](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48048253515): SUCCESS for backend and PostgreSQL/Redis jobs.
+- GitHub currently reports PR #17 mergeable=true. It remains draft/unmerged and targets only the isolated POC branch.
+- Earlier PR #3 body text stating the PR-triggered workflows were still queued is superseded by these exact completed results.
+- This confirms repeatable configured CI on the candidate PR event. It does not upgrade the mobile mock client to API-backed journeys, prove physical handset/iPhone acceptance or close the accessibility/performance and compliance gates.
