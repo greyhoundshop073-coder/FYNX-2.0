@@ -724,3 +724,21 @@ This section supersedes earlier run/branch snapshots where they differ. It does 
 
 **Phase 0 recommendation remains HOLD.** The backend and native build evidence are stronger than the earlier snapshot, but build artifacts do not replace physical-device/user-journey evidence, architecture/product decisions, compliance ownership or cross-workstream integration. Only the Project Owner can close Phase 0.
 
+
+
+### 16.5 Superseding AppJet exact-head re-check — 2026-12-08 11:01 UTC
+
+This addendum supersedes Section 16.1's outstanding discrepancy list where newer exact evidence resolves the issue. It does not replace the ownership boundaries or close Phase 0.
+
+- **Current dedicated backend branch:** poc/task05-backend-security-reliability.
+- **Current exact HEAD:** a31392f8d7cd510e05e23b38dc78a4005484d019 (five commits after the Section 16.1 snapshot ed8269f3d4cb6ffdbc6457eb2a3d0f08a09bc2dc).
+- **Exact-head run:** [#89 / 48045244587](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48045244587) — **SUCCESS**. Both backend and postgres-redis jobs completed successfully. The backend job passed dependency install, typecheck, unit, security, domain-contract and fixture checks. The PostgreSQL/Redis job completed its configured integration matrix.
+- **Rate limiting discrepancy RESOLVED:** dedicated workflow now explicitly runs npm run test:rate-limit; the exact-head Run #89 Redis-backed distributed rate-limit step completed successfully. The Redis integration is not being inferred from a source-level 9/9 statement.
+- **Backend review documentation discrepancy RESOLVED:** the backend review/integration documents now describe the Redis-shared limiter and its failure policy consistently with the current code and tests.
+- **Duplicate canonical handoff RESOLVED:** the backend branch removed its copy of this Project-Lead-owned handoff. PR #12 on project-lead/phase0-appjet-finalization-handoff remains the sole canonical copy.
+- **Shared workflow ownership discrepancy RESOLVED:** the unnecessary backend-branch trigger was reverted from shared .github/workflows/fynx-poc-validation.yml. Its additive TASK-03 test invocation remains; backend-specific validation runs through .github/workflows/fynx-p0-005-backend-validation.yml. The latter now triggers on evidence updates so a new evidence claim receives exact-head validation.
+- **Expo boundary PRESERVED:** the compare from the Section 16.1 SHA to a31392f8 contains no Expo mobile package/lockfile or mobile implementation changes. The P0-005 AppJet work has not taken ownership of mobile client source.
+- **TASK-03 provenance reconciled:** PR #9's 12 commits are represented on this backend branch through merge commit 932341ff30932a8b2f89958c9101a652e4b1d8cb. Run #89 executed the PostgreSQL authenticated profile API suite successfully. PR #9 remains open/draft with its own branch and provenance; do not merge it a second time into another branch.
+- **Backend acceptance boundary:** this verifies the configured backend/security/reliability POC at exact SHA a31392f8. It does not prove mobile user journeys, production operations, legal/provider approval, production readiness or Phase 0 completion.
+
+**Updated P0-005 assessment:** BACKEND POC CI VERIFIED / CROSS-WORKSTREAM ACCEPTANCE PARTIAL. Keep the existing technical evidence and do not repeat the backend work. The consolidated Phase 0 readiness matrix and overall HOLD recommendation are recorded in PR #3's existing readiness and coordination documents.
