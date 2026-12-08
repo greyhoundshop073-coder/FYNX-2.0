@@ -119,6 +119,11 @@ jobs:
         run: npm run test:session-persistence
       - name: PostgreSQL session rotation, expiry and reuse-detection integration tests
         run: npm run test:session-rotation
+      # TASK-03 profile API suite. It was previously wired only into
+      # fynx-poc-validation.yml, which triggers on poc/phase0-technical-validation and
+      # therefore never ran on this branch — a green run here did not execute it.
+      - name: PostgreSQL authenticated TASK-03 profile API persistence and authorization tests
+        run: npx jest --runInBand --runTestsByPath test/profile.api.integration.spec.ts
       - name: Signed synthetic payment webhook and durable idempotency integration tests
         run: npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts
       - name: PostgreSQL double-entry ledger integrity integration tests
