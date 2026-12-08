@@ -742,3 +742,19 @@ This addendum supersedes Section 16.1's outstanding discrepancy list where newer
 - **Backend acceptance boundary:** this verifies the configured backend/security/reliability POC at exact SHA a31392f8. It does not prove mobile user journeys, production operations, legal/provider approval, production readiness or Phase 0 completion.
 
 **Updated P0-005 assessment:** BACKEND POC CI VERIFIED / CROSS-WORKSTREAM ACCEPTANCE PARTIAL. Keep the existing technical evidence and do not repeat the backend work. The consolidated Phase 0 readiness matrix and overall HOLD recommendation are recorded in PR #3's existing readiness and coordination documents.
+
+
+### 16.6 Latest exact-head acceptance and selective integration update — 2026-12-08 11:14 UTC
+
+This is the latest AppJet handoff checkpoint. It supersedes the exact-head pointer in 16.5. Section 16.5 remains as historical provenance for the earlier a31392f run.
+
+- **AppJet branch HEAD:** poc/task05-backend-security-reliability @ 47f15c652d9273eb29faef4162aeebdc5a1b12f8.
+- **Exact AppJet run:** [#90 / 48045898999](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48045898999) — SUCCESS. Both backend and postgres-redis jobs passed. The database job includes explicit Redis-backed distributed rate limiting, TASK-03 authenticated profile persistence/authorization, TASK-04 media, TASK-05 post publication and TASK-07 notification target contracts; messaging/outbox/reconnect, acting identity, Marketplace, session rotation, webhook ordering, ledger and queue-recovery checks also completed successfully.
+- The two commits after a31392f update the P0-005 workflow evidence trigger and backend integration handoff. No mobile Expo/Flutter source or mobile lockfile changed in this delta.
+- **Selective integration candidate:** integration/phase0-selective-2026-12-08 @ 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b. It is a two-parent commit preserving the POC/native source head 8a1dbb49ab8e7bca947a3d4994945b57f5adf465 and this AppJet head 47f15c652d9273eb29faef4162aeebdc5a1b12f8.
+- **Candidate POC run:** [#290 / 48047402112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402112) — SUCCESS for all executed jobs (backend, Expo, Flutter, PostgreSQL/Redis and queue benchmark). Native Android/iOS jobs were skipped by design on this branch; the unchanged mobile source has native build proof in PR #4 Run #289.
+- **Candidate backend run:** [#91 / 48047402273](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402273) — SUCCESS for both backend and postgres-redis jobs.
+- The original POC and AppJet branches remain unchanged; main remains unchanged. No force-push or wholesale merge was performed. The candidate must be reviewed through a draft PR targeting the POC branch only, not main.
+- **Scope boundary remains:** Expo and Flutter mobile clients are still local deterministic mocks with no API calls. Green backend suites do not prove the mobile user journeys are connected, nor do they certify physical device, OS accessibility, performance, legal/provider or production readiness. TASK-01–12 cross-layer acceptance and the P0-001–009 HOLD recommendation are in the existing PR #3 readiness/coordination records.
+
+**Updated P0-005 result:** backend POC CI verified on AppJet's exact head and on the two-parent integration candidate. Backend implementation ownership remains AppJet's. No repeated backend implementation work is requested from the cross-workstream integration executor.
