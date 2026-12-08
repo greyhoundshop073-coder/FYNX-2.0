@@ -290,3 +290,37 @@ The authoritative record is the Actions tab for that branch.
 9. Page message history with `afterId`; never re-request the whole history on reconnect.
 10. Treat 403 as an authorization outcome to display, not a transient error to retry.
 11. Expect `synthetic: true` everywhere and do not surface POC data as real.
+
+---
+
+## 10. Exact-head CI evidence — distributed rate limiting
+
+Recorded 2026-12-08 on `poc/task05-backend-security-reliability`.
+
+| Item | Value |
+| --- | --- |
+| Head commit | `a31392f8d7cd510e05e23b38dc78a4005484d019` |
+| Workflow | **FYNX P0-005 backend validation** (`fynx-p0-005-backend-validation.yml`) |
+| Run | **48045244587** |
+| Result | **completed / success** |
+| Jobs | `backend` → success; `postgres-redis` → success |
+| Rate-limit step | step 16, "Redis-backed distributed rate limiting integration tests" → **success** |
+| Store discovery step | step 15, "Locate a redis-server binary for the restart-recovery scenario" → **success** |
+| Services | `postgres:17.6`, `redis:8.2.1`; `REDIS_URL=redis://127.0.0.1:6379`; Node `22.18.0` |
+| Local equivalent | `npm run test:rate-limit` → **9 passed, 0 skipped** |
+
+**What this proves.** The shared-budget claim in §5 and in the G-1 row is CI-evidenced, not unit-mocked: the
+suite ran in the same job as the real `redis:8.2.1` service, after `npm ci`, and the step's success is the
+suite's exit status — the suite exits non-zero when no Redis is reachable, so a misconfigured job fails
+instead of passing quietly.
+
+**Honest scope of the CI claim.** The run/job/step conclusions above come from the GitHub Actions API. The
+step's stdout was not retrievable in this environment (`gh` is unauthenticated here and log download needs
+credentials), so this document does not assert the per-check output of the CI run. Two consequences: the
+restart-recovery check executes only when the runner exposes a `redis-server` binary (step 15 reports which
+case applied; otherwise the suite marks that single check SKIP), and the per-check pass list is evidenced by
+the local run above, where a binary was present and all nine checks passed.
+
+**Scope of CI for rate limiting.** The shared workflow `fynx-poc-validation.yml` was returned to its owner's
+version, so the branch workflow is the only place this suite runs. That is intentional: the shared workflow
+belongs to the Phase 0 technical validation workstream and triggers on `poc/phase0-technical-validation`.
