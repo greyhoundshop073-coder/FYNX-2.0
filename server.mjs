@@ -336,6 +336,7 @@ ${sections.join('\n')}`;
 function resolveTarget(pathname) {
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { return null; }
+  if (decoded.split(/[\\\\/]+/).includes('..')) return null;
   const normalised = path.normalize(decoded).replace(/^([/\\])+/, '');
   const target = path.join(ROOT, normalised);
   if (target !== ROOT && !target.startsWith(ROOT + path.sep)) return null;
