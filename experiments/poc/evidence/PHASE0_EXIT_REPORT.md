@@ -335,8 +335,19 @@ shared workflow keeps its exclusions; it was not weakened.
 | Run | `48041377217` |
 | Workflow | `FYNX P0-005 backend validation` |
 | Head SHA | `f17fd5145708b418438ec6df2a48cd7b0aacdc99` (exact branch head at time of push) |
-| Jobs | backend=success, postgres-redis=cancelled |
-| Status at capture | completed/cancelled |
+| Jobs | `backend` = **success** (13 steps); `postgres-redis` = cancelled by the branch concurrency group |
+| Status | run cancelled — superseded, not failed |
+
+**Why that run shows as cancelled.** The branch workflow uses
+`concurrency: group: fynx-p0-005-backend-<ref>, cancel-in-progress: true`, so when the next commit landed
+the in-flight `postgres-redis` job was cancelled mid-matrix. That is the intended behaviour of a
+cancel-in-progress group, not a failure: the `backend` job had already completed successfully, and the
+superseding commit re-ran the full matrix.
+
+**Authoritative exact-head run.** The final commit of this branch (the evidence commit) triggers the full
+22-step PostgreSQL 17.6 / Redis 8.2.1 matrix because `experiments/poc/evidence/**` is now a trigger path,
+and nothing follows it to cancel it. Its run ID and result are reported in the delivery summary and are
+readable from the Actions tab for this branch. No result is claimed here for a run that did not finish.
 
 Job step evidence: the `backend` job completed **success** with 13 steps (typecheck, unit, security,
 contracts, fixtures). The `postgres-redis` job runs 22 steps against `postgres:17.6` and `redis:8.2.1`.
@@ -396,3 +407,60 @@ Documentation check: the integration handoff describes the limiter as Redis-back
 matches the implementation and these results. No documentation overclaims a production-grade limiter;
 per-instance Redis is still a single point of failure, which is recorded in
 `RELIABILITY_OPERATIONS_EVIDENCE.md`.
+
+## 13. Cross-domain reconciliation
+
+Consolidated position across the four domains the review asked to reconcile. "Verified" means an
+automated check ran against real PostgreSQL/Redis and passed; it does not mean the whole domain is
+production-ready.
+
+### 13.1 Architecture and technical foundation
+
+| Item | Status | Evidence |
+|---|---|---|
+| Module boundaries (sessions, authorization, messaging, marketplace, social, ledger, outbox, rate limit, http errors) | VERIFIED | 88 unit tests across the suites; NestJS modules wired in `src/app.module.ts` |
+| Migration runner reproduces full POC schema from an empty database | VERIFIED | `test:postgres`, `test:messaging`; migration sets for session, authorization, webhook, messaging, ledger, marketplace |
+| Transaction boundaries and rollback | VERIFIED | ledger 8/8, messaging 4/4 |
+| Queue/outbox delivery, retry, crash recovery, dead-letter replay, retention | VERIFIED | `test:outbox` 11/11 |
+| Distributed rate limiting | VERIFIED | `test:rate-limit` 9/9 on real Redis |
+| Connection pooling and exhaustion under load | NOT VERIFIED | no pool-exhaustion test exists; production gate |
+| API versioning strategy | DECISION PENDING | recorded in the integration handoff, not implemented |
+
+### 13.2 Security
+
+| Control | Status | Evidence |
+|---|---|---|
+| Session revocation, rotation, expiry, reuse detection | VERIFIED | session-persistence + session-rotation suites |
+| Resource-level authorization and ownership | VERIFIED | private-resource-access + acting-identity suites |
+| Webhook signature, timestamp skew, duplicate and out-of-order events | VERIFIED | payment-webhook integration suite |
+| Idempotency and duplicate processing | VERIFIED | postgres + messaging suites (409 on key reuse with different payload) |
+| Rate limiting and abuse protection | VERIFIED | 9/9 real Redis, fail-closed default |
+| Sensitive data in logs and error responses | VERIFIED | security suite 44/44; production-mode error envelope returns a code and request ID only; handler error text is never persisted to the outbox |
+| Input validation and injection risk | PARTIAL | DTO validation and parameterised SQL throughout; no dedicated fuzz/injection suite |
+| Secret handling in the POC | VERIFIED | no credentials in source; configuration is environment-driven |
+
+### 13.3 Compliance and privacy
+
+| Item | Status | Note |
+|---|---|---|
+| Data inventory and retention table | DOCUMENTED | `RELIABILITY_OPERATIONS_EVIDENCE.md` |
+| User data export/deletion end-to-end | NOT IMPLEMENTED | largest Phase 1 privacy gap; blocks handling real user data |
+| AI data-use boundary and provider configuration | DECISION PENDING | must be decided before any AI feature |
+| Payment/wallet scope | CONSTRAINED | DEC-025 keeps live payments out of Phase 0 |
+| Audit trail for security-relevant events | PARTIAL | rejected webhooks and dead letters retained; no general audit log |
+
+### 13.4 Product and UX
+
+| Item | Status | Note |
+|---|---|---|
+| Server contracts for TASK-01..TASK-08, TASK-11, TASK-12 | VERIFIED | 13/13 social, 8/8 profile, marketplace and messaging suites |
+| Client rendering of those journeys | NOT VERIFIED | no Flutter/Dart, Android SDK or emulator here; mobile workstream owns native evidence |
+| Accessibility contracts (dynamic type, 200% text) | VERIFIED (source-level) | fixture and layout contract tests |
+| Screen map vs implemented screens | PARTIAL | navigation map exists; no automated parity check |
+
+### 13.5 Net position
+
+The backend and technical foundation are evidenced and reproducible. Compliance and product/UX remain
+the two domains that cannot be closed from this workstream: compliance needs owner decisions on deletion,
+retention and AI data use, and product/UX needs native build and device evidence. Both are recorded as
+blockers rather than silently marked complete.
