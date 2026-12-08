@@ -17,6 +17,8 @@ import { MessagingService } from './messaging.service';
 import { OutboxDispatcher } from './outbox-dispatcher.service';
 import { PostgresPoolService } from './postgres-pool.service';
 import { SessionService } from './session.service';
+import { SocialController } from './social.controller';
+import { SocialService } from './social.service';
 import { PrivateResourceAccessService } from './private-resource-access.service';
 import { RateLimitGuard, RateLimiter } from './rate-limit';
 import { ApiExceptionFilter } from './http/api-errors';
@@ -33,6 +35,7 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
     MarketplaceController,
     PaymentWebhookController,
     ProfileController,
+    SocialController,
   ],
   providers: [
     SessionService,
@@ -44,6 +47,7 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
     MarketplaceService,
     PaymentWebhookService,
     ProfileService,
+    SocialService,
     RateLimiter,
     // Every route is rate limited by default; sensitive handlers tighten the
     // bucket with @RateLimit(...). The error filter guarantees one envelope for
