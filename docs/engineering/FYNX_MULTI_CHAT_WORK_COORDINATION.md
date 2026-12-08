@@ -607,3 +607,65 @@ TASK-01/03/04/05/06/07/08/09/11 have server-side evidence from AppJet's latest b
 - No original branch was moved or rewritten; main was not changed; no PR was merged.
 
 **Updated P0-008:** INTEGRATION CANDIDATE AND CONFIGURED CI VERIFIED; HUMAN REVIEW OPEN. It is not a Project Owner approval or phase transition. Overall recommendation remains **HOLD**.
+
+---
+
+## FYNX PHASE 0 | FYNX-P0-008 | Live reconciliation refresh — 2026-12-08 21:xx WAT
+
+This addendum supersedes the 11:20Z PR #17 checkpoint where later repository activity is available. It does not close Phase 0 or transfer specialist ownership.
+
+### Current verified project state
+
+- Active roadmap remains **Phase 0 — Product Discovery and Technical Validation** under DEC-029. DEC-025 continues to prohibit production implementation and POC merge to `main`. No Project Owner Phase 0 exit approval or Phase 1 start is recorded.
+- PR #1 remains draft/open at `6eff20ea9e92c51111e66a828cb6b6f43c4441fb`; its latest Product/UX ownership acknowledgment and full TASK-to-route/UX crosswalk are still outstanding.
+- PR #2 remains draft/open at `9ef3088c268936917d1c489cafa056740cb73b9b`; Architecture/Security has corrected its Section 7 mapping to consume TASK-01–TASK-12. P0-003 decisions and P0-007 external compliance approvals remain open.
+- PR #3 remains draft/open at `ebd736a696368af52fe539c8c06dd538ec25b025`; its PR-event governance run #130 / `48048671844` completed successfully on merge ref `f6e7821e8d6e861acacbd8c90d91092afa388656`.
+- PR #4 remains draft/open at `8a1dbb49ab8e7bca947a3d4994945b57f5adf465`; exact-head Run #289 / `48034477813` completed all six jobs successfully, including Expo, Flutter, Postgres/Redis, native Android release and iOS simulator builds. It remains a divergent POC branch; no wholesale integration or merge to main.
+- PR #8 remains draft/open at `4918a5c8758671139c19bb82e521917090720846`. Its verified diff corrects the broken relative links in `FYNX_READ_FIRST.md` and appends an audit status update. Main is not repaired until Project Lead review and merge.
+- PR #9 remains draft/open at `3bef8cabb2845c313eb26bc721489029c7a703d8`; TASK-03 implementation is already represented on the AppJet/backend branch by merge commit `932341ff30932a8b2f89958c9101a652e4b1d8cb`. Do not re-integrate those commits.
+- PR #10 visual preview remains draft/open at `c99a4b72b0ec5f9d796e3e7acf98579de3e74391`; it is not native-device evidence.
+- PR #11 AppJet documentation hardening remains draft/open at `e8887e3f680146f2de9606467223c168324d05b7`; keep it separate from the one canonical Project Lead AppJet handoff in PR #12.
+- PR #12 remains draft/open at `a532bc4b20c7de36d820950bc83ed7ab00f30f46`; it is the sole canonical AppJet handoff. Latest Section 16.7 points to PR #17 exact-head runs.
+- PR #14 native/device handoff remains draft/open at `b3196d6a97f6df203c499beed86c1dbe0f37596e`; Run #289 native build success is recorded, but physical device, accessibility and profiler evidence are not supplied.
+- PR #15 was converted back to draft in this session. Its Flutter iOS simulator Release-mode workflow proposal is superseded; the corrected POC Debug simulator build is part of Run #289. Keep PR #15 unmerged and as provenance until owner disposition.
+- PR #16 is a Phase 1 planning artifact only; its draft status does not activate Phase 1.
+- PR #17 remains draft/open against `poc/phase0-technical-validation`, not main, at candidate `95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b`. It preserves POC and AppJet branches as two parents. Runs #290/#91 (push) and #291/#92 (PR event) all succeeded on the candidate; native jobs were skipped on PR-event Run #291 by branch policy, so native success remains Run #289. Mobile clients remain local-only mocks.
+- PR #18 remains draft/open and is the Project Lead's connected product/visual-reference/route/Phase 0 exit-register consolidation. Its latest original head `2950fd4d3044afde9685e1ceaa87976567766ccc` passed governance PR-event Run #190 / `48129158914` on merge ref `72f47015d748899649f958038264864c4421be2c`, all five steps successful. That run validated governance/document presence and phase traceability only.
+
+### Project Lead integration completed in this refresh
+
+- The PR #3 legacy-to-feature traceability appendix was missing from PR #18's newer Feature Register, which otherwise included ADM-004/ADM-005 and the new route crosswalk. This overlapping-file conflict has been reconciled on PR #18's existing branch (no main change):
+  - Feature Register integration commit: `c79c740af0d14634d442b0b79f58a3a6426e684c`.
+  - Preserved ADM-004/ADM-005 and PR #18's route crosswalk.
+  - Updated the old Home/Chat/Friends/Marketplace/More legacy navigation disposition to reflect current agreed DEC-010/DEC-030 navigation (Home/Discover/Create/Messages/Me; Marketplace within Discover; Seller Centre within Marketplace).
+  - Updated the admin traceability row to include ADM-001–ADM-005 and DEC-039's Owner Admin.
+- The existing `docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md` on the same PR #18 branch received a live evidence refresh and task/owner action matrix:
+  - Exit register update commit: `17f39ee2bce3c7157996d0e000e316bf5e9b2ec3`.
+  - Adds fresh PR dispositions, exact run IDs and skipped-job distinctions, current P0-001–P0-009 statuses, owner-specific acceptance needs, and HOLD recommendation.
+  - The newly changed PR #18 files still require their own exact-head governance CI. Prior Run #190 must not be carried forward to these new commits.
+
+### Current task disposition
+
+| Task | Status after this refresh | Key acceptance still open |
+|---|---|---|
+| P0-001 | PARTIAL | Product/UX and Architecture must confirm legacy/user requirement mapping; ensure all Project Owner corrections map to existing feature IDs/routes; Project Owner scope acceptance. |
+| P0-002 | PARTIAL | Product/UX acknowledgment and route/user-task crosswalk; no real usability sessions/device UX evidence. Five-tab decision is now reflected in PR #18. |
+| P0-003 | PARTIAL | Explicit evidence-backed mobile/backend/toolchain recommendation or deferral, module/data/API/event ownership, realtime/media/search/notifications and operational decision matrix. |
+| P0-004 | PARTIAL | Expo and Flutter remain local mock clients; no completed equivalent API-backed TASK-01–12 mobile journeys, device acceptance, or three consecutive clean platform builds. |
+| P0-005 | BACKEND POC CI VERIFIED; ACCEPTANCE PARTIAL | Backend and PostgreSQL/Redis assertions passed on AppJet Run #90 and PR #17 Run #92; inspect remaining DEC-025 reliability gates including process/dependency failures, dead-letter and backup/restore. |
+| P0-006 | PARTIAL / DEVICE OPEN | Physical OPPO A5 CPH2727 (or documented representative device), exact OS/build and profiler/runtime screenshots; OS screen-reader, text scale, keyboard/focus, contrast evidence. |
+| P0-007 | SCREENING DELIVERED / EXTERNAL GATES OPEN | Named accountable owners and dated evidence for jurisdiction, entity, age, privacy/DCPMI/DPIA/DPO, E2EE, retention/deletion, transfers, store billing, provider/vendor terms, wallet model and moderation operations. External qualified counsel/DPO/provider/store review required. |
+| P0-008 | PARTIAL | PR #17 provenance/review, Product/UX acknowledgement, Architecture final handoff, PR #8 link-fix review, PR #9/#15 owner dispositions and exact-head verification of PR #18 updates. |
+| P0-009 | OPEN — LAST TASK | Run only after P0-001–008 pass review; publish GO/HOLD/NO-GO; wait for explicit Project Owner approval. |
+
+### Named ownership and exact handoff requests
+
+1. **Product/UX owner — PR #1:** acknowledge that Product/UX owns user-task wording, user goals, route/screen semantics, user-visible states and UX acceptance; API/server/auth/security mechanisms are Architecture dependencies. Provide the TASK-01–12-to-screen/route/UX matrix and update the shared script header to record the Project Lead's approval of the script separately from draft route-proposal status.
+2. **Architecture/Security/Compliance owner — PR #2:** provide final P0-003 comparison/decision disposition, exact stable toolchain evidence, module/data/API/event ownership and untested reliability gates. For every remaining COM/CMP obligation, name the accountable owner/role, required evidence, dependency and due date without inventing legal/provider approval.
+3. **AppJet/backend owner — PR #12:** preserve the verified backend head/run; close remaining technical failure/recovery evidence in its assigned scope only. Do not repeat already-passing TASK-03 or duplicate code.
+4. **Native/mobile verification owner — PR #14:** install and exercise the existing native artifacts on actual devices; supply task ID, commit/build SHA, model, OS/build, screen/density/font/navigation details, raw screenshots/recordings, profiler traces and OS accessibility outcomes. Build-only CI is not device acceptance.
+5. **Project Lead — PR #3/#8/#17/#18:** review PR #8 link correction; review PR #17 two-parent provenance and candidate diff; accept/reconcile PR #18 product register with PR #3 legacy appendix; verify exact-head CI. Do not merge POC to main.
+6. **Project Owner plus qualified external advisers/providers:** select launch market/entity/audience and approve consequential product/commercial decisions; obtain qualified legal/DPO findings and written provider/store approvals before relevant capability activation; approve Phase 0 exit only after the evidence gate.
+
+**Current recommendation: HOLD.** This addendum preserves history and records actual changes. It does not make any task complete merely because the records are now better organized.
+
