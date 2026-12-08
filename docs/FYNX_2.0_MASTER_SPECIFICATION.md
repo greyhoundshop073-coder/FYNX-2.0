@@ -46,7 +46,7 @@ Every feature needs: ID, user problem, target persona, entry points/screen place
 
 
 ## Connected screen and journey specification
-The detailed screen-by-screen layout, button contracts, route catalogue, cross-domain journeys and legacy Marketplace behavior are consolidated in [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md). The 20 selected visual references are a reference catalogue, not the complete route inventory or proof of implementation.
+The Phase 0 route/journey and screen reference baseline is consolidated in [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md). Phase 0 task ownership, evidence and exit criteria are tracked in the [Phase 0 Master Deliverable and Exit Register](research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md). The 20 selected visual references and 177-entry working route/surface catalogue are planning inputs, not proof that every route has its full Phase 1 implementation specification.
 
 ## Agreed navigation and Marketplace placement
 The primary bottom navigation is Home | Discover | Create | Messages | Me. Marketplace is a prominent destination within Discover and is also reachable from Home product cards and shop/profile links; it is not a sixth tab. Seller Centre is a role-aware workspace inside Marketplace, not a bottom tab. Notifications opens from the Home header bell. The cart/bag action opens Cart, not Marketplace.
