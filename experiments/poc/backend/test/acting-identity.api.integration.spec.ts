@@ -242,6 +242,41 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     }
   });
 
+  it('serializes personal identity selection against concurrent session revocation', async () => {
+    const revocation = await pool.connect();
+    const rawToken = 'demo-token-user-a';
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    let selectionPromise: Promise<Response> | undefined;
+    let committed = false;
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false`,
+        [tokenHash],
+      );
+      selectionPromise = request('POST', '/poc/acting-identity', rawToken, { type: 'personal' });
+      let waiting = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const result = await pool.query(
+          `SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+           AND query ILIKE '%FOR SHARE%' AND query ILIKE '%fynx_poc_sessions%'
+           AND pid <> pg_backend_pid() LIMIT 1`,
+        );
+        if (result.rowCount === 1) { waiting = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waiting).toBe(true);
+      await revocation.query('COMMIT');
+      committed = true;
+      expect((await selectionPromise).status).toBe(401);
+    } finally {
+      if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
+      await selectionPromise?.catch(() => undefined);
+      revocation.release();
+    }
+  });
+
   it('rejects malformed identity selection requests', async () => {
     expect((await request('POST', '/poc/acting-identity', 'demo-token-user-a', {
       type: 'shop',
