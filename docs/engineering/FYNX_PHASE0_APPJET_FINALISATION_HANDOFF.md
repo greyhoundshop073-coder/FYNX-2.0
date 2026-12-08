@@ -758,3 +758,19 @@ This is the latest AppJet handoff checkpoint. It supersedes the exact-head point
 - **Scope boundary remains:** Expo and Flutter mobile clients are still local deterministic mocks with no API calls. Green backend suites do not prove the mobile user journeys are connected, nor do they certify physical device, OS accessibility, performance, legal/provider or production readiness. TASK-01–12 cross-layer acceptance and the P0-001–009 HOLD recommendation are in the existing PR #3 readiness/coordination records.
 
 **Updated P0-005 result:** backend POC CI verified on AppJet's exact head and on the two-parent integration candidate. Backend implementation ownership remains AppJet's. No repeated backend implementation work is requested from the cross-workstream integration executor.
+
+
+### 16.7 Integration PR event verification — 2026-12-08 11:20 UTC
+
+The isolated integration candidate described in 16.6 is now under draft review as PR #17:
+https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/17
+
+- PR base: poc/phase0-technical-validation.
+- PR head: integration/phase0-selective-2026-12-08 @ 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b.
+- The commit preserves the POC head and AppJet head as its two parents; original refs remain unchanged.
+- Pull-request POC workflow Run #291 / 48048253504 completed SUCCESS for backend, Expo, Flutter and PostgreSQL/Redis; native build jobs skipped under the intended native-build branch restriction.
+- Pull-request backend workflow Run #92 / 48048253515 completed SUCCESS for backend and PostgreSQL/Redis.
+- GitHub reports the PR mergeable at metadata level. It remains draft and unmerged. No changes were made to main.
+- No end-to-end client/server integration is implied: Expo and Flutter remain local deterministic mocks with no API calls. Physical-device and OS accessibility/performance acceptance remain open.
+
+This confirms the PR-level CI checks repeat the candidate push validation. It does not constitute Phase 0 closure, production readiness or Project Owner approval.
