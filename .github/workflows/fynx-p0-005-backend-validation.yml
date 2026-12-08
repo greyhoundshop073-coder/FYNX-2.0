@@ -161,6 +161,8 @@ jobs:
         run: npm run test:social
       - name: Signed synthetic payment webhook and durable idempotency integration tests
         run: npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts
+      - name: PostgreSQL migration upgrade, idempotency, rollback and constraint integration tests
+        run: npm run test:migrations
       - name: PostgreSQL double-entry ledger integrity integration tests
         run: npm run test:ledger
       - name: Queue retry and worker-recovery integration tests
