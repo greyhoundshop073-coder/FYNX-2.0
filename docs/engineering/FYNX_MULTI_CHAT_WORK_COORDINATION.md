@@ -533,3 +533,61 @@ Scope: static review of the isolated POC and governing documents; not a penetrat
 5. **Project Lead integration:** produce a reviewed file-level branch/provenance map before any code convergence; update PR #4/PR #9/PR #14 evidence references only after rechecking exact heads. Keep all PRs draft unless a separate approval says otherwise.
 
 **Consolidated recommendation:** **HOLD**. Backend POC CI and native build CI are green on separate exact heads; the approved user-task outcomes are not yet proven end-to-end, physical device/accessibility/performance evidence is incomplete, product/architecture/compliance decisions remain open and PR #4 still requires safe selective integration. Phase 0 remains active and unclosed.
+
+
+---
+
+## FYNX PHASE 0 | FYNX-P0-008 | Selective integration exact-head result — 2026-12-08T11:14Z
+
+This is the current live-state correction to the 11:03Z reconciliation above. Historical SHA/run values remain as provenance; this section supersedes them for current status.
+
+### 1. Latest exact source heads and CI
+
+| Branch / workstream | Exact head | Run evidence | Result |
+|---|---|---|---|
+| poc/phase0-technical-validation | 8a1dbb49ab8e7bca947a3d4994945b57f5adf465 | [#289 / 48034477813](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813) | Six jobs passed, including native Android release builds and iOS simulator builds. Artifacts Android [16155987563](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16155987563), iOS simulator [16156832646](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48034477813/artifacts/16156832646). |
+| poc/task05-backend-security-reliability | 47f15c652d9273eb29faef4162aeebdc5a1b12f8 | [#90 / 48045898999](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48045898999) | Backend and PostgreSQL/Redis jobs passed; rate limiting, profile, media/post/notification, webhook, ledger and queue test steps passed. |
+| integration/phase0-selective-2026-12-08 | 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b | POC [#290 / 48047402112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402112); backend [#91 / 48047402273](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48047402273) | Both workflows passed. Run #290: backend, Expo, Flutter, Postgres/Redis and queue benchmark successful; native jobs skipped by their intended branch condition. Run #91: backend and PostgreSQL/Redis both successful. |
+
+### 2. Two-parent integration candidate
+
+- New isolated branch: integration/phase0-selective-2026-12-08.
+- Merge commit: 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b.
+- Parent 1 is the POC/native head 8a1dbb49ab8e7bca947a3d4994945b57f5adf465.
+- Parent 2 is the latest AppJet backend head 47f15c652d9273eb29faef4162aeebdc5a1b12f8.
+- The POC side's unique change since common base is the shared POC workflow only. The integrated workflow preserves the successful iOS simulator Debug/no-codesign command and native build trigger; both existing POC and candidate branch builds are kept controlled. The dedicated P0-005 workflow was extended to validate the candidate push and a PR back to the POC base.
+- All AppJet backend code, migrations, tests and evidence remain in the candidate. No Expo/Flutter source, mobile lockfiles, user-task wording or original source branch heads were changed.
+- Branch comparison is now 148 AppJet commits ahead / four POC commits ahead from merge base 8f1a9edb5f7c8d31edaa85100086687ce20ef611. Relative to main: POC 214 ahead / 17 behind; AppJet 358 ahead / 17 behind. Both original lines are preserved.
+- Main remains unchanged. No PR or branch has been merged or force-pushed. Candidate awaits draft PR review against the POC base, not main.
+
+### 3. Existing governance/evidence docs refreshed
+
+- Existing Feature Register: commit ebf37f908bca74a570ed53e645160f4cbc4777b7; appended legacy-to-feature traceability mapping. P0-001 is IN REVIEW / PARTIAL; Product/UX and Architecture confirmation and Project Owner scope decision remain.
+- Readiness matrix: commit 8eaabba3c391c1695ccd8d8537534c0844d5334f; Section 18 gives latest branch heads, runs, P0 matrix, task-layer evidence and HOLD recommendation.
+- POC evidence update: commit 99df30a6d3b8c6ca3fe0ed733d30809cc5d525b8; Section 13 refreshes raw exact-head evidence.
+- AppJet canonical handoff PR #12: commit c92f55dcc0aed8310535e7652bb74d557b170e3a; Section 16.5 is the latest written addendum at that commit, but the newer AppJet run #90 / 47f15c6 is now captured in the PR #3 readiness/evidence/ledger. A further Section 16.6 update remains to be written to PR #12 to avoid stale latest pointer.
+
+### 4. Task and ownership status
+
+- P0-001: IN REVIEW / PARTIAL after existing Feature Register traceability addition; review/approval open.
+- P0-002: PARTIAL; Product/UX boundary acknowledgement still not received in PR #1 comments. Its user journeys/screens remain draft; five/six-tab and related route decisions open.
+- P0-003: PARTIAL; Architecture task mapping corrected, but key architecture decisions remain proposals.
+- P0-004: PARTIAL; native builds pass, but both clients are local mocks, no API-backed journey or platform UX equivalence is shown.
+- P0-005: BACKEND POC CI VERIFIED on branch 47f15c6 and integrated candidate 95f80c0. AppJet retains implementation ownership. No duplicate backend implementation is assigned to this integration task.
+- P0-006: native build matrix verified; physical device, task-level screenshots, profiling and OS accessibility remain partial/open.
+- P0-007: partial/gated pending qualified privacy/legal/platform/vendor/provider decisions.
+- P0-008: integration candidate and both configured workflows green; draft PR review and accepted provenance/conflict review remain.
+- P0-009: HOLD, not Phase 0 closure.
+
+TASK-01/03/04/05/06/07/08/09/11 have server-side evidence from AppJet's latest backend run and the integrated candidate run, but client cross-layer journeys remain partial because the Expo/Flutter app still contains no network calls. TASK-02 native navigation/back restoration and TASK-12 OS/device accessibility remain not verified. TASK-10 is a backend database property and its applicable PostgreSQL tests passed.
+
+### 5. Outstanding owners / exact acceptance needed
+
+1. Product/UX (PR #1): acknowledge boundary that UX owns task wording/journeys/screens/states, while mechanism-level API/server/auth/security statements are Architecture dependencies; confirm screen and navigation decisions. The Project Lead comment ID is 7514956939.
+2. Architecture/Security/Compliance (PR #2): retain corrected task map; identify named owner/evidence/decision for remaining architecture and COM-01–COM-12 open items. No legal conclusion is inferred.
+3. Mobile Native Verification (PR #14): provide real physical device/OS/build data, run task-level installed-build checks, capture screenshots, profile/performance trace and OS accessibility proof. Native build CI is not device acceptance.
+4. AppJet: no backend reimplementation requested. Preserve latest exact SHA 47f15c6 and Run #90; cross-workstream evidence only.
+5. Project Lead: open draft integration PR to poc/phase0-technical-validation with source provenance and exact runs; keep it unmerged pending review. Retain all source branches.
+6. Project Owner: only authority to approve transition; current recommendation is HOLD.
+
+**Current consolidated recommendation: HOLD.** All current backend and POC integration CI checks are green, and original native builds are green. But client journeys are local simulations, device/performance/accessibility evidence is incomplete, Product/UX/Architecture/compliance decisions remain open, and the selective integration PR requires review. Phase 0 is active and not closed.
