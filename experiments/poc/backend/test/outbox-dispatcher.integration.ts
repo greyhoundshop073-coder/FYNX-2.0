@@ -269,6 +269,51 @@ async function main() {
     assert.equal(afterDeadLetter.claimed, 0);
     process.stdout.write('PASS outbox poison handling: bounded retries, dead-letter exclusion and safe error code\n');
 
+    // Operator recovery: a dead letter must be visible, replayable once the
+    // defect is fixed, and never replayable after it has been acknowledged.
+    const deadLetters = await dispatcher.listDeadLetters();
+    assert.equal(deadLetters.length, 1);
+    assert.equal(deadLetters[0].eventKey, 'poison-event');
+    assert.equal(deadLetters[0].lastError, 'DELIVERY_FAILED');
+    assert.ok(deadLetters[0].deadLetteredAt);
+
+    assert.equal(await dispatcher.replayDeadLetter('poison-event'), true);
+    const replayState = await pool.query(
+      `SELECT attempts,dead_lettered_at,last_error,published_at
+       FROM ${q('outbox')} WHERE event_key='poison-event'`,
+    );
+    assert.equal(replayState.rows[0].attempts, 0, 'a replay must restore the full retry budget');
+    assert.equal(replayState.rows[0].dead_lettered_at, null);
+    assert.equal(replayState.rows[0].last_error, null);
+    assert.equal(replayState.rows[0].published_at, null);
+    const replayed = await dispatcher.dispatchBatch(idempotentSink, { limit: 1, maxAttempts: 2 });
+    assert.equal(replayed.delivered, 1, 'a replayed event must be delivered once the handler succeeds');
+    assert.equal(
+      await dispatcher.replayDeadLetter('poison-event'),
+      false,
+      'an acknowledged event must never be replayed: that would duplicate the business effect',
+    );
+    assert.equal(await dispatcher.replayDeadLetter('no-such-event'), false);
+    assert.equal((await dispatcher.listDeadLetters()).length, 0);
+    process.stdout.write('PASS outbox dead-letter replay: operator requeue restores the retry budget and refuses acknowledged or unknown keys\n');
+
+    // Retention: acknowledged rows past the window are purgeable, while pending
+    // and dead-lettered rows are retained because they are still actionable
+    // evidence.
+    await seed('retention-acknowledged');
+    await pool.query(
+      `UPDATE ${q('outbox')} SET published_at = now() - interval '2 days' WHERE event_key='retention-acknowledged'`,
+    );
+    await seed('retention-pending');
+    assert.equal(await dispatcher.purgeAcknowledgedDeliveries(86_400), 1);
+    const retained = await pool.query(
+      `SELECT event_key FROM ${q('outbox')}
+       WHERE event_key IN ('retention-acknowledged','retention-pending','poison-event')
+       ORDER BY event_key`,
+    );
+    assert.deepEqual(retained.rows.map((row) => row.event_key), ['poison-event', 'retention-pending']);
+    process.stdout.write('PASS outbox retention: acknowledged rows past the window purge while pending and dead-lettered rows are retained\n');
+
     process.stdout.write('POSTGRES_OUTBOX_DISPATCHER_RESULT=PASS\n');
   } finally {
     await pool.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`).catch(() => undefined);

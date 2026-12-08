@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { resolveWebhookMaxSkewSeconds } from '../src/invariants';
 
 describe('DEC-025 synthetic payment webhook signature and idempotency', () => {
   let app: INestApplication;
@@ -24,7 +25,7 @@ describe('DEC-025 synthetic payment webhook signature and idempotency', () => {
     pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication({ rawBody: true });
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = 'http://127.0.0.1:' + address.port;
   }, 20_000);
@@ -41,15 +42,37 @@ describe('DEC-025 synthetic payment webhook signature and idempotency', () => {
   beforeEach(async () => {
     await pool.query(`DELETE FROM public.fynx_poc_payment_webhook_events
       WHERE event_id LIKE 'webhook-test-%'`);
+    await pool.query(`DELETE FROM public.fynx_poc_payment_webhook_reference_state
+      WHERE reference LIKE 'POC-ORDER-%'`);
+    await pool.query(`DELETE FROM public.fynx_poc_payment_webhook_rejections
+      WHERE event_id LIKE 'webhook-test-%'`);
   });
 
-  function sign(rawBody: string): string {
-    return 'sha256=' + createHmac('sha256', secret).update(Buffer.from(rawBody, 'utf8')).digest('hex');
+  type SignedDelivery = { timestamp: string; signature: string };
+
+  const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+  /** Signs `${timestamp}.${rawBody}`, which is what the server verifies. */
+  function sign(rawBody: string, timestampSeconds = nowSeconds()): SignedDelivery {
+    const timestamp = String(timestampSeconds);
+    return {
+      timestamp,
+      signature:
+        'sha256=' +
+        createHmac('sha256', secret).update(`${timestamp}.${rawBody}`, 'utf8').digest('hex'),
+    };
   }
 
-  async function post(rawBody: string, signature?: string): Promise<Response> {
+  async function post(
+    rawBody: string,
+    delivery?: SignedDelivery | { signature: string; timestamp?: string },
+  ): Promise<Response> {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
-    if (signature) headers['x-fynx-poc-signature'] = signature;
+    if (delivery) {
+      headers['x-fynx-poc-signature'] = delivery.signature;
+      const timestamp = 'timestamp' in delivery ? delivery.timestamp : undefined;
+      if (timestamp) headers['x-fynx-poc-timestamp'] = timestamp;
+    }
     return fetch(baseUrl + '/poc/webhooks/payment', {
       method: 'POST',
       headers,
@@ -90,7 +113,7 @@ describe('DEC-025 synthetic payment webhook signature and idempotency', () => {
   it('rejects missing or invalid signatures without creating an event receipt', async () => {
     const body = validEvent('webhook-test-invalid-signature');
     expect((await post(body)).status).toBe(401);
-    expect((await post(body, 'sha256=' + '0'.repeat(64))).status).toBe(401);
+    expect((await post(body, { signature: 'sha256=' + '0'.repeat(64), timestamp: String(nowSeconds()) })).status).toBe(401);
     const stored = await pool.query(
       `SELECT count(*)::int AS count FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
       ['webhook-test-invalid-signature'],
@@ -176,5 +199,136 @@ describe('DEC-025 synthetic payment webhook signature and idempotency', () => {
       currency: 'NGN',
     });
     expect((await post(unsafe, sign(unsafe))).status).toBe(400);
+  });
+
+  it('records the verified signed timestamp and marks applied events', async () => {
+    const body = validEvent('webhook-test-signed-at');
+    const delivery = sign(body);
+    expect((await post(body, delivery)).status).toBe(201);
+    const stored = await pool.query(
+      `SELECT signed_at_ms, applied FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-signed-at'],
+    );
+    expect(stored.rowCount).toBe(1);
+    expect(Number(stored.rows[0].signed_at_ms)).toBe(Number(delivery.timestamp) * 1000);
+    expect(stored.rows[0].applied).toBe(true);
+  });
+
+  it('rejects an expired signed timestamp without touching receipt or ordering state', async () => {
+    const body = validEvent('webhook-test-expired');
+    const response = await post(body, sign(body, nowSeconds() - 3_600));
+    expect(response.status).toBe(401);
+
+    const receipts = await pool.query(
+      `SELECT count(*)::int AS count FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-expired'],
+    );
+    expect(receipts.rows[0].count).toBe(0);
+    const ordering = await pool.query(
+      `SELECT count(*)::int AS count FROM public.fynx_poc_payment_webhook_reference_state
+       WHERE last_event_id = $1`,
+      ['webhook-test-expired'],
+    );
+    expect(ordering.rows[0].count).toBe(0);
+
+    const audit = await pool.query(
+      `SELECT reason, clock_skew_ms FROM public.fynx_poc_payment_webhook_rejections
+       WHERE event_id = $1 ORDER BY id DESC LIMIT 1`,
+      ['webhook-test-expired'],
+    );
+    expect(audit.rowCount).toBe(1);
+    expect(audit.rows[0].reason).toBe('timestamp_expired');
+    expect(Number(audit.rows[0].clock_skew_ms)).toBeGreaterThan(300_000);
+  });
+
+  it('rejects a timestamp too far in the future', async () => {
+    const body = validEvent('webhook-test-future');
+    expect((await post(body, sign(body, nowSeconds() + 3_600))).status).toBe(401);
+    const audit = await pool.query(
+      `SELECT reason FROM public.fynx_poc_payment_webhook_rejections
+       WHERE event_id = $1 ORDER BY id DESC LIMIT 1`,
+      ['webhook-test-future'],
+    );
+    expect(audit.rows[0].reason).toBe('timestamp_future');
+    const receipts = await pool.query(
+      `SELECT count(*)::int AS count FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-future'],
+    );
+    expect(receipts.rows[0].count).toBe(0);
+  });
+
+  it('rejects a valid body signature when the signed timestamp header is missing', async () => {
+    const body = validEvent('webhook-test-no-timestamp');
+    const { signature } = sign(body);
+    expect((await post(body, { signature })).status).toBe(401);
+    const audit = await pool.query(
+      `SELECT reason FROM public.fynx_poc_payment_webhook_rejections
+       WHERE event_id = $1 ORDER BY id DESC LIMIT 1`,
+      ['webhook-test-no-timestamp'],
+    );
+    expect(audit.rows[0].reason).toBe('timestamp_missing');
+  });
+
+  it('rejects a signature computed over the body alone (timestamp downgrade)', async () => {
+    const body = validEvent('webhook-test-downgrade');
+    const downgraded = 'sha256=' + createHmac('sha256', secret).update(body, 'utf8').digest('hex');
+    expect((await post(body, { signature: downgraded, timestamp: String(nowSeconds()) })).status).toBe(401);
+    const audit = await pool.query(
+      `SELECT reason FROM public.fynx_poc_payment_webhook_rejections
+       WHERE event_id = $1 ORDER BY id DESC LIMIT 1`,
+      ['webhook-test-downgrade'],
+    );
+    expect(audit.rows[0].reason).toBe('signature_invalid');
+  });
+
+  it('rejects a replay of an accepted event once its signed timestamp has expired', async () => {
+    const body = validEvent('webhook-test-stale-replay');
+    const accepted = sign(body);
+    expect((await post(body, accepted)).status).toBe(201);
+
+    const replay = await post(body, sign(body, Number(accepted.timestamp) - 3_600));
+    expect(replay.status).toBe(401);
+
+    const stored = await pool.query(
+      `SELECT count(*)::int AS count, min(payload_hash) AS payload_hash
+       FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-stale-replay'],
+    );
+    expect(stored.rows[0].count).toBe(1);
+    expect(stored.rows[0].payload_hash).toBe(createHash('sha256').update(body).digest('hex'));
+    const audit = await pool.query(
+      `SELECT reason FROM public.fynx_poc_payment_webhook_rejections
+       WHERE event_id = $1 ORDER BY id DESC LIMIT 1`,
+      ['webhook-test-stale-replay'],
+    );
+    expect(audit.rows[0].reason).toBe('timestamp_expired');
+  });
+
+  it('audits a conflicting payload without overwriting the accepted receipt', async () => {
+    const body = validEvent('webhook-test-conflict-audit');
+    expect((await post(body, sign(body))).status).toBe(201);
+    const conflicting = validEvent('webhook-test-conflict-audit', 999);
+    expect((await post(conflicting, sign(conflicting))).status).toBe(409);
+
+    const audit = await pool.query(
+      `SELECT reason, payload_hash FROM public.fynx_poc_payment_webhook_rejections
+       WHERE event_id = $1 ORDER BY id DESC LIMIT 1`,
+      ['webhook-test-conflict-audit'],
+    );
+    expect(audit.rows[0].reason).toBe('payload_conflict');
+    expect(audit.rows[0].payload_hash).toBe(createHash('sha256').update(conflicting).digest('hex'));
+    const stored = await pool.query(
+      `SELECT payload_hash FROM public.fynx_poc_payment_webhook_events WHERE event_id = $1`,
+      ['webhook-test-conflict-audit'],
+    );
+    expect(stored.rows[0].payload_hash).toBe(createHash('sha256').update(body).digest('hex'));
+  });
+
+  it('bounds the accepted clock skew configuration', () => {
+    expect(resolveWebhookMaxSkewSeconds({})).toBe(300);
+    expect(resolveWebhookMaxSkewSeconds({ POC_WEBHOOK_MAX_SKEW_SECONDS: '60' })).toBe(60);
+    expect(() => resolveWebhookMaxSkewSeconds({ POC_WEBHOOK_MAX_SKEW_SECONDS: '5' })).toThrow();
+    expect(() => resolveWebhookMaxSkewSeconds({ POC_WEBHOOK_MAX_SKEW_SECONDS: '86400' })).toThrow();
+    expect(() => resolveWebhookMaxSkewSeconds({ POC_WEBHOOK_MAX_SKEW_SECONDS: 'abc' })).toThrow();
   });
 });

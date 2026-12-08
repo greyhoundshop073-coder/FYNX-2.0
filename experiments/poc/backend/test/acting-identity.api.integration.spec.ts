@@ -17,7 +17,7 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
   }, 20_000);
@@ -150,7 +150,10 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     );
     expect(denied.status).toBe(403);
     expect(await denied.json()).toMatchObject({
-      message: 'Owner permission is required for this shop setting',
+      error: {
+        code: 'forbidden',
+        message: 'Owner permission is required for this shop setting',
+      },
     });
   });
 

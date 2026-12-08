@@ -1,0 +1,167 @@
+name: FYNX P0-005 backend validation
+
+# Scope: this workflow exists only so the existing backend + PostgreSQL/Redis
+# checks can actually run for the dedicated FYNX-P0-005 branch.
+#
+# The shared workflow (.github/workflows/fynx-poc-validation.yml) triggers on
+# push to `poc/phase0-technical-validation` and on pull requests into `main`
+# only. This task branch matches neither trigger, and opening a PR into `main`
+# or editing the shared workflow is out of scope. The job definitions below
+# intentionally mirror the shared workflow's `backend` and `postgres-redis`
+# jobs (same pinned action SHAs, node version, service images and commands) so
+# results stay comparable. Native mobile jobs are deliberately excluded.
+on:
+  push:
+    branches: [poc/task05-backend-security-reliability, integration/phase0-selective-2026-12-08]
+    paths:
+      - "experiments/poc/backend/**"
+      - "experiments/poc/contracts/**"
+      # Evidence edits change the claims this branch makes about the backend, so
+      # they must re-validate the code those claims describe. Without this path
+      # an evidence-only commit produced no CI run at all, which left the newest
+      # head with no GitHub Actions evidence.
+      - "experiments/poc/evidence/**"
+      # The two backend-owned documents make specific claims (rate-limit store,
+      # failure policy, error contract) that only a real run can substantiate, so
+      # a documentation correction re-validates the backend instead of landing
+      # unverified. Other docs stay out of scope deliberately.
+      - "docs/FYNX_P0_005_*.md"
+      - ".github/workflows/fynx-p0-005-backend-validation.yml"
+  pull_request:
+    branches: [poc/phase0-technical-validation]
+    paths:
+      - "experiments/poc/backend/**"
+      - "experiments/poc/contracts/**"
+      - "experiments/poc/evidence/**"
+      - "docs/FYNX_P0_005_*.md"
+      - ".github/workflows/fynx-p0-005-backend-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fynx-p0-005-backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+          cache: npm
+          cache-dependency-path: experiments/poc/backend/package-lock.json
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      # Runs every unit suite that needs no database. Before this step the job
+      # only ran the `security` pattern, so messaging authorization, worker
+      # recovery and webhook ordering suites (28 of the 49 unit tests) were
+      # never executed by CI.
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Security unit tests
+        run: npm run test:security
+      - name: Dependency-free domain contract tests
+        run: npm run test:contracts
+      - name: Verify identical Expo and Flutter synthetic fixtures
+        run: npm run test:fixtures
+
+  postgres-redis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: fynx_poc
+          POSTGRES_PASSWORD: local_only_poc_password
+          POSTGRES_DB: fynx_poc
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fynx_poc -d fynx_poc"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:8.2.1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    env:
+      POC_MODE: "true"
+      DATABASE_URL: postgres://fynx_poc:local_only_poc_password@127.0.0.1:5432/fynx_poc
+      REDIS_URL: redis://127.0.0.1:6379
+      POC_QUEUE_JOB_COUNT: "250"
+      POC_QUEUE_CONCURRENCY: "8"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: PostgreSQL transactional and idempotency integration tests
+        run: npm run test:postgres
+      - name: PostgreSQL durable messaging, outbox and reconnect integration tests
+        run: npm run test:messaging
+      - name: NestJS messaging HTTP API integration tests
+        run: npm run test:messaging-api
+      - name: PostgreSQL server-side acting identity and shop-role authorization tests
+        run: npm run test:acting-identity
+      - name: PostgreSQL canonical marketplace catalogue and product-context chat tests
+        run: npm run test:marketplace-api
+      - name: PostgreSQL transactional outbox claim, retry and crash-recovery integration tests
+        run: npm run test:outbox
+      - name: PostgreSQL durable session revocation and restart integration tests
+        run: npm run test:session-persistence
+      - name: PostgreSQL session rotation, expiry and reuse-detection integration tests
+        run: npm run test:session-rotation
+      # Distributed rate limiting must be proven against the real Redis service, not
+      # only against a fake client in unit tests. The suite exits non-zero when no
+      # Redis is reachable, so a misconfigured job fails rather than passing quietly.
+      - name: Locate a redis-server binary for the restart-recovery scenario
+        run: |
+          if command -v redis-server >/dev/null 2>&1; then
+            echo "REDIS_SERVER_BIN=$(command -v redis-server)" >> "$GITHUB_ENV"
+            echo "restart-recovery scenario enabled: $(command -v redis-server)"
+          else
+            echo "No redis-server binary on this runner; restart-recovery scenario reports SKIP."
+          fi
+      - name: Redis-backed distributed rate limiting integration tests
+        run: npm run test:rate-limit
+      # TASK-03 profile API suite. It was previously wired only into
+      # fynx-poc-validation.yml, which triggers on poc/phase0-technical-validation and
+      # therefore never ran on this branch — a green run here did not execute it.
+      - name: PostgreSQL authenticated TASK-03 profile API persistence and authorization tests
+        run: npx jest --runInBand --runTestsByPath test/profile.api.integration.spec.ts
+      # TASK-04/05/07 server contracts: media registration and completion,
+      # idempotent post publication and notification target resolution.
+      - name: PostgreSQL TASK-04/05/07 media, post publication and notification target tests
+        run: npm run test:social
+      - name: Signed synthetic payment webhook and durable idempotency integration tests
+        run: npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts
+      - name: PostgreSQL double-entry ledger integrity integration tests
+        run: npm run test:ledger
+      - name: Queue retry and worker-recovery integration tests
+        run: npm run test:queue-reliability

@@ -104,7 +104,7 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
   }, 20_000);
@@ -336,7 +336,9 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
           `SELECT 1
            FROM pg_stat_activity
            WHERE wait_event_type = 'Lock'
-             AND query ILIKE '%FOR KEY SHARE%'
+             AND query ILIKE '%conversation_members%'
+             AND query ILIKE '%FOR SHARE%'
+             AND query NOT ILIKE '%FOR KEY SHARE%'
              AND pid <> pg_backend_pid()
            LIMIT 1`,
         );

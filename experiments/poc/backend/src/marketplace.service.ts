@@ -97,6 +97,26 @@ export class MarketplaceService {
       await client.query('BEGIN');
       await this.sessions.authenticateInTransaction(client, input.sessionToken);
 
+      // Predicates are assembled conditionally instead of being written as
+      // `$1 IS NULL OR ... ILIKE ...`. PostgreSQL cannot use the pg_trgm
+      // indexes through that null-guarded form, so every search fell back to a
+      // sequential scan of the whole catalogue. Concrete predicates keep the
+      // trigram plan available while the filters stay optional.
+      const filters: string[] = [`listing.status = 'ACTIVE'`];
+      const values: unknown[] = [];
+      if (query !== null) {
+        values.push(`%${query}%`);
+        const placeholder = `$${values.length}`;
+        filters.push(
+          `(listing.title ILIKE ${placeholder} OR listing.description ILIKE ${placeholder})`,
+        );
+      }
+      if (category !== null) {
+        values.push(category);
+        filters.push(`listing.category = $${values.length}`);
+      }
+      const whereClause = filters.join('\n             AND ');
+
       // Minor-unit values from different currencies are not comparable. Do
       // not return a numerically sorted cross-currency catalogue as if they were.
       if (input.sort !== 'newest') {
@@ -104,10 +124,8 @@ export class MarketplaceService {
           `SELECT count(DISTINCT variant.currency)::int AS currency_count
            FROM ${this.listingsTable} AS listing
            INNER JOIN ${this.variantsTable} AS variant ON variant.product_id = listing.product_id
-           WHERE listing.status = 'ACTIVE'
-             AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
-             AND ($2::text IS NULL OR listing.category = $2)`,
-          [query, category],
+           WHERE ${whereClause}`,
+          values,
         );
         if ((currencies.rows[0]?.currency_count ?? 0) > 1) {
           throw new BadRequestException(
@@ -118,11 +136,12 @@ export class MarketplaceService {
 
       const count = await client.query<{ total: number }>(
         `SELECT count(*)::int AS total FROM ${this.listingsTable} AS listing
-         WHERE listing.status = 'ACTIVE'
-           AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
-           AND ($2::text IS NULL OR listing.category = $2)`,
-        [query, category],
+         WHERE ${whereClause}`,
+        values,
       );
+      const sortPlaceholder = `$${values.length + 1}`;
+      const limitPlaceholder = `$${values.length + 2}`;
+      const offsetPlaceholder = `$${values.length + 3}`;
       const rows = await client.query<ListingRow>(
         `SELECT listing.product_id, listing.seller_shop_id, listing.title,
                 listing.description, listing.category, listing.created_at,
@@ -136,18 +155,16 @@ export class MarketplaceService {
                 ) AS variants
          FROM ${this.listingsTable} AS listing
          LEFT JOIN ${this.variantsTable} AS variant ON variant.product_id = listing.product_id
-         WHERE listing.status = 'ACTIVE'
-           AND ($1::text IS NULL OR listing.title ILIKE '%' || $1 || '%' OR listing.description ILIKE '%' || $1 || '%')
-           AND ($2::text IS NULL OR listing.category = $2)
+         WHERE ${whereClause}
          GROUP BY listing.product_id, listing.seller_shop_id, listing.title,
                   listing.description, listing.category, listing.created_at
          ORDER BY
-           CASE WHEN $3 = 'price_asc' THEN min(variant.price_minor) END ASC NULLS LAST,
-           CASE WHEN $3 = 'price_desc' THEN min(variant.price_minor) END DESC NULLS LAST,
-           CASE WHEN $3 = 'newest' THEN listing.created_at END DESC NULLS LAST,
+           CASE WHEN ${sortPlaceholder} = 'price_asc' THEN min(variant.price_minor) END ASC NULLS LAST,
+           CASE WHEN ${sortPlaceholder} = 'price_desc' THEN min(variant.price_minor) END DESC NULLS LAST,
+           CASE WHEN ${sortPlaceholder} = 'newest' THEN listing.created_at END DESC NULLS LAST,
            listing.product_id ASC
-         LIMIT $4 OFFSET $5`,
-        [query, category, input.sort, input.limit, input.offset],
+         LIMIT ${limitPlaceholder} OFFSET ${offsetPlaceholder}`,
+        [...values, input.sort, input.limit, input.offset],
       );
       const response = {
         items: rows.rows.map((row) => this.shape(row)),
