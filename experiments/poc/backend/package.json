@@ -27,7 +27,8 @@
     "test:rate-limit": "tsx test/rate-limit.redis.integration.ts",
     "test:search": "tsx test/marketplace-search.integration.ts",
     "test:network": "jest --runInBand --runTestsByPath test/poc-network.spec.ts",
-    "test:webhooks": "jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts test/webhook-ordering.spec.ts"
+    "test:webhooks": "jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts test/webhook-ordering.spec.ts",
+    "test:social": "jest --runInBand --runTestsByPath test/social-journeys.api.integration.spec.ts"
   },
   "overrides": {
     "glob@^11": "11.1.0",
