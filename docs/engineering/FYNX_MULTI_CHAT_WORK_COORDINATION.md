@@ -669,3 +669,39 @@ This addendum supersedes the 11:20Z PR #17 checkpoint where later repository act
 
 **Current recommendation: HOLD.** This addendum preserves history and records actual changes. It does not make any task complete merely because the records are now better organized.
 
+---
+
+## FYNX PHASE 0 | P0-005 / P0-008 | Evidence delta after integrity and benchmark review — 2026-12-08
+
+### Project Lead actions completed on the existing PR #18 branch
+
+- Feature Register reconciliation remains at commit `c79c740af0d14634d442b0b79f58a3a6426e684c`: PR #3 legacy traceability appendix carried into PR #18 without losing current route crosswalk or ADM-004/ADM-005; legacy-tab disposition reconciled to DEC-010/030.
+- Existing Phase 0 Master Deliverable and Exit Register has been expanded in-place with:
+  - live PR disposition and P0-001–P0-009 owner/evidence matrix (commit `17f39ee2bce3c7157996d0e000e316bf5e9b2ec3`);
+  - TASK-01–TASK-12 per-layer evidence matrix (commit `a10c55ca380ecf6c60ccdb417e30f90e563f728b`);
+  - exact-head governance verification section (commit `1c4c673d6704f3f6c1ff8aedce494d7f6d545d51`);
+  - source-level audit of historic backend red findings with exact Run #92 test steps and remaining migration/personal-selection/realtime/outbox boundaries (commit `891d0175d30c0e1d7e4ba0ba921d09ef86274363`);
+  - queue benchmark artifacts and limitations (commit `b06cc8a094284fb872ba07f34cdb9fd6f1d91016`).
+- The latest completed governance run verified before this ledger update is PR #18 Run #197 / `48158783029`, success on its then-current head preceding `b06cc8...`. A new check is expected for the newer PR #18 head; do not copy Run #197 onto the newer SHA until exact-head completion is verified.
+
+### Backend findings rechecked against the selected candidate
+
+- PR #17 candidate `95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b`; backend PR-event Run #92 / `48048253515` has both backend and postgres-redis jobs green, including TypeScript typecheck, full dependency-free unit suite, security/domain tests, messaging HTTP, acting identity, Marketplace, outbox retry/crash-recovery, session persistence/rotation, Redis rate limits, TASK-03 profile API, TASK-04/05/07 social API, signed synthetic webhook, double-entry ledger and queue recovery.
+- Historic source defects now fixed in current candidate source and exercised by those steps: canonical message idempotency and membership lock; ledger helper uses BigInt/canonical key and currency guard; session persistence test resets USER-A fixture; concurrent webhook duplicate/conflict tests executed.
+- Two remaining backend corrections handed to the Architecture/Backend owners in PR #2 and canonical PR #12 comments:
+  1. Add the existing `npm run test:migrations` suite to the PR #17 backend validation workflow. The migrations.ts ledger trigger includes the currency invariant, but current Run #92's `test:ledger` builds its own isolated trigger and is not proof of the actual migration.
+  2. Resolve or explicitly concurrency-test the read-only personal acting-identity selection that still uses standalone session authentication.
+- Private-resource subscription remains `authorization-check-only`, not a live WebSocket; outbox retry/dead-letter/replay uses a durable synthetic inbox with at-least-once semantics, not APNs/FCM or external push; webhook is a signed synthetic receipt only, not a payment/order/ledger effect. P0-005 therefore remains partial.
+- Queue benchmark artifacts were inspected: #289 artifact `16154299317` and #291 artifact `16160633879`. Both synthetic 250-job, concurrency-8 comparisons showed PostgreSQL/pg-boss around 15.6 jobs/sec and Redis/BullMQ around 1,488–1,497 jobs/sec. Source notes the pg-boss minimum polling interval is 0.5 sec; the comparison is one smoke run per adapter, no-op work, not capacity/durability/recovery proof. Queue selection remains DEFERRED/OPEN; the raw result must not be turned into a production selection.
+
+### Current blockers and accountability (no ownership transfer)
+
+- **Product/UX — PR #1, P0-001/P0-002:** owner has not acknowledged requested boundary or supplied the TASK-to-route/user-visible acceptance crosswalk; script header still misstates approved baseline status. No UX research/device acceptance.
+- **Architecture/Security/Compliance — PR #2, P0-003/P0-007:** final option/defer/decision matrix and COM/ CMP owner/evidence/date table are still required; qualified Nigerian counsel/accredited DPO and provider/store written approval are external blockers.
+- **AppJet/backend — PR #12, P0-005:** run the actual migration suite; dispose the personal identity race; update Section 16 with current findings and exact head/run.
+- **Native/mobile — PR #14, P0-004/P0-006:** physical-device and platform accessibility/performance task evidence not in the repository. Use OPPO A5 CPH2727 only if the test executor can physically access it; no device access is inferred.
+- **Project Lead — PR #8/#17/#18, P0-008:** review PR #8 link fix; complete PR #17 file-level source/provenance review; maintain PR #18 integration and exact-head governance evidence. Keep all open/draft until owner acceptance; no POC merge to main.
+- **Project Owner / external advisers — P0-007/P0-009:** resolve scope decisions, obtain specialist findings/approvals and then explicitly approve Phase 0 exit. PR #16 planning content does not activate Phase 1.
+
+**Recommendation remains HOLD.** P0-001–P0-009 are not all accepted. This addendum records evidence and specific work completed, not Phase 0 closure. No production change or main-branch merge was made.
+
