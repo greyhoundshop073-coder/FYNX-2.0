@@ -3,9 +3,11 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ActingIdentityController } from './acting-identity.controller';
 import { MarketplaceController } from './marketplace.controller';
 import { PaymentWebhookController } from './payment-webhook.controller';
+import { ProfileController } from './profile.controller';
 import { ActingIdentityService } from './acting-identity.service';
 import { MarketplaceService } from './marketplace.service';
 import { PaymentWebhookService } from './payment-webhook.service';
+import { ProfileService } from './profile.service';
 import { HealthController } from './health.controller';
 import { RootController } from './root.controller';
 import { MessagingController } from './messaging.controller';
@@ -30,6 +32,7 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
     ActingIdentityController,
     MarketplaceController,
     PaymentWebhookController,
+    ProfileController,
   ],
   providers: [
     SessionService,
@@ -40,6 +43,7 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
     ActingIdentityService,
     MarketplaceService,
     PaymentWebhookService,
+<<<<<<< HEAD
     RateLimiter,
     // Every route is rate limited by default; sensitive handlers tighten the
     // bucket with @RateLimit(...). The error filter guarantees one envelope for
@@ -47,6 +51,9 @@ import { RequestIdInterceptor } from './http/request-id.interceptor';
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_INTERCEPTOR, useClass: RequestIdInterceptor },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
+=======
+    ProfileService,
+>>>>>>> origin/poc/task03-profile-api
   ],
 })
 export class AppModule {}
