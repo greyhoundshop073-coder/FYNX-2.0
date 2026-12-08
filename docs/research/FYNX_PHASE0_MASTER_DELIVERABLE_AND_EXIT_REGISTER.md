@@ -284,3 +284,19 @@ The two mobile task labs contain all twelve IDs and matching task titles. The pa
 
 **Task conclusion:** No TASK-01–TASK-12 is marked fully accepted end-to-end across Expo and Flutter. TASK-10 has meaningful backend proof but no mobile interaction by design. For the other tasks, the distinction between the local task-lab simulation and backend contract coverage must remain visible until cross-layer runs are completed.
 
+---
+
+## 12. Latest exact-head verification of this exit package — 2026-12-08
+
+The following Project Lead documentation updates are on the existing PR #18 branch, with this evidence recorded before the present append:
+
+| Document | Commit | Result |
+|---|---|---|
+| Feature Register: PR #3 legacy appendix reconciled with PR #18 route crosswalk, ADM-004/ADM-005 and DEC-010/030 navigation | `c79c740af0d14634d442b0b79f58a3a6426e684c` | File-level integration committed on PR #18 branch; no change to main. |
+| Phase 0 Master Deliverable and Exit Register: live PR/task/evidence/owner refresh | `17f39ee2bce3c7157996d0e000e316bf5e9b2ec3` | Updated P0-001–P0-009 register and owner-specific gates. |
+| Phase 0 Master Deliverable and Exit Register: TASK-01–TASK-12 layer-by-layer evidence split | `a10c55ca380ecf6c60ccdb417e30f90e563f728b` | Added exact task-level distinction between local mobile simulations, backend CI coverage and unverified client/device outcomes. |
+
+**Exact-head governance check for the third commit:** PR-event Run #194 / ID `48157748127` was triggered for PR #18 at head SHA `a10c55ca380ecf6c60ccdb417e30f90e563f728b`. Job “Validate product and phase governance” completed **SUCCESS**; all five job steps passed, including “Verify required FYNX planning documents and phase traceability”. Its merge ref was `837c5625129ec62224a2117bc2741bccf901d122`. This is a governance/documentation check, not an application, API, user-task, physical-device or legal approval test.
+
+The next commit containing this Section 12 requires its own exact-head PR check. Keep that distinction explicit. PR #18 remains DRAFT/OPEN, base `main`; no merge or Phase 0 closure is requested by this evidence update.
+
