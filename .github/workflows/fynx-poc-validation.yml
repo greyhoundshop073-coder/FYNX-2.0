@@ -63,7 +63,7 @@ jobs:
       - name: Verify identical Expo and Flutter synthetic fixtures
         run: npm run test:fixtures
   postgres-redis:
-    if: ${{ hashFiles('experiments/poc/backend/package.json') != '' }}
+    if: ${{ github.ref == 'refs/heads/poc/phase0-technical-validation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
