@@ -285,3 +285,11 @@ Only the Project Owner may approve closure and Phase 1 transition.
 ---
 
 **Final direction:** AppJet should treat this handoff as the single execution checklist for Phase 0. Preserve the good work, fix the real gaps, integrate the branches cleanly, verify every result and leave nothing scattered or silently dropped. If a task cannot be completed within DEC-025, document the exact blocker and safe disposition; never bypass the authorization boundary.
+
+## 11. Engineering tooling strategy added for Project Owner review
+
+A separate draft proposal is available in PR #13: `docs/engineering/FYNX_ENGINEERING_TOOLING_QUALITY_AND_OPERATIONS_STRATEGY.md`.
+
+AppJet must read and reconcile this proposal with the current engineering standard, security/privacy/AI rules, feature register, roadmap and DEC-025 before recommending tooling changes. It consolidates security scanning, dependency/supply-chain protection, web/mobile/API testing, performance, observability, backup/recovery, feature-release controls, accessibility and AI evaluation. It explicitly distinguishes existing capabilities from proposed tools and controls duplication.
+
+This is a proposal, not an approval to install all tools. During Phase 0, inventory existing capabilities and perform only bounded, synthetic, non-production evaluation within DEC-025. Verify current pricing, free-tier limits, licensing, privacy/data processing, regional handling, compatibility and maintenance burden from authoritative sources before recommending adoption. Do not provision paid services, send production/customer data to third parties, deploy production telemetry, or introduce new production infrastructure. Record the selected tool, owner, purpose, data collected, permissions, evidence, cost, alert/triage process and exit plan. Project Owner approval is required for adoption decisions that change architecture, vendors, costs or phase scope.
