@@ -388,3 +388,59 @@ AppJet must finish every deliverable it can verify without native-device access:
 **Do not stop at writing a blocker list.** Execute all work possible in the current AppJet environment, group related fixes, run tests, and only then label a task BLOCKED. If GitHub log access is missing, use the available repository CI evidence already linked above and specify the exact missing permission/action; do not repeatedly rerun tests without a diagnosis.
 
 **Boundaries remain unchanged:** DEC-025, synthetic data only, no production implementation, paid provisioning, production credentials, customer data, live payments, force-push, branch deletion or unauthorized edits to other workstreams' files. Project Owner alone approves canonical product decisions, Phase 0 closure and Phase 1.
+
+## 13. AppJet immediate continuation order — Project Lead clarification (2026-12-08)
+
+This section is the current instruction and supersedes any older status statement in this document that says TASK-03 PostgreSQL verification has not yet run.
+
+### Confirmed new evidence
+- On commit `a2c6e9ee0e2bebe8e71ee2006037929d10ccbf8f`, workflow run `48010797280` (run #269) completed with overall conclusion **success**.
+- Jobs backend, Expo, Flutter and PostgreSQL/Redis all completed **success**.
+- The exact step **“PostgreSQL authenticated TASK-03 profile API persistence and authorization tests”** completed **success**.
+- Native Android and iOS simulator jobs were skipped; do not count them as passed.
+- AppJet must update the TASK-03 row to reflect this exact evidence, while still separately checking whether the mobile client journey is connected and accepted.
+
+### AppJet must continue now — do not wait for the mobile executor
+
+The following work is within the existing AppJet Phase 0 remit and should be completed in its current workspace. Do not duplicate native/device work assigned under PR #14.
+
+**Priority 1 — finish verification that does not require a physical device**
+1. Complete TASK-01, TASK-02, TASK-03, TASK-05, TASK-06, TASK-07, TASK-08, TASK-09, TASK-10 and TASK-11 source/API/client-lab acceptance checks wherever current POC code and synthetic fixtures permit.
+2. For each task, inspect the actual implementation and execute the available focused tests. Distinguish server/API persistence, client simulation and unimplemented behavior. Do not infer a pass from a test title or explanatory UI text.
+3. Run the full backend, PostgreSQL/Redis, Expo and Flutter CI workflow on the exact candidate integration commit after changes. Capture step-level results.
+4. Finish TASK-03 integration reconciliation: verify profile API controller/service/DTO/migration/authorization and test inclusion on the selected candidate branch; ensure client-to-API connection status is accurately recorded.
+5. Complete TASK-04's API/mock contract, authorization, upload failure/retry/cancel and duplicate-prevention tests to the extent possible without native picker/device access. Mark the native picker and actual media permission UX as mobile-executor evidence.
+6. Complete TASK-06 backend messaging persistence, membership authorization, idempotency, outbox, retry, reconnect/catch-up contract tests. Mark actual client realtime/offline behavior only when it has executable client evidence.
+7. Complete TASK-07 notification payload validation, deep-link resolver, deleted/unauthorized target handling and cold/warm route tests if code exists; otherwise record exact missing component and dependency.
+8. Complete TASK-08 server-side acting-identity/role authorization and any existing client state/cache invalidation tests. Do not claim a client selector is complete unless it exists and is exercised.
+9. Complete TASK-09/10/11 backend catalogue/context-chat, inventory contention and authorization/revocation test evidence. Clearly distinguish API proof from client UI.
+10. Review TASK-12 code-level accessibility/layout tests and prepare the exact remaining native screen-reader/font-scaling/device checks for the mobile executor. Do not claim full accessibility acceptance from widget tests alone.
+
+**Priority 2 — backend and reliability evidence**
+1. Verify clean database bootstrap, migration upgrade, second boot/idempotency and rollback/failure behavior using disposable CI databases.
+2. Inspect the successful queue benchmark artifact from run #48010797280. Record raw result, environment, repetitions and limits; do not invent comparative performance conclusions if data is insufficient.
+3. Complete queue retry/poison/dead-letter/replay/retention/worker-shutdown cases where the existing synthetic harness supports them. Add runbook-level recommendations, not production services.
+4. Review webhook timestamp/replay and rejected-event handling against the actual synthetic contract. Do not invent a provider-specific contract.
+5. Review authorization, DTO validation, rate limits and private-resource access route-by-route; add regression tests for any verified gap.
+6. Complete the Phase 0 threat model, data inventory, vendor/SDK inventory, retention/deletion map, dependency findings, observability and backup/restore assessment. Clearly mark production-only drills as future gates.
+
+**Priority 3 — product, architecture, compliance and canonical records**
+1. Reconcile PRs #1, #2, #3 and #8 against the canonical documents. Preserve proposals as proposals and label ADOPT / ADAPT / REJECT / INVESTIGATE with rationale.
+2. Map every Feature Register item to task ID, phase, owner, dependency, priority, acceptance evidence and release disposition. Do not omit AI, Hausa/Igbo/Yorùbá readiness, messaging/groups, feed/media, Marketplace, trust/safety or accessibility.
+3. Resolve only decisions supported by approved evidence. Keep five/six tabs, Expo/Flutter final choice, E2EE, launch jurisdiction/currency/age, AI Studio boundary, and wallet/escrow/payment gates explicitly OPEN if not approved.
+4. Update the canonical master spec, Feature Register, navigation map, architecture decisions, security/compliance register, decision log and roadmap through reviewed changes only. Do not introduce a duplicate master spec.
+5. Complete the named compliance owner/evidence/gate matrix. No legal, NDPC, Apple, Google Play, Paystack or other provider approval may be invented.
+
+**Priority 4 — integration and final report**
+1. Resolve PR #4's divergence using a clean integration branch and provenance-preserving replay/reconstruction; do not merge experimental code to main.
+2. Reconcile backend hardening and TASK-03 profile work into the isolated candidate without losing unique commits.
+3. Run exact-head consolidated CI after integration.
+4. Deliver task-by-task status, exact commits, test commands, workflow IDs, artifacts, remaining blockers, risk/owner/next action and GO/HOLD/NO-GO recommendation.
+5. For each blocked task, state whether it is blocked by missing code, unsupported AppJet capability, native/device access, external approval or undecided product scope. Name the next responsible executor.
+
+### Work explicitly not to duplicate
+- Native Expo/Flutter Android/iOS builds, physical device/emulator acceptance, native screenshots, real device accessibility and performance traces are assigned through PR #14 to the separate mobile verification executor.
+- AppJet should still finish all API, backend, source-level, CI, product/architecture/compliance/documentation and simulated client verification possible without that external device access.
+- The Project Lead coordinates branch/CI recovery and cross-workstream decisions. AppJet must not wait for the Project Lead to repeat the same investigation; proceed with its owned tasks and report concrete evidence.
+
+**Required immediate action:** Resume the existing AppJet run from saved findings, mark the verified TASK-03 CI result accurately, then execute Priority 1 through Priority 4 in order. Do not leave the task parked at Batch 6 while work within the current environment remains unfinished.
