@@ -49,10 +49,13 @@ Required environment for the POC API process:
 | `POC_DB_STATEMENT_TIMEOUT_MS` | optional, per-statement ceiling (default 15000) |
 | `POC_RATE_LIMIT_WINDOW_MS` | optional, limiter window (default 60000) |
 | `POC_RATE_LIMIT_<BUCKET>_MAX` | optional per-bucket budget, e.g. `POC_RATE_LIMIT_SESSION_REFRESH_MAX` |
+| `REDIS_URL` | optional; when set, the limiter keeps a **shared Redis counter** so every API instance enforces one budget. Unset = process-local window only |
+| `POC_RATE_LIMIT_KEY_PREFIX` | optional Redis key prefix (default `fynx:rl`) |
+| `POC_RATE_LIMIT_REDIS_FAILURE_POLICY` | optional `fail-closed` (default: refuse the request) or `local-degrade` (serve on the process-local window, marked degraded) |
 
 Every value is validated at startup: an out-of-range or missing required value stops the process with a named reason instead of silently defaulting.
 
-Worker process (`src/worker.ts`) additionally uses `REDIS_URL`, `POC_QUEUE_JOB_COUNT` and `POC_QUEUE_CONCURRENCY` for the queue reliability check.
+Worker process (`src/worker.ts`) additionally uses `REDIS_URL`, `POC_QUEUE_JOB_COUNT` and `POC_QUEUE_CONCURRENCY` for the queue reliability check. The **API process also reads `REDIS_URL`** — for the shared rate-limit counter, not only for the queue.
 
 ---
 
@@ -132,6 +135,8 @@ Statuses in use: **400** invalid input, **401** missing/invalid session or bad s
 | `RateLimit-Limit` / `Retry-After` | present on **429** responses |
 
 Rate limiting is applied per bucket. A **429** is a normal outcome, not a bug: wait for `Retry-After` and retry the same idempotency key.
+
+With `REDIS_URL` configured the budget is a **shared counter**, so a client cannot multiply its allowance by hitting a different instance, and a restart does not refill it. Every rate-limited response reports `x-fynx-rate-limit-store` (`redis` or `local`) so a client, test or operator can see which store decided. If the shared store is unreachable, the default `fail-closed` policy refuses the request rather than silently granting a fresh local budget.
 
 ---
 
@@ -219,7 +224,7 @@ These are recorded deliberately. None of them is a POC blocker; all of them bloc
 
 | ID | Gap | Impact | Needed before production |
 | --- | --- | --- | --- |
-| G-1 | **Closed for the POC** — fixed-window limiter with per-bucket budgets, 429 + `Retry-After`. Residual: counters are per-process, so quotas do not hold across instances or restarts | flooding is bounded per instance | shared limiter store (Redis) or an edge limiter |
+| G-1 | **Closed for the POC** — fixed-window limiter with per-bucket budgets, 429 + `Retry-After`, and a **Redis-backed shared counter** when `REDIS_URL` is set, so budgets hold across API instances and survive restarts. Residual: Redis becomes a dependency of request admission (fail-closed by default), and there is no HA Redis or edge limiter yet | one shared budget is enforced cluster-wide; store loss follows the configured fail-closed/degrade policy | highly-available Redis (or an edge limiter) and per-tenant quota reporting |
 | G-2 | Server binds **`127.0.0.1`** and sets no CORS policy | a physical device or emulator cannot reach the API; a browser client is blocked | bind a configurable `HOST` (e.g. `0.0.0.0`) and add an explicit CORS allowlist for POC tooling |
 | G-3 | **Closed** — one global filter returns a generic `internal_error` body and logs detail server-side only | configuration text no longer reaches a client | no action |
 | G-4 | **Partially closed** — ordered migration runner with a `fynx_poc_schema_migrations` ledger and `pg_advisory_lock` covers the session store. `sql/marketplace.sql` and `sql/outbox-dispatcher.sql` are still applied outside it, and **messaging and ledger DDL still live only in test harnesses** | a fresh environment cannot provision messaging or ledger from the application | move all DDL into the runner before any shared environment |
