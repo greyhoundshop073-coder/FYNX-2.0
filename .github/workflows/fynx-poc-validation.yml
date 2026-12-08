@@ -154,6 +154,7 @@ jobs:
         name: Typecheck
       - run: npm run export:android
         name: Android JS bundle export
+  # Opt-in native validation: commit message must include [native-build].
   mobile-native-android:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/poc/phase0-technical-validation' && contains(github.event.head_commit.message, '[native-build]') }}
     name: Native Android release builds (Expo + Flutter)
