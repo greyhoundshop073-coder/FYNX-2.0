@@ -365,3 +365,20 @@ The POC validation job ran its queue comparison at candidate PR-event Run #291. 
 - PR #3 coordination-ledger refresh is committed at `48e2192189e5c6f4f15c4e2db32bf4920439596f`; no matching push or pull-request workflow run was returned for that exact head at this check. Do not claim CI on the new PR #3 head. Its previous governance run #130 relates to its earlier merge ref only.
 - PR #8 read-first link correction head `4918a5c8758671139c19bb82e521917090720846` has governance PR-event Run #140 / `47830391642` SUCCESS (merge ref `4069b309ad90a4e034cc94d0c5992996d4e9d85a`). The patch fixes the relative links on its branch; it is still open/draft, so main is not fixed until reviewed and merged.
 
+
+
+---
+
+## 16. P0-005 remediation update — 2026-12-08 21:14 UTC
+
+Project Lead remediation has been committed to the existing selective integration candidate branch `integration/phase0-selective-2026-12-08`. This is an evidence update, not a claim of acceptance.
+
+| Change | Exact commit | Current evidence |
+|---|---|---|
+| Add `npm run test:migrations` to the dedicated P0-005 PostgreSQL/Redis CI job, before the separate ledger helper suite | `239bb2cabb3c43153cddcded79d6cc4d7fbf7759` | Workflow source now includes a named migration-upgrade/idempotency/rollback/constraint step. Push run #102 / `48162685219` was still in progress at the time of this record; no PASS is claimed. |
+| Replace standalone personal-session authentication with transaction-scoped authentication for personal identity selection | `b4385e6b1d4dbdde162206fe50f3338542676c3a`, `e11fccfd6122d5f64929ee9e10d88abb6f8df85a`, `21ba0e3860bafd07fd57f158f7f189d1e75db462` | The identity service now locks/validates the session in a transaction through response preparation and commit; the controller no longer performs the earlier standalone check. |
+| Add concurrent personal-selection/session-revocation regression | `b39a57bfb57eb4a269c39719bf21f5d23c6bf789` | Test forces a revocation transaction to hold the session row, confirms personal selection waits on `FOR SHARE`, commits revocation, and expects HTTP 401. Push backend run #102 / `48162685219` and PR-event backend run #103 / `48162697786` were queued/in progress at the time of this record. |
+
+**Acceptance boundary:** these changes remain unaccepted until the exact-head backend jobs complete successfully and the new migration and race-test steps are confirmed executed. The POC candidate remains isolated and unmerged. The personal identity race is marked *fix submitted — CI pending*, not closed. The migration runtime gap is marked *workflow coverage added — CI pending*, not closed.
+
+Other P0-005 residuals remain unchanged: real WebSocket subscription lifecycle, external push delivery, complete payment-to-order/ledger effects and production operational guarantees are not implemented by these changes. No real payment or production integration is authorised.
