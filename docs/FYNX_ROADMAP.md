@@ -246,7 +246,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 9 — Trust, Safety, Administration and Global Platform Completion
 **Phase ID:** `FYNX-P9`  
-**Primary feature IDs:** SAF-001–SAF-003; ADM-001–ADM-003; GLO-001–GLO-002; REL-001; OBS-001–OBS-002; CMP-001–CMP-010; MKT-011.
+**Primary feature IDs:** SAF-001–SAF-003; ADM-001–ADM-005; GLO-001–GLO-002; REL-001; OBS-001–OBS-002; CMP-001–CMP-010; MKT-011.
 
 **Tasks**
 - `FYNX-P9-001` — Report/block/mute/restrict/appeal and moderation workflows across social, messaging and Marketplace.
@@ -331,7 +331,7 @@ The full feature crosswalk is in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_A
 - Phase 6: AI-001, AI-002, AI-003, AI-004, AI-005.
 - Phase 7: WAL-001, WAL-002, WAL-003, WAL-004, WAL-005, WAL-006.
 - Phase 8: MKT-007, MKT-008, MKT-012, MKT-013, MKT-014, MKT-015, MKT-016; PAY-001, PAY-002; legally gated Wallet operations.
-- Phase 9: SAF-001, SAF-002, SAF-003; ADM-001, ADM-002, ADM-003; GLO-001, GLO-002; REL-001; OBS-001, OBS-002; CMP-001, CMP-002, CMP-003, CMP-004, CMP-005, CMP-006, CMP-007, CMP-008, CMP-009, CMP-010; MKT-011.
+- Phase 9: SAF-001, SAF-002, SAF-003; ADM-001, ADM-002, ADM-003, ADM-004, ADM-005; GLO-001, GLO-002; REL-001; OBS-001, OBS-002; CMP-001, CMP-002, CMP-003, CMP-004, CMP-005, CMP-006, CMP-007, CMP-008, CMP-009, CMP-010; MKT-011.
 
 Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the primary mapping does not mean security, privacy, accessibility, localization, observability or moderation may be postponed.
 
