@@ -222,6 +222,16 @@ const MESSAGING_MIGRATIONS: PocMigration[] = [
          last_error text,
          dead_lettered_at timestamptz
        )`,
+      // Existing messaging fixtures/databases may already have the original
+      // outbox shape. CREATE TABLE IF NOT EXISTS does not add newer columns
+      // to an existing table, so upgrade it before creating the partial index.
+      `ALTER TABLE {schema}.outbox
+         ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0,
+         ADD COLUMN IF NOT EXISTS available_at timestamptz NOT NULL DEFAULT now(),
+         ADD COLUMN IF NOT EXISTS locked_until timestamptz,
+         ADD COLUMN IF NOT EXISTS lock_token uuid,
+         ADD COLUMN IF NOT EXISTS last_error text,
+         ADD COLUMN IF NOT EXISTS dead_lettered_at timestamptz`,
       // Leases are scanned on every dispatch tick: index only claimable rows.
       `CREATE INDEX IF NOT EXISTS outbox_dispatch_ready_idx
          ON {schema}.outbox (available_at, id)
