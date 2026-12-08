@@ -158,10 +158,48 @@ pre-integration status is preserved above as history.
 | Unit suites | `npm run test:unit` | PASS — 11 suites, 88/88 tests |
 | Security suites | `npm run test:security` | PASS — 5 suites, 44/44 tests |
 
+### Why a green CI run still did not prove TASK-03
+
+The step added by PR #9 lives in `.github/workflows/fynx-poc-validation.yml`, which triggers on
+`poc/phase0-technical-validation` only. It therefore never ran on this branch. The workflow that does
+run here, `.github/workflows/fynx-p0-005-backend-validation.yml`, had no profile step at all, so the
+green run #68 (`932341f`) executed 11 PostgreSQL steps and none of them was TASK-03.
+
+### Reconciliation of the error contract
+
+First real execution (run #69) failed for a genuine reason: this suite asserted the pre-merge flat
+shape `{ code: 'VALIDATION_ERROR', fieldErrors }` and `{ code: 'PROFILE_SERVICE_UNAVAILABLE' }`, while
+the hardening branch intentionally returns `{ error: { code, message, requestId } }`.
+
+Resolution, with no requirement dropped:
+
+- The hardened envelope remains the single API error contract.
+- `fieldErrorsFromException` in `src/http/api-errors.ts` now carries bounded field-level detail inside
+  that envelope (`^[A-Za-z][A-Za-z0-9_]{0,39}$` field names, values capped at 200 characters), so a
+  client can still point at the offending input without receiving internals.
+- The example validation response shown earlier in this document is superseded: the field detail is now
+  `error.fieldErrors.bio`, and the code is the generic `bad_request`. A service failure returns
+  `error.code = "service_unavailable"` with a `requestId`.
+- The spec asserts the real envelope and keeps every status code and field-specific expectation.
+
+### Verification now complete
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript | `npm run typecheck` | PASS |
+| Unit suites | `npm run test:unit` | PASS — 88/88 |
+| Security suites | `npm run test:security` | PASS — 44/44 |
+| TASK-03 PostgreSQL suite (local, PG 17) | `jest test/profile.api.integration.spec.ts` | PASS — 8/8 |
+| TASK-03 PostgreSQL suite (CI) | run #71 @ `9440a0c`, step 15 | PASS |
+
+Commits: workflow wiring `f23ae5e`, envelope reconciliation `78156e9`, spec alignment `9440a0c`.
+
 ### Verification still outstanding
 
-- `test/profile.api.integration.spec.ts` (the TASK-03 PostgreSQL/Jest suite) was **NOT executed** while performing this merge: the local PostgreSQL 17 cluster carried a stale `postmaster.pid`/shared-memory lock and a fresh `initdb` attempt did not complete before the execution budget was exhausted. This is an environment limitation, not a test result.
-- The workflow step added by PR #9 (`.github/workflows/fynx-poc-validation.yml`, "PostgreSQL authenticated TASK-03 profile API persistence and authorization tests") is present on the merged head and will exercise the suite on the next POC CI run. Until such a run exists, TASK-03 remains YELLOW.
-- The client-side TASK-03 journey (save-pending indicator, draft retention after a failed request, navigation-away/return) remains unimplemented in both mobile clients; this backend slice does not prove it.
+The client-side TASK-03 journey (save-pending indicator, draft retention after a failed request,
+navigation-away/return) remains unimplemented in both mobile clients; this backend slice does not
+prove it.
 
-**Revised result:** TASK-03 backend is integrated on the backend hardening head and its non-database suites are green; the PostgreSQL-backed suite and the mobile journey remain unverified pending CI execution.
+**Revised result:** TASK-03 backend is SERVER VERIFIED on the merged hardening head, both locally on
+PostgreSQL 17 and on the branch's GitHub Actions workflow (run #71, step 15). The mobile journey
+remains unverified. No merge to `main` or deployment is authorized.
