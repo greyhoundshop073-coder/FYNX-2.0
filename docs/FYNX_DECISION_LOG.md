@@ -42,3 +42,6 @@
 | DEC-036 | Marketplace fee | Historical old code used a configurable fee and a 5% default. The previously discussed 5% fee is a candidate; payer, rate, categories, refunds and fee treatment require explicit approval. | Open |
 | DEC-037 | Conventional calls | Voice/video icons appear in the Open Chat reference, but feature release/operational placement remains open. Do not expose active controls until the call service, permissions, privacy and tests are ready. | Open |
 | DEC-038 | Marketplace advertising | Advertising Centre, targeting, budget charging, billing classification and campaign analytics require separate commercial, store-policy and provider approval; do not treat them as core checkout prerequisites. | Open |
+
+
+| DEC-039 | Owner Admin | Add a private Owner Admin console for the Project Owner, distinct from Me/Profile, Seller Centre and delegated staff Admin. It has platform-wide oversight and owner-level authority with least-privilege staff roles, strong authentication, step-up confirmation and audit logs; financial actions remain legally/provider gated. | Agreed |
