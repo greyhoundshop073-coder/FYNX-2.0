@@ -43,3 +43,13 @@ Use available window dimensions, density, font scale and safe areas rather than 
 
 ## 6. Reference research rule
 Before designing a feature, inspect mature products' interaction conventions for that exact use case, then adapt useful patterns to FYNX. Do not copy competitor branding, fabricate feature parity, add empty tabs, or introduce a feature without real supporting data and a defined user journey.
+
+
+## 7. FYNX 2.0 selected navigation and Create-flow reconciliation
+The Project Owner has selected the five-tab order Home | Discover | Create | Messages | Me. Marketplace is not a sixth tab; it is prominent inside Discover and linked from Home product cards and shop/profile surfaces. Seller Centre is inside Marketplace.
+
+The newer selected screen references include Create Studio/Camera and Edit & Compose. The bottom Create tab is the canonical entry into that creation workflow. The earlier Home Create shortcut rule (Post, Status and Marketplace) must be interpreted as contextual shortcuts into the same canonical creation destinations, not as a second independent composer or a second camera system. The exact shortcut presentation and whether it remains on Home are part of DEC-034 and require final reconciliation before Phase 1 lock.
+
+The original single-step Create reference remains a source of useful capabilities (caption, hashtags, mentions, location, audience, product tagging and structured listing entry). These capabilities must be mapped into the camera/editor/listing flow; do not keep two competing publishing systems.
+
+For VIS-13 and VIS-14, Next is disabled until media exists. The editor has one unambiguous forward/publish sequence. Camera, editor, Settings, Notifications, Open Chat, AI Assistant, Seller Centre, Product Details and transaction/deep-workflow routes do not show the main five-tab bar unless a specific approved route contract says otherwise.

@@ -105,3 +105,25 @@ Every CMP feature follows `FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`; the register 
 - Postpone conventional voice/video calls unless a later release decision changes; do not confuse these with AI voice/realtime assistant capabilities.
 - Postpone seller advertising, advanced business analytics/reports and automation/scheduling until the core marketplace and seller journeys are reliable.
 - Stories, groups, unified notifications, global search and basic delivery tracking are part of the product plan and must not disappear simply because a different module is being discussed.
+
+
+## Screen and route traceability
+The detailed screen/route catalogue and feature-to-journey behavior are in FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md. Use the existing feature IDs above; do not create duplicate feature IDs for every button or route. At minimum, maintain this crosswalk:
+
+| Feature IDs | Primary screen/route families |
+|---|---|
+| ID-001–ID-004 | AUTH routes, Me/Profile, Edit Profile, Settings/Security |
+| SOC-001–SOC-007 | Home, Post Detail, Comments, Reactions, Story Viewer/Composer, Public Profile, Groups and Safety |
+| CRT-001–CRT-004 | Create Studio, Gallery, Edit & Compose, Drafts, Product Listing Composer |
+| MSG-001–MSG-006 | Messages Inbox, Requests, Open Chat, Attachments, Voice Notes, Group Chat/Info, Call route if approved |
+| NTF-001–NTF-003 | Notifications Centre, Notification Preferences, deep-link fallback |
+| SRCH-001–SRCH-003 | Universal Search, Suggestions, Search Results, Discover filters |
+| MKT-001–MKT-006, MKT-009–MKT-010 | Marketplace Home, Category/Search, Product Details, Shopfront, Seller Centre, Wishlist/Collections, Product-linked Chat |
+| MKT-007–MKT-008, MKT-012–MKT-016, PAY-001–PAY-002 | Cart, Addresses, Fulfillment, Checkout, Payment, Orders, Delivery/Inspection, Disputes, Refunds, Payout and reconciliation (provider/legal gated) |
+| BIZ-001–BIZ-002 | Public Shopfront, Seller Onboarding, Seller Centre, Shop Settings and team roles |
+| AI-001–AI-005 | AI Assistant, History, AI Search/Compare, Seller Assistance and AI Controls |
+| WAL-001–WAL-006 | Wallet Home, History, Receipts and gated funding/withdrawal/transfer routes |
+| SAF-001–SAF-003, ADM-001–ADM-003 | Report/Block/Appeal, Moderation and separate Admin Web routes |
+| GLO-001–GLO-002, REL-001, OBS-001–OBS-002, CMP-001–CMP-010 | Shared settings, offline/retry, accessibility, observability, compliance and operations |
+
+A route is not a feature-completion claim. The owning feature still requires full user outcome, data/API, authorization, failure behavior, notifications/analytics where appropriate, tests and evidence.

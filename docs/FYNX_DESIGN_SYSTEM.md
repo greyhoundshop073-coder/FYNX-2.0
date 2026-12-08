@@ -35,3 +35,12 @@ Define purpose/content/route → compose full screen → measure layout → test
 
 ## Acceptance checklist
 No duplicate headings; correct top placement; no clipping/side drift/blank gaps; aligned grid; consistent controls; accessible text; correct insets; keyboard/scroll/back behavior; all states; functional controls; small/standard/large viewport checks; runtime screenshot matches approved design.
+
+
+## Selected FYNX 2.0 visual references
+The selected generated references and their screen-level corrections are recorded in FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md (VIS-01–VIS-14). Preserve the pearl-white/silver mirror-glass composition. Do not substitute the old FYNX navy/blue-black UI or the older generic wireframe plan.
+
+The selected references cover Home, Discover, Marketplace, Product Details, original Create, Messages Inbox, AI Assistant, Seller Centre, Notifications, Me/Profile and Open Chat. Settings, Create Studio/Camera and Edit & Compose currently have written screen specifications; their separate generated visual references are not confirmed. The refined Notifications compact-row image is still outstanding.
+
+## Reference-to-runtime acceptance
+For each visual reference, maintain an asset/source reference, viewport/safe-area measurement, region map, control inventory, route ID and correction list. Before sign-off, capture the implemented screen from the exact tested commit on representative devices, compare the runtime image with the selected reference and test every visible control and state. A written description or generated mockup alone is not runtime evidence.

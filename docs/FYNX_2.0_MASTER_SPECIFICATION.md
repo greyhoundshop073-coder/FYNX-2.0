@@ -1,5 +1,5 @@
 # FYNX 2.0 — Master Product Specification
-Version 0.1 · Working foundation · Approval required before implementation.
+Version 0.2 · Phase 0 connected-product consolidation · Approval required before implementation.
 
 ## Product purpose
 FYNX is a connected platform where people connect socially, communicate privately, discover people/content/products, create and publish, buy and sell through a trusted marketplace, use a secure wallet and access useful AI assistance.
@@ -43,3 +43,16 @@ FYNX must comply by design with applicable laws, app-store review and billing ru
 
 ## Feature specification template
 Every feature needs: ID, user problem, target persona, entry points/screen placement, full/alternate journeys, UI states/actions, data/API contract, permissions/security, notifications/analytics/moderation, dependencies/failure recovery, release priority, acceptance tests/runtime evidence, status and decision history.
+
+
+## Connected screen and journey specification
+The detailed screen-by-screen layout, button contracts, route catalogue, cross-domain journeys and legacy Marketplace behavior are consolidated in [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md). The 14 selected visual references are a reference catalogue, not the complete route inventory or proof of implementation.
+
+## Agreed navigation and Marketplace placement
+The primary bottom navigation is Home | Discover | Create | Messages | Me. Marketplace is a prominent destination within Discover and is also reachable from Home product cards and shop/profile links; it is not a sixth tab. Seller Centre is a role-aware workspace inside Marketplace, not a bottom tab. Notifications opens from the Home header bell. The cart/bag action opens Cart, not Marketplace.
+
+## Buyer-protection and delivery product requirement
+FYNX's intended Marketplace promise is that the seller does not receive sale proceeds before the buyer has received the goods and completed the required receipt/inspection conditions. Seller-arranged local delivery and pickup are the launch product model; FYNX does not require its own delivery fleet or a carrier API. The old FYNX 48-hour inspection behavior is a legacy proposal requiring confirmation of the exact duration. Live custody/protected-funds/escrow, delayed settlement, split settlement and seller payout remain gated by DEC-020 and written provider/legal approval. Do not replace the buyer-protection requirement with immediate seller payout.
+
+## Localization and AI scope guardrails
+Plan English, Nigerian Pidgin, Hausa, Igbo and Yorùbá as language options across relevant app and AI experiences, with locale-safe currency/date/number formatting. Preserve the old FYNX roadmap exclusion of AI image generation and AI video generation; do not reintroduce either as an assumed AI Studio feature. AI-assisted photo editing and standard media editing are separate capabilities whose exact scope still requires approval.

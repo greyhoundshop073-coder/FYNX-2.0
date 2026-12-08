@@ -90,7 +90,7 @@ Protected-funds or escrow must not launch until legal counsel and the selected l
 Checkout displays product subtotal, delivery/pickup cost, marketplace fee (if any), payment fee treatment, discount/credit and final total. Server calculates amounts and snapshots the applied fee policy when payment commits. Provider fee, platform fee and seller net proceeds remain distinct.
 
 ## 7. Fulfillment
-Delivery and pickup are separate flows. Delivery may capture carrier/tracking and delivery evidence. Pickup requires explicit handover confirmation. Both feed buyer order timeline and inspection eligibility. Automatic completion stops when an active dispute exists.
+Delivery and pickup are separate flows. The initial FYNX model is seller-arranged local delivery or seller/customer pickup; FYNX does not own a delivery fleet and does not require a carrier API. Sellers define delivery coverage and fees, and buyers see the applicable amount before checkout. Delivery may capture seller-arranged rider details, dispatch status and evidence. A rider/seller delivery report is not buyer receipt confirmation. Pickup requires explicit handover confirmation. Both feed the buyer order timeline and inspection eligibility. Automatic completion stops when an active dispute exists.
 
 ## 8. Advertising and discovery
 Campaigns may promote canonical products, businesses or posts. Campaigns need separate approval, budget, targeting, payment, status, metrics and audit records. Ads link to existing products; they do not create duplicate stock or checkout systems. Paid placements are labeled and cannot override seller eligibility, privacy or relevance safeguards.
@@ -130,3 +130,37 @@ These are proposals; final release boundaries must be approved after market/prov
 
 ## 13. Evidence and status
 This spec is a product proposal informed by FYNX_MARKETPLACE_MASTER_ARCHITECTURE.md in the old repository. The old source contains substantial marketplace code and verifier scripts, but none of the above is certified for FYNX 2.0 until independently implemented and tested.
+
+## 14. Old FYNX buyer-protection and local-delivery workflow — ADAPT
+
+The old FYNX repository's Marketplace architecture and backend implement the following product behavior. Preserve the user outcome while independently validating the new architecture and provider arrangement.
+
+### Protected order lifecycle
+1. Buyer checkout creates a canonical protected order before payment and reserves inventory.
+2. Payment is confirmed server-side through provider verification/webhook reconciliation; client redirects are not authoritative.
+3. A paid order creates/maintains a protected-funds state. Seller payout is not eligible merely because payment succeeded.
+4. Seller prepares and dispatches the item or completes pickup handover.
+5. Seller/local rider may record dispatch and delivery evidence. The seller/rider cannot confirm receipt for the buyer.
+6. Buyer independently confirms receipt. Only then does the inspection window begin.
+7. Old FYNX used a 48-hour inspection window. If no active dispute exists when it expires, the order can complete and payout becomes eligible. The exact 48-hour duration is a Project Owner decision for FYNX 2.0.
+8. If the buyer reports a problem, the order and protected funds are disputed/frozen. Automatic completion and payout are blocked.
+9. Authorized resolution results in exactly one valid outcome: refund or seller release/payout eligibility. Refund and payout are mutually exclusive and idempotent.
+10. Payout is only reported successful after provider transfer verification/webhook and ledger reconciliation.
+
+### Seller-arranged delivery settings
+- Seller configures delivery availability, coverage (country/state/city or approved local zones), base delivery fee, optional additional-item fee and optional fee cap.
+- Pickup is an independent method and is not presented as delivery.
+- Seller arranges the local rider/courier and records the appropriate delivery contact/evidence.
+- Delivery evidence may include recipient name, delivery note and photo reference, with data minimization and retention controls.
+- Buyer sees delivery fee and coverage before paying.
+- No carrier API is required for the initial launch model. Future carrier integrations are optional adapters.
+- Old code also contained a FYNX-account driver type; do not interpret that as an approved FYNX fleet.
+
+### Multi-seller checkout
+A single cart can group products from several sellers, but the backend creates seller-specific child orders under a checkout group. Each child order retains its seller, item/variant/quantity, price snapshot, delivery/pickup choice, fee, inventory reservation, fulfillment, dispute and payout state. Whether a single provider charge can safely cover multiple sellers and how the provider supports split/settlement must be confirmed before live activation.
+
+### Provider boundary
+The old repository's Paystack integration is historical evidence only. The current DEC-020 rule controls: no live custody/escrow, protected-funds holding, delayed settlement, split settlement, seller payout or Wallet money movement until legal review and written provider approval for FYNX's exact marketplace model. Paystack's general payment acceptance approval does not establish those permissions.
+
+### Commercial fee
+The old repository contained a configurable fee with a historical 5% default. Treat the previously discussed FYNX 5% as a candidate, not a locked commercial policy. The fee payer, percentage, category exceptions, refund behavior and provider-fee treatment require Project Owner approval.
