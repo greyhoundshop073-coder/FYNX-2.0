@@ -2,7 +2,7 @@
 
 **Task:** FYNX-P1-002 · **Phase:** 1 · **Status:** DONE
 **Purpose:** Fixes the specification template, naming, state vocabulary and evidence conventions used by
-`P1-002-A` through `P1-002-G` so that 79 features read as one document set rather than seven essays.
+`P1-002-A` through `P1-002-G` so that 81 features read as one document set rather than seven essays.
 
 ---
 
@@ -127,7 +127,7 @@ Every Feature Register ID appears exactly once across `-A`..`-G`:
 | `P1-002-E-WALLET-PAYMENTS-AI.md` | WAL-001..006, PAY-001..002, AI-001..005 | 13 |
 | `P1-002-F-PLATFORM.md` | NTF-001..003, SRCH-001..003, GLO-001..002, REL-001, OBS-001..002 | 11 |
 | `P1-002-G-SAFETY-ADMIN-COMPLIANCE.md` | SAF-001..003, ADM-001..003, BIZ-001..002, CMP-001..010 | 18 |
-| **Total** | | **79** |
+| **Total** | | **81** |
 
 ## 10. Open items this template raises
 

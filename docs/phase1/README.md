@@ -41,7 +41,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 ### P1-001 — Final product scope and Release 1 matrix
 | Document | Contents |
 |---|---|
-| [`P1-001-RELEASE-SCOPE-MATRIX.md`](P1-001-RELEASE-SCOPE-MATRIX.md) | Disposition definitions, 79-feature summary matrix, release composition, exclusion register, consistency counts |
+| [`P1-001-RELEASE-SCOPE-MATRIX.md`](P1-001-RELEASE-SCOPE-MATRIX.md) | Disposition definitions, 81-feature summary matrix, release composition, exclusion register, consistency counts |
 | [`P1-001-FEATURE-DISPOSITION-DETAIL-A.md`](P1-001-FEATURE-DISPOSITION-DETAIL-A.md) | Per-feature disposition detail — Identity, Social, Create, Messaging (21 IDs) |
 | [`P1-001-FEATURE-DISPOSITION-DETAIL-B.md`](P1-001-FEATURE-DISPOSITION-DETAIL-B.md) | Per-feature disposition detail — Marketplace, Wallet, AI, Payments (29 IDs) |
 | [`P1-001-FEATURE-DISPOSITION-DETAIL-C.md`](P1-001-FEATURE-DISPOSITION-DETAIL-C.md) | Per-feature disposition detail — Platform, Safety, Admin, Business, Compliance (29 IDs) |
@@ -203,7 +203,7 @@ silently overwritten here.
 - [`FYNX_READ_FIRST.md`](../../FYNX_READ_FIRST.md) — GOV-001 startup protocol
 - [`AGENTS.md`](../../AGENTS.md) — contributor instructions
 - [`docs/FYNX_2.0_MASTER_SPECIFICATION.md`](../FYNX_2.0_MASTER_SPECIFICATION.md) — product specification and feature template
-- [`docs/FYNX_FEATURE_REGISTER.md`](../FYNX_FEATURE_REGISTER.md) — the 79-ID inventory reconciled by P1-001
+- [`docs/FYNX_FEATURE_REGISTER.md`](../FYNX_FEATURE_REGISTER.md) — the 81-ID inventory reconciled by P1-001
 - [`docs/FYNX_DECISION_LOG.md`](../FYNX_DECISION_LOG.md) — `DEC-nnn` decisions
 - [`docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`](../FYNX_NAVIGATION_AND_SCREEN_MAP.md) — navigation intent
 - [`docs/FYNX_DESIGN_SYSTEM.md`](../FYNX_DESIGN_SYSTEM.md) — visual direction

@@ -144,7 +144,7 @@ Examples: `MSG-001-03`, `SEC-T03-b`, `CMP-003-05`.
 - The letter suffix marks a variant of the same assertion under different conditions (e.g. `SEC-T03-b` is the
   order IDOR variant of `SEC-T03-a`).
 
-Counts specified in P1-007-A: **79 feature test groups**, **16 threat test groups**, **38 route acceptance tests**
+Counts specified in P1-007-A: **81 feature test groups**, **16 threat test groups**, **38 route acceptance tests**
 from P1-003. Total specified assertions exceed 430. Executed: **0**.
 
 ---

@@ -3,7 +3,7 @@
 **Task:** FYNX-P1-001 · **Phase:** 1 · **Status:** DONE
 **Scope of this file:** Notifications (3), Search (3), Safety (3), Admin (3), Business (2),
 Globalization (2), Reliability (1), Observability (2), Compliance (10) = **29 Feature Register IDs**
-**Companions:** `-DETAIL-A.md` (21), `-DETAIL-B.md` (29). Together the three files cover all 79 IDs.
+**Companions:** `-DETAIL-A.md` (21), `-DETAIL-B.md` (29). Together the three files cover all 81 IDs.
 
 ---
 

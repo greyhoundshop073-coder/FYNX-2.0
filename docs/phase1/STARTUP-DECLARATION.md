@@ -31,7 +31,7 @@ external approval (legal, regulatory, payment provider, Apple or Google).
 | 6 | `docs/FYNX_ROADMAP.md` | Read — **stale**, see G-03 |
 | 7 | `docs/FYNX_DECISION_LOG.md` | Read — **incomplete**, see G-01 |
 | 8 | `docs/FYNX_2.0_MASTER_SPECIFICATION.md` | Read — canonical copy |
-| 9 | `docs/FYNX_FEATURE_REGISTER.md` | Read — 79 IDs extracted |
+| 9 | `docs/FYNX_FEATURE_REGISTER.md` | Read — 81 IDs extracted |
 | 10 | `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md` | Read — **superseded** by P1-003 |
 | 11 | `docs/FYNX_DESIGN_SYSTEM.md` | Read |
 | 12 | `docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md` | Read |
@@ -65,7 +65,7 @@ around by inventing their content.
 | `main` HEAD | `53b51dd59a592617065816caf420210a37c56cc4` (via `appjet` HEAD; `origin/main` ref not resolvable in sandbox) |
 | Workspace branch | `appjet` — this is what the AppJet checkout is pinned to |
 | Total tracked files | 29 |
-| Feature Register IDs | **79** across 20 domains |
+| Feature Register IDs | **81** across 20 domains |
 | Existing application code | **None** — no `package.json`, no `go.mod`, no `Cargo.toml`, no `pom.xml`; only `server.mjs` (a documentation browser added earlier) |
 | Phase 0 POC source | Not present on this branch — POC lives on `poc/phase0-technical-validation` / `poc/task05-backend-security-reliability` (`8f1a9edb…`) |
 | CI workflow | `.github/workflows/fynx-foundation.yml` — provisions PostgreSQL 17.6 and Redis 8.2.1, push trigger scoped to `poc/phase0-technical-validation` |

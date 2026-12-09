@@ -32,7 +32,7 @@ on an owner decision or a gate). Nothing reads `PASS`.
 | Column | Meaning | Source of truth |
 | --- | --- | --- |
 | **Req** | The originating user requirement or canonical document clause | `FYNX_2.0_MASTER_SPECIFICATION.md`, decision log |
-| **Feature** | Stable Feature Register ID | `FYNX_FEATURE_REGISTER.md` (79 IDs) |
+| **Feature** | Stable Feature Register ID | `FYNX_FEATURE_REGISTER.md` (81 IDs) |
 | **Persona / Journey** | Who does it and in what flow | `P1-001-PERSONA-AND-ROLE-MATRIX.md` |
 | **Route / Screen** | Canonical destination and screen spec | `P1-003-ROUTE-REGISTRY.md`, `P1-004-B` |
 | **API / Event** | Endpoint or outbox topic | `P1-005-B-DATA-AND-API-CONTRACTS.md` |
@@ -223,7 +223,7 @@ for ever flipping a money gate.
 | `GLO-*` | 8 | CMP-001, CMP-004..009, SOC-007, SAF-001 | 0 |
 | `ADM-*` | 9 | ADM-001..005, SAF-001..003 | 0 |
 | `SHR-*` | 4 | ID-002, SOC-004, MKT-003, SOC-001 | 0 |
-| **Total** | **92** | **79 features** | **0** |
+| **Total** | **92** | **81 features** | **0** |
 
 Every one of the 92 routes resolves to at least one Feature Register ID. No route is a destination nobody asked
 for, and no feature is unreachable.
@@ -273,7 +273,7 @@ Recording these is the point of building the matrix. Each is a real finding, not
 
 ## 15. Acceptance for P1-007-A
 
-1. All 79 Feature Register IDs appear in exactly one matrix row. ✅
+1. All 81 Feature Register IDs appear in exactly one matrix row. ✅
 2. Every row carries requirement, persona, route, API/event, data owner, control and test IDs. ✅
 3. All 92 routes resolve to a feature; zero orphans in either direction. ✅
 4. All 16 threats map to a test group and an owning feature. ✅
