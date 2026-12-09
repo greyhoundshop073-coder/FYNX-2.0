@@ -129,6 +129,8 @@ jobs:
         run: npm run test:messaging-api
       - name: PostgreSQL server-side acting identity and shop-role authorization tests
         run: npm run test:acting-identity
+      - name: PostgreSQL owner-controlled private-resource access and revocation tests
+        run: npm run test:private-resource
       - name: PostgreSQL canonical marketplace catalogue and product-context chat tests
         run: npm run test:marketplace-api
       - name: PostgreSQL transactional outbox claim, retry and crash-recovery integration tests
