@@ -31,7 +31,7 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004, P1
 
 **Overall:** five work packages DONE; three PARTIAL (P1-004, P1-005, P1-007); zero BLOCKED. Phase 1 is not accepted and Phase 2 is not authorised.
 
-**Latest recorded CI:** [Run 48378883324](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48378883324) — SUCCESS on `appjet` at `27e2aa2890dd5c1f9a863f4fef9b667a2a2d87fd`, 59 validator checks passed, 0 failed.
+**Latest recorded CI:** [Run 48380202830](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380202830) — SUCCESS on `appjet` at `80bbfabfe3cf9799d13674d65186e9726903cfa0`, 59 validator checks passed, 0 failed.
 
 ## 3. Release 1 scope
 
