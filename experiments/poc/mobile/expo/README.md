@@ -42,3 +42,8 @@ The shared POC API address and synthetic token fields in TASK-03 are reused by:
 - **TASK-07:** resolve the synthetic recipient-scoped notification `notification-a-1`; the route returned by the server is displayed and mapped to the corresponding harness destination.
 
 **TASK-04 boundary:** the existing backend supports synthetic media metadata registration/completion, but it does not transfer or persist actual image/video bytes to object storage. The Expo media picker, file permissions, binary upload, upload recovery and real media preview remain unimplemented. The harness must not present metadata completion as a real file upload.
+
+
+- **TASK-06:** authenticated text-message send, idempotent replay and conversation history read are now wired to the existing PostgreSQL-backed HTTP messaging API. Product context is passed as the canonical `PRODUCT-A` reference when the product enquiry context is selected.
+
+TASK-06 is still partial: this client slice does not implement WebSocket/live delivery, read receipts, typing/presence, offline outbox synchronization, attachments, voice/video, or reconnect/resubscription lifecycle. The existing local offline queue controls remain clearly marked as local mock behavior.
