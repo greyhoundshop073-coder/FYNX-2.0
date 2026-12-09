@@ -15,7 +15,7 @@ branches, none of which is `appjet`. The corrected position:
 
 | Claim in P1-005-C | Corrected position |
 |---|---|
-| "8 of 8 POC evidence items missing" | **5 of 8 now retrieved and cited**; 3 remain genuinely absent (§7) |
+| "8 of 8 POC evidence items missing" | **10 evidence collections (E1–E10) are now retrieved and cited** across eight other branches; individual ADRs are classified by what each artefact actually proves (§7) |
 | ADR-002 has no supporting evidence | **NestJS + PostgreSQL + Redis POC exists and its CI passed; it does not validate the proposed Fastify + Zod + Drizzle stack, so ADR-002 is PARTIALLY SUPPORTED** |
 | No framework comparison exists | **A 12-task Expo/Flutter parity audit exists** and explicitly declines to score equivalence |
 | No visual evidence exists | **A static mirror-glass preview exists** with a review checklist; no record that it was reviewed on device |
@@ -98,13 +98,17 @@ figure.
 
 | Run | Scope | Result as recorded in E6 |
 |---|---|---|
-| `47707759246` | PR #4 head, four jobs | **Backend PASS · Expo PASS · Flutter PASS · PostgreSQL/Redis PASS** |
-| `47705825400` | earlier head | **FAILED** — messaging HTTP integration, cursor/reconnect expected 1 message, received 0. Retained in history; a later head passes the full workflow |
+| [`48094234390`](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390) | Current backend-hardening head `b212729`, two jobs (backend; PostgreSQL/Redis) | **SUCCESS** — both jobs passed. Backend: 11 unit suites / 88 tests, 5 security suites / 44 tests, domain contracts and fixture parity. PostgreSQL/Redis job: messaging API (12 tests), acting identity (8), marketplace (6), outbox recovery/lease/crash-window/dead-letter/replay/retention, session persistence (13), rotation (7), profile (8), social journeys (13), synthetic webhook (14), ledger and queue reliability. Redis rate-limit integration: 8 passed, 1 skipped in this exact run. |
+| [`47994157305`](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47994157305) | Earlier backend-hardening head `dfe374c`, two jobs | **SUCCESS** — backend and PostgreSQL/Redis integration jobs passed; superseded by the later expanded run above |
+| [`47707759246`](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707759246) | PR #4 head, four jobs | **Backend PASS · Expo PASS · Flutter PASS · PostgreSQL/Redis PASS** |
+| `47705825400` | earlier head | **FAILED** — messaging HTTP integration, cursor/reconnect expected 1 message, received 0. Retained in history; later heads pass the expanded backend suites |
 
-**What this proves:** the configured POC workflow passed for the reviewed commit, including a job with real
-PostgreSQL and Redis service containers.
-**What it does not prove:** native release builds, physical-device behaviour, production security, or that any
-FYNX feature is implemented end to end. E6 states this limitation itself.
+**What this proves:** the latest recorded backend-hardening head passed the backend and real PostgreSQL/Redis
+jobs, including the named server-side persistence, authorization, concurrency, webhook, ledger and worker
+scenarios. The full mobile task-lab workflow also passed earlier on run `47707759246`.
+**What it does not prove:** native release builds, physical-device behaviour, client-side end-to-end journeys,
+live provider operation, production capacity/security certification, or that the complete FYNX product is
+implemented end to end. The backend POC exit report itself recommends HOLD.
 
 **This resolves a Phase 1 blocker in principle:** a workflow with PostgreSQL 17.6 and Redis 8.2.1 service
 containers exists and has passed (`fynx-p0-005-backend-validation.yml` on E2's branch). The Phase 1 workflow on
@@ -162,20 +166,20 @@ specification and carries no device result. It is not presented as measured desi
 |---|---|---|---|---|
 | ADR-001 | Mobile framework | **NOT SUPPORTED** (both viable) | E5 parity audit, E6 framework CI | Device, native module, deep-link, a11y and performance evidence — none exists |
 | ADR-002 | Backend framework | **PARTIALLY SUPPORTED** | E1 NestJS POC, E2 executed results, E4 CI with services | POC validates Node/NestJS and Postgres/Redis, not proposed Fastify + Zod + Drizzle; direct stack comparison/approval remains open |
-| ADR-003 | Worker / background jobs | **PARTIALLY SUPPORTED** | `sql/outbox-dispatcher.sql`, `job`/`job_attempt` tables in E1 | No crash-recovery or at-least-once experiment recorded |
+| ADR-003 | Worker / background jobs | **PARTIALLY SUPPORTED** | PostgreSQL outbox dispatcher; tests for concurrent claims, retry, lease recovery, crash window, heartbeat, poison handling, replay and retention; pg-boss/BullMQ fresh-worker reliability checks | Production alert delivery, sustained-load/backoff measurements and external consumer idempotency/operations remain unverified |
 | ADR-004 | Database and data ownership | **SUPPORTED** | PostgreSQL 17.6 schema, `CHECK` constraints, `stock_ledger`, `invariants.ts`, contention test | Production sizing and migration tooling untested |
 | ADR-005 | Module dependencies | **SUPPORTED** (by §8 of this document) | P1-005-A §3.3 plus the edge contract below | Enforcement is a Phase 2 lint rule, not yet written |
 | ADR-006 | API conventions and versioning | **PARTIALLY SUPPORTED** | `src/api-version.ts` on E2's branch; versioned POC routes | No public contract tests |
 | ADR-007 | Realtime messaging | **PARTIALLY SUPPORTED** | E2 messaging persistence, membership authz, idempotency, cursor catch-up | WebSocket transport, push, multi-device sync untested (E5 item 4) |
 | ADR-008 | Media pipeline | **NOT SUPPORTED** | E5 item 3: media simulated in both clients | Picker, signed upload, storage, processing, deletion — no experiment |
-| ADR-009 | Search, cache, queue, notifications | **NOT SUPPORTED** | none | No index, cache or notification experiment on any branch |
+| ADR-009 | Search, cache, queue, notifications | **PARTIALLY SUPPORTED** | Marketplace trigram-index search/filter subset; PostgreSQL outbox/worker queue; Redis rate-limit counters; recipient-scoped notification-target API | No universal search projection/ranking test, product/presence cache invalidation, push delivery or full notification-preference enforcement |
 | ADR-010 | Authentication and sessions | **STRONGLY SUPPORTED** | E2 §3.1 and §3.2, including the fixed TOCTOU defect | Sliding idle timeout (G-6) and production key custody |
-| ADR-011 | Migration, rollback, backup, recovery | **NOT SUPPORTED** | none | No backup/restore or rollback rehearsal exists |
+| ADR-011 | Migration, rollback, backup, recovery | **PARTIALLY SUPPORTED** | Transactional/idempotent migration runner for selected session/social changes and messaging/outbox upgrade path | Full module migration ownership, rollback rehearsal, backup/WAL restore and measured RPO/RTO remain unverified |
 | ADR-012 | Deployment environments and secrets | **NOT SUPPORTED** | none | No environment or secret-management experiment |
-| ADR-013 | Observability | **NOT SUPPORTED** | none | No log/metric/trace/alert experiment |
+| ADR-013 | Observability | **PARTIALLY SUPPORTED** | Structured request-ID logging, safe generic errors, dead-letter visibility/replay, reliability/operations runbook | Route metrics, distributed traces, production alert delivery, SLO dashboards and exercised on-call path remain unverified |
 | ADR-014 | CI/CD and release controls | **PARTIALLY SUPPORTED** | E4, E6: multi-job workflow with service containers; retained failure history | No artifact signing, environment promotion or rollback gate |
 
-**Score: 3 supported, 5 partially supported, 6 not supported** (14 ADRs). ADR-010 is supported, not partial. ADR-002 is deliberately only partially supported: the POC demonstrates a working Node/NestJS backend and PostgreSQL/Redis test setup, but does not exercise the proposed Fastify + Zod + Drizzle stack. The score is derived from the evidence states in this table and checked by the validator.
+**Score: 3 supported, 8 partially supported, 3 not supported** (14 ADRs). ADR-010 is strongly supported; ADR-002 remains only partially supported because the POC demonstrates Node/NestJS, not the proposed Fastify + Zod + Drizzle stack. ADR-003 has concrete outbox and worker recovery tests but lacks production alert/load evidence. ADR-009 has search/queue/notification-target evidence but lacks complete cache and push-delivery evidence. ADR-011 has selected migrations but no backup/restore rehearsal. ADR-013 has structured logging and operational evidence but not full metrics/traces/alerting. “Supported” never means Lead/Owner-approved. The score is derived from the evidence states in this table and checked by the validator.
 
 ---
 
