@@ -642,3 +642,31 @@ Proceed in grouped work, reusing existing branches and evidence:
 7. **Perform P0-009 exit audit:** only after the above, issue GO or HOLD. Phase 1 remains inactive until the Project Owner explicitly approves.
 
 **Current recommendation remains HOLD pending completion of the finite package above.** The purpose of this consolidation is to prevent Phase 0 from expanding into implementation of every future product capability while also preventing genuinely critical discovery, comparison or security work from being deferred without a safe decision.
+
+
+---
+
+## 22. P0-004 Flutter parity for TASK-04/08/09/11 — 2026-12-09
+
+The Flutter candidate now matches the Expo candidate's initial API-connected task set for TASK-01/03/04/05/06/07/08/09/11.
+
+Additional Flutter methods/UI now cover:
+- TASK-04: synthetic media metadata register, complete and read-back; no file bytes or object-storage transfer.
+- TASK-08: list identities, select personal/SHOP-A, and read owner-only settings.
+- TASK-09: canonical PRODUCT-A listing detail and server variant/price/stock display.
+- TASK-11: private-resource read, authorization-check-only subscription response, and owner grant revocation.
+- TASK-10 UI reads the stock values returned by TASK-09 but explicitly states there is no mobile reservation endpoint in this POC.
+
+Flutter's local HTTP-server contract tests were expanded to cover bearer headers, identity and owner settings routes, product details, private access/revocation, media metadata lifecycle, notification, post and messaging methods. These are client contract tests; they do not replace the separate backend PostgreSQL integration suites or a physical-device end-to-end test.
+
+### Exact-head CI
+
+- POC push Run #387 / `48237518526`: all executed jobs SUCCESS, including Flutter analysis and tests, Expo typecheck/export, backend checks and PostgreSQL/Redis suites. Native Android/iOS jobs were skipped.
+- POC PR-event Run #388 / `48237526448`: all executed jobs SUCCESS, including Flutter, Expo, backend and PostgreSQL/Redis suites. Native Android/iOS jobs were skipped.
+- Backend P0-005 push Run #156 / `48236849627` remains green for the backend source/test/workflow scope, including the new private-resource step, profile/social, migration, ledger, session, Redis, outbox and queue checks.
+
+Current PR #17 head at this checkpoint: `cb0b24720cdfb04a2fb62c0879e5d97d476e995c`, still draft and unmerged.
+
+### Acceptance boundary
+
+Expo and Flutter now have API-connected POC source paths for the same initial task set, but their API contract tests and CI builds do not prove physical-device behavior. TASK-04 still lacks actual file upload/storage; TASK-06 lacks live WebSocket delivery, presence, receipts, attachments and complete offline recovery; TASK-05 audience semantics remain local; TASK-10 has no mobile reservation endpoint; TASK-11 has no live subscription lifecycle. Physical OPPO A5 execution, screenshots, accessibility and performance evidence remain open. P0-004 and Phase 0 remain open.
