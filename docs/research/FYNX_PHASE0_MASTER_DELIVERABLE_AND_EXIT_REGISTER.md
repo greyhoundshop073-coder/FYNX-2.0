@@ -477,3 +477,45 @@ Current-head POC push Run #337 / `48234253801`: all executed jobs completed SUCC
 ### Acceptance boundary
 
 Expo now has initial API-connected POC slices for TASK-01, TASK-03, TASK-05, TASK-06 and TASK-07. TASK-04 remains partial: actual picker/permissions, binary media transfer, object storage, media processing/preview and upload recovery remain unimplemented. TASK-06 remains partial: live WebSocket delivery, read receipts, typing/presence, attachments/voice/video and full offline reconnect/resubscription are not implemented. Equivalent Flutter API integration and physical OPPO A5 device execution remain open. P0-004 and Phase 0 remain open.
+
+
+---
+
+## 20. P0-004 comparative Flutter API-connected slice — 2026-12-09
+
+### Flutter client and UI integration
+
+The comparative Flutter candidate now has a native Dart `HttpClient` API wrapper and UI controls for the same initial synthetic journeys as Expo:
+
+- TASK-01: validate the synthetic bearer session.
+- TASK-03: load and update the authenticated user's own profile.
+- TASK-05: publish a text-only post, replay the same idempotency key and read it back.
+- TASK-06: send a text message, replay idempotently and load conversation history.
+- TASK-07: resolve the recipient-scoped notification target.
+
+The API client validates the base URL and token before allocating the HTTP client, sends bearer authorization, handles request IDs and typed errors, and is closed after each action. The token field is obscured and memory-only. Local simulation controls are explicitly labelled as mocks.
+
+Key commits on `integration/phase0-selective-2026-12-08`:
+- API client: `1ffcc7dd0c652da67f3353321388f22f1044b10c`
+- API client tests: `da0e7a1edd98c4df7d591350b9cceda499065797`
+- Flutter TASK-01/03/05/06/07 UI: `50198af5d3288d1e7a7cc7da98346901139fe88e`
+- widget-test updates: `9f1089179cce95c02a2166b0cc1f3fcb54709d95`, `07f1b86786f8b508b6229f9bcda5e2c111a7f005`
+- API config refresh and client lifecycle correction: `057015826f4dae199a109ae4dabe5da98bb94cf4`, `dea3febd3ed1fcd524a175d995d5ea1fdbc696c0`
+- Flutter README/setup: `87855caccb6ad41883cecd2c74d6fd850389db46`
+- local/mock wording and corresponding widget assertions: `3c6cd56897566860a1d42c5594424ce3ec949944`, `2f8640a9d3c316952f6b23c70b3b89b952851226`, `90b158ef6fdec472d588fc09424aec9753fcf07d`
+
+### Exact-head CI
+
+- Push Run #359 / `48235651331`: all executed jobs SUCCESS. Flutter analysis reported no issues and all 8 Flutter API/widget tests passed. Expo typecheck/export, backend checks and PostgreSQL/Redis checks also passed. Native Android/iOS build jobs were skipped by workflow conditions.
+- PR-event Run #360 / `48235656481`: Flutter, Expo and backend jobs completed SUCCESS. The PostgreSQL/Redis job had passed the earlier messaging and core database steps; queue benchmark remained in progress when this section was prepared.
+- P0-005 backend PR-event Run #140 / `48235656336`: backend job SUCCESS; PostgreSQL profile client step #17 passed, and social client step #18 was still running. No overall Run #140 pass is claimed yet.
+
+Flutter's tests use a local HTTP server to verify API request contracts, bearer headers, typed authorization errors and configuration validation. They are client contract tests, not a physical-device or full live-server UI test.
+
+### Repository branch hygiene correction
+
+Two initial GitHub file-create operations omitted the target branch and briefly placed the Flutter API client and Flutter README on default `main`. This was caught immediately. The two files were deleted from `main` in cleanup commits `8da55acac03fef9cec0fc35fc48c13b63d5fb26e` and `6671ca6c960d975b382d451224a4b1c8f93002d4`; both paths were re-fetched and verified absent from `main`. The intended copies were then created on the existing isolated integration branch. The add/delete commits remain in `main` history as an audit trail; no POC feature merge or production code was retained there. All future file creation must specify and verify the intended branch.
+
+### Acceptance boundary
+
+The Expo and Flutter POC candidates now both have initial API-connected TASK-01/03/05/06/07 slices. This does not complete the full user journeys: TASK-04 actual media transfer, TASK-06 realtime/presence/receipts/attachments/offline recovery, TASK-05 audience semantics, Flutter live-server/device execution, secure production auth, physical OPPO A5 testing, accessibility and performance evidence remain open. P0-004 and Phase 0 remain open.
