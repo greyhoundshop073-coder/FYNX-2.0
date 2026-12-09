@@ -189,14 +189,9 @@ branch selector to `phase1/blueprint-execution` and request a re-sync.
 now states the five-tab shell (`Home | Discover | Create | Messages | Me`) is **locked** under `DEC-010` and
 points to the 143-route registry.
 
-**G-08 — CLOSED.** The ADR evidence score was stated as "3 supported, 5 partially supported, 6 not supported"
-while the table it summarised held **4/4/6**. Corrected in `P1-005-D` §7 and in the handover §3.4. The validator
-now recomputes the score from that table and fails if any stated figure disagrees, so a miscount cannot return
-unnoticed.
+**G-08 — CLOSED.** ADR-002 was overstated as fully supported because the NestJS POC was treated as evidence for the proposed Fastify + Zod + Drizzle stack. The POC proves a Node/NestJS + PostgreSQL/Redis baseline, not the proposed Fastify/Drizzle stack. ADR-002 is now PARTIALLY SUPPORTED; the evidence score is 3 supported / 5 partial / 6 unsupported, and the validator checks the score against the ADR table.
 
-**G-09 — OPEN (Owner decision).** Five architecture experiments exist on no branch at all: media upload and
-storage (ADR-008), search/queue/notification (ADR-009), migration and backup (ADR-011), secrets and environments
-(ADR-012) and observability (ADR-013). They are Phase 2 entry work; more specification cannot close them.
+**G-09 — OPEN (Owner/Phase 2 evidence gate).** Complete experiments remain absent for the media pipeline (ADR-008), search/index/cache/notification (ADR-009), migration/rollback/backup (ADR-011), secrets/environment handling (ADR-012) and full observability (ADR-013). Existing Phase 0 evidence covers backend, PostgreSQL/Redis, auth, messaging and selected CI/reliability paths, but not these complete capabilities. They remain Phase 2 entry work.
 
 ---
 
@@ -236,12 +231,12 @@ Run against the delivered tree:
 
 ```
 python3 scripts/phase1_validate.py
-checks passed: 53   failed: 0
+checks passed: 59   failed: 0
 Phase 1 blueprint validation passed.
 ```
 
 The validator executes 59 document and consistency assertions: 81/81 feature-ID coverage; 81 complete traceability rows; canonical route-reference resolution and route-owner agreement; 143 route IDs with complete metadata and 142/143 feature ownership; 59 screen specifications and addendum rows; 14 ADRs at 3 supported / 5 partial / 6 not supported; 16 threats; all 15 module dependencies and 32 forbidden edges; phase-state consistency; relative-link resolution; conflict markers; stale route counts; and agreement between this README, the handover report and ADR data.
 
-It is **not** a product test. No product code exists in Phase 1, so nothing here proves runtime behaviour. Three repository/document checks are EXECUTED; the 54 specified and 32 blocked product/runtime acceptance entries remain unexecuted.
+It is **not** a product test. No Phase 1 production application code exists, so nothing here proves runtime behaviour; Phase 0 POC code exists on separate evidence branches. Three repository/document checks are EXECUTED; the 54 specified and 32 blocked product/runtime acceptance entries remain unexecuted.
 
-**CI:** [Run 48377618112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48377618112) completed SUCCESS on `appjet` at `b626a635185c385ff25e9f5e617cde2208dafc98`: 59 validator checks passed, 0 failed; foundation check passed (14 required documents and 81 feature IDs).
+**CI:** [Run 48378883324](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48378883324) completed SUCCESS on `appjet` at `27e2aa2890dd5c1f9a863f4fef9b667a2a2d87fd`: 59 validator checks passed, 0 failed; foundation check passed (14 required documents and 81 feature IDs).

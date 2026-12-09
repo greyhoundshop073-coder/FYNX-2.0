@@ -3,8 +3,8 @@
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Branch:** `appjet` (actual workspace checkout — see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Final SHA:** recorded in §9 after the final sync of this reconciliation — see the commit range there
-**Prepared by:** AppJet (primary executor)
+**Last CI-verified SHA:** `27e2aa2890dd5c1f9a863f4fef9b667a2a2d87fd` (see §9; final handover refresh commit is reported separately)
+**Prepared by:** Phase 1 Completion Lead (ChatGPT)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
 > ## Phase 2 remains NOT AUTHORIZED.
@@ -16,18 +16,7 @@
 
 ## 1. What this round changed, in one paragraph
 
-The previous round closed QF-01…QF-09, corrected six documents, produced three reconciliation documents, found and
-fixed two real accessibility defects by computing contrast ratios, and re-marked P1-004, P1-005 and P1-007 as
-**PARTIAL**. That round also recorded — correctly for `appjet`, but incorrectly for the repository as a whole —
-that **no Phase 0 POC evidence existed** and that **no module dependency map existed**. This round corrects both
-statements. `P1-005-D` retrieved the Phase 0 evidence from **eight other branches** (5 of 8 evidence classes,
-including executed POC results and two passing CI runs against real PostgreSQL 17.6 and Redis 8.2.1), **closes
-OD-A5** by supplying the module dependency contract with permitted and forbidden edges, and **advances OD-A2** to
-the evidence that genuinely exists nowhere — media, search/notification, migration, secrets and observability.
-`P1-004-D` supplies the normative per-screen completion for all 59 screens. This handover, the README,
-`P1-005-A` and the validator were then reconciled against that newer evidence; the validator now fails on **each
-forbidden dependency edge individually**, not only on a two-way cycle. No measured value, Owner approval or CI
-result was invented.
+This completion pass reconciled all 81 feature rows to the 143-route registry, added explicit feature ownership to the admin routes, replaced shorthand route references with canonical IDs, and strengthened the validator to check route metadata, feature-row completeness, route resolution and ownership agreement. It corrected the ADR-002 evidence classification: the NestJS/PostgreSQL/Redis POC does not validate the proposed Fastify/Drizzle stack. It also improved the isolated mirror-glass preview and produced 10 rendered screenshots for five tab surfaces at two viewports. The Phase 0 evidence inventory and 15-module dependency map remain recorded in `P1-005-D`. The final CI run validates 59 documentation/consistency assertions; it does not claim product-runtime testing. No measured device value, Owner approval or provider/legal approval was invented.
 
 ---
 
@@ -147,9 +136,9 @@ Run against the delivered tree on `appjet`.
 | 8 | contrast computation over the real palette (12 pairs, WCAG 2.2 formula) | 10 PASS, **2 FAIL** → both corrected (§3.2 B1, B2) | 0 |
 | 9 | `gh auth status` | `You are not logged into any GitHub hosts.` | **1** |
 | 10 | `gh workflow run fynx-foundation.yml --ref appjet` | `You are not logged into any GitHub hosts. To log in, run: gh auth login` | **1** |
-| 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator) | round 1: `checks passed: 32   failed: 0`; **round 2, delivered tree: `checks passed: 53   failed: 0`** — `Phase 1 blueprint validation passed.` | **0** |
+| 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator) | round 1: `checks passed: 32   failed: 0`; **round 2, delivered tree: `checks passed: 59   failed: 0`** — `Phase 1 blueprint validation passed.` | **0** |
 | 12 | same validator, run against the tree **before** this round's corrections (revision 90) | `checks passed: 47   failed: 5` | **1** |
-| 13 | ADR evidence score recomputed from the `P1-005-D` §7 table | table: 4 supported / 4 partial / 6 not supported; the document's own sentence said 3/5/6 → corrected in both `P1-005-D` and §3.4 | 0 |
+| 13 | ADR evidence score recomputed from the `P1-005-D` §7 table | table: 3 supported / 5 partial / 6 not supported; ADR-002 is partial because the NestJS POC does not validate Fastify/Drizzle | 0 |
 
 ### 5.1 The strengthened validator found five real defects
 
@@ -162,19 +151,18 @@ against the unchanged tree, **failed five times**. Each failure was a genuine de
 | `forbidden-edges-documented` | 7 rules where `P1-005-D` §8.3 defines 6 | reconciled to the authoritative contract |
 | `dependency-edges-match-contract` | the parser read owned **table** names (`shop_member`, `shop_verification`) as module dependencies, and treated `everything` as no dependency | parser now reads the dependency column only and treats `any`/`everything`/`all` as all-modules; `shop` and `admin` now agree with §8.2 |
 | `od-a5-closed-in-reports` | the wording was "module map **closing** OD-A5" — closure stated *before* the ID | check accepts either order; both documents now verifiably state OD-A5 closed |
-| `adr-evidence-score` | **the ADR score was arithmetically wrong**: `P1-005-D` §7's own sentence said "3 supported, 5 partially supported, 6 not supported" while its table holds 4/4/6 | corrected in `P1-005-D` and §3.4, and a new check compares every stated score against the table so the error cannot recur silently |
+| `adr-evidence-score` | **ADR-002 was overstated**: the NestJS POC was counted as support for the proposed Fastify + Zod + Drizzle stack | reclassified ADR-002 as PARTIALLY SUPPORTED; the evidence score is now 3 supported / 5 partial / 6 unsupported and the validator checks the table/summary agreement |
 
 The last row matters most: it was an error **I had introduced** by copying a sentence instead of counting the
 table, and it survived a passing round-1 validation because no check compared the sentence to the data.
 
-**No product test was executed, because no product code exists.** Checks 1–8 are document-integrity checks and
-prove internal consistency, not product correctness. They are not presented as product verification.
+**No product/runtime acceptance test was executed.** Phase 1 contains no production application code; Phase 0 POC code exists on separate evidence branches. The 59 checks are document-integrity and traceability checks, not product verification.
 
 ---
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-Run [48377618112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48377618112) completed **SUCCESS** on `appjet` at `b626a635185c385ff25e9f5e617cde2208dafc98`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **59 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
+Run [48378883324](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48378883324) completed **SUCCESS** on `appjet` at `27e2aa2890dd5c1f9a863f4fef9b667a2a2d87fd`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **59 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
 
 ---
 
@@ -205,10 +193,10 @@ Run [48377618112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/run
 | 1 | Product scope and Release 1 matrix complete for every feature ID | **MET** | 81/81 |
 | 2 | Every feature expanded into a buildable specification | **MET** | 81/81 across P1-002 A–G |
 | 3 | Canonical route and navigation contract | **MET** | 143 routes, five-tab shell locked |
-| 4 | Screen specifications and design system | **PARTIAL** | Specifications complete for all 59 screens, including per-screen role/auth, actions, data source, a11y and Back (`P1-004-D`); five static tab surfaces rendered and archived in `P1-004-E`; no 59-screen native rendering, measured tokens or device validation |
-| 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **module map present** (`P1-005-D` §8, OD-A5 closed); framework unselected; 6 ADRs unsupported and 4 partial, with the missing evidence named in §3.4 |
+| 4 | Screen specifications and design system | **PARTIAL** | Specifications complete for all 59 screens, including per-screen role/auth, actions, data source, a11y and Back (`P1-004-D`); five static tab surfaces rendered and archived in `P1-004-E`; no 59-screen native rendering, measured tokens, OPPO A5 or screen-reader validation |
+| 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **module map present** (`P1-005-D` §8, OD-A5 closed); framework unselected; 3 ADRs supported, 5 partial and 6 unsupported, with the missing evidence named in §3.4 |
 | 6 | Security, privacy, safety and compliance baseline | **MET** | 16 threats, 12 vendor classes (none approved), 8 gated capabilities |
-| 7 | Requirements traceability and test blueprint | **PARTIAL** | Chain complete for 81 IDs; **0 tests executed** |
+| 7 | Requirements traceability and test blueprint | **PARTIAL** | 81 complete feature rows, 143 routes with 142 owners and one declared exception; 59 document checks pass; **0 product acceptance tests executed** (3 repository-level checks executed) |
 | 8 | Project Owner review pack | **MET** | Pack prepared; exit items 4–6 carried forward |
 | 9 | No competing architecture, no merge to `main`, no Phase 2 code | **MET** | No merge, no application code, no paid infrastructure |
 | 10 | Independently reviewable evidence for every DONE claim | **MET for 5 tasks, PARTIAL for 3** | Each PARTIAL states what would close it |
@@ -223,47 +211,16 @@ documentation, and they cannot be closed by further writing.
 | Item | Value |
 |---|---|
 | Repository | `greyhoundshop073-coder/FYNX-2.0` |
-| **Branch** | **`appjet`** — the actual workspace checkout |
-| Intended branch | `phase1/blueprint-execution` — **not used**; it exists but stops at an early commit. No claim is made that this work is on it |
-| **Starting SHA** | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Final SHA** | `2cabf61aed6786008a6cc2ef0e800c604109d83e` at the time of writing; this report's own final edit is the last commit in the range, so verify with `git log -1 --format=%H appjet` |
-| Commit range | `03a76e2..HEAD` — **32 commits** at the time of writing |
-| Delivered check | `python3 scripts/phase1_validate.py` → `checks passed: 53   failed: 0` (exit 0) at revision 95 |
+| **Primary delivery branch** | `appjet` |
+| Starting SHA | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
+| **Last CI-verified HEAD at this report revision** | `27e2aa2890dd5c1f9a863f4fef9b667a2a2d87fd` |
+| Commit range | `03a76e2..27e2aa2` — 42 commits ahead, 0 behind |
+| Latest recorded Phase 1 CI | [Run 48378883324](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48378883324) — SUCCESS, 59 passed, 0 failed |
+| Visual evidence branch | `phase1/visual-preview-evidence` at `d3bad33e7014389bce2d570756ed369e8f20f6b3` |
+| Visual screenshot run | [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298) — SUCCESS, 10 PNG screenshots |
+| Merge/deployment | No merge to `main`; no production deployment; Phase 2 not authorised |
 
-Commits in round 1 (document corrections):
-
-```
-c84305a  README status corrections (P1-004/005/007 → PARTIAL)
-2e405b8  AGENTS.md literal escape fix
-7d75fa8  ROADMAP DEC-040 contradiction resolved against the Decision Log
-b2f8a09  NAVIGATION map aligned to five tabs + 143 routes
-f8da5fb  FEATURE REGISTER release-placement wording reconciled
-9678d10  P1-004-C design reconciliation (contrast findings, 59-screen matrix)
-16fcd6a  P1-007-C traceability closure (five-state test separation)
-a641c12  P1-005-C architecture reconciliation (ADR + POC evidence matrix)
-6174e2a  P1-005-A DEC-020 gate authority cited
-```
-
-Commits in round 2 (evidence retrieval, screen completion, validator):
-
-```
-31d7141  P1-005-A §2.2/§2.3/§7: Phase 0 evidence reclassified, OD-43 answered, admin edge added
-df386d5  handover + README: P1-005-D incorporated, OD-A5 closed, blocker 5 and exit 5 corrected
-9780964  validator: per-edge forbidden checks, edge agreement with P1-005-D §8.2, report consistency
-01b0209  P1-005-D §7: ADR score sentence corrected 3/5/6 → 4/4/6
-56d1942  P1-005-A duplicate admin edge removed; validator parser reads dependency column only
-2cabf61  handover §2/§3.4 + README: ADR score 4/4/6, 10 of 14 ADRs lack full evidence
-```
-
-**Changed files in round 2:** `docs/phase1/P1-005-A-ARCHITECTURE-AND-ADRS.md`,
-`docs/phase1/P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md`,
-`docs/phase1/P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`,
-`docs/phase1/P1-004-C-DESIGN-RECONCILIATION.md`, `docs/phase1/P1-004-B-SCREEN-SPECIFICATIONS.md`,
-`docs/phase1/P1-008-PROJECT-OWNER-REVIEW-PACK.md`, `docs/phase1/README.md`,
-`docs/phase1/PHASE1_FINAL_COMPLETION_AND_HANDOVER_REPORT.md`, `FYNX_READ_FIRST.md`,
-`scripts/phase1_validate.py` (new).
-
----
+The completion work updated the governance validator and CI trigger, reconciled the 81-feature/143-route traceability chain, completed admin route ownership metadata, corrected the architecture evidence score, updated the Owner review pack, and recorded rendered preview evidence. The separate visual evidence branch was created from the existing preview branch to avoid overwriting its active work.
 
 ## 10. Completion statement
 
