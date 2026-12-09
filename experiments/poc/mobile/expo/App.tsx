@@ -3,6 +3,7 @@ import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View 
 import { StatusBar } from "expo-status-bar";
 import fixtures from "./assets/phase0-fixtures.json";
 import FeedPerformanceLab from "./FeedPerformanceLab";
+import { getOwnProfile, ProfileApiError, updateOwnProfile } from "./src/api/profile";
 
 type SessionState = "signed-out" | "active" | "expired" | "revoked";
 type Route = "Home" | "Profile:USER-B" | "Post:POST-B1" | "Conversation:CONVO-A" | "Unavailable";
@@ -36,6 +37,12 @@ export default function App() {
   const [routeStack, setRouteStack] = useState<Route[]>(["Home"]);
   const [bio, setBio] = useState(fixtures.users[0].bio);
   const [savedBio, setSavedBio] = useState(fixtures.users[0].bio);
+  const [apiBaseUrl, setApiBaseUrl] = useState("");
+  const [apiSessionToken, setApiSessionToken] = useState("");
+  const [apiProfileUserId, setApiProfileUserId] = useState("");
+  const [apiProfileUpdatedAt, setApiProfileUpdatedAt] = useState("");
+  const [apiProfileBusy, setApiProfileBusy] = useState(false);
+  const [apiProfileStatus, setApiProfileStatus] = useState("Not connected. Configure the isolated POC API and a synthetic session token.");
   const [profileSaveFails, setProfileSaveFails] = useState(false);
   const [mediaState, setMediaState] = useState("not selected");
   const [networkOnline, setNetworkOnline] = useState(true);
@@ -101,6 +108,52 @@ export default function App() {
     setNotice("Profile saved after mock-server acknowledgement.");
   };
 
+  const loadProfileFromApi = async () => {
+    setApiProfileBusy(true);
+    setApiProfileStatus("Loading the authenticated profile from PostgreSQL...");
+    try {
+      const profile = await getOwnProfile(apiBaseUrl, apiSessionToken);
+      setBio(profile.bio);
+      setSavedBio(profile.bio);
+      setApiProfileUserId(profile.userId);
+      setApiProfileUpdatedAt(profile.updatedAt);
+      setApiProfileStatus(`Connected · server profile ${profile.userId} · synthetic POC data`);
+      setNotice("TASK-03 profile loaded from the authenticated backend API.");
+    } catch (error) {
+      const message = error instanceof ProfileApiError
+        ? error.message
+        : "Profile API request failed. Check the POC server and try again.";
+      const requestId = error instanceof ProfileApiError ? error.requestId : undefined;
+      setApiProfileStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("Backend profile load failed; no local success was reported.");
+    } finally {
+      setApiProfileBusy(false);
+    }
+  };
+
+  const saveProfileToApi = async () => {
+    setApiProfileBusy(true);
+    setApiProfileStatus("Saving profile through the authenticated API...");
+    try {
+      const profile = await updateOwnProfile(apiBaseUrl, apiSessionToken, bio);
+      setBio(profile.bio);
+      setSavedBio(profile.bio);
+      setApiProfileUserId(profile.userId);
+      setApiProfileUpdatedAt(profile.updatedAt);
+      setApiProfileStatus(`Saved and confirmed by server · ${profile.userId} · synthetic POC data`);
+      setNotice("TASK-03 profile update committed and confirmed by a fresh server read.");
+    } catch (error) {
+      const message = error instanceof ProfileApiError
+        ? error.message
+        : "Profile API save failed. The draft remains available for retry.";
+      const requestId = error instanceof ProfileApiError ? error.requestId : undefined;
+      setApiProfileStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("Backend profile save failed; the app did not report a successful save.");
+    } finally {
+      setApiProfileBusy(false);
+    }
+  };
+
   if (showFeedPerformanceLab) return <FeedPerformanceLab onBack={() => setShowFeedPerformanceLab(false)} />;
 
   return <SafeAreaView style={styles.safe}>
@@ -145,12 +198,25 @@ export default function App() {
       </TaskCard>
 
       <TaskCard id="TASK-03" title="Edit own profile and recover save">
-        <Text style={textStyle}>Only USER-A can edit. Authoritative saved bio: {savedBio}</Text>
+        <Text style={textStyle}>Local mock fixture · USER-A · saved bio: {savedBio}</Text>
         <TextInput accessibilityLabel="Synthetic profile bio" value={bio} onChangeText={setBio} multiline style={styles.input} />
         <View style={styles.actions}>
-          <Action label={profileSaveFails ? "Disable save failure" : "Simulate server failure"} onPress={() => setProfileSaveFails((value) => !value)} />
-          <Action label="Save profile" onPress={saveProfile} />
+          <Action label={profileSaveFails ? "Disable local mock failure" : "Simulate local mock failure"} onPress={() => setProfileSaveFails((value) => !value)} />
+          <Action label="Save local mock profile" onPress={saveProfile} />
         </View>
+        <Text style={styles.taskId}>LIVE API SLICE · SYNTHETIC POC ONLY</Text>
+        <Text style={textStyle}>API address (for example, http://10.0.2.2:3000)</Text>
+        <TextInput accessibilityLabel="POC API base URL" value={apiBaseUrl} onChangeText={setApiBaseUrl}
+          autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="http://10.0.2.2:3000" style={styles.input} />
+        <Text style={textStyle}>Synthetic session token (held in memory only)</Text>
+        <TextInput accessibilityLabel="Synthetic POC session token" value={apiSessionToken} onChangeText={setApiSessionToken}
+          autoCapitalize="none" autoCorrect={false} secureTextEntry style={styles.input} placeholder="Enter a valid POC demo token" />
+        <View style={styles.actions}>
+          <Action label="Load profile from API" onPress={loadProfileFromApi} disabled={apiProfileBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Save profile to API" onPress={saveProfileToApi} disabled={apiProfileBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+        </View>
+        <Text accessibilityLiveRegion="polite" style={[styles.notice, textStyle]}>{apiProfileStatus}</Text>
+        {apiProfileUserId ? <Text style={textStyle}>Server owner: {apiProfileUserId} · updated: {apiProfileUpdatedAt}</Text> : null}
       </TaskCard>
 
       <TaskCard id="TASK-04" title="Select media, preview and recover upload">
