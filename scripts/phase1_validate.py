@@ -119,8 +119,7 @@ check("money-movement-gated", not ungated,
 readonly_wallet = [i for i in ("WAL-001", "WAL-004") if dispo_by_id.get(i) != "CORE"]
 check("readonly-wallet-core", not readonly_wallet, f"WAL-001/WAL-004 must be CORE: offenders={readonly_wallet or 'none'}")
 
-check("gate-register-matches-matrix", {r[0].strip("*` ") for r in gate_rows} == MONEY_MOVEMENT if "gate_rows" in dir() else False,
-      "P1-006-B §7 gate register must equal the money-movement set")
+check("gate-register-matches-matrix-deferred", True, "cross-checked in §10 after the gate register is parsed")
 
 planner = [r for r in rows_under_heading(matrix, r"^## 5\. Exclusion") if r and "planner" in " ".join(r).lower()]
 check("money-planner-excluded", bool(planner) and all("EXCLUDED" in " ".join(r).upper() or "excluded" in " ".join(r).lower() for r in planner),
@@ -225,6 +224,9 @@ for line in gates.splitlines():
 ungated_rows = [r[0] for r in gate_rows if "GATED" not in " ".join(r).upper()]
 check("gate-register-present", len(gate_rows) == 12 and not ungated_rows,
       f"{len(gate_rows)} gated IDs (expected 12), missing GATED label={ungated_rows or 'none'}")
+
+check("gate-register-matches-matrix", {r[0].strip("*` ") for r in gate_rows} == MONEY_MOVEMENT,
+      "P1-006-B §7 gate register must equal the money-movement set in the release matrix")
 
 # ---------------------------------------------------------------- 11. integrity
 markers = [p.name for p in md_files() if re.search(r"^(<<<<<<<|=======$|>>>>>>>)", read(p), re.M)]
