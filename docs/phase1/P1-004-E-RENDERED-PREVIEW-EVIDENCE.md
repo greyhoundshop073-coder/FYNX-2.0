@@ -4,11 +4,11 @@
 **Status:** PARTIAL — rendered evidence exists for five primary tab surfaces only  
 **Evidence branch:** `phase1/visual-preview-evidence`  
 **Preview source:** `poc/fynx-visual-preview`  
-**Preview commit:** `d3bad33e7014389bce2d570756ed369e8f20f6b3`  
-**Workflow:** [FYNX Phase 1 Visual Evidence — run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298)  
-**Artifact:** [Download 10 rendered screenshots](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298/artifacts/16322425239)  
-**Artifact name:** `fynx-phase1-visual-preview-d3bad33e7014389bce2d570756ed369e8f20f6b3`  
-**Artifact size:** 571,095 bytes · **Retention:** 30 days
+**Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
+**Workflow:** [FYNX Phase 1 Visual Evidence — run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312)  
+**Artifact:** [Download 10 rendered screenshots](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312/artifacts/16328990480)  
+**Artifact name:** `fynx-phase1-visual-preview-30870ae90321438db165f0b50f187f9d288c7d65`  
+**Artifact size:** 533,973 bytes · **Retention:** 30 days
 
 ## What was rendered
 
@@ -24,8 +24,9 @@ The isolated static browser prototype was aligned to the Phase 1 mirror-glass di
 
 ## Automated checks
 
-The Playwright workflow completed successfully and:
+The Playwright workflow completed successfully on `phase1/visual-preview-evidence` at commit `30870ae90321438db165f0b50f187f9d288c7d65` (run `48389632312`) and:
 - rendered and uploaded exactly 10 PNG screenshots;
+- captured the actual viewport (`fullPage: false`) and asserted the PNG header dimensions; all five phone images are exactly 390×844 pixels and all five desktop images are exactly 1440×1000 pixels;
 - verified the expected active tab for each of the five destinations;
 - checked for horizontal overflow at both viewport widths;
 - verified the Home feed Like control changes to its Liked state.
@@ -39,6 +40,6 @@ This evidence does **not** prove:
 - 200% text scaling, screen-reader behaviour, OS safe areas, dark theme or real device rendering;
 - the OPPO A5 CPH2727 has been tested.
 
-The prototype branch is separate from `appjet` and was not merged into `main`. The screenshot artifact is a temporary GitHub Actions artifact; retain a copy before its 30-day expiry if long-term evidence is required.
+The prototype branch is separate from `appjet` and was not merged into `main`. The earlier artifact from run `48375551298` used full-page captures and did not consistently match the declared viewport dimensions; it is superseded by this exact-viewport artifact. The current artifact is temporary, expires on 2027-01-08, and should be retained before then if long-term evidence is required.
 
 **P1-004 remains PARTIAL.** The written 59-screen specifications are complete and five tab-level surfaces have actual browser-rendered evidence. Native critical-journey rendering, Project Owner visual acceptance, hardware measurement and screen-reader validation remain open.
