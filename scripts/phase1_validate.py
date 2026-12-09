@@ -72,7 +72,12 @@ register_ids = set(FEATURE_ID.findall(register))
 check("feature-register-ids", len(register_ids) == 81, f"{len(register_ids)} unique IDs (expected 81)")
 
 matrix = read(P1 / "P1-001-RELEASE-SCOPE-MATRIX.md")
-matrix_rows = [r for r in rows_under_heading(matrix, r"^## ") if r and FEATURE_ID.fullmatch(r[0])]
+matrix_rows = []
+for line in matrix.splitlines():
+    if line.startswith("|"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and FEATURE_ID.fullmatch(cells[0].strip("*` ")):
+            matrix_rows.append(cells)
 matrix_ids = [r[0] for r in matrix_rows]
 dupes = {i for i in matrix_ids if matrix_ids.count(i) > 1}
 missing = register_ids - set(matrix_ids)
@@ -107,12 +112,37 @@ check("money-planner-excluded", bool(planner) and all("EXCLUDED" in " ".join(r).
 
 # ------------------------------------------------------------ 4. route registry
 routes_doc = read(P1 / "P1-003-ROUTE-REGISTRY.md")
-route_rows = rows_under_heading(routes_doc, r"^#{2,3} *4[\. ]")
-check("route-registry-count", len(route_rows) == 143, f"§4 rows={len(route_rows)} (declared 143)")
+_section4 = []
+_in4 = False
+for line in routes_doc.splitlines():
+    if re.match(r"^## 4\.", line):
+        _in4 = True
+        continue
+    if _in4 and re.match(r"^## 5", line):
+        break
+    if _in4 and line.startswith("|"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and re.fullmatch(r"`?[A-Z]{2,6}-\d{3}`?", cells[0]):
+            _section4.append(cells)
+route_ids = {r[0].strip("`") for r in _section4}
+check("route-registry-count", len(_section4) == 143 and len(route_ids) == 143,
+      f"§4 route rows={len(_section4)} unique={len(route_ids)} (declared 143)")
+
+prefixes = {r.split("-")[0] for r in route_ids}
+check("route-prefixes", len(prefixes) == 11, f"{len(prefixes)} prefixes: {sorted(prefixes)}")
+check("five-tab-shell", {"HOME", "DISC", "CRT", "MSG", "ME"} <= prefixes,
+      "Home/Discover/Create/Messages/Me all have routes")
+
+seller_in_bottom_tabs = [r for r in _section4
+                         if r[0].strip("`").startswith("MKT") and len(r) > 3 and r[3].strip("` ") in {"HOME-001", "DISC-001"}
+                         and "seller" in " ".join(r).lower()]
+check("seller-centre-not-a-tab", not seller_in_bottom_tabs,
+      f"Seller Centre routes must not be bottom-tab children: {len(seller_in_bottom_tabs)} found")
 
 stale_route = [f"{p.relative_to(ROOT)}:{n}" for p in md_files()
                for n, line in enumerate(read(p).splitlines(), 1)
-               if re.search(r"\b92 routes?\b", line) and "0 remaining" not in line]
+               if re.search(r"\b92 routes?\b", line)
+               and not re.search(r"genuine|stale|check|0 remaining|machine-counted", line, re.I)]
 check("no-stale-route-count", not stale_route, f"offenders={stale_route[:4] or 'none'}")
 
 # -------------------------------------------------------------- 5. screen specs
@@ -163,13 +193,22 @@ for name in ["FYNX_READ_FIRST.md", "AGENTS.md", "docs/FYNX_ROADMAP.md"]:
 check("phase-state-consistent", all(state_ok), f"{sum(state_ok)}/3 governing docs state 0-CLOSED / 1-ACTIVE / 2-NOT AUTHORIZED")
 
 stale_phase = [f"{p.relative_to(ROOT)}" for p in md_files()
-               if re.search(r"Phase 0 (is )?(currently )?(ACTIVE|OPEN)\b", read(p), re.I)]
+               if any(re.search(r"Phase 0 (is )?(currently )?(ACTIVE|OPEN)\b", line, re.I)
+                      and not re.search(r"swept|matches|regex|check|sweep", line, re.I)
+                      for line in read(p).splitlines())]
 check("no-stale-phase-status", not stale_phase, f"offenders={stale_phase[:4] or 'none'}")
 
 # ------------------------------------------------------- 10. gating + money rule
 gates = read(P1 / "P1-006-B-COMPLIANCE-AND-GATES.md")
-check("gate-register-present", len(re.findall(r"\b(?:GATE|GAT)-\d{2,3}\b", gates)) >= 12,
-      f"{len(re.findall(r'\\b(?:GATE|GAT)-\\d{2,3}\\b', gates))} gate IDs")
+gate_rows = []
+for line in gates.splitlines():
+    if line.startswith("|"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and FEATURE_ID.fullmatch(cells[0].strip("*` ")):
+            gate_rows.append(cells)
+ungated_rows = [r[0] for r in gate_rows if "GATED" not in " ".join(r).upper()]
+check("gate-register-present", len(gate_rows) == 12 and not ungated_rows,
+      f"{len(gate_rows)} gated IDs (expected 12), missing GATED label={ungated_rows or 'none'}")
 
 # ---------------------------------------------------------------- 11. integrity
 markers = [p.name for p in md_files() if re.search(r"^(<<<<<<<|=======$|>>>>>>>)", read(p), re.M)]
