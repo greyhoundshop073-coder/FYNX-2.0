@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { CommerceApiError, getMarketplaceListing as getExpoListing } from '../../mobile/expo/src/api/commerce';
 
 describe('TASK-09 canonical marketplace catalogue API', () => {
   let app: INestApplication | undefined;
@@ -109,6 +110,23 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       expect.objectContaining({ variantId: 'VARIANT-A-BLUE', availableStock: 2 }),
       expect.objectContaining({ variantId: 'VARIANT-A-LAST', availableStock: 1 }),
     ]);
+  });
+
+  it('runs the Expo TASK-09 canonical product detail client against the marketplace API', async () => {
+    const product = await getExpoListing(baseUrl, 'demo-token-user-a', 'PRODUCT-A');
+    expect(product).toMatchObject({
+      productId: 'PRODUCT-A',
+      sellerShopId: 'SHOP-A',
+      title: 'Synthetic blue jacket',
+      synthetic: true,
+    });
+    expect(product.variants).toEqual(expect.arrayContaining([
+      expect.objectContaining({ variantId: 'VARIANT-A-BLUE', availableStock: 2, currency: 'NGN' }),
+      expect.objectContaining({ variantId: 'VARIANT-A-LAST', availableStock: 1, currency: 'NGN' }),
+    ]));
+
+    await expect(getExpoListing(baseUrl, 'demo-token-expired', 'PRODUCT-A'))
+      .rejects.toMatchObject({ name: 'CommerceApiError', status: 401 });
   });
 
   it('supports deterministic price sorting and pagination without duplicating variant cards', async () => {
