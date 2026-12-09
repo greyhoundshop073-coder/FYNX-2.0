@@ -758,6 +758,8 @@ The native build gate was executed on the existing isolated integration branch u
 
 Native build outputs:
 - Android artifact `fynx-poc-native-android-48286563194`, artifact ID `16274587599`, SHA-256 `4ab805136edae6d0f4f78029d9d397c229df3b92820ed86fdcb732273a506ea1`.
+- Extracted Expo Android APK SHA-256: `6ae3b4dea0e1be8e7b413ad303bbd579806d1db8fd6312f9878435e1a7b6f142`.
+- Extracted Flutter Android APK SHA-256: `8548385885a844f096f361377123e084cfda3bd7a543f8cd2fcc58237494a915`.
 - iOS simulator artifact `fynx-poc-native-ios-48286563194`, artifact ID `16275915517`, SHA-256 `1076008b194f8decbf223f2cecf899258ead51b480b89a3083df7066bc928e42`.
 - Queue benchmark artifact `fynx-poc-queue-benchmark-48286563194`, artifact ID `16274711109`, SHA-256 `72b13ecf000e065fbbbf067d32b7d960b3b061228256cc604633f9c348fb34de`.
 - Artifacts expire 2026-12-16; preserve them before expiry if longer-term evidence retention is required.
