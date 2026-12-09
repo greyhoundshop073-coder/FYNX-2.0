@@ -86,6 +86,87 @@ void main() {
             },
           ],
         }));
+      } else if (request.uri.path == '/poc/acting-identities') {
+        request.response.write(jsonEncode({
+          'identities': [
+            {'type': 'personal', 'id': 'user-a'},
+            {'type': 'shop', 'id': 'SHOP-A', 'role': 'OWNER'},
+          ],
+        }));
+      } else if (request.uri.path == '/poc/acting-identity' && request.method == 'POST') {
+        final body = jsonDecode(bodyText) as Map<String, dynamic>;
+        request.response.write(jsonEncode({
+          'identity': {
+            'type': body['type'],
+            'id': body['type'] == 'shop' ? body['shopId'] : 'user-a',
+          },
+          'actorId': 'user-a',
+          'role': body['type'] == 'shop' ? 'OWNER' : 'PERSONAL',
+          'capabilities': ['PROFILE_READ'],
+          'synthetic': true,
+        }));
+      } else if (request.uri.path == '/poc/shops/SHOP-A/settings/PAYOUT_SETTINGS') {
+        request.response.write(jsonEncode({
+          'shopId': 'SHOP-A',
+          'settingKey': 'PAYOUT_SETTINGS',
+          'value': {'mode': 'synthetic-test-only'},
+        }));
+      } else if (request.uri.path == '/poc/marketplace/listings/PRODUCT-A') {
+        request.response.write(jsonEncode({
+          'productId': 'PRODUCT-A',
+          'sellerShopId': 'SHOP-A',
+          'title': 'Synthetic blue jacket',
+          'variants': [
+            {'variantId': 'VARIANT-A-BLUE', 'label': 'Blue', 'priceMinor': 150000, 'currency': 'NGN', 'availableStock': 2},
+          ],
+          'synthetic': true,
+        }));
+      } else if (request.uri.path == '/poc/users/user-b/private/PRIVATE-B') {
+        request.response.write(jsonEncode({
+          'ownerId': 'user-b',
+          'resourceId': 'PRIVATE-B',
+          'viewerId': 'user-a',
+          'access': 'GRANTED_VIEWER',
+          'synthetic': true,
+        }));
+      } else if (request.uri.path == '/poc/users/user-b/private/PRIVATE-B/subscription/authorize') {
+        request.response.write(jsonEncode({
+          'authorized': true,
+          'transport': 'authorization-check-only',
+          'viewerId': 'user-a',
+        }));
+      } else if (request.uri.path == '/poc/users/user-b/private/PRIVATE-B/grants/user-a/revoke' && request.method == 'POST') {
+        request.response.write(jsonEncode({
+          'revoked': true,
+          'duplicate': false,
+          'ownerId': 'user-b',
+          'granteeId': 'user-a',
+        }));
+      } else if (request.uri.path == '/poc/media/assets' && request.method == 'POST') {
+        expect(request.headers.value('idempotency-key'), 'flutter-media-key');
+        final body = jsonDecode(bodyText) as Map<String, dynamic>;
+        request.response.write(jsonEncode({
+          'assetId': 'asset_flutter_1',
+          'ownerId': 'user-a',
+          'mediaType': body['mediaType'],
+          'byteSize': body['byteSize'],
+          'checksum': body['checksum'],
+          'status': 'pending',
+          'synthetic': true,
+        }));
+      } else if (request.uri.path == '/poc/media/assets/asset_flutter_1/complete' && request.method == 'POST') {
+        request.response.write(jsonEncode({
+          'assetId': 'asset_flutter_1',
+          'status': 'uploaded',
+          'synthetic': true,
+        }));
+      } else if (request.uri.path == '/poc/media/assets/asset_flutter_1') {
+        request.response.write(jsonEncode({
+          'assetId': 'asset_flutter_1',
+          'ownerId': 'user-a',
+          'status': 'uploaded',
+          'checksum': 'a' * 64,
+        }));
       } else {
         request.response.statusCode = HttpStatus.notFound;
         request.response.write(jsonEncode({'error': {'message': 'Unknown test route'}}));
@@ -122,6 +203,41 @@ void main() {
 
       final history = await client.readMessages(conversationId: 'CONVO-A');
       expect((history['messages'] as List).length, 1);
+
+      final identities = await client.listActingIdentities();
+      expect((identities['identities'] as List).length, 2);
+      final selected = await client.selectShopIdentity('SHOP-A');
+      expect((selected['identity'] as Map<String, dynamic>)['id'], 'SHOP-A');
+      final ownerSetting = await client.readOwnerSetting('SHOP-A', 'PAYOUT_SETTINGS');
+      expect((ownerSetting['value'] as Map<String, dynamic>)['mode'], 'synthetic-test-only');
+
+      final listing = await client.getMarketplaceListing('PRODUCT-A');
+      expect(listing['productId'], 'PRODUCT-A');
+      expect((listing['variants'] as List).length, 1);
+
+      final privateResource = await client.getPrivateResource('user-b', 'PRIVATE-B');
+      expect(privateResource['access'], 'GRANTED_VIEWER');
+      final subscription = await client.authorizePrivateSubscription('user-b', 'PRIVATE-B');
+      expect(subscription['transport'], 'authorization-check-only');
+      final revoked = await client.revokeViewerAccess(
+        ownerId: 'user-b',
+        resourceId: 'PRIVATE-B',
+        granteeId: 'user-a',
+        idempotencyKey: 'flutter-revoke-key',
+      );
+      expect(revoked['revoked'], true);
+
+      final media = await client.registerMediaMetadata(
+        idempotencyKey: 'flutter-media-key',
+        mediaType: 'image',
+        byteSize: 430080,
+        checksum: 'a' * 64,
+      );
+      expect(media['assetId'], 'asset_flutter_1');
+      final completedMedia = await client.completeMediaMetadata('asset_flutter_1');
+      expect(completedMedia['status'], 'uploaded');
+      final mediaReadBack = await client.getMediaMetadata('asset_flutter_1');
+      expect(mediaReadBack['checksum'], 'a' * 64);
 
       expect(received, everyElement(contains('Bearer demo-token-user-a')));
     } finally {
