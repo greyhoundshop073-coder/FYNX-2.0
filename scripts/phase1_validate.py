@@ -230,10 +230,12 @@ approved = re.findall(r"^\|\s*ADR-\d+\s*\|.*\bAPPROVED\b", adr_doc, re.M)
 check("no-self-approved-adrs", not approved, f"{len(approved)} ADR(s) marked APPROVED")
 
 # ADR-002 must not present the NestJS POC as evidence for the proposed Fastify stack.
-adr002_block = re.search(r"^### ADR-002[^\\n]*\\n([\\s\\S]*?)(?=^### ADR-003)", adr_doc, re.M)
+adr002_start = adr_doc.find("### ADR-002")
+adr003_start = adr_doc.find("### ADR-003", adr002_start + 1) if adr002_start >= 0 else -1
+adr002_header = adr_doc[adr002_start:adr002_start + 500] if adr002_start >= 0 else ""
 check("adr-002-evidence-status-not-overstated",
-      adr002_block is not None and
-      "records the evidence as PARTIALLY SUPPORTED" in adr002_block.group(1),
+      adr002_start >= 0 and adr003_start > adr002_start and
+      "records the evidence as PARTIALLY SUPPORTED" in adr002_header,
       "ADR-002 header must agree with P1-005-D §7: NestJS POC only partially supports the proposed stack")
 
 # ------------------- 7. module dependency map + forbidden-edge contract (OD-A5)
@@ -378,7 +380,7 @@ readme = read(P1 / "README.md")
 final = read(P1 / "PHASE1_FINAL_COMPLETION_AND_HANDOVER_REPORT.md")
 
 phase1_plan = ROOT / "docs" / "research" / "FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md"
-g02_closed = re.search(r"^\\*\\*G-02 — CLOSED\\.\\*\\*", readme, re.M) is not None
+g02_closed = "**G-02 — CLOSED.**" in readme
 check("canonical-phase1-plan-present-and-gap-closed",
       phase1_plan.is_file() and g02_closed and
       "FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md" in readme,
