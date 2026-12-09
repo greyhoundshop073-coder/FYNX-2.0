@@ -13,9 +13,12 @@
 contains no tests. Phase 0 has a separate, limited technical POC with NestJS/backend tests, PostgreSQL/Redis
 integration tests, and Expo/Flutter task-lab checks. Its successful GitHub Actions run
 [47707759246](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707759246)
-ran selected transaction/idempotency, messaging/outbox/reconnect, ledger-integrity, queue-recovery and
-framework-lab checks. The preceding historical run [47705825400](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47705825400)
-failed; the later run passed. The POC results are separately inventoried in
+passed the original four-job backend, Expo, Flutter and PostgreSQL/Redis workflow. The later and more
+comprehensive backend run [48094234390](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390)
+on POC head `b212729` passed its backend and PostgreSQL/Redis jobs, including the expanded profile,
+social, messaging, outbox recovery, webhook, ledger and queue suites. The earlier failure
+[47705825400](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47705825400)
+is retained in history; later heads fixed the messaging HTTP failure. The POC results are separately inventoried in
 `P1-005-D` §§2–5 and do not constitute acceptance of the 81 Phase 1 feature journeys or close the 89
 tracked Phase 1 acceptance entries.
 
@@ -168,9 +171,10 @@ Phase 1 acceptance suite: **0**. The separate Phase 0 POC test results are not i
 
 **The Phase 1 `appjet` workflow currently provisions no PostgreSQL or Redis services**; it runs the
 governance/blueprint validator only. A separate Phase 0 POC workflow did provision PostgreSQL 17.6 and
-Redis 8.2.1 and passed selected backend integration scenarios (P1-005-D §4; run 47707759246). That
-proves the service-container pattern and selected POC behaviours, not that the Phase 1 acceptance suite
-has been implemented or run. Phase 2 database tests must run in an explicitly configured CI environment
+Redis 8.2.1 and passed selected backend integration scenarios. The latest expanded backend POC run
+[48094234390](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390)
+also passed the backend and PostgreSQL/Redis jobs on POC head `b212729`. These runs prove bounded POC
+behaviours and service-container setup, not that the Phase 1 acceptance suite has been implemented or run. Phase 2 database tests must run in an explicitly configured CI environment
 against real service containers. The Phase 1 workflow modification/approval requirement remains OD-57;
 do not infer approval from the separate POC workflow.
 
@@ -284,8 +288,8 @@ reported as a higher one:
 For the **Phase 1 product-acceptance assertions in this blueprint**, no linked implementation test has
 executed: these assertions remain `NOT RUN`. This is not an E0-only statement about the entire repository.
 Phase 0 produced selected E1/E2/E3 evidence for backend and framework POC scenarios; see
-`P1-005-D` §§2–5 and the exact successful run 47707759246. That evidence is bounded to those POC
-scenarios and does not prove the full Phase 1 release criteria.
+`P1-005-D` §§2–5, the four-job run 47707759246, and the later backend/DB run 48094234390. That
+evidence is bounded to those POC scenarios and does not prove the full Phase 1 release criteria.
 
 E3 has therefore been demonstrated for selected Phase 0 POC integration tests, but the Phase 1
 `appjet` workflow still provisions no PostgreSQL/Redis service containers and runs no product suite
