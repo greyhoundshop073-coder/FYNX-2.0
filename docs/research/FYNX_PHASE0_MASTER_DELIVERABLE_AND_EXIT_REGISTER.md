@@ -740,3 +740,30 @@ Exact-head evidence:
 - P0-005 push Run #201 / `48286740723` on `2a5a79fb9fdfa1648612f385435dd84cfcad737f`: both jobs SUCCESS, including marketplace, session rotation/expiry/reuse, Redis rate limiting, profile/social API tests, migration upgrade/idempotency/rollback/constraints, ledger and queue reliability.
 
 **TASK-10 POC inventory reservation is implemented and its backend concurrency, expiry, idempotency and release regression is green.** This does not implement full cart/checkout/order/payment, buyer protection or production stock operations. Those remain later-phase work under DEC-025 and applicable legal/provider gates. Physical-device interaction with the reserve/release UI is still part of P0-006 and must not be inferred from CI.
+
+
+---
+
+## 27. Current integrated native build matrix — exact-source evidence — 2026-12-09
+
+The native build gate was executed on the existing isolated integration branch using the workflow's opt-in `[native-build]` push path. No workflow or application source was changed for this trigger, and no change was pushed to `main`.
+
+**Exact build run:** POC push Run #437 / `48286563194`, candidate source SHA `02c5a188d048f0f76f3cea260b193dde31973004`. Overall workflow conclusion: **SUCCESS**. All six jobs completed successfully:
+- Expo JS typecheck and Android bundle export — SUCCESS.
+- Flutter static analysis and widget/API-client tests — SUCCESS.
+- Backend typecheck, security, domain contracts and fixture parity — SUCCESS.
+- PostgreSQL/Redis integration and queue benchmark — SUCCESS.
+- Native Android release builds (Expo + Flutter) — SUCCESS.
+- Native iOS simulator builds (Expo + Flutter) — SUCCESS.
+
+Native build outputs:
+- Android artifact `fynx-poc-native-android-48286563194`, artifact ID `16274587599`, SHA-256 `4ab805136edae6d0f4f78029d9d397c229df3b92820ed86fdcb732273a506ea1`.
+- iOS simulator artifact `fynx-poc-native-ios-48286563194`, artifact ID `16275915517`, SHA-256 `1076008b194f8decbf223f2cecf899258ead51b480b89a3083df7066bc928e42`.
+- Queue benchmark artifact `fynx-poc-queue-benchmark-48286563194`, artifact ID `16274711109`, SHA-256 `72b13ecf000e065fbbbf067d32b7d960b3b061228256cc604633f9c348fb34de`.
+- Artifacts expire 2026-12-16; preserve them before expiry if longer-term evidence retention is required.
+
+Recorded hosted toolchains include Node.js 22.18.0, Flutter 3.38.1, Java 17.0.21.1, Xcode 26.6 (build 17F113), Swift 6.3.3 and macOS 26.7.2. Android SDK components were installed by the workflow at platform 36/build-tools 36.0.0/NDK 27.1.12297006.
+
+The current PR #17 head subsequently advanced to `2a5a79fb9fdfa1648612f385435dd84cfcad737f`. A GitHub compare confirms the only commit after the native-build SHA adds `experiments/poc/evidence/PHASE0_EXACT_HEAD_BACKEND_ACCEPTANCE.md`; no application source, mobile manifest, native configuration or workflow changed between the native build SHA and the current PR head. The P0-005 push Run #201 / `48286740723` and PR Run #202 / `48286748497` both passed on the later candidate state. The POC PR-event Run #439 / `48286748440` also passed all executed jobs; native jobs are intentionally skipped on PR events because the successful native push run supplies that evidence.
+
+**Acceptance boundary:** These results close the hosted native compilation gate for both frameworks on the integrated POC source. They do not constitute installation on the Project Owner's OPPO A5 CPH2727, a physical iPhone test, or OS-level screen-reader/200% text/focus/keyboard/contrast/performance evidence. P0-006 remains PARTIAL until real-device evidence is supplied or the unavailable checks are formally accepted as bounded limitations by the Project Owner. Do not describe CI compilation as physical-device acceptance.
