@@ -3,7 +3,7 @@
 **Task:** FYNX-P1-004 · **Phase:** 1 — Product Blueprint and Architecture Lock
 **Status:** DONE — awaiting Project Lead review
 **Companion:** `P1-004-A-DESIGN-SYSTEM.md` (tokens, components, states, motion, accessibility)
-**Route source of truth:** `P1-003-ROUTE-REGISTRY.md` (92 routes)
+**Route source of truth:** `P1-003-ROUTE-REGISTRY.md` (143 routes)
 
 ---
 

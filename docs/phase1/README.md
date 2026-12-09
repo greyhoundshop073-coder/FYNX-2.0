@@ -66,7 +66,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 ### P1-003 — Final route and navigation contract
 | Document | Contents |
 |---|---|
-| [`P1-003-ROUTE-REGISTRY.md`](P1-003-ROUTE-REGISTRY.md) | Five-tab shell lock, 92 routes with parentage, entry points, back behaviour, deep links, auth class, state restoration; 38 route acceptance tests (all `NOT RUN`) |
+| [`P1-003-ROUTE-REGISTRY.md`](P1-003-ROUTE-REGISTRY.md) | Five-tab shell lock, 143 routes with parentage, entry points, back behaviour, deep links, auth class, state restoration; 38 route acceptance tests (all `NOT RUN`) |
 
 ### P1-004 — Screen specifications and design system
 | Document | Contents |
@@ -90,7 +90,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 ### P1-007 — Traceability and test blueprint
 | Document | Contents |
 |---|---|
-| [`P1-007-A-TRACEABILITY-MATRIX.md`](P1-007-A-TRACEABILITY-MATRIX.md) | Full requirement→feature→route→API→owner→control→test chain for all 81 IDs; 92 routes with zero orphans; 16 threats mapped; 7 exposed gaps |
+| [`P1-007-A-TRACEABILITY-MATRIX.md`](P1-007-A-TRACEABILITY-MATRIX.md) | Full requirement→feature→route→API→owner→control→test chain for all 81 IDs; 143 routes with zero orphans; 16 threats mapped; 7 exposed gaps |
 | [`P1-007-B-TEST-BLUEPRINT.md`](P1-007-B-TEST-BLUEPRINT.md) | Nine test layers, five-status vocabulary, real PostgreSQL/Redis mandate, evidence requirements, 8 release gates, Phase 2 entry criteria |
 
 ### P1-008 — Project Owner blueprint review pack
@@ -106,7 +106,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 |---|---|---|
 | P1-001 | Final product scope and Release 1 matrix | DONE — awaiting Project Lead review |
 | P1-002 | Feature-by-feature buildable specifications | DONE — all 81 IDs specified |
-| P1-003 | Final route and navigation contract | DONE — 92 routes, 38 acceptance tests specified |
+| P1-003 | Final route and navigation contract | DONE — 143 routes, 38 acceptance tests specified |
 | P1-004 | Complete screen specifications and design system | DONE — design system + 59 screens |
 | P1-005 | Architecture decisions and technical contracts | DONE — 14 ADRs, ERD, API and event contracts |
 | P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |

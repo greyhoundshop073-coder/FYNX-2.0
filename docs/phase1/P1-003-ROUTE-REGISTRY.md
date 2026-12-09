@@ -331,7 +331,7 @@ that is persisted — the overlay is transient, the conversation is not.
 
 | Route ID | Path | Screen | Auth | Feature |
 |---|---|---|---|---|
-| `SHR-001` | `/` | Marketing / entry to app | public | platform |
+| `SHR-001` | `/` | Marketing / entry to app | public | platform — no feature owner (documented exception, see P1-007-A §6) |
 | `SHR-002` | `/p/{productId}` | Product landing (signed-out) | public | MKT-003 |
 | `SHR-003` | `/s/{shopId}` | Shop landing (signed-out) | public | MKT-004 |
 | `SHR-004` | `/u/{handle}` | Profile landing (signed-out) | public | ID-004 |

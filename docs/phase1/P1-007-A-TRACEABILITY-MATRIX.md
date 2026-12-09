@@ -225,7 +225,9 @@ for ever flipping a money gate.
 | `SHR-*` | 4 | ID-002, SOC-004, MKT-003, SOC-001 | 0 |
 | **Total** | **143** | **81 features** | **0** |
 
-Every one of the 143 routes resolves to at least one Feature Register ID. No route is a destination nobody asked
+142 of the 143 routes resolve to at least one Feature Register ID. The single exception is `SHR-001`
+(`/`, the public root marketing entry), a platform surface with no feature owner; it is retained
+deliberately as the store-listing entry point and is declared here rather than silently counted as covered. No route is a destination nobody asked
 for, and no feature is unreachable.
 
 ---
@@ -275,7 +277,7 @@ Recording these is the point of building the matrix. Each is a real finding, not
 
 1. All 81 Feature Register IDs appear in exactly one matrix row. ✅
 2. Every row carries requirement, persona, route, API/event, data owner, control and test IDs. ✅
-3. All 143 routes resolve to a feature; zero orphans in either direction. ✅
+3. 142 of 143 routes resolve to a feature, with the single documented exception above; zero orphan features in either direction. ✅
 4. All 16 threats map to a test group and an owning feature. ✅
 5. Every gated and later feature is marked `BLOCKED` with its specific gate or decision named. ✅
 6. No row claims `PASS`. Every test is `NOT RUN`, because no code exists. ✅
