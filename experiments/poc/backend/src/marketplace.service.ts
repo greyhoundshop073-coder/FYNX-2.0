@@ -258,11 +258,17 @@ export class MarketplaceService {
       await client.query('BEGIN');
       const session = await this.sessions.authenticateInTransaction(client, input.sessionToken);
 
-      // Lock the variant first. Every reserve/release/expiry operation for this
-      // variant takes the same lock before touching reservation rows, preventing
-      // double-release and negative-stock races.
-      const variant = await client.query<{ available_stock: number }>(
-        `SELECT variant.available_stock
+      // Serialize same-buyer retries even if a caller accidentally reuses one
+      // key across different variants; the unique index remains the final guard.
+      await client.query(
+        'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+        [`${session.subjectId}:${key}`],
+      );
+
+      // Lock the variant before reservation rows. Reserve, release and expiry
+      // use the same order, so stock cannot be restored twice under contention.
+      const variant = await client.query<{ seller_shop_id: string; available_stock: number }>(
+        `SELECT listing.seller_shop_id, variant.available_stock
          FROM ${this.listingsTable} AS listing
          INNER JOIN ${this.variantsTable} AS variant
            ON variant.product_id = listing.product_id
@@ -274,6 +280,17 @@ export class MarketplaceService {
       );
       if (variant.rowCount !== 1) {
         throw new NotFoundException('Active product variant not found');
+      }
+
+      const sellerMembership = await client.query(
+        `SELECT 1
+         FROM public.fynx_poc_shop_memberships
+         WHERE shop_id = $1 AND user_id = $2 AND active = true
+         FOR SHARE`,
+        [variant.rows[0].seller_shop_id, session.subjectId],
+      );
+      if (sellerMembership.rowCount > 0) {
+        throw new ForbiddenException('Seller shop members cannot reserve their own listing');
       }
 
       // Expired holds are restored while the variant row remains locked.
@@ -331,7 +348,6 @@ export class MarketplaceService {
       }
 
       if (availableStock < input.quantity) {
-        await client.query('COMMIT');
         throw new ConflictException('Insufficient available stock for this reservation');
       }
 
@@ -343,7 +359,6 @@ export class MarketplaceService {
         [input.quantity, input.variantId],
       );
       if (updated.rowCount !== 1) {
-        await client.query('COMMIT');
         throw new ConflictException('Stock changed before reservation could be committed');
       }
 

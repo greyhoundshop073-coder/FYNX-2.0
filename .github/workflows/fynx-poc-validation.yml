@@ -158,7 +158,7 @@ jobs:
         name: Android JS bundle export
   # Opt-in native validation: commit message must include [native-build].
   mobile-native-android:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/poc/phase0-technical-validation' && contains(github.event.head_commit.message, '[native-build]') }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/poc/phase0-technical-validation' || github.ref == 'refs/heads/integration/phase0-selective-2026-12-08') && contains(github.event.head_commit.message, '[native-build]') }}
     name: Native Android release builds (Expo + Flutter)
     runs-on: ubuntu-latest
     timeout-minutes: 45

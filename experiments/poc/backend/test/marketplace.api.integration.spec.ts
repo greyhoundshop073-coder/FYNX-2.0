@@ -176,15 +176,26 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       `UPDATE ${table('listing_variants')} SET available_stock = 1 WHERE variant_id = 'VARIANT-A-LAST'`,
     );
 
+    const sellerAttempt = await reserve(
+      'PRODUCT-A',
+      'VARIANT-A-LAST',
+      1,
+      'inventory-seller-attempt',
+      'demo-token-user-a',
+    );
+    expect(sellerAttempt.status).toBe(403);
+
     const attempts = await Promise.all(
       Array.from({ length: 40 }, async (_, index) => {
+        const idempotencyKey = `inventory-concurrent-${String(index).padStart(2, '0')}`;
         const response = await reserve(
           'PRODUCT-A',
           'VARIANT-A-LAST',
           1,
-          `inventory-concurrent-${String(index).padStart(2, '0')}`,
+          idempotencyKey,
+          'demo-token-user-b',
         );
-        return { status: response.status, body: await response.json() as Record<string, unknown> };
+        return { status: response.status, body: await response.json() as Record<string, unknown>, idempotencyKey };
       }),
     );
 
@@ -205,11 +216,13 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       synthetic: true,
     });
     const reservationId = String(reservation.reservationId);
+    const winningKey = created[0].idempotencyKey;
     const replay = await reserve(
       'PRODUCT-A',
       'VARIANT-A-LAST',
       1,
-      'inventory-concurrent-00',
+      winningKey,
+      'demo-token-user-b',
     );
     expect(replay.status).toBe(201);
     await expect(replay.json()).resolves.toMatchObject({
@@ -223,7 +236,8 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       'PRODUCT-A',
       'VARIANT-A-LAST',
       2,
-      'inventory-concurrent-00',
+      winningKey,
+      'demo-token-user-b',
     );
     expect(mismatch.status).toBe(409);
     const stockBeforeRelease = await pool.query(
@@ -231,7 +245,10 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
     );
     expect(stockBeforeRelease.rows[0].available_stock).toBe(0);
 
-    const released = await release(reservationId);
+    const sellerRelease = await release(reservationId, 'demo-token-user-a');
+    expect(sellerRelease.status).toBe(403);
+
+    const released = await release(reservationId, 'demo-token-user-b');
     expect(released.status).toBe(201);
     await expect(released.json()).resolves.toMatchObject({
       reservationId,
@@ -240,7 +257,7 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       duplicate: false,
     });
 
-    const repeatedRelease = await release(reservationId);
+    const repeatedRelease = await release(reservationId, 'demo-token-user-b');
     expect(repeatedRelease.status).toBe(201);
     await expect(repeatedRelease.json()).resolves.toMatchObject({
       reservationId,
@@ -249,12 +266,38 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       duplicate: true,
     });
 
-    const insufficient = await reserve('PRODUCT-A', 'VARIANT-A-LAST', 2, 'inventory-insufficient-01');
+    const insufficient = await reserve('PRODUCT-A', 'VARIANT-A-LAST', 2, 'inventory-insufficient-01', 'demo-token-user-b');
     expect(insufficient.status).toBe(409);
     const stockAfterRollback = await pool.query(
       `SELECT available_stock FROM ${table('listing_variants')} WHERE variant_id = 'VARIANT-A-LAST'`,
     );
     expect(stockAfterRollback.rows[0].available_stock).toBe(1);
+  });
+
+  it('expires a stock hold exactly once on the next reservation attempt', async () => {
+    await pool.query(`TRUNCATE ${table('inventory_reservations')}`);
+    await pool.query(`UPDATE ${table('listing_variants')} SET available_stock = 2 WHERE variant_id = 'VARIANT-A-BLUE'`);
+    const created = await reserve('PRODUCT-A', 'VARIANT-A-BLUE', 1, 'inventory-expiry-01', 'demo-token-user-b');
+    expect(created.status).toBe(201);
+    const body = await created.json() as { reservationId: string };
+    await pool.query(
+      `UPDATE ${table('inventory_reservations')}
+       SET expires_at = now() - interval '1 second'
+       WHERE reservation_id = $1`,
+      [body.reservationId],
+    );
+
+    // The next reservation attempt for the same variant reclaims the expired hold.
+    const next = await reserve('PRODUCT-A', 'VARIANT-A-BLUE', 1, 'inventory-expiry-02', 'demo-token-user-b');
+    expect(next.status).toBe(201);
+    await expect(next.json()).resolves.toMatchObject({ status: 'RESERVED', availableStock: 1 });
+
+    const states = await pool.query(
+      `SELECT status FROM ${table('inventory_reservations')}
+       WHERE reservation_id = $1`,
+      [body.reservationId],
+    );
+    expect(states.rows[0].status).toBe('EXPIRED');
   });
 
   it('supports deterministic price sorting and pagination without duplicating variant cards', async () => {

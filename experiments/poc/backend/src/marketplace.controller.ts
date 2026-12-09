@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query } from '@nestjs/common';
 import { MarketplaceService } from './marketplace.service';
 import { RateLimit } from './rate-limit';
-import { bearerToken, boundedInteger } from './validation';
+import { bearerToken, boundedInteger, rejectUnsupportedFields, requireIdentifier, requireIdempotencyKey, requireObject, requirePositiveSafeInteger } from './validation';
 
 @Controller('poc/marketplace')
 export class MarketplaceController {
@@ -42,19 +42,20 @@ export class MarketplaceController {
   async reserve(
     @Headers('authorization') authorization: string | undefined,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
-    @Body() body: Record<string, unknown>,
+    @Body() rawBody: unknown,
   ) {
-    if (typeof body.productId !== 'string' ||
-        typeof body.variantId !== 'string' ||
-        typeof body.quantity !== 'number') {
-      throw new BadRequestException('productId, variantId and numeric quantity are required');
+    const body = requireObject(rawBody);
+    rejectUnsupportedFields(body, ['productId', 'variantId', 'quantity'], 'Reservation contains unsupported fields');
+    const quantity = requirePositiveSafeInteger(body.quantity, 'quantity');
+    if (quantity > 10) {
+      throw new BadRequestException('Reservation quantity must be 10 or fewer for this POC');
     }
     return this.marketplace.reserveInventory({
       sessionToken: bearerToken(authorization),
-      idempotencyKey,
-      productId: body.productId,
-      variantId: body.variantId,
-      quantity: body.quantity,
+      idempotencyKey: requireIdempotencyKey(idempotencyKey),
+      productId: requireIdentifier(body.productId, 'productId'),
+      variantId: requireIdentifier(body.variantId, 'variantId'),
+      quantity,
     });
   }
 
@@ -64,6 +65,9 @@ export class MarketplaceController {
     @Param('reservationId') reservationId: string,
     @Headers('authorization') authorization?: string,
   ) {
+    if (!/^[0-9a-f-]{36}$/i.test(reservationId)) {
+      throw new BadRequestException('Invalid reservation reference');
+    }
     return this.marketplace.releaseInventory(
       reservationId,
       bearerToken(authorization),
