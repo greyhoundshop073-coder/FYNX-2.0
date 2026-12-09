@@ -299,29 +299,22 @@ export class MarketplaceService {
 
       const existing = await client.query<{
         reservation_id: string;
+        request_fingerprint: string;
         product_id: string;
         variant_id: string;
         quantity: number;
         status: string;
         expires_at: Date | string;
       }>(
-        `SELECT reservation_id, product_id, variant_id, quantity, status, expires_at
+        `SELECT reservation_id, request_fingerprint, product_id, variant_id, quantity, status, expires_at
          FROM ${this.reservationsTable}
          WHERE buyer_id = $1 AND idempotency_key = $2
          FOR UPDATE`,
         [session.subjectId, key],
       );
       if (existing.rowCount === 1) {
-        if (existing.rows[0].product_id !== input.productId ||
-            existing.rows[0].variant_id !== input.variantId ||
-            Number(existing.rows[0].quantity) !== input.quantity ||
-            existing.rows[0].status === 'EXPIRED') {
-          const sameRequest = existing.rows[0].product_id === input.productId &&
-            existing.rows[0].variant_id === input.variantId &&
-            Number(existing.rows[0].quantity) === input.quantity;
-          if (!sameRequest) {
-            throw new ConflictException('Idempotency key was already used for a different reservation request');
-          }
+        if (existing.rows[0].request_fingerprint !== fingerprint) {
+          throw new ConflictException('Idempotency key was already used for a different reservation request');
         }
         await client.query('COMMIT');
         return {
