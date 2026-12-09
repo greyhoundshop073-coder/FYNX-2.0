@@ -2,10 +2,12 @@
 
 **Task:** P1-005 — Architecture decisions and technical contracts
 **Branch:** `appjet`
-**Status:** **PARTIAL** — coherent blueprint, 14 ADRs reconciled; **2 evidence-gated, 11 PROPOSED, 0 APPROVED**
+**Status:** **SUPERSEDED SNAPSHOT** — initial appjet-only evidence audit; use P1-005-D for current repository-wide evidence and module-map status
 **Reconciles:** `P1-005-A-ARCHITECTURE-AND-ADRS.md`, `P1-005-B-DATA-AND-API-CONTRACTS.md`
 
 ---
+
+> **Historical snapshot notice:** This file records the initial audit of the `appjet` branch before evidence retrieval from other branches. Statements such as `MISSING on appjet` are branch-scoped and time-scoped; they do not mean the evidence was absent from the repository. The current authoritative evidence inventory, ADR support score and module map are in `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md`. Do not use the historical `MISSING` status rows below as the current project status.
 
 ## 1. The headline finding, stated first
 
@@ -53,10 +55,7 @@ framework.
 
 ### 2.1 Correction applied to ADR-002
 
-ADR-002 previously read as a settled technology choice. It now carries the same **PROPOSED — EVIDENCE-GATED
-(OD-43)** status as ADR-001, because it rests on the same missing backend POC evidence. Selecting Fastify and a
-specific ORM without a spike is a preference, not an evidenced decision, and Phase 1 exists to stop preferences
-being mistaken for architecture lock.
+ADR-002 previously read as a settled technology choice. It remains **PROPOSED — EVIDENCE-GATED**. The repository now contains a NestJS + PostgreSQL + Redis POC and passing CI evidence on other branches; that evidence validates a Node/NestJS baseline but does not exercise the proposed Fastify + Zod + Drizzle stack or compare it against NestJS. Selecting Fastify and a specific ORM without that comparison would still be an unevidenced preference.
 
 ---
 
@@ -73,9 +72,7 @@ being mistaken for architecture lock.
 | Client framework spike (Expo vs Flutter) | ADR-001 | **MISSING** | Framework selection |
 | Backend framework spike | ADR-002 | **MISSING** | Framework selection |
 
-**8 of 8 POC evidence items are missing from this branch.** The authorization document confirms the POC was
-permitted; the results are on another branch. Retrieval of that branch is the single highest-value action
-available for P1-005.
+**At the time of this initial audit, 8 of 8 POC evidence items were missing from `appjet`.** The later retrieval in `P1-005-D` found 5 of 8 evidence classes across eight other branches; three remain genuinely absent and are listed in `P1-005-D` §7. This paragraph is retained only as a historical branch-scoped observation.
 
 ---
 
@@ -118,7 +115,7 @@ Evidence that it is a blueprint, not a list:
 Evidence that it is **not yet** a locked blueprint:
 
 - Two foundational choices (client framework, backend framework) are unselected by design.
-- The module map is missing (§4.1).
+- The module map was missing at the time of this snapshot; it is now present in `P1-005-D` §8 and OD-A5 is CLOSED.
 - No POC evidence exists on this branch (§3), so the concurrency, idempotency and recovery designs are
   reasoned rather than demonstrated.
 
@@ -130,16 +127,15 @@ Evidence that it is **not yet** a locked blueprint:
 |---|---|---|---|---|
 | OD-43 | Client framework: Expo/React Native vs Flutter | Project Owner, advised by Project Lead | Equivalent spike on both: build time, cold start, list scroll, camera/upload, accessibility, test tooling | Owner records the choice in the Decision Log; ADR-001 moves to ACCEPTED |
 | OD-A1 | Backend framework (ADR-002) | Project Lead | Backend spike: routing, validation, ORM ergonomics, throughput baseline | ADR-002 moves to ACCEPTED or is replaced |
-| OD-A2 | Retrieval of Phase 0 POC results | Project Lead | `poc/phase0-technical-validation` merged or its reports copied into `docs/research/` | 8/8 POC items present and citable |
+| OD-A2 | Retrieval/reconciliation of Phase 0 POC results | Project Lead | P1-005-D evidence inventory | 5/8 evidence classes retrieved; 3 absent items explicitly identified for Owner/Phase 2 disposition |
 | OD-A3 | Locking and constraint strategy for inventory | Project Lead | Inventory concurrency POC result | ADR-004 accepted with measured behaviour |
 | OD-A4 | Retry, backoff and poison-message policy | Project Lead | Worker recovery POC result | ADR-003 accepted with measured behaviour |
-| OD-A5 | Module map artefact | AppJet (authoring) / Lead (acceptance) | Module list with permitted dependency edges | Table added to `P1-005-A` and reviewed |
+| OD-A5 | Module map artefact | AppJet (authoring) / Lead (acceptance) | Module list with permitted dependency edges | **CLOSED** — 15-module map and 32 forbidden-edge checks in `P1-005-D` §8 |
 | OD-A6 | Session storage and rotation policy | Project Lead | Session POC result | ADR-010 accepted |
 | OD-A7 | Dark theme surface ramp | Project Owner | Design decision (OD-39) | Owner approves a dark palette |
 | OD-57 | CI service containers for PostgreSQL and Redis | Project Owner | Authorisation to change the workflow | Database-level tests become runnable |
 
-**None of these is closed in this round.** Each has an owner and a closure condition, which is what the task
-required — not a guess.
+**Current status:** OD-A5 is CLOSED. OD-A2 is ADVANCED (5/8 evidence classes retrieved; 3 absent). OD-43 and OD-A1 remain open framework decisions; OD-A3, OD-A4, OD-A6 and OD-57 retain their evidence/approval requirements.
 
 ---
 
@@ -150,8 +146,8 @@ required — not a guess.
 | 14 ADRs with alternatives, consequences, risks | DONE |
 | ERD, data dictionary, event schemas, authz, topology | DONE |
 | Gating aligned to DEC-020 | DONE (corrected this round) |
-| Module map | **MISSING (OD-A5)** |
+| Module map | **DONE — supplied in P1-005-D §8; OD-A5 CLOSED** |
 | Framework selections | **NOT MADE — correctly gated (OD-43, OD-A1)** |
-| Phase 0 POC evidence on this branch | **MISSING (OD-A2)** |
+| Phase 0 POC evidence | **PARTIAL — 5/8 evidence classes retrieved; 3 absent; see P1-005-D §7** |
 
-P1-005 closes when OD-A2 and OD-A5 are resolved and the two framework decisions are recorded by their owners.
+P1-005 remains PARTIAL until the remaining evidence gaps and framework decisions are resolved or explicitly accepted by the Project Owner. OD-A5 is already closed; do not reopen it.

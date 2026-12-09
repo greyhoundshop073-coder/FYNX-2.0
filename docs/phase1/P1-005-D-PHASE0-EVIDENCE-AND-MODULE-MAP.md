@@ -16,7 +16,7 @@ branches, none of which is `appjet`. The corrected position:
 | Claim in P1-005-C | Corrected position |
 |---|---|
 | "8 of 8 POC evidence items missing" | **5 of 8 now retrieved and cited**; 3 remain genuinely absent (§7) |
-| ADR-002 has no supporting evidence | **NestJS + PostgreSQL + Redis POC exists and its CI passed** |
+| ADR-002 has no supporting evidence | **NestJS + PostgreSQL + Redis POC exists and its CI passed; it does not validate the proposed Fastify + Zod + Drizzle stack, so ADR-002 is PARTIALLY SUPPORTED** |
 | No framework comparison exists | **A 12-task Expo/Flutter parity audit exists** and explicitly declines to score equivalence |
 | No visual evidence exists | **A static mirror-glass preview exists** with a review checklist; no record that it was reviewed on device |
 

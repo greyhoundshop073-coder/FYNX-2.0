@@ -82,7 +82,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 |---|---|
 | [`P1-005-A-ARCHITECTURE-AND-ADRS.md`](P1-005-A-ARCHITECTURE-AND-ADRS.md) | ADR-001..014, module map and ownership, framework comparison against Phase 0 evidence, risk register |
 | [`P1-005-B-DATA-AND-API-CONTRACTS.md`](P1-005-B-DATA-AND-API-CONTRACTS.md) | ERD and data dictionary, database invariants, ~70 endpoint contracts, 16 event topics and payloads |
-| [`P1-005-C-ARCHITECTURE-RECONCILIATION.md`](P1-005-C-ARCHITECTURE-RECONCILIATION.md) | ADR and POC-evidence reconciliation that produced OD-A2 and OD-A5 |
+| [`P1-005-C-ARCHITECTURE-RECONCILIATION.md`](P1-005-C-ARCHITECTURE-RECONCILIATION.md) | Historical appjet-only evidence snapshot; superseded for current repository-wide evidence by P1-005-D |
 | [`P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md`](P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md) | Phase 0 evidence retrieved from eight branches (E1–E10), ADR support matrix, **§8 module dependency map closing OD-A5** |
 
 ### P1-006 — Security, privacy, safety and compliance
