@@ -630,8 +630,8 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText(apiStatus),
               ]),
               taskCard('TASK-10', 'Atomic inventory reservation under contention', [
-                taskText('Database contention and durable idempotency execute in the PostgreSQL CI integration job.'),
-                taskText('Shared PostgreSQL integration: 40 concurrent attempts against one unit; one idempotency replay; rollback on unavailable stock.'),
+                taskText('Current API only reads catalogue stock; the reservation endpoint and contention regression are not implemented yet.'),
+                taskText('No reservation request is sent by this POC. Inventory stock is read-only until the reservation contract and transactional test are implemented.'),
                 taskText(apiListing == null ? 'Load PRODUCT-A in TASK-09 to view canonical server stock.' : 'Server stock: ${(apiListing!['variants'] as List<dynamic>? ?? []).map((variant) { final item = variant as Map<String, dynamic>; return '${item['variantId']}: ${item['availableStock']}'; }).join(' · ')}. No mobile reservation endpoint is exposed in this POC.'),
               ]),
               taskCard('TASK-11', 'Permission denial and revoked access', [
