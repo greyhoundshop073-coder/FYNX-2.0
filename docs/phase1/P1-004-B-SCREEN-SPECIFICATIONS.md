@@ -2,7 +2,9 @@
 
 **Task:** FYNX-P1-004 · **Phase:** 1 — Product Blueprint and Architecture Lock
 **Status:** DONE — awaiting Project Lead review
-**Companion:** `P1-004-A-DESIGN-SYSTEM.md` (tokens, components, states, motion, accessibility)
+**Completeness:** all 59 screens carry the eleven fields, inline or through the normative
+`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md` (measured: 13 screens fully inline before the addendum).
+**Companion:** `P1-004-A-DESIGN-SYSTEM.md` (tokens, components, states, motion, accessibility), `P1-004-D-SCREEN-COMPLETION-ADDENDUM.md` (per-screen role, actions, data source, a11y, Back)
 **Route source of truth:** `P1-003-ROUTE-REGISTRY.md` (143 routes)
 
 ---
@@ -10,7 +12,9 @@
 ## 0. How to read this document
 
 Every screen below is specified with the same eleven fields so that two engineers building two screens produce
-one product:
+one product. Where a field is not stated inline, the value is supplied by the normative addendum
+`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`; the two documents together, not this file alone, are the screen
+contract. On any conflict the inline text here wins and the addendum is corrected:
 
 **S-ID · purpose · role/auth · route · header ownership · section order · data source · actions ·
 regions (fixed/sticky/scroll) · states · layout/keyboard/a11y/Back · acceptance**

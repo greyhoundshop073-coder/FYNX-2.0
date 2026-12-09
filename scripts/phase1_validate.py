@@ -260,6 +260,31 @@ false_done = [f"{p.name}" for p in P1.glob("*.md")
               and "0 assertions EXECUTED" not in read(p)]
 check("no-unqualified-test-claims", not false_done, f"offenders={false_done or 'none'}")
 
+# ------------------------------------------------- 12. screen spec completeness
+# Every screen must be fully specified, inline or through the normative addendum.
+ADD_DOC = "docs/phase1/P1-004-D-SCREEN-COMPLETION-ADDENDUM.md"
+SPEC_DOC = "docs/phase1/P1-004-B-SCREEN-SPECIFICATIONS.md"
+add_txt, spec_txt = read(ADD_DOC), read(SPEC_DOC)
+screens = re.findall(r"^### (S-\d+)", spec_txt, re.M)
+row_lines = [l for l in add_txt.splitlines() if re.match(r"^\| S-\d+ \|", l)]
+add_ids = {re.match(r"^\| (S-\d+) \|", l).group(1) for l in row_lines}
+missing_rows = [s for s in screens if s not in add_ids]
+check("screen-addendum-covers-all", not missing_rows,
+      f"{len(screens)} screens in P1-004-B, {len(add_ids)} addendum rows, missing={missing_rows or 'none'}")
+check("screen-count-consistent", len(screens) == 59 and len(add_ids) == 59,
+      f"P1-004-B={len(screens)} P1-004-D={len(add_ids)} (expected 59 each)")
+
+incomplete = []
+for l in row_lines:
+    cells = [c.strip() for c in l.strip().strip("|").split("|")]
+    if len(cells) != 6 or any(not c for c in cells):
+        incomplete.append(cells[0])
+check("screen-addendum-rows-complete", not incomplete,
+      f"{len(row_lines)} rows x 6 fields, incomplete={incomplete or 'none'}")
+
+check("screen-spec-links-addendum", "P1-004-D-SCREEN-COMPLETION-ADDENDUM.md" in spec_txt,
+      "P1-004-B must reference the normative addendum")
+
 # ------------------------------------------------------------------- summary
 print()
 print(f"checks passed: {len(passes)}   failed: {len(failures)}")

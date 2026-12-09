@@ -73,6 +73,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 |---|---|
 | [`P1-004-A-DESIGN-SYSTEM.md`](P1-004-A-DESIGN-SYSTEM.md) | Semantic tokens, typography, spacing, elevation, component rules, all interaction states, motion, light/dark policy, accessibility |
 | [`P1-004-B-SCREEN-SPECIFICATIONS.md`](P1-004-B-SCREEN-SPECIFICATIONS.md) | 59 screen specifications with section order, actions, states, layout bands, focus order |
+| [`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`](P1-004-D-SCREEN-COMPLETION-ADDENDUM.md) | Normative completion of all 59 screens: role/auth, actions, data source, accessibility obligations, Back behaviour |
 
 ### P1-005 — Architecture decisions and technical contracts
 | Document | Contents |
