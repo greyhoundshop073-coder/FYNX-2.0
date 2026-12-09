@@ -26,12 +26,12 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004, P1
 | **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 written screen specifications; per-screen role/auth, actions, data source, accessibility and Back addendum; five tab-level static preview surfaces and 10 rendered screenshots. No 59-screen native rendering, hardware or screen-reader acceptance |
 | **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts and module map. Later Phase 0 POC runs add partial worker, search/queue, migration and observability evidence. Evidence score: 3 supported, 8 partially supported, 3 not supported; no ADR is approved |
 | **P1-006** Security and compliance | **DONE** | 16 threats, trust boundaries, data classification, retention/deletion baseline, AI governance, provider register, 12 gated capabilities and LQ-01…LQ-10 legal questions |
-| **P1-007** Feature/route traceability and tests | **PARTIAL** | 81 complete feature rows; 143 route IDs; 142 feature-owned plus documented `SHR-001` exception; all feature-route references resolve and agree with route ownership. 61 document/consistency assertions pass in CI; no product acceptance test has executed |
+| **P1-007** Feature/route traceability and tests | **PARTIAL** | 81 complete feature rows; 143 route IDs; 142 feature-owned plus documented `SHR-001` exception; all feature-route references resolve and agree with route ownership. 67 document/consistency assertions pass in CI; no product acceptance test has executed |
 | **P1-008** Owner review pack | **DONE** | This pack is prepared for Project Owner review; it does not constitute acceptance |
 
 **Overall:** five work packages DONE; three PARTIAL (P1-004, P1-005, P1-007); zero BLOCKED. Phase 1 is not accepted and Phase 2 is not authorised.
 
-**Latest recorded CI:** [Run 48387701544](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48387701544) — SUCCESS on `appjet` at `8bbc7a4dd894def6ee33f1705684039bad625b07`, 61 validator checks passed, 0 failed.
+**Latest recorded CI before this review-pack update:** [Run 48392163524](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392163524) — SUCCESS on `appjet` at `9938accb13de449758e2acbf010f600f33e6a642`, 67 validator checks passed, 0 failed.
 
 ## 3. Release 1 scope
 
@@ -149,7 +149,7 @@ A possible implementation order can be prepared after these gates; it is not app
 
 - **P1-004:** 59 written specifications are complete; five tab surfaces have static screenshots. The remaining native 59-screen/critical-journey rendering, human visual review, OPPO A5 measurement, screen-reader pass and OD-39 dark-theme decision remain open.
 - **P1-005:** architecture blueprint and module map exist; 3 ADRs are supported, 8 partial, 3 unsupported. Mobile framework measurements, backend stack selection, complete search/cache/push, media pipeline, backup/restore, secrets and full observability remain open.
-- **P1-007:** 81 feature rows and 143 routes reconcile; 61 document/consistency assertions pass in CI. Of 89 test entries, 3 repository-level checks are executed, 54 are specified and 32 are blocked. **Zero product/runtime acceptance tests have executed.**
+- **P1-007:** 81 feature rows and 143 routes reconcile; 67 document/consistency assertions pass in CI. Of 89 test entries, 3 repository-level checks are executed, 54 are specified and 32 are blocked. **Zero product/runtime acceptance tests have executed.**
 - No native production application is implemented in Phase 1.
 - No physical OPPO A5 CPH2727 validation or screen-reader pass has occurred.
 - No Owner acceptance, Phase 2 authorisation, payment-provider approval or legal approval is implied.
@@ -184,7 +184,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-004, P1-0
 4. Screen specifications and design system: **PARTIAL** (59 specifications; static preview evidence for five tabs; device/native/accessibility gaps remain).
 5. Architecture and technical blueprint: **PARTIAL** (module map and evidence reconciliation complete; 3/8/3 ADR evidence score; approvals/gaps remain).
 6. Security, privacy and compliance blueprint: **MET as a specification**; no legal/provider approval claimed.
-7. Feature/route validation and test blueprint: **PARTIAL** (59 documentation checks pass; zero product acceptance tests executed).
+7. Feature/route validation and test blueprint: **PARTIAL** (67 documentation/consistency checks pass; zero product acceptance tests executed).
 8. Final handover and Owner review pack: **PREPARED**; Owner acceptance still outstanding.
 
 ## Appendix B — Budget and provider assumptions
