@@ -213,7 +213,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   mobile-native-ios:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/poc/phase0-technical-validation' && contains(github.event.head_commit.message, '[native-build]') }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/poc/phase0-technical-validation' || github.ref == 'refs/heads/integration/phase0-selective-2026-12-08') && contains(github.event.head_commit.message, '[native-build]') }}
     name: Native iOS simulator builds (Expo + Flutter)
     runs-on: macos-latest
     timeout-minutes: 60

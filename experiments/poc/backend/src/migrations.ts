@@ -455,6 +455,8 @@ const MARKETPLACE_MIGRATIONS: PocMigration[] = [
        END $$`,
     ],
   },
+ ];
+
 const INVENTORY_RESERVATION_MIGRATIONS: PocMigration[] = [
   {
     id: '0009_inventory_reservations',
