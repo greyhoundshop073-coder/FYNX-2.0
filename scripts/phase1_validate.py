@@ -145,6 +145,23 @@ route_ids = {r[0].strip("`") for r in _section4}
 check("route-registry-count", len(_section4) == 143 and len(route_ids) == 143,
       f"§4 route rows={len(_section4)} unique={len(route_ids)} (declared 143)")
 
+# Route metadata must be complete: app routes have 7 columns, global/shared/admin routes 5.
+route_shape_errors = []
+route_owner_map: dict[str, set[str]] = {}
+for r in _section4:
+    rid = r[0].strip("`")
+    expected_cols = 5 if rid.startswith(("GLO-", "SHR-", "ADM-")) else 7
+    if len(r) != expected_cols or any(not c for c in r):
+        route_shape_errors.append(f"{rid}: {len(r)} columns")
+    owner_cell = r[-1]
+    route_owner_map[rid] = set(FEATURE_ID.findall(owner_cell))
+unowned_routes = sorted(rid for rid, owners in route_owner_map.items() if not owners)
+check("route-metadata-complete", not route_shape_errors,
+      f"143 routes have complete rows; shape errors={route_shape_errors[:4] or 'none'}")
+check("route-owner-coverage", unowned_routes == ["SHR-001"],
+      f"142/143 feature-owned; unowned={unowned_routes}")
+
+
 prefixes = {r.split("-")[0] for r in route_ids}
 check("route-prefixes", len(prefixes) == 11, f"{len(prefixes)} prefixes: {sorted(prefixes)}")
 check("five-tab-shell", {"HOME", "DISC", "CRT", "MSG", "ME"} <= prefixes,
@@ -165,6 +182,44 @@ check("no-stale-route-count", not stale_route, f"offenders={stale_route[:4] or '
 # -------------------------------------------------------------- 5. screen specs
 screens = re.findall(r"^### S-\d+ .+", read(P1 / "P1-004-B-SCREEN-SPECIFICATIONS.md"), re.M)
 check("screen-spec-count", len(screens) == 59, f"{len(screens)} screens (expected 59)")
+
+# Every traceability row must cover one unique Feature Register ID and resolve to canonical routes.
+trace_doc = read(P1 / "P1-007-A-TRACEABILITY-MATRIX.md")
+trace_rows = []
+for line in trace_doc.splitlines():
+    if line.startswith("|"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        match = FEATURE_ID.search(cells[0]) if cells else None
+        if match:
+            trace_rows.append((match.group(1), cells))
+trace_ids = [fid for fid, _ in trace_rows]
+trace_missing = register_ids - set(trace_ids)
+trace_duplicates = sorted({fid for fid in trace_ids if trace_ids.count(fid) > 1})
+trace_extra = set(trace_ids) - register_ids
+check("traceability-matrix-covers-all-features",
+      len(trace_rows) == 81 and set(trace_ids) == register_ids and not trace_duplicates,
+      f"rows={len(trace_rows)} missing={sorted(trace_missing) or 'none'} extra={sorted(trace_extra) or 'none'} duplicates={trace_duplicates or 'none'}")
+trace_incomplete = [fid for fid, cells in trace_rows if len(cells) != 9 or any(not c for c in cells)]
+check("traceability-matrix-rows-complete", not trace_incomplete,
+      f"81 rows x 9 populated columns; incomplete={trace_incomplete or 'none'}")
+bad_trace_routes = []
+owner_mismatches = []
+for fid, cells in trace_rows:
+    route_cell = cells[3]
+    refs = re.findall(r"([A-Z]{2,6})-(d{3})(?:..(d{3}))?", route_cell)
+    for prefix, first, last in refs:
+        lo, hi = int(first), int(last or first)
+        for n in range(lo, hi + 1):
+            rid = f"{prefix}-{n:03d}"
+            if rid not in route_ids:
+                bad_trace_routes.append(f"{fid}->{rid}")
+            elif fid not in route_owner_map.get(rid, set()):
+                owner_mismatches.append(f"{fid}->{rid}")
+check("traceability-route-refs-resolve", not bad_trace_routes,
+      f"invalid canonical route references={bad_trace_routes[:5] or 'none'}")
+check("traceability-route-ownership-agrees", not owner_mismatches,
+      f"feature/route owner mismatches={owner_mismatches[:5] or 'none'}")
+
 
 # --------------------------------------------------------------- 6. ADR integrity
 adr_doc = read(P1 / "P1-005-A-ARCHITECTURE-AND-ADRS.md")
