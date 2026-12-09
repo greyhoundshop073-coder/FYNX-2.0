@@ -149,7 +149,16 @@ feature. Both remain in the register and are traceable.
 
 ---
 
-## 5. Recorded gaps and discrepancies
+**G-06 — CLOSED.** The ADR evidence score was stated as "3 supported, 5 partially supported, 6 not supported"
+while the table it summarised held 4/4/6. Corrected in `P1-005-D` §7 and in the handover §3.4. The Phase 1
+validator now recomputes the score from the table and fails if any stated figure disagrees, so the miscount cannot
+return unnoticed.
+
+**G-07 — OPEN (Owner decision).** Five architecture experiments exist on no branch at all: media upload/storage
+(ADR-008), search/queue/notification (ADR-009), migration and backup (ADR-011), secrets and environments
+(ADR-012) and observability (ADR-013). They are Phase 2 entry work; writing more specification cannot close them.
+
+## 6. Validation
 
 These are observed facts about the repository at the start of Phase 1. They are
 reported, not silently repaired.
