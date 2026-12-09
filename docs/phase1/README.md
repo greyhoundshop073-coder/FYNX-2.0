@@ -74,12 +74,15 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | [`P1-004-A-DESIGN-SYSTEM.md`](P1-004-A-DESIGN-SYSTEM.md) | Semantic tokens, typography, spacing, elevation, component rules, all interaction states, motion, light/dark policy, accessibility |
 | [`P1-004-B-SCREEN-SPECIFICATIONS.md`](P1-004-B-SCREEN-SPECIFICATIONS.md) | 59 screen specifications with section order, actions, states, layout bands, focus order |
 | [`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`](P1-004-D-SCREEN-COMPLETION-ADDENDUM.md) | Normative completion of all 59 screens: role/auth, actions, data source, accessibility obligations, Back behaviour |
+| [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) | Design-system reconciliation: computed contrast findings, universal requirements U-1…U-10, 59-row class matrix |
 
 ### P1-005 — Architecture decisions and technical contracts
 | Document | Contents |
 |---|---|
 | [`P1-005-A-ARCHITECTURE-AND-ADRS.md`](P1-005-A-ARCHITECTURE-AND-ADRS.md) | ADR-001..014, module map and ownership, framework comparison against Phase 0 evidence, risk register |
 | [`P1-005-B-DATA-AND-API-CONTRACTS.md`](P1-005-B-DATA-AND-API-CONTRACTS.md) | ERD and data dictionary, database invariants, ~70 endpoint contracts, 16 event topics and payloads |
+| [`P1-005-C-ARCHITECTURE-RECONCILIATION.md`](P1-005-C-ARCHITECTURE-RECONCILIATION.md) | ADR and POC-evidence reconciliation that produced OD-A2 and OD-A5 |
+| [`P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md`](P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md) | Phase 0 evidence retrieved from eight branches (E1–E10), ADR support matrix, **§8 module dependency map closing OD-A5** |
 
 ### P1-006 — Security, privacy, safety and compliance
 | Document | Contents |
@@ -93,6 +96,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 |---|---|
 | [`P1-007-A-TRACEABILITY-MATRIX.md`](P1-007-A-TRACEABILITY-MATRIX.md) | Full requirement→feature→route→API→owner→control→test chain for all 81 IDs; 143 routes with zero orphans; 16 threats mapped; 7 exposed gaps |
 | [`P1-007-B-TEST-BLUEPRINT.md`](P1-007-B-TEST-BLUEPRINT.md) | Nine test layers, five-status vocabulary, real PostgreSQL/Redis mandate, evidence requirements, 8 release gates, Phase 2 entry criteria |
+| [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md) | Traceability closure: five-state test separation, 142-of-143 route correction, exposed gaps |
 
 ### P1-008 — Project Owner blueprint review pack
 | Document | Contents |
@@ -108,8 +112,8 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | P1-001 | Final product scope and Release 1 matrix | DONE — awaiting Project Lead review |
 | P1-002 | Feature-by-feature buildable specifications | DONE — all 81 IDs specified |
 | P1-003 | Final route and navigation contract | DONE — 143 routes, 38 acceptance tests specified |
-| P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + 59 screen specifications written; tokens are PROVISIONAL/UNMEASURED and no rendered preview or device validation exists. Reconciliation: [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) |
-| P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API and event contracts present; ADR-001 mobile framework remains evidence-gated and no Expo/Flutter spike exists. Reconciliation: [`P1-005-C-ARCHITECTURE-RECONCILIATION.md`](P1-005-C-ARCHITECTURE-RECONCILIATION.md) |
+| P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + 59 screen specifications written; tokens are PROVISIONAL/UNMEASURED and no rendered preview or device validation exists. All 59 screens are normatively completed in [`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`](P1-004-D-SCREEN-COMPLETION-ADDENDUM.md); reconciliation in [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) |
+| P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API and event contracts present. The **module dependency map is now present** ([`P1-005-D`](P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md) §8, closing OD-A5) and Phase 0 evidence has been retrieved from eight branches, but **11 of 14 ADRs still lack full evidence** (6 unsupported, 5 partial) and ADR-001 mobile framework remains evidence-gated and unselected. Reconciliation: [`P1-005-C`](P1-005-C-ARCHITECTURE-RECONCILIATION.md) |
 | P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |
 | P1-007 | Full traceability and test blueprint | **PARTIAL** — 81 IDs traceable and 142 of 143 routes feature-owned; **0 assertions EXECUTED**. Reconciliation: [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md) |
 | P1-008 | Project Owner blueprint review pack | DONE — awaiting Project Lead review and Project Owner decision |
@@ -150,11 +154,10 @@ feature. Both remain in the register and are traceable.
 These are observed facts about the repository at the start of Phase 1. They are
 reported, not silently repaired.
 
-**G-01 — Phase decision not present in the decision log.** `docs/FYNX_DECISION_LOG.md`
-ends at `DEC-029`. The assignment states Phase 0 is closed under `DEC-040` and Phase 1
-is active. Decisions `DEC-030` through `DEC-040` are not in the log on `main`. AppJet
-has not invented their content. The phase state is therefore recorded from the
-assignment and flagged for Project Lead authoring.
+**G-01 — CLOSED.** Previously recorded that `docs/FYNX_DECISION_LOG.md` ended at `DEC-029`, leaving the
+Phase 0/Phase 1 state evidenced only by the assignment. Re-verified directly against the log: `DEC-030` …
+`DEC-040` are present, with `DEC-040` recording the Phase 0 exit (approved 2026-12-09). The phase state is now
+evidenced by the Decision Log itself. No decision text was authored by AppJet.
 
 **G-02 — Canonical Phase 1 plan document not found.** The assignment names
 `docs/research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md` as the
@@ -184,11 +187,9 @@ branch `phase1/blueprint-execution` exists but stops at an early commit. This is
 delivery-governance discrepancy, not a content defect. Resolution: switch the AppJet
 branch selector to `phase1/blueprint-execution` and request a re-sync.
 
-**G-05 — Navigation map records itself as unlocked.** `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`
-states "proposed; main navigation is not locked", while the Project Owner has decided
-the five-tab shell (`Home | Discover | Create | Messages | Me`). P1-003 will record the
-locked contract. The stale status line is flagged for correction in P1-003, not
-silently overwritten here.
+**G-05 — CLOSED.** The navigation map previously recorded itself as unlocked. It was corrected in round 1: it
+now states the five-tab shell (`Home | Discover | Create | Messages | Me`) is **locked** under `DEC-010` and
+points to the 143-route registry.
 
 ---
 

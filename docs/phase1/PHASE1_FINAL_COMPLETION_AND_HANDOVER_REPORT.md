@@ -3,7 +3,7 @@
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Branch:** `appjet` (actual workspace checkout — see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Final SHA:** `00420d4f6622cc612c2f2560dbdf5ac75af87f39` (see §9; the only later commit is the one-line metadata update recording this SHA)
+**Final SHA:** recorded in §9 after the final sync of this reconciliation — see the commit range there
 **Prepared by:** AppJet (primary executor)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
@@ -16,12 +16,18 @@
 
 ## 1. What this round changed, in one paragraph
 
-The previous round closed QF-01…QF-09 but left three tasks marked DONE without evidence and left six documents
-carrying stale or self-contradictory text. This round corrected those six documents, produced three
-reconciliation documents that measure the partial tasks instead of asserting them, **found and fixed two real
-accessibility defects in the design tokens by computing contrast ratios**, discovered that **no Phase 0 POC
-evidence exists on this branch**, and re-marked P1-004, P1-005 and P1-007 as **PARTIAL** with stated closure
-conditions. It did not invent any measured value, Owner approval or CI result.
+The previous round closed QF-01…QF-09, corrected six documents, produced three reconciliation documents, found and
+fixed two real accessibility defects by computing contrast ratios, and re-marked P1-004, P1-005 and P1-007 as
+**PARTIAL**. That round also recorded — correctly for `appjet`, but incorrectly for the repository as a whole —
+that **no Phase 0 POC evidence existed** and that **no module dependency map existed**. This round corrects both
+statements. `P1-005-D` retrieved the Phase 0 evidence from **eight other branches** (5 of 8 evidence classes,
+including executed POC results and two passing CI runs against real PostgreSQL 17.6 and Redis 8.2.1), **closes
+OD-A5** by supplying the module dependency contract with permitted and forbidden edges, and **advances OD-A2** to
+the evidence that genuinely exists nowhere — media, search/notification, migration, secrets and observability.
+`P1-004-D` supplies the normative per-screen completion for all 59 screens. This handover, the README,
+`P1-005-A` and the validator were then reconciled against that newer evidence; the validator now fails on **each
+forbidden dependency edge individually**, not only on a two-way cycle. No measured value, Owner approval or CI
+result was invented.
 
 ---
 
@@ -33,7 +39,7 @@ conditions. It did not invent any measured value, Owner approval or CI result.
 | **P1-002** | Feature-by-feature buildable specifications | **DONE** | `P1-002-A…G` — union covers all 81 IDs, 0 missing |
 | **P1-003** | Route and navigation contract | **DONE** | `P1-003-ROUTE-REGISTRY.md` — 143 routes, 11 prefixes, 142 feature-owned + `SHR-001` declared exception; deep links, back matrix, state restoration |
 | **P1-004** | Screen specifications and design system | **PARTIAL** | `P1-004-A`, `P1-004-B` (59 screens), **new** `P1-004-C-DESIGN-RECONCILIATION.md` and **new** `P1-004-D-SCREEN-COMPLETION-ADDENDUM.md` (normative per-screen role/auth, actions, data source, a11y, Back for all 59 — machine-checked). Partial only because no rendered preview, no device measurement, no screen-reader pass, dark theme unapproved (OD-39) |
-| **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology) + **new** `P1-005-C-ARCHITECTURE-RECONCILIATION.md`. Partial because 2 ADRs are evidence-gated, module map missing (OD-A5), Phase 0 POC evidence absent (OD-A2) |
+| **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs, module map), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology), `P1-005-C-ARCHITECTURE-RECONCILIATION.md`, **new** `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (Phase 0 evidence inventory, ADR support matrix, §8 module map closing OD-A5). Partial because **11 of 14 ADRs still lack full evidence** — 6 unsupported, 5 partial (§3.4) — and ADR-001 mobile framework remains unselected |
 | **P1-006** | Security, privacy, safety, compliance | **DONE** | `P1-006-A` (16 threats, data inventory), `P1-006-B` (12 vendor classes, none approved; 8 gated capabilities), `P1-006-SECURITY-PRIVACY-COMPLIANCE.md`. No legal or regulatory approval claimed |
 | **P1-007** | Traceability and test blueprint | **PARTIAL** | `P1-007-A` (81 IDs, full chain), `P1-007-B` (89 test entries) + **new** `P1-007-C-TRACEABILITY-CLOSURE.md`. Partial because **0 tests EXECUTED**; 32 BLOCKED, 3 NOT RUN, 54 SPECIFIED, 0 WAIVED |
 | **P1-008** | Project Owner review pack | **DONE** | `P1-008-PROJECT-OWNER-REVIEW-PACK.md` — pack only; exit items 4–6 remain open and are listed in §8 |
@@ -63,10 +69,10 @@ but a required acceptance element cannot be produced under Phase 1 restrictions 
 | B1 | **Placeholder text fails WCAG at 2.18:1** (`pearl-400` `#B4AFA8` on white, required 4.5:1) | `P1-004-C` §3.1 | Specified correction: placeholder uses `graphite-700` (6.35:1); `pearl-400` restricted to non-text decoration |
 | B2 | **`pearl-200` hairline fails 3:1 at 1.27:1** and was permitted as a control border | `P1-004-C` §3.1 | Specified correction: `pearl-200` is decorative only; every interactive control boundary must use `graphite-500` (3.14:1) or darker |
 | B3 | 58 of 59 screen sections state **no accessibility requirement**; 51 no entry point; 39 no back behaviour | `P1-004-C` §1 (measured) | Added binding universal requirements U-1…U-10 plus a 59-row class matrix; deviation from the per-screen template declared for review |
-| B4 | **ADR-002 (backend framework) was presented as settled** although it rests on missing POC evidence | `P1-005-C` §2.1 | Status now **PROPOSED — EVIDENCE-GATED (OD-43)**, matching ADR-001 |
-| B5 | **No Phase 0 POC experiment report exists on this branch** — `docs/research/` holds only the authorization and exit register | `P1-005-C` §1, §3 | Recorded as OD-A2 with the exact action required; **8 of 8 POC evidence items missing** |
+| B4 | **ADR-002 (backend framework) was presented as settled** although it rests on missing POC evidence | `P1-005-C` §2.1 | Status **PROPOSED — EVIDENCE-GATED**. `P1-005-D` §7 now records its evidence as **SUPPORTED** (E1/E2/E4); the status stays PROPOSED because approval is a Lead/Owner act |
+| B5 | **Phase 0 POC evidence was reported absent from the repository** — `docs/research/` on `appjet` holds only the authorization and exit register | `P1-005-C` §1, §3 — **superseded** | **Corrected by `P1-005-D`:** the evidence exists on eight other branches (E1–E10). 5 of 8 evidence classes retrieved; OD-A2 is **ADVANCED, NOT CLOSED** and now names only what exists nowhere |
 | B6 | **DEC-020 was not cited** in either architecture document; gating was only implicit in table markers | `P1-005-C` §4.1 | `P1-005-A` status definitions now cite **DEC-020** as the authority for every GATED module |
-| B7 | **Module map missing** (dependency rules exist; no module list with permitted edges) | `P1-005-C` §4 | Recorded as OD-A5 with owner and closure condition |
+| B7 | **Module dependency map missing** — dependency rules existed but no module list with permitted edges | `P1-005-C` §4 — **superseded** | **CLOSED by `P1-005-D` §8:** 6 layers, 15 modules with permitted edges, 6 forbidden edges, enforcement named. `P1-005-A` §3.3/§3.4 reconciled to match it exactly |
 | B8 | `P1-007-A` claimed "zero orphan routes" — **wrong** | `P1-007-C` §2 | Restated as **142 of 143 feature-owned, `SHR-001` declared exception** |
 
 ### 3.3 New documents created
@@ -75,6 +81,34 @@ but a required acceptance element cannot be produced under Phase 1 restrictions 
 - `docs/phase1/P1-005-C-ARCHITECTURE-RECONCILIATION.md`
 - `docs/phase1/P1-007-C-TRACEABILITY-CLOSURE.md`
 - `docs/phase1/PHASE1_FINAL_COMPLETION_AND_HANDOVER_REPORT.md` (this file)
+- `docs/phase1/P1-004-D-SCREEN-COMPLETION-ADDENDUM.md` — normative per-screen completion for all 59 screens
+- `docs/phase1/P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` — Phase 0 evidence retrieval, ADR support matrix, module map
+
+### 3.4 ADR evidence state — what is supported and what exists nowhere
+
+`P1-005-D` §7 assesses each ADR against retrieved evidence. Reproduced here so the handover states it in one
+place. **No ADR is approved**; "supported" means evidence exists, not that a decision was taken.
+
+| ADR | Decision | Evidence state | Remaining gap |
+|---|---|---|---|
+| ADR-001 | Mobile framework | **NOT SUPPORTED** — both candidates viable | Device, native-module, deep-link, a11y and **performance** evidence |
+| ADR-002 | Backend framework | **SUPPORTED** — E1 POC, E2 results, E4 CI | Approval is a Lead/Owner act |
+| ADR-003 | Worker / background jobs | **PARTIAL** — `sql/outbox-dispatcher.sql`, `job`/`job_attempt` | No crash-recovery or at-least-once experiment |
+| ADR-004 | Database and data ownership | **SUPPORTED** — PG 17.6 schema, `CHECK`s, `stock_ledger`, contention test | Production sizing, migration tooling |
+| ADR-005 | Module dependencies | **SUPPORTED** by `P1-005-D` §8 | Enforcement is a Phase 2 lint rule, not written |
+| ADR-006 | API conventions and versioning | **PARTIAL** — `src/api-version.ts` | No public contract tests |
+| ADR-007 | Realtime messaging | **PARTIAL** — persistence, membership authz, idempotency, cursor catch-up | WebSocket transport, push, multi-device sync |
+| ADR-008 | Media pipeline | **NOT SUPPORTED** — media simulated in both clients | Picker, signed upload, storage, processing, deletion |
+| ADR-009 | Search, cache, queue, notifications | **NOT SUPPORTED** — no artefact | Index, cache and notification experiment |
+| ADR-010 | Authentication and sessions | **STRONGLY SUPPORTED** — incl. the fixed TOCTOU defect | Sliding idle timeout (G-6), production key custody |
+| ADR-011 | Migration, rollback, backup, recovery | **NOT SUPPORTED** — no artefact | Backup/restore and rollback rehearsal |
+| ADR-012 | Deployment environments and secrets | **NOT SUPPORTED** — no artefact | Environment and secret-management experiment |
+| ADR-013 | Observability | **NOT SUPPORTED** — no artefact | Log/metric/trace/alert experiment |
+| ADR-014 | CI/CD and release controls | **PARTIAL** — E4/E6 multi-job workflow, failure history | Artefact signing, promotion, rollback gate |
+
+**Score: 3 supported, 5 partially supported, 6 not supported.** The five experiments that exist on no branch are
+the ADR-008, ADR-009, ADR-011, ADR-012 and ADR-013 items above; they are Phase 2 entry work, not Phase 1 gaps
+that more writing can close.
 
 ---
 
@@ -86,7 +120,7 @@ but a required acceptance element cannot be produced under Phase 1 restrictions 
 | 2 | No exact-head CI run exists | `gh` is not authenticated in this workspace; the workflow triggers only on `push`/`pull_request` to `main` and `workflow_dispatch` | Project Lead | Run `workflow_dispatch` against `appjet` from the GitHub UI, **or** authorise adding `appjet` to the triggers, **or** authorise a Phase 1 PR to `main` so the existing PR trigger runs |
 | 3 | 32 tests BLOCKED on infrastructure (OD-57) | No PostgreSQL/Redis service containers and no application code | Project Owner | Authorise the workflow change provisioning PostgreSQL 17 and Redis service containers |
 | 4 | P1-004 needs rendered artefacts | Phase 1 forbids production UI; no preview, screenshot, screen-reader pass or device measurement exists | Project Owner | Authorise a narrow design preview build and a device pass on the OPPO A5 CPH2727 |
-| 5 | P1-005 needs Phase 0 POC evidence (OD-A2) | POC reports live on `poc/phase0-technical-validation`, not on this branch | Project Lead | Merge or copy the POC reports into `docs/research/` so ADRs can cite them |
+| 5 | P1-005 needs evidence that exists on no branch (OD-A2) | `P1-005-D` retrieved everything retrievable. The media (ADR-008), search/queue/notification (ADR-009), migration/backup (ADR-011), secrets (ADR-012) and observability (ADR-013) experiments exist nowhere | Project Owner | Authorise those five experiments as Phase 2 entry work; ADR-008/009/011/012/013 stay PROPOSED until then |
 | 6 | Framework selection (OD-43, OD-A1) | No equivalent Expo or Flutter spike exists anywhere in the repository | Project Owner (advised by Lead) | Authorise the spikes with criteria fixed in advance; then record the choice in the Decision Log |
 | 7 | `Dockerfile` / `server.mjs` | Purpose in a Phase 1 documentation branch remains unexplained to the Lead | Project Lead | Decide keep or retire. Retained this round; nothing depends on them |
 
@@ -158,7 +192,7 @@ Actions UI against `appjet`, or authorise one of the trigger changes in §4 row 
 | 2 | Every feature expanded into a buildable specification | **MET** | 81/81 across P1-002 A–G |
 | 3 | Canonical route and navigation contract | **MET** | 143 routes, five-tab shell locked |
 | 4 | Screen specifications and design system | **PARTIAL** | Specifications complete for all 59 screens, including per-screen role/auth, actions, data source, a11y and Back (`P1-004-D`); **no rendered visual reference**, no measured tokens, no device validation |
-| 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **framework unselected**, module map missing, POC evidence absent |
+| 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **module map present** (`P1-005-D` §8, OD-A5 closed); framework unselected; 6 ADRs unsupported and 5 partial, with the missing evidence named in §3.4 |
 | 6 | Security, privacy, safety and compliance baseline | **MET** | 16 threats, 12 vendor classes (none approved), 8 gated capabilities |
 | 7 | Requirements traceability and test blueprint | **PARTIAL** | Chain complete for 81 IDs; **0 tests executed** |
 | 8 | Project Owner review pack | **MET** | Pack prepared; exit items 4–6 carried forward |
