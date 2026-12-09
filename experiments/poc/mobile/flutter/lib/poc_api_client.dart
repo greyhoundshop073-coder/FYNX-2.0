@@ -191,6 +191,30 @@ class PocApiClient {
         '/poc/marketplace/listings/${Uri.encodeComponent(productId)}',
       );
 
+  Future<Map<String, dynamic>> reserveInventory({
+    required String productId,
+    required String variantId,
+    required int quantity,
+    required String idempotencyKey,
+  }) =>
+      _request(
+        'POST',
+        '/poc/marketplace/reservations',
+        body: {
+          'productId': productId,
+          'variantId': variantId,
+          'quantity': quantity,
+        },
+        idempotencyKey: idempotencyKey,
+      );
+
+  Future<Map<String, dynamic>> releaseInventory(String reservationId) =>
+      _request(
+        'POST',
+        '/poc/marketplace/reservations/${Uri.encodeComponent(reservationId)}/release',
+        body: <String, Object?>{},
+      );
+
   Future<Map<String, dynamic>> getPrivateResource(String ownerId, String resourceId) =>
       _request(
         'GET',
