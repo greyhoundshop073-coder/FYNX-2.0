@@ -265,7 +265,7 @@ Mapped item by item. **No item is marked complete on the Project Owner's behalf.
 | 1 | Every requirement and Feature Register ID has a reviewed disposition | **DONE (awaiting review)** | 81/81 machine-checked, 62 CORE / 12 GATED / 7 LATER / 0 EXCLUDED |
 | 2 | Every feature has a buildable specification or an owned decision gate | **DONE (awaiting review)** | 81/81 expanded on the 17-point template; gates in P1-006-B |
 | 3 | One canonical navigation and route contract is approved | **DONE (awaiting review)** | 143 routes, decision record NDR-01…NDR-10 in P1-003 Appendix A |
-| 4 | Every approved screen has a specification and visual acceptance reference | **PARTIAL** | 59 screens specified; **no rendered visual reference exists** |
+| 4 | Every approved screen has a specification and visual acceptance reference | **PARTIAL** | 59 screens specified, each with role/auth, actions, data source, a11y and Back (`P1-004-D`, machine-checked); **no rendered visual reference exists** |
 | 5 | One coherent design system covering responsive, accessibility, localisation | **PARTIAL** | Tokens are PROVISIONAL; measurement requires rendered screens |
 | 6 | Mobile/backend architecture selected with evidence and ADRs | **PARTIAL / BLOCKED** | Backend ADRs recorded; **mobile framework blocked** — no Expo/Flutter POC evidence exists |
 | 7 | Module/data ownership, ERD, migrations and API/event contracts reviewed | **DONE (awaiting review)** | P1-005-A/B, isolation and versioning appendices |
