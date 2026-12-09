@@ -49,7 +49,7 @@ The canonical plan requires five states. Measured counts across `P1-007-A`:
 | **NOT RUN** | **0** | All three repository-level checks now have exact-commit CI evidence |
 | **WAIVED** | **0** | Nothing has been waived — no criterion was dropped to produce a green result |
 
-**89 entries in total.** Three entries are repository/document-integrity checks and have now executed successfully in CI. **Zero product/runtime acceptance assertions have executed.** The remaining 54 are specified and 32 are blocked; none is waived.
+**89 test entries in total.** Three entries are repository/document-integrity checks and have now executed successfully in CI. **Zero product/runtime acceptance assertions have executed.** The remaining 54 are specified and 32 are blocked; none is waived.
 
 ### 3.1 Why 32 are BLOCKED rather than NOT RUN
 
