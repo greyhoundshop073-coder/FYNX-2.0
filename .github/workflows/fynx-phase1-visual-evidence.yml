@@ -20,15 +20,17 @@ jobs:
   render-preview:
     name: Render five-tab preview at phone and desktop viewports
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
     timeout-minutes: 15
     steps:
       - name: Check out preview
         uses: actions/checkout@v4
 
-      - name: Install Chromium
-        run: npx --yes playwright@1.56.1 install --with-deps chromium
+      - name: Install Playwright runner
+        run: npm install --no-save playwright@1.56.1
 
-      - name: Render all five primary destinations
+      - name: Render and smoke-test all five primary destinations
         shell: bash
         run: |
           set -euo pipefail
@@ -40,10 +42,33 @@ jobs:
             if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi
             sleep 1
           done
-          for tab in Home Discover Create Messages Me; do
-            npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size="390,844" --full-page "http://127.0.0.1:8080/#${tab}" "artifacts/visual-preview/${tab}-390x844.png"
-            npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size="1440,1000" --full-page "http://127.0.0.1:8080/#${tab}" "artifacts/visual-preview/${tab}-1440x1000.png"
-          done
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const tabs = ['Home', 'Discover', 'Create', 'Messages', 'Me'];
+            for (const width of [390, 1440]) {
+              const height = width === 390 ? 844 : 1000;
+              for (const tab of tabs) {
+                const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+                await page.goto('http://127.0.0.1:8080/#' + tab, { waitUntil: 'networkidle' });
+                const active = await page.locator('.nav button[aria-current="page"]').getAttribute('data-tab');
+                assert.equal(active, tab, 'wrong active tab: ' + tab);
+                const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+                assert.equal(overflow, false, 'horizontal overflow: ' + tab + ' at ' + width);
+                await page.screenshot({ path: 'artifacts/visual-preview/' + tab + '-' + width + 'x' + height + '.png', fullPage: true });
+                if (tab === 'Home') {
+                  const like = page.locator('.postactions button').first();
+                  await like.click();
+                  assert.match(await like.textContent(), /Liked/);
+                }
+                await page.close();
+              }
+            }
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
           test "$(find artifacts/visual-preview -name '*.png' | wc -l)" -eq 10
           find artifacts/visual-preview -type f -printf '%f %s bytes\n' | sort
 
