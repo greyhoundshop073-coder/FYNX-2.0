@@ -169,7 +169,7 @@ journey was verified — no application code exists, so no test has been execute
 |---|---|---|
 | **P1-001** Release scope and release matrix | **DONE** | 81/81 IDs, script-checked; 4 supporting records; startup declaration |
 | **P1-002** Feature-by-feature buildable specifications | **DONE** | 81/81 IDs across 8 files on the 17-point template; `ADM-004/005` added this round |
-| **P1-003** Route and navigation contract | **DONE** | 92 routes, stable route IDs, back/deep-link/restore matrix, 38 route acceptance tests specified |
+| **P1-003** Route and navigation contract | **DONE** | 143 routes, stable route IDs, back/deep-link/restore matrix, 38 route acceptance tests specified |
 | **P1-004** Design system and screen specifications | **DONE** | Semantic tokens, components, motion, a11y; 59 screen specs. **Written, not rendered** |
 | **P1-005** Architecture and technical contracts | **DONE** | 14 ADRs with alternatives and consequences; module map; ERD; ~70 endpoint contracts; 16 event topics |
 | **P1-006** Security, privacy, safety, compliance | **DONE** | Threat model T-01…T-16; data inventory/retention; AI governance; LQ-01…LQ-10; 12-ID gate register |

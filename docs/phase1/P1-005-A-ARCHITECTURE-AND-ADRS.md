@@ -174,7 +174,7 @@ one as selected.
 
 | Option | Argument for | Argument against |
 |---|---|---|
-| Expo / React Native | One TypeScript codebase across client and API contracts; huge hiring pool in the target market; OTA updates for policy text; Expo Router maps cleanly onto the 92-route registry | Bridge overhead on heavy lists; native module gaps need config plugins |
+| Expo / React Native | One TypeScript codebase across client and API contracts; huge hiring pool in the target market; OTA updates for policy text; Expo Router maps cleanly onto the 143-route registry | Bridge overhead on heavy lists; native module gaps need config plugins |
 | Flutter | Consistent rendering across devices; strong list performance; single binary | Dart is a second language for the team; no shared types with the API; smaller local hiring pool |
 | Native Android (Kotlin) + separate iOS | Best platform fidelity, best performance | Two codebases for a small team; unacceptable delivery cost for R1 |
 | PWA / web-first | Fastest first release | Push reliability on Android is poor; camera/upload and background behaviour weaker; store distribution expected by the market |
@@ -182,7 +182,7 @@ one as selected.
 **Evidence.** *None measured.* There is no Expo application and no Flutter application in this repository, and no
 benchmark, memory or cold-start data on any branch (§2.2). The recommendation therefore rests on three
 non-benchmark factors that are verifiable today: (a) the API contract set in `P1-005-B` is JSON/TypeScript, so a
-TypeScript client shares generated types; (b) the five-tab shell and 92-route registry in `P1-003` map to file-
+TypeScript client shares generated types; (b) the five-tab shell and 143-route registry in `P1-003` map to file-
 based routing without inventing a second navigation model; (c) the Project Owner's stated constraint that one
 coordinated product must ship with a small team favours one codebase.
 
@@ -656,7 +656,7 @@ Phase 2 kickoff.
 
 | # | Experiment | Infrastructure | Pass condition | Blocks |
 |---|---|---|---|---|
-| E-01 | Session lifecycle and resource-level authorization | Postgres + Redis | Refresh rotation rejects reuse and revokes the family; a non-owner gets `404`/`403` per policy on every one of the 92 routes' representative subset; no route returns another account's row | identity module, ADR-010 |
+| E-01 | Session lifecycle and resource-level authorization | Postgres + Redis | Refresh rotation rejects reuse and revokes the family; a non-owner gets `404`/`403` per policy on every one of the 143 routes' representative subset; no route returns another account's row | identity module, ADR-010 |
 | E-02 | Messaging persistence, duplicate requests, idempotency | Postgres | Same `Idempotency-Key` twice yields one message and one stored response; 50 concurrent sends to one conversation produce a gapless `conversation_seq` | messaging, ADR-007 |
 | E-03 | Inventory consistency under concurrency | Postgres | 100 concurrent decrements against stock 10 yields exactly 10 successes and 90 clean `409`s, ledger sum equals −10, no negative stock | catalogue, orders gate |
 | E-04 | Ledger invariants and financial integrity (sandbox only) | Postgres | Every transaction balances to zero; append-only enforced by privilege (an `UPDATE` attempt fails); a duplicate webhook does not double-post | wallet/payments gate |

@@ -833,7 +833,7 @@ holds. A route existing is not a claim that its feature is available.
 
 | Deliverable | Status |
 |---|---|
-| Canonical route registry (§4) | DONE — 92 routes across 11 prefixes |
+| Canonical route registry (§4) | DONE — 143 routes across 11 prefixes (machine-counted from §4) |
 | Screen tree (§5) | DONE |
 | Canonical-destination invariant (§5) | DONE |
 | Transition matrix (§6) | DONE |

@@ -27,7 +27,7 @@ Twenty-nine documents, all in `docs/phase1/`, plus one correction to a canonical
 | --- | --- | --- |
 | **P1-001** | `README`, `STARTUP-DECLARATION`, `P1-001-RELEASE-SCOPE-MATRIX`, `P1-001-FEATURE-DISPOSITION-DETAIL-A/B/C`, `P1-001-PERSONA-AND-ROLE-MATRIX`, `P1-001-RELEASE-DEPENDENCY-MAP`, `P1-001-MARKET-AND-CURRENCY-DECISION`, `P1-001-OPEN-DECISION-REGISTER` | Release scope for all 81 features; 9 personas and 14 roles; dependency ordering; market/currency recommendation; the open-decision register |
 | **P1-002** | `P1-002-TEMPLATE-AND-CONVENTIONS`, `P1-002-A` … `P1-002-G` | Every one of the 81 Feature Register IDs expanded to the 17-point buildable template |
-| **P1-003** | `P1-003-ROUTE-REGISTRY` | 92 routes with IDs, parentage, entry points, back behaviour, deep links, auth class, restoration rules; 38 route acceptance tests |
+| **P1-003** | `P1-003-ROUTE-REGISTRY` | 143 routes with IDs, parentage, entry points, back behaviour, deep links, auth class, restoration rules; 38 route acceptance tests |
 | **P1-004** | `P1-004-A-DESIGN-SYSTEM`, `P1-004-B-SCREEN-SPECIFICATIONS` | Mirror-glass/pearl-white design system; 59 screen specifications |
 | **P1-005** | `P1-005-A-ARCHITECTURE-AND-ADRS`, `P1-005-B-DATA-AND-API-CONTRACTS` | 14 ADRs, module map, ERD/data dictionary, ~70 endpoint contracts, 16 event topics, risk register |
 | **P1-006** | `P1-006-SECURITY-PRIVACY-COMPLIANCE`, `P1-006-A-THREAT-MODEL-AND-DATA`, `P1-006-B-COMPLIANCE-AND-GATES` | 16 threats, 6 trust boundaries, 9 asset classes, C1–C5 classification, retention schedule, AI governance, provider register, LQ-01–LQ-10 legal questions, 12 gated capabilities |
@@ -229,7 +229,7 @@ Stated plainly, because a review pack that hides its gaps is not a review pack.
 ## 11. Recommendation to the Project Lead
 
 The blueprint is internally consistent: 81 features each trace to a route, an API, a data owner, a control and a
-test; 92 routes all resolve to a feature with zero orphans; 16 threats each map to a test group. The scope is
+test; 143 routes all resolve to a feature with zero orphans; 16 threats each map to a test group. The scope is
 honest about what R1 can and cannot claim, and the gate architecture means a capability cannot quietly appear
 without an owner decision.
 
@@ -264,7 +264,7 @@ Mapped item by item. **No item is marked complete on the Project Owner's behalf.
 |---|---|---|---|
 | 1 | Every requirement and Feature Register ID has a reviewed disposition | **DONE (awaiting review)** | 81/81 machine-checked, 62 CORE / 12 GATED / 7 LATER / 0 EXCLUDED |
 | 2 | Every feature has a buildable specification or an owned decision gate | **DONE (awaiting review)** | 81/81 expanded on the 17-point template; gates in P1-006-B |
-| 3 | One canonical navigation and route contract is approved | **DONE (awaiting review)** | 92 routes, decision record NDR-01…NDR-10 in P1-003 Appendix A |
+| 3 | One canonical navigation and route contract is approved | **DONE (awaiting review)** | 143 routes, decision record NDR-01…NDR-10 in P1-003 Appendix A |
 | 4 | Every approved screen has a specification and visual acceptance reference | **PARTIAL** | 59 screens specified; **no rendered visual reference exists** |
 | 5 | One coherent design system covering responsive, accessibility, localisation | **PARTIAL** | Tokens are PROVISIONAL; measurement requires rendered screens |
 | 6 | Mobile/backend architecture selected with evidence and ADRs | **PARTIAL / BLOCKED** | Backend ADRs recorded; **mobile framework blocked** — no Expo/Flutter POC evidence exists |
