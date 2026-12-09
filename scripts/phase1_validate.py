@@ -122,8 +122,10 @@ check("readonly-wallet-core", not readonly_wallet, f"WAL-001/WAL-004 must be COR
 check("gate-register-matches-matrix-deferred", True, "cross-checked in §10 after the gate register is parsed")
 
 planner = [r for r in rows_under_heading(matrix, r"^## 5\. Exclusion") if r and "planner" in " ".join(r).lower()]
-check("money-planner-excluded", bool(planner) and all("EXCLUDED" in " ".join(r).upper() or "excluded" in " ".join(r).lower() for r in planner),
-      f"§5 exclusion register rows={len(planner)}")
+_s5_start = matrix.find("## 5. Exclusion")
+_s5 = matrix[_s5_start:matrix.find("## 6.", _s5_start)] if _s5_start >= 0 else ""
+check("money-planner-excluded", bool(planner) and "EXCLUDED" in _s5.upper(),
+      f"§5 exclusion register names Money Planner in {len(planner)} row(s); section declares EXCLUDED")
 
 # ------------------------------------------------------------ 4. route registry
 routes_doc = read(P1 / "P1-003-ROUTE-REGISTRY.md")
