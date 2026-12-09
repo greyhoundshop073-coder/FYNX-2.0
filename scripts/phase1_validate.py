@@ -458,7 +458,7 @@ for r in rows_under_heading(p1_005_d, r"^## *7\."):
 adr_score = {s: sum(1 for v in adr_states.values() if v == s)
              for s in ("SUPPORTED", "PARTIALLY SUPPORTED", "NOT SUPPORTED")}
 check("adr-evidence-score", len(adr_states) == 14 and adr_score["SUPPORTED"] == 3
-      and adr_score["PARTIALLY SUPPORTED"] == 5 and adr_score["NOT SUPPORTED"] == 6,
+      and adr_score["PARTIALLY SUPPORTED"] == 8 and adr_score["NOT SUPPORTED"] == 3,
       f"{adr_score} across {len(adr_states)} ADRs")
 score_sentence = re.search(
     r"\*\*Score:\s*(\d+) supported,\s*(\d+) partially supported,\s*(\d+) not supported", p1_005_d)
@@ -469,8 +469,40 @@ check("adr-score-sentence-matches-table",
                                                          adr_score["NOT SUPPORTED"]],
       f"P1-005-D §7 sentence={score_sentence.groups() if score_sentence else 'missing'} table={list(adr_score.values())}")
 check("adr-score-stated-in-handover",
-      "6 unsupported" in final.lower() and "5 partial" in final.lower(),
+      "3 unsupported" in final.lower() and "8 partial" in final.lower(),
       "handover must state the same ADR evidence score as the table")
+
+# Prevent regression to the superseded Phase 0 branch-only snapshot. These checks
+# verify evidence is acknowledged; they do not imply production approval.
+check("adr-003-worker-evidence-reconciled",
+      "No worker exists to test." not in adr_doc
+      and "lease recovery" in adr_doc and "dead-letter" in adr_doc,
+      "ADR-003 must acknowledge tested POC worker recovery paths")
+check("adr-004-postgres-evidence-reconciled",
+      "No schema exists." not in adr_doc
+      and "PostgreSQL 17.6" in adr_doc and "contention" in adr_doc,
+      "ADR-004 must distinguish the POC schema from the production schema")
+check("adr-007-messaging-evidence-reconciled",
+      "No messaging implementation exists" not in adr_doc
+      and "cursor catch-up" in adr_doc,
+      "ADR-007 must acknowledge server-side messaging POC evidence")
+p1_005_rows = {r.split("|")[1].strip(): r for r in p1_005_d.splitlines()
+               if r.startswith("| ADR-")}
+check("adr-009-011-013-partial-evidence-recorded",
+      all("**PARTIALLY SUPPORTED**" in p1_005_rows.get(f"ADR-{n}", "")
+          for n in ("009", "011", "013"))
+      and "trigram" in p1_005_rows.get("ADR-009", "")
+      and "migration runner" in p1_005_rows.get("ADR-011", "")
+      and "request-ID logging" in p1_005_rows.get("ADR-013", ""),
+      "ADR-009/011/013 must record their bounded POC evidence")
+check("latest-backend-poc-run-recorded",
+      "48094234390" in p1_005_d and "b212729" in p1_005_d,
+      "P1-005-D must record the latest backend POC run and head")
+check("mobile-lab-evidence-not-denied",
+      "No such evidence exists." not in adr_doc
+      and "twelve-task source-level task labs" in adr_doc,
+      "Appendix B must acknowledge Expo/Flutter task labs and retain native/device gaps")
+
 
 # ------------------------------------- 14. declared totals agree with source data
 state_counts: dict[str, int] = {}
