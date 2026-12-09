@@ -10,7 +10,8 @@ The first document every FYNX contributor must open and read in full is [`FYNX_R
 
 Before investigating, planning, editing, coding, reviewing or running a task, read the current full text of:
 
-1. `FYNX_READ_FIRST.md` (first; read in full)\n2. `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`
+1. `FYNX_READ_FIRST.md` (first; read in full)
+2. `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`
 3. `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md`
 4. `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`
 5. `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`
