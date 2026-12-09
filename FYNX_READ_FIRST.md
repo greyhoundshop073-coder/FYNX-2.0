@@ -30,16 +30,16 @@ If you cannot access a required document, stop the affected work. State exactly 
 
 Read these documents in full, from the current repository state:
 
-1. [Root contributor instructions — AGENTS.md](../AGENTS.md)
-2. [Multi-Chat Collaboration and Workstream Rules](FYNX_MULTI_CHAT_COLLABORATION_RULES.md)
-3. [Engineering and Delivery Rules](FYNX_ENGINEERING_AND_DELIVERY_RULES.md)
-4. [Professional Engineering Standard](FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md)
-5. [Compliance and Platform Rules](FYNX_COMPLIANCE_AND_PLATFORM_RULES.md)
-6. [Security, Privacy and AI Rules](FYNX_SECURITY_PRIVACY_AI_RULES.md)
-7. [FYNX 2.0 Master Specification](FYNX_2.0_MASTER_SPECIFICATION.md)
-8. [Decision Log](FYNX_DECISION_LOG.md)
-9. [Roadmap](FYNX_ROADMAP.md)
-10. [UI, Navigation and Interaction Rules](FYNX_UI_NAVIGATION_INTERACTION_RULES.md)
+1. [Root contributor instructions — AGENTS.md](AGENTS.md)
+2. [Multi-Chat Collaboration and Workstream Rules](docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md)
+3. [Engineering and Delivery Rules](docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md)
+4. [Professional Engineering Standard](docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md)
+5. [Compliance and Platform Rules](docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md)
+6. [Security, Privacy and AI Rules](docs/FYNX_SECURITY_PRIVACY_AI_RULES.md)
+7. [FYNX 2.0 Master Specification](docs/FYNX_2.0_MASTER_SPECIFICATION.md)
+8. [Decision Log](docs/FYNX_DECISION_LOG.md)
+9. [Roadmap](docs/FYNX_ROADMAP.md)
+10. [UI, Navigation and Interaction Rules](docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md)
 
 Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. Do not assume the ten documents above replace task-specific reading.
 
