@@ -472,7 +472,7 @@ Added an idempotent local POC seed script:
 
 Seed-script/package/tsconfig commits: `3241ba484b02c6bfc9abdc3b7087144c9f7d1a72`, `224174ab1d9e6f82775f529207fca2fae9e68632`, `f66efef0c7df9d132cf360ba56820108440d31d7`; setup documentation commit `7eaf27b39dc95b02e9a350ce9302269cd0108927`.
 
-Current-head POC push Run #337 / `48234253801`: Expo typecheck/export, backend typecheck (including the seed script), Flutter static analysis/widget tests and PostgreSQL/Redis validation all completed SUCCESS. Native Android/iOS build jobs were skipped by workflow conditions. P0-005 PR-event Run #129 / `48234259630` has passed backend and the TASK-03, TASK-04/05/07 steps; its final queue-reliability step was still running when this section was written. Do not claim the overall Run #129 until it completes.
+Current-head POC push Run #337 / `48234253801`: all executed jobs completed SUCCESS, including Expo typecheck/export, backend typecheck (including the seed script), Flutter static analysis/widget tests and PostgreSQL/Redis validation. Native Android/iOS build jobs were skipped by workflow conditions. P0-005 PR-event Run #129 / `48234259630` also completed SUCCESS in both backend and PostgreSQL/Redis jobs, including TASK-03 and TASK-04/05/07 client integration steps, migration tests, ledger, session, Redis, outbox and queue reliability.
 
 ### Acceptance boundary
 
