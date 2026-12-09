@@ -30,8 +30,10 @@ acceptance would repeat the failure mode this phase exists to prevent.
 
 ## 2. Evidence audit — what Phase 0 actually produced
 
-The assignment requires the architecture recommendation to rest on the **actual Phase 0 evidence**. I inspected
-the Phase 0 branches directly. The finding is uncomfortable and must be stated plainly.
+The assignment requires the architecture recommendation to rest on the **actual Phase 0 evidence**. The
+initial `appjet` inspection was an incomplete branch snapshot; later retrieval consolidated ten evidence
+collections (E1–E10) across eight other branches. This section preserves that history while using the
+subsequent test runs and limitations recorded in P1-005-D as the current evidence baseline.
 
 ### 2.1 What exists
 
@@ -46,9 +48,9 @@ the Phase 0 branches directly. The finding is uncomfortable and must be stated p
 ### 2.2 What was reported absent, and where it was later found
 
 The following were reported as absent when this audit was written. Each statement was true of **`appjet` and the
-branches inspected at that time**, but several were **not** true of the repository as a whole: `P1-005-D` later
-retrieved the evidence from eight other branches. Each finding is preserved below with its corrected position,
-because deleting it would hide the error that made `OD-A2` necessary.
+branches inspected at that time**, but several were **not** true of the repository as a whole: `P1-005-D` now
+indexes ten evidence collections (E1–E10) retrieved across eight other branches. Each finding is preserved
+below with its corrected position, because deleting it would hide the error that made `OD-A2` necessary.
 
 1. **No PostgreSQL or Redis service containers in the Phase 1 CI workflow.** True: `.github/workflows/fynx-foundation.yml`
    has a single `foundation-integrity` job on `ubuntu-latest` with no `services:` block. **Corrected:** a
@@ -80,9 +82,13 @@ Accordingly:
 - **ADR-002 (backend framework)** remains `PROPOSED — EVIDENCE-GATED`. E1/E2/E4 prove that a Node/NestJS backend POC and PostgreSQL/Redis test environment ran; they do **not** validate this ADR's proposed Fastify + Zod + Drizzle stack or establish that it is preferable to NestJS. A direct comparison or explicit Lead/Owner decision is still required.
 - POC evidence already executed is cited in `P1-005-D`; only the unproven areas remain Phase 2 entry gates. Do not repeat completed POC work as though it were absent, and do not promote the proposal to an approved stack.
 - **OD-43 is answered and superseded by `P1-005-D`.** The evidence was not missing from the repository; it was on
-  eight other branches. `P1-005-D` §2–§7 retrieves and cites it, so what remains absent is narrowed to media
-  (ADR-008), migration/backup (ADR-011) and observability (ADR-013) — tracked as **OD-A2, ADVANCED NOT CLOSED**,
-  together with the framework performance measurement above.
+  eight other branches. `P1-005-D` §2–§7 now cites the expanded E1–E10 inventory and the later backend run
+  `48094234390`. What remains incomplete is specific: no usable media upload/processing/deletion pipeline
+  (ADR-008); no complete universal-search, product-cache/presence or push-delivery path (ADR-009); no complete
+  migration coverage or backup/restore rehearsal (ADR-011); no environment/secret-management experiment
+  (ADR-012); and no complete metrics/traces/alerting system (ADR-013). Selected search, queue, migration and
+  structured-logging evidence exists and is classified PARTIALLY SUPPORTED where appropriate. OD-A2 is
+  **ADVANCED, NOT CLOSED**, together with the framework performance/device measurement above.
 
 **This is not a blocking objection to Phase 1.** The blueprint work does not depend on POC numbers. It is a
 blocking objection to *citing* them, which is why every downstream statement is worded as a proposal with a
@@ -298,8 +304,14 @@ guarantee with Postgres); a managed broker (SQS/Cloud Tasks — an external depe
 that a Postgres table handles at FYNX's R1 volume); in-process `setTimeout` (loses work on every deploy — the
 exact failure this design exists to prevent).
 
-**Evidence.** No worker exists to test. The design is the standard outbox pattern and is specified so the
-experiment in ADR-002 can prove it rather than assume it.
+**Evidence.** The Phase 0 NestJS POC contains a PostgreSQL outbox dispatcher and worker tests. The latest
+backend/PostgreSQL–Redis CI run [48094234390](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390)
+passed the outbox suite: concurrent claims across two workers, transient-failure retry, abandoned-lease
+recovery, the side-effect-before-ack crash window with one idempotent consumer effect, lease heartbeat,
+poison-event dead-letter handling, operator replay and retention. A separate pg-boss/BullMQ reliability
+check also recovered and retried jobs with a fresh worker. This supports the outbox mechanics; it does not
+prove production alert delivery, measured R1 capacity, or every external consumer's idempotency contract.
+The ADR remains PROPOSED pending Lead acceptance.
 
 **Consequences.** Side effects are eventually consistent (seconds, not milliseconds). Client-visible actions must
 therefore be optimistic-with-confirmation, never fire-and-forget (P1-002-B MSG-001, P1-002-C MKT-009).
@@ -326,9 +338,14 @@ MongoDB (no cross-entity transactions to the standard this product needs for sto
 rejected earlier in this project: it cannot demonstrate the concurrency behaviour that marketplace correctness
 depends on).
 
-**Evidence.** No schema exists. No query plan has been captured. The design targets the access patterns already
-fixed in P1-002: cursor-paginated feeds, product browse with category + price filters, conversation threads
-ordered by a server-assigned sequence.
+**Evidence.** A synthetic PostgreSQL 17.6 POC schema and real-database tests exist: CHECK constraints,
+transactional inventory reservation, stock-ledger invariants, ledger balance/immutability and contention
+scenarios are recorded in P1-005-D §§2–4. The marketplace search POC also uses a trigram index. This proves
+selected PostgreSQL constraint and concurrency patterns, not the complete Release 1 production schema.
+No production query-plan/capacity study or complete expand/contract migration set for every module has been
+accepted; backup/restore remains untested. The design targets the access patterns already fixed in P1-002:
+cursor-paginated feeds, product browse with category + price filters, conversation threads ordered by a
+server-assigned sequence.
 
 **Consequences.** Append-only tables can only be corrected by compensating rows, which is the intended behaviour
 for money and stock. Reporting reads must project, not mutate.
@@ -432,8 +449,12 @@ the single-transaction stock/ledger design); per-conversation channels without a
 the failure that produces permanently missing messages); client-assigned timestamps (unusable for ordering on
 mobile clocks).
 
-**Evidence.** No messaging implementation exists (§2.2). The design is specified so the ADR-002 experiment can
-prove ordering under concurrent writers.
+**Evidence.** The Phase 0 NestJS/PostgreSQL POC implements a limited messaging HTTP path. CI verifies
+membership authorization and revocation, 32 concurrent duplicate sends collapsing to one durable message
+and one outbox event, and ordered cursor catch-up without duplicate replay; the PostgreSQL messaging HTTP
+suite passes 12 tests on run [48094234390](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390).
+This is server-side persistence/idempotency evidence only. WebSocket transport, push delivery, client
+reconnect, multi-device synchronization, receipt fan-out and production group scale remain untested.
 
 **Consequences.** Per-conversation writes serialise; acceptable because a conversation is a small domain.
 Gap detection is possible, which is what makes the "missing message" class of bug detectable instead of silent.
@@ -505,6 +526,15 @@ worker, not in the request path.
 **Alternatives.** Elasticsearch/OpenSearch (powerful, operationally heavy for R1, adds a consistency problem);
 Algolia (excellent relevance, external dependency and per-search cost, and product data leaves the estate —
 which needs the provider review in P1-002-G CMP-008); client-side filtering (cannot paginate correctly).
+
+**Evidence.** The POC has a PostgreSQL marketplace listing-search path using a trigram index and filter/sort
+subsets; it has a tested PostgreSQL outbox/worker queue, Redis-backed distributed rate-limit counters, and
+recipient-scoped notification-target resolution. The latest backend POC CI run
+[48094234390](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390) passes the
+search-adjacent marketplace, outbox and social notification-target suites. This is partial evidence only:
+there is no universal cross-entity search projection/ranking test, no product/shop cache or presence-cache
+invalidation experiment, and no push-provider delivery or preference-enforcement test. The one Redis
+rate-limit integration check skipped in this exact run; do not count it as a pass.
 
 **Consequences.** Search quality is "good enough for R1", not best-in-class; the projection refresh lag is
 seconds, which must be stated in the UI as a freshness note only if a user can observe it (it is not shown for
@@ -580,6 +610,13 @@ client refreshing proactively at 80 % of lifetime.
 **Alternatives.** ORM auto-migrations (unsafe in production — no review, no expand/contract discipline); a
 document store with schema-free evolution (moves the risk into application code).
 
+**Evidence.** The POC has a transactionally recorded migration runner for selected session and social schema
+changes, with idempotent application and advisory-lock serialization; messaging/outbox upgrade paths have
+also been exercised. Coverage is not complete: marketplace and outbox SQL have historically been applied
+outside the central runner, and the POC report identifies remaining schema ownership work for messaging and
+ledger. No production rollback rehearsal, full backup/WAL restore drill, or measured RPO/RTO exercise is
+recorded. This supports only the migration subset, not the backup/recovery commitments in this ADR.
+
 **Consequences.** Two releases of schema churn per breaking change. That is the price of safe rollback.
 
 **Risks.** A long backfill locks a hot table; mitigated by batched backfills in the worker with throttling.
@@ -637,6 +674,12 @@ test that asserts known-secret patterns never appear in log output (P1-002-F OBS
 **Alternatives.** Log-based alerting only (cannot separate a slow route from a broken one); third-party APM at
 launch (cost with no measured baseline; adopt after the targets exist).
 
+**Evidence.** The POC provides structured request-ID logging, generic production-like 5xx responses, fixed
+safe failure codes, dead-letter visibility/replay, and a reliability/operations runbook. The Phase 0
+traceability matrix records request-ID logging and dead-letter visibility as partial observability evidence.
+It does not provide the full ADR scope: route-level metrics, distributed traces, production alert delivery,
+SLO dashboards, audit retention operations and an exercised incident/on-call path remain absent.
+
 **Consequences.** Instrumentation is written with the feature, not retrofitted.
 
 **Risks.** Cardinality explosion from per-account labels; mitigated by bucketing and by banning unbounded labels.
@@ -654,9 +697,11 @@ launch (cost with no measured baseline; adopt after the targets exist).
 - **Pipeline per pull request**: typecheck, lint, unit tests, module-boundary check (ADR-005), migration lint
   (expand/contract), **integration tests against real PostgreSQL and Redis service containers**, contract tests
   against the OpenAPI document, and the security scan. A PR cannot merge on a red pipeline.
-- **The integration job is the one that matters** and the one currently missing: the existing workflow
-  (§2.1) validates documentation only. Adding Postgres/Redis services is a Phase 2 entry task, not a Phase 1
-  change — I am not modifying the workflow in this phase.
+- **The Phase 1 integration job is the one currently missing on `appjet`**: that branch's workflow (§2.1)
+  validates documentation only. A separate Phase 0 POC workflow on `poc/task05-backend-security-reliability`
+  provisions PostgreSQL 17.6 and Redis 8.2.1 and passes backend integration jobs (P1-005-D §4). That POC
+  workflow does not turn the Phase 1 product acceptance suite into a green test suite; adding product
+  integration services and acceptance tests remains a Phase 2 entry task and is not authorized here.
 - **Artifacts** are immutable container images tagged by commit SHA, with an SBOM. The image that passed staging
   is the image promoted to production; no rebuild between environments.
 - **Release control**: migrations run as an explicit pre-deploy step with a lock, so two deploys cannot race.
@@ -681,19 +726,19 @@ backfills and a documented manual fallback.
 
 ## 5. Phase 2 entry gate — the six POC areas, re-specified as experiments
 
-Because §2 establishes that the Phase 0 technical POC produced governance infrastructure rather than backend
-experiments, the six assigned areas are restated here as **entry-gate experiments** with pass conditions. Phase 2
-must not build features on an unproven foundation, so these run first and their results are attached to the
-Phase 2 kickoff.
+Phase 0 has already produced meaningful but bounded backend evidence. The table below separates
+what was actually exercised from what remains before a production architecture lock. Do not repeat a passing
+POC test as if it were absent; do not promote a synthetic POC result into production acceptance. Phase 2
+remains unauthorized, and each remaining experiment needs an approved scope and a named evidence run.
 
-| # | Experiment | Infrastructure | Pass condition | Blocks |
-|---|---|---|---|---|
-| E-01 | Session lifecycle and resource-level authorization | Postgres + Redis | Refresh rotation rejects reuse and revokes the family; a non-owner gets `404`/`403` per policy on every one of the 143 routes' representative subset; no route returns another account's row | identity module, ADR-010 |
-| E-02 | Messaging persistence, duplicate requests, idempotency | Postgres | Same `Idempotency-Key` twice yields one message and one stored response; 50 concurrent sends to one conversation produce a gapless `conversation_seq` | messaging, ADR-007 |
-| E-03 | Inventory consistency under concurrency | Postgres | 100 concurrent decrements against stock 10 yields exactly 10 successes and 90 clean `409`s, ledger sum equals −10, no negative stock | catalogue, orders gate |
-| E-04 | Ledger invariants and financial integrity (sandbox only) | Postgres | Every transaction balances to zero; append-only enforced by privilege (an `UPDATE` attempt fails); a duplicate webhook does not double-post | wallet/payments gate |
-| E-05 | Webhook signature verification, duplicates, out-of-order delivery | Postgres | Bad signature rejected; duplicate event id processed once; an out-of-order event does not regress state | payments gate |
-| E-06 | Worker recovery, outbox processing, failure handling | Postgres + Redis | A crash between commit and dispatch loses nothing; a poison message lands in `dead` after `max_attempts` and alerts; backoff is monotonic with jitter | all async paths |
+| # | Experiment | Infrastructure | Phase 0 evidence already obtained | Remaining delta before production lock | Blocks |
+|---|---|---|---|---|---|
+| E-01 | Session lifecycle and resource-level authorization | Postgres + Redis | Token hashing, expiry/rotation/reuse detection, family revocation, resource/shop authorization and TOCTOU regression suites pass on the POC. | Complete the representative route-policy matrix against the Phase 1 registry; verify sliding idle expiry, production key custody and real verification/recovery flows. | identity module, ADR-010 |
+| E-02 | Messaging persistence, duplicate requests, idempotency | Postgres | 32 concurrent duplicate sends produce one durable message and one outbox event; ordered cursor catch-up/replay and 12 PostgreSQL-backed messaging API tests pass. | Exercise 50 distinct concurrent sends for gapless `conversation_seq`; add WebSocket, push, client reconnect and multi-device journeys. | messaging, ADR-007 |
+| E-03 | Inventory consistency under concurrency | Postgres | Concurrent reservation and idempotency tests show the POC cannot oversell in the exercised final-unit race. | Run the full target case (100 concurrent decrements against stock 10, exactly 10 success and 90 clean `409`, no negative stock) through the intended order/catalogue API and ledger. | catalogue, orders gate |
+| E-04 | Ledger invariants and financial integrity (sandbox only) | Postgres | BigInt precision, balanced journals, deferred database constraints, currency consistency, append-only enforcement and concurrent duplicate-post idempotency pass. | Prove the complete synthetic provider-event-to-ledger lifecycle, reconciliation/refund paths and operational review. Real funds/wallet activation remain gated. | wallet/payments gate |
+| E-05 | Webhook signature verification, duplicates, out-of-order delivery | Postgres | Synthetic raw-body HMAC, timestamp/signature rejection, event idempotency and ordering suites pass; no live provider is used. | Confirm provider-specific signing/sequence contracts, timestamp window, rejected-event retention and full out-of-order state transitions with provider fixtures. | payments gate |
+| E-06 | Worker recovery, outbox processing, failure handling | Postgres + Redis | Two-worker claims, idempotent sink, transient retry, dead-worker lease recovery, crash-window replay, lease heartbeat, poison dead-letter, operator replay and retention tests pass; pg-boss/BullMQ fresh-worker recovery checks pass. | Verify alert delivery and runbooks, retry/backoff under sustained load and end-to-end outage recovery with production-like consumers. Do not describe the POC as distributed exactly-once delivery. | all async paths |
 
 **Why these are worth running even though money is gated.** E-03, E-04 and E-05 prove the invariants *before* a
 payment provider is connected. Discovering a double-post defect while real money is live is the outcome this
@@ -729,10 +774,10 @@ gate exists to prevent.
 
 ## 8. What this document does not claim
 
-- It does not claim the Phase 0 POC validated any of these choices (§2).
-- It does not claim a framework has been benchmarked.
+- It does not claim the Phase 0 POC **approved or locked** any production ADR. It supplies partial or strong support for selected mechanics only; the final decisions remain PROPOSED until Lead/Owner acceptance.
+- It does not claim a mobile framework has been benchmarked on the target device.
 - It does not claim any provider, host, storage vendor or search engine is approved (OD-44..45).
-- It does not claim a migration, backup or restore has ever run.
+- It does not claim a production backup/restore or RPO/RTO recovery drill has run. Limited POC schema migrations have run.
 - It does not claim the gated capabilities are safe to enable — they remain gated under P1-002-D and P1-002-E.
 
 ---
@@ -745,7 +790,7 @@ never by code branches:
 | Environment | Purpose | Data | Promotion gate |
 |---|---|---|---|
 | `local` | Development and unit/integration tests | Synthetic fixtures only | — |
-| `ci` | Ephemeral; real PostgreSQL and Redis service containers | Seeded fixtures, destroyed per run | Blocked today: workflow provisions no services (`OD-57`) |
+| `ci` | Ephemeral; real PostgreSQL and Redis service containers | Seeded fixtures, destroyed per run | Demonstrated by the separate Phase 0 POC workflow; the Phase 1 `appjet` product-acceptance workflow still provisions no services (`OD-57`) |
 | `staging` | Pre-production verification with real migrations | Anonymised/synthetic only | Migrations run forward **and** rollback rehearsed |
 | `production` | Live | Real user data | Separate Project Owner authorisation (Phase 2 gate) |
 
@@ -759,14 +804,17 @@ to allocated vCPU/RAM; worker concurrency is bounded by configuration, not by ho
 
 ## Appendix B — Mobile framework decision: **BLOCKED, not invented**
 
-The plan requires the mobile framework/toolchain decision to rest on *equivalent Expo / Flutter /
-native POC evidence*. **No such evidence exists.** Phase 0 closed with a backend-only technical POC
-(Workstream 5); no Expo or Flutter spike was authorised or executed, and Phase 1 prohibits building
-production screens.
+Both Expo and Flutter have twelve-task source-level task labs and CI evidence; the parity audit confirms
+matching task IDs/titles, not equal implementation depth. Expo typecheck/Android JavaScript bundle export
+and Flutter static-analysis/widget checks exist, but the clients are mainly local simulations rather than
+equivalent API-backed mobile implementations. Native release builds, camera/media permission flows,
+real OS deep links, system-back/gesture behavior, screen-reader verification, and comparative performance,
+memory and cold-start measurements on the OPPO A5 CPH2727 remain unverified. The latest backend POC
+exit report therefore recommends HOLD for client-side readiness.
 
-Therefore this document does **not** name a mobile framework. `ADR-001` is recorded as
-**PROPOSED — BLOCKED PENDING EVIDENCE**, with the evaluation criteria fixed in advance (startup time
-on the reference device class, list-scroll performance, camera/media pipeline, accessibility parity,
-background messaging, build reproducibility, team capability, long-term maintenance cost). Closing it
-requires a comparable spike in both candidates, authorised by the Project Lead. Selecting one on
-popularity would violate the plan's own acceptance rule.
+This document does **not** select a mobile framework. `ADR-001` remains
+**PROPOSED — EVIDENCE-GATED**, with evaluation criteria fixed in advance (startup time on the reference
+device class, list-scroll performance, camera/media pipeline, accessibility parity, background messaging,
+build reproducibility, team capability and long-term maintenance cost). Closing it requires comparable
+API-backed/native evidence in both candidates, authorized by the Project Lead. Selecting one on popularity
+would violate the plan's own acceptance rule.
