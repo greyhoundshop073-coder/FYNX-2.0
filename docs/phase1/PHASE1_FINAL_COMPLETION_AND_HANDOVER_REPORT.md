@@ -3,7 +3,7 @@
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Branch:** `appjet` (actual workspace checkout — see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Final SHA:** the commit that adds this report — recorded in §9 and confirmed by the GitHub sync receipt
+**Final SHA:** `00420d4f6622cc612c2f2560dbdf5ac75af87f39` (see §9; the only later commit is the one-line metadata update recording this SHA)
 **Prepared by:** AppJet (primary executor)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
@@ -177,8 +177,8 @@ documentation, and they cannot be closed by further writing.
 | **Branch** | **`appjet`** — the actual workspace checkout |
 | Intended branch | `phase1/blueprint-execution` — **not used**; it exists but stops at an early commit. No claim is made that this work is on it |
 | **Starting SHA** | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Final SHA** | the commit adding this report (confirmed by the GitHub sync receipt) |
-| Commit range | `03a76e2..HEAD` |
+| **Final SHA** | `00420d4f6622cc612c2f2560dbdf5ac75af87f39` — the sync that delivered this report and the README link fix |
+| Commit range | `03a76e2..00420d4` |
 
 Commits in this round:
 
