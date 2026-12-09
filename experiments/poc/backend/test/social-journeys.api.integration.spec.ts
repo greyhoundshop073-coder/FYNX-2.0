@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { publishPost as publishExpoPost, readPost as readExpoPost, resolveNotificationTarget as resolveExpoNotificationTarget, SocialApiError } from '../../mobile/expo/src/api/social';
 
 /**
  * TASK-04 (media upload), TASK-05 (post publication) and TASK-07 (notification
@@ -251,6 +252,37 @@ describe('TASK-04/05/07 social journey API', () => {
     await expect(readBack.json()).resolves.toMatchObject({ postId: published.postId, mediaAssetIds: [assetId] });
   });
 
+  it('runs the Expo TASK-05 API client against the authenticated post publication and read-back journey', async () => {
+    const key = 'expo-client-post-0001';
+    const created = await publishExpoPost(
+      baseUrl,
+      'demo-token-user-a',
+      key,
+      'Published through the Expo mobile API client',
+    );
+    expect(created).toMatchObject({
+      authorId: 'user-a',
+      body: 'Published through the Expo mobile API client',
+      status: 'published',
+      synthetic: true,
+    });
+
+    const replay = await publishExpoPost(
+      baseUrl,
+      'demo-token-user-a',
+      key,
+      'Published through the Expo mobile API client',
+    );
+    expect(replay.postId).toBe(created.postId);
+
+    const readBack = await readExpoPost(baseUrl, 'demo-token-user-a', created.postId);
+    expect(readBack.body).toBe('Published through the Expo mobile API client');
+    expect(readBack.postId).toBe(created.postId);
+
+    const count = await pool.query(`SELECT count(*)::int AS total FROM ${s}."fynx_poc_posts"`);
+    expect(count.rows[0].total).toBe(1);
+  });
+
   it('rejects a reused publish key with a different body and never creates a second post', async () => {
     const key = 'post-key-conflict-0002';
     const first = await call('POST', '/poc/posts', {
@@ -361,6 +393,32 @@ describe('TASK-04/05/07 social journey API', () => {
         route: '/poc/conversations/conversation-a-b',
       },
       synthetic: true,
+    });
+  });
+
+  it('runs the Expo TASK-07 notification target client with recipient-scoped authorization', async () => {
+    const target = await resolveExpoNotificationTarget(
+      baseUrl,
+      'demo-token-user-a',
+      'notification-a-1',
+    );
+    expect(target).toMatchObject({
+      notificationId: 'notification-a-1',
+      target: {
+        type: 'conversation',
+        id: 'conversation-a-b',
+        route: '/poc/conversations/conversation-a-b',
+      },
+      synthetic: true,
+    });
+
+    await expect(resolveExpoNotificationTarget(
+      baseUrl,
+      'demo-token-user-b',
+      'notification-a-1',
+    )).rejects.toMatchObject({
+      name: 'SocialApiError',
+      status: 404,
     });
   });
 
