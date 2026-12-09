@@ -34,7 +34,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
   MockSession session = MockSession.signedOut;
   Map<String, dynamic> fixtures = {};
   bool fixturesReady = false;
-  String notice = 'Local deterministic mock only. No network or provider is connected.';
+  String notice = 'Local synthetic task harness. Optional authenticated POC API can be configured; no external provider is connected.';
   final List<String> routeStack = ['Home'];
   String bio = 'Synthetic seller and creator account';
   final TextEditingController profileBioController = TextEditingController(text: 'Synthetic seller and creator account');
@@ -349,13 +349,13 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 Semantics(liveRegion: true, child: Text(notice, style: const TextStyle(fontWeight: FontWeight.w600))),
               ]),
               taskCard('TASK-01', 'Sign in and recover session', [
-                taskText('Server session state: ${session.name} · fixture SESSION-VALID'),
+                taskText('Local session state: ${session.name} · fixture SESSION-VALID'),
                 Wrap(children: [
                   action('Sign in as USER-A (local mock)', () => setState(() { session = MockSession.active; notice = 'Local session simulation only; backend authentication not implied.'; })),
                   action('Validate API session', validateApiSession, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
                   action('Apply expired session (local mock)', () => setState(() { session = MockSession.expired; notice = 'Local expired-session simulation selected.'; })),
-                  action('Revoke session', () => setState(() { session = MockSession.revoked; privateAccess = false; notice = 'Session revoked; private cached content cleared.'; })),
-                  action('Sign out', () => setState(() { session = MockSession.signedOut; privateAccess = false; notice = 'Signed out; private cached content cleared.'; })),
+                  action('Revoke session (local mock)', () => setState(() { session = MockSession.revoked; privateAccess = false; notice = 'Local session revoked; private cached content cleared.'; })),
+                  action('Sign out (local mock)', () => setState(() { session = MockSession.signedOut; privateAccess = false; notice = 'Local sign-out selected; private cached content cleared.'; })),
                 ]),
               ]),
               taskCard('TASK-02', 'Open another profile and return', [
@@ -368,7 +368,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText('Private post POST-B-PRIVATE is not part of this view.'),
               ]),
               taskCard('TASK-03', 'Edit own profile and recover save', [
-                taskText('Only USER-A can edit. Authoritative saved bio: $savedBio'),
+                taskText('Local mock restricts edits to USER-A; API mode edits the authenticated account’s own profile. Saved bio: $savedBio'),
                 TextFormField(controller: profileBioController, key: const ValueKey('profile-bio'), maxLines: 2, decoration: const InputDecoration(labelText: 'Synthetic profile bio'), onChanged: (value) => setState(() => bio = value)),
                 const SizedBox(height: 8),
                 TextFormField(controller: apiBaseUrlController, decoration: const InputDecoration(labelText: 'POC API base URL'), onChanged: (_) => setState(() {})),
@@ -425,7 +425,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText('CONVO-A · ${networkOnline ? 'local mock online' : 'local mock offline'} · ${messages.length} visible local/server messages'),
                 TextFormField(initialValue: messageText, key: const ValueKey('message-text'), decoration: const InputDecoration(labelText: 'Synthetic message'), onChanged: (value) => messageText = value),
                 Wrap(children: [
-                  action('Send message', () {
+                  action('Send local mock message', () {
                     if (messageText.trim().isEmpty) return;
                     if (!networkOnline) {
                       setState(() { pendingMessage = messageText; notice = 'Message queued locally and shown as pending, not delivered.'; });
@@ -436,7 +436,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                       setState(() => notice = 'Mock server persisted message before accepted state.');
                     }
                   }),
-                  action('Reconnect and sync', reconnect),
+                  action('Reconnect local mock queue', reconnect),
                   action('Replay duplicate event (local mock)', () {
                     addMessage(lastMessageId, messageText);
                     setState(() => notice = 'Duplicate local mock event replay ignored.');
@@ -450,7 +450,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText('Server history loaded: $serverMessageCount · $apiStatus'),
               ]),
               taskCard('TASK-07', 'Open a notification deep link', [
-                taskText('Notification NOTIF-A points to POST-B1.'),
+                taskText('Local fixture NOTIF-A points to POST-B1; API resolution uses the server-owned notification target.'),
                 Wrap(children: [
                   action('Cold-start deep link', () => setState(() {
                     routeStack..clear()..addAll(['Home', 'Post:POST-B1']);
