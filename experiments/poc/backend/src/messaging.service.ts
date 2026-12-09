@@ -53,8 +53,12 @@ export class MessagingService {
   }
 
   private async assertMember(client: PoolClient, conversationId: string, userId: string): Promise<void> {
+    // FOR SHARE, not FOR KEY SHARE: key-share only conflicts with updates that
+    // change key columns, so it would NOT block a concurrent
+    // `UPDATE conversation_members SET active = false`. Membership revocation
+    // must serialize against an in-flight send/read.
     const result = await client.query(
-      `SELECT 1 FROM ${this.membersTable} WHERE conversation_id = $1 AND user_id = $2 FOR KEY SHARE`,
+      `SELECT 1 FROM ${this.membersTable} WHERE conversation_id = $1 AND user_id = $2 FOR SHARE`,
       [conversationId, userId],
     );
     if (result.rowCount !== 1) throw new ForbiddenException('Conversation membership required');

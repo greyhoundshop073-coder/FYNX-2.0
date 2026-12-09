@@ -2,7 +2,7 @@ name: FYNX isolated POC validation
 run-name: FYNX PHASE 0 — Isolated Technical POC + Native Builds + Accessibility Scale Fix | ${{ github.ref_name }} | ${{ github.sha }}
 on:
   push:
-    branches: [poc/phase0-technical-validation]
+    branches: [poc/phase0-technical-validation, integration/phase0-selective-2026-12-08]
     # Run the full POC matrix for executable code, fixtures, tests and workflow changes.
     # Dashboard/evidence/README-only edits must not trigger expensive native builds.
     paths:
@@ -12,7 +12,7 @@ on:
       - "!experiments/poc/README.md"
       - ".github/workflows/fynx-poc-validation.yml"
   pull_request:
-    branches: [main]
+    branches: [main, poc/phase0-technical-validation]
     # Run the full POC matrix for executable code, fixtures, tests and workflow changes.
     # Dashboard/evidence/README-only edits must not trigger expensive native builds.
     paths:
@@ -113,6 +113,8 @@ jobs:
         run: npm run test:messaging-api
       - name: PostgreSQL server-side acting identity and shop-role authorization tests
         run: npm run test:acting-identity
+      - name: PostgreSQL owner-controlled private-resource access and revocation tests
+        run: npm run test:private-resource
       - name: PostgreSQL canonical marketplace catalogue and product-context chat tests
         run: npm run test:marketplace-api
       - name: PostgreSQL transactional outbox claim, retry and crash-recovery integration tests
@@ -156,7 +158,7 @@ jobs:
         name: Android JS bundle export
   # Opt-in native validation: commit message must include [native-build].
   mobile-native-android:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/poc/phase0-technical-validation' && contains(github.event.head_commit.message, '[native-build]') }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/poc/phase0-technical-validation' || github.ref == 'refs/heads/integration/phase0-selective-2026-12-08') && contains(github.event.head_commit.message, '[native-build]') }}
     name: Native Android release builds (Expo + Flutter)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -211,7 +213,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   mobile-native-ios:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/poc/phase0-technical-validation' && contains(github.event.head_commit.message, '[native-build]') }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/poc/phase0-technical-validation' || github.ref == 'refs/heads/integration/phase0-selective-2026-12-08') && contains(github.event.head_commit.message, '[native-build]') }}
     name: Native iOS simulator builds (Expo + Flutter)
     runs-on: macos-latest
     timeout-minutes: 60

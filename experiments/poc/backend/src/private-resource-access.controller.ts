@@ -1,15 +1,14 @@
 import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
 import { PrivateResourceAccessService } from './private-resource-access.service';
-
-function bearerToken(authorization?: string): string | undefined {
-  return authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
-}
+import { RateLimit } from './rate-limit';
+import { bearerToken, requireIdempotencyKey, requireObject } from './validation';
 
 @Controller('poc')
 export class PrivateResourceAccessController {
   constructor(private readonly access: PrivateResourceAccessService) {}
 
   @Get('users/:ownerId/private/:resourceId')
+  @RateLimit('private-resource')
   getPrivateResource(
     @Param('ownerId') ownerId: string,
     @Param('resourceId') resourceId: string,
@@ -19,6 +18,7 @@ export class PrivateResourceAccessController {
   }
 
   @Get('users/:ownerId/private/:resourceId/subscription/authorize')
+  @RateLimit('private-resource')
   authorizeProtectedSubscription(
     @Param('ownerId') ownerId: string,
     @Param('resourceId') resourceId: string,
@@ -32,6 +32,7 @@ export class PrivateResourceAccessController {
   }
 
   @Post('users/:ownerId/private/:resourceId/grants/:granteeId/revoke')
+  @RateLimit('identity')
   revokeViewerAccess(
     @Param('ownerId') ownerId: string,
     @Param('resourceId') resourceId: string,
@@ -39,10 +40,8 @@ export class PrivateResourceAccessController {
     @Headers('authorization') authorization: string | undefined,
     @Body() body: unknown,
   ) {
-    const idempotencyKey =
-      typeof body === 'object' && body !== null && 'idempotencyKey' in body
-        ? (body as { idempotencyKey?: unknown }).idempotencyKey
-        : undefined;
+    const payload = requireObject(body);
+    const idempotencyKey = requireIdempotencyKey(payload.idempotencyKey);
 
     return this.access.revokeViewerAccess(
       ownerId,

@@ -36,12 +36,41 @@ void main() {
     await tester.pumpWidget(const FynxPocApp());
     await tester.pumpAndSettle();
     final list = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Sign in as USER-A'), 300, scrollable: list);
+    await tester.scrollUntilVisible(find.text('Sign in as USER-A (local mock)'), 300, scrollable: list);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign in as USER-A'));
+    await tester.tap(find.text('Sign in as USER-A (local mock)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Server session state: active · fixture SESSION-VALID'), findsOneWidget);
+    expect(find.text('Local session state: active · fixture SESSION-VALID'), findsOneWidget);
+  });
+
+  testWidgets('TASK-02 system Back returns from profile to the previous route', (tester) async {
+    await tester.pumpWidget(const FynxPocApp());
+    await tester.pumpAndSettle();
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Open USER-B profile'), 300, scrollable: list);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open USER-B profile'));
+    await tester.pumpAndSettle();
+    await tester.drag(list, const Offset(0, 1600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Current route: Profile:USER-B · navigation depth: 2'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Current route: Home · navigation depth: 1'), findsOneWidget);
+  });
+
+  testWidgets('TASK-10 presents API-backed reservation and release actions', (tester) async {
+    await tester.pumpWidget(const FynxPocApp());
+    await tester.pumpAndSettle();
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('TASK-10'), 300, scrollable: list);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Use demo-token-user-b as buyer'), findsOneWidget);
+    expect(find.text('Reserve one unit via API'), findsOneWidget);
+    expect(find.text('Replay same reservation key'), findsOneWidget);
+    expect(find.text('Release inventory hold'), findsOneWidget);
   });
 
   testWidgets('repeated publish is suppressed with one canonical post outcome', (tester) async {
@@ -57,8 +86,8 @@ void main() {
     await tester.tap(find.text('Repeat publish tap'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Audience: Followers · canonical post status: accepted'), findsOneWidget);
-    expect(find.text('Last publish outcome: duplicate suppressed'), findsOneWidget);
+    expect(find.text('Local mock audience: Followers · local mock status: accepted'), findsOneWidget);
+    expect(find.text('Last local mock outcome: duplicate suppressed'), findsOneWidget);
   });
   testWidgets('Feed Performance Lab lazily builds the canonical 300-entry feed', (tester) async {
     final fixture = await loadCanonicalFeedFixture(tester);

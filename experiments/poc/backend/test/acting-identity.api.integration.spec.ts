@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { listActingIdentities as listExpoIdentities, readOwnerSetting as readExpoOwnerSetting, selectPersonalIdentity as selectExpoPersonal, selectShopIdentity as selectExpoShop } from '../../mobile/expo/src/api/commerce';
 
 describe('TASK-08 server-authoritative acting identity and shop roles', () => {
   let app: INestApplication;
@@ -17,7 +18,7 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
   }, 20_000);
@@ -90,6 +91,32 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     });
   });
 
+  it('runs the Expo TASK-08 identity list, shop selection and owner-setting client against PostgreSQL', async () => {
+    const listed = await listExpoIdentities(baseUrl, 'demo-token-user-a');
+    expect(listed.identities).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'personal', id: 'user-a' }),
+      expect.objectContaining({ type: 'shop', id: 'SHOP-A', role: 'OWNER' }),
+    ]));
+
+    const selected = await selectExpoShop(baseUrl, 'demo-token-user-a', 'SHOP-A');
+    expect(selected).toMatchObject({
+      identity: { type: 'shop', id: 'SHOP-A' },
+      actorId: 'user-a',
+      role: 'OWNER',
+      synthetic: true,
+    });
+
+    const setting = await readExpoOwnerSetting(baseUrl, 'demo-token-user-a', 'SHOP-A', 'PAYOUT_SETTINGS');
+    expect(setting).toMatchObject({
+      shopId: 'SHOP-A',
+      settingKey: 'PAYOUT_SETTINGS',
+      value: { mode: 'synthetic-test-only' },
+    });
+
+    const personal = await selectExpoPersonal(baseUrl, 'demo-token-user-a');
+    expect(personal).toMatchObject({ identity: { type: 'personal', id: 'user-a' }, actorId: 'user-a' });
+  });
+
   it('supports switching back to the personal identity', async () => {
     const response = await request('POST', '/poc/acting-identity', 'demo-token-user-a', {
       type: 'personal',
@@ -150,7 +177,10 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     );
     expect(denied.status).toBe(403);
     expect(await denied.json()).toMatchObject({
-      message: 'Owner permission is required for this shop setting',
+      error: {
+        code: 'forbidden',
+        message: 'Owner permission is required for this shop setting',
+      },
     });
   });
 
@@ -235,6 +265,41 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
     } finally {
       if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
       await contextPromise?.catch(() => undefined);
+      revocation.release();
+    }
+  });
+
+  it('serializes personal identity selection against concurrent session revocation', async () => {
+    const revocation = await pool.connect();
+    const rawToken = 'demo-token-user-a';
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    let selectionPromise: Promise<Response> | undefined;
+    let committed = false;
+    try {
+      await revocation.query('BEGIN');
+      await revocation.query(
+        `UPDATE public.fynx_poc_sessions SET revoked = true, revoked_at = now()
+         WHERE token_hash = $1 AND revoked = false`,
+        [tokenHash],
+      );
+      selectionPromise = request('POST', '/poc/acting-identity', rawToken, { type: 'personal' });
+      let waiting = false;
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        const result = await pool.query(
+          `SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+           AND query ILIKE '%FOR SHARE%' AND query ILIKE '%fynx_poc_sessions%'
+           AND pid <> pg_backend_pid() LIMIT 1`,
+        );
+        if (result.rowCount === 1) { waiting = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      expect(waiting).toBe(true);
+      await revocation.query('COMMIT');
+      committed = true;
+      expect((await selectionPromise).status).toBe(401);
+    } finally {
+      if (!committed) await revocation.query('ROLLBACK').catch(() => undefined);
+      await selectionPromise?.catch(() => undefined);
       revocation.release();
     }
   });

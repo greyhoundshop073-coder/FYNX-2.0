@@ -128,6 +128,88 @@ export class OutboxDispatcher {
   }
 
   /**
+   * Operator visibility: events that exhausted their retry budget and are
+   * waiting for investigation. Deliberately excludes acknowledged events.
+   */
+  async listDeadLetters(limit = 50): Promise<
+    Array<{
+      eventKey: string;
+      eventType: string;
+      attempts: number;
+      lastError: string | null;
+      deadLetteredAt: Date | string;
+    }>
+  > {
+    this.assertPocMode();
+    const bounded = Math.max(1, Math.min(200, Math.floor(limit)));
+    const result = await this.database.pool.query<{
+      event_key: string;
+      event_type: string;
+      attempts: number;
+      last_error: string | null;
+      dead_lettered_at: Date | string;
+    }>(
+      `SELECT event_key, event_type, attempts, last_error, dead_lettered_at
+       FROM ${this.outboxTable}
+       WHERE dead_lettered_at IS NOT NULL AND published_at IS NULL
+       ORDER BY dead_lettered_at
+       LIMIT $1`,
+      [bounded],
+    );
+    return result.rows.map((row) => ({
+      eventKey: row.event_key,
+      eventType: row.event_type,
+      attempts: row.attempts,
+      lastError: row.last_error,
+      deadLetteredAt: row.dead_lettered_at,
+    }));
+  }
+
+  /**
+   * Operator action after the underlying defect is fixed: return a
+   * dead-lettered event to the queue with a fresh retry budget.
+   *
+   * Returns false for an unknown key or for an already-acknowledged event.
+   * Replaying an acknowledged event would duplicate a business effect that the
+   * consumer has already applied, so that case fails closed.
+   */
+  async replayDeadLetter(eventKey: string): Promise<boolean> {
+    this.assertPocMode();
+    const result = await this.database.pool.query(
+      `UPDATE ${this.outboxTable}
+       SET dead_lettered_at = NULL,
+           attempts = 0,
+           available_at = now(),
+           lock_token = NULL,
+           locked_until = NULL,
+           last_error = NULL
+       WHERE event_key = $1 AND published_at IS NULL AND dead_lettered_at IS NOT NULL
+       RETURNING id`,
+      [eventKey],
+    );
+    return result.rowCount === 1;
+  }
+
+  /**
+   * Retention for the operational queue: acknowledged rows older than the
+   * window are removable. Pending and dead-lettered rows are never purged
+   * automatically — a dead letter is evidence and needs an explicit operator
+   * decision, not silent deletion.
+   */
+  async purgeAcknowledgedDeliveries(olderThanSeconds: number): Promise<number> {
+    this.assertPocMode();
+    const seconds = Math.max(0, Math.min(60 * 60 * 24 * 30, Math.floor(olderThanSeconds)));
+    const result = await this.database.pool.query(
+      `DELETE FROM ${this.outboxTable}
+       WHERE published_at IS NOT NULL
+         AND dead_lettered_at IS NULL
+         AND published_at < now() - ($1::int * interval '1 second')`,
+      [seconds],
+    );
+    return result.rowCount ?? 0;
+  }
+
+  /**
    * POC-only durable inbox sink. It demonstrates the worker handoff without
    * pretending that a WebSocket, push provider, or external broker is connected.
    */

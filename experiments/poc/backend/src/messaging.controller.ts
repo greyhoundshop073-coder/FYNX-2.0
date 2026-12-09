@@ -1,14 +1,7 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query } from '@nestjs/common';
 import { MessagingService } from './messaging.service';
+import { RateLimit } from './rate-limit';
+import { bearerToken, requireIdempotencyKey, requireObject, rejectUnsupportedFields } from './validation';
 
 type MessagePayload = {
   idempotencyKey?: unknown;
@@ -16,43 +9,33 @@ type MessagePayload = {
   contextProductId?: unknown;
 };
 
-function bearerToken(authorization?: string): string | undefined {
-  return authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
-}
-
 @Controller('poc/conversations')
 export class MessagingController {
   constructor(private readonly messaging: MessagingService) {}
 
   @Post(':conversationId/messages')
+  @RateLimit('messaging-send')
   async send(
     @Param('conversationId') conversationId: string,
     @Headers('authorization') authorization: string | undefined,
-    @Body() payload: MessagePayload,
+    @Body() payload: unknown,
   ) {
-    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-      throw new BadRequestException('Message payload must be an object');
-    }
-    const unsupportedFields = Object.keys(payload).filter(
-      (key) => !['idempotencyKey', 'body', 'contextProductId'].includes(key),
+    const body = requireObject(payload, 'Message payload must be an object') as MessagePayload;
+    rejectUnsupportedFields(
+      body as Record<string, unknown>,
+      ['idempotencyKey', 'body', 'contextProductId'],
+      'Chat accepts message text and a canonical product reference only',
     );
-    if (unsupportedFields.length > 0) {
-      throw new BadRequestException('Chat accepts message text and a canonical product reference only');
-    }
-    if (typeof payload.body !== 'string' || !payload.body.trim() || payload.body.length > 4000) {
+    if (typeof body.body !== 'string' || !body.body.trim() || body.body.length > 4000) {
       throw new BadRequestException('Message body must contain 1 to 4000 characters');
     }
+    const idempotencyKey = requireIdempotencyKey(body.idempotencyKey);
     if (
-      typeof payload.idempotencyKey !== 'string' ||
-      !payload.idempotencyKey.trim() ||
-      payload.idempotencyKey.length > 128
-    ) {
-      throw new BadRequestException('A valid idempotency key is required');
-    }
-    if (
-      payload.contextProductId !== undefined &&
-      payload.contextProductId !== null &&
-      (typeof payload.contextProductId !== 'string' || !payload.contextProductId.trim() || payload.contextProductId.length > 128)
+      body.contextProductId !== undefined &&
+      body.contextProductId !== null &&
+      (typeof body.contextProductId !== 'string' ||
+        !body.contextProductId.trim() ||
+        body.contextProductId.length > 128)
     ) {
       throw new BadRequestException('Product context must be a product reference');
     }
@@ -60,13 +43,14 @@ export class MessagingController {
     return this.messaging.sendMessage({
       conversationId,
       sessionToken: bearerToken(authorization),
-      idempotencyKey: payload.idempotencyKey.trim(),
-      body: payload.body,
-      contextProductId: typeof payload.contextProductId === 'string' ? payload.contextProductId : null,
+      idempotencyKey,
+      body: body.body,
+      contextProductId: typeof body.contextProductId === 'string' ? body.contextProductId : null,
     });
   }
 
   @Get(':conversationId/messages')
+  @RateLimit('messaging-read')
   async read(
     @Param('conversationId') conversationId: string,
     @Headers('authorization') authorization: string | undefined,

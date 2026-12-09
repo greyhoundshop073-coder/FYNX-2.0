@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { readConversationMessages as readExpoMessages, sendConversationMessage as sendExpoMessage } from '../../mobile/expo/src/api/messaging';
 
 describe('PostgreSQL-backed messaging HTTP API', () => {
   let app: INestApplication | undefined;
@@ -104,7 +105,7 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
   }, 20_000);
@@ -165,6 +166,52 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
 
     const count = await ddlPool.query(`SELECT count(*)::int AS count FROM ${table('messages')}`);
     expect(count.rows[0].count).toBe(0);
+  });
+
+  it('runs the Expo TASK-06 client against PostgreSQL messaging with idempotent replay and history read', async () => {
+    const key = 'expo-client-message-0001';
+    const first = await sendExpoMessage(
+      baseUrl,
+      'demo-token-user-b',
+      'CONVO-A',
+      key,
+      'Message sent through the Expo mobile API client',
+      'PRODUCT-A',
+    );
+    expect(first.duplicate).toBe(false);
+    expect(first.message).toMatchObject({
+      conversationId: 'CONVO-A',
+      senderId: 'user-b',
+      body: 'Message sent through the Expo mobile API client',
+      contextProductId: 'PRODUCT-A',
+    });
+
+    const replay = await sendExpoMessage(
+      baseUrl,
+      'demo-token-user-b',
+      'CONVO-A',
+      key,
+      'Message sent through the Expo mobile API client',
+      'PRODUCT-A',
+    );
+    expect(replay.duplicate).toBe(true);
+    expect(String(replay.message.id)).toBe(String(first.message.id));
+
+    const history = await readExpoMessages(baseUrl, 'demo-token-user-b', 'CONVO-A');
+    expect(history.messages.some((message) => String(message.id) === String(first.message.id))).toBe(true);
+  });
+
+  it('keeps the Expo messaging client behind backend session and membership authorization', async () => {
+    await expect(sendExpoMessage(
+      baseUrl,
+      'demo-token-user-c',
+      'CONVO-A',
+      'expo-client-outsider-0002',
+      'This message must not persist',
+    )).rejects.toMatchObject({ name: 'MessagingApiError', status: 403 });
+
+    await expect(readExpoMessages(baseUrl, 'demo-token-expired', 'CONVO-A'))
+      .rejects.toMatchObject({ name: 'MessagingApiError', status: 401 });
   });
 
   it('persists messages and suppresses a duplicate HTTP submission', async () => {
@@ -336,7 +383,9 @@ describe('PostgreSQL-backed messaging HTTP API', () => {
           `SELECT 1
            FROM pg_stat_activity
            WHERE wait_event_type = 'Lock'
-             AND query ILIKE '%FOR KEY SHARE%'
+             AND query ILIKE '%conversation_members%'
+             AND query ILIKE '%FOR SHARE%'
+             AND query NOT ILIKE '%FOR KEY SHARE%'
              AND pid <> pg_backend_pid()
            LIMIT 1`,
         );

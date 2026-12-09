@@ -2,8 +2,9 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { OutboxDispatcher } from './outbox-dispatcher.service';
-
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+import { runOutboxWorkerLoop } from './worker-loop';
+import { createShutdownController } from './worker-shutdown';
+import { boundedEnvInt } from './config';
 
 async function main() {
   if (process.env.POC_MODE !== 'true' || !process.env.DATABASE_URL) {
@@ -12,20 +13,57 @@ async function main() {
 
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   const dispatcher = app.get(OutboxDispatcher);
+  const shutdownDeadlineMs = boundedEnvInt(
+    process.env,
+    'POC_WORKER_SHUTDOWN_DEADLINE_MS',
+    20_000,
+    1_000,
+    120_000,
+  );
   let stopping = false;
-  const stop = () => { stopping = true; };
-  process.once('SIGINT', stop);
-  process.once('SIGTERM', stop);
+
+  // Two-phase shutdown: the first signal asks the loop to stop claiming and
+  // drain the in-flight event. A second signal (or the deadline) forces exit so
+  // an orchestrator's SIGKILL never arrives first and leaves a lease to expire
+  // instead of being released deliberately.
+  const shutdown = createShutdownController({
+    deadlineMs: shutdownDeadlineMs,
+    log: (line) => process.stdout.write(`outbox worker ${line}\n`),
+    onForceExit: (reason) => {
+      process.stderr.write(`outbox worker forced exit reason=${reason}\n`);
+      process.exit(1);
+    },
+  });
+  process.once('SIGINT', () => {
+    shutdown.requestStop('SIGINT');
+    stopping = shutdown.isStopping();
+  });
+  process.once('SIGTERM', () => {
+    shutdown.requestStop('SIGTERM');
+    stopping = shutdown.isStopping();
+  });
 
   process.stdout.write('FYNX isolated POC outbox worker started; delivery target is the idempotent PostgreSQL POC inbox.\n');
   try {
-    while (!stopping) {
-      const result = await dispatcher.dispatchToPocInbox({ limit: 25, leaseSeconds: 30 });
-      if (result.claimed > 0) {
-        process.stdout.write(`outbox batch: claimed=${result.claimed} delivered=${result.delivered} failed=${result.failed} deadLettered=${result.deadLettered} lostLease=${result.lostLease}\n`);
-      }
-      if (result.claimed === 0) await pause(500);
-    }
+    // A transient database failure must not terminate the worker: the loop
+    // backs off and retries until a shutdown signal is received, and it drains
+    // the in-flight batch before returning.
+    const stats = await runOutboxWorkerLoop({
+      dispatch: () => dispatcher.dispatchToPocInbox({ limit: 25, leaseSeconds: 30 }),
+      shouldStop: () => stopping,
+      onResult: (result) => {
+        if (result.claimed > 0) {
+          process.stdout.write(`outbox batch: claimed=${result.claimed}\n`);
+        }
+      },
+      onFailure: (code, consecutiveFailures) => {
+        // Fixed code only; driver text is never written to stdout/stderr.
+        process.stderr.write(`outbox dispatch failure code=${code} consecutive=${consecutiveFailures}\n`);
+      },
+    });
+    process.stdout.write(
+      `FYNX POC outbox worker drained: batches=${stats.dispatchedBatches} failures=${stats.failures} maxConsecutiveFailures=${stats.maxConsecutiveFailures}\n`,
+    );
   } finally {
     await app.close();
   }

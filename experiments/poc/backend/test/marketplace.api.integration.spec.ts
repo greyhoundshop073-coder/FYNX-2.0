@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { CommerceApiError, getMarketplaceListing as getExpoListing, reserveInventory as reserveExpoInventory, releaseInventory as releaseExpoInventory } from '../../mobile/expo/src/api/commerce';
 
 describe('TASK-09 canonical marketplace catalogue API', () => {
   let app: INestApplication | undefined;
@@ -42,6 +43,22 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       )`,
     );
     await pool.query(
+      `CREATE TABLE ${table('inventory_reservations')} (
+        reservation_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        buyer_id text NOT NULL,
+        idempotency_key text NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 128),
+        request_fingerprint char(64) NOT NULL,
+        product_id text NOT NULL REFERENCES ${table('listings')}(product_id),
+        variant_id text NOT NULL REFERENCES ${table('listing_variants')}(variant_id),
+        quantity integer NOT NULL CHECK (quantity > 0 AND quantity <= 10),
+        status text NOT NULL CHECK (status IN ('RESERVED', 'RELEASED', 'EXPIRED')),
+        expires_at timestamptz NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        released_at timestamptz,
+        UNIQUE (buyer_id, idempotency_key)
+      )`,
+    );
+    await pool.query(
       `INSERT INTO ${table('listings')}
        (product_id, seller_shop_id, title, description, category, status, created_at)
        VALUES
@@ -63,7 +80,7 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
   }, 20_000);
@@ -78,6 +95,19 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
   });
 
   beforeEach(async () => {
+    // Each case starts from the canonical catalogue state; reservation and
+    // stock mutations in one test must never leak into another.
+    await pool.query(`TRUNCATE ${table('inventory_reservations')}`);
+    await pool.query(
+      `UPDATE ${table('listing_variants')}
+       SET available_stock = CASE variant_id
+         WHEN 'VARIANT-A-BLUE' THEN 2
+         WHEN 'VARIANT-A-LAST' THEN 1
+         ELSE available_stock
+       END
+       WHERE variant_id IN ('VARIANT-A-BLUE', 'VARIANT-A-LAST')`,
+    );
+
     // Each listing request starts with active synthetic buyer sessions.
     for (const token of ['demo-token-user-a', 'demo-token-user-b']) {
       const hash = createHash('sha256').update(token, 'utf8').digest('hex');
@@ -90,6 +120,31 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
 
   async function get(path: string, token = 'demo-token-user-a'): Promise<Response> {
     return fetch(`${baseUrl}${path}`, { headers: { authorization: `Bearer ${token}` } });
+  }
+
+  async function reserve(
+    productId: string,
+    variantId: string,
+    quantity: number,
+    idempotencyKey: string,
+    token = 'demo-token-user-a',
+  ): Promise<Response> {
+    return fetch(`${baseUrl}/poc/marketplace/reservations`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+        'idempotency-key': idempotencyKey,
+      },
+      body: JSON.stringify({ productId, variantId, quantity }),
+    });
+  }
+
+  async function release(reservationId: string, token = 'demo-token-user-a'): Promise<Response> {
+    return fetch(`${baseUrl}/poc/marketplace/reservations/${reservationId}/release`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+    });
   }
 
   it('returns one canonical PRODUCT-A with authoritative variants and stock', async () => {
@@ -109,6 +164,186 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       expect.objectContaining({ variantId: 'VARIANT-A-BLUE', availableStock: 2 }),
       expect.objectContaining({ variantId: 'VARIANT-A-LAST', availableStock: 1 }),
     ]);
+  });
+
+  it('runs the Expo TASK-09 canonical product detail client against the marketplace API', async () => {
+    const product = await getExpoListing(baseUrl, 'demo-token-user-a', 'PRODUCT-A');
+    expect(product).toMatchObject({
+      productId: 'PRODUCT-A',
+      sellerShopId: 'SHOP-A',
+      title: 'Synthetic blue jacket',
+      synthetic: true,
+    });
+    expect(product.variants).toEqual(expect.arrayContaining([
+      expect.objectContaining({ variantId: 'VARIANT-A-BLUE', availableStock: 2, currency: 'NGN' }),
+      expect.objectContaining({ variantId: 'VARIANT-A-LAST', availableStock: 1, currency: 'NGN' }),
+    ]));
+
+    const reservation = await reserveExpoInventory(
+      baseUrl,
+      'demo-token-user-b',
+      'expo-marketplace-reservation-01',
+      { productId: 'PRODUCT-A', variantId: 'VARIANT-A-BLUE', quantity: 1 },
+    );
+    expect(reservation).toMatchObject({
+      productId: 'PRODUCT-A',
+      variantId: 'VARIANT-A-BLUE',
+      status: 'RESERVED',
+      availableStock: 1,
+      duplicate: false,
+    });
+    const replay = await reserveExpoInventory(
+      baseUrl,
+      'demo-token-user-b',
+      'expo-marketplace-reservation-01',
+      { productId: 'PRODUCT-A', variantId: 'VARIANT-A-BLUE', quantity: 1 },
+    );
+    expect(replay).toMatchObject({ reservationId: reservation.reservationId, duplicate: true });
+
+    const released = await releaseExpoInventory(
+      baseUrl,
+      'demo-token-user-b',
+      String(reservation.reservationId),
+    );
+    expect(released).toMatchObject({
+      reservationId: reservation.reservationId,
+      status: 'RELEASED',
+      availableStock: 2,
+      duplicate: false,
+    });
+
+    await expect(getExpoListing(baseUrl, 'demo-token-expired', 'PRODUCT-A'))
+      .rejects.toMatchObject({ name: 'CommerceApiError', status: 401 });
+  });
+
+  it('reserves one unit once under 40 concurrent attempts, replays idempotently, and releases stock once', async () => {
+    await pool.query(`TRUNCATE ${table('inventory_reservations')}`);
+    await pool.query(
+      `UPDATE ${table('listing_variants')} SET available_stock = 1 WHERE variant_id = 'VARIANT-A-LAST'`,
+    );
+
+    const sellerAttempt = await reserve(
+      'PRODUCT-A',
+      'VARIANT-A-LAST',
+      1,
+      'inventory-seller-attempt',
+      'demo-token-user-a',
+    );
+    expect(sellerAttempt.status).toBe(403);
+
+    const attempts = await Promise.all(
+      Array.from({ length: 40 }, async (_, index) => {
+        const idempotencyKey = `inventory-concurrent-${String(index).padStart(2, '0')}`;
+        const response = await reserve(
+          'PRODUCT-A',
+          'VARIANT-A-LAST',
+          1,
+          idempotencyKey,
+          'demo-token-user-b',
+        );
+        return { status: response.status, body: await response.json() as Record<string, unknown>, idempotencyKey };
+      }),
+    );
+
+    const created = attempts.filter((attempt) => attempt.status === 201);
+    const rejected = attempts.filter((attempt) => attempt.status === 409);
+    expect(created).toHaveLength(1);
+    expect(rejected).toHaveLength(39);
+    expect(attempts.every((attempt) => attempt.status === 201 || attempt.status === 409)).toBe(true);
+
+    const reservation = created[0].body;
+    expect(reservation).toMatchObject({
+      productId: 'PRODUCT-A',
+      variantId: 'VARIANT-A-LAST',
+      quantity: 1,
+      status: 'RESERVED',
+      availableStock: 0,
+      duplicate: false,
+      synthetic: true,
+    });
+    const reservationId = String(reservation.reservationId);
+    const winningKey = created[0].idempotencyKey;
+    const replay = await reserve(
+      'PRODUCT-A',
+      'VARIANT-A-LAST',
+      1,
+      winningKey,
+      'demo-token-user-b',
+    );
+    expect(replay.status).toBe(201);
+    await expect(replay.json()).resolves.toMatchObject({
+      reservationId,
+      status: 'RESERVED',
+      availableStock: 0,
+      duplicate: true,
+    });
+
+    const mismatch = await reserve(
+      'PRODUCT-A',
+      'VARIANT-A-LAST',
+      2,
+      winningKey,
+      'demo-token-user-b',
+    );
+    expect(mismatch.status).toBe(409);
+    const stockBeforeRelease = await pool.query(
+      `SELECT available_stock FROM ${table('listing_variants')} WHERE variant_id = 'VARIANT-A-LAST'`,
+    );
+    expect(stockBeforeRelease.rows[0].available_stock).toBe(0);
+
+    const sellerRelease = await release(reservationId, 'demo-token-user-a');
+    expect(sellerRelease.status).toBe(403);
+
+    const released = await release(reservationId, 'demo-token-user-b');
+    expect(released.status).toBe(201);
+    await expect(released.json()).resolves.toMatchObject({
+      reservationId,
+      status: 'RELEASED',
+      availableStock: 1,
+      duplicate: false,
+    });
+
+    const repeatedRelease = await release(reservationId, 'demo-token-user-b');
+    expect(repeatedRelease.status).toBe(201);
+    await expect(repeatedRelease.json()).resolves.toMatchObject({
+      reservationId,
+      status: 'RELEASED',
+      availableStock: 1,
+      duplicate: true,
+    });
+
+    const insufficient = await reserve('PRODUCT-A', 'VARIANT-A-LAST', 2, 'inventory-insufficient-01', 'demo-token-user-b');
+    expect(insufficient.status).toBe(409);
+    const stockAfterRollback = await pool.query(
+      `SELECT available_stock FROM ${table('listing_variants')} WHERE variant_id = 'VARIANT-A-LAST'`,
+    );
+    expect(stockAfterRollback.rows[0].available_stock).toBe(1);
+  });
+
+  it('expires a stock hold exactly once on the next reservation attempt', async () => {
+    await pool.query(`TRUNCATE ${table('inventory_reservations')}`);
+    await pool.query(`UPDATE ${table('listing_variants')} SET available_stock = 2 WHERE variant_id = 'VARIANT-A-BLUE'`);
+    const created = await reserve('PRODUCT-A', 'VARIANT-A-BLUE', 1, 'inventory-expiry-01', 'demo-token-user-b');
+    expect(created.status).toBe(201);
+    const body = await created.json() as { reservationId: string };
+    await pool.query(
+      `UPDATE ${table('inventory_reservations')}
+       SET expires_at = now() - interval '1 second'
+       WHERE reservation_id = $1`,
+      [body.reservationId],
+    );
+
+    // The next reservation attempt for the same variant reclaims the expired hold.
+    const next = await reserve('PRODUCT-A', 'VARIANT-A-BLUE', 1, 'inventory-expiry-02', 'demo-token-user-b');
+    expect(next.status).toBe(201);
+    await expect(next.json()).resolves.toMatchObject({ status: 'RESERVED', availableStock: 1 });
+
+    const states = await pool.query(
+      `SELECT status FROM ${table('inventory_reservations')}
+       WHERE reservation_id = $1`,
+      [body.reservationId],
+    );
+    expect(states.rows[0].status).toBe('EXPIRED');
   });
 
   it('supports deterministic price sorting and pagination without duplicating variant cards', async () => {
@@ -134,7 +369,11 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
     const mixedAscending = await get('/poc/marketplace/listings?sort=price_asc');
     expect(mixedAscending.status).toBe(400);
     await expect(mixedAscending.json()).resolves.toMatchObject({
-      message: 'Price sorting requires a single currency in the filtered results; narrow the search or sort by newest',
+      error: {
+        code: 'bad_request',
+        message:
+          'Price sorting requires a single currency in the filtered results; narrow the search or sort by newest',
+      },
     });
 
     const mixedDescending = await get('/poc/marketplace/listings?sort=price_desc');

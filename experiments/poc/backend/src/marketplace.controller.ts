@@ -1,31 +1,14 @@
-import {
-  BadRequestException,
-  Controller,
-  Get,
-  Headers,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query } from '@nestjs/common';
 import { MarketplaceService } from './marketplace.service';
-
-function bearerToken(authorization?: string): string | undefined {
-  return authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
-}
-
-function boundedInteger(value: string | undefined, fallback: number, min: number, max: number, name: string): number {
-  if (value === undefined) return fallback;
-  const parsed = Number(value);
-  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
-    throw new BadRequestException(`${name} must be an integer between ${min} and ${max}`);
-  }
-  return parsed;
-}
+import { RateLimit } from './rate-limit';
+import { bearerToken, boundedInteger, rejectUnsupportedFields, requireIdentifier, requireIdempotencyKey, requireObject, requirePositiveSafeInteger } from './validation';
 
 @Controller('poc/marketplace')
 export class MarketplaceController {
   constructor(private readonly marketplace: MarketplaceService) {}
 
   @Get('listings')
+  @RateLimit('marketplace-read')
   async search(
     @Headers('authorization') authorization: string | undefined,
     @Query('q') query?: string,
@@ -49,12 +32,50 @@ export class MarketplaceController {
       query,
       category,
       sort: selectedSort as 'newest' | 'price_asc' | 'price_desc',
-      limit: boundedInteger(limit, 20, 1, 50, 'limit'),
-      offset: boundedInteger(offset, 0, 0, 1000, 'offset'),
+      limit: boundedInteger(limit, 'limit', { min: 1, max: 50, fallback: 20 }),
+      offset: boundedInteger(offset, 'offset', { min: 0, max: 1000, fallback: 0 }),
     });
   }
 
+  @Post('reservations')
+  @RateLimit('marketplace-write')
+  async reserve(
+    @Headers('authorization') authorization: string | undefined,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Body() rawBody: unknown,
+  ) {
+    const body = requireObject(rawBody);
+    rejectUnsupportedFields(body, ['productId', 'variantId', 'quantity'], 'Reservation contains unsupported fields');
+    const quantity = requirePositiveSafeInteger(body.quantity, 'quantity');
+    if (quantity > 10) {
+      throw new BadRequestException('Reservation quantity must be 10 or fewer for this POC');
+    }
+    return this.marketplace.reserveInventory({
+      sessionToken: bearerToken(authorization),
+      idempotencyKey: requireIdempotencyKey(idempotencyKey),
+      productId: requireIdentifier(body.productId, 'productId'),
+      variantId: requireIdentifier(body.variantId, 'variantId'),
+      quantity,
+    });
+  }
+
+  @Post('reservations/:reservationId/release')
+  @RateLimit('marketplace-write')
+  async release(
+    @Param('reservationId') reservationId: string,
+    @Headers('authorization') authorization?: string,
+  ) {
+    if (!/^[0-9a-f-]{36}$/i.test(reservationId)) {
+      throw new BadRequestException('Invalid reservation reference');
+    }
+    return this.marketplace.releaseInventory(
+      reservationId,
+      bearerToken(authorization),
+    );
+  }
+
   @Get('listings/:productId')
+  @RateLimit('marketplace-read')
   async detail(
     @Param('productId') productId: string,
     @Headers('authorization') authorization?: string,

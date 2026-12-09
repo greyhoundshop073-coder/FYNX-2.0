@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { authorizePrivateSubscription as authorizeExpoPrivate, CommerceApiError, getPrivateResource as getExpoPrivate, revokeViewerAccess as revokeExpoViewer } from '../../mobile/expo/src/api/commerce';
 import { PostgresPoolService } from '../src/postgres-pool.service';
 import { PrivateResourceAccessService } from '../src/private-resource-access.service';
 import { SessionService } from '../src/session.service';
@@ -20,7 +21,7 @@ describe('TASK-11 owner-controlled private-resource access revocation', () => {
     pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 6 });
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.listen(0, '127.0.0.1');
+    await app.listen(0, '0.0.0.0');
     const address = app.getHttpServer().address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
   }, 20_000);
@@ -84,6 +85,41 @@ describe('TASK-11 owner-controlled private-resource access revocation', () => {
       authorized: true, resourceId: 'PRIVATE-B', viewerId: 'user-a',
       transport: 'authorization-check-only',
     });
+  });
+
+  it('runs the Expo TASK-11 private-resource read, authorization-check and owner-revocation client', async () => {
+    const shared = await getExpoPrivate(baseUrl, 'demo-token-user-a', 'user-b', 'PRIVATE-B');
+    expect(shared).toMatchObject({
+      ownerId: 'user-b',
+      resourceId: 'PRIVATE-B',
+      viewerId: 'user-a',
+      access: 'GRANTED_VIEWER',
+    });
+
+    const subscription = await authorizeExpoPrivate(baseUrl, 'demo-token-user-a', 'user-b', 'PRIVATE-B');
+    expect(subscription).toMatchObject({
+      authorized: true,
+      transport: 'authorization-check-only',
+      viewerId: 'user-a',
+    });
+
+    const revoked = await revokeExpoViewer(
+      baseUrl,
+      'demo-token-user-b',
+      'user-b',
+      'PRIVATE-B',
+      'user-a',
+      'expo-task11-client-revoke-0001',
+    );
+    expect(revoked).toMatchObject({
+      revoked: true,
+      duplicate: false,
+      ownerId: 'user-b',
+      granteeId: 'user-a',
+    });
+
+    await expect(getExpoPrivate(baseUrl, 'demo-token-user-a', 'user-b', 'PRIVATE-B'))
+      .rejects.toMatchObject({ name: 'CommerceApiError', status: 403 });
   });
 
   it('does not let a viewer or unrelated user revoke the grant or create audit side effects', async () => {
