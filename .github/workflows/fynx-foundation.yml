@@ -1,9 +1,9 @@
 name: FYNX foundation checks
-run-name: FYNX GOVERNANCE — ALL PHASES | ${{ github.ref_name }} @ ${{ github.sha }}
+run-name: FYNX PHASE 1 | P1-004 P1-005 P1-007 VALIDATION | ${{ github.ref_name }} @ ${{ github.sha }}
 
 on:
   push:
-    branches: [main]
+    branches: [main, appjet]
     paths:
       - "README.md"
       - "docs/**"
@@ -11,6 +11,7 @@ on:
       - ".github/PULL_REQUEST_TEMPLATE.md"
       - "AGENTS.md"
       - "FYNX_READ_FIRST.md"
+      - "scripts/**"
   pull_request:
     branches: [main]
     paths:
@@ -37,6 +38,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Verify required FYNX planning documents and phase traceability
         shell: bash
@@ -135,3 +138,19 @@ jobs:
               f"{len(required)} required documents and {len(feature_ids)} feature IDs checked."
           )
           PY
+
+      - name: Fetch Phase 0 evidence branches for SHA verification
+        if: github.ref_name == 'appjet'
+        run: |
+          git fetch --no-tags origin \
+            poc/phase0-technical-validation \
+            poc/task05-backend-security-reliability \
+            phase0/cross-workstream-poc-readiness \
+            poc/fynx-visual-preview \
+            research/architecture-security-compliance-phase0 \
+            workstream/product-ux-phase0-route-journeys \
+            docs/phase0-connected-product-blueprint
+
+      - name: Run Phase 1 blueprint and traceability validator
+        if: github.ref_name == 'appjet'
+        run: python3 scripts/phase1_validate.py -v
