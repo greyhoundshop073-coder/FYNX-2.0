@@ -45,3 +45,6 @@
 
 
 | DEC-039 | Owner Admin | Add a private Owner Admin console for the Project Owner, distinct from Me/Profile, Seller Centre and delegated staff Admin. It has platform-wide oversight and owner-level authority with least-privilege staff roles, strong authentication, step-up confirmation and audit logs; financial actions remain legally/provider gated. | Agreed |
+
+
+| DEC-040 | Phase 0 exit and bounded Phase 1 transition | On 2026-12-09 the Project Owner directed the Project Lead to close the existing Phase 0 and commence Phase 1. Accept a bounded GO based on reviewed exact-head POC/backend/native-build evidence and the canonical Phase 0 exit register. Physical-device/OS accessibility and comparative journey limitations are NOT RUN/PARTIAL, not PASS; they transfer to Phase 1 screen/architecture acceptance and remain hard gates before Phase 2 UI acceptance/public pilot. Legal, provider, app-store, wallet/custody and real-money permissions are not granted. This decision activates Phase 1 Product Blueprint and Architecture Lock only; it does not authorize Phase 2 production implementation. | Approved by Project Owner — 2026-12-09 |
