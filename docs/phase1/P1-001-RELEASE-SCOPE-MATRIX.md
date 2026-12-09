@@ -6,13 +6,13 @@
 **Branch:** `phase1/blueprint-execution`
 **Executed by:** AppJet (primary executor)
 **Accountable for acceptance:** Project Lead (ChatGPT); final scope approval: Project Owner (FYNX Owner)
-**Basis:** `docs/FYNX_FEATURE_REGISTER.md` (79 IDs), `docs/FYNX_2.0_MASTER_SPECIFICATION.md`, five-tab navigation decision, `docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md`, `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`, `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`, Phase 0 POC evidence, and the Phase 1 assignment.
+**Basis:** `docs/FYNX_FEATURE_REGISTER.md` (81 IDs — corrected in the baseline reconciliation, see `APPJET_EXECUTION_RECONCILIATION_REPORT.md`), `docs/FYNX_2.0_MASTER_SPECIFICATION.md`, five-tab navigation decision, `docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md`, `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`, `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`, Phase 0 POC evidence, and the Phase 1 assignment.
 
 ---
 
 ## 1. Purpose
 
-This document assigns exactly one disposition to **every one of the 79 Feature
+This document assigns exactly one disposition to **every one of the 81 Feature
 Register IDs**. It exists so that Phase 2 engineering can begin without guessing what
 belongs in Release 1, what is blocked behind an external approval, what is deferred,
 and what must never be built.
@@ -46,7 +46,7 @@ from a client-side constant. See `P1-001-RELEASE-DEPENDENCY-MAP.md` §4.
 
 ---
 
-## 3. Summary disposition matrix — all 79 IDs
+## 3. Summary disposition matrix — all 81 IDs
 
 Owner abbreviations: `PL` Project Lead/Product · `OWN` Project Owner · `ENG` engineering workstream · `DES` design · `SEC` security & compliance · `OPS` trust & safety operations.
 
@@ -112,6 +112,8 @@ Owner abbreviations: `PL` Project Lead/Product · `OWN` Project Owner · `ENG` e
 | ADM-001 | Admin console, roles, audit trail | CORE | R1 | ENG + SEC | None |
 | ADM-002 | Admin dashboard, user/profile controls, seller verification, listing moderation, order support | CORE | R1 | OPS + ENG | None |
 | ADM-003 | Announcements, reports, support tooling, RBAC, staff audit, sensitive-action approval | CORE | R1 | ENG + SEC | None |
+| ADM-004 | Private Project Owner console: platform dashboard, user/seller/marketplace/order oversight, financial reporting, moderation, announcements, AI/platform controls, analytics | CORE | R1 | ENG + SEC | None (DEC-039) |
+| ADM-005 | Owner-level authority, delegated staff RBAC, step-up confirmation, privileged-action approval, immutable audit/access history | CORE | R1 | ENG + SEC | None (DEC-039) |
 | BIZ-001 | Business profiles, shop identity, staff roles/permissions, shop settings, contact channels | CORE | R1 | ENG | None |
 | BIZ-002 | Seller onboarding, seller centre, product/inventory/order operations, seller support | CORE | R1 | ENG | None |
 | GLO-001 | Locale, language, currency, timezone | CORE | R1 | ENG | Currency decision: OWN |
@@ -140,11 +142,11 @@ Owner abbreviations: `PL` Project Lead/Product · `OWN` Project Owner · `ENG` e
 
 | Disposition | Count | IDs |
 |---|---|---|
-| CORE | **60** | all IDs not listed below |
+| CORE | **62** | all IDs not listed below |
 | GATED | **12** | MKT-007, MKT-008, MKT-012, MKT-013, MKT-016, WAL-002, WAL-003, WAL-005, WAL-006, PAY-001, PAY-002, CMP-005 |
 | LATER | **7** | SOC-005, SOC-006, MSG-003, MSG-005, MKT-011, AI-003, AI-004 |
 | EXCLUDED | **0** | — |
-| **Total** | **79** | matches the Feature Register exactly |
+| **Total** | **81** | matches the Feature Register exactly (81 IDs) |
 
 There are **zero EXCLUDED Feature Register IDs**. Every register entry remains part of
 the product plan in some form. Exclusions exist at the *capability* level, not the
@@ -152,7 +154,7 @@ register level, and are recorded in §5. This is a deliberate finding: the regis
 written to preserve optionality, and no Project Owner decision has removed a register
 entry. AppJet has not invented an exclusion to make the matrix look decisive.
 
-### 4.2 Release 1 (CORE, 60 features)
+### 4.2 Release 1 (CORE, 62 features)
 
 Release 1 delivers one connected platform — **Connect. Discover. Trade.** — with the
 five-tab shell `Home | Discover | Create | Messages | Me`.
