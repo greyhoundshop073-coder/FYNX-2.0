@@ -36,9 +36,9 @@ void main() {
     await tester.pumpWidget(const FynxPocApp());
     await tester.pumpAndSettle();
     final list = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Sign in as USER-A'), 300, scrollable: list);
+    await tester.scrollUntilVisible(find.text('Sign in as USER-A (local mock)'), 300, scrollable: list);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign in as USER-A'));
+    await tester.tap(find.text('Sign in as USER-A (local mock)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Server session state: active · fixture SESSION-VALID'), findsOneWidget);
