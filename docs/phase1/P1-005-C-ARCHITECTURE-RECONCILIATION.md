@@ -72,7 +72,7 @@ ADR-002 previously read as a settled technology choice. It remains **PROPOSED �
 | Client framework spike (Expo vs Flutter) | ADR-001 | **MISSING** | Framework selection |
 | Backend framework spike | ADR-002 | **MISSING** | Framework selection |
 
-**At the time of this initial audit, 8 of 8 POC evidence items were missing from `appjet`.** The later retrieval in `P1-005-D` found 5 of 8 evidence classes across eight other branches; three remain genuinely absent and are listed in `P1-005-D` §7. This paragraph is retained only as a historical branch-scoped observation.
+**At the time of this initial audit, 8 of 8 POC evidence items were missing from `appjet`.** An intermediate retrieval later found 5 of 8 evidence classes across eight other branches; this is the historical snapshot recorded at that revision only. The subsequent consolidated inventory expanded to ten collections (E1–E10) and reclassified the bounded evidence in `P1-005-D` §7, with the current score **3 supported / 8 partially supported / 3 not supported**. This paragraph is retained only to explain the audit history; it is not the current repository-wide evidence score.
 
 ---
 
