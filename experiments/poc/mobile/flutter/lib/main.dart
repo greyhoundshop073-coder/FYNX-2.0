@@ -371,8 +371,8 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText('Only USER-A can edit. Authoritative saved bio: $savedBio'),
                 TextFormField(controller: profileBioController, key: const ValueKey('profile-bio'), maxLines: 2, decoration: const InputDecoration(labelText: 'Synthetic profile bio'), onChanged: (value) => setState(() => bio = value)),
                 const SizedBox(height: 8),
-                TextFormField(controller: apiBaseUrlController, decoration: const InputDecoration(labelText: 'POC API base URL')),
-                TextFormField(controller: apiTokenController, obscureText: true, decoration: const InputDecoration(labelText: 'Synthetic POC bearer token (memory only)')),
+                TextFormField(controller: apiBaseUrlController, decoration: const InputDecoration(labelText: 'POC API base URL'), onChanged: (_) => setState(() {})),
+                TextFormField(controller: apiTokenController, obscureText: true, decoration: const InputDecoration(labelText: 'Synthetic POC bearer token (memory only)'), onChanged: (_) => setState(() {})),
                 Wrap(children: [
                   action(profileSaveFails ? 'Disable local mock failure' : 'Simulate local mock failure', () => setState(() => profileSaveFails = !profileSaveFails)),
                   action('Save local mock profile', saveProfile),
