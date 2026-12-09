@@ -95,6 +95,11 @@ Each feature ID has one primary delivery phase. Cross-cutting foundations may be
 | MKT-011 | 9 | Campaign advertising, promotion review, budgets, targeting, billing classification and analytics; later/decision-gated, not a prerequisite for basic Marketplace. |
 | SAF-001, SAF-002, SAF-003 | 9 | Report, block, mute, appeals, moderation cases, abuse/risk controls and operational workflows. Baseline enforcement begins in 2–5. |
 | ADM-001, ADM-002, ADM-003 | 9 | Separate role-based admin/support/moderation console, staff permissions, sensitive-action approval and audit. |
+<<<<<<< HEAD
+=======
+| ADM-004 | 9 | Private Project Owner console for platform-wide dashboard, users, sellers, Marketplace, orders/disputes, financial reporting, moderation, announcements, AI/platform controls and analytics. Distinct from Me/Profile and Seller Centre. |
+| ADM-005 | 9 | Owner-level authority and delegated staff RBAC, strong authentication, step-up confirmation, privileged-action approval and audit/access history. Financial operations remain legally/provider gated. |
+>>>>>>> refs/remotes/origin/main
 | GLO-001, GLO-002 | 9 | Localization, language, locale/currency/time-zone, country/region and RTL readiness. Framework primitives begin in 2; domain tests throughout. |
 | REL-001 | 9 | Weak-network, offline/retry, resumable upload, reconnect and graceful degradation. Reliability foundations begin in 2. |
 | OBS-001, OBS-002 | 9 | Logs, metrics, traces, crash/performance monitoring, alerting and service health. Instrumentation begins in 2. |

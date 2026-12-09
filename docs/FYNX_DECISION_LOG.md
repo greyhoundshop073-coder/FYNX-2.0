@@ -3,7 +3,11 @@
 | ID | Topic | Decision/direction | Status |
 |---|---|---|---|
 | DEC-001 | Product identity | Connected platform for social, communication, discovery and commerce | Agreed |
+<<<<<<< HEAD
 | DEC-002 | Brand line | “Connect. Discover. Trade.” | Proposed |
+=======
+| DEC-002 | Brand line | “Connect. Discover. Trade.” | Agreed |
+>>>>>>> refs/remotes/origin/main
 | DEC-003 | Fresh start | Separate FYNX 2.0 project; preserve old FYNX as reference | Agreed |
 | DEC-004 | Money Planner | Exclude from initial scope; Wallet remains separate | Agreed |
 | DEC-005 | AI | Core product domain, not late add-on | Agreed |
@@ -11,7 +15,11 @@
 | DEC-007 | Visual identity | Clean premium mirror-glass direction | Agreed |
 | DEC-008 | Layout | Measured, responsive, no duplicate headings/clipping/misalignment; screenshot approval | Agreed |
 | DEC-009 | Old UI | Do not use old layout as design template | Agreed |
+<<<<<<< HEAD
 | DEC-010 | Main navigation | Five versus six tabs | Open |
+=======
+| DEC-010 | Main navigation | Five tabs in exact order: Home, Discover, Create, Messages, Me. Marketplace is prominent inside Discover and linked from Home/shop profiles; Seller Centre is nested inside Marketplace, not a tab. | Agreed |
+>>>>>>> refs/remotes/origin/main
 | DEC-011 | Mobile framework | Proof of concept required | Open |
 | DEC-012 | Backend | Modular monolith provisional | Proposed |
 | DEC-013 | Infrastructure | Railway API/workers; Neon PostgreSQL; R2 media; GitHub source/CI | Proposed |
@@ -31,3 +39,23 @@
 | DEC-027 | Mandatory governing-document read gate | Require every FYNX chat, agent and contributor to read current governing rules and task-relevant source-of-truth documents before work; enforce through repository contributor instructions, task opening records and PR checklist | Agreed |
 | DEC-028 | Mandatory FYNX READ FIRST protocol | Adopt root `FYNX_READ_FIRST.md` as the first required reading for every FYNX chat, agent and contributor; require full governing-document reading and a startup declaration before work; enforce through `AGENTS.md`, specialist assignment text and PR/work-log evidence. This is auditable process enforcement, not an automatic platform lock. | Agreed |
 | DEC-029 | Numbered phase-gate delivery governance | Adopt one numbered Phase 0–12 lifecycle, stable phase/task IDs, phase-first GitHub/chat/workflow/dashboard reporting, mandatory evidence-based exit gates, formal earlier-phase reopening and Project Owner approval before phase transition; see `docs/FYNX_ROADMAP.md` and `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. Project Owner approval received in this conversation on 2026-12-07; this approves the roadmap and governance structure, not Phase 0 exit or production implementation. | Approved |
+<<<<<<< HEAD
+=======
+
+
+| DEC-030 | Marketplace placement | Marketplace is a first-class destination within Discover and is also reachable from Home product cards and shop/profile links; it is not a sixth bottom tab. Seller Centre remains inside Marketplace. | Agreed |
+| DEC-031 | Buyer-protection outcome | Seller proceeds must not be released before buyer receipt and the required inspection/completion conditions. Active disputes freeze automatic completion and conflicting payout/refund. Live implementation remains gated by DEC-020. | Agreed |
+| DEC-032 | Initial fulfillment model | Seller-arranged local delivery and seller/customer pickup are the initial product model. FYNX does not require an owned delivery company or carrier API for launch. Seller/rider delivery evidence is distinct from buyer receipt confirmation. | Agreed |
+| DEC-033 | Inspection duration | Old FYNX starts a 48-hour inspection window only after buyer-confirmed receipt; auto-completion is blocked by an active dispute. Preserve as the initial proposal, but confirm exact duration and policy before blueprint lock. | Requires Project Owner approval |
+| DEC-034 | Create flow consolidation | Selected references include both the original single-step Create composer and the newer Create Studio → Edit & Compose flow. Reconcile unique capabilities and approve one canonical creation flow before implementation. | Open |
+| DEC-035 | Demo personas | Treat Amara Nwachukwu as the signed-in buyer and Amina Bello/Amina's Atelier as the seller/creator unless the Project Owner chooses a different fixture model; they need not be the same person. | Recommended |
+| DEC-036 | Marketplace fee | Historical old code used a configurable fee and a 5% default. The previously discussed 5% fee is a candidate; payer, rate, categories, refunds and fee treatment require explicit approval. | Open |
+| DEC-037 | Conventional calls | Voice/video icons appear in the Open Chat reference, but feature release/operational placement remains open. Do not expose active controls until the call service, permissions, privacy and tests are ready. | Open |
+| DEC-038 | Marketplace advertising | Advertising Centre, targeting, budget charging, billing classification and campaign analytics require separate commercial, store-policy and provider approval; do not treat them as core checkout prerequisites. | Open |
+
+
+| DEC-039 | Owner Admin | Add a private Owner Admin console for the Project Owner, distinct from Me/Profile, Seller Centre and delegated staff Admin. It has platform-wide oversight and owner-level authority with least-privilege staff roles, strong authentication, step-up confirmation and audit logs; financial actions remain legally/provider gated. | Agreed |
+
+
+| DEC-040 | Phase 0 exit and bounded Phase 1 transition | On 2026-12-09 the Project Owner directed the Project Lead to close the existing Phase 0 and commence Phase 1. Accept a bounded GO based on reviewed exact-head POC/backend/native-build evidence and the canonical Phase 0 exit register. Physical-device/OS accessibility and comparative journey limitations are NOT RUN/PARTIAL, not PASS; they transfer to Phase 1 screen/architecture acceptance and remain hard gates before Phase 2 UI acceptance/public pilot. Legal, provider, app-store, wallet/custody and real-money permissions are not granted. This decision activates Phase 1 Product Blueprint and Architecture Lock only; it does not authorize Phase 2 production implementation. | Approved by Project Owner — 2026-12-09 |
+>>>>>>> refs/remotes/origin/main
