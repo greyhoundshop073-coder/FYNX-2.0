@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { listActingIdentities as listExpoIdentities, readOwnerSetting as readExpoOwnerSetting, selectPersonalIdentity as selectExpoPersonal, selectShopIdentity as selectExpoShop } from '../../mobile/expo/src/api/commerce';
 
 describe('TASK-08 server-authoritative acting identity and shop roles', () => {
   let app: INestApplication;
@@ -88,6 +89,32 @@ describe('TASK-08 server-authoritative acting identity and shop roles', () => {
       capabilities: expect.arrayContaining(['PAYOUT_SETTINGS']),
       membershipVersion: 1,
     });
+  });
+
+  it('runs the Expo TASK-08 identity list, shop selection and owner-setting client against PostgreSQL', async () => {
+    const listed = await listExpoIdentities(baseUrl, 'demo-token-user-a');
+    expect(listed.identities).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'personal', id: 'user-a' }),
+      expect.objectContaining({ type: 'shop', id: 'SHOP-A', role: 'OWNER' }),
+    ]));
+
+    const selected = await selectExpoShop(baseUrl, 'demo-token-user-a', 'SHOP-A');
+    expect(selected).toMatchObject({
+      identity: { type: 'shop', id: 'SHOP-A' },
+      actorId: 'user-a',
+      role: 'OWNER',
+      synthetic: true,
+    });
+
+    const setting = await readExpoOwnerSetting(baseUrl, 'demo-token-user-a', 'SHOP-A', 'PAYOUT_SETTINGS');
+    expect(setting).toMatchObject({
+      shopId: 'SHOP-A',
+      settingKey: 'PAYOUT_SETTINGS',
+      value: { mode: 'synthetic-test-only' },
+    });
+
+    const personal = await selectExpoPersonal(baseUrl, 'demo-token-user-a');
+    expect(personal).toMatchObject({ identity: { type: 'personal', id: 'user-a' }, actorId: 'user-a' });
   });
 
   it('supports switching back to the personal identity', async () => {
