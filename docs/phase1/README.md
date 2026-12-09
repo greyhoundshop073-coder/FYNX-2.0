@@ -107,19 +107,26 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | P1-001 | Final product scope and Release 1 matrix | DONE — awaiting Project Lead review |
 | P1-002 | Feature-by-feature buildable specifications | DONE — all 81 IDs specified |
 | P1-003 | Final route and navigation contract | DONE — 143 routes, 38 acceptance tests specified |
-| P1-004 | Complete screen specifications and design system | DONE — design system + 59 screens |
-| P1-005 | Architecture decisions and technical contracts | DONE — 14 ADRs, ERD, API and event contracts |
+| P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + 59 screen specifications written; tokens are PROVISIONAL/UNMEASURED and no rendered preview or device validation exists. Reconciliation: [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) |
+| P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API and event contracts present; ADR-001 mobile framework remains evidence-gated and no Expo/Flutter spike exists. Reconciliation: [`P1-005-C-ADR-AND-POC-EVIDENCE-RECONCILIATION.md`](P1-005-C-ADR-AND-POC-EVIDENCE-RECONCILIATION.md) |
 | P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |
-| P1-007 | Full traceability and test blueprint | DONE — zero orphan routes; 0 of 430+ tests executed |
+| P1-007 | Full traceability and test blueprint | **PARTIAL** — 81 IDs traceable and 142 of 143 routes feature-owned; **0 assertions EXECUTED**. Reconciliation: [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md) |
 | P1-008 | Project Owner blueprint review pack | DONE — awaiting Project Lead review and Project Owner decision |
 
-**Phase 1 documentation is complete. Phase 1 is not accepted, and Phase 2 is not
-authorised.** No application code exists, no test has been executed, and no rendered
-UI or device verification has been performed.
+**Phase 1 documentation is substantially complete: five tasks are DONE and three are
+PARTIAL. Phase 1 is not accepted, and Phase 2 is not authorised.** No application
+code exists, no product test has been executed, and no rendered UI or device
+verification has been performed. The three PARTIAL tasks are partial for **evidence**
+reasons, not for missing documents — each requires an artefact Phase 1 restrictions
+forbid or an environment this repository does not provide.
 
-Status vocabulary is fixed and used identically in every Phase 1 document:
-`DONE` (deliverable exists and is internally checked), `IN_PROGRESS`, `BLOCKED`
-(external prerequisite missing), `NOT RUN` (not started).
+Two vocabularies are used and must not be confused:
+
+- **Task status** (this table): `DONE` (every canonical deliverable exists and is
+  internally checked), `PARTIAL` (deliverables exist but a mandatory acceptance
+  element is missing and named), `IN_PROGRESS`, `BLOCKED` (external prerequisite missing).
+- **Test status** (P1-007 only): `EXECUTED`, `SPECIFIED`, `BLOCKED`, `NOT RUN`, `WAIVED`.
+  A `SPECIFIED` test is never reported as executed.
 
 ---
 
