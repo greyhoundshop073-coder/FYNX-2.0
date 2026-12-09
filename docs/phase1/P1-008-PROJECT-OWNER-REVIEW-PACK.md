@@ -73,7 +73,7 @@ Decisions are in `P1-005-A`. The ones that will shape every Phase 2 task:
 
 | ADR | Decision | Grounded in |
 | --- | --- | --- |
-| ADR-001 | **Expo / React Native** for the client | Phase 0 POC comparison; single codebase, OTA updates, team capability |
+| ADR-001 | **No framework selected — PROPOSED / EVIDENCE-GATED (OD-43).** Expo/React Native is the *candidate under test*, not an approved choice | **No equivalent Expo/Flutter POC evidence exists**; requires the time-boxed spike defined in `P1-005-A` ADR-001 to close |
 | ADR-002 | **Modular monolith** with enforced module boundaries, not microservices | Phase 0 POC: the operational cost of services is not justified at this stage |
 | ADR-003 | **PostgreSQL as the single system of record**, with real transactions | Phase 0 evidence that in-memory substitutes hide the defects that matter |
 | ADR-004 | **Transactional outbox** for all cross-module events | Phase 0 worker-recovery findings: no dual-write |
