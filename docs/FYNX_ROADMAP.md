@@ -16,7 +16,7 @@ The supporting investigation, conflict analysis, feature crosswalk and current s
 | Phase | Name | Current status | Gate outcome |
 |---|---|---|---|
 | 0 | Product Discovery and Technical Validation | CLOSED (per Phase 1 assignment; DEC-040 text not in decision log — OD-G2) | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
-| 1 | Product Blueprint and Architecture Lock | ACTIVE — IN_PROGRESS | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
+| 1 | Product Blueprint and Architecture Lock | IN_PROGRESS — ACTIVE | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
 | 2 | Core Platform Foundation | NOT_STARTED | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
 | 3 | Identity, Social and Content Creation | NOT_STARTED | Complete account/profile/social/feed/post/Status/group and creation journeys. |
 | 4 | Messaging, Realtime and Notifications | NOT_STARTED | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
