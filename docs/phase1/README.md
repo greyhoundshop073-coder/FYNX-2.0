@@ -108,7 +108,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | P1-002 | Feature-by-feature buildable specifications | DONE — all 81 IDs specified |
 | P1-003 | Final route and navigation contract | DONE — 143 routes, 38 acceptance tests specified |
 | P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + 59 screen specifications written; tokens are PROVISIONAL/UNMEASURED and no rendered preview or device validation exists. Reconciliation: [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) |
-| P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API and event contracts present; ADR-001 mobile framework remains evidence-gated and no Expo/Flutter spike exists. Reconciliation: [`P1-005-C-ADR-AND-POC-EVIDENCE-RECONCILIATION.md`](P1-005-C-ADR-AND-POC-EVIDENCE-RECONCILIATION.md) |
+| P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API and event contracts present; ADR-001 mobile framework remains evidence-gated and no Expo/Flutter spike exists. Reconciliation: [`P1-005-C-ARCHITECTURE-RECONCILIATION.md`](P1-005-C-ARCHITECTURE-RECONCILIATION.md) |
 | P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |
 | P1-007 | Full traceability and test blueprint | **PARTIAL** — 81 IDs traceable and 142 of 143 routes feature-owned; **0 assertions EXECUTED**. Reconciliation: [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md) |
 | P1-008 | Project Owner blueprint review pack | DONE — awaiting Project Lead review and Project Owner decision |
