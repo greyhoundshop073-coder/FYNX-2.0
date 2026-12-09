@@ -412,7 +412,7 @@ check("test-entry-total", test_total == 89, f"{state_counts} = {test_total} (dec
 check("document-checks-executed-product-tests-not-run",
       state_counts.get("EXECUTED") == 3 and state_counts.get("NOT RUN") == 0
       and state_counts.get("WAIVED") == 0
-      and "0 product/runtime acceptance assertions have executed" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md"),
+      and "zero product/runtime acceptance assertions have executed" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md").lower(),
       f"document-level EXECUTED={state_counts.get('EXECUTED')} NOT RUN={state_counts.get('NOT RUN')} WAIVED={state_counts.get('WAIVED')}")
 check("test-total-stated",
       "89" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md") and "89 test" in final,
