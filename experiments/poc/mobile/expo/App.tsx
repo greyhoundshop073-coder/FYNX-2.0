@@ -49,7 +49,7 @@ function Action({ label, onPress, disabled = false }: { label: string; onPress: 
 export default function App() {
   const [showFeedPerformanceLab, setShowFeedPerformanceLab] = useState(false);
   const [session, setSession] = useState<SessionState>("signed-out");
-  const [notice, setNotice] = useState("Local deterministic mock only. No network or provider is connected.");
+  const [notice, setNotice] = useState("Local synthetic task harness. Optional authenticated POC API is available; no external provider is connected.");
   const [routeStack, setRouteStack] = useState<Route[]>(["Home"]);
   const [bio, setBio] = useState(fixtures.users[0].bio);
   const [savedBio, setSavedBio] = useState(fixtures.users[0].bio);
@@ -106,7 +106,7 @@ export default function App() {
     if (pendingMessage) {
       addMessage("offline-message-1", pendingMessage);
       setPendingMessage("");
-      setNotice("Reconnected. Pending message persisted once.");
+      setNotice("Local mock queue replayed once; backend delivery is not implied.");
     } else {
       setNotice("Connection restored; no pending message to send.");
     }
@@ -437,7 +437,7 @@ export default function App() {
       </View>
 
       <TaskCard id="TASK-01" title="Sign in and recover session">
-        <Text style={textStyle}>Server session state: {session} · fixture {fixtures.sessions.valid}</Text>
+        <Text style={textStyle}>Local session simulation: {session} · fixture {fixtures.sessions.valid}</Text>
         <View style={styles.actions}>
           <Action label="Simulate local sign-in" onPress={() => { setSession("active"); setNotice("Local session mock activated; this does not authenticate with the backend."); }} />
           <Action label="Validate API session" onPress={verifyApiSession} disabled={apiProfileBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
@@ -484,13 +484,13 @@ export default function App() {
         <View style={styles.actions}>
           <Action label="Select MEDIA-A" onPress={() => { setMediaState("preview ready"); setNotice("Valid synthetic image selected."); }} />
           <Action label="Select invalid file" onPress={() => { setMediaState("rejected"); setNotice("Invalid/oversized media rejected before upload."); }} />
-          <Action label="Start upload" onPress={() => {
+          <Action label="Start local mock upload" onPress={() => {
             if (mediaState !== "preview ready") { setNotice("Select valid preview media before upload."); return; }
             if (networkOnline) { setMediaState("uploaded"); setNotice("Mock upload completed."); }
             else { setMediaState("interrupted"); setNotice("Upload interrupted; draft retained."); }
           }} />
           <Action label="Remove media" onPress={() => setMediaState("not selected")} />
-          <Action label="Retry upload" onPress={() => { if (mediaState === "interrupted" && networkOnline) setMediaState("uploaded"); setNotice(networkOnline ? "Upload retry completed without a duplicate attachment." : "Still offline; retry unavailable."); }} />
+          <Action label="Retry local mock upload" onPress={() => { if (mediaState === "interrupted" && networkOnline) setMediaState("uploaded"); setNotice(networkOnline ? "Upload retry completed without a duplicate attachment." : "Still offline; retry unavailable."); }} />
         </View>
         <Text style={styles.taskId}>BACKEND API · SYNTHETIC METADATA ONLY</Text>
         <Text style={textStyle}>This registers metadata and marks a record complete; no image bytes are uploaded or stored.</Text>
@@ -595,6 +595,7 @@ export default function App() {
       <TaskCard id="TASK-10" title="Atomic inventory reservation under contention">
         <Text style={textStyle}>{task10Note}</Text>
         <Text style={textStyle}>Shared PostgreSQL integration: 40 concurrent attempts against one unit; one idempotency replay; rollback on unavailable stock.</Text>
+        <Text style={textStyle}>{apiListing ? `Canonical server stock: ${(Array.isArray(apiListing.variants) ? apiListing.variants : []).map((variant) => { const item = variant as Record<string, unknown>; return `${String(item.variantId)} ${String(item.availableStock)}`; }).join(" · ")}. No mobile reservation endpoint is exposed in this POC.` : "Load PRODUCT-A in TASK-09 to view canonical server stock. No mobile reservation endpoint is exposed in this POC."}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-11" title="Permission denial and revoked access">
