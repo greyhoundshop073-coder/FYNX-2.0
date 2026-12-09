@@ -5,6 +5,8 @@
 **Status:** APPROVED — Project Owner approval received 2026-12-07  
 **Authority:** Project Owner approves phase gates; Project Lead maintains the canonical roadmap, task register and evidence review.
 
+> **AMENDMENT — 2026-12-09 (Phase 1 execution).** The Project Lead's Phase 1 master execution assignment states: *"Phase 0 is CLOSED under DEC-040. Phase 1 is ACTIVE. Phase 2 is NOT authorized."* The phase status column below has been updated to reflect that instruction. **DEC-030 through DEC-040 are not present in `docs/FYNX_DECISION_LOG.md`** (it ends at DEC-029), so the decision text for DEC-040 is **not reproduced or invented here**. Recording the missing decisions is open item **OD-G2** in `docs/phase1/P1-001-OPEN-DECISION-REGISTER.md`. This amendment changes phase *status reporting* only; it does not close a gate, approve a deliverable or authorize Phase 2.
+
 > **One phase at a time.** The active phase is the only phase the team may claim as current. Workstreams may work in parallel inside that phase when ownership and interfaces are clear, but no workstream may advance the project to a later phase. A phase closes only after every mandatory task, acceptance criterion and evidence requirement has passed review and the Project Owner approves the gate.
 
 The supporting investigation, conflict analysis, feature crosswalk and current status are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. This document is the single authoritative numbered delivery sequence. The Master Specification and Feature Register remain authoritative for product scope and feature meaning.
@@ -13,8 +15,8 @@ The supporting investigation, conflict analysis, feature crosswalk and current s
 
 | Phase | Name | Current status | Gate outcome |
 |---|---|---|---|
-| 0 | Product Discovery and Technical Validation | IN_PROGRESS — ACTIVE | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
-| 1 | Product Blueprint and Architecture Lock | NOT_STARTED | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
+| 0 | Product Discovery and Technical Validation | CLOSED (per Phase 1 assignment; DEC-040 text not in decision log — OD-G2) | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
+| 1 | Product Blueprint and Architecture Lock | ACTIVE — IN_PROGRESS | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
 | 2 | Core Platform Foundation | NOT_STARTED | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
 | 3 | Identity, Social and Content Creation | NOT_STARTED | Complete account/profile/social/feed/post/Status/group and creation journeys. |
 | 4 | Messaging, Realtime and Notifications | NOT_STARTED | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
@@ -48,7 +50,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 0 — Product Discovery and Technical Validation
 **Phase ID:** `FYNX-P0`  
-**Current status:** IN_PROGRESS — NOT CLOSED  
+**Current status:** CLOSED — per the Phase 1 master execution assignment ("Phase 0 is CLOSED under DEC-040"). The DEC-040 record itself is absent from `docs/FYNX_DECISION_LOG.md`; see OD-G2.  
 **Purpose:** discover the full FYNX product, inspect old-project lessons, validate the critical user journeys and test technical options before locking the blueprint. DEC-025 authorizes isolated POC experiments only.
 
 **Tasks**
@@ -376,4 +378,6 @@ A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped
 - Phase Structure Audit: `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`
 - Mandatory contributor startup: `FYNX_READ_FIRST.md`
 
-**Status: APPROVED — Project Owner approval received 2026-12-07. Phase 0 remains the only active phase; this approval does not close Phase 0 or authorize Phase 1/production implementation.**
+**Status: APPROVED — Project Owner approval received 2026-12-07.**
+
+**Phase state at 2026-12-09 (superseding the statement above):** Phase 0 is CLOSED per the Phase 1 master execution assignment; **Phase 1 — Product Blueprint and Architecture Lock is the active phase**; Phase 2 is NOT authorized. Phase 1 deliverables are being produced on branch `phase1/blueprint-execution` under `docs/phase1/`. No phase gate has been approved by the Project Owner as a result of this amendment, and production implementation remains unauthorized.
