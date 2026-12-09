@@ -48,7 +48,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 0 — Product Discovery and Technical Validation
 **Phase ID:** `FYNX-P0`  
-**Current status:** IN_PROGRESS — NOT CLOSED  
+**Current status:** CLOSED — OWNER-AUTHORIZED BOUNDED GO (2026-12-09); see DEC-040 and Phase 0 exit register  
 **Purpose:** discover the full FYNX product, inspect old-project lessons, validate the critical user journeys and test technical options before locking the blueprint. DEC-025 authorizes isolated POC experiments only.
 
 **Tasks**
@@ -339,11 +339,13 @@ Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the
 
 ## 5. Current phase and task status
 
-**Active phase: Phase 0 — Product Discovery and Technical Validation.** No other phase is active. Phase 0 is IN_PROGRESS and is not approved to close.
+**Active phase: Phase 1 — Product Blueprint and Architecture Lock.** Phase 0 closed on 2026-12-09 under DEC-040 with a Project Owner-authorized bounded GO. No other phase is active.
 
-Current Phase 0 tasks and evidence are tracked in the coordination ledger, Product/UX PR #1, Architecture/Security/Compliance PR #2, cross-workstream PR #3 and POC PR #4. Existing task IDs remain valid. The exact current POC run must be checked before each status report; the audit records the current known failure and toolchain update requirement.
+**Current Phase 1 task:** FYNX-P1-001 — Final product scope and release matrix. P1-002 feature specification expansion follows in grouped domain batches; P1-003 through P1-007 remain in the approved sequence and may be parallelized only with explicit non-overlapping ownership. P1-008 is the Project Owner blueprint review and is the final Phase 1 gate.
 
-No production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or POC merge is authorized by DEC-025.
+The final Phase 0 evidence and accepted limitations are recorded in `docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md`. Historical PRs #1–#4, #17 and specialist reports remain provenance/evidence; their earlier draft/status text does not override the dated final disposition.
+
+Phase 1 is blueprint work only. DEC-025 remains controlling for the technical POC: no production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or merge of POC source to `main`. Phase 2 remains inactive until P1-001–P1-008 pass and the Project Owner separately authorizes implementation.
 
 ## 6. Reporting, status and phase gate
 
@@ -354,7 +356,7 @@ Every meaningful update begins with:
 
 The same ID is required in PR title/description, commit subject, Actions run name, dashboard entry/evidence path and phase-exit report. The cross-phase foundation workflow is labelled `FYNX GOVERNANCE — ALL PHASES`.
 
-A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped, missing or untested. The Project Lead reviews evidence and recommends GO/HOLD/NO-GO; the Project Owner approves the gate. A later discovery that exposes an earlier-phase omission formally reopens the earlier phase and its affected tasks.
+A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped, missing or untested, except where a phase-specific, dated Project Owner decision explicitly accepts a bounded non-critical limitation, records the evidence as NOT RUN (never PASS), assigns a later-phase owner and preserves a hard gate before the affected implementation/release. Critical security/data-integrity failures cannot be waived this way. The Project Lead reviews evidence and recommends GO/HOLD/NO-GO; the Project Owner approves the gate. A later discovery that exposes an earlier-phase omission formally reopens the earlier phase and its affected tasks.
 
 ## 7. Release priority and external gates
 
