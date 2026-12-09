@@ -1,9 +1,5 @@
 # FYNX 2.0 — Master Product Specification
-<<<<<<< HEAD
-Version 0.1 · Working foundation · Approval required before implementation.
-=======
 Version 0.2 · Phase 0 connected-product consolidation · Approval required before implementation.
->>>>>>> refs/remotes/origin/main
 
 ## Product purpose
 FYNX is a connected platform where people connect socially, communicate privately, discover people/content/products, create and publish, buy and sell through a trusted marketplace, use a secure wallet and access useful AI assistance.
@@ -47,8 +43,6 @@ FYNX must comply by design with applicable laws, app-store review and billing ru
 
 ## Feature specification template
 Every feature needs: ID, user problem, target persona, entry points/screen placement, full/alternate journeys, UI states/actions, data/API contract, permissions/security, notifications/analytics/moderation, dependencies/failure recovery, release priority, acceptance tests/runtime evidence, status and decision history.
-<<<<<<< HEAD
-=======
 
 
 ## Connected screen and journey specification
@@ -65,4 +59,3 @@ FYNX's intended Marketplace promise is that the seller does not receive sale pro
 
 ## Localization and AI scope guardrails
 Plan English, Nigerian Pidgin, Hausa, Igbo and Yorùbá as language options across relevant app and AI experiences, with locale-safe currency/date/number formatting. Preserve the old FYNX roadmap exclusion of AI image generation and AI video generation; do not reintroduce either as an assumed AI Studio feature. AI-assisted photo editing and standard media editing are separate capabilities whose exact scope still requires approval.
->>>>>>> refs/remotes/origin/main
