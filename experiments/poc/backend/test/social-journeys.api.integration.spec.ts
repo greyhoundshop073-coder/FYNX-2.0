@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
-import { publishPost as publishExpoPost, readPost as readExpoPost, resolveNotificationTarget as resolveExpoNotificationTarget, SocialApiError } from '../../mobile/expo/src/api/social';
+import { publishPost as publishExpoPost, readPost as readExpoPost, resolveNotificationTarget as resolveExpoNotificationTarget } from '../../mobile/expo/src/api/social';
 
 /**
  * TASK-04 (media upload), TASK-05 (post publication) and TASK-07 (notification
