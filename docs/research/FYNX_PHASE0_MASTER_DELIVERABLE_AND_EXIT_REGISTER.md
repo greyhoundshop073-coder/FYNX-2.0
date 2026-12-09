@@ -685,3 +685,26 @@ Current verified boundary:
 - The existing PostgreSQL concurrency, idempotency, ledger and queue tests are not evidence of inventory reservation.
 
 TASK-10 remains open until an explicit POC reservation contract, transaction/locking behavior, idempotency semantics, rollback/release behavior and a real concurrent regression suite are implemented and run. Do not mark inventory reservation complete based on the current catalogue read API.
+
+
+---
+
+## 24. P0-004 Flutter parity and TASK-10 correction — 2026-12-09
+
+Flutter's API client and task UI have now been extended to match Expo for:
+- TASK-04 synthetic media metadata registration/completion/read-back only.
+- TASK-08 server-authorized identity listing, personal/shop selection and owner-only setting reads.
+- TASK-09 canonical marketplace product detail, variants, prices and stock.
+- TASK-11 private-resource read, subscription authorization check and owner grant revocation.
+
+Flutter API contract tests now exercise those routes through a local HTTP server, including bearer authorization and response/error handling. This remains client contract coverage, not a real backend/device run.
+
+Exact-head CI:
+- POC push Run #391 / `48237882502`: all executed jobs SUCCESS, including Flutter analyze/tests, Expo typecheck/export, backend and PostgreSQL/Redis.
+- POC PR-event Run #392 / `48237890006`: all executed jobs SUCCESS, including Flutter, Expo, backend and PostgreSQL/Redis.
+- The PostgreSQL/Redis jobs executed and passed the media/social, acting-identity, private-resource, marketplace, profile, messaging, migration, ledger, session, outbox and queue tests.
+- Native Android/iOS builds were skipped by the workflow conditions; current API-connected source has not yet had a new native APK/iOS simulator build.
+
+TASK-10 correction: both mobile task cards no longer claim a 40-attempt reservation regression. No inventory reservation endpoint or corresponding test exists in the current backend. The clients show canonical stock only. Reservation, idempotency, rollback/release and concurrency semantics remain an open POC requirement.
+
+The current selective integration candidate head is `b190a54fd35b8064bb651f02990d6c62df780911` on PR #17, still draft and unmerged. Phase 0 remains HOLD.
