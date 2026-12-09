@@ -28,6 +28,10 @@ The token is held only in the in-memory text controller for this POC. It is not 
 - TASK-03: load and update the authenticated profile.
 - TASK-05: publish a text-only post, replay its idempotency key and read it back.
 - TASK-06: send an authenticated text message, replay idempotently and load conversation history.
+- TASK-04: register, complete and read back synthetic media metadata only; no image/video bytes are transferred or stored.
 - TASK-07: resolve the recipient-scoped notification target.
+- TASK-08: list server-authorized identities, select personal/SHOP-A identity and read owner-only settings.
+- TASK-09: load canonical PRODUCT-A details, variants, prices and stock from the marketplace API.
+- TASK-11: read PRIVATE-B, run the authorization-check-only subscription endpoint and revoke USER-A's grant using the USER-B owner token.
 
-TASK-04 is still local/mock on the client: actual media picker, permissions, binary upload and object storage are not implemented. TASK-06 is HTTP persistence/history only; live WebSocket delivery, receipts, typing/presence, attachments, voice/video and full offline resubscription remain open. TASK-05 audience selection remains local-only because the current POC post API does not accept audience. These slices do not represent production authentication or a complete production client.
+Actual TASK-04 picker/permissions, binary upload and object storage are not implemented. TASK-06 is HTTP persistence/history only; live WebSocket delivery, receipts, typing/presence, attachments, voice/video and full offline resubscription remain open. TASK-05 audience selection remains local-only because the current POC post API does not accept audience. TASK-10 has stock display but no mobile reservation endpoint. These slices do not represent production authentication or a complete production client.
