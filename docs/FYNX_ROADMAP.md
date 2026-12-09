@@ -6,7 +6,7 @@
 **Authority:** Project Owner approves phase gates; Project Lead maintains the canonical roadmap, task register and evidence review.
 
 <<<<<<< HEAD
-> **AMENDMENT — 2026-12-09 (Phase 1 execution).** The Project Lead's Phase 1 master execution assignment states: *"Phase 0 is CLOSED under DEC-040. Phase 1 is ACTIVE. Phase 2 is NOT authorized."* The phase status column below has been updated to reflect that instruction. **DEC-030 through DEC-040 are not present in `docs/FYNX_DECISION_LOG.md`** (it ends at DEC-029), so the decision text for DEC-040 is **not reproduced or invented here**. Recording the missing decisions is open item **OD-G2** in `docs/phase1/P1-001-OPEN-DECISION-REGISTER.md`. This amendment changes phase *status reporting* only; it does not close a gate, approve a deliverable or authorize Phase 2.
+> **AMENDMENT — 2026-12-09 (Phase 1 execution).** The Project Lead's Phase 1 master execution assignment states: *"Phase 0 is CLOSED under DEC-040. Phase 1 is ACTIVE. Phase 2 is NOT authorized."* The phase status column below has been updated to reflect that instruction. **DEC-030 through DEC-040 are now present in `docs/FYNX_DECISION_LOG.md`** (confirmed during the 2026-12-09 baseline reconciliation against canonical `main`, commit `f6bc774`). The earlier note that the log ended at DEC-029 described an outdated baseline and has been corrected; open item OD-G2 in `docs/phase1/P1-001-OPEN-DECISION-REGISTER.md` is therefore closed on evidence. This amendment changes phase status reporting only; it does not close a gate, approve a deliverable or authorize Phase 2.
 
 =======
 >>>>>>> refs/remotes/origin/main
