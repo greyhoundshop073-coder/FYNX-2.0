@@ -720,3 +720,23 @@ The correction removing the unsupported inventory reservation claim from both mo
 - P0-005 PR-event Run #165 / `48238203911`: both backend and PostgreSQL/Redis jobs SUCCESS.
 
 This confirms the corrected UI and tests, not inventory reservation functionality. TASK-10 remains open until a POC reservation/release contract, transaction/locking/idempotency semantics and concurrent regression are implemented and tested.
+
+
+---
+
+## 26. TASK-10 reservation implementation — current-source correction — 2026-12-09
+
+The earlier Sections 22.4, 23, 24 and 25 recorded TASK-10 as unimplemented. That snapshot is superseded by the current integration-branch source and exact-head CI inspected on 2026-12-09. Do not repeat the earlier absence claim.
+
+Verified current POC implementation on `integration/phase0-selective-2026-12-08`:
+- `POST /poc/marketplace/reservations` creates an authenticated synthetic inventory hold with a bounded quantity and idempotency key.
+- `POST /poc/marketplace/reservations/:reservationId/release` releases the buyer-owned hold.
+- The service locks the product variant row, checks canonical active listing and stock, rejects seller-shop members reserving their own listing, restores expired holds under the same lock, and uses a request fingerprint to reject an idempotency key reused for a different request.
+- Expo and Flutter have API client methods and TASK-10 UI actions for reserve, replay and release. Flutter's local HTTP client contract test covers reserve/release route and idempotency-header behavior.
+- The PostgreSQL marketplace API suite covers 40 concurrent attempts against one remaining unit, exactly one winning reservation, idempotent replay, seller rejection, buyer-only release, repeat release without double restoration, insufficient-stock rollback and expiry restoration.
+
+Exact-head evidence:
+- POC push Run #437 / `48286563194` on `02c5a188d048f0f76f3cea260b193dde31973004`: PostgreSQL/Redis job SUCCESS, including the marketplace API suite; Flutter analyze/widget-test job SUCCESS; Expo typecheck/export and backend checks SUCCESS. Native Android/iOS jobs were still running at the time of this register correction and are recorded separately when complete.
+- P0-005 push Run #201 / `48286740723` on `2a5a79fb9fdfa1648612f385435dd84cfcad737f`: both jobs SUCCESS, including marketplace, session rotation/expiry/reuse, Redis rate limiting, profile/social API tests, migration upgrade/idempotency/rollback/constraints, ledger and queue reliability.
+
+**TASK-10 POC inventory reservation is implemented and its backend concurrency, expiry, idempotency and release regression is green.** This does not implement full cart/checkout/order/payment, buyer protection or production stock operations. Those remain later-phase work under DEC-025 and applicable legal/provider gates. Physical-device interaction with the reserve/release UI is still part of P0-006 and must not be inferred from CI.
