@@ -13,17 +13,24 @@ class PocApiException implements Exception {
 }
 
 class PocApiClient {
-  PocApiClient({
+  factory PocApiClient({
     required String baseUrl,
     required String token,
     HttpClient? httpClient,
-  })  : _baseUri = _parseBaseUrl(baseUrl),
-        _token = token.trim(),
-        _httpClient = httpClient ?? HttpClient() {
-    if (_token.isEmpty) {
+  }) {
+    final baseUri = _parseBaseUrl(baseUrl);
+    final normalizedToken = token.trim();
+    if (normalizedToken.isEmpty) {
       throw const PocApiException('Enter the synthetic POC session token.', 0);
     }
+    return PocApiClient._(
+      baseUri,
+      normalizedToken,
+      httpClient ?? HttpClient(),
+    );
   }
+
+  PocApiClient._(this._baseUri, this._token, this._httpClient);
 
   final Uri _baseUri;
   final String _token;
