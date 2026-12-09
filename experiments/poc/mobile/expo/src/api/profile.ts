@@ -18,8 +18,8 @@ export class ProfileApiError extends Error {
 }
 
 function endpoint(baseUrl: string): string {
-  const trimmed = baseUrl.trim().replace(/\\/+$/, "");
-  if (!/^https?:\\/\\//i.test(trimmed)) {
+  const trimmed = baseUrl.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(trimmed)) {
     throw new ProfileApiError("Enter a valid HTTP or HTTPS API address.", 0);
   }
   return `${trimmed}/poc/profile/me`;
