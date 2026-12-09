@@ -1,7 +1,7 @@
 # FYNX 2.0 — P1-002 Buildable Specifications (G): Safety, Admin, Business and Compliance
 
 **Task:** FYNX-P1-002 · **Phase:** 1 · **Status:** DONE
-**Scope:** SAF-001..003 (3), ADM-001..003 (3), BIZ-001..002 (2), CMP-001..010 (10) = **18 Feature Register IDs**
+**Scope:** SAF-001..003 (3), ADM-001..005 (5), BIZ-001..002 (2), CMP-001..010 (10) = **20 Feature Register IDs**
 **Template:** `P1-002-TEMPLATE-AND-CONVENTIONS.md`
 
 **The honest framing of this file.** These 18 IDs are the ones most often written as aspiration. A policy
@@ -490,6 +490,86 @@ expire and are enforced server-side. AC-ADM003f: a partially-sent announcement r
 
 **17. Test evidence.** Unit: audience computation, idempotent send, approval enforcement. Integration:
 announcement → notification. Security: export capability bypass. Status: **NOT RUN**.
+
+---
+
+## ADM-004 — Private Project Owner console
+
+**Disposition:** CORE · **Personas:** P-09, P-10 (owner-level; see persona matrix)
+
+**1. Problem and value.** The Project Owner is accountable for the platform but has no private surface of their own. Sharing a staff account destroys accountability; having no console means oversight by proxy. Value: one private place to see platform health and act on users, sellers, marketplace, orders, moderation, announcements, AI/platform controls and analytics.
+
+**2. Target persona and permissions.** Owner-level authority only, via ADM-005. Staff roles cannot reach it even if they hold every staff permission. Delegated staff see only the panels their delegation grants.
+
+**3. Entry point.** `/admin/owner` (route `ADM-02`), reachable from the Me tab for owner accounts and by direct URL. Not present in navigation for any other role.
+
+**4. Primary journey.** Owner opens console → reviews dashboard signals → drills into users/sellers/orders/moderation → takes an action (with step-up where privileged) → returns to overview with the action recorded in access history.
+
+**5. Alternate journeys.** Gated-state journey: with payments gated (LQ-05) every financial panel renders the gated explanation instead of a balance. Read-only delegation: a delegated staff member sees panels but action controls are disabled with the reason shown.
+
+**6. Screens, sections and controls.** Overview (health, counts, alerts); Users; Sellers; Marketplace; Orders; Moderation; Announcements; AI/platform controls; Analytics; Access history. Each panel: filter, search, row detail, permitted actions.
+
+**7. States.** Loading skeletons per panel; empty ("no records match"); error with retry; offline banner; disabled controls when the actor lacks the grant; gated financial state; partial-data state when a source system is degraded.
+
+**8. Client state vs server authority.** The client never decides whether a panel or action is permitted; it renders from a server-provided capability list. Financial figures are server-computed.
+
+**9. Contracts.** `GET /v1/owner/overview`, `GET /v1/owner/users`, `GET /v1/owner/sellers`, `GET /v1/owner/orders`, `GET /v1/owner/moderation`, `GET /v1/owner/analytics`, `GET /v1/owner/access-history`, `POST /v1/owner/announcements`. All require owner authority; all return `capabilities[]` and `gated{}`.
+
+**10. Data entities.** Reads `user`, `seller`, `order`, `moderation_case`, `announcement`, `audit_log`. Writes `announcement` and `audit_log` only.
+
+**11. Auth, authorization, privacy.** Owner authority is a distinct grant (ADM-005). Analytics respect the aggregation policy in P1-006-A; no panel exposes personal data beyond that policy. Every request is audited.
+
+**12. Notifications, deep links, analytics, audit.** Deep link `fynx://owner/{panel}`; unauthorized deep links show the standard private-target state. Each privileged action writes an audit row and a matching access-history entry.
+
+**13. Idempotency, concurrency, abuse control.** Announcement publishing takes an idempotency key; concurrent edits to the same record use optimistic versioning; rate limits apply per owner session.
+
+**14. Dependencies and providers.** ADM-001, ADM-002, ADM-003, ADM-005, OBS-002, SAF-002. No external provider.
+
+**15. Disposition.** CORE / R1.
+
+**16. Acceptance criteria.** Staff roles receive 403 on every owner endpoint; owner endpoints return capabilities; gated financial panels never show a numeric balance while LQ-05 is open; every action produces an audit row; access history is not editable by any role.
+
+**17. Evidence.** `ADM-004-*` (7 assertions) — specified, not executed (no code exists).
+
+---
+
+## ADM-005 — Owner authority, delegated RBAC, step-up and immutable access history
+
+**Disposition:** CORE · **Personas:** P-09, P-10
+
+**1. Problem and value.** The most powerful access in the system must be explicit, delegable and impossible to use anonymously. Value: privileged actions are attributable, step-up protected and permanently recorded.
+
+**2. Target persona and permissions.** Owner grants authority; delegated staff receive named, scoped grants that cannot exceed the owner's.
+
+**3. Entry point.** Access-history and delegation panels inside `ADM-02`, plus the step-up challenge wherever a privileged action is attempted.
+
+**4. Primary journey.** Owner grants a delegation → delegate receives a scoped grant → delegate attempts a privileged action → step-up challenge → action executes → audit row + access-history entry.
+
+**5. Alternate journeys.** Revocation (immediate, next request fails); expired step-up (re-challenge, no action taken); attempted self-escalation (rejected and recorded).
+
+**6. Screens and controls.** Delegation list, grant editor (scope, expiry), access-history viewer (filter by actor/action/date), step-up dialog (re-authentication).
+
+**7. States.** Empty delegation list; expired grant shown as revoked; step-up pending/failed/expired; history pagination and export-denied state.
+
+**8. Client state vs server authority.** Step-up validity is server-tracked; the client cannot mark itself stepped-up. Grants are evaluated server-side per request.
+
+**9. Contracts.** `GET /v1/owner/delegations`, `POST /v1/owner/delegations`, `DELETE /v1/owner/delegations/:id`, `POST /v1/auth/step-up`, `GET /v1/owner/access-history`.
+
+**10. Data entities.** `owner_grant`, `delegation`, `audit_log` (append-only), `session` (step-up timestamp).
+
+**11. Auth, authorization, privacy.** Step-up required for grants, revocations and privileged actions. Audit rows carry actor, action, target, timestamp and reason; they contain no secrets.
+
+**12. Notifications, audit.** Owner is notified of new delegations and privileged actions by another actor. Audit and access history are append-only at the database grant level.
+
+**13. Idempotency, concurrency, abuse control.** Delegation creation takes an idempotency key; revocation is immediate; repeated failed step-up attempts are rate-limited and alerted.
+
+**14. Dependencies and providers.** ADM-001, ADM-003, ID-003, CMP-008.
+
+**15. Disposition.** CORE / R1.
+
+**16. Acceptance criteria.** A delegate cannot escalate their own grant; revoked grants fail on the next request; privileged actions without fresh step-up are rejected; audit rows cannot be updated or deleted by any role, including owner.
+
+**17. Evidence.** `ADM-005-*` (7 assertions) — specified, not executed (no code exists).
 
 ---
 
