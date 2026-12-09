@@ -62,6 +62,9 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
   String apiAssetId = '';
   String apiAssetKey = 'flutter-media-${DateTime.now().microsecondsSinceEpoch}';
   bool privateApiAccess = false;
+  String apiReservationId = '';
+  String apiReservationKey = 'flutter-reserve-${DateTime.now().microsecondsSinceEpoch}';
+  String apiReservationStatus = 'No inventory hold requested.';
   String lastMessageId = 'message-online-1';
   String pendingMessage = '';
   final Set<String> seenMessages = {'seed-0'};
@@ -395,6 +398,32 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
     });
   });
 
+  Future<void> reserveStockFromApi() => withApi((client) async {
+    final result = await client.reserveInventory(
+      productId: 'PRODUCT-A',
+      variantId: 'VARIANT-A-LAST',
+      quantity: 1,
+      idempotencyKey: apiReservationKey,
+    );
+    if (!mounted) return;
+    setState(() {
+      apiReservationId = result['reservationId'].toString();
+      apiReservationStatus = 'Reservation $apiReservationId · ${result['status']} · expires ${result['expiresAt']} · remaining stock ${result['availableStock']} · duplicate ${result['duplicate']}';
+      apiStatus = 'TASK-10 inventory hold committed by PostgreSQL.';
+      notice = 'TASK-10 one-unit synthetic stock hold committed; no order or payment was created.';
+    });
+  });
+
+  Future<void> releaseStockFromApi() => withApi((client) async {
+    final result = await client.releaseInventory(apiReservationId);
+    if (!mounted) return;
+    setState(() {
+      apiReservationStatus = 'Reservation ${result['reservationId']} · ${result['status']} · available stock ${result['availableStock']} · duplicate ${result['duplicate']}';
+      apiStatus = 'TASK-10 inventory hold release confirmed by PostgreSQL.';
+      notice = 'TASK-10 inventory hold released; no order or payment was created.';
+    });
+  });
+
   Future<void> loadPrivateResourceFromApi() => withApi((client) async {
     final result = await client.getPrivateResource('user-b', 'PRIVATE-B');
     if (!mounted) return;
@@ -630,9 +659,15 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText(apiStatus),
               ]),
               taskCard('TASK-10', 'Atomic inventory reservation under contention', [
-                taskText('Current API only reads catalogue stock; the reservation endpoint and contention regression are not implemented yet.'),
-                taskText('No reservation request is sent by this POC. Inventory stock is read-only until the reservation contract and transactional test are implemented.'),
-                taskText(apiListing == null ? 'Load PRODUCT-A in TASK-09 to view canonical server stock.' : 'Server stock: ${(apiListing!['variants'] as List<dynamic>? ?? []).map((variant) { final item = variant as Map<String, dynamic>; return '${item['variantId']}: ${item['availableStock']}'; }).join(' · ')}. No mobile reservation endpoint is exposed in this POC.'),
+                taskText('POC-only stock hold: one unit for 15 minutes. Expired holds are reclaimed on the next reservation attempt for that variant. Manual release is supported; no order or payment is created.'),
+                taskText(apiListing == null ? 'Load PRODUCT-A in TASK-09 to view canonical server stock.' : 'Server stock: ${(apiListing!['variants'] as List<dynamic>? ?? []).map((variant) { final item = variant as Map<String, dynamic>; return '${item['variantId']}: ${item['availableStock']}'; }).join(' · ')}'),
+                Wrap(children: [
+                  action('Reserve one unit via API', reserveStockFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Replay same reservation key', reserveStockFromApi, enabled: !apiBusy && apiReservationId.isNotEmpty),
+                  action('Release inventory hold', releaseStockFromApi, enabled: !apiBusy && apiReservationId.isNotEmpty),
+                  action('New reservation key', () => setState(() { apiReservationKey = 'flutter-reserve-${DateTime.now().microsecondsSinceEpoch}'; apiReservationId = ''; apiReservationStatus = 'Ready for a new inventory hold.'; })),
+                ]),
+                taskText(apiReservationStatus),
               ]),
               taskCard('TASK-11', 'Permission denial and revoked access', [
                 taskText('Local mock RESOURCE-A visibility: ${privateAccess ? 'available' : 'revoked / hidden'} · API access: ${privateApiAccess ? 'granted' : 'not checked / revoked'}'),
