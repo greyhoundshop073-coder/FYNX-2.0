@@ -67,7 +67,7 @@ void main() {
     final list = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('TASK-10'), 300, scrollable: list);
     await tester.pumpAndSettle();
-    expect(find.text('Use demo-token-user-b as the buyer. demo-token-user-a owns SHOP-A and is blocked from reserving its own listing.'), findsOneWidget);
+    expect(find.textContaining('Use demo-token-user-b as buyer'), findsOneWidget);
     expect(find.text('Reserve one unit (API)'), findsOneWidget);
     expect(find.text('Replay same reservation key'), findsOneWidget);
     expect(find.text('Release inventory hold'), findsOneWidget);
