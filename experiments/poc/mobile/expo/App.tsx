@@ -131,6 +131,31 @@ export default function App() {
     }
   };
 
+  const verifyApiSession = async () => {
+    setApiProfileBusy(true);
+    setApiProfileStatus("Validating the synthetic session with the backend...");
+    try {
+      const profile = await getOwnProfile(apiBaseUrl, apiSessionToken);
+      setSession("active");
+      setActiveIdentity(profile.userId.replace(/^user-/, "USER-"));
+      setApiProfileUserId(profile.userId);
+      setApiProfileUpdatedAt(profile.updatedAt);
+      setApiProfileStatus(`Session accepted by backend · ${profile.userId}`);
+      setNotice("TASK-01 session validation succeeded against the authenticated backend.");
+    } catch (error) {
+      const message = error instanceof ProfileApiError
+        ? error.message
+        : "Backend session validation failed.";
+      const requestId = error instanceof ProfileApiError ? error.requestId : undefined;
+      setSession("expired");
+      setPrivateAccess(false);
+      setApiProfileStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("TASK-01 backend session validation failed; private content remains unavailable.");
+    } finally {
+      setApiProfileBusy(false);
+    }
+  };
+
   const saveProfileToApi = async () => {
     setApiProfileBusy(true);
     setApiProfileStatus("Saving profile through the authenticated API...");
@@ -180,10 +205,11 @@ export default function App() {
       <TaskCard id="TASK-01" title="Sign in and recover session">
         <Text style={textStyle}>Server session state: {session} · fixture {fixtures.sessions.valid}</Text>
         <View style={styles.actions}>
-          <Action label="Sign in as USER-A" onPress={() => { setSession("active"); setNotice("Mock server accepted SESSION-VALID."); }} />
-          <Action label="Apply expired session" onPress={() => { setSession("expired"); setNotice("Expired session rejected; re-authentication required."); }} />
-          <Action label="Revoke session" onPress={() => { setSession("revoked"); setPrivateAccess(false); setNotice("Session revoked; private cached content cleared."); }} />
-          <Action label="Sign out" onPress={() => { setSession("signed-out"); setPrivateAccess(false); setNotice("Signed out; private cached content cleared."); }} />
+          <Action label="Simulate local sign-in" onPress={() => { setSession("active"); setNotice("Local session mock activated; this does not authenticate with the backend."); }} />
+          <Action label="Validate API session" onPress={verifyApiSession} disabled={apiProfileBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Simulate expired session" onPress={() => { setSession("expired"); setPrivateAccess(false); setNotice("Local expired-session scenario selected."); }} />
+          <Action label="Simulate session revocation" onPress={() => { setSession("revoked"); setPrivateAccess(false); setNotice("Local revoked-session scenario selected."); }} />
+          <Action label="Simulate sign-out" onPress={() => { setSession("signed-out"); setPrivateAccess(false); setNotice("Local sign-out scenario selected."); }} />
         </View>
       </TaskCard>
 
