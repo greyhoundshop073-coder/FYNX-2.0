@@ -57,8 +57,8 @@ void main() {
     await tester.tap(find.text('Repeat publish tap'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Audience: Followers · canonical post status: accepted'), findsOneWidget);
-    expect(find.text('Last publish outcome: duplicate suppressed'), findsOneWidget);
+    expect(find.text('Local mock audience: Followers · local mock status: accepted'), findsOneWidget);
+    expect(find.text('Last local mock outcome: duplicate suppressed'), findsOneWidget);
   });
   testWidgets('Feed Performance Lab lazily builds the canonical 300-entry feed', (tester) async {
     final fixture = await loadCanonicalFeedFixture(tester);
