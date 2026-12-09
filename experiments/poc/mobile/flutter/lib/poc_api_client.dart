@@ -166,5 +166,84 @@ class PocApiClient {
         query: {'afterId': '$afterId', 'limit': '$limit'},
       );
 
+  Future<Map<String, dynamic>> listActingIdentities() =>
+      _request('GET', '/poc/acting-identities');
+
+  Future<Map<String, dynamic>> selectPersonalIdentity() =>
+      _request('POST', '/poc/acting-identity', body: {'type': 'personal'});
+
+  Future<Map<String, dynamic>> selectShopIdentity(String shopId) =>
+      _request(
+        'POST',
+        '/poc/acting-identity',
+        body: {'type': 'shop', 'shopId': shopId},
+      );
+
+  Future<Map<String, dynamic>> readOwnerSetting(String shopId, String settingKey) =>
+      _request(
+        'GET',
+        '/poc/shops/${Uri.encodeComponent(shopId)}/settings/${Uri.encodeComponent(settingKey)}',
+      );
+
+  Future<Map<String, dynamic>> getMarketplaceListing(String productId) =>
+      _request(
+        'GET',
+        '/poc/marketplace/listings/${Uri.encodeComponent(productId)}',
+      );
+
+  Future<Map<String, dynamic>> getPrivateResource(String ownerId, String resourceId) =>
+      _request(
+        'GET',
+        '/poc/users/${Uri.encodeComponent(ownerId)}/private/${Uri.encodeComponent(resourceId)}',
+      );
+
+  Future<Map<String, dynamic>> authorizePrivateSubscription(String ownerId, String resourceId) =>
+      _request(
+        'GET',
+        '/poc/users/${Uri.encodeComponent(ownerId)}/private/${Uri.encodeComponent(resourceId)}/subscription/authorize',
+      );
+
+  Future<Map<String, dynamic>> revokeViewerAccess({
+    required String ownerId,
+    required String resourceId,
+    required String granteeId,
+    required String idempotencyKey,
+  }) =>
+      _request(
+        'POST',
+        '/poc/users/${Uri.encodeComponent(ownerId)}/private/${Uri.encodeComponent(resourceId)}/grants/${Uri.encodeComponent(granteeId)}/revoke',
+        body: {'idempotencyKey': idempotencyKey},
+      );
+
+  Future<Map<String, dynamic>> registerMediaMetadata({
+    required String idempotencyKey,
+    required String mediaType,
+    required int byteSize,
+    required String checksum,
+  }) =>
+      _request(
+        'POST',
+        '/poc/media/assets',
+        body: {
+          'mediaType': mediaType,
+          'byteSize': byteSize,
+          'checksum': checksum,
+        },
+        idempotencyKey: idempotencyKey,
+      );
+
+  Future<Map<String, dynamic>> completeMediaMetadata(String assetId) =>
+      _request(
+        'POST',
+        '/poc/media/assets/${Uri.encodeComponent(assetId)}/complete',
+        body: <String, Object?>{},
+      );
+
+  Future<Map<String, dynamic>> getMediaMetadata(String assetId) =>
+      _request(
+        'GET',
+        '/poc/media/assets/${Uri.encodeComponent(assetId)}',
+      );
+
   void close() => _httpClient.close(force: true);
 }
