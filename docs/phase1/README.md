@@ -239,4 +239,4 @@ The validator executes 59 document and consistency assertions: 81/81 feature-ID 
 
 It is **not** a product test. No Phase 1 production application code exists, so nothing here proves runtime behaviour; Phase 0 POC code exists on separate evidence branches. Three repository/document checks are EXECUTED; the 54 specified and 32 blocked product/runtime acceptance entries remain unexecuted.
 
-**CI:** [Run 48380202830](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380202830) completed SUCCESS on `appjet` at `80bbfabfe3cf9799d13674d65186e9726903cfa0`: 59 validator checks passed, 0 failed; foundation check passed (14 required documents and 81 feature IDs).
+**CI:** [Run 48380532875](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380532875) completed SUCCESS on `appjet` at `a3345ccb51aeebc185e59f3436b8c56131abfa62`: 59 validator checks passed, 0 failed; foundation check passed (14 required documents and 81 feature IDs).

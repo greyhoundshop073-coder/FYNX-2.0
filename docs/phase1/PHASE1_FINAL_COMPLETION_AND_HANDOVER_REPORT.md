@@ -3,7 +3,7 @@
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Branch:** `appjet` (actual workspace checkout — see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Last CI-verified SHA:** `80bbfabfe3cf9799d13674d65186e9726903cfa0` (see §9; final handover refresh commit is reported separately)
+**Last CI-verified SHA:** `a3345ccb51aeebc185e59f3436b8c56131abfa62` (see §9; final handover refresh commit is reported separately)
 **Prepared by:** Phase 1 Completion Lead (ChatGPT)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
@@ -162,7 +162,7 @@ table, and it survived a passing round-1 validation because no check compared th
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-Run [48380202830](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380202830) completed **SUCCESS** on `appjet` at `80bbfabfe3cf9799d13674d65186e9726903cfa0`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **59 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
+Run [48380532875](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380532875) completed **SUCCESS** on `appjet` at `a3345ccb51aeebc185e59f3436b8c56131abfa62`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **59 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
 
 ---
 
@@ -213,9 +213,9 @@ documentation, and they cannot be closed by further writing.
 | Repository | `greyhoundshop073-coder/FYNX-2.0` |
 | **Primary delivery branch** | `appjet` |
 | Starting SHA | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Last CI-verified HEAD at this report revision** | `80bbfabfe3cf9799d13674d65186e9726903cfa0` |
-| Commit range | `03a76e2..80bbfab` — 45 commits ahead, 0 behind |
-| Latest recorded Phase 1 CI | [Run 48380202830](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380202830) — SUCCESS, 59 passed, 0 failed |
+| **Last CI-verified HEAD at this report revision** | `a3345ccb51aeebc185e59f3436b8c56131abfa62` |
+| Commit range | `03a76e2..a3345cc` — 46 commits ahead, 0 behind |
+| Latest recorded Phase 1 CI | [Run 48380532875](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380532875) — SUCCESS, 59 passed, 0 failed |
 | Visual evidence branch | `phase1/visual-preview-evidence` at `d3bad33e7014389bce2d570756ed369e8f20f6b3` |
 | Visual screenshot run | [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298) — SUCCESS, 10 PNG screenshots |
 | Merge/deployment | No merge to `main`; no production deployment; Phase 2 not authorised |
