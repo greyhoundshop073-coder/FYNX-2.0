@@ -289,7 +289,7 @@ export class MarketplaceService {
          FOR SHARE`,
         [variant.rows[0].seller_shop_id, session.subjectId],
       );
-      if (sellerMembership.rowCount > 0) {
+      if (sellerMembership.rows.length > 0) {
         throw new ForbiddenException('Seller shop members cannot reserve their own listing');
       }
 
