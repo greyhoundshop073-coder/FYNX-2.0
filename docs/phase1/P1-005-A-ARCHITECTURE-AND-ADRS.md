@@ -20,7 +20,7 @@ Every decision below carries a status:
 |---|---|
 | **PROPOSED** | Recommended, argued, but the Project Lead has not accepted it. Phase 2 must not build on it as settled. |
 | **PROPOSED — EVIDENCE-GATED** | Recommended, but an experiment must run first. If the experiment fails, the fallback in the ADR applies. |
-| **CONSTRAINED** | The decision is forced by an earlier owner decision (five tabs, marketplace inside Discover, gated money). Not open for re-litigation. |
+| **CONSTRAINED** | The decision is forced by an earlier owner decision (five tabs, marketplace inside Discover, gated money). Not open for re-litigation. The gated-money boundary is **DEC-020**; every module marked GATED in §3 is gated by that decision, not by implementation preference, and may not be enabled by any later ADR. |
 | **OWNER DECISION REQUIRED** | A commercial or risk choice no engineer may make. Recorded as an OD. |
 
 An ADR is not approval. Writing "PROPOSED" and then implementing it in Phase 2 without the Project Lead's
