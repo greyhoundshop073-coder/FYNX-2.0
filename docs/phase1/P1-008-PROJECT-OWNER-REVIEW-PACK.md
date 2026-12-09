@@ -25,8 +25,8 @@ Twenty-nine documents, all in `docs/phase1/`, plus one correction to a canonical
 
 | Task | Documents | What it establishes |
 | --- | --- | --- |
-| **P1-001** | `README`, `STARTUP-DECLARATION`, `P1-001-RELEASE-SCOPE-MATRIX`, `P1-001-FEATURE-DISPOSITION-DETAIL-A/B/C`, `P1-001-PERSONA-AND-ROLE-MATRIX`, `P1-001-RELEASE-DEPENDENCY-MAP`, `P1-001-MARKET-AND-CURRENCY-DECISION`, `P1-001-OPEN-DECISION-REGISTER` | Release scope for all 79 features; 9 personas and 14 roles; dependency ordering; market/currency recommendation; the open-decision register |
-| **P1-002** | `P1-002-TEMPLATE-AND-CONVENTIONS`, `P1-002-A` … `P1-002-G` | Every one of the 79 Feature Register IDs expanded to the 17-point buildable template |
+| **P1-001** | `README`, `STARTUP-DECLARATION`, `P1-001-RELEASE-SCOPE-MATRIX`, `P1-001-FEATURE-DISPOSITION-DETAIL-A/B/C`, `P1-001-PERSONA-AND-ROLE-MATRIX`, `P1-001-RELEASE-DEPENDENCY-MAP`, `P1-001-MARKET-AND-CURRENCY-DECISION`, `P1-001-OPEN-DECISION-REGISTER` | Release scope for all 81 features; 9 personas and 14 roles; dependency ordering; market/currency recommendation; the open-decision register |
+| **P1-002** | `P1-002-TEMPLATE-AND-CONVENTIONS`, `P1-002-A` … `P1-002-G` | Every one of the 81 Feature Register IDs expanded to the 17-point buildable template |
 | **P1-003** | `P1-003-ROUTE-REGISTRY` | 92 routes with IDs, parentage, entry points, back behaviour, deep links, auth class, restoration rules; 38 route acceptance tests |
 | **P1-004** | `P1-004-A-DESIGN-SYSTEM`, `P1-004-B-SCREEN-SPECIFICATIONS` | Mirror-glass/pearl-white design system; 59 screen specifications |
 | **P1-005** | `P1-005-A-ARCHITECTURE-AND-ADRS`, `P1-005-B-DATA-AND-API-CONTRACTS` | 14 ADRs, module map, ERD/data dictionary, ~70 endpoint contracts, 16 event topics, risk register |
@@ -43,11 +43,11 @@ and no shared contract was changed.
 
 | Disposition | Count | Meaning |
 | --- | --- | --- |
-| **CORE** (R1) | 44 | Ships in Release 1 with no external gate |
+| **CORE** (R1) | 62 | Ships in Release 1 with no external gate |
 | **GATED** | 12 | Built to the gate, disabled until a named approval exists |
-| **LATER** | 19 | Designed, deliberately not in R1 |
-| **EXCLUDED** | 4 | Not in the product |
-| **Total** | **79** | Every Feature Register ID accounted for, none silently dropped |
+| **LATER** | 7 | Designed, deliberately not in R1 |
+| **EXCLUDED** | 0 | No register entry is excluded; exclusions are recorded at capability level (§5 of the release matrix) |
+| **Total** | **81** | Every Feature Register ID accounted for, none silently dropped |
 
 **Four things R1 can honestly claim:**
 
@@ -228,7 +228,7 @@ Stated plainly, because a review pack that hides its gaps is not a review pack.
 
 ## 11. Recommendation to the Project Lead
 
-The blueprint is internally consistent: 79 features each trace to a route, an API, a data owner, a control and a
+The blueprint is internally consistent: 81 features each trace to a route, an API, a data owner, a control and a
 test; 92 routes all resolve to a feature with zero orphans; 16 threats each map to a test group. The scope is
 honest about what R1 can and cannot claim, and the gate architecture means a capability cannot quietly appear
 without an owner decision.
@@ -244,7 +244,7 @@ CI would produce test results that cannot be trusted — which is the exact fail
 | # | Item | State |
 | --- | --- | --- |
 | 1 | All eight Phase 1 tasks delivered with documents, not intentions | ✅ |
-| 2 | Release scope covers all 79 Feature Register IDs | ✅ |
+| 2 | Release scope covers all 81 Feature Register IDs | ✅ |
 | 3 | Traceability is bidirectional with zero orphans | ✅ |
 | 4 | Gated features are gated in architecture, not just in prose | ✅ |
 | 5 | Legal questions recorded as questions, with no invented conclusions | ✅ |
