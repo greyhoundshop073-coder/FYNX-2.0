@@ -84,6 +84,7 @@ const REQUIRED_TABLES = [
   'ledger_entries',
   'listings',
   'listing_variants',
+  'inventory_reservations',
 ];
 
 async function freshDatabase(): Promise<void> {
@@ -130,6 +131,7 @@ async function domainRouting(): Promise<void> {
   check('outbox delivery tables land in the messaging schema', await tableExists(schemas.messaging, 'outbox_deliveries'));
   check('ledger tables land in the ledger schema', await tableExists(schemas.ledger, 'ledger_entries'));
   check('marketplace tables land in the marketplace schema', await tableExists(schemas.marketplace, 'listing_variants'));
+  check('inventory reservation table lands in the marketplace schema', await tableExists(schemas.marketplace, 'inventory_reservations'));
   check('session tables land in the public schema', await tableExists(schemas.public, 'fynx_poc_sessions'));
   check('migration ledger lands in the requested schema', await tableExists(schemas.public, 'fynx_poc_schema_migrations'));
 
