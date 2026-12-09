@@ -670,3 +670,18 @@ Current PR #17 head at this checkpoint: `cb0b24720cdfb04a2fb62c0879e5d97d476e995
 ### Acceptance boundary
 
 Expo and Flutter now have API-connected POC source paths for the same initial task set, but their API contract tests and CI builds do not prove physical-device behavior. TASK-04 still lacks actual file upload/storage; TASK-06 lacks live WebSocket delivery, presence, receipts, attachments and complete offline recovery; TASK-05 audience semantics remain local; TASK-10 has no mobile reservation endpoint; TASK-11 has no live subscription lifecycle. Physical OPPO A5 execution, screenshots, accessibility and performance evidence remain open. P0-004 and Phase 0 remain open.
+
+
+---
+
+## 23. TASK-10 evidence correction — 2026-12-09
+
+A review of the actual backend test files and workflow steps found that the mobile TASK-10 cards previously described a “40 concurrent attempts against one unit” reservation test, but no corresponding inventory-reservation test or mobile reservation endpoint exists in the current POC source. That statement was unsupported and has been removed from both Expo and Flutter task UIs.
+
+Current verified boundary:
+- TASK-09 exposes canonical product variants and current stock.
+- The mobile clients can read and display that stock.
+- No API currently reserves/decrements inventory or releases a reservation.
+- The existing PostgreSQL concurrency, idempotency, ledger and queue tests are not evidence of inventory reservation.
+
+TASK-10 remains open until an explicit POC reservation contract, transaction/locking behavior, idempotency semantics, rollback/release behavior and a real concurrent regression suite are implemented and run. Do not mark inventory reservation complete based on the current catalogue read API.
