@@ -3,7 +3,7 @@
 **Task:** FYNX-P1-001 — Final product scope and Release 1 matrix
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Status:** DONE — awaiting Project Lead review
-**Branch:** `phase1/blueprint-execution`
+**Branch:** `appjet` — the actual workspace checkout (the intended `phase1/blueprint-execution` cannot be selected from the workspace; see QF-06 in `QUALITY-FINDINGS-CLOSURE-REPORT.md`)
 **Executed by:** AppJet (primary executor)
 **Accountable for acceptance:** Project Lead (ChatGPT); final scope approval: Project Owner (FYNX Owner)
 **Basis:** `docs/FYNX_FEATURE_REGISTER.md` (81 IDs — corrected in the baseline reconciliation, see `APPJET_EXECUTION_RECONCILIATION_REPORT.md`), `docs/FYNX_2.0_MASTER_SPECIFICATION.md`, five-tab navigation decision, `docs/FYNX_OLD_RULES_ADOPTION_REGISTER.md`, `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`, `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`, Phase 0 POC evidence, and the Phase 1 assignment.

@@ -5,7 +5,7 @@
 **Primary executor:** AppJet
 **Project Lead:** ChatGPT
 **Project Owner:** FYNX Owner
-**Intended working branch:** `phase1/blueprint-execution`
+**Working branch:** `appjet` (actual checkout). The intended `phase1/blueprint-execution` cannot be selected from the workspace — a branch-selector control only the Project Owner operates.
 **Repository:** `greyhoundshop073-coder/FYNX-2.0`
 **Actual delivery branch:** `appjet` — see gap **G-06** in §5. The workspace checkout is
 pinned to `appjet`, so every Phase 1 commit landed there. The dedicated Phase 1 branch
@@ -32,7 +32,7 @@ The phase decision is recorded here as instructed by the Project Owner. It is **
 recorded as a new `DEC-nnn` entry in `docs/FYNX_DECISION_LOG.md`, because that log is
 owned by the Project Lead and AppJet does not author decision-log entries on the
 Project Owner's behalf. The required decision-log update is tracked as open item
-**G-01** in `P1-001-OPEN-OWNER-DECISION-REGISTER.md`.
+**G-01** in `P1-001-OPEN-DECISION-REGISTER.md`.
 
 ---
 
@@ -47,9 +47,9 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | [`P1-001-FEATURE-DISPOSITION-DETAIL-C.md`](P1-001-FEATURE-DISPOSITION-DETAIL-C.md) | Per-feature disposition detail — Platform, Safety, Admin, Business, Compliance (29 IDs) |
 | [`P1-001-PERSONA-AND-ROLE-MATRIX.md`](P1-001-PERSONA-AND-ROLE-MATRIX.md) | Personas, platform roles, permission model, staff roles |
 | [`P1-001-RELEASE-DEPENDENCY-MAP.md`](P1-001-RELEASE-DEPENDENCY-MAP.md) | Feature dependency graph, critical path, gated-capability blockers |
-| [`P1-001-MARKET-AND-CURRENCY-DECISION-RECORD.md`](P1-001-MARKET-AND-CURRENCY-DECISION-RECORD.md) | Launch market, currency, locale and provider questions with evidence and recommendation |
-| [`P1-001-OPEN-OWNER-DECISION-REGISTER.md`](P1-001-OPEN-OWNER-DECISION-REGISTER.md) | Every unresolved owner-level decision, options, recommendation, decision owner |
-| [`P1-STARTUP-DECLARATION.md`](P1-STARTUP-DECLARATION.md) | GOV-001 startup declaration for this execution session |
+| [`P1-001-MARKET-AND-CURRENCY-DECISION.md`](P1-001-MARKET-AND-CURRENCY-DECISION.md) | Launch market, currency, locale and provider questions with evidence and recommendation |
+| [`P1-001-OPEN-DECISION-REGISTER.md`](P1-001-OPEN-DECISION-REGISTER.md) | Every unresolved owner-level decision, options, recommendation, decision owner |
+| [`STARTUP-DECLARATION.md`](STARTUP-DECLARATION.md) | GOV-001 startup declaration for this execution session |
 
 ### P1-002 — Feature-by-feature buildable specifications
 | Document | Contents |
