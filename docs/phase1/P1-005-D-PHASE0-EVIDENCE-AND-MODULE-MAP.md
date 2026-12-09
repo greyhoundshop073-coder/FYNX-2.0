@@ -175,8 +175,11 @@ specification and carries no device result. It is not presented as measured desi
 | ADR-013 | Observability | **NOT SUPPORTED** | none | No log/metric/trace/alert experiment |
 | ADR-014 | CI/CD and release controls | **PARTIALLY SUPPORTED** | E4, E6: multi-job workflow with service containers; retained failure history | No artifact signing, environment promotion or rollback gate |
 
-**Score: 3 supported, 5 partially supported, 6 not supported.** ADR-002's move from "no evidence" to
-"supported" is the single largest change this document makes, and it is grounded in E1/E2/E4, not in preference.
+**Score: 4 supported, 4 partially supported, 6 not supported** (14 ADRs). This sentence previously read
+"3 supported, 5 partially supported", which contradicted this table by one ADR: ADR-010 is supported, not partial.
+The table was right and the sentence was wrong; the arithmetic is now stated correctly and the validator compares
+the sentence against the table. ADR-002's move from "no evidence" to "supported" is the single largest change
+this document makes, and it is grounded in E1/E2/E4, not in preference.
 
 ---
 
