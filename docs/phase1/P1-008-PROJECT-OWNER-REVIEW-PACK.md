@@ -24,7 +24,7 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004, P1
 | **P1-002** Feature specifications | **DONE** | All 81 Feature Register IDs expanded across P1-002-A…G using the 17-point specification template |
 | **P1-003** Navigation and routes | **DONE** | 143 canonical routes; route parentage, entry points, auth, Back, deep links and state restoration; admin routes now carry explicit feature-owner metadata |
 | **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 written screen specifications; per-screen role/auth, actions, data source, accessibility and Back addendum; five tab-level static preview surfaces and 10 rendered screenshots. No 59-screen native rendering, hardware or screen-reader acceptance |
-| **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts, module map and Phase 0 evidence reconciliation. Evidence score: 3 supported, 5 partially supported, 6 not supported; no ADR is marked approved |
+| **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts and module map. Later Phase 0 POC runs add partial worker, search/queue, migration and observability evidence. Evidence score: 3 supported, 8 partially supported, 3 not supported; no ADR is approved |
 | **P1-006** Security and compliance | **DONE** | 16 threats, trust boundaries, data classification, retention/deletion baseline, AI governance, provider register, 12 gated capabilities and LQ-01…LQ-10 legal questions |
 | **P1-007** Feature/route traceability and tests | **PARTIAL** | 81 complete feature rows; 143 route IDs; 142 feature-owned plus documented `SHR-001` exception; all feature-route references resolve and agree with route ownership. 61 document/consistency assertions pass in CI; no product acceptance test has executed |
 | **P1-008** Owner review pack | **DONE** | This pack is prepared for Project Owner review; it does not constitute acceptance |
@@ -53,20 +53,20 @@ The authoritative decision descriptions are in `P1-005-A-ARCHITECTURE-AND-ADRS.m
 |---|---|---|---|
 | ADR-001 | Mobile framework and toolchain | **NOT SUPPORTED** | Expo/React Native vs Flutter parity, native modules, deep links, accessibility and device/performance evidence remain open |
 | ADR-002 | Backend framework and modular boundaries | **PARTIALLY SUPPORTED** | NestJS + PostgreSQL + Redis POC ran; it does not validate the proposed Fastify + Zod + Drizzle stack or compare it directly |
-| ADR-003 | Worker and background-job design | **PARTIALLY SUPPORTED** | Outbox/job tables exist; crash recovery and at-least-once delivery experiment is missing |
+| ADR-003 | Worker and background-job design | **PARTIALLY SUPPORTED** | Outbox claim/retry/lease recovery, crash-window idempotency, heartbeat, poison handling, replay and retention are tested; production alert/capacity evidence remains open |
 | ADR-004 | Database and data ownership | **SUPPORTED** | PostgreSQL 17.6 constraints and contention evidence exist; production sizing and migration tooling remain untested |
 | ADR-005 | Module dependencies and cross-module access | **SUPPORTED** | 15-module dependency map and 32 forbidden-edge checks are documented; enforcement in application code remains a Phase 2 task |
 | ADR-006 | API conventions and versioning | **PARTIALLY SUPPORTED** | Versioned POC routes exist; public contract tests remain absent |
 | ADR-007 | Realtime messaging and event delivery | **PARTIALLY SUPPORTED** | Persistence, membership authorization, idempotency and cursor catch-up evidence exists; WebSocket, push and multi-device sync remain untested |
 | ADR-008 | Media upload, storage, processing and deletion | **NOT SUPPORTED** | Media was simulated; signed upload, processing and deletion were not exercised |
-| ADR-009 | Search, cache, queue and notification architecture | **NOT SUPPORTED** | No complete index/cache/notification experiment is evidenced |
+| ADR-009 | Search, cache, queue and notification architecture | **PARTIALLY SUPPORTED** | Marketplace trigram search, outbox queue, Redis rate-limit counters and recipient-scoped notification targets exist; universal search, product cache/presence and push delivery remain open |
 | ADR-010 | Authentication, authorization and sessions | **STRONGLY SUPPORTED** | POC evidence includes the fixed TOCTOU defect; sliding idle timeout and production key custody remain open |
-| ADR-011 | Migration, rollback, backup and recovery | **NOT SUPPORTED** | No backup/restore or rollback rehearsal |
+| ADR-011 | Migration, rollback, backup and recovery | **PARTIALLY SUPPORTED** | Selected migrations and upgrade paths are exercised; full module coverage, rollback and backup/restore drills remain open |
 | ADR-012 | Deployment environments and secrets | **NOT SUPPORTED** | No environment/secret-management experiment |
-| ADR-013 | Observability: logs, metrics, traces, audit, alerting | **NOT SUPPORTED** | No full observability experiment |
+| ADR-013 | Observability: logs, metrics, traces, audit, alerting | **PARTIALLY SUPPORTED** | Structured request-ID logging, safe errors and dead-letter operations exist; metrics, traces, alert delivery and SLO dashboards remain open |
 | ADR-014 | CI/CD, artifacts and release controls | **PARTIALLY SUPPORTED** | Multi-job CI with real service containers exists on POC evidence branches; signing, promotion and rollback controls remain untested |
 
-**Evidence score:** 3 supported (ADR-004, ADR-005, ADR-010), 5 partially supported (ADR-002, ADR-003, ADR-006, ADR-007, ADR-014), 6 not supported (ADR-001, ADR-008, ADR-009, ADR-011, ADR-012, ADR-013). No ADR is approved. The NestJS POC must not be represented as proof that Fastify/Drizzle was tested.
+**Evidence score:** 3 supported (ADR-004, ADR-005, ADR-010), 8 partially supported (ADR-002, ADR-003, ADR-006, ADR-007, ADR-009, ADR-011, ADR-013, ADR-014), 3 not supported (ADR-001, ADR-008, ADR-012). No ADR is approved. The NestJS POC must not be represented as proof that Fastify/Drizzle was tested.
 
 The module dependency map is present and internally checked: 15 modules, 32 forbidden dependency edges, six explicit forbidden-edge rules. This closes the documentation gap OD-A5; code-level enforcement is still future implementation work.
 
@@ -148,7 +148,7 @@ A possible implementation order can be prepared after these gates; it is not app
 ## 10. What is genuinely not done
 
 - **P1-004:** 59 written specifications are complete; five tab surfaces have static screenshots. The remaining native 59-screen/critical-journey rendering, human visual review, OPPO A5 measurement, screen-reader pass and OD-39 dark-theme decision remain open.
-- **P1-005:** architecture blueprint and module map exist; 3 ADRs are supported, 5 partial, 6 unsupported. Mobile framework, backend stack selection, worker recovery, media, search/notification, migrations, secrets and observability gaps remain.
+- **P1-005:** architecture blueprint and module map exist; 3 ADRs are supported, 8 partial, 3 unsupported. Mobile framework measurements, backend stack selection, complete search/cache/push, media pipeline, backup/restore, secrets and full observability remain open.
 - **P1-007:** 81 feature rows and 143 routes reconcile; 61 document/consistency assertions pass in CI. Of 89 test entries, 3 repository-level checks are executed, 54 are specified and 32 are blocked. **Zero product/runtime acceptance tests have executed.**
 - No native production application is implemented in Phase 1.
 - No physical OPPO A5 CPH2727 validation or screen-reader pass has occurred.
@@ -167,7 +167,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-004, P1-0
 | All 143 route IDs are inventoried; 142 feature-owned and one documented exception | **MET** |
 | All 59 screen specifications have normative completion rows | **MET** |
 | Visual screenshot evidence is recorded with limitations | **MET** — five tab surfaces only |
-| Architecture evidence and ADR gaps are stated accurately | **MET** — 3/5/6 evidence score; no ADR approved |
+| Architecture evidence and ADR gaps are stated accurately | **MET** — 3/8/3 evidence score; no ADR approved |
 | Security/compliance gates and external approvals are identified | **MET** |
 | Product/runtime acceptance tests pass | **NOT MET** — zero executed |
 | P1-004, P1-005 and P1-007 are fully closed | **NOT MET** — remain PARTIAL |
@@ -182,7 +182,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-004, P1-0
 2. Feature-by-feature specifications: **MET** (81/81).
 3. Navigation and route contract: **MET** (143 routes; canonical route ownership and traceability checks pass).
 4. Screen specifications and design system: **PARTIAL** (59 specifications; static preview evidence for five tabs; device/native/accessibility gaps remain).
-5. Architecture and technical blueprint: **PARTIAL** (module map and evidence reconciliation complete; 3/5/6 ADR evidence score; approvals/gaps remain).
+5. Architecture and technical blueprint: **PARTIAL** (module map and evidence reconciliation complete; 3/8/3 ADR evidence score; approvals/gaps remain).
 6. Security, privacy and compliance blueprint: **MET as a specification**; no legal/provider approval claimed.
 7. Feature/route validation and test blueprint: **PARTIAL** (59 documentation checks pass; zero product acceptance tests executed).
 8. Final handover and Owner review pack: **PREPARED**; Owner acceptance still outstanding.
