@@ -407,8 +407,8 @@ The bearer token is entered in the POC UI and held in memory only; it is not per
 
 ### Exact-head CI status
 
-- Expo push Run #311 / `48232837626` and PR-event Run #312 / `48232845423` include the current TASK-01/TASK-03 client changes. Their Expo jobs completed SUCCESS, including TypeScript typecheck and Android JavaScript bundle export. Native Android/iOS build jobs were skipped by the normal PR-event workflow condition and are not claimed as new native proof.
-- Backend push Run #108 / `48232702409` and PR-event Run #110 / `48232845427` were triggered for the client integration regression additions. The TASK-03 PostgreSQL profile integration step is part of these runs; Run #110 was still in progress when this section was prepared. No pass is claimed for the new cross-layer client test until that step completes.
+- Expo push Run #311 / `48232837626` and PR-event Run #312 / `48232845423` include the current TASK-01/TASK-03 client changes. Their Expo jobs completed SUCCESS, including TypeScript typecheck and Android JavaScript bundle export. In PR-event Run #312, the backend, Flutter, Expo and PostgreSQL/Redis jobs all completed SUCCESS. Native Android/iOS build jobs were skipped by the normal PR-event workflow condition and are not claimed as new native proof.
+- Backend push Run #108 / `48232702409` and PR-event Run #110 / `48232845427` were triggered for the client integration regression additions. In PR-event Run #110, the exact step “PostgreSQL authenticated TASK-03 profile API persistence and authorization tests” completed SUCCESS. That suite includes the new Expo client GET/PATCH/GET persistence test and expired-token typed-401 test. Run #110's later unrelated backend checks were still in progress when this update was prepared; no overall workflow PASS is claimed yet.
 - The earlier Expo Run #305 / `48232437378` failed at typecheck because the first URL-regex edit was incorrectly escaped. The defect was fixed in commit `3ecc461f870f7534cc0bc8e5cc10b7b891d82fca`; current-head Expo typecheck and export are green in Runs #311/#312.
 
 ### Acceptance boundary
