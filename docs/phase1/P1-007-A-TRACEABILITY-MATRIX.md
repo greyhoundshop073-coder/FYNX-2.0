@@ -191,6 +191,8 @@ for ever flipping a money gate.
 | ADM-001 Admin console and roles | Admin rules | Admin → operate | `ADM-01` | `GET /v1/admin/overview` | `admin`.role | T-04; 2FA mandatory; audit | `ADM-001-*` (6) | `SPECIFIED` |
 | ADM-002 User and content administration | Admin rules | Admin → manage | `ADM-04` | `POST /v1/admin/users/:id/action` | `admin` | Two-person approval; audit row | `ADM-002-*` (6) | `SPECIFIED` |
 | ADM-003 Audit log and privileged actions | Admin rules | Admin → accountable | `ADM-06` | `GET /v1/admin/audit` | `admin`.audit_log | Append-only DB grant; 24m retention | `ADM-003-*` (7) | `SPECIFIED` |
+| ADM-004 Private Owner console | Admin rules | Owner → oversee | `ADM-02` | `GET /v1/owner/overview` | `owner` grant only | Step-up; staff 403; gated financial panels (LQ-05) | `ADM-004-*` (7) | `SPECIFIED` |
+| ADM-005 Owner authority and access history | Admin rules | Owner → delegate | `ADM-02` | `POST /v1/owner/delegations` | `owner` grant only | Step-up; no self-escalation; immutable audit | `ADM-005-*` (7) | `SPECIFIED` |
 | BIZ-001 Business profiles and teams | Master spec §Business | Business owner → organise | `BUS-01`, `BUS-02` | `POST /v1/businesses` | `business`.business, member | Role within business scoped | `BIZ-001-*` (5) | `SPECIFIED` |
 | BIZ-002 Business analytics | Master spec §Business | Business owner → measure | `BUS-03` | `GET /v1/business/analytics` | `analytics`.event | C5 aggregation; no individual exposure | `BIZ-002-*` (4) | `SPECIFIED` |
 | CMP-001 Terms and privacy acceptance | Compliance rules | All → consent | `AUTH-01`, `GLO-01` | `POST /v1/consent` | `compliance`.consent | Versioned record | `CMP-001-*` (4) | `SPECIFIED` |
@@ -219,7 +221,7 @@ for ever flipping a money gate.
 | `MSG-*` | 7 | MSG-001..006, MKT-006 | 0 |
 | `ME-*` | 14 | ID-002, ID-003, WAL-001..003, AI-005, NTF-003, CMP-002..004 | 0 |
 | `GLO-*` | 8 | CMP-001, CMP-004..009, SOC-007, SAF-001 | 0 |
-| `ADM-*` | 7 | ADM-001..003, SAF-001..003 | 0 |
+| `ADM-*` | 9 | ADM-001..005, SAF-001..003 | 0 |
 | `SHR-*` | 4 | ID-002, SOC-004, MKT-003, SOC-001 | 0 |
 | **Total** | **92** | **79 features** | **0** |
 
