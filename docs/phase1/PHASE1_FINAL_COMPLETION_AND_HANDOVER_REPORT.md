@@ -32,7 +32,7 @@ conditions. It did not invent any measured value, Owner approval or CI result.
 | **P1-001** | Product scope and Release 1 matrix | **DONE** | `P1-001-RELEASE-SCOPE-MATRIX.md` (81 rows = 81 register IDs; 62 CORE / 12 GATED / 7 LATER; 0 missing, 0 duplicate), `P1-001-FEATURE-DISPOSITION-DETAIL-A/B/C.md` (union 81), `P1-001-PERSONA-AND-ROLE-MATRIX.md`, `P1-001-RELEASE-DEPENDENCY-MAP.md`, `P1-001-MARKET-AND-CURRENCY-DECISION.md`, `P1-001-OPEN-DECISION-REGISTER.md` (31 open) |
 | **P1-002** | Feature-by-feature buildable specifications | **DONE** | `P1-002-A…G` — union covers all 81 IDs, 0 missing |
 | **P1-003** | Route and navigation contract | **DONE** | `P1-003-ROUTE-REGISTRY.md` — 143 routes, 11 prefixes, 142 feature-owned + `SHR-001` declared exception; deep links, back matrix, state restoration |
-| **P1-004** | Screen specifications and design system | **PARTIAL** | `P1-004-A`, `P1-004-B` (59 screens) + **new** `P1-004-C-DESIGN-RECONCILIATION.md`. Partial because no rendered preview, no device measurement, no screen-reader pass, dark theme unapproved (OD-39) |
+| **P1-004** | Screen specifications and design system | **PARTIAL** | `P1-004-A`, `P1-004-B` (59 screens), **new** `P1-004-C-DESIGN-RECONCILIATION.md` and **new** `P1-004-D-SCREEN-COMPLETION-ADDENDUM.md` (normative per-screen role/auth, actions, data source, a11y, Back for all 59 — machine-checked). Partial only because no rendered preview, no device measurement, no screen-reader pass, dark theme unapproved (OD-39) |
 | **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology) + **new** `P1-005-C-ARCHITECTURE-RECONCILIATION.md`. Partial because 2 ADRs are evidence-gated, module map missing (OD-A5), Phase 0 POC evidence absent (OD-A2) |
 | **P1-006** | Security, privacy, safety, compliance | **DONE** | `P1-006-A` (16 threats, data inventory), `P1-006-B` (12 vendor classes, none approved; 8 gated capabilities), `P1-006-SECURITY-PRIVACY-COMPLIANCE.md`. No legal or regulatory approval claimed |
 | **P1-007** | Traceability and test blueprint | **PARTIAL** | `P1-007-A` (81 IDs, full chain), `P1-007-B` (89 test entries) + **new** `P1-007-C-TRACEABILITY-CLOSURE.md`. Partial because **0 tests EXECUTED**; 32 BLOCKED, 3 NOT RUN, 54 SPECIFIED, 0 WAIVED |
@@ -110,6 +110,7 @@ Run against the delivered tree on `appjet`.
 | 8 | contrast computation over the real palette (12 pairs, WCAG 2.2 formula) | 10 PASS, **2 FAIL** → both corrected (§3.2 B1, B2) | 0 |
 | 9 | `gh auth status` | `You are not logged into any GitHub hosts.` | **1** |
 | 10 | `gh workflow run fynx-foundation.yml --ref appjet` | `You are not logged into any GitHub hosts. To log in, run: gh auth login` | **1** |
+| 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator, 32 assertions over the delivered documents) | `checks passed: 32   failed: 0` — `Phase 1 blueprint validation passed.` | **0** |
 
 **No product test was executed, because no product code exists.** Checks 1–8 are document-integrity checks and
 prove internal consistency, not product correctness. They are not presented as product verification.
@@ -156,7 +157,7 @@ Actions UI against `appjet`, or authorise one of the trigger changes in §4 row 
 | 1 | Product scope and Release 1 matrix complete for every feature ID | **MET** | 81/81 |
 | 2 | Every feature expanded into a buildable specification | **MET** | 81/81 across P1-002 A–G |
 | 3 | Canonical route and navigation contract | **MET** | 143 routes, five-tab shell locked |
-| 4 | Screen specifications and design system | **PARTIAL** | Specifications complete; **no rendered visual reference**, no measured tokens, no device validation |
+| 4 | Screen specifications and design system | **PARTIAL** | Specifications complete for all 59 screens, including per-screen role/auth, actions, data source, a11y and Back (`P1-004-D`); **no rendered visual reference**, no measured tokens, no device validation |
 | 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **framework unselected**, module map missing, POC evidence absent |
 | 6 | Security, privacy, safety and compliance baseline | **MET** | 16 threats, 12 vendor classes (none approved), 8 gated capabilities |
 | 7 | Requirements traceability and test blueprint | **PARTIAL** | Chain complete for 81 IDs; **0 tests executed** |

@@ -40,6 +40,19 @@ per-screen class matrix (§5) that states only what varies: entry, back target c
 accessibility class. Every screen is then covered by U-1…U-10 plus one matrix row. This is a deliberate
 deviation from the letter of the canonical template; it is recorded here so the Project Lead can reject it.
 
+**Resolution executed — `P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`.** The deviation above was reviewed and
+superseded by explicit per-screen data. A second measurement of `P1-004-B` against the eleven-field template
+found: `Purpose` on 13 of 59 screens, `Role/auth` 4, `Section order` 42, `Data source` 12, `Actions` 7,
+`Regions` 4, `States` 50, `Layout` 7, `A11y` 13, `Acceptance` 57. The addendum now supplies role/authorization,
+primary actions, data source, accessibility obligations and Back behaviour for **all 59 screens** with values
+specific to each screen — not repeated boilerplate — and is declared normative, with inline text winning on any
+conflict. `scripts/phase1_validate.py` asserts addendum coverage of all 59 IDs, six populated fields per row and
+consistency of the screen count between `P1-004-B` and `P1-004-D` (`screen-addendum-covers-all`,
+`screen-addendum-rows-complete`, `screen-count-consistent`, `screen-spec-links-addendum`).
+
+The residual gap is unchanged and remains honest: these are written specifications. Nothing is rendered,
+measured, screenshotted or screen-reader tested, and no value here is presented as device-verified.
+
 ---
 
 ## 2. Universal screen requirements (binding, U-1 … U-10)
@@ -215,6 +228,7 @@ purchase action while DEC-020 gating stands.
 |---|---|---|
 | Design system specified | DONE | — |
 | 59 screens specified with hierarchy and actions | DONE | — |
+| Per-screen role/auth, actions, data source, a11y and Back for all 59 | DONE — `P1-004-D`, machine-checked | — |
 | Universal requirements binding on every screen | DONE (§2) | — |
 | Contrast verified by computation | DONE (§3), 2 defects corrected | — |
 | **Rendered preview of the design system** | **NOT PRODUCED** | Authorise a narrow design preview build |
