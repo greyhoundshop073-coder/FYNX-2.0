@@ -200,8 +200,12 @@ EXPECTED_EDGES = {
 }
 
 
-def dependency_edges(text: str, heading_re: str) -> dict[str, set[str]]:
-    """Parse a 'module | ... | may depend on ...' table into {module: deps}."""
+def dependency_edges(text: str, heading_re: str, col: int | None = None) -> dict[str, set[str]]:
+    """Parse a 'module | owns tables | may depend on | status' table into {module: deps}.
+
+    `col` selects the dependency column; without it every cell after the first is scanned, which
+    wrongly picks up owned table names that share a module prefix (e.g. `shop_member`).
+    """
     edges: dict[str, set[str]] = {}
     for r in rows_under_heading(text, heading_re):
         if not r or not r[0].startswith("`"):
@@ -209,16 +213,17 @@ def dependency_edges(text: str, heading_re: str) -> dict[str, set[str]]:
         mod = r[0].strip("`").strip()
         if mod not in MODULES:
             continue
+        cells = [r[col]] if col is not None and len(r) > col else r[1:]
         deps: set[str] = set()
-        for cell in r[1:]:
+        for cell in cells:
             deps |= {m for m in re.findall(r"`([a-z]+)`", cell) if m in MODULES}
-            if re.search(r"\bany\b", cell, re.I):
+            if re.search(r"\b(any|everything|all)\b", cell, re.I):
                 deps |= MODULES - {mod}
         edges[mod] = deps
     return edges
 
 
-edge_a = dependency_edges(adr_doc, r"^### *3\.3")
+edge_a = dependency_edges(adr_doc, r"^### *3\.3", col=2)
 check("dependency-edges-complete", len(edge_a) == len(MODULES),
       f"P1-005-A §3.3 covers {len(edge_a)}/{len(MODULES)} modules")
 
@@ -354,8 +359,8 @@ check("readme-cites-p1004d", "P1-004-D" in readme, "README must index the normat
 check("final-cites-p1005d", "P1-005-D" in final, "handover must cite the Phase 0 evidence retrieval")
 check("final-cites-p1004d", "P1-004-D" in final, "handover must cite the normative screen addendum")
 check("od-a5-closed-in-reports",
-      re.search(r"OD-A5[^\n]{0,120}(closed|CLOSED)", readme) is not None
-      and re.search(r"OD-A5[^\n]{0,120}(closed|CLOSED)", final) is not None,
+      all(re.search(r"(OD-A5[^\n]{0,120}(closed|CLOSED)|(closing|closes) OD-A5)", text) is not None
+          for text in (readme, final)),
       "README and handover must record OD-A5 as closed")
 check("evidence-retrieval-stated",
       "eight other branches" in final and "eight branches" in readme,
@@ -381,12 +386,20 @@ for r in rows_under_heading(p1_005_d, r"^## *7\."):
                             else "SUPPORTED")
 adr_score = {s: sum(1 for v in adr_states.values() if v == s)
              for s in ("SUPPORTED", "PARTIALLY SUPPORTED", "NOT SUPPORTED")}
-check("adr-evidence-score", len(adr_states) == 14 and adr_score["SUPPORTED"] == 3
-      and adr_score["PARTIALLY SUPPORTED"] == 5 and adr_score["NOT SUPPORTED"] == 6,
+check("adr-evidence-score", len(adr_states) == 14 and adr_score["SUPPORTED"] == 4
+      and adr_score["PARTIALLY SUPPORTED"] == 4 and adr_score["NOT SUPPORTED"] == 6,
       f"{adr_score} across {len(adr_states)} ADRs")
+score_sentence = re.search(
+    r"\*\*Score:\s*(\d+) supported,\s*(\d+) partially supported,\s*(\d+) not supported", p1_005_d)
+check("adr-score-sentence-matches-table",
+      score_sentence is not None
+      and [int(g) for g in score_sentence.groups()] == [adr_score["SUPPORTED"],
+                                                         adr_score["PARTIALLY SUPPORTED"],
+                                                         adr_score["NOT SUPPORTED"]],
+      f"P1-005-D §7 sentence={score_sentence.groups() if score_sentence else 'missing'} table={list(adr_score.values())}")
 check("adr-score-stated-in-handover",
-      "6 unsupported" in final.lower() and "5 partial" in final.lower(),
-      "handover must state the same ADR evidence score")
+      "6 unsupported" in final.lower() and "4 partial" in final.lower(),
+      "handover must state the same ADR evidence score as the table")
 
 # ------------------------------------- 14. declared totals agree with source data
 state_counts: dict[str, int] = {}

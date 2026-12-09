@@ -173,7 +173,6 @@ previously implied by §3.3 and are **forbidden**. Full layering and rationale: 
 | `wallet` → any business module (L1–L6) | An inbound edge would let an unapproved capability pull regulated state into an active module. Wallet is GATED (DEC-020). | Wallet is a leaf for business logic: it calls only `platform` (audit/outbox) and is read only by `payments`, and only when the gate is open. |
 | any module → `admin` | Privilege inversion: a product code path could invoke privileged actions. | `admin` calls modules; modules never call `admin`. Admin actions are requested through the audited admin surface, never from a feature module. |
 | `orders` / `payments` / `wallet` → `ai` | An AI path must never move money or mutate an order. | `ai` reads `catalogue` only; any AI-suggested action is a proposal the user confirms through the normal orders path. |
-| any module → `admin` | Privilege inversion. | `admin` calls modules; modules never call `admin`. |
 
 **Enforcement is not yet automated.** Until a Phase 2 lint boundary asserts this table, it is a review
 obligation, not an enforced invariant.
