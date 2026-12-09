@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'poc_api_client.dart';
 import 'feed_performance_lab.dart';
 
 void main() => runApp(const FynxPocApp());
@@ -36,6 +37,15 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
   String notice = 'Local deterministic mock only. No network or provider is connected.';
   final List<String> routeStack = ['Home'];
   String bio = 'Synthetic seller and creator account';
+  final TextEditingController profileBioController = TextEditingController(text: 'Synthetic seller and creator account');
+  final TextEditingController apiBaseUrlController = TextEditingController(text: 'http://10.0.2.2:4100');
+  final TextEditingController apiTokenController = TextEditingController();
+  bool apiBusy = false;
+  String apiStatus = 'No backend API connected. Configure the local POC address and synthetic token.';
+  String apiProfileUserId = '';
+  String apiPostId = '';
+  String apiMessageId = '';
+  String apiPostKey = 'flutter-post-${DateTime.now().microsecondsSinceEpoch}';
   String savedBio = 'Synthetic seller and creator account';
   bool profileSaveFails = false;
   String mediaState = 'not selected';
@@ -45,6 +55,8 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
   bool postPublished = false;
   String publishOutcome = 'not published';
   String messageText = 'Hello from USER-A';
+  String apiMessageKey = 'flutter-message-${DateTime.now().microsecondsSinceEpoch}';
+  int serverMessageCount = 0;
   String lastMessageId = 'message-online-1';
   String pendingMessage = '';
   final Set<String> seenMessages = {'seed-0'};
@@ -67,6 +79,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
         fixtures = decoded;
         bio = decoded['users'][0]['bio'] as String;
         savedBio = bio;
+        profileBioController.text = bio;
         fixturesReady = true;
       });
     }).catchError((Object error) {
@@ -129,6 +142,134 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
       });
     }
   }
+
+  @override
+  void dispose() {
+    profileBioController.dispose();
+    apiBaseUrlController.dispose();
+    apiTokenController.dispose();
+    super.dispose();
+  }
+
+  Future<void> withApi(Future<void> Function(PocApiClient client) operation) async {
+    if (apiBusy) return;
+    setState(() => apiBusy = true);
+    PocApiClient? client;
+    try {
+      client = PocApiClient(
+        baseUrl: apiBaseUrlController.text,
+        token: apiTokenController.text,
+      );
+      await operation(client);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          apiStatus = error.toString();
+          notice = 'Backend API did not confirm this action.';
+        });
+      }
+    } finally {
+      client?.close();
+      if (mounted) setState(() => apiBusy = false);
+    }
+  }
+
+  Future<void> validateApiSession() => withApi((client) async {
+    final profile = await client.getProfile();
+    if (!mounted) return;
+    setState(() {
+      session = MockSession.active;
+      apiProfileUserId = profile['userId'] as String;
+      activeIdentity = apiProfileUserId == 'user-a' ? 'USER-A' : apiProfileUserId;
+      apiStatus = 'Backend session accepted · $apiProfileUserId';
+      notice = 'TASK-01 session validated by the backend.';
+    });
+  });
+
+  Future<void> loadProfileFromApi() => withApi((client) async {
+    final profile = await client.getProfile();
+    if (!mounted) return;
+    final loadedBio = profile['bio'] as String;
+    setState(() {
+      bio = loadedBio;
+      savedBio = loadedBio;
+      profileBioController.text = loadedBio;
+      apiProfileUserId = profile['userId'] as String;
+      apiStatus = 'Profile loaded from backend · $apiProfileUserId';
+      notice = 'TASK-03 profile loaded from PostgreSQL-backed API.';
+    });
+  });
+
+  Future<void> saveProfileToApi() => withApi((client) async {
+    final saved = await client.updateProfile(bio);
+    if (!mounted) return;
+    final savedValue = saved['bio'] as String;
+    setState(() {
+      bio = savedValue;
+      savedBio = savedValue;
+      profileBioController.text = savedValue;
+      apiProfileUserId = saved['userId'] as String;
+      apiStatus = 'Server confirmed profile save · $apiProfileUserId';
+      notice = 'TASK-03 profile update was confirmed by the backend.';
+    });
+  });
+
+  Future<void> publishPostToApi() => withApi((client) async {
+    final created = await client.publishPost(apiPostKey, postText);
+    final postId = created['postId'] as String;
+    final confirmed = await client.readPost(postId);
+    if (!mounted) return;
+    setState(() {
+      apiPostId = postId;
+      apiStatus = 'Server-confirmed post ${confirmed['status']} · $postId';
+      notice = 'TASK-05 post was committed and read back from the backend.';
+    });
+  });
+
+  Future<void> sendMessageToApi() => withApi((client) async {
+    final result = await client.sendMessage(
+      conversationId: 'CONVO-A',
+      idempotencyKey: apiMessageKey,
+      body: messageText,
+      contextProductId: productChatContext.isEmpty ? null : 'PRODUCT-A',
+    );
+    final message = result['message'] as Map<String, dynamic>;
+    final messageId = message['id'].toString();
+    if (!mounted) return;
+    setState(() {
+      apiMessageId = messageId;
+      apiStatus = '${result['duplicate'] == true ? 'Duplicate suppressed' : 'Server persisted'} message $messageId';
+      notice = 'TASK-06 message acknowledged by the backend.';
+    });
+    addMessage('server-$messageId', message['body'] as String);
+  });
+
+  Future<void> loadMessagesFromApi() => withApi((client) async {
+    final result = await client.readMessages(conversationId: 'CONVO-A');
+    final serverMessages = result['messages'] as List<dynamic>;
+    if (!mounted) return;
+    for (final item in serverMessages) {
+      final message = item as Map<String, dynamic>;
+      addMessage('server-${message['id']}', message['body'] as String);
+    }
+    setState(() {
+      serverMessageCount = serverMessages.length;
+      apiStatus = 'Loaded $serverMessageCount messages from CONVO-A.';
+      notice = 'TASK-06 history loaded from the backend.';
+    });
+  });
+
+  Future<void> resolveNotificationFromApi() => withApi((client) async {
+    final result = await client.resolveNotificationTarget('notification-a-1');
+    final target = result['target'] as Map<String, dynamic>;
+    if (!mounted) return;
+    setState(() {
+      apiStatus = 'Server target: ${target['type']} · ${target['id']} · ${target['route']}';
+      notice = 'TASK-07 notification target resolved by the backend.';
+    });
+    if (target['type'] == 'conversation') pushRoute('Conversation:CONVO-A');
+    if (target['type'] == 'post') pushRoute('Post:POST-B1');
+  });
 
   Widget action(String label, VoidCallback onPressed, {bool enabled = true, Key? key}) {
     return Padding(
@@ -210,8 +351,9 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
               taskCard('TASK-01', 'Sign in and recover session', [
                 taskText('Server session state: ${session.name} · fixture SESSION-VALID'),
                 Wrap(children: [
-                  action('Sign in as USER-A', () => setState(() { session = MockSession.active; notice = 'Mock server accepted SESSION-VALID.'; })),
-                  action('Apply expired session', () => setState(() { session = MockSession.expired; notice = 'Expired session rejected; re-authentication required.'; })),
+                  action('Sign in as USER-A (local mock)', () => setState(() { session = MockSession.active; notice = 'Local session simulation only; backend authentication not implied.'; })),
+                  action('Validate API session', validateApiSession, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Apply expired session (local mock)', () => setState(() { session = MockSession.expired; notice = 'Local expired-session simulation selected.'; })),
                   action('Revoke session', () => setState(() { session = MockSession.revoked; privateAccess = false; notice = 'Session revoked; private cached content cleared.'; })),
                   action('Sign out', () => setState(() { session = MockSession.signedOut; privateAccess = false; notice = 'Signed out; private cached content cleared.'; })),
                 ]),
@@ -227,12 +369,17 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
               ]),
               taskCard('TASK-03', 'Edit own profile and recover save', [
                 taskText('Only USER-A can edit. Authoritative saved bio: $savedBio'),
-                TextFormField(initialValue: bio, key: const ValueKey('profile-bio'), maxLines: 2, decoration: const InputDecoration(labelText: 'Synthetic profile bio'), onChanged: (value) => setState(() => bio = value)),
+                TextFormField(controller: profileBioController, key: const ValueKey('profile-bio'), maxLines: 2, decoration: const InputDecoration(labelText: 'Synthetic profile bio'), onChanged: (value) => setState(() => bio = value)),
                 const SizedBox(height: 8),
+                TextFormField(controller: apiBaseUrlController, decoration: const InputDecoration(labelText: 'POC API base URL')),
+                TextFormField(controller: apiTokenController, obscureText: true, decoration: const InputDecoration(labelText: 'Synthetic POC bearer token (memory only)')),
                 Wrap(children: [
-                  action(profileSaveFails ? 'Disable save failure' : 'Simulate server failure', () => setState(() => profileSaveFails = !profileSaveFails)),
-                  action('Save profile', saveProfile),
+                  action(profileSaveFails ? 'Disable local mock failure' : 'Simulate local mock failure', () => setState(() => profileSaveFails = !profileSaveFails)),
+                  action('Save local mock profile', saveProfile),
+                  action('Load profile from API', loadProfileFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Save profile to API', saveProfileToApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
                 ]),
+                Semantics(liveRegion: true, child: taskText(apiStatus)),
               ]),
               taskCard('TASK-04', 'Select media, preview and recover upload', [
                 taskText('Valid fixture: MEDIA-A · 420 KB JPEG · $mediaState'),
@@ -265,11 +412,17 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                   action('Publish once', publishPost),
                   action('Repeat publish tap', publishPost),
                 ]),
-                taskText('Audience: $audience · canonical post status: ${postPublished ? 'accepted' : 'draft'}'),
-                taskText('Last publish outcome: $publishOutcome'),
+                taskText('Local mock audience: $audience · local mock status: ${postPublished ? 'accepted' : 'draft'}'),
+                taskText('Last local mock outcome: $publishOutcome'),
+                Wrap(children: [
+                  action('Publish text post to API', publishPostToApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty && postText.trim().isNotEmpty),
+                  action('Replay same API publish', publishPostToApi, enabled: !apiBusy && apiPostId.isNotEmpty),
+                  action('New API publish key', () => setState(() { apiPostKey = 'flutter-post-${DateTime.now().microsecondsSinceEpoch}'; apiPostId = ''; })),
+                ]),
+                taskText(apiPostId.isEmpty ? 'API post: not published' : 'API post: $apiPostId · $apiStatus'),
               ]),
               taskCard('TASK-06', 'Message, reconnect and deduplicate', [
-                taskText('CONVO-A · ${networkOnline ? 'connected' : 'offline'} · ${messages.length} persisted messages'),
+                taskText('CONVO-A · ${networkOnline ? 'local mock online' : 'local mock offline'} · ${messages.length} visible local/server messages'),
                 TextFormField(initialValue: messageText, key: const ValueKey('message-text'), decoration: const InputDecoration(labelText: 'Synthetic message'), onChanged: (value) => messageText = value),
                 Wrap(children: [
                   action('Send message', () {
@@ -284,12 +437,17 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                     }
                   }),
                   action('Reconnect and sync', reconnect),
-                  action('Replay duplicate event', () {
+                  action('Replay duplicate event (local mock)', () {
                     addMessage(lastMessageId, messageText);
-                    setState(() => notice = 'Duplicate realtime event replay ignored.');
+                    setState(() => notice = 'Duplicate local mock event replay ignored.');
                   }),
+                  action('Send message to API', sendMessageToApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty && messageText.trim().isNotEmpty),
+                  action('Replay same API message', sendMessageToApi, enabled: !apiBusy && apiMessageId.isNotEmpty),
+                  action('Load backend history', loadMessagesFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('New API message key', () => setState(() { apiMessageKey = 'flutter-message-${DateTime.now().microsecondsSinceEpoch}'; apiMessageId = ''; })),
                 ]),
-                taskText('Pending offline message: ${pendingMessage.isEmpty ? 'none' : pendingMessage}'),
+                taskText('Pending local offline message: ${pendingMessage.isEmpty ? 'none' : pendingMessage}'),
+                taskText('Server history loaded: $serverMessageCount · $apiStatus'),
               ]),
               taskCard('TASK-07', 'Open a notification deep link', [
                 taskText('Notification NOTIF-A points to POST-B1.'),
@@ -306,7 +464,9 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                     pushRoute('Unavailable');
                     setState(() => notice = 'Deleted or inaccessible target shows safe unavailable state.');
                   }),
+                  action('Resolve notification with API', resolveNotificationFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
                 ]),
+                taskText(apiStatus),
               ]),
               taskCard('TASK-08', 'Switch personal and business identity', [
                 taskText('Acting as: $activeIdentity · SHOP-A owner USER-A · STAFF-A role $staffRole'),
