@@ -106,7 +106,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
       addMessage('offline-message-1', pendingMessage);
       setState(() {
         pendingMessage = '';
-        notice = 'Reconnected. Pending message persisted once.';
+        notice = 'Local mock queue replayed once; backend delivery is not implied.';
       });
     } else {
       setState(() => notice = 'Connection restored; no pending message to send.');
