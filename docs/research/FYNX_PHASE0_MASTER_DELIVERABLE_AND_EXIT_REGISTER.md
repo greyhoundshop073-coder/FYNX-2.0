@@ -551,3 +551,94 @@ The current selective integration PR head at this checkpoint is `e974790a46b8fcb
 - Physical-device, screenshot, accessibility and performance evidence remain outstanding.
 
 P0-004 remains partial; Phase 0 remains on HOLD.
+
+
+---
+
+## 22. Consolidated Phase 0 completion package and Phase 1 carry-forward — 2026-12-09
+
+**Purpose:** Gather the remaining work into one finite completion package. This section distinguishes what Phase 0 must prove to make an informed next-phase decision from product implementation and operational capabilities that should remain explicitly open for later phases. It does not create a new phase, restart the project, or authorize Phase 1/production work.
+
+### 22.1 Navigation baseline reconciliation
+
+The canonical Navigation and Screen Map on this documentation branch already states that the Project Owner-approved navigation is **Home | Discover | Create | Messages | Me**. Marketplace remains prominent within Discover and contextual Home/shop/product entry points; Seller Centre remains within Marketplace. The five/six-tab comparison in PR #1 is historical research only and is not an unresolved decision.
+
+The same baseline was synchronized in the selective integration branch by commit `df9b4827ec0d74ac8e8c8ab23ec9c14c2c64676d`. Keep both records aligned when the documentation and integration PRs are reconciled. Do not create a competing navigation document.
+
+### 22.2 Finite Phase 0 completion package
+
+| Work package | Required before a Phase 0 GO recommendation | Evidence / acceptance rule | Disposition |
+|---|---|---|---|
+| **A. Product and requirements baseline (P0-001/P0-002)** | Reconcile Project Owner requirements and retained legacy behavior to Feature IDs, canonical routes and the 12 shared tasks. Normalize aliases/components versus true destinations. Confirm the 20 visual references and five-tab shell are linked from the canonical records. | Updated traceability matrix; no known owner requirement orphaned; conflicts and unknowns explicitly listed. No claim that all 177 inventory entries are fully designed. | **PHASE 0 MUST CLOSE** |
+| **B. Architecture and technical recommendation (P0-003)** | Produce evidence-backed recommendations for mobile framework, backend/module boundaries, database, queue, media, realtime, search and notifications. Define provisional API/data/event ownership and the trade-offs. Record production choices that lack evidence as deferred, not silently selected. | Decision Log entries with evidence, rationale, owner, status and safe fallback. Queue benchmark limitations remain visible; synthetic one-run results are not capacity proof. | **PHASE 0 MUST CLOSE AT DISCOVERY/RECOMMENDATION LEVEL** |
+| **C. Comparative mobile POC and native builds (P0-004)** | Complete an equivalent TASK-01–TASK-12 result matrix for Expo and Flutter. Re-run Android native release and iOS simulator builds on the latest integrated candidate SHA with native jobs explicitly enabled. Resolve build failures. Demonstrate the API-connected slices and identify each mock, partial and unimplemented control. | Exact candidate SHA, workflow run/job conclusions, build artifacts, commands/toolchain versions, task-by-task result and limitations. Historical Run #289 is valid only for its original SHA; it does not validate later integrated code. | **PHASE 0 MUST CLOSE** |
+| **D. Backend/security/reliability POC (P0-005)** | Verify all critical synthetic authorization, session/revocation, migration, persistence, idempotency, inventory/ledger invariants, webhook validation, outbox and worker failure tests at the exact candidate SHA. Resolve critical defects. | Green exact-head tests and reviewed logs. The migration suite and personal-identity race fixes have prior green evidence, but refresh after integration. Explicitly record any missing or skipped test. | **PHASE 0 MUST CLOSE FOR POC SCOPE** |
+| **E. Device/accessibility/performance feasibility (P0-006)** | Run a bounded representative device check on the available target Android device, prioritizing the Project Owner's OPPO A5 CPH2727 if it can be physically connected. Verify install/launch, primary navigation, key API journeys, overflow, scrolling, keyboard/safe areas and large text. Record iOS physical-device coverage as unavailable if no device exists. | Device/OS/build/SHA, screenshots, test steps, defects and measurements. Screen-reader, font scaling, focus, contrast and performance items not actually executed remain NOT RUN/BLOCKED, not PASS. | **PHASE 0 MUST CLOSE WITH EVIDENCE OR EXPLICITLY BOUNDED LIMITATION** |
+| **F. Compliance/platform screening (P0-007)** | Complete the data/vendor/feature-to-obligation inventory; assign owners to open Nigerian legal, DPO, privacy, Apple, Google Play and payment-provider questions. Record which features must remain disabled pending written approvals. | Current source links, applicability questions, owner and due date, gated feature list. Phase 0 is an engineering discovery exercise, not legal certification or provider approval. | **PHASE 0 MUST CLOSE AT SCREENING/GATE DEFINITION LEVEL; EXTERNAL APPROVALS CARRY FORWARD** |
+| **G. Cross-workstream integration and evidence (P0-008)** | Reconcile PR #1/#2/#3/#4/#17/#18 and specialist handoffs; ensure no conflicting source of truth. Refresh the coordination ledger, PR descriptions, task matrix, defect/decision ownership and exact-head CI evidence. | Named owner and acceptance for each handoff; source SHA/run IDs; open issues with disposition. Draft PRs remain unmerged until reviewed under repository governance. | **PHASE 0 MUST CLOSE** |
+| **H. Exit review (P0-009)** | Verify A–G, list residual risks and deferred work, publish GO/HOLD recommendation, and present it to Project Owner. | Signed evidence-based exit report; Project Owner's explicit decision. | **PHASE 0 MUST CLOSE LAST** |
+
+### 22.3 Explicitly defer to later delivery phases — do not expand the POC into a production rebuild
+
+The following capabilities are important product requirements, but their full production implementation is not a prerequisite for completing Phase 0 discovery. Phase 0 must define their contracts, risks, architecture options, acceptance criteria and safe fallback; implementation can remain open for the appropriate later phase.
+
+| Capability | What Phase 0 must leave behind | What remains for later implementation |
+|---|---|---|
+| **Full real-time messaging** | Choose/compare transport options; document message ordering, authorization, reconnect, delivery/read semantics, presence privacy, moderation and offline expectations. The current HTTP send/history API is not realtime. | WebSocket/live delivery, typing, read receipts, presence, multi-device synchronization, reconnect/resubscription, voice/video and production push. |
+| **Actual media pipeline** | Define picker/permission, upload authorization, object storage, processing, CDN, access control, deletion and retry contracts. Clearly label metadata-only POC paths. | Binary uploads, resumable transfers, media processing/transcoding, previews, moderation, CDN and deletion propagation. |
+| **Full commerce/payment operations** | Validate catalogue and inventory domain contracts, order state model, seller/buyer journeys, payment-provider boundaries, refund/dispute model and prohibited custody behaviors. | Full cart/checkout, provider live integration, settlement/refunds/payouts and any protected-funds/escrow-like model only after legal/provider approval. |
+| **Account/data deletion execution** | Define account deletion/export, identity verification, retention exceptions, propagation to media/backups/third parties and audit evidence; keep account deletion as an explicit route and policy requirement. | Production deletion orchestration, verified store-policy flow, vendor deletion propagation and auditable operational execution. |
+| **Backup, restore and disaster recovery** | Define data classification, backup scope, RPO/RTO proposals, encryption/access, retention, restore procedure, ownership and acceptance tests. | Production backup schedules, immutable/off-site copies, automated alerts, restore drills and disaster recovery exercises. No production backup is claimed in the synthetic POC. |
+| **Production observability and operations** | Define service-level indicators, logs/metrics/traces, alert severity, incident roles, support escalation and runbook requirements. | Production monitoring/alert integrations, on-call rotation, incident exercises, capacity/load tests and service-level commitments. |
+| **Production authentication and privacy controls** | Document auth architecture, token/session lifecycle, account recovery, abuse controls, privacy boundaries and threat model. | Production identity provider, secure device storage, MFA/step-up, rate/abuse operations and external security assessment. |
+| **AI, advanced calls, ads and gated wallet features** | Maintain scope, data boundaries, permissions, user consent, safety/cost gates and dependencies in the feature register. | Provider-connected AI tools, conventional calls, advertising and wallet money movement when the applicable phase and approvals permit. |
+
+### 22.4 Current mobile journey truth table
+
+This table is a planning snapshot based on the recorded POC work. Refresh it against the latest branch source and exact-head CI before exit.
+
+| Shared task | Expo POC | Flutter POC | Phase 0 acceptance still needed |
+|---|---|---|---|
+| TASK-01 session | Synthetic bearer validation API-connected | Synthetic bearer validation API-connected | Compare outcomes, expiry/error UX, no production auth claim |
+| TASK-02 navigation/restoration | Not evidenced as fully API-backed | Not evidenced as fully equivalent | Back/deep link/state restoration task evidence |
+| TASK-03 profile | Authenticated GET/PATCH and read-back | Authenticated GET/PATCH path and client tests | Equivalent full journey and UI failure/draft behavior |
+| TASK-04 media | Metadata contract only; no file bytes | Backend contract only; no demonstrated binary upload | Explicitly accept as deferred implementation after defining contracts |
+| TASK-05 post | Text-only publish/replay/read-back API-connected | Text-only publish/replay/read-back API-connected | Audience/visibility, attachment and full compose behavior remain |
+| TASK-06 messages | HTTP send/replay/history API-connected | HTTP send/replay/history API-connected | Realtime features deferred; verify current HTTP journey on both |
+| TASK-07 notifications | Recipient-scoped target resolution API-connected | Recipient-scoped target resolution API-connected | Push delivery, cold/warm deep links and client notification UX |
+| TASK-08 identity | API-connected identity selection and shop settings | Parity not evidenced | Flutter parity or documented comparative limitation |
+| TASK-09 Marketplace | Product/variant/price/stock read API-connected | Parity not evidenced | Full browse/product UI and journey evidence |
+| TASK-10 inventory/order | No mobile reservation flow evidenced | No mobile reservation flow evidenced | Define and test concurrency contract; full commerce implementation later |
+| TASK-11 private access | Authorization and revoke checks; subscription is check-only | Parity not evidenced | Live subscription lifecycle deferred; authorization regression remains required |
+| TASK-12 accessibility/layout | Partial harness-level checks only | Partial widget checks only | Physical device and OS-level accessibility evidence or bounded explicit limitation |
+
+"API-connected" means a client request is wired to a synthetic POC backend contract; it does not mean the complete production user journey is finished. "Not evidenced" means no claim is made until source and test evidence are checked.
+
+### 22.5 Phase 0 close versus Phase 1 carry-forward rule
+
+Phase 0 may recommend GO without implementing every feature in the product catalogue. It may not recommend GO while the project lacks enough evidence to choose a credible product/technical direction, compare the mobile candidates, identify critical backend/security risks, reconcile requirements, or define safe boundaries for external/legal dependencies.
+
+A capability may be carried forward only when all of the following are recorded:
+1. The user/product requirement and Feature ID remain in the canonical Feature Register.
+2. The intended journey and route remain in the Navigation/Screen Map.
+3. The architectural dependency and API/data/event contract are documented to the level needed for the next phase.
+4. The current POC limitation and why it is deferred are explicit.
+5. The safe interim behavior is defined (disabled, read-only, simulation clearly labelled, or unavailable).
+6. The future phase/task owner and acceptance criteria are assigned in the roadmap or task register.
+7. Any external legal/provider approval is a hard gate, not assumed.
+
+Do not carry forward a critical security/data-integrity defect as an ordinary feature enhancement. Critical defects must be fixed or remain a Phase 0 HOLD. Do not treat the lack of a physical iOS device as a passed test; record it as a bounded evidence limitation and have the Project Owner decide whether the remaining comparison is sufficient.
+
+### 22.6 Immediate execution order
+
+Proceed in grouped work, reusing existing branches and evidence:
+
+1. **Reconcile canonical docs:** confirm this disposition table and navigation baseline are aligned across PR #18 and integration PR #17; update only existing canonical records.
+2. **Refresh exact-head build/test evidence:** fetch latest PR #17 head, run Android release and iOS simulator jobs explicitly, and run all POC/backend suites on that exact SHA.
+3. **Finish task parity audit:** inspect Expo and Flutter source/screens, execute or test the API-connected slices, produce the TASK-01–TASK-12 comparison, and fix genuine in-scope POC defects.
+4. **Close P0-005 critical gates:** verify migrations, auth/session/revocation, private-resource authorization, message persistence/idempotency, inventory/ledger and failure/retry tests. Do not expand into production realtime/payment infrastructure.
+5. **Bound P0-006:** run the available physical Android checks and record genuine limitations; do not fabricate iOS or OS accessibility results.
+6. **Finish P0-007/008 handoffs:** complete compliance screening, assign external gates, reconcile specialist owners and all PR descriptions/evidence.
+7. **Perform P0-009 exit audit:** only after the above, issue GO or HOLD. Phase 1 remains inactive until the Project Owner explicitly approves.
+
+**Current recommendation remains HOLD pending completion of the finite package above.** The purpose of this consolidation is to prevent Phase 0 from expanding into implementation of every future product capability while also preventing genuinely critical discovery, comparison or security work from being deferred without a safe decision.
