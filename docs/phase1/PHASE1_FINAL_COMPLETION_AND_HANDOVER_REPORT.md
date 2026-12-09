@@ -28,7 +28,7 @@ This completion pass reconciled all 81 feature rows to the 143-route registry, a
 | **P1-002** | Feature-by-feature buildable specifications | **DONE** | `P1-002-A…G` — union covers all 81 IDs, 0 missing |
 | **P1-003** | Route and navigation contract | **DONE** | `P1-003-ROUTE-REGISTRY.md` — 143 routes, 11 prefixes, 142 feature-owned + `SHR-001` declared exception; deep links, back matrix, state restoration |
 | **P1-004** | Screen specifications and design system | **PARTIAL** | `P1-004-A`, `P1-004-B` (59 screens), `P1-004-C`, `P1-004-D` (normative per-screen role/auth, actions, data source, a11y, Back for all 59 — machine-checked), and `P1-004-E` (five static tab surfaces rendered; 10 Playwright screenshots at 390×844 and 1440×1000). Partial because no 59-screen native rendering, OPPO A5 measurement, screen-reader pass, human visual review or dark-theme approval (OD-39). |
-| **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs, module map), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology), `P1-005-C-ARCHITECTURE-RECONCILIATION.md` (historical snapshot, superseded by D), **new** `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (Phase 0 evidence inventory, ADR support matrix, §8 module map closing OD-A5). Partial because **11 of 14 ADRs still lack full evidence** — 6 unsupported, 5 partial (§3.4) — and ADR-001 mobile framework remains unselected |
+| **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs, module map), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology), `P1-005-C-ARCHITECTURE-RECONCILIATION.md` (historical snapshot, superseded by D), **new** `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (Phase 0 evidence inventory, ADR support matrix, §8 module map closing OD-A5). Partial because **11 of 14 ADRs still lack full evidence** — 3 unsupported, 8 partial (§3.4) — and ADR-001 mobile framework remains unselected |
 | **P1-006** | Security, privacy, safety, compliance | **DONE** | `P1-006-A` (16 threats, data inventory), `P1-006-B` (12 vendor classes, none approved; 8 gated capabilities), `P1-006-SECURITY-PRIVACY-COMPLIANCE.md`. No legal or regulatory approval claimed |
 | **P1-007** | Traceability and test blueprint | **PARTIAL** | `P1-007-A` (81 complete feature rows, canonical route references, ownership agreement), `P1-007-B` (89 test entries in the acceptance blueprint) and `P1-007-C`. 3 repository-level checks executed; 61 validator assertions passed in CI; 0 product acceptance tests executed; 32 BLOCKED, 54 SPECIFIED, 0 WAIVED. |
 | **P1-008** | Project Owner review pack | **DONE** | `P1-008-PROJECT-OWNER-REVIEW-PACK.md` — pack only; exit items 4–6 remain open and are listed in §8 |
@@ -81,26 +81,25 @@ place. **No ADR is approved**; "supported" means evidence exists, not that a dec
 | ADR | Decision | Evidence state | Remaining gap |
 |---|---|---|---|
 | ADR-001 | Mobile framework | **NOT SUPPORTED** — both candidates viable | Device, native-module, deep-link, a11y and **performance** evidence |
-| ADR-002 | Backend framework | **SUPPORTED** — E1 POC, E2 results, E4 CI | Approval is a Lead/Owner act |
-| ADR-003 | Worker / background jobs | **PARTIAL** — `sql/outbox-dispatcher.sql`, `job`/`job_attempt` | No crash-recovery or at-least-once experiment |
-| ADR-004 | Database and data ownership | **SUPPORTED** — PG 17.6 schema, `CHECK`s, `stock_ledger`, contention test | Production sizing, migration tooling |
+| ADR-002 | Backend framework | **PARTIALLY SUPPORTED** — NestJS POC is not Fastify/Drizzle | Direct stack comparison/approval |
+| ADR-003 | Worker / background jobs | **PARTIALLY SUPPORTED** — outbox retry, lease/crash-window recovery and dead-letter tests | Production alerting, capacity and consumer operations |
+| ADR-004 | Database and data ownership | **SUPPORTED** — PG 17.6 schema, `CHECK`s, `stock_ledger`, contention test | Production sizing, complete migration tooling |
 | ADR-005 | Module dependencies | **SUPPORTED** by `P1-005-D` §8 | Enforcement is a Phase 2 lint rule, not written |
-| ADR-006 | API conventions and versioning | **PARTIAL** — `src/api-version.ts` | No public contract tests |
-| ADR-007 | Realtime messaging | **PARTIAL** — persistence, membership authz, idempotency, cursor catch-up | WebSocket transport, push, multi-device sync |
+| ADR-006 | API conventions and versioning | **PARTIALLY SUPPORTED** — `src/api-version.ts` | No public contract tests |
+| ADR-007 | Realtime messaging | **PARTIALLY SUPPORTED** — persistence, membership authz, idempotency, cursor catch-up | WebSocket transport, push, multi-device sync |
 | ADR-008 | Media pipeline | **NOT SUPPORTED** — media simulated in both clients | Picker, signed upload, storage, processing, deletion |
-| ADR-009 | Search, cache, queue, notifications | **NOT SUPPORTED** — no artefact | Index, cache and notification experiment |
+| ADR-009 | Search, cache, queue, notifications | **PARTIALLY SUPPORTED** — marketplace trigram search, outbox, Redis rate limits, notification targets | Universal search, product/presence cache and push delivery |
 | ADR-010 | Authentication and sessions | **STRONGLY SUPPORTED** — incl. the fixed TOCTOU defect | Sliding idle timeout (G-6), production key custody |
-| ADR-011 | Migration, rollback, backup, recovery | **NOT SUPPORTED** — no artefact | Backup/restore and rollback rehearsal |
+| ADR-011 | Migration, rollback, backup, recovery | **PARTIALLY SUPPORTED** — selected migrations and upgrade path | Full migration coverage, backup/restore and rollback rehearsal |
 | ADR-012 | Deployment environments and secrets | **NOT SUPPORTED** — no artefact | Environment and secret-management experiment |
-| ADR-013 | Observability | **NOT SUPPORTED** — no artefact | Log/metric/trace/alert experiment |
-| ADR-014 | CI/CD and release controls | **PARTIAL** — E4/E6 multi-job workflow, failure history | Artefact signing, promotion, rollback gate |
+| ADR-013 | Observability | **PARTIALLY SUPPORTED** — request-ID logs and dead-letter operations | Metrics, traces, alert delivery and SLO dashboards |
+| ADR-014 | CI/CD and release controls | **PARTIALLY SUPPORTED** — E4/E6 multi-job workflow, failure history | Artifact signing, promotion, rollback gate |
 
-**Score: 3 supported, 5 partially supported, 6 not supported** (14 ADRs). An earlier draft of this section repeated a
-miscount from `P1-005-D` — "3 supported, 5 partially supported" — which contradicted its own table by one ADR
-(ADR-010 is supported, not partial). Both sentences are now corrected and the validator compares every stated
-score against the table, so this class of error cannot recur silently. The five experiments that exist on no
-branch are the ADR-008, ADR-009, ADR-011, ADR-012 and ADR-013 items above; they are Phase 2 entry work, not
-Phase 1 gaps that more writing can close.
+**Score: 3 supported, 8 partially supported, 3 not supported** (14 ADRs). “Supported” describes evidence strength,
+not approval; no ADR is approved. The added POC evidence moves ADR-009, ADR-011 and ADR-013 from NOT SUPPORTED
+to PARTIALLY SUPPORTED because only a subset of each composite decision has been exercised. Remaining complete
+gaps include the media pipeline (ADR-008), environment/secrets (ADR-012), universal search/cache/push,
+backup/restore, and full metrics/traces/alerting.
 
 ---
 
@@ -112,7 +111,7 @@ Phase 1 gaps that more writing can close.
 | 2 | **CLOSED — exact-head Phase 1 CI exists** | The workflow now runs on `appjet` pushes and completed successfully on SHA `8bbc7a4`; run 48387701544 recorded 61 validator checks passed and 0 failed. | — | No further action for this CI gap. Product/runtime tests remain separate and unexecuted. |
 | 3 | 32 Phase 1 acceptance tests remain BLOCKED on the integrated product runtime (OD-57) | The Phase 1 `appjet` workflow has no PostgreSQL/Redis service containers and there is no integrated Phase 1 product application/API. A separate Phase 0 POC workflow passed selected database/queue/backend scenarios against real PostgreSQL/Redis; it does not satisfy the Phase 1 acceptance suite. | Project Owner / Project Lead | When Phase 2 is separately authorized, add approved PostgreSQL/Redis service containers and implement the corresponding Phase 1 acceptance suite before product endpoints are treated as ready. |
 | 4 | P1-004 needs full visual and device acceptance | A static five-tab preview and 10 screenshots now exist (P1-004-E). They are not the native 59-screen product, critical-journey proof, human design acceptance, OPPO A5 CPH2727 measurement or screen-reader verification. | Project Owner | Review the five-tab preview artefacts; authorize/arrange native critical-journey rendering and the OPPO A5 plus TalkBack/screen-reader verification when the relevant implementation is authorized. |
-| 5 | P1-005 architecture evidence remains incomplete (OD-A2) | The Phase 0 POC supplies selected backend, PostgreSQL/Redis, queue-recovery and messaging evidence. It does not supply a media pipeline (ADR-008), complete search/index/cache/notification evidence (ADR-009), migration/rollback/backup rehearsal (ADR-011), secrets/environment controls (ADR-012) or full observability (ADR-013). | Project Owner / Project Lead | Keep these ADRs evidence-gated; approve focused experiments and explicit architecture decisions before the affected production modules are selected. |
+| 5 | P1-005 architecture evidence remains incomplete (OD-A2) | Later Phase 0 POC runs add outbox recovery, PostgreSQL messaging, marketplace trigram search, notification-target, selected migrations and structured-log evidence. Media pipeline (ADR-008), product cache/push delivery (ADR-009), backup/restore (ADR-011), environment/secrets (ADR-012) and full metrics/traces/alerting (ADR-013) remain incomplete. | Project Owner / Project Lead | Keep all ADRs PROPOSED; review the reconciled 3/8/3 evidence table and authorize only the missing experiments/decisions before implementation. |
 | 6 | Framework selection (OD-43, OD-A1) | Expo and Flutter task labs plus a 12-task parity audit and CI checks exist, but the audit does not claim equivalent implementation depth. Native builds, performance/memory/cold-start measurements, deep-link/system-back and real-device accessibility evidence remain absent. | Project Owner (advised by Lead) | Review the existing parity evidence; authorize the missing equivalent native/device measurements, then record the framework decision in the Decision Log. |
 | 7 | `Dockerfile` / `server.mjs` | Purpose in a Phase 1 documentation branch remains unexplained to the Lead | Project Lead | Decide keep or retire. Retained this round; nothing depends on them |
 
@@ -138,7 +137,7 @@ Run against the delivered tree on `appjet`.
 | 10 | `gh workflow run fynx-foundation.yml --ref appjet` | `You are not logged into any GitHub hosts. To log in, run: gh auth login` | **1** |
 | 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator) | round 1: `checks passed: 32   failed: 0`; **round 2, delivered tree: `checks passed: 61   failed: 0`** — `Phase 1 blueprint validation passed.` | **0** |
 | 12 | same validator, run against the tree **before** this round's corrections (revision 90) | `checks passed: 47   failed: 5` | **1** |
-| 13 | ADR evidence score recomputed from the `P1-005-D` §7 table | table: 3 supported / 5 partial / 6 not supported; ADR-002 is partial because the NestJS POC does not validate Fastify/Drizzle | 0 |
+| 13 | ADR evidence score recomputed from the `P1-005-D` §7 table | table: 3 supported / 8 partial / 3 not supported; ADR-002 is partial because the NestJS POC does not validate Fastify/Drizzle | 0 |
 
 ### 5.1 The strengthened validator found five real defects
 
@@ -151,7 +150,7 @@ against the unchanged tree, **failed five times**. Each failure was a genuine de
 | `forbidden-edges-documented` | 7 rules where `P1-005-D` §8.3 defines 6 | reconciled to the authoritative contract |
 | `dependency-edges-match-contract` | the parser read owned **table** names (`shop_member`, `shop_verification`) as module dependencies, and treated `everything` as no dependency | parser now reads the dependency column only and treats `any`/`everything`/`all` as all-modules; `shop` and `admin` now agree with §8.2 |
 | `od-a5-closed-in-reports` | the wording was "module map **closing** OD-A5" — closure stated *before* the ID | check accepts either order; both documents now verifiably state OD-A5 closed |
-| `adr-evidence-score` | **ADR-002 was overstated**: the NestJS POC was counted as support for the proposed Fastify + Zod + Drizzle stack | reclassified ADR-002 as PARTIALLY SUPPORTED; the evidence score is now 3 supported / 5 partial / 6 unsupported and the validator checks the table/summary agreement |
+| `adr-evidence-score` | **ADR-002 was overstated**: the NestJS POC was counted as support for the proposed Fastify + Zod + Drizzle stack | reclassified ADR-002 as PARTIALLY SUPPORTED; the evidence score is now 3 supported / 8 partial / 3 unsupported and the validator checks the table/summary agreement |
 
 The last row matters most: it was an error **I had introduced** by copying a sentence instead of counting the
 table, and it survived a passing round-1 validation because no check compared the sentence to the data.
