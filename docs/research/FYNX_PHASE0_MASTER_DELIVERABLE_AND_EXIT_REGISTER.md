@@ -2,8 +2,8 @@
 
 **Phase:** FYNX Phase 0 — Product Discovery and Technical Validation  
 **Document ID:** P0-EXIT-001  
-**Status:** IN PROGRESS — NOT APPROVED TO CLOSE  
-**Prepared:** 2026-12-08  
+**Status:** CLOSED — OWNER-AUTHORIZED BOUNDED GO (2026-12-09); residual gates transferred to Phase 1  
+**Prepared:** 2026-12-08; final closure disposition: 2026-12-09  
 **Authority:** Project Lead integrates evidence; Project Owner alone approves the Phase 0 exit and Phase 1 transition.  
 **Purpose:** One auditable index of every Phase 0 task, required deliverable, evidence source, outstanding work and exit condition. This register does not replace specialist reports or authorize production implementation.
 
@@ -769,3 +769,79 @@ Recorded hosted toolchains include Node.js 22.18.0, Flutter 3.38.1, Java 17.0.21
 The current PR #17 head subsequently advanced to `2a5a79fb9fdfa1648612f385435dd84cfcad737f`. A GitHub compare confirms the only commit after the native-build SHA adds `experiments/poc/evidence/PHASE0_EXACT_HEAD_BACKEND_ACCEPTANCE.md`; no application source, mobile manifest, native configuration or workflow changed between the native build SHA and the current PR head. The P0-005 push Run #201 / `48286740723` and PR Run #202 / `48286748497` both passed on the later candidate state. The POC PR-event Run #439 / `48286748440` also passed all executed jobs; native jobs are intentionally skipped on PR events because the successful native push run supplies that evidence.
 
 **Acceptance boundary:** These results close the hosted native compilation gate for both frameworks on the integrated POC source. They do not constitute installation on the Project Owner's OPPO A5 CPH2727, a physical iPhone test, or OS-level screen-reader/200% text/focus/keyboard/contrast/performance evidence. P0-006 remains PARTIAL until real-device evidence is supplied or the unavailable checks are formally accepted as bounded limitations by the Project Owner. Do not describe CI compilation as physical-device acceptance.
+
+
+---
+
+## 28. Final Phase 0 exit disposition — 2026-12-09 13:01 UTC
+
+**Decision:** **GO — Phase 0 CLOSED WITH EXPLICIT, BOUNDED LIMITATIONS. Phase 1 is now active.**
+
+**Owner authority:** At 2026-12-09 13:01:29 UTC, the Project Owner explicitly instructed the Project Lead to finish closing the existing Phase 0 and commence Phase 1. This is recorded as the Project Owner's approval of the Phase 0 transition with the limitations and hard gates below. It is not approval of a production stack, Phase 2 implementation, a public pilot, legal compliance, provider access or financial operations.
+
+**Scope of this decision:** Phase 0 has completed its discovery and controlled technical-validation purpose sufficiently to begin the product blueprint. It has not proved every eventual product journey or every device behavior. The missing evidence is now bounded and assigned to Phase 1 or a later release gate rather than repeatedly reopening Phase 0 for product-specification work that the approved roadmap assigns to Phase 1.
+
+### 28.1 Final task outcomes
+
+| Task | Final Phase 0 disposition | Evidence reviewed / closure boundary | Carry-forward |
+|---|---|---|---|
+| **P0-001 — Requirements and legacy audit** | **CLOSED — discovery inventory and traceability established** | The integrated Feature Register retains the legacy-to-feature mapping, route links and current owner decisions; the connected product/screen specification records the agreed product promise, feature domains, exclusions, 20 reference screens and 177-entry route/surface inventory. No claim is made that every feature has its final implementation-level specification. | P1-001 and P1-002 expand every feature, resolve remaining product terms and maintain requirement-to-feature-to-route/test traceability. |
+| **P0-002 — Product/UX journeys and navigation** | **CLOSED — baseline established** | Owner-approved navigation is Home | Discover | Create | Messages | Me. Marketplace is prominent within Discover and contextual entry points; Seller Centre remains within Marketplace. The 20 selected visual references and major connected journeys are recorded. User research and exhaustive route-state normalization are not claimed complete. | P1-003 and P1-004 finalize canonical route IDs, back/deep-link/restoration rules, every screen and responsive/accessibility state. |
+| **P0-003 — Architecture/toolchain investigation** | **CLOSED — options and boundaries documented; production choices intentionally deferred** | Architecture/Security report, decision records, DEC-025 POC, and integrated backend/mobile evidence establish the modular-monolith/API/worker, data ownership and technology options to take into blueprint review. The POC is not sufficient to claim a final Expo-versus-Flutter winner or lock every production vendor/queue. | P1-005 makes explicit, evidence-backed architecture decisions and records any remaining choice as deferred with criteria and owner. No production framework is approved by this closure. |
+| **P0-004 — Comparative mobile POC** | **CLOSED WITH LIMITATIONS — reproducible candidate builds and comparable API slices established** | PR #17 current head `2a5a79fb9fdfa1648612f385435dd84cfcad737f`; POC PR-event Run #439 / `48286748440` passed all executed backend, Expo, Flutter and PostgreSQL/Redis jobs. Native Android and iOS simulator builds passed on source SHA `02c5a188d048f0f76f3cea260b193dde31973004` in Run #437 / `48286563194`. Current client parity is partial, not complete end-to-end acceptance. | P1-005 selects the production mobile approach only after reviewing remaining comparative gaps. P1-003/004 own native navigation, deep links, screen states and accessible UI acceptance. |
+| **P0-005 — Backend/security/reliability POC** | **CLOSED — defined automated synthetic POC gates green** | P0-005 push Run #201 / `48286740723` and PR-event Run #202 / `48286748497` passed both backend and PostgreSQL/Redis jobs on the integrated candidate line. POC Run #439 passed all executed jobs. This includes the current TASK-10 reservation, expiry, idempotency, release and concurrent-stock regression recorded in Sections 26–27. | Production hardening, external security review, live-service recovery/DR and production operational controls are later implementation/release gates; no production security certification is claimed. |
+| **P0-006 — Device/performance/accessibility** | **CLOSED WITH OWNER-ACCEPTED LIMITATION — hosted build gate passed; physical-device evidence NOT RUN** | Run #437 proves hosted Expo and Flutter Android release compilation and iOS simulator compilation. It does not prove installation/runtime on OPPO A5 CPH2727 or any physical iPhone, OS screen reader, actual 200% system text scaling, keyboard/focus/contrast, profiler or thermal behavior. Those tests remain NOT RUN, not PASS. | P1-004 records the real OPPO device baseline and runs the accessible/responsive screen review when APK/device access is available. Physical-device and OS accessibility checks remain mandatory before Phase 2 UI acceptance and any public pilot/release; no design measurement may be invented. |
+| **P0-007 — Compliance/platform/vendor discovery** | **CLOSED — engineering screening delivered; external determinations remain gated** | PR #2's data/vendor register distinguishes synthetic POC data, planned product data and proposed vendors, and records Nigeria, app-store and provider questions. It is screening only—not counsel/DPO advice, NDPC classification, DPIA, licence, payment-provider or app-store approval. | P1-006 assigns each data/vendor obligation, accountable owner, target date, evidence and safe disabled behavior. Counsel/accredited DPO and provider/store approvals remain required before affected processing or features are enabled. |
+| **P0-008 — Cross-workstream reconciliation and visual evidence** | **CLOSED — consolidated source-of-truth handoff accepted for Phase 1** | PR #18 is the Project Lead's integrated product/screen/feature/decision/exit baseline; PR #17 records exact integrated POC provenance; PR #1–#4 and specialist reports remain supporting evidence/provenance. Exact current PR #18 governance workflow is checked on its final head before merge. Unreceived specialist acknowledgments are not represented as approvals. | P1-001–P1-007 assign the next detailed outputs and preserve Product/UX, Architecture, Engineering and Compliance ownership. Any contradictory specialist finding must be raised against the canonical blueprint before P1-008 approval. |
+| **P0-009 — Phase 0 exit review** | **CLOSED — GO authorized by Project Owner** | This final disposition records the Project Lead's evidence review and the Project Owner's explicit 2026-12-09 direction to close Phase 0 and start Phase 1. | Phase 1 begins under the existing approved roadmap. Phase 2 remains inactive until P1-001–P1-008 and a separate Project Owner blueprint/implementation authorization are complete. |
+
+### 28.2 Current Expo / Flutter task outcome matrix
+
+This matrix supersedes the stale task-parity snapshots in Sections 22.4, 23, 24 and 25 where they conflict with the current integrated source. It distinguishes an API-connected slice from a complete user journey.
+
+| Shared task | Expo candidate | Flutter candidate | Remaining limitation (not a Phase 0 blocker to blueprint work) |
+|---|---|---|---|
+| TASK-01 session | Synthetic authenticated session API slice | Synthetic authenticated session API slice | No production identity provider, secure credential storage or full account recovery. |
+| TASK-02 navigation/restoration | Local task-harness navigation/back behavior | Local task-harness navigation/back behavior | Native OS deep links, nested-tab restoration and process-death restoration are not proven. |
+| TASK-03 profile | Authenticated profile read/update/read-back | Authenticated profile read/update/read-back | Full profile UX, privacy states and physical-device journey remain. |
+| TASK-04 media | Synthetic media metadata lifecycle only | Synthetic media metadata lifecycle only | No actual picker/camera flow, file bytes, object storage, resumable transfer or processing. |
+| TASK-05 post | Text-only publish, idempotent replay and read-back | Text-only publish, idempotent replay and read-back | Audience/visibility and media-complete publishing are not established. |
+| TASK-06 messaging | Authenticated HTTP send/replay/history | Authenticated HTTP send/replay/history | No live WebSocket delivery, typing/presence, receipts, attachments, voice/video or full offline multi-device recovery. |
+| TASK-07 notifications | Recipient-scoped target resolution | Recipient-scoped target resolution | No APNs/FCM delivery or verified cold/warm OS deep-link journey. |
+| TASK-08 identity | Server-backed identity selection and owner settings | Server-backed identity selection and owner settings | Full role-scoped cache invalidation and complete device journey remain. |
+| TASK-09 Marketplace | Canonical product/variant/price/stock detail | Canonical product/variant/price/stock detail | Not full catalogue discovery, cart, checkout or purchase. |
+| TASK-10 inventory reservation | Reserve/replay/release API actions | Reserve/replay/release API actions | Backend PostgreSQL concurrency/expiry/idempotency/release regression is green; this is synthetic POC inventory, not production commerce. |
+| TASK-11 private access | Private read, access/revocation and authorization-check subscription | Matching private read, access/revocation and authorization-check subscription | No live realtime subscription lifecycle. |
+| TASK-12 accessibility/layout | Harness-level responsive/large-text checks | Widget-level lazy-list/large-text checks | OS-level accessibility, physical-device layout and profiler checks are NOT RUN. |
+
+### 28.3 Exact verification record
+
+- Integrated candidate PR #17 head: `2a5a79fb9fdfa1648612f385435dd84cfcad737f`.
+- POC PR-event Run #439 / `48286748440`: backend, Expo, Flutter and PostgreSQL/Redis jobs SUCCESS; native jobs SKIPPED by the PR-event workflow condition and are not counted as passes in this run.
+- P0-005 Run #201 / `48286740723` and PR-event Run #202 / `48286748497`: backend and PostgreSQL/Redis jobs SUCCESS.
+- Native build Run #437 / `48286563194` on source SHA `02c5a188d048f0f76f3cea260b193dde31973004`: all six jobs SUCCESS, including Expo and Flutter Android release builds and iOS simulator builds. Section 27 records artifact IDs, hashes and toolchains. The only later source-head difference to PR #17 is the backend acceptance evidence document; no app/native/workflow source changed.
+- Master blueprint PR #18 head before this closure update: `9d618ba18098ab12dde7bc53d22bbb3f9b71ae83`. Governance Run #191 / `48289291844` completed SUCCESS on the preceding PR merge ref. A new exact-head governance run is required after this update; earlier results will not be carried forward.
+
+### 28.4 Hard gates carried forward
+
+1. **No Phase 2 implementation yet.** Phase 1 is blueprint/specification and architecture decision work. No production app code, production database/service, paid infrastructure, production credentials, real customer data, live payments, or merge of DEC-025 POC source to `main`.
+2. **Device and accessibility:** OPPO A5 CPH2727 installation/runtime, iOS physical-device availability, OS screen-reader, actual system font scaling, focus/keyboard/contrast, screenshots and profiling remain NOT RUN. P1-004 must capture them or explicitly report device unavailability; they remain mandatory before Phase 2 UI acceptance/public pilot.
+3. **Architecture:** no Expo/Flutter production winner, backend hosting, database vendor, queue, realtime, media, search, notification or deployment provider is silently selected. P1-005 owns the decision record and evidence.
+4. **Legal/provider:** no Nigerian legal conclusion, DPO determination, NDPC registration/classification, DPIA approval, app-store approval, Paystack/provider approval or licence is implied. Wallet custody/escrow/protected-funds holding, funding, withdrawal, payout, checkout settlement and buyer-protection money flows remain disabled until applicable written legal/provider approval.
+5. **Product decisions:** inspection duration, marketplace fee and payer, Create-flow consolidation, demo persona fixture policy, conventional calls, advertising and advanced AI Studio remain explicit decisions for P1-001/P1-002/P1-006 review. Money Planner remains excluded.
+6. **Phase gate:** Phase 1 does not authorize Phase 2. P1-008 requires the Project Owner to approve the completed blueprint and separately authorize Phase 2 implementation.
+
+### 28.5 Phase 1 activation and first execution order
+
+**Active phase:** Phase 1 — Product Blueprint and Architecture Lock.
+
+The existing roadmap's eight Phase 1 task IDs remain canonical. No duplicate Phase 1 plan is created.
+
+- **Start with P1-001:** finalize personas, launch-market sequence, Release 1 scope, priorities, exclusions, business terms and gated/later capabilities.
+- **Run P1-002 in grouped domain batches:** expand every Feature Register ID into the approved feature specification template and cross-link to routes, states, data/API, roles, privacy, notifications, abuse, dependencies, tests and release placement.
+- **Then reconcile P1-003 and P1-004:** normalize the route catalogue and complete screen/design specifications using the 20 visual references; capture OPPO device dimensions/OS settings only from actual device evidence.
+- **P1-005/P1-006:** close architecture, security, privacy, compliance and vendor decisions with explicit evidence and safe fallbacks.
+- **P1-007:** maintain end-to-end feature/route/decision/risk/test/owner traceability.
+- **P1-008:** present the complete blueprint for the Project Owner's review. Phase 2 remains locked until separate approval.
+
+**Final Project Lead recommendation:** GO to Phase 1 only, with the exact limitations and downstream hard gates above. Phase 0 is closed; do not restart it for detailed product-specification work assigned to Phase 1. Formally reopen Phase 0 only if a new finding exposes a missing prior-phase requirement or a critical security/data-integrity defect.
