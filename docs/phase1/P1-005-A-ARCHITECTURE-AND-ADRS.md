@@ -132,20 +132,37 @@ read another module's tables directly.
 | Module | Owns (tables) | May call | R1 state |
 |---|---|---|---|
 | `identity` | `account`, `credential`, `session`, `refresh_token`, `identity_link`, `verification`, `role_grant`, `account_deletion` | `platform` (audit, notifications) | ACTIVE |
-| `social` | `profile`, `follow`, `block`, `mute`, `post`, `comment`, `reaction`, `save`, `share` | `identity`, `media`, `safety` | ACTIVE |
+| `social` | `profile`, `follow`, `block`, `mute`, `post`, `comment`, `reaction`, `save`, `share` | `identity`, `content`, `safety` | ACTIVE |
 | `content` | `media_asset`, `upload_session`, `draft`, `draft_media` | `platform` | ACTIVE |
 | `messaging` | `conversation`, `conversation_member`, `message`, `message_attachment`, `read_state`, `message_request` | `identity`, `social`, `safety`, `catalogue` (product context) | ACTIVE (1:1 + product context) |
-| `catalogue` | `product`, `variant`, `category`, `product_media`, `product_spec`, `stock_level`, `stock_ledger` | `shop`, `search` | ACTIVE (browse/detail only) |
+| `catalogue` | `product`, `variant`, `category`, `product_media`, `product_spec`, `stock_level`, `stock_ledger` | `shop`, `platform` | ACTIVE (browse/detail only) |
 | `shop` | `shop`, `shop_member`, `shop_verification`, `seller_profile` | `identity`, `safety` | ACTIVE (apply + verify) |
-| `orders` | `cart`, `order`, `order_line`, `order_event`, `fulfilment`, `dispute` | `catalogue`, `payments`, `notifications` | **GATED** |
+| `orders` | `cart`, `order`, `order_line`, `order_event`, `fulfilment`, `dispute` | `catalogue`, `platform` | **GATED** |
 | `wallet` | `wallet_account`, `ledger_entry`, `ledger_transaction`, `balance_snapshot` | — | **GATED** (balance reads only, always zero) |
-| `payments` | `payment_intent`, `payment_attempt`, `webhook_event`, `refund` | `orders`, `wallet` | **GATED** |
+| `payments` | `payment_intent`, `payment_attempt`, `webhook_event`, `refund` | `wallet`, `platform` | **GATED** |
 | `ai` | `ai_conversation`, `ai_message`, `ai_usage`, `ai_consent`, `provider_registry` | `catalogue` (read-only), `content` | ACTIVE (text assist only) |
-| `search` | `search_index_*`, `trend_snapshot` | reads via projections only | ACTIVE (products, people, posts) |
+| `search` | `search_index_*`, `trend_snapshot` | `platform` — reads other modules only via projections/events | ACTIVE (products, people, posts) |
 | `notifications` | `notification`, `notification_preference`, `push_token`, `delivery_attempt` | `identity` | ACTIVE |
 | `safety` | `report`, `moderation_case`, `moderation_action`, `appeal`, `policy_ack` | `identity`, `content` | ACTIVE |
 | `admin` | `admin_role`, `admin_action`, `approval_request` | everything, read + audited writes | ACTIVE (minimal) |
 | `platform` | `audit_log`, `outbox`, `idempotency_key`, `feature_flag`, `job`, `job_attempt`, `config` | — | ACTIVE |
+
+### 3.4 Forbidden edges (cycle corrections)
+
+A "may call" column that permits mutual edges does not define a dependency contract. The following edges were
+previously implied by §3.3 and are **forbidden**. Full layering and rationale: `P1-005-D` §8.
+
+| Forbidden edge | Why it is a defect | Correct mechanism |
+|---|---|---|
+| `payments` → `orders` | §3.3 previously permitted `orders → payments` **and** `payments → orders`. That is a circular dependency: neither module is buildable or testable alone, and no transaction spanning both can be reasoned about. | `payments` publishes `payment.captured` / `payment.failed` via the outbox; `orders` subscribes and advances state. `orders` never awaits `payments` inside its own transaction. |
+| `catalogue` → `search` (synchronous write path) | Couples product-write latency to index health, while `search` is defined as projections only. | `catalogue` emits `product.updated`; `search` consumes. Index lag is bounded and observable, not a write failure. |
+| `social` → `media` | Named a module that does not exist in the ownership table. | Corrected to `content`. |
+| `wallet` → anything | An inbound edge would let an unapproved capability pull regulated state into an active module. Wallet is GATED (DEC-020). | Wallet is a leaf: it calls nothing and is read only by `payments`, and only when the gate is open. |
+| `orders` / `payments` / `wallet` → `ai` | An AI path must never move money or mutate an order. | `ai` reads `catalogue` only; any AI-suggested action is a proposal the user confirms through the normal orders path. |
+| any module → `admin` | Privilege inversion. | `admin` calls modules; modules never call `admin`. |
+
+**Enforcement is not yet automated.** Until a Phase 2 lint boundary asserts this table, it is a review
+obligation, not an enforced invariant.
 
 **The one rule that prevents this map from decaying:** a module never issues `SELECT`/`UPDATE` against another
 module's tables. Cross-module reads go through that module's service function or a published projection.
