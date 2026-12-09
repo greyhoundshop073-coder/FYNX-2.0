@@ -1256,10 +1256,10 @@ Mandatory states, each with defined content (the plan names these explicitly):
 | State | Required presentation |
 |---|---|
 | Loading | Skeleton cards preserving final geometry — no layout jump on arrival |
-| No results | Query echoed, spelling/filter guidance, clear-filter action |
+| No results (no-results state) | Query echoed, spelling/filter guidance, clear-filter action |
 | Unavailable | Product visible with availability reason; purchase action disabled, not hidden |
 | Removed listing | Canonical "no longer available" state reached from any entry point (card, link, chat); no stale price |
-| Stale stock | Server-authoritative stock wins; price/stock refresh before any purchase action is enabled |
+| Stale stock (stale-stock state) | Server-authoritative stock wins; price/stock refresh before any purchase action is enabled |
 | Network failure | Retry affordance preserving filters and scroll position |
 
 **No purchase control may appear enabled while checkout is gated** (`LQ-05`); the control renders

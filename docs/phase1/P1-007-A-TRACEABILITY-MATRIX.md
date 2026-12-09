@@ -283,7 +283,7 @@ Recording these is the point of building the matrix. Each is a real finding, not
 
 ---
 
-## Appendix — Change-impact procedure (canonical plan P1-007 required work)
+## Appendix — Change-impact (change impact) procedure (canonical plan P1-007 required work)
 
 The plan requires a procedure so that a changed feature or contract updates dependent screens, APIs
 and tests. This matrix is only trustworthy if it is maintained:

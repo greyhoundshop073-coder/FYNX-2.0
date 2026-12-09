@@ -884,6 +884,6 @@ The plan's acceptance requires navigation to stay usable at compact widths. Rule
 
 ## Appendix C — Route-level acceptance cases
 
-38 route acceptance cases (`RT-01`…`RT-38`) are enumerated in
+38 route-level UI/E2E acceptance cases (`RT-01`…`RT-38`, E2E) are enumerated in
 `P1-007-B-TEST-BLUEPRINT.md` §4 and cross-referenced in `P1-007-A-TRACEABILITY-MATRIX.md`.
 All are **specified, not executed**.
