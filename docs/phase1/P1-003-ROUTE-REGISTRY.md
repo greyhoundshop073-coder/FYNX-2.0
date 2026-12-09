@@ -346,25 +346,25 @@ user hitting `SHR-002` is redirected to `MKT-003` preserving the same id.
 
 | Route ID | Path | Screen | Capability | Feature owner(s) |
 |---|---|---|---|---|
-| `ADM-001` | `/admin` | Dashboard | `admin.view`  ADM-001 |
-| `ADM-002` | `/admin/users` | User search and view | `user.view`  ADM-002 |
-| `ADM-003` | `/admin/users/{id}` | User detail | `user.view`  ADM-002 |
-| `ADM-004` | `/admin/sellers` | Verification queue | `seller.verify`  BIZ-001, CMP-005 |
-| `ADM-005` | `/admin/listings` | Listing moderation | `listing.moderate`  ADM-002, CMP-007, SAF-001 |
-| `ADM-006` | `/admin/cases` | Moderation cases | `case.view`  SAF-001, SAF-002 |
-| `ADM-007` | `/admin/cases/{id}` | Case detail | `case.view`  SAF-002 |
-| `ADM-008` | `/admin/orders` | Orders (read-only financial view) | `order.view`  MKT-008, WAL-004 |
-| `ADM-009` | `/admin/disputes` | Disputes | `dispute.view`  MKT-012, MKT-013 |
-| `ADM-010` | `/admin/staff` | Staff, roles, grants | `staff.manage`  ADM-001, BIZ-001 |
-| `ADM-011` | `/admin/audit` | Audit log | `audit.view`  ADM-003, ADM-005, OBS-002 |
-| `ADM-012` | `/admin/approvals` | Sensitive-action approvals | `approval.view`  ADM-003, ADM-004, ADM-005 |
-| `ADM-013` | `/admin/announcements` | Announcements | `announcement.send`  NTF-001, NTF-003 |
-| `ADM-014` | `/admin/reports` | Operational reports | `report.view`  OBS-001, CMP-010 |
-| `ADM-015` | `/admin/incidents` | Incident register | `incident.manage`  OBS-001, SAF-002 |
-| `ADM-016` | `/admin/ai` | AI providers, models, evaluations | `ai.manage`  AI-005, CMP-006 |
-| `ADM-017` | `/admin/policies` | Policy register | `policy.manage`  CMP-001, CMP-007, CMP-009 |
-| `ADM-018` | `/admin/third-parties` | SDK and sub-processor inventory | `security.manage`  CMP-008, OBS-002 |
-| `ADM-019` | `/admin/kyc` | KYC review | `kyc.review` (GATED)  CMP-005 |
+| `ADM-001` | `/admin` | Dashboard | `admin.view` | ADM-001 |
+| `ADM-002` | `/admin/users` | User search and view | `user.view` | ADM-002 |
+| `ADM-003` | `/admin/users/{id}` | User detail | `user.view` | ADM-002 |
+| `ADM-004` | `/admin/sellers` | Verification queue | `seller.verify` | BIZ-001, CMP-005 |
+| `ADM-005` | `/admin/listings` | Listing moderation | `listing.moderate` | ADM-002, CMP-007, SAF-001 |
+| `ADM-006` | `/admin/cases` | Moderation cases | `case.view` | SAF-001, SAF-002 |
+| `ADM-007` | `/admin/cases/{id}` | Case detail | `case.view` | SAF-002 |
+| `ADM-008` | `/admin/orders` | Orders (read-only financial view) | `order.view` | MKT-008, WAL-004 |
+| `ADM-009` | `/admin/disputes` | Disputes | `dispute.view` | MKT-012, MKT-013 |
+| `ADM-010` | `/admin/staff` | Staff, roles, grants | `staff.manage` | ADM-001, BIZ-001 |
+| `ADM-011` | `/admin/audit` | Audit log | `audit.view` | ADM-003, ADM-005, OBS-002 |
+| `ADM-012` | `/admin/approvals` | Sensitive-action approvals | `approval.view` | ADM-003, ADM-004, ADM-005 |
+| `ADM-013` | `/admin/announcements` | Announcements | `announcement.send` | NTF-001, NTF-003 |
+| `ADM-014` | `/admin/reports` | Operational reports | `report.view` | OBS-001, CMP-010 |
+| `ADM-015` | `/admin/incidents` | Incident register | `incident.manage` | OBS-001, SAF-002 |
+| `ADM-016` | `/admin/ai` | AI providers, models, evaluations | `ai.manage` | AI-005, CMP-006 |
+| `ADM-017` | `/admin/policies` | Policy register | `policy.manage` | CMP-001, CMP-007, CMP-009 |
+| `ADM-018` | `/admin/third-parties` | SDK and sub-processor inventory | `security.manage` | CMP-008, OBS-002 |
+| `ADM-019` | `/admin/kyc` | KYC review | `kyc.review` (GATED) | CMP-005 |
 
 ---
 
