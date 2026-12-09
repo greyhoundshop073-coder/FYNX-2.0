@@ -41,7 +41,7 @@ void main() {
     await tester.tap(find.text('Sign in as USER-A (local mock)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Server session state: active · fixture SESSION-VALID'), findsOneWidget);
+    expect(find.text('Local session state: active · fixture SESSION-VALID'), findsOneWidget);
   });
 
   testWidgets('repeated publish is suppressed with one canonical post outcome', (tester) async {
