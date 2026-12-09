@@ -5,6 +5,7 @@ import fixtures from "./assets/phase0-fixtures.json";
 import FeedPerformanceLab from "./FeedPerformanceLab";
 import { getOwnProfile, ProfileApiError, updateOwnProfile } from "./src/api/profile";
 import { publishPost, readPost, resolveNotificationTarget, SocialApiError } from "./src/api/social";
+import { readConversationMessages, sendConversationMessage, MessagingApiError } from "./src/api/messaging";
 
 type SessionState = "signed-out" | "active" | "expired" | "revoked";
 type Route = "Home" | "Profile:USER-B" | "Post:POST-B1" | "Conversation:CONVO-A" | "Unavailable";
@@ -60,6 +61,11 @@ export default function App() {
   const [lastMessageId, setLastMessageId] = useState("message-online-1");
   const [pendingMessage, setPendingMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [messageApiKey, setMessageApiKey] = useState(() => `expo-message-${Date.now()}`);
+  const [messageApiId, setMessageApiId] = useState("");
+  const [messageApiStatus, setMessageApiStatus] = useState("Not connected to backend messaging.");
+  const [messageApiBusy, setMessageApiBusy] = useState(false);
+  const [serverMessageCount, setServerMessageCount] = useState(0);
   const [activeIdentity, setActiveIdentity] = useState("USER-A");
   const [productVariant, setProductVariant] = useState("blue");
   const [productChatContext, setProductChatContext] = useState("");
@@ -134,6 +140,65 @@ export default function App() {
       setNotice("Backend profile load failed; no local success was reported.");
     } finally {
       setApiProfileBusy(false);
+    }
+  };
+
+  const sendMessageToApi = async () => {
+    setMessageApiBusy(true);
+    setMessageApiStatus("Sending message through the authenticated backend...");
+    try {
+      const result = await sendConversationMessage(
+        apiBaseUrl,
+        apiSessionToken,
+        "CONVO-A",
+        messageApiKey,
+        messageText,
+        productChatContext ? "PRODUCT-A" : undefined,
+      );
+      setMessageApiId(String(result.message.id));
+      setMessageApiStatus(result.duplicate
+        ? `Duplicate suppressed · server message ${result.message.id}`
+        : `Server persisted message ${result.message.id} · sender ${result.message.senderId}`);
+      setNotice("TASK-06 message was acknowledged by the backend.");
+    } catch (error) {
+      const message = error instanceof MessagingApiError
+        ? error.message
+        : "Message could not be sent to the backend. The local draft remains available.";
+      const requestId = error instanceof MessagingApiError ? error.requestId : undefined;
+      setMessageApiStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("TASK-06 backend did not confirm message persistence.");
+    } finally {
+      setMessageApiBusy(false);
+    }
+  };
+
+  const loadMessagesFromApi = async () => {
+    setMessageApiBusy(true);
+    setMessageApiStatus("Loading conversation history from the backend...");
+    try {
+      const result = await readConversationMessages(apiBaseUrl, apiSessionToken, "CONVO-A");
+      setServerMessageCount(result.messages.length);
+      setMessages((previous) => {
+        const merged = [...previous];
+        for (const item of result.messages) {
+          const id = `server-${String(item.id)}`;
+          if (!merged.some((existing) => existing.id === id)) {
+            merged.push({ id, text: item.body });
+          }
+        }
+        return merged;
+      });
+      setMessageApiStatus(`Loaded ${result.messages.length} server messages for CONVO-A.`);
+      setNotice("TASK-06 conversation history was read from the backend.");
+    } catch (error) {
+      const message = error instanceof MessagingApiError
+        ? error.message
+        : "Conversation history could not be loaded.";
+      const requestId = error instanceof MessagingApiError ? error.requestId : undefined;
+      setMessageApiStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("TASK-06 backend history request failed.");
+    } finally {
+      setMessageApiBusy(false);
     }
   };
 
@@ -332,20 +397,30 @@ export default function App() {
         <Text style={textStyle}>CONVO-A · {networkOnline ? "connected" : "offline"} · {messages.length} persisted messages</Text>
         <TextInput accessibilityLabel="Synthetic message" value={messageText} onChangeText={setMessageText} style={styles.input} />
         <View style={styles.actions}>
-          <Action label="Send message" onPress={() => {
+          <Action label="Send local mock message" onPress={() => {
             if (!messageText.trim()) return;
             if (!networkOnline) { setPendingMessage(messageText); setNotice("Message queued locally and shown as pending, not delivered."); }
             else {
               const messageId = `message-${Date.now()}`;
               setLastMessageId(messageId);
               addMessage(messageId, messageText);
-              setNotice("Mock server persisted message before accepted state.");
+              setNotice("Local mock message added; backend delivery is not implied.");
             }
           }} />
-          <Action label="Reconnect and sync" onPress={reconnect} />
-          <Action label="Replay duplicate event" onPress={() => { addMessage(lastMessageId, messageText); setNotice("Duplicate realtime event replay ignored."); }} />
+          <Action label="Reconnect local mock queue" onPress={reconnect} />
+          <Action label="Replay local duplicate event" onPress={() => { addMessage(lastMessageId, messageText); setNotice("Duplicate local mock event replay ignored."); }} />
         </View>
-        <Text style={textStyle}>Pending offline message: {pendingMessage || "none"}</Text>
+        <Text style={textStyle}>Pending local mock message: {pendingMessage || "none"}</Text>
+        <Text style={styles.taskId}>BACKEND API · PERSISTENT TEXT MESSAGING</Text>
+        <Text style={textStyle}>The API uses the configured synthetic bearer session. This validates HTTP persistence/idempotency, not WebSocket delivery or live push.</Text>
+        <View style={styles.actions}>
+          <Action label="Send message to backend" onPress={sendMessageToApi} disabled={messageApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim() || !messageText.trim()} />
+          <Action label="Replay same API message" onPress={sendMessageToApi} disabled={messageApiBusy || !messageApiId} />
+          <Action label="Load backend history" onPress={loadMessagesFromApi} disabled={messageApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="New API message key" onPress={() => { setMessageApiKey(`expo-message-${Date.now()}`); setMessageApiId(""); setMessageApiStatus("Ready for a new API message."); }} disabled={messageApiBusy} />
+        </View>
+        <Text accessibilityLiveRegion="polite" style={[styles.notice, textStyle]}>{messageApiStatus}</Text>
+        <Text style={textStyle}>Server history loaded: {serverMessageCount}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-07" title="Open a notification deep link">
