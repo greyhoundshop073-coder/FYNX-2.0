@@ -266,8 +266,8 @@ ADD_DOC = "docs/phase1/P1-004-D-SCREEN-COMPLETION-ADDENDUM.md"
 SPEC_DOC = "docs/phase1/P1-004-B-SCREEN-SPECIFICATIONS.md"
 add_txt, spec_txt = read(ROOT / ADD_DOC), read(ROOT / SPEC_DOC)
 screens = re.findall(r"^### (S-\d+)", spec_txt, re.M)
-row_lines = [l for l in add_txt.splitlines() if re.match(r"^\| S-\d+ \|", l)]
-add_ids = {re.match(r"^\| (S-\d+) \|", l).group(1) for l in row_lines}
+row_lines = [l for l in add_txt.splitlines() if re.match(r"^\| S-\d+\b", l)]
+add_ids = {re.match(r"^\| (S-\d+)\b", l).group(1) for l in row_lines}
 missing_rows = [s for s in screens if s not in add_ids]
 check("screen-addendum-covers-all", not missing_rows,
       f"{len(screens)} screens in P1-004-B, {len(add_ids)} addendum rows, missing={missing_rows or 'none'}")
