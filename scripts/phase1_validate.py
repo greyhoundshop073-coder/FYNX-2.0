@@ -174,20 +174,82 @@ check("adr-count", len(adrs) == 14, f"{len(adrs)} ADRs (expected 14)")
 approved = re.findall(r"^\|\s*ADR-\d+\s*\|.*\bAPPROVED\b", adr_doc, re.M)
 check("no-self-approved-adrs", not approved, f"{len(approved)} ADR(s) marked APPROVED")
 
-# ------------------------------- 7. module dependency map + cycle regression test
+# ------------------- 7. module dependency map + forbidden-edge contract (OD-A5)
 check("module-map-present", "### 3.4 Forbidden edges" in adr_doc, "P1-005-A §3.4")
-module_rows = {}
-for r in rows_under_heading(adr_doc, r"^### *3\.3"):
-    if r and r[0].startswith("`"):
-        module_rows[r[0].strip("`")] = " ".join(r[1:]).lower()
-cycles = []
-if "orders" in module_rows and "payments" in module_rows:
-    if "payments" in module_rows["orders"]:
-        cycles.append("orders->payments")
-    if "orders" in module_rows["payments"]:
-        cycles.append("payments->orders")
-check("no-dependency-cycle", len(cycles) < 2, f"cycle edges={cycles or 'none'}")
-check("no-phantom-module", "`media`" not in module_rows.get("social", ""), "social must not depend on non-existent `media`")
+
+MODULES = {"identity", "content", "social", "shop", "catalogue", "messaging", "search",
+           "notifications", "ai", "orders", "payments", "wallet", "safety", "admin", "platform"}
+
+# Authoritative contract is P1-005-D §8.2. P1-005-A §3.3 must state exactly the same graph.
+EXPECTED_EDGES = {
+    "identity": {"platform"},
+    "content": {"platform"},
+    "social": {"identity", "content", "safety"},
+    "shop": {"identity", "safety"},
+    "catalogue": {"shop", "platform"},
+    "messaging": {"identity", "social", "safety", "catalogue"},
+    "search": {"platform"},
+    "notifications": {"identity", "platform"},
+    "ai": {"catalogue", "content", "platform"},
+    "orders": {"catalogue", "platform"},
+    "payments": {"wallet", "platform"},
+    "wallet": {"platform"},
+    "safety": {"identity", "content", "platform"},
+    "admin": MODULES - {"admin"},
+    "platform": set(),
+}
+
+
+def dependency_edges(text: str, heading_re: str) -> dict[str, set[str]]:
+    """Parse a 'module | ... | may depend on ...' table into {module: deps}."""
+    edges: dict[str, set[str]] = {}
+    for r in rows_under_heading(text, heading_re):
+        if not r or not r[0].startswith("`"):
+            continue
+        mod = r[0].strip("`").strip()
+        if mod not in MODULES:
+            continue
+        deps: set[str] = set()
+        for cell in r[1:]:
+            deps |= {m for m in re.findall(r"`([a-z]+)`", cell) if m in MODULES}
+            if re.search(r"\bany\b", cell, re.I):
+                deps |= MODULES - {mod}
+        edges[mod] = deps
+    return edges
+
+
+edge_a = dependency_edges(adr_doc, r"^### *3\.3")
+check("dependency-edges-complete", len(edge_a) == len(MODULES),
+      f"P1-005-A §3.3 covers {len(edge_a)}/{len(MODULES)} modules")
+
+edge_mismatch = sorted(m for m in MODULES if edge_a.get(m) != EXPECTED_EDGES[m])
+check("dependency-edges-match-contract", not edge_mismatch,
+      f"modules differing from P1-005-D §8.2: {edge_mismatch or 'none'}")
+
+# Each forbidden edge is asserted separately, so one regression cannot mask another.
+FORBIDDEN = ([("payments", "orders"), ("catalogue", "search"),
+              ("orders", "ai"), ("payments", "ai"), ("wallet", "ai")]
+             + [(m, "admin") for m in sorted(MODULES - {"admin"})]
+             + [("wallet", m) for m in sorted(MODULES - {"wallet", "platform"})])
+violations = [f"{a}->{b}" for a, b in FORBIDDEN if b in edge_a.get(a, set())]
+check("no-forbidden-edge", not violations,
+      f"{len(FORBIDDEN)} forbidden edges checked, violations={violations or 'none'}")
+
+phantom = sorted({m for deps in edge_a.values() for m in deps} - MODULES)
+check("no-phantom-module", not phantom, f"unknown module names in edges={phantom or 'none'}")
+
+social_row = " ".join(" ".join(r) for r in rows_under_heading(adr_doc, r"^### *3\.3")
+                     if r and r[0].startswith("`social`"))
+check("social-not-on-media", "media" not in social_row.lower(),
+      "social must not depend on a non-existent `media` module")
+
+forbidden_rows = [r for r in rows_under_heading(adr_doc, r"^### *3\.4")
+                  if r and r[0].startswith(("`", "any"))]
+check("forbidden-edges-documented", len(forbidden_rows) == 6,
+      f"P1-005-A §3.4 documents {len(forbidden_rows)} forbidden-edge rules (expected 6)")
+first_cols = [r[0] for r in forbidden_rows]
+dup_forbidden = sorted({c for c in first_cols if first_cols.count(c) > 1})
+check("forbidden-edges-unique", not dup_forbidden, f"duplicate rows={dup_forbidden or 'none'}")
 
 # ------------------------------------------------------------- 8. decision IDs
 decisions = set(re.findall(r"DEC-\d{3}", read(ROOT / "docs" / "FYNX_DECISION_LOG.md")))
@@ -284,6 +346,79 @@ check("screen-addendum-rows-complete", not incomplete,
 
 check("screen-spec-links-addendum", "P1-004-D-SCREEN-COMPLETION-ADDENDUM.md" in spec_txt,
       "P1-004-B must reference the normative addendum")
+
+# ------------------- 12b. newer evidence reconciled into handover, README and ADRs
+p1_005_d = read(P1 / "P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md")
+check("readme-cites-p1005d", "P1-005-D" in readme, "README must index the Phase 0 evidence retrieval")
+check("readme-cites-p1004d", "P1-004-D" in readme, "README must index the normative screen addendum")
+check("final-cites-p1005d", "P1-005-D" in final, "handover must cite the Phase 0 evidence retrieval")
+check("final-cites-p1004d", "P1-004-D" in final, "handover must cite the normative screen addendum")
+check("od-a5-closed-in-reports",
+      re.search(r"OD-A5[^\n]{0,120}(closed|CLOSED)", readme) is not None
+      and re.search(r"OD-A5[^\n]{0,120}(closed|CLOSED)", final) is not None,
+      "README and handover must record OD-A5 as closed")
+check("evidence-retrieval-stated",
+      "eight other branches" in final and "eight branches" in readme,
+      "both must state that Phase 0 evidence came from eight other branches")
+
+STALE_CLAIMS = ["no Phase 0 POC evidence exists", "module map missing", "Phase 0 POC evidence absent",
+                "not present on any reachable branch", "no Expo or Flutter application."]
+stale_hits = [f"{name}:{phrase}" for name, text in
+              [("README", readme), ("final-report", final), ("P1-005-A", adr_doc)]
+              for phrase in STALE_CLAIMS if phrase.lower() in text.lower()]
+check("no-superseded-evidence-claims", not stale_hits, f"offenders={stale_hits or 'none'}")
+
+od43 = re.search(r"^\|\s*\*\*OD-43\*\*.*$", adr_doc, re.M)
+check("od-43-answered", od43 is not None and "ANSWERED" in od43.group(0).upper(),
+      "P1-005-A §7 must record OD-43 as answered by P1-005-D")
+
+adr_states: dict[str, str] = {}
+for r in rows_under_heading(p1_005_d, r"^## *7\."):
+    if r and r[0].startswith("ADR-"):
+        cell = r[2] if len(r) > 2 else ""
+        adr_states[r[0]] = ("NOT SUPPORTED" if "NOT SUPPORTED" in cell
+                            else "PARTIALLY SUPPORTED" if "PARTIALLY" in cell.upper()
+                            else "SUPPORTED")
+adr_score = {s: sum(1 for v in adr_states.values() if v == s)
+             for s in ("SUPPORTED", "PARTIALLY SUPPORTED", "NOT SUPPORTED")}
+check("adr-evidence-score", len(adr_states) == 14 and adr_score["SUPPORTED"] == 3
+      and adr_score["PARTIALLY SUPPORTED"] == 5 and adr_score["NOT SUPPORTED"] == 6,
+      f"{adr_score} across {len(adr_states)} ADRs")
+check("adr-score-stated-in-handover",
+      "6 unsupported" in final.lower() and "5 partial" in final.lower(),
+      "handover must state the same ADR evidence score")
+
+# ------------------------------------- 14. declared totals agree with source data
+state_counts: dict[str, int] = {}
+for r in rows_under_heading(read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md"), r"^## *3\."):
+    label = r[0].strip("* ").upper() if r else ""
+    if label in {"EXECUTED", "SPECIFIED", "BLOCKED", "NOT RUN", "WAIVED"} and len(r) > 1:
+        state_counts[label] = int(re.sub(r"[^0-9]", "", r[1]) or 0)
+test_total = sum(state_counts.values())
+check("test-entry-total", test_total == 89, f"{state_counts} = {test_total} (declared 89)")
+check("zero-executed-assertions",
+      state_counts.get("EXECUTED") == 0 and state_counts.get("WAIVED") == 0,
+      f"EXECUTED={state_counts.get('EXECUTED')} WAIVED={state_counts.get('WAIVED')}")
+check("test-total-stated",
+      "89" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md") and "89 test" in final,
+      "P1-007-C and the handover must state the 89-test total")
+threats = set(re.findall(r"\bT-\d{2}\b", read(P1 / "P1-006-A-THREAT-MODEL-AND-DATA.md")))
+check("threat-count", len(threats) == 16, f"{len(threats)} threats (expected 16)")
+
+# ------------------------- 15. every commit SHA cited by the handover must exist
+try:
+    import subprocess
+
+    def resolves(sha: str) -> bool:
+        return subprocess.run(["git", "cat-file", "-e", sha], cwd=str(ROOT),
+                              capture_output=True).returncode == 0
+
+    cited = sorted(set(re.findall(r"`([0-9a-f]{7,40})`", final)))
+    unresolved = [s for s in cited if not resolves(s)]
+    check("handover-shas-resolve", bool(cited) and not unresolved,
+          f"{len(cited)} cited SHAs, unresolved={unresolved[:4] or 'none'}")
+except Exception as exc:  # pragma: no cover - environment without git
+    check("handover-shas-resolve", False, f"git unavailable: {exc}")
 
 # ------------------------------------------------------------------- summary
 print()
