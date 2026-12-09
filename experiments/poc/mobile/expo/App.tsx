@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import fixtures from "./assets/phase0-fixtures.json";
 import FeedPerformanceLab from "./FeedPerformanceLab";
 import { getOwnProfile, ProfileApiError, updateOwnProfile } from "./src/api/profile";
+import { publishPost, readPost, resolveNotificationTarget, SocialApiError } from "./src/api/social";
 
 type SessionState = "signed-out" | "active" | "expired" | "revoked";
 type Route = "Home" | "Profile:USER-B" | "Post:POST-B1" | "Conversation:CONVO-A" | "Unavailable";
@@ -50,6 +51,11 @@ export default function App() {
   const [audience, setAudience] = useState("Followers");
   const [postPublished, setPostPublished] = useState(false);
   const [publishOutcome, setPublishOutcome] = useState("not published");
+  const [postApiKey, setPostApiKey] = useState(() => `expo-post-${Date.now()}`);
+  const [postApiId, setPostApiId] = useState("");
+  const [postApiStatus, setPostApiStatus] = useState("Not published through the backend API.");
+  const [socialApiBusy, setSocialApiBusy] = useState(false);
+  const [notificationApiStatus, setNotificationApiStatus] = useState("Not resolved through the backend API.");
   const [messageText, setMessageText] = useState("Hello from USER-A");
   const [lastMessageId, setLastMessageId] = useState("message-online-1");
   const [pendingMessage, setPendingMessage] = useState("");
@@ -128,6 +134,48 @@ export default function App() {
       setNotice("Backend profile load failed; no local success was reported.");
     } finally {
       setApiProfileBusy(false);
+    }
+  };
+
+  const publishPostToApi = async () => {
+    setSocialApiBusy(true);
+    setPostApiStatus("Publishing through the authenticated backend...");
+    try {
+      const created = await publishPost(apiBaseUrl, apiSessionToken, postApiKey, postText);
+      const confirmed = await readPost(apiBaseUrl, apiSessionToken, created.postId);
+      setPostApiId(confirmed.postId);
+      setPostApiStatus(`Server-confirmed ${confirmed.status} post · ${confirmed.postId} · ${confirmed.authorId}`);
+      setNotice("TASK-05 post was committed and read back from the backend.");
+    } catch (error) {
+      const message = error instanceof SocialApiError
+        ? error.message
+        : "Post publication failed. The draft remains available for retry.";
+      const requestId = error instanceof SocialApiError ? error.requestId : undefined;
+      setPostApiStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("TASK-05 backend did not confirm publication.");
+    } finally {
+      setSocialApiBusy(false);
+    }
+  };
+
+  const resolveNotificationFromApi = async () => {
+    setSocialApiBusy(true);
+    setNotificationApiStatus("Resolving recipient-scoped notification target...");
+    try {
+      const result = await resolveNotificationTarget(apiBaseUrl, apiSessionToken, "notification-a-1");
+      setNotificationApiStatus(`Server target: ${result.target.type} · ${result.target.id} · ${result.target.route}`);
+      if (result.target.type === "conversation") pushRoute("Conversation:CONVO-A");
+      else if (result.target.type === "post") pushRoute("Post:POST-B1");
+      setNotice("TASK-07 notification target was resolved by the backend.");
+    } catch (error) {
+      const message = error instanceof SocialApiError
+        ? error.message
+        : "Notification target could not be resolved.";
+      const requestId = error instanceof SocialApiError ? error.requestId : undefined;
+      setNotificationApiStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("TASK-07 backend did not return an accessible notification target.");
+    } finally {
+      setSocialApiBusy(false);
     }
   };
 
@@ -268,8 +316,16 @@ export default function App() {
           <Action label="Publish once" onPress={publish} />
           <Action label="Repeat publish tap" onPress={publish} />
         </View>
-        <Text style={textStyle}>Audience: {audience} · canonical post status: {postPublished ? "accepted" : "draft"}</Text>
-        <Text style={textStyle}>Last publish outcome: {publishOutcome}</Text>
+        <Text style={textStyle}>Local mock audience: {audience} · local mock status: {postPublished ? "accepted" : "draft"}</Text>
+        <Text style={textStyle}>Last local mock outcome: {publishOutcome}</Text>
+        <Text style={styles.taskId}>BACKEND API · TEXT-ONLY SYNTHETIC POST</Text>
+        <Text style={textStyle}>The current backend contract does not yet apply the local audience selection or upload real media bytes.</Text>
+        <View style={styles.actions}>
+          <Action label="Publish to backend API" onPress={publishPostToApi} disabled={socialApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim() || !postText.trim()} />
+          <Action label="Replay same idempotency key" onPress={publishPostToApi} disabled={socialApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim() || !postApiId} />
+          <Action label="Start new API publish" onPress={() => { setPostApiKey(`expo-post-${Date.now()}`); setPostApiId(""); setPostApiStatus("Ready for a new backend publish attempt."); }} disabled={socialApiBusy} />
+        </View>
+        <Text accessibilityLiveRegion="polite" style={[styles.notice, textStyle]}>{postApiStatus}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-06" title="Message, reconnect and deduplicate">
@@ -295,10 +351,12 @@ export default function App() {
       <TaskCard id="TASK-07" title="Open a notification deep link">
         <Text style={textStyle}>Notification {fixtures.notification.id} points to {fixtures.notification.target}.</Text>
         <View style={styles.actions}>
-          <Action label="Cold-start deep link" onPress={() => { setRouteStack(["Home", "Post:POST-B1"]); setNotice("Cold-start link opened target with safe Home parent."); }} />
-          <Action label="Warm-start deep link" onPress={() => { pushRoute("Post:POST-B1"); setNotice("Warm-start link pushed canonical target."); }} />
+          <Action label="Cold-start deep link" onPress={() => { setRouteStack(["Home", "Post:POST-B1"]); setNotice("Local cold-start link opened target with safe Home parent."); }} />
+          <Action label="Warm-start deep link" onPress={() => { pushRoute("Post:POST-B1"); setNotice("Local warm-start link pushed canonical target."); }} />
           <Action label="Open deleted target" onPress={() => { pushRoute("Unavailable"); setNotice("Deleted or inaccessible target shows safe unavailable state."); }} />
+          <Action label="Resolve notification with API" onPress={resolveNotificationFromApi} disabled={socialApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
         </View>
+        <Text accessibilityLiveRegion="polite" style={[styles.notice, textStyle]}>{notificationApiStatus}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-08" title="Switch personal and business identity">
