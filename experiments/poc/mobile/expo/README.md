@@ -31,3 +31,14 @@ The backend defaults to loopback and refuses an unacknowledged remote bind. Nati
 ## Evidence boundary
 
 The API client is implemented for profile GET/PATCH only. Backend authorization, validation, PostgreSQL persistence and read-back are covered by the existing TASK-03 integration suite. The mobile code must still pass exact-head Expo typecheck/export CI, and an end-to-end device run must be recorded separately. No other task is upgraded from mock to API-connected by this change. This does not constitute production auth, secure token storage, or Phase 0 closure.
+
+
+## Additional API-connected journeys
+
+The shared POC API address and synthetic token fields in TASK-03 are reused by:
+
+- **TASK-01:** validate the supplied synthetic session against the authenticated profile endpoint. The local sign-in/expiry/revocation buttons remain labelled simulations.
+- **TASK-05:** publish a text-only post with an idempotency key, then read it back from the backend. Replaying the same key and same body returns the same canonical post. The local audience selector is not sent because audience is not part of the current POC post contract.
+- **TASK-07:** resolve the synthetic recipient-scoped notification `notification-a-1`; the route returned by the server is displayed and mapped to the corresponding harness destination.
+
+**TASK-04 boundary:** the existing backend supports synthetic media metadata registration/completion, but it does not transfer or persist actual image/video bytes to object storage. The Expo media picker, file permissions, binary upload, upload recovery and real media preview remain unimplemented. The harness must not present metadata completion as a real file upload.
