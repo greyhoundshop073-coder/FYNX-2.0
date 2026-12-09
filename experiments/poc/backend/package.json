@@ -6,6 +6,7 @@
     "build": "nest build",
     "start": "nest start",
     "start:worker": "node dist/worker.js",
+    "seed:mobile-demo": "tsx scripts/seed-mobile-demo.ts",
     "test": "jest --runInBand",
     "test:unit": "jest --runInBand --testPathIgnorePatterns=integration",
     "test:security": "jest --runInBand --testPathPatterns=security",
