@@ -16,7 +16,7 @@
 
 ## 1. What this round changed, in one paragraph
 
-This completion pass reconciled all 81 feature rows to the 143-route registry, added explicit feature ownership to the admin routes, replaced shorthand route references with canonical IDs, and strengthened the validator to check route metadata, feature-row completeness, route resolution and ownership agreement. It corrected the ADR-002 evidence classification: the NestJS/PostgreSQL/Redis POC does not validate the proposed Fastify/Drizzle stack. It also improved the isolated mirror-glass preview and produced 10 rendered screenshots for five tab surfaces at two viewports. The Phase 0 evidence inventory and 15-module dependency map remain recorded in `P1-005-D`. The final CI run validates 61 documentation/consistency assertions; it does not claim product-runtime testing. No measured device value, Owner approval or provider/legal approval was invented.
+This completion pass reconciled all 81 feature rows to the 143-route registry, added explicit feature ownership to the admin routes, replaced shorthand route references with canonical IDs, and strengthened the validator to check route metadata, feature-row completeness, route resolution and ownership agreement. It corrected the ADR-002 evidence classification: the NestJS/PostgreSQL/Redis POC does not validate the proposed Fastify/Drizzle stack. It also improved the isolated mirror-glass preview and produced 10 rendered screenshots for five tab surfaces at two viewports. The Phase 0 evidence inventory and 15-module dependency map remain recorded in `P1-005-D`. The final CI run validates 67 documentation/consistency assertions; it does not claim product-runtime testing. No measured device value, Owner approval or provider/legal approval was invented.
 
 ---
 
@@ -108,7 +108,7 @@ backup/restore, and full metrics/traces/alerting.
 | # | Blocker | Why it blocks | Owner | Exact action required |
 |---|---|---|---|---|
 | 1 | Work is on `appjet`, not `phase1/blueprint-execution` | The workspace checkout follows the branch selector in AppJet; no tool can change it | Project Owner | Select `phase1/blueprint-execution` in AppJet's branch selector, then request a re-sync. **The work is not claimed to be on that branch.** |
-| 2 | **CLOSED — exact-head Phase 1 CI exists** | The workflow now runs on `appjet` pushes and completed successfully on SHA `8bbc7a4`; run 48387701544 recorded 61 validator checks passed and 0 failed. | — | No further action for this CI gap. Product/runtime tests remain separate and unexecuted. |
+| 2 | **CLOSED — exact-head Phase 1 CI exists** | The workflow now runs on `appjet` pushes and completed successfully on SHA `9938acc`; run 48392163524 recorded 67 validator checks passed and 0 failed. | — | No further action for this CI gap. Product/runtime tests remain separate and unexecuted. |
 | 3 | 32 Phase 1 acceptance tests remain BLOCKED on the integrated product runtime (OD-57) | The Phase 1 `appjet` workflow has no PostgreSQL/Redis service containers and there is no integrated Phase 1 product application/API. A separate Phase 0 POC workflow passed selected database/queue/backend scenarios against real PostgreSQL/Redis; it does not satisfy the Phase 1 acceptance suite. | Project Owner / Project Lead | When Phase 2 is separately authorized, add approved PostgreSQL/Redis service containers and implement the corresponding Phase 1 acceptance suite before product endpoints are treated as ready. |
 | 4 | P1-004 needs full visual and device acceptance | A static five-tab preview and 10 screenshots now exist (P1-004-E). They are not the native 59-screen product, critical-journey proof, human design acceptance, OPPO A5 CPH2727 measurement or screen-reader verification. | Project Owner | Review the five-tab preview artefacts; authorize/arrange native critical-journey rendering and the OPPO A5 plus TalkBack/screen-reader verification when the relevant implementation is authorized. |
 | 5 | P1-005 architecture evidence remains incomplete (OD-A2) | Later Phase 0 POC runs add outbox recovery, PostgreSQL messaging, marketplace trigram search, notification-target, selected migrations and structured-log evidence. Media pipeline (ADR-008), product cache/push delivery (ADR-009), backup/restore (ADR-011), environment/secrets (ADR-012) and full metrics/traces/alerting (ADR-013) remain incomplete. | Project Owner / Project Lead | Keep all ADRs PROPOSED; review the reconciled 3/8/3 evidence table and authorize only the missing experiments/decisions before implementation. |
@@ -135,7 +135,7 @@ Run against the delivered tree on `appjet`.
 | 8 | contrast computation over the real palette (12 pairs, WCAG 2.2 formula) | 10 PASS, **2 FAIL** → both corrected (§3.2 B1, B2) | 0 |
 | 9 | `gh auth status` | `You are not logged into any GitHub hosts.` | **1** |
 | 10 | `gh workflow run fynx-foundation.yml --ref appjet` | `You are not logged into any GitHub hosts. To log in, run: gh auth login` | **1** |
-| 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator) | round 1: `checks passed: 32   failed: 0`; **round 2, delivered tree: `checks passed: 61   failed: 0`** — `Phase 1 blueprint validation passed.` | **0** |
+| 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator) | round 1: `checks passed: 32   failed: 0`; **round 2, delivered tree: `checks passed: 61   failed: 0`; latest validated tree: `checks passed: 67   failed: 0`** — `Phase 1 blueprint validation passed.` | **0** |
 | 12 | same validator, run against the tree **before** this round's corrections (revision 90) | `checks passed: 47   failed: 5` | **1** |
 | 13 | ADR evidence score recomputed from the `P1-005-D` §7 table | table: 3 supported / 8 partial / 3 not supported; ADR-002 is partial because the NestJS POC does not validate Fastify/Drizzle | 0 |
 
@@ -155,13 +155,13 @@ against the unchanged tree, **failed five times**. Each failure was a genuine de
 The last row matters most: it was an error **I had introduced** by copying a sentence instead of counting the
 table, and it survived a passing round-1 validation because no check compared the sentence to the data.
 
-**No Phase 1 product/runtime acceptance test was executed.** Phase 1 contains no production application code; Phase 0 POC code and selected database/queue/backend tests exist on separate evidence branches. The 61 checks are document-integrity and traceability checks, not product verification. The POC test results are not a substitute for the Phase 1 product acceptance suite.
+**No Phase 1 product/runtime acceptance test was executed.** Phase 1 contains no production application code; Phase 0 POC code and selected database/queue/backend tests exist on separate evidence branches. The 67 checks are document-integrity and traceability checks, not product verification. The POC test results are not a substitute for the Phase 1 product acceptance suite.
 
 ---
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-Run [48387701544](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48387701544) completed **SUCCESS** on `appjet` at `8bbc7a4dd894def6ee33f1705684039bad625b07`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **61 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
+Run [48392163524](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392163524) completed **SUCCESS** on `appjet` at `9938accb13de449758e2acbf010f600f33e6a642`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **67 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
 
 ---
 
@@ -193,9 +193,9 @@ Run [48387701544](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/run
 | 2 | Every feature expanded into a buildable specification | **MET** | 81/81 across P1-002 A–G |
 | 3 | Canonical route and navigation contract | **MET** | 143 routes, five-tab shell locked |
 | 4 | Screen specifications and design system | **PARTIAL** | Specifications complete for all 59 screens, including per-screen role/auth, actions, data source, a11y and Back (`P1-004-D`); five static tab surfaces rendered and archived in `P1-004-E`; no 59-screen native rendering, measured tokens, OPPO A5 or screen-reader validation |
-| 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **module map present** (`P1-005-D` §8, OD-A5 closed); framework unselected; 3 ADRs supported, 5 partial and 6 unsupported, with the missing evidence named in §3.4 |
+| 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **module map present** (`P1-005-D` §8, OD-A5 closed); framework unselected; 3 ADRs supported, 8 partial and 3 unsupported, with the missing evidence named in §3.4 |
 | 6 | Security, privacy, safety and compliance baseline | **MET** | 16 threats, 12 vendor classes (none approved), 8 gated capabilities |
-| 7 | Requirements traceability and test blueprint | **PARTIAL** | 81 complete feature rows, 143 routes with 142 owners and one declared exception; 59 document checks pass; **0 product acceptance tests executed** (3 repository-level checks executed) |
+| 7 | Requirements traceability and test blueprint | **PARTIAL** | 81 complete feature rows, 143 routes with 142 owners and one declared exception; 67 document/consistency checks pass; **0 product acceptance tests executed** (3 repository-level checks executed) |
 | 8 | Project Owner review pack | **MET** | Pack prepared; exit items 4–6 carried forward |
 | 9 | No competing architecture, no merge to `main`, no Phase 2 code | **MET** | No merge, no application code, no paid infrastructure |
 | 10 | Independently reviewable evidence for every DONE claim | **MET for 5 tasks, PARTIAL for 3** | Each PARTIAL states what would close it |
@@ -212,8 +212,8 @@ documentation, and they cannot be closed by further writing.
 | Repository | `greyhoundshop073-coder/FYNX-2.0` |
 | **Primary delivery branch** | `appjet` |
 | Starting SHA | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Last CI-verified HEAD at this report revision** | `8bbc7a4dd894def6ee33f1705684039bad625b07` |
-| Commit range | `03a76e2..8bbc7a4` — 49 commits ahead, 0 behind |
+| **Last CI-verified HEAD at this report revision** | `9938accb13de449758e2acbf010f600f33e6a642` |
+| Commit range | `03a76e2..9938acc` — 49 commits ahead, 0 behind |
 | Latest recorded Phase 1 CI | [Run 48387701544](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48387701544) — SUCCESS, 61 passed, 0 failed |
 | Visual evidence branch | `phase1/visual-preview-evidence` at `d3bad33e7014389bce2d570756ed369e8f20f6b3` |
 | Visual screenshot run | [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298) — SUCCESS, 10 PNG screenshots |
