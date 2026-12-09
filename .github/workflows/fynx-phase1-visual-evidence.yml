@@ -1,0 +1,56 @@
+name: FYNX Phase 1 Visual Evidence
+
+on:
+  push:
+    branches:
+      - phase1/visual-preview-evidence
+    paths:
+      - index.html
+      - .github/workflows/fynx-phase1-visual-evidence.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fynx-phase1-visual-evidence
+  cancel-in-progress: true
+
+jobs:
+  render-preview:
+    name: Render five-tab preview at phone and desktop viewports
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out preview
+        uses: actions/checkout@v4
+
+      - name: Install Chromium
+        run: npx --yes playwright@1.56.1 install --with-deps chromium
+
+      - name: Render all five primary destinations
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/visual-preview
+          python3 -m http.server 8080 --directory . >/tmp/fynx-preview-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi
+            sleep 1
+          done
+          for tab in Home Discover Create Messages Me; do
+            npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size="390,844" --full-page "http://127.0.0.1:8080/#${tab}" "artifacts/visual-preview/${tab}-390x844.png"
+            npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size="1440,1000" --full-page "http://127.0.0.1:8080/#${tab}" "artifacts/visual-preview/${tab}-1440x1000.png"
+          done
+          test "$(find artifacts/visual-preview -name '*.png' | wc -l)" -eq 10
+          find artifacts/visual-preview -type f -printf '%f %s bytes\n' | sort
+
+      - name: Upload rendered screen evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynx-phase1-visual-preview-${{ github.sha }}
+          path: artifacts/visual-preview/*.png
+          if-no-files-found: error
+          retention-days: 30
