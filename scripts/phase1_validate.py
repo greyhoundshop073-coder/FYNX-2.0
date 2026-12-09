@@ -102,13 +102,29 @@ for r in matrix_rows:
 check("matrix-disposition-total", sum(counts.values()) == 81, f"CORE={counts['CORE']} GATED={counts['GATED']} LATER={counts['LATER']} EXCLUDED={counts['EXCLUDED']}")
 
 # -------------------------------------------------- 3. money is gated, planner out
-wallet_ids = {i for i in register_ids if i.startswith(("WAL-", "PAY-"))}
-ungated = [r[0] for r in matrix_rows if r[0] in wallet_ids and "GATED" not in " ".join(r).upper()]
-check("wallet-payments-gated", not ungated, f"{len(wallet_ids)} WAL/PAY IDs, ungated={ungated or 'none'}")
+# Money MOVEMENT is gated (DEC-020). A read-only wallet shell (WAL-001 ledger home,
+# WAL-004 statements) is deliberately CORE and must never carry custody.
+MONEY_MOVEMENT = {"WAL-002", "WAL-003", "WAL-005", "WAL-006", "PAY-001", "PAY-002",
+                  "MKT-007", "MKT-008", "MKT-012", "MKT-013", "MKT-016", "CMP-005"}
+dispo_by_id = {}
+for r in matrix_rows:
+    for c in [x.strip("*` ").upper() for x in r[1:]]:
+        if c in VALID_DISPOSITIONS:
+            dispo_by_id[r[0].strip("*` ")] = c
+            break
+ungated = sorted(i for i in MONEY_MOVEMENT if dispo_by_id.get(i) != "GATED")
+check("money-movement-gated", not ungated,
+      f"{len(MONEY_MOVEMENT)} money-movement IDs, not GATED={ungated or 'none'}")
 
-planner = [r for r in matrix_rows if "planner" in " ".join(r).lower()]
-check("money-planner-excluded", bool(planner) and all("EXCLUDED" in " ".join(r).upper() for r in planner),
-      f"{len(planner)} row(s)")
+readonly_wallet = [i for i in ("WAL-001", "WAL-004") if dispo_by_id.get(i) != "CORE"]
+check("readonly-wallet-core", not readonly_wallet, f"WAL-001/WAL-004 must be CORE: offenders={readonly_wallet or 'none'}")
+
+check("gate-register-matches-matrix", {r[0].strip("*` ") for r in gate_rows} == MONEY_MOVEMENT if "gate_rows" in dir() else False,
+      "P1-006-B §7 gate register must equal the money-movement set")
+
+planner = [r for r in rows_under_heading(matrix, r"^## 5\. Exclusion") if r and "planner" in " ".join(r).lower()]
+check("money-planner-excluded", bool(planner) and all("EXCLUDED" in " ".join(r).upper() or "excluded" in " ".join(r).lower() for r in planner),
+      f"§5 exclusion register rows={len(planner)}")
 
 # ------------------------------------------------------------ 4. route registry
 routes_doc = read(P1 / "P1-003-ROUTE-REGISTRY.md")
