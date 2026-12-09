@@ -39,9 +39,9 @@ result was invented.
 | **P1-002** | Feature-by-feature buildable specifications | **DONE** | `P1-002-A…G` — union covers all 81 IDs, 0 missing |
 | **P1-003** | Route and navigation contract | **DONE** | `P1-003-ROUTE-REGISTRY.md` — 143 routes, 11 prefixes, 142 feature-owned + `SHR-001` declared exception; deep links, back matrix, state restoration |
 | **P1-004** | Screen specifications and design system | **PARTIAL** | `P1-004-A`, `P1-004-B` (59 screens), **new** `P1-004-C-DESIGN-RECONCILIATION.md` and **new** `P1-004-D-SCREEN-COMPLETION-ADDENDUM.md` (normative per-screen role/auth, actions, data source, a11y, Back for all 59 — machine-checked). Partial only because no rendered preview, no device measurement, no screen-reader pass, dark theme unapproved (OD-39) |
-| **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs, module map), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology), `P1-005-C-ARCHITECTURE-RECONCILIATION.md`, **new** `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (Phase 0 evidence inventory, ADR support matrix, §8 module map closing OD-A5). Partial because **10 of 14 ADRs still lack full evidence** — 6 unsupported, 4 partial (§3.4) — and ADR-001 mobile framework remains unselected |
+| **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs, module map), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology), `P1-005-C-ARCHITECTURE-RECONCILIATION.md`, **new** `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (Phase 0 evidence inventory, ADR support matrix, §8 module map closing OD-A5). Partial because **11 of 14 ADRs still lack full evidence** — 6 unsupported, 5 partial (§3.4) — and ADR-001 mobile framework remains unselected |
 | **P1-006** | Security, privacy, safety, compliance | **DONE** | `P1-006-A` (16 threats, data inventory), `P1-006-B` (12 vendor classes, none approved; 8 gated capabilities), `P1-006-SECURITY-PRIVACY-COMPLIANCE.md`. No legal or regulatory approval claimed |
-| **P1-007** | Traceability and test blueprint | **PARTIAL** | `P1-007-A` (81 IDs, full chain), `P1-007-B` (89 test entries) + **new** `P1-007-C-TRACEABILITY-CLOSURE.md`. Partial because **0 tests EXECUTED**; 32 BLOCKED, 3 NOT RUN, 54 SPECIFIED, 0 WAIVED |
+| **P1-007** | Traceability and test blueprint | **PARTIAL** | `P1-007-A` (81 IDs, full chain), `P1-007-B` (89 test entries) + **new** `P1-007-C-TRACEABILITY-CLOSURE.md`. 3 repository-level checks executed successfully in CI (53 validator assertions passed); 0 product acceptance tests executed; 32 BLOCKED, 54 SPECIFIED, 0 WAIVED |
 | **P1-008** | Project Owner review pack | **DONE** | `P1-008-PROJECT-OWNER-REVIEW-PACK.md` — pack only; exit items 4–6 remain open and are listed in §8 |
 
 **Five DONE, three PARTIAL, zero BLOCKED.** "PARTIAL" here means the document exists and is internally checked,
@@ -106,7 +106,7 @@ place. **No ADR is approved**; "supported" means evidence exists, not that a dec
 | ADR-013 | Observability | **NOT SUPPORTED** — no artefact | Log/metric/trace/alert experiment |
 | ADR-014 | CI/CD and release controls | **PARTIAL** — E4/E6 multi-job workflow, failure history | Artefact signing, promotion, rollback gate |
 
-**Score: 4 supported, 4 partially supported, 6 not supported** (14 ADRs). An earlier draft of this section repeated a
+**Score: 3 supported, 5 partially supported, 6 not supported** (14 ADRs). An earlier draft of this section repeated a
 miscount from `P1-005-D` — "3 supported, 5 partially supported" — which contradicted its own table by one ADR
 (ADR-010 is supported, not partial). Both sentences are now corrected and the validator compares every stated
 score against the table, so this class of error cannot recur silently. The five experiments that exist on no
@@ -172,16 +172,9 @@ prove internal consistency, not product correctness. They are not presented as p
 
 ---
 
-## 6. GitHub Actions — no run was possible
+## 6. GitHub Actions — exact-commit Phase 1 validation
 
-**Attempted on the exact HEAD:** `gh workflow run fynx-foundation.yml --ref appjet`.
-
-**Result:** authentication failure (`exit 1`), quoted verbatim in §5 row 10. **Therefore no CI run link exists and
-no CI result is claimed.** Independently, the workflow's triggers are `push`/`pull_request` to `main` and
-`workflow_dispatch`, so an `appjet` push would not trigger it even with credentials.
-
-**To obtain exact-head CI evidence**, the Project Lead can either dispatch the workflow manually from the GitHub
-Actions UI against `appjet`, or authorise one of the trigger changes in §4 row 2. I will not claim CI is green.
+Run [48374150341](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48374150341) completed **SUCCESS** on `appjet` at `ed4642a8bb3fdc2e98ea886f8319ba9aeb34293d`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **53 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
 
 ---
 

@@ -161,7 +161,7 @@ specification and carries no device result. It is not presented as measured desi
 | ADR | Decision | Evidence state | Supporting artefact | Remaining gap |
 |---|---|---|---|---|
 | ADR-001 | Mobile framework | **NOT SUPPORTED** (both viable) | E5 parity audit, E6 framework CI | Device, native module, deep-link, a11y and performance evidence — none exists |
-| ADR-002 | Backend framework | **SUPPORTED** | E1 NestJS POC, E2 executed results, E4 CI with services | Approval is a Lead/Owner act, not an evidence act |
+| ADR-002 | Backend framework | **PARTIALLY SUPPORTED** | E1 NestJS POC, E2 executed results, E4 CI with services | POC validates Node/NestJS and Postgres/Redis, not proposed Fastify + Zod + Drizzle; direct stack comparison/approval remains open |
 | ADR-003 | Worker / background jobs | **PARTIALLY SUPPORTED** | `sql/outbox-dispatcher.sql`, `job`/`job_attempt` tables in E1 | No crash-recovery or at-least-once experiment recorded |
 | ADR-004 | Database and data ownership | **SUPPORTED** | PostgreSQL 17.6 schema, `CHECK` constraints, `stock_ledger`, `invariants.ts`, contention test | Production sizing and migration tooling untested |
 | ADR-005 | Module dependencies | **SUPPORTED** (by §8 of this document) | P1-005-A §3.3 plus the edge contract below | Enforcement is a Phase 2 lint rule, not yet written |
@@ -175,11 +175,7 @@ specification and carries no device result. It is not presented as measured desi
 | ADR-013 | Observability | **NOT SUPPORTED** | none | No log/metric/trace/alert experiment |
 | ADR-014 | CI/CD and release controls | **PARTIALLY SUPPORTED** | E4, E6: multi-job workflow with service containers; retained failure history | No artifact signing, environment promotion or rollback gate |
 
-**Score: 4 supported, 4 partially supported, 6 not supported** (14 ADRs). This sentence previously read
-"3 supported, 5 partially supported", which contradicted this table by one ADR: ADR-010 is supported, not partial.
-The table was right and the sentence was wrong; the arithmetic is now stated correctly and the validator compares
-the sentence against the table. ADR-002's move from "no evidence" to "supported" is the single largest change
-this document makes, and it is grounded in E1/E2/E4, not in preference.
+**Score: 3 supported, 5 partially supported, 6 not supported** (14 ADRs). ADR-010 is supported, not partial. ADR-002 is deliberately only partially supported: the POC demonstrates a working Node/NestJS backend and PostgreSQL/Redis test setup, but does not exercise the proposed Fastify + Zod + Drizzle stack. The score is derived from the evidence states in this table and checked by the validator.
 
 ---
 

@@ -386,8 +386,8 @@ for r in rows_under_heading(p1_005_d, r"^## *7\."):
                             else "SUPPORTED")
 adr_score = {s: sum(1 for v in adr_states.values() if v == s)
              for s in ("SUPPORTED", "PARTIALLY SUPPORTED", "NOT SUPPORTED")}
-check("adr-evidence-score", len(adr_states) == 14 and adr_score["SUPPORTED"] == 4
-      and adr_score["PARTIALLY SUPPORTED"] == 4 and adr_score["NOT SUPPORTED"] == 6,
+check("adr-evidence-score", len(adr_states) == 14 and adr_score["SUPPORTED"] == 3
+      and adr_score["PARTIALLY SUPPORTED"] == 5 and adr_score["NOT SUPPORTED"] == 6,
       f"{adr_score} across {len(adr_states)} ADRs")
 score_sentence = re.search(
     r"\*\*Score:\s*(\d+) supported,\s*(\d+) partially supported,\s*(\d+) not supported", p1_005_d)
@@ -398,7 +398,7 @@ check("adr-score-sentence-matches-table",
                                                          adr_score["NOT SUPPORTED"]],
       f"P1-005-D §7 sentence={score_sentence.groups() if score_sentence else 'missing'} table={list(adr_score.values())}")
 check("adr-score-stated-in-handover",
-      "6 unsupported" in final.lower() and "4 partial" in final.lower(),
+      "6 unsupported" in final.lower() and "5 partial" in final.lower(),
       "handover must state the same ADR evidence score as the table")
 
 # ------------------------------------- 14. declared totals agree with source data
@@ -409,9 +409,11 @@ for r in rows_under_heading(read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md"), r"^##
         state_counts[label] = int(re.sub(r"[^0-9]", "", r[1]) or 0)
 test_total = sum(state_counts.values())
 check("test-entry-total", test_total == 89, f"{state_counts} = {test_total} (declared 89)")
-check("zero-executed-assertions",
-      state_counts.get("EXECUTED") == 0 and state_counts.get("WAIVED") == 0,
-      f"EXECUTED={state_counts.get('EXECUTED')} WAIVED={state_counts.get('WAIVED')}")
+check("document-checks-executed-product-tests-not-run",
+      state_counts.get("EXECUTED") == 3 and state_counts.get("NOT RUN") == 0
+      and state_counts.get("WAIVED") == 0
+      and "0 product/runtime acceptance assertions have executed" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md"),
+      f"document-level EXECUTED={state_counts.get('EXECUTED')} NOT RUN={state_counts.get('NOT RUN')} WAIVED={state_counts.get('WAIVED')}")
 check("test-total-stated",
       "89" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md") and "89 test" in final,
       "P1-007-C and the handover must state the 89-test total")

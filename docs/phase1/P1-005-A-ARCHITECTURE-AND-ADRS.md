@@ -1,7 +1,7 @@
 # FYNX 2.0 — P1-005-A Architecture Decisions and ADRs
 
 **Task:** FYNX-P1-005 · **Phase:** 1 — Product Blueprint and Architecture Lock
-**Status:** DONE — with one material evidence gap recorded in §2
+**Status:** PARTIAL — architecture blueprint documented; Phase 0 evidence reconciled; no ADR is approved and material evidence/approval gates remain
 **Accountable for acceptance:** Project Lead · **Final authority:** Project Owner
 **Companions:** `P1-005-B-DATA-AND-API-CONTRACTS.md` (ERD, data dictionary, API catalogue, event schemas),
 `P1-002-*` (feature behaviour), `P1-003-ROUTE-REGISTRY.md` (routes), `P1-004-A-DESIGN-SYSTEM.md` (client surfaces)
@@ -77,11 +77,8 @@ Accordingly:
 - **ADR-001 (mobile framework)** is `PROPOSED — EVIDENCE-GATED` with a **required experiment** and a stated
   fallback. `P1-005-D` §5 narrows the gap to measurement only: both candidates are viable, neither is preferable
   on the evidence available.
-- **ADR-002 (backend framework)** is `PROPOSED — EVIDENCE-GATED`. Its evidence now exists and is cited
-  (`P1-005-D` §7: E1 NestJS POC, E2 executed results, E4 CI with service containers), but approval is a
-  Lead/Owner act that this document does not perform.
-- The six POC areas are re-specified in §5 as a **Phase 2 entry gate**, so the experiments still happen — but
-  they are labelled as not yet done instead of being cited as done.
+- **ADR-002 (backend framework)** remains `PROPOSED — EVIDENCE-GATED`. E1/E2/E4 prove that a Node/NestJS backend POC and PostgreSQL/Redis test environment ran; they do **not** validate this ADR's proposed Fastify + Zod + Drizzle stack or establish that it is preferable to NestJS. A direct comparison or explicit Lead/Owner decision is still required.
+- POC evidence already executed is cited in `P1-005-D`; only the unproven areas remain Phase 2 entry gates. Do not repeat completed POC work as though it were absent, and do not promote the proposal to an approved stack.
 - **OD-43 is answered and superseded by `P1-005-D`.** The evidence was not missing from the repository; it was on
   eight other branches. `P1-005-D` §2–§7 retrieves and cites it, so what remains absent is narrowed to media
   (ADR-008), migration/backup (ADR-011) and observability (ADR-013) — tracked as **OD-A2, ADVANCED NOT CLOSED**,

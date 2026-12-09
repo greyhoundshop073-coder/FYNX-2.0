@@ -2,7 +2,7 @@
 
 **Task:** P1-007 — Full traceability and test blueprint
 **Branch:** `appjet`
-**Status:** **PARTIAL** — traceability chain complete and reconciled; **0 assertions EXECUTED** (§7)
+**Status:** **PARTIAL** — 81-feature traceability and 143-route inventory reconciled; 3 repository-level checks executed in CI; **0 product acceptance assertions executed**
 **Reconciles:** `P1-007-A-TRACEABILITY-MATRIX.md`, `P1-007-B-TEST-BLUEPRINT.md`
 
 ---
@@ -43,14 +43,13 @@ The canonical plan requires five states. Measured counts across `P1-007-A`:
 
 | State | Count | Meaning |
 |---|---|---|
-| **EXECUTED** | **0** | No product test has run |
+| **EXECUTED** | **3** | Repository-level validation entries only; no product/runtime acceptance test has run |
 | **SPECIFIED** | **54** | Test defined, never run |
 | **BLOCKED** | **32** | Cannot run until an external prerequisite exists (no database, no queue, no app code) |
-| **NOT RUN** | **3** | Runnable in principle, not yet run in this environment |
+| **NOT RUN** | **0** | All three repository-level checks now have exact-commit CI evidence |
 | **WAIVED** | **0** | Nothing has been waived — no criterion was dropped to produce a green result |
 
-**89 test entries in total.** The headline is the first row: **zero executed.** Every acceptance assertion in
-Phase 1 is documentation. This document does not describe any specified test as passing.
+**89 entries in total.** Three entries are repository/document-integrity checks and have now executed successfully in CI. **Zero product/runtime acceptance assertions have executed.** The remaining 54 are specified and 32 are blocked; none is waived.
 
 ### 3.1 Why 32 are BLOCKED rather than NOT RUN
 
@@ -58,10 +57,9 @@ They require runtime surfaces this repository does not contain: a real PostgreSQ
 concurrency behaviour, a queue for outbox/worker recovery, webhook signature fixtures, and an application to
 exercise. Marking them NOT RUN would understate the obstacle; marking them SPECIFIED would overstate readiness.
 
-### 3.2 The 3 NOT RUN
+### 3.2 Repository-level checks now executed
 
-Repository-level checks that can run without an application. Two were executed this round as document checks
-(§6); the remaining ones depend on a CI runner (§7).
+The three repository-level checks are now executed on the exact `appjet` commit in GitHub Actions: governance/traceability validation, conflict-marker scan, and relative-link integrity. The deterministic Phase 1 validator reports **53 checks passed, 0 failed**. These checks validate documentation consistency only; they do not count as product/runtime acceptance tests.
 
 ---
 
@@ -89,7 +87,7 @@ Repository-level checks that can run without an application. Two were executed t
 
 | Check | Result |
 |---|---|
-| Governance validator (the workflow's own logic, reproduced locally) | **PASS** — "14 required documents and 81 feature IDs checked" |
+| Governance and Phase 1 validator (GitHub Actions) | **PASS** — 53 checks passed, 0 failed; foundation step also checked 14 required documents and 81 feature IDs on `ed4642a8bb3fdc2e98ea886f8319ba9aeb34293d` |
 | Conflict-marker scan across the repository | **PASS** — 0 files |
 | Relative-link resolution in `docs/phase1` | **PASS** — 39 links, 0 broken |
 | Feature coverage arithmetic (register vs matrix) | **PASS** — 81 = 81, no duplicates, no missing |
@@ -119,29 +117,19 @@ python3 -c "count unique route IDs in P1-003 §4"
 
 ---
 
-## 7. GitHub Actions — attempted, not possible
+## 7. GitHub Actions — exact-commit validation completed
 
-**Attempted:** `gh workflow run fynx-foundation.yml --ref appjet`.
+The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scripts/phase1_validate.py` after fetching the Phase 0 evidence refs required for commit-SHA verification.
 
-**Actual output:**
+- **Run:** [48374150341](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48374150341)
+- **Branch / SHA:** `appjet` / `ed4642a8bb3fdc2e98ea886f8319ba9aeb34293d`
+- **Conclusion:** SUCCESS
+- **Results:** 53 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
 
-```
-You are not logged into any GitHub hosts. To log in, run: gh auth login
-```
-
-**Therefore no CI run exists for this HEAD.** I am not claiming CI passed. The workflow itself also triggers
-only on `push`/`pull_request` to `main` plus `workflow_dispatch`, so an `appjet` push would not trigger it even
-with credentials.
-
-**Exact action required:** either (a) run `workflow_dispatch` from the GitHub UI against `appjet` with
-Actions write permission, or (b) authorise adding `appjet` to the workflow triggers, or (c) authorise opening
-the Phase 1 PR against `main` so the existing pull-request trigger runs it. Option (c) requires a merge
-decision that belongs to the Project Lead.
+This is document-integrity and traceability evidence only. It does not execute the 54 specified product tests or unblock the 32 runtime-dependent tests.
 
 ---
 
 ## 8. Why P1-007 remains PARTIAL
 
-Traceability is complete; **evidence is not**. P1-007 becomes DONE when at least the runnable repository checks
-execute in CI on an exact SHA and the 32 blocked tests have a defined environment (OD-57). Writing more matrix
-rows cannot close it.
+The runnable repository/document checks now execute successfully in CI on an exact SHA. P1-007 remains PARTIAL because **zero product/runtime acceptance assertions have executed** and 32 tests still require implementation/runtime prerequisites (real application/API, database/queue environments and provider fixtures). The 54 specified tests remain specifications, not passes. CI document checks do not close product acceptance.
