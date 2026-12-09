@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { completeMediaMetadata as completeExpoMedia, getMediaMetadata as readExpoMedia, registerMediaMetadata as registerExpoMedia } from '../../mobile/expo/src/api/commerce';
 import { publishPost as publishExpoPost, readPost as readExpoPost, resolveNotificationTarget as resolveExpoNotificationTarget } from '../../mobile/expo/src/api/social';
 
 /**
@@ -189,6 +190,30 @@ describe('TASK-04/05/07 social journey API', () => {
     // The owner is unaffected by the rejected attempts.
     const ownerRead = await call('GET', `/poc/media/assets/${asset.assetId}`, { token: 'demo-token-user-a' });
     expect(ownerRead.status).toBe(200);
+  });
+
+  it('runs the Expo TASK-04 media metadata client without claiming binary upload', async () => {
+    const registered = await registerExpoMedia(
+      baseUrl,
+      'demo-token-user-a',
+      'expo-media-client-register-0001',
+      { mediaType: 'image', byteSize: 430080, checksum: 'a'.repeat(64) },
+    );
+    expect(registered).toMatchObject({
+      ownerId: 'user-a',
+      mediaType: 'image',
+      byteSize: 430080,
+      status: 'pending',
+      synthetic: true,
+    });
+
+    const assetId = String(registered.assetId);
+    const completed = await completeExpoMedia(baseUrl, 'demo-token-user-a', assetId);
+    expect(completed).toMatchObject({ assetId, status: 'uploaded', synthetic: true });
+
+    const readBack = await readExpoMedia(baseUrl, 'demo-token-user-a', assetId);
+    expect(readBack).toMatchObject({ assetId, status: 'uploaded', checksum: 'a'.repeat(64) });
+    // This endpoint advances synthetic metadata state only; no binary/object-storage transfer occurs.
   });
 
   it('rejects missing idempotency keys and invalid media metadata with field errors', async () => {
