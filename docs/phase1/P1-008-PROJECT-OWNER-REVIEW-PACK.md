@@ -1,299 +1,194 @@
 # FYNX 2.0 — P1-008 Project Owner Blueprint Review Pack
 
-**Task:** FYNX-P1-008 · **Phase:** 1 — Product Blueprint and Architecture Lock
-**Status:** DONE — review pack prepared
-**Approval status:** **NOT APPROVED.** This pack does not approve itself. Phase 2 is **NOT authorized**.
-**Reviewer:** Project Lead (ChatGPT) · **Decision maker:** Project Owner (FYNX Owner)
+**Task:** FYNX-P1-008 · **Phase:** 1 — Product Blueprint and Architecture Lock  
+**Status:** DONE — review pack prepared and reconciled to current Phase 1 evidence  
+**Approval status:** **NOT APPROVED.** This pack does not approve itself. Phase 2 remains **NOT AUTHORIZED**.  
+**Working branch:** `appjet` · **Project Lead:** ChatGPT · **Decision maker:** Project Owner
 
 ---
 
-## 1. What you are being asked to do
+## 1. Decisions requested from the Project Owner
 
-Read this pack, then make two separate decisions:
+Two separate decisions are required, and neither is assumed:
 
-1. **Accept or reject the Phase 1 blueprint** (P1-001 through P1-007).
-2. **Authorise or withhold Phase 2** — which is a different decision from accepting the blueprint.
+1. **Accept or reject the Phase 1 blueprint** (P1-001 through P1-007), with the three evidence gaps in §10 explicitly considered.
+2. **Authorise or withhold Phase 2.** Acceptance of the blueprint does not automatically authorise Phase 2.
 
-Accepting the blueprint does not authorise Phase 2. Phase 2 requires the decisions in §7 to be closed and the
-Phase 2 entry criteria in §9 to be met.
+The current evidence does **not** justify declaring Phase 1 complete: P1-004, P1-005 and P1-007 remain PARTIAL. This pack is a review aid, not an approval record.
 
----
+## 2. Deliverables and current status
 
-## 2. Deliverable index — what exists, and what it says
+| Work package | Status | Verified deliverables and evidence |
+|---|---|---|
+| **P1-001** Product scope | **DONE** | 81-feature Release 1 matrix, persona/role matrix, dependency map, market/currency decision and 31-item open-decision register |
+| **P1-002** Feature specifications | **DONE** | All 81 Feature Register IDs expanded across P1-002-A…G using the 17-point specification template |
+| **P1-003** Navigation and routes | **DONE** | 143 canonical routes; route parentage, entry points, auth, Back, deep links and state restoration; admin routes now carry explicit feature-owner metadata |
+| **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 written screen specifications; per-screen role/auth, actions, data source, accessibility and Back addendum; five tab-level static preview surfaces and 10 rendered screenshots. No 59-screen native rendering, hardware or screen-reader acceptance |
+| **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts, module map and Phase 0 evidence reconciliation. Evidence score: 3 supported, 5 partially supported, 6 not supported; no ADR is marked approved |
+| **P1-006** Security and compliance | **DONE** | 16 threats, trust boundaries, data classification, retention/deletion baseline, AI governance, provider register, 12 gated capabilities and LQ-01…LQ-10 legal questions |
+| **P1-007** Feature/route traceability and tests | **PARTIAL** | 81 complete feature rows; 143 route IDs; 142 feature-owned plus documented `SHR-001` exception; all feature-route references resolve and agree with route ownership. 59 document/consistency assertions pass in CI; no product acceptance test has executed |
+| **P1-008** Owner review pack | **DONE** | This pack is prepared for Project Owner review; it does not constitute acceptance |
 
-Twenty-nine documents, all in `docs/phase1/`, plus one correction to a canonical document.
+**Overall:** five work packages DONE; three PARTIAL (P1-004, P1-005, P1-007); zero BLOCKED. Phase 1 is not accepted and Phase 2 is not authorised.
 
-| Task | Documents | What it establishes |
-| --- | --- | --- |
-| **P1-001** | `README`, `STARTUP-DECLARATION`, `P1-001-RELEASE-SCOPE-MATRIX`, `P1-001-FEATURE-DISPOSITION-DETAIL-A/B/C`, `P1-001-PERSONA-AND-ROLE-MATRIX`, `P1-001-RELEASE-DEPENDENCY-MAP`, `P1-001-MARKET-AND-CURRENCY-DECISION`, `P1-001-OPEN-DECISION-REGISTER` | Release scope for all 81 features; 9 personas and 14 roles; dependency ordering; market/currency recommendation; the open-decision register |
-| **P1-002** | `P1-002-TEMPLATE-AND-CONVENTIONS`, `P1-002-A` … `P1-002-G` | Every one of the 81 Feature Register IDs expanded to the 17-point buildable template |
-| **P1-003** | `P1-003-ROUTE-REGISTRY` | 143 routes with IDs, parentage, entry points, back behaviour, deep links, auth class, restoration rules; 38 route acceptance tests |
-| **P1-004** | `P1-004-A-DESIGN-SYSTEM`, `P1-004-B-SCREEN-SPECIFICATIONS`, `P1-004-D-SCREEN-COMPLETION-ADDENDUM` | Mirror-glass/pearl-white design system; 59 screen specifications; normative addendum completing role/auth, actions, data source, accessibility and Back for every screen |
-| **P1-005** | `P1-005-A-ARCHITECTURE-AND-ADRS`, `P1-005-B-DATA-AND-API-CONTRACTS` | 14 ADRs, module map, ERD/data dictionary, ~70 endpoint contracts, 16 event topics, risk register |
-| **P1-006** | `P1-006-SECURITY-PRIVACY-COMPLIANCE`, `P1-006-A-THREAT-MODEL-AND-DATA`, `P1-006-B-COMPLIANCE-AND-GATES` | 16 threats, 6 trust boundaries, 9 asset classes, C1–C5 classification, retention schedule, AI governance, provider register, LQ-01–LQ-10 legal questions, 12 gated capabilities |
-| **P1-007** | `P1-007-A-TRACEABILITY-MATRIX`, `P1-007-B-TEST-BLUEPRINT` | The full requirement→evidence chain; 9 test layers, 5 statuses, 8 release gates |
-
-**Canonical document correction:** `docs/FYNX_ROADMAP.md` was updated so its phase status matches DEC-040
-(Phase 0 closed, Phase 1 active). No other canonical document was altered, no governance document was edited,
-and no shared contract was changed.
-
----
-
-## 3. Release scope — the headline numbers
+## 3. Release 1 scope
 
 | Disposition | Count | Meaning |
-| --- | --- | --- |
-| **CORE** (R1) | 62 | Ships in Release 1 with no external gate |
-| **GATED** | 12 | Built to the gate, disabled until a named approval exists |
-| **LATER** | 7 | Designed, deliberately not in R1 |
-| **EXCLUDED** | 0 | No register entry is excluded; exclusions are recorded at capability level (§5 of the release matrix) |
-| **Total** | **81** | Every Feature Register ID accounted for, none silently dropped |
+|---|---:|---|
+| CORE | 62 | In Release 1 scope, subject to normal implementation and acceptance |
+| GATED | 12 | Specified but disabled until the named owner/provider/legal gate is satisfied |
+| LATER | 7 | Retained in the register, not in Release 1 |
+| EXCLUDED | 0 | No feature ID silently removed; exclusions are recorded at capability level |
+| **Total** | **81** | Full Feature Register coverage |
 
-**Four things R1 can honestly claim:**
+Release 1 is designed around social, messaging, marketplace browse/negotiate, identity and platform services. It must not imply that checkout, custody, wallet funding, withdrawal, transfers, escrow or payouts are available. A read-only wallet shell does not mean money movement is authorised.
 
-1. Social platform — feed, posts, comments, reactions, follows, short video, profiles.
-2. Messaging — one-to-one, group, attachments, delivery/read receipts, product-context threads.
-3. Marketplace **browse and negotiate** — catalogue, search, product detail, shops, Seller Centre listings and
-   inventory, wishlist, reviews, handover/inspection model.
-4. Platform services — notifications, universal search, localisation framework, account security, privacy
-   controls, moderation and administration.
+## 4. Architecture evidence — actual ADRs and status
 
-**Four things R1 cannot claim, and must not appear to offer:**
+The authoritative decision descriptions are in `P1-005-A-ARCHITECTURE-AND-ADRS.md`; the evidence score and source inventory are in `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md`.
 
-1. **Buying.** Cart, checkout, orders, disputes, refunds and payouts are gated. There is no money movement.
-2. **Wallet.** Visible, with a structurally zero balance. No funding, withdrawal, transfer, escrow or custody.
-3. **AI.** Specified in full, blocked on one provider decision (OD-50).
-4. **Full localisation.** Hausa, Igbo and Yoruba are designed into the system; translation is blocked on OD-25.
+| ADR | Actual subject | Evidence status | Remaining gap |
+|---|---|---|---|
+| ADR-001 | Mobile framework and toolchain | **NOT SUPPORTED** | Expo/React Native vs Flutter parity, native modules, deep links, accessibility and device/performance evidence remain open |
+| ADR-002 | Backend framework and modular boundaries | **PARTIALLY SUPPORTED** | NestJS + PostgreSQL + Redis POC ran; it does not validate the proposed Fastify + Zod + Drizzle stack or compare it directly |
+| ADR-003 | Worker and background-job design | **PARTIALLY SUPPORTED** | Outbox/job tables exist; crash recovery and at-least-once delivery experiment is missing |
+| ADR-004 | Database and data ownership | **SUPPORTED** | PostgreSQL 17.6 constraints and contention evidence exist; production sizing and migration tooling remain untested |
+| ADR-005 | Module dependencies and cross-module access | **SUPPORTED** | 15-module dependency map and 32 forbidden-edge checks are documented; enforcement in application code remains a Phase 2 task |
+| ADR-006 | API conventions and versioning | **PARTIALLY SUPPORTED** | Versioned POC routes exist; public contract tests remain absent |
+| ADR-007 | Realtime messaging and event delivery | **PARTIALLY SUPPORTED** | Persistence, membership authorization, idempotency and cursor catch-up evidence exists; WebSocket, push and multi-device sync remain untested |
+| ADR-008 | Media upload, storage, processing and deletion | **NOT SUPPORTED** | Media was simulated; signed upload, processing and deletion were not exercised |
+| ADR-009 | Search, cache, queue and notification architecture | **NOT SUPPORTED** | No complete index/cache/notification experiment is evidenced |
+| ADR-010 | Authentication, authorization and sessions | **STRONGLY SUPPORTED** | POC evidence includes the fixed TOCTOU defect; sliding idle timeout and production key custody remain open |
+| ADR-011 | Migration, rollback, backup and recovery | **NOT SUPPORTED** | No backup/restore or rollback rehearsal |
+| ADR-012 | Deployment environments and secrets | **NOT SUPPORTED** | No environment/secret-management experiment |
+| ADR-013 | Observability: logs, metrics, traces, audit, alerting | **NOT SUPPORTED** | No full observability experiment |
+| ADR-014 | CI/CD, artifacts and release controls | **PARTIALLY SUPPORTED** | Multi-job CI with real service containers exists on POC evidence branches; signing, promotion and rollback controls remain untested |
 
----
+**Evidence score:** 3 supported (ADR-004, ADR-005, ADR-010), 5 partially supported (ADR-002, ADR-003, ADR-006, ADR-007, ADR-014), 6 not supported (ADR-001, ADR-008, ADR-009, ADR-011, ADR-012, ADR-013). No ADR is approved. The NestJS POC must not be represented as proof that Fastify/Drizzle was tested.
 
-## 4. Architecture — what was decided, and the evidence behind it
+The module dependency map is present and internally checked: 15 modules, 32 forbidden dependency edges, six explicit forbidden-edge rules. This closes the documentation gap OD-A5; code-level enforcement is still future implementation work.
 
-Decisions are in `P1-005-A`. The ones that will shape every Phase 2 task:
+## 5. Product and visual design evidence
 
-| ADR | Decision | Grounded in |
-| --- | --- | --- |
-| ADR-001 | **No framework selected — PROPOSED / EVIDENCE-GATED (OD-43).** Expo/React Native is the *candidate under test*, not an approved choice | **No equivalent Expo/Flutter POC evidence exists**; requires the time-boxed spike defined in `P1-005-A` ADR-001 to close |
-| ADR-002 | **Modular monolith** with enforced module boundaries, not microservices | Phase 0 POC: the operational cost of services is not justified at this stage |
-| ADR-003 | **PostgreSQL as the single system of record**, with real transactions | Phase 0 evidence that in-memory substitutes hide the defects that matter |
-| ADR-004 | **Transactional outbox** for all cross-module events | Phase 0 worker-recovery findings: no dual-write |
-| ADR-005 | **Append-only ledger** with deferred zero-sum enforcement | Financial integrity must be provable at the database, not the handler |
-| ADR-006 | Server-authoritative authorization on every route, no client-trusted roles | The IDOR class found in Phase 0 |
-| ADR-007 | Idempotency keys on every mutating endpoint, scoped by actor | Duplicate-request findings |
-| ADR-008 | Signed, short-lived media URLs; no public buckets | Asset exposure risk |
-| ADR-009 | Deny-by-default log redaction with an allowlist | A leaked message body cannot be unleaked |
-| ADR-010 | Gate state served by the server, never hard-coded in the client | So a closed gate cannot be re-opened by a stale app build |
-| ADR-011 | Feature flags per gate, defaulting closed | Same reason, at the config layer |
-| ADR-012 | Version-guarded state machines for order and moderation | Concurrent-transition findings |
-| ADR-013 | Two-person approval for money and privileged admin actions | Single-actor abuse |
-| ADR-014 | CI must provide real PostgreSQL and Redis service containers | Constraint and concurrency tests are meaningless without them |
+The approved direction remains premium mirror-glass / pearl-white: restrained surfaces, semantic tokens, subtle depth, strong text contrast, consistent spacing, accessible focus and reduced-motion behaviour. The rejected dark navy/blue-purple direction is not substituted into the design specification.
 
-**The gate rule that follows from ADR-010/011:** the client never decides whether a capability is open. It asks
-`/v1/config`, and the server answers. A build shipped today cannot enable a capability the owner has not approved.
+**Rendered evidence:** the isolated branch `phase1/visual-preview-evidence` renders Home, Discover, Create, Messages and Me at 390×844 and 1440×1000. Playwright produced 10 PNG screenshots, checked active-tab state and horizontal overflow, and verified the Home Like control changes to Liked.
 
----
+- Evidence record: `P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`
+- Workflow: [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298)
+- Screenshots: [10-image artifact](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298/artifacts/16322425239)
 
-## 5. Design — the visual direction is preserved, not reinvented
+This is a static browser prototype, not the native application and not all 59 screens. It has not had human visual acceptance, a complete accessibility audit or physical-device testing. The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39).
 
-`P1-004-A` and `P1-004-B` implement the approved premium clean mirror-glass / pearl-white direction:
+## 6. Security, privacy and compliance
 
-- Restrained metallic surfaces, subtle highlights, high contrast, measured spacing, clear hierarchy.
-- Semantic tokens only — no raw hex in components, so the theme is changeable in one place.
-- Full state coverage: focus, pressed, selected, disabled, loading, error, empty, offline.
-- Light and dark policy defined; reduced-motion behaviour defined.
-- Touch targets, font scaling, contrast and focus order specified per screen.
+The security baseline records 16 threats, six trust boundaries, nine asset classes, C1–C5 data classification, authorization controls, retention/deletion requirements and audit obligations.
 
-The rejected dark navy / blue-purple direction is **not** present anywhere in the specification.
+No legal, regulatory or provider approval is claimed:
+- No payment custody, escrow, wallet funding, withdrawal, transfer or payout approval is assumed.
+- No Paystack/provider contract or production payment integration is approved by this pack.
+- No NDPC registration/licence, DPO appointment or legal opinion is claimed.
+- Apple App Store and Google Play policy decisions remain external requirements.
+- LQ-01…LQ-10 remain questions for qualified Nigerian counsel, not legal conclusions.
 
-**Honest limitation:** these are specifications, not rendered screens. No preview build, no screenshot, and no
-physical-device verification exists. The OPPO A5 CPH2727 was named as the target device; **no test has been run
-on it**, and no dimensions have been invented.
+DEC-020 remains the money-movement gate. The product must not accept, hold or move customer funds until the relevant provider, legal and Owner approvals exist.
 
----
+## 7. Decisions and external approvals still open
 
-## 6. Security and compliance — engineering recommendations, clearly separated from legal determinations
+The full register, with options, evidence, dependencies and named decision owners, is `P1-001-OPEN-DECISION-REGISTER.md`. It currently records **31 open decisions**. High-impact items include:
 
-**Established engineering baseline (P1-006-A):** 16 threats with controls and tests; 6 trust boundaries; 9 asset
-classes with C1–C5 classification; authorization model with a server-side ownership check on every route;
-retention schedule; deletion sequence; audit with append-only database grants.
+| Decision | Decision owner | Why it remains open |
+|---|---|---|
+| OD-39 — dark theme/appearance policy | Project Owner | No dark palette approved |
+| OD-43 — Expo/React Native vs Flutter | Project Owner | POC parity and device evidence insufficient |
+| OD-A1 — backend framework | Project Lead / Owner as governed | NestJS POC does not validate proposed Fastify/Drizzle stack |
+| OD-57 — CI service-container policy | Project Owner | Approval to extend the required test environment is still recorded open; document-only CI is not a database test |
+| OD-49 — age policy | Project Owner | Product positioning and restricted-mode decision |
+| OD-50 — AI provider/terms | Project Owner + provider | Blocks all five AI features |
+| OD-53 — store payment policy for digital goods | Project Owner + platform policy | Must be resolved before checkout work |
+| OD-54 — moderation staffing/SLA | Project Owner | A moderation queue needs an operating owner and service level |
+| OD-55 — seller verification criteria | Project Owner | Defines what a verified seller badge promises |
+| OD-56 — discovery/trend ranking policy | Project Owner | Ranking transparency and product policy |
+| OD-48 — log retention | Project Owner / counsel as applicable | Retention schedule needs approval |
+| OD-24/25/26 — push, translators, analytics consent | Project Owner + providers | Credentials, language quality and consent policy |
+| OD-51/52 — breached-password and error-tracking providers | Project Owner | Vendor and data-processing approval |
+| DEC-033/034/036/037/038 | Project Owner | Marketplace inspection, Create flow, fee, calls and advertising decisions |
+| LQ-01…LQ-10 | Qualified Nigerian counsel | Legal/regulatory questions remain unanswered |
+| DEC-020 — money movement | Project Owner + provider + qualified counsel | No custody, escrow, wallet funding or payouts without approval |
 
-**Explicitly NOT claimed:**
+No item above is closed merely because it appears in this pack.
 
-- No NDPC registration, licence, or approval exists.
-- No Data Protection Officer is appointed.
-- No payment provider agreement exists.
-- No Apple App Store or Google Play approval exists.
-- No legal advice has been given or received. LQ-01 through LQ-10 are **open questions for qualified Nigerian
-  counsel**, written as questions rather than answers.
+## 8. Principal risks
 
-**The hardest gate — LQ-05 (custody and payment licensing).** This single legal question keeps eight features
-closed: wallet funding, withdrawal, escrow/protected funds, transfers, refunds, seller payouts, and both payment
-provider features. It cannot be resolved by engineering. Until counsel answers it, the product must not accept,
-hold, or move a naira.
+| Risk | Severity | Existing control / remaining dependency |
+|---|---|---|
+| Gated money movement is presented as available | High | DEC-020, server-side gate model and 12-ID gate register; provider/legal approval absent |
+| Cross-user data access / IDOR | High | Server-authoritative authorization and route inventory; implementation tests remain future work |
+| Message or personal data leaks through logs, push or search | High | Data classification, redaction and retention rules; provider/implementation verification remains |
+| Oversell or inconsistent stock | High | PostgreSQL constraints/ledger design and concurrency POC evidence; production migrations and runtime tests remain |
+| Moderation without staffed operations | High | OD-54 and moderation controls; Owner must define staffing and SLA |
+| Unapproved AI or third-party data processing | High | OD-50, consent and provider register; no provider is approved |
+| UI is assumed device-ready from written specs | Medium | Five-tab static screenshots exist; native 59-screen rendering and OPPO A5 validation remain open |
+| Blueprint drifts during implementation | Medium | 81-row traceability matrix, 143-route registry and 59-check CI validator; continue checks at each milestone |
 
----
+## 9. Phase 2 — proposal only, not authorisation
 
-## 7. Decisions required from the Project Owner
+Phase 2 must not start from this pack. Before the first Phase 2 production commit:
+1. Project Owner formally accepts or rejects the Phase 1 blueprint and records any accepted residual gaps.
+2. The three partial work packages have verified closure evidence or explicit Owner-approved residual-risk dispositions.
+3. The client/backend stack and required technical ADRs are accepted through the governance process.
+4. CI has the approved real PostgreSQL/Redis test environment and product acceptance tests are runnable.
+5. Required provider, store-policy, privacy and legal approvals are obtained before their gated capabilities are implemented or enabled.
+6. Project Owner separately authorises Phase 2.
 
-These are genuine owner-level choices. Work cannot proceed past them by assumption.
-
-| ID | Decision | Blocks | Recommendation |
-| --- | --- | --- | --- |
-| **OD-49** | Age policy: minimum age and restricted mode | `CMP-006`, `SAF-003`, threat `SEC-T15` | Recommend 18+ for selling, 13+ for browsing with a restricted band; needs owner sign-off because it is a product-positioning choice |
-| **OD-50** | AI provider and contract terms | **All five AI features** (`AI-001`–`AI-005`) | Highest-leverage decision in the register — one choice unblocks five features |
-| **OD-53** | Store payment policy for digital goods | `MKT-007` onward | Must be settled before any checkout work, not after |
-| **OD-55** | Seller verification criteria | `MKT-004`, all selling | Recommend tiered verification; owner decides what "verified" promises users |
-| **OD-56** | Discovery/trend ranking policy | `SRCH-002`, feed quality | Recommend a documented, published ranking policy — the alternative is unexplainable reach |
-| **OD-54** | Moderation staffing and SLA | `SAF-002`, all safety | A moderation queue with no staff is a liability, not a feature |
-| **OD-57** | Approval to modify the CI workflow to add PostgreSQL and Redis service containers | **Every database test** | Required before Phase 2 can produce a single valid DB test result |
-| **OD-48** | Log retention period | `OBS-001`, `OBS-002` | Recommend 30 days operational, 24 months audit |
-| **OD-24** | Push notification credentials | `NTF-002` | Needed before notifications can be verified |
-| **OD-25** | Hausa/Igbo/Yoruba translators | `GLO-001` | Until resolved, R1 must be described as English-only |
-| **OD-26** | Analytics and tracking consent model | `CMP-008` | Analytics off by default until decided |
-| **OD-51 / OD-52** | Breached-password provider; error-tracking SDK | `ID-001`, `OBS-001` | Either can be deferred without blocking R1 core |
-
-Full register with options, evidence and owners: `P1-001-OPEN-DECISION-REGISTER.md`.
-
----
-
-## 8. Risks the blueprint surfaces
-
-| # | Risk | Severity | Mitigation in the blueprint |
-| --- | --- | --- | --- |
-| R-1 | A gated capability is presented as available | **High** | ADR-010/011 server-served gate state; gate-honesty tests (G-6) |
-| R-2 | Money bug before LQ-05 resolves | **High** | Ledger has no funded path; balance structurally zero; G-1 gate |
-| R-3 | IDOR in a new endpoint | **High** | Route-inventory authorization test fails on any unannotated route |
-| R-4 | Message content leaks via logs, push or search | **High** | ADR-009 allowlist redaction; `SEC-T08`; `SRCH-001` excludes messages |
-| R-5 | Oversell under concurrency | Medium | `CHECK (on_hand >= 0)` + append-only stock ledger + real-Postgres test |
-| R-6 | Localisation claimed but not delivered | Medium | GAP-07 recorded; R1 described as English-only until OD-25 closes |
-| R-7 | Reviews claim "verified purchase" with no orders | Medium | GAP-02: unverified reviews in R1, badge only when `MKT-008` opens |
-| R-8 | Moderation queue without staff | Medium | OD-54 escalated as a launch precondition |
-| R-9 | Blueprint drifts from implementation | Medium | Traceability matrix is bidirectional; orphan check runs each milestone |
-| R-10 | Single provider decision stalls five features | Medium | GAP-06 escalated as the highest-leverage decision |
-
----
-
-## 9. Proposed Phase 2 entry plan
-
-**This is a proposal. The Project Lead reviews it; the Project Owner authorises it. Neither has happened.**
-
-### Preconditions (must be true before the first Phase 2 commit)
-
-1. OD-57 approved so CI can provide real PostgreSQL and Redis service containers.
-2. OD-49, OD-50, OD-53, OD-55, OD-56, OD-54 decided or explicitly deferred with a stated consequence.
-3. The eight release gates in `P1-007-B` §7 accepted as blocking.
-
-### Proposed Phase 2 sequence
-
-| Step | Scope | Exit evidence |
-| --- | --- | --- |
-| **P2-001** | Repository scaffold, CI with real PostgreSQL + Redis, route-inventory authorization test, log-redaction test | CI green; inventory test fails correctly on an unannotated route |
-| **P2-002** | Identity: registration, login, verification, recovery, sessions, 2FA | `ID-001`–`ID-004` tests green; `SEC-T01/T02/T13` green |
-| **P2-003** | Schema and migrations for all modules, with invariant tests | `CHECK (on_hand>=0)`, ledger zero-sum, append-only grants all proven |
-| **P2-004** | Social core: feed, posts, comments, reactions, follows, profiles | `SOC-001`–`SOC-004`, `SOC-007` green |
-| **P2-005** | Messaging: conversations, messages, receipts, attachments | `MSG-001`, `MSG-002`, `MSG-004` green; `SEC-T03` green |
-| **P2-006** | Create Studio: capture, drafts, publish idempotency | `CRT-001`–`CRT-004` green |
-| **P2-007** | Marketplace browse: catalogue, search, product detail, shops | `MKT-001`–`MKT-005`, `MKT-010`, `MKT-015` green |
-| **P2-008** | Seller Centre: listings, inventory, orders (state machine, gated) | `MKT-009` green; gate-honesty tests green |
-| **P2-009** | Platform services: notifications, search, localisation framework, admin, audit | `NTF-*`, `SRCH-*`, `ADM-*` green |
-| **P2-010** | Safety and compliance: reporting, moderation, blocking, deletion, export | `SAF-*`, `CMP-002`–`CMP-004`, `CMP-007` green |
-| **P2-011** | Design system implementation and the 59 specified screens | Visual baselines committed; automated a11y green |
-| **P2-012** | Gate surface verification across every gated feature | Every gate shows its notice; no enabled-looking purchase control |
-
-Gated and later features are built **to their gate** in the step where their domain lands, not deferred to a
-separate phase — so the gate is real from the first commit rather than retrofitted later.
-
----
+A possible implementation order can be prepared after these gates; it is not approved here.
 
 ## 10. What is genuinely not done
 
-Stated plainly, because a review pack that hides its gaps is not a review pack.
-
-1. **No code.** Phase 1 is blueprint work. Nothing is implemented, and Phase 2 is not authorised.
-2. **No tests executed.** Over 430 assertions are specified; **zero have run**. `P1-007-B` explains why and what
-   would change that.
-3. **No rendered UI.** The design system and 59 screens are specifications. No preview, no screenshot.
-4. **No device testing.** The OPPO A5 CPH2727 target has not been used.
-5. **No accessibility verification.** No screen-reader pass has been performed; only the requirements are written.
-6. **No external approval of any kind.** No legal, regulatory, DPO, payment-provider, Apple or Google approval.
-7. **Twelve owner decisions are open**, listed in §7.
-8. **Delivery-branch limitation.** All Phase 1 commits landed on `appjet` because the workspace checkout is pinned
-   to it and the branch selector is a UI control only the Project Owner can operate. The dedicated Phase 1 branch
-   `phase1/blueprint-execution` exists but does not contain this work. Switching the selector to that branch and
-   asking for a re-sync would move the delivery to the branch governance requires.
-9. **No deployment.** Deployment is prohibited in this phase and none was attempted.
-10. **Seven gaps** the traceability matrix exposed are recorded in `P1-007-A` §14, not smoothed over.
-
----
+- **P1-004:** 59 written specifications are complete; five tab surfaces have static screenshots. The remaining native 59-screen/critical-journey rendering, human visual review, OPPO A5 measurement, screen-reader pass and OD-39 dark-theme decision remain open.
+- **P1-005:** architecture blueprint and module map exist; 3 ADRs are supported, 5 partial, 6 unsupported. Mobile framework, backend stack selection, worker recovery, media, search/notification, migrations, secrets and observability gaps remain.
+- **P1-007:** 81 feature rows and 143 routes reconcile; 59 document/consistency assertions pass in CI. Of 89 test entries, 3 repository-level checks are executed, 54 are specified and 32 are blocked. **Zero product/runtime acceptance tests have executed.**
+- No native production application is implemented in Phase 1.
+- No physical OPPO A5 CPH2727 validation or screen-reader pass has occurred.
+- No Owner acceptance, Phase 2 authorisation, payment-provider approval or legal approval is implied.
 
 ## 11. Recommendation to the Project Lead
 
-The blueprint is internally consistent: 81 features each trace to a route, an API, a data owner, a control and a
-test; 143 routes all resolve to a feature with zero orphans; 16 threats each map to a test group. The scope is
-honest about what R1 can and cannot claim, and the gate architecture means a capability cannot quietly appear
-without an owner decision.
-
-**Recommendation:** accept P1-001 through P1-007 as the Phase 1 blueprint, and **withhold Phase 2 authorisation**
-until OD-57 and the six product decisions in §7 are closed. Beginning Phase 2 without real database services in
-CI would produce test results that cannot be trusted — which is the exact failure mode Phase 0 identified.
-
----
+Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-004, P1-005 and P1-007 remain PARTIAL; Phase 2 remains **NOT AUTHORIZED**. Do not convert documentation checks or a static browser prototype into claims of production readiness. Use the full open-decision register and the evidence records to drive the remaining Owner and external reviews.
 
 ## 12. Acceptance checklist for this pack
 
-| # | Item | State |
-| --- | --- | --- |
-| 1 | All eight Phase 1 tasks delivered with documents, not intentions | ✅ |
-| 2 | Release scope covers all 81 Feature Register IDs | ✅ |
-| 3 | Traceability is bidirectional with zero orphans | ✅ |
-| 4 | Gated features are gated in architecture, not just in prose | ✅ |
-| 5 | Legal questions recorded as questions, with no invented conclusions | ✅ |
-| 6 | Design direction preserved; rejected direction absent | ✅ |
-| 7 | Every unresolved decision has an ID, owner and consequence | ✅ |
-| 8 | Phase 2 entry plan proposed, **not** self-authorised | ✅ |
-| 9 | Limitations stated: no code, no tests run, no device or a11y verification, no external approvals | ✅ |
-| 10 | Pack not self-approved; Project Lead review and Project Owner decision outstanding | ✅ |
+| Check | State |
+|---|---|
+| Eight Phase 1 work packages have consistent recorded status | **MET** — five DONE, three PARTIAL |
+| All 81 feature IDs are accounted for | **MET** |
+| All 143 route IDs are inventoried; 142 feature-owned and one documented exception | **MET** |
+| All 59 screen specifications have normative completion rows | **MET** |
+| Visual screenshot evidence is recorded with limitations | **MET** — five tab surfaces only |
+| Architecture evidence and ADR gaps are stated accurately | **MET** — 3/5/6 evidence score; no ADR approved |
+| Security/compliance gates and external approvals are identified | **MET** |
+| Product/runtime acceptance tests pass | **NOT MET** — zero executed |
+| P1-004, P1-005 and P1-007 are fully closed | **NOT MET** — remain PARTIAL |
+| Project Owner accepts Phase 1 | **NOT DECIDED** |
+| Project Owner separately authorises Phase 2 | **NOT DECIDED — Phase 2 remains NOT AUTHORIZED** |
 
 ---
 
-## Appendix A — Phase 1 exit checklist (canonical plan §8)
+## Appendix A — Phase 1 exit checklist
 
-Mapped item by item. **No item is marked complete on the Project Owner's behalf.**
-
-| # | Exit condition | State | Evidence / reason |
-|---|---|---|---|
-| 1 | Every requirement and Feature Register ID has a reviewed disposition | **DONE (awaiting review)** | 81/81 machine-checked, 62 CORE / 12 GATED / 7 LATER / 0 EXCLUDED |
-| 2 | Every feature has a buildable specification or an owned decision gate | **DONE (awaiting review)** | 81/81 expanded on the 17-point template; gates in P1-006-B |
-| 3 | One canonical navigation and route contract is approved | **DONE (awaiting review)** | 143 routes, decision record NDR-01…NDR-10 in P1-003 Appendix A |
-| 4 | Every approved screen has a specification and visual acceptance reference | **PARTIAL** | 59 screens specified, each with role/auth, actions, data source, a11y and Back (`P1-004-D`, machine-checked); **no rendered visual reference exists** |
-| 5 | One coherent design system covering responsive, accessibility, localisation | **PARTIAL** | Tokens are PROVISIONAL; measurement requires rendered screens |
-| 6 | Mobile/backend architecture selected with evidence and ADRs | **PARTIAL / BLOCKED** | Backend ADRs recorded; **mobile framework blocked** — no Expo/Flutter POC evidence exists |
-| 7 | Module/data ownership, ERD, migrations and API/event contracts reviewed | **DONE (awaiting review)** | P1-005-A/B, isolation and versioning appendices |
-| 8 | Security, privacy, AI, trust/safety, compliance and vendor controls specified | **DONE (awaiting review)** | P1-006-A/B incl. vendor register and activation matrix |
-| 9 | All requirements, routes, APIs, controls, risks, owners and tests traceable | **DONE (awaiting review)** | P1-007-A at 81/81, 0 orphan routes |
-| 10 | No competing source-of-truth documents or ownership conflicts | **DONE** | Root duplicate spec reduced to a pointer stub |
-| 11 | Risks, external approvals, dependencies, owners and safe disabled states explicit | **DONE (awaiting review)** | LQ-01…LQ-10, OD-24…OD-58 |
-| 12 | Project Lead consistency review complete | **NOT RUN** | Requires the Lead |
-| 13 | Project Owner explicitly approves Phase 1 closure | **NOT RUN** | Owner decision |
-| 14 | Project Owner separately decides on Phase 2 authorisation | **NOT RUN** | Owner decision; never implied by this pack |
-
-**Recommendation: HOLD.** Items 4–6 cannot be closed honestly inside Phase 1 restrictions, because
-they require rendered screens and a mobile spike that Phase 1 prohibits. The correct route is either a
-narrow Phase 1 addendum authorising a design preview and a framework spike, or explicit acceptance of
-the residual gaps.
+1. Product scope and Release 1 matrix: **MET** (81/81).
+2. Feature-by-feature specifications: **MET** (81/81).
+3. Navigation and route contract: **MET** (143 routes; canonical route ownership and traceability checks pass).
+4. Screen specifications and design system: **PARTIAL** (59 specifications; static preview evidence for five tabs; device/native/accessibility gaps remain).
+5. Architecture and technical blueprint: **PARTIAL** (module map and evidence reconciliation complete; 3/5/6 ADR evidence score; approvals/gaps remain).
+6. Security, privacy and compliance blueprint: **MET as a specification**; no legal/provider approval claimed.
+7. Feature/route validation and test blueprint: **PARTIAL** (59 documentation checks pass; zero product acceptance tests executed).
+8. Final handover and Owner review pack: **PREPARED**; Owner acceptance still outstanding.
 
 ## Appendix B — Budget and provider assumptions
 
-No paid infrastructure has been provisioned and no provider has been engaged. Assumptions that would
-need owner approval before Phase 2: managed PostgreSQL, cache/queue, object storage plus CDN, push,
-email, SMS OTP, AI inference, analytics and crash reporting. Every one is a recurring cost; none is
-committed. The AI provider choice (`OD-50`) is the largest unbounded cost and blocks `AI-001…AI-005`.
+No paid infrastructure has been provisioned and no provider has been engaged or approved by this pack. Managed PostgreSQL, queue/cache, object storage/CDN, push, email, SMS OTP, AI inference, analytics and crash reporting remain procurement and data-processing decisions. No recurring spend is authorised here.
 
-## Appendix C — Phase 0 evidence references and reopened defects
+## Appendix C — Phase 0 evidence references
 
-Phase 0 closed under DEC-040. Referenced evidence: the backend technical POC (Workstream 5), the
-security/reliability findings, and the CI workflow that provisions PostgreSQL 17.6 and Redis 8.2.1.
-
-**Reopened Phase 0 defect:** the workflow's automatic trigger targets
-`poc/phase0-technical-validation`, so the task branch received no exact-head verification. Recorded as
-`OD-57`; not fixed here, because changing CI governance requires authorisation.
+The Phase 0 evidence inventory and source refs are consolidated in `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (E1–E10, retrieved across eight repository branches). The evidence includes the NestJS backend POC, PostgreSQL/Redis service-container runs, messaging/auth/reliability findings and cross-workstream records. The evidence supports only the ADR states shown in §4; it does not approve an untested stack or prove production readiness.
