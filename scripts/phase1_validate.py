@@ -264,7 +264,7 @@ check("no-unqualified-test-claims", not false_done, f"offenders={false_done or '
 # Every screen must be fully specified, inline or through the normative addendum.
 ADD_DOC = "docs/phase1/P1-004-D-SCREEN-COMPLETION-ADDENDUM.md"
 SPEC_DOC = "docs/phase1/P1-004-B-SCREEN-SPECIFICATIONS.md"
-add_txt, spec_txt = read(ADD_DOC), read(SPEC_DOC)
+add_txt, spec_txt = read(ROOT / ADD_DOC), read(ROOT / SPEC_DOC)
 screens = re.findall(r"^### (S-\d+)", spec_txt, re.M)
 row_lines = [l for l in add_txt.splitlines() if re.match(r"^\| S-\d+ \|", l)]
 add_ids = {re.match(r"^\| (S-\d+) \|", l).group(1) for l in row_lines}
