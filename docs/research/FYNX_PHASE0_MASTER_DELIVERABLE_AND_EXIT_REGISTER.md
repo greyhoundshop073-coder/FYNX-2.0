@@ -519,3 +519,35 @@ Two initial GitHub file-create operations omitted the target branch and briefly 
 ### Acceptance boundary
 
 The Expo and Flutter POC candidates now both have initial API-connected TASK-01/03/05/06/07 slices. This does not complete the full user journeys: TASK-04 actual media transfer, TASK-06 realtime/presence/receipts/attachments/offline recovery, TASK-05 audience semantics, Flutter live-server/device execution, secure production auth, physical OPPO A5 testing, accessibility and performance evidence remain open. P0-004 and Phase 0 remain open.
+
+
+---
+
+## 21. P0-004 Expo identity, marketplace, media-metadata and private-access API slice — 2026-12-09
+
+The existing Expo candidate branch now connects TASK-04, TASK-08, TASK-09 and TASK-11 to their current synthetic backend contracts.
+
+- **TASK-04:** register, complete and read back synthetic media metadata using the idempotency key. The UI explicitly says no file bytes or object-storage transfer occurs.
+- **TASK-08:** list the session-authorized identities, select personal or SHOP-A identity, and read owner-only SHOP-A settings. Server-side session, membership and role remain authoritative.
+- **TASK-09:** fetch canonical PRODUCT-A details, variants, prices and stock from the marketplace API. The demo seed provides synthetic PRODUCT-A and SHOP-A fixtures for this POC.
+- **TASK-11:** read PRIVATE-B as an authorised viewer, request the subscription authorization check, revoke USER-A's grant as USER-B owner, and re-check access. The UI labels the subscription response as authorization-check-only; no live WebSocket is claimed.
+
+Cross-layer tests were added to the existing media/social, acting-identity, marketplace and private-resource integration suites. A previously missing CI gate was also corrected: `test:private-resource` now runs explicitly in both `.github/workflows/fynx-poc-validation.yml` and `.github/workflows/fynx-p0-005-backend-validation.yml`.
+
+### Exact-head CI
+
+- POC push Run #378 / `48236832481`: all executed jobs SUCCESS, including Expo typecheck/export, Flutter analysis/tests, backend checks and PostgreSQL/Redis integration. PostgreSQL media/social, acting identity, private-resource and marketplace test steps passed. Native Android/iOS jobs were skipped by workflow conditions.
+- POC PR-event Run #379 / `48236838009`: all executed jobs SUCCESS, including the new private-resource regression step and the same mobile/backend/database checks. Native Android/iOS jobs were skipped by workflow conditions.
+- P0-005 backend push Run #156 / `48236849627`: both backend and PostgreSQL/Redis jobs SUCCESS, including the new private-resource suite, profile/social tests, migration tests, ledger, session rotation/revocation, Redis rate limiting, outbox and queue reliability.
+
+The current selective integration PR head at this checkpoint is `e974790a46b8fcb7ff047d6cc48d589021b6a3ca` (PR #17, still draft and unmerged).
+
+### Remaining acceptance boundary
+
+- TASK-04 is still not a real media upload: picker/permissions, binary transfer, object storage, processing/preview and upload recovery remain open.
+- TASK-10 has canonical product stock data, but there is no mobile inventory reservation endpoint/flow in this POC; reservation/concurrency acceptance remains open.
+- TASK-11 subscription is authorization-check-only, not a live subscription lifecycle or revocation-driven socket close.
+- Flutter parity for these newer TASK-04/08/09/11 API journeys is still outstanding.
+- Physical-device, screenshot, accessibility and performance evidence remain outstanding.
+
+P0-004 remains partial; Phase 0 remains on HOLD.
