@@ -1,5 +1,5 @@
 # FYNX 2.0 — Initial Feature Register
-Status: inventory baseline; release placement needs review. V means mentioned in old repository documentation, not runtime verified.
+Status: inventory baseline — **81 feature IDs**. Release placement is **no longer pending**: it is decided in `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md` (62 CORE / 12 GATED / 7 LATER of the 81; Money Planner is EXCLUDED and carries no feature ID). The per-row `Status` column below records the **original inventory** state (Proposed / Open / gated) and is retained unchanged for traceability — it is **not** the release disposition. V means mentioned in old repository documentation, not runtime verified.
 
 | ID | Domain | Feature groups | Status |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Status: inventory baseline; release placement needs review. V means mentioned in
 Every feature must follow FYNX_ENGINEERING_AND_DELIVERY_RULES.md, FYNX_UI_NAVIGATION_INTERACTION_RULES.md and FYNX_SECURITY_PRIVACY_AI_RULES.md. Each feature must be expanded using the full feature specification template in the master specification. Old-repository mentions are not proof of working functionality.
 
 ## Expanded feature inventory — all product sessions
-The entries below ensure the register covers the complete product, not only the latest Marketplace and AI discussions. These are planned capabilities; release priority and implementation status must be tracked separately.
+The entries below ensure the register covers the complete product, not only the latest Marketplace and AI discussions. These are planned capabilities; release priority and implementation status must be tracked separately. Release placement is recorded in `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md`; the `Status` values below remain the original inventory state.
 
 | ID | Domain | Feature groups | Status |
 |---|---|---|---|
