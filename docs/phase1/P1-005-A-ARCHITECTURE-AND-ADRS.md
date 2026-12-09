@@ -163,9 +163,12 @@ Each ADR: decision, alternatives, evidence, consequences, risks, owner, status.
 
 **Status:** PROPOSED — EVIDENCE-GATED (OD-43)
 
-**Decision.** Build the client with **Expo (React Native) + TypeScript**, targeting Android first, with iOS
-compiled but treated as second-priority in R1. Expo Router for the route registry, `expo-notifications` for
-push, `expo-secure-store` for tokens, `expo-image` for the catalogue-heavy surfaces, EAS Build for binaries.
+**Proposed direction — NOT an approval.** If the required experiment below passes its stated condition, build
+the client with **Expo (React Native) + TypeScript**, targeting Android first, with iOS compiled but treated as
+second-priority in R1. Expo Router for the route registry, `expo-notifications` for push, `expo-secure-store`
+for tokens, `expo-image` for the catalogue-heavy surfaces, EAS Build for binaries. Until the spike runs and the
+Project Owner records a decision, **no mobile framework is selected** and no downstream document may describe
+one as selected.
 
 **Alternatives considered.**
 
@@ -193,8 +196,10 @@ mid-range Android, ≤ 200 MB resident) with no dropped-image artefacts.
 **Fallback.** If the spike fails the budget, adopt Flutter and keep the API contracts unchanged — this is why
 `P1-005-B` specifies HTTP/JSON contracts independently of any client framework.
 
-**Consequences.** TypeScript end-to-end; generated API types; OTA policy-text updates without store review;
-acceptance of Expo's native-module escape hatches.
+**Consequences (if the proposed direction is adopted).** TypeScript end-to-end; generated API types; OTA
+policy-text updates without store review; acceptance of Expo's native-module escape hatches. If the spike
+selects Flutter instead, these consequences do not apply and the API contracts remain unchanged because
+`P1-005-B` specifies HTTP/JSON independently of any client framework.
 
 **Risks.** Expo SDK upgrade cadence can lag a new Android API level; mitigated by pinning the SDK major per
 release and testing upgrades in a branch. Heavy media lists can stutter; mitigated by `expo-image`, windowed
