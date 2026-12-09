@@ -1223,3 +1223,51 @@ reference code appears in small caption text for support, never as the headline.
 - [x] Screen-reader treatment specified for money, gate notices and streaming AI output
 - [x] Cross-screen invariants extracted so they can be tested once rather than per screen
 - [x] No claim of implementation, rendering, device testing or accessibility audit
+
+---
+
+## Appendix A — Critical visual journey sequences (canonical plan P1-004 §C)
+
+The plan requires connected screen sequences, not disconnected mockups. Each chain below is
+specified by screen ID and must be reviewed as a sequence:
+
+| # | Journey | Screen chain |
+|---|---|---|
+| J-01 | Onboarding → session return | `ONB-01` → `ONB-02` → `ONB-03` → `ONB-04` → `HOM-01`; returning session resumes at `HOM-01` with no re-onboarding |
+| J-02 | Feed → post → profile → return | `HOM-01` → `HOM-04` (post detail) → `PRO-01` → back → `HOM-01` **at the exact prior scroll offset** |
+| J-03 | Discover → results | `DIS-01` → `DIS-02` (people) / `DIS-03` (content) / `DIS-04` (products) / `DIS-05` (shops) |
+| J-04 | Marketplace → purchase intent | `MKT-01` → `MKT-02` (category) → `MKT-03` (product card) → `MKT-04` (product detail) → `SHP-01` (shop) → `MSG-02` (contextual seller chat carrying product context) |
+| J-05 | Create | `CRT-01` (chooser) → `CRT-02` (post) / `CRT-03` (status) / `CRT-04` (listing draft) → publish → `HOM-01` or `MKT-05` |
+| J-06 | Messages | `MSG-01` (inbox) → `MSG-03` (request) → `MSG-02` (conversation) → attachment picker → back to `MSG-02` |
+| J-07 | Profile edit with failure | `PRO-01` → `PRO-05` (edit) → save → success returns to `PRO-01`; failure keeps the draft with retry |
+| J-08 | Settings | `ME-01` → `ME-03` (privacy) / `ME-04` (security) / `ME-05` (notifications) → back to `ME-01` |
+| J-09 | Seller operations (gated) | `BIZ-01` → `MKT-06` (Seller Centre) → listing / inventory / order screens, with every transaction control in its gated disabled state (`LQ-05`) |
+| J-10 | AI assistance | AI overlay → contextual suggestion → **user review and explicit confirmation** → destination screen; no AI action commits without confirmation |
+
+Each journey inherits the loading, empty, error, offline and permission states defined on its screens.
+
+## Appendix B — Marketplace visual quality and failure states (canonical plan P1-004 §D)
+
+Product card system: fixed 1:1 image ratio, price above title, seller identity below title, single
+secondary metadata line; compact enough for two cards per row at 360 dp without oversized whitespace.
+
+Mandatory states, each with defined content (the plan names these explicitly):
+
+| State | Required presentation |
+|---|---|
+| Loading | Skeleton cards preserving final geometry — no layout jump on arrival |
+| No results | Query echoed, spelling/filter guidance, clear-filter action |
+| Unavailable | Product visible with availability reason; purchase action disabled, not hidden |
+| Removed listing | Canonical "no longer available" state reached from any entry point (card, link, chat); no stale price |
+| Stale stock | Server-authoritative stock wins; price/stock refresh before any purchase action is enabled |
+| Network failure | Retry affordance preserving filters and scroll position |
+
+**No purchase control may appear enabled while checkout is gated** (`LQ-05`); the control renders
+disabled with the reason, not a fake success path.
+
+## Appendix C — Responsive verification matrix
+
+Compact (320–599 dp), standard (600–899 dp) and large (≥ 900 dp) layouts are specified per screen.
+Verification status: **NOT RUN** — no rendered screens exist, no emulator profile was exercised and no
+physical device test was performed, including on the named OPPO A5 CPH2727. No device dimensions are
+hardcoded anywhere in this specification.

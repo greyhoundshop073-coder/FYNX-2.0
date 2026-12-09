@@ -697,3 +697,39 @@ gate exists to prevent.
 - It does not claim any provider, host, storage vendor or search engine is approved (OD-44..45).
 - It does not claim a migration, backup or restore has ever run.
 - It does not claim the gated capabilities are safe to enable — they remain gated under P1-002-D and P1-002-E.
+
+---
+
+## Appendix A — Deployment topology (canonical plan P1-005 decision 10)
+
+Required deliverable: environment/deployment topology. Environments are separated by configuration,
+never by code branches:
+
+| Environment | Purpose | Data | Promotion gate |
+|---|---|---|---|
+| `local` | Development and unit/integration tests | Synthetic fixtures only | — |
+| `ci` | Ephemeral; real PostgreSQL and Redis service containers | Seeded fixtures, destroyed per run | Blocked today: workflow provisions no services (`OD-57`) |
+| `staging` | Pre-production verification with real migrations | Anonymised/synthetic only | Migrations run forward **and** rollback rehearsed |
+| `production` | Live | Real user data | Separate Project Owner authorisation (Phase 2 gate) |
+
+Network boundary: one public ingress terminating TLS; API, workers, database, cache and object storage
+reachable only on the private network. Health checks: `GET /health` (liveness, no dependency calls)
+and `GET /ready` (database + queue reachability). Secrets come from the platform secret store, never
+the repository; rotation is a documented runbook step. Rollback: previous image tag retained for
+instant redeploy, and every migration must ship with a tested down-migration or an explicitly
+recorded forward-only exception. Scaling starts with a single API instance and one worker pool sized
+to allocated vCPU/RAM; worker concurrency is bounded by configuration, not by host CPU count.
+
+## Appendix B — Mobile framework decision: **BLOCKED, not invented**
+
+The plan requires the mobile framework/toolchain decision to rest on *equivalent Expo / Flutter /
+native POC evidence*. **No such evidence exists.** Phase 0 closed with a backend-only technical POC
+(Workstream 5); no Expo or Flutter spike was authorised or executed, and Phase 1 prohibits building
+production screens.
+
+Therefore this document does **not** name a mobile framework. `ADR-001` is recorded as
+**PROPOSED — BLOCKED PENDING EVIDENCE**, with the evaluation criteria fixed in advance (startup time
+on the reference device class, list-scroll performance, camera/media pipeline, accessibility parity,
+background messaging, build reproducibility, team capability, long-term maintenance cost). Closing it
+requires a comparable spike in both candidates, authorised by the Project Lead. Selecting one on
+popularity would violate the plan's own acceptance rule.

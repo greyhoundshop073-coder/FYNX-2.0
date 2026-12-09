@@ -703,3 +703,33 @@ Until OD-38 is answered, the system stack ships and nothing blocks Phase 2 start
 - [x] Performance budget that constrains the visual language
 - [x] Anti-pattern list for review
 - [x] No claim of licensed fonts, device testing or dark-mode approval
+
+---
+
+## Appendix — Text scaling and token measurement status
+
+### Text scaling policy (canonical plan P1-004 §A)
+
+Required by the plan's accessibility acceptance and its "text scaling" token requirement.
+
+| Scale | Applied to | Layout rule |
+|---|---|---|
+| 100% | All text | Baseline |
+| 115% | All text | Cards grow in height; no truncation of prices or order totals |
+| 130% | All text | Two-column grids collapse to one column below 360 dp |
+| 150% | All text | Bottom-tab labels may hide; icons keep accessibility labels |
+| 200% | Body text | Single-column only; fixed-height rows forbidden; no text clipped or overlapped |
+
+Rules: no fixed `height` on text containers; `maxLines` with ellipsis only where a value has a
+defined overflow affordance (never on prices, order IDs, or destructive-action labels); scaled text
+must not break the 48 dp touch target of any control.
+
+### Token measurement status — **PROVISIONAL, NOT MEASURED**
+
+The plan states: *"Token values must be measured and approved using real screen content; do not
+choose arbitrary values and force every screen to fit them."*
+
+Every value in this document is therefore marked **PROVISIONAL**. Measurement requires rendered
+reference screens, which Phase 1 prohibits building. Recording this honestly rather than presenting
+untested numbers as approved is the correct state; `OD-58` tracks the measurement task, which can
+only close in Phase 2 with the Project Owner reviewing rendered screens.

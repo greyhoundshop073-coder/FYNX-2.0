@@ -849,3 +849,41 @@ holds. A route existing is not a claim that its feature is available.
 acceptance test above is `NOT RUN` because there is no application to run it against. The value of the document
 is that Phase 2 engineers can build against it without inventing route structure, and P1-007 can trace every
 requirement to a named route.
+
+---
+
+## Appendix A — Navigation decision record (canonical plan P1-003 deliverable 3)
+
+Required by `docs/research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md` P1-003,
+which asks for a navigation decision record with evidence and the approved choice. This appendix
+supplies it; the route registry above remains the canonical mechanics.
+
+| ID | Decision | Choice | Evidence | Status |
+|---|---|---|---|---|
+| NDR-01 | Tab count and labels | Home \| Discover \| Create \| Messages \| Me | Project Owner decision (DEC), restated in the plan §7 and §11; not reopened | **APPROVED** |
+| NDR-02 | Marketplace placement | First-class destination inside Discover, plus contextual entry from Home cards, product tags, shop/business profiles and notifications | Plan §11 baseline table; Master Specification | **APPROVED** |
+| NDR-03 | Seller Centre placement | Inside Marketplace, never a bottom tab | Plan §11; Master Specification | **APPROVED** |
+| NDR-04 | Create surface | A tab that opens a creation chooser (Post / Status / Listing), not a single forced editor | Plan §11 Create-flow consolidation note; `OD-42` records the residual choice | **APPROVED (chooser)**, sub-choice open |
+| NDR-05 | Route ID scheme | Domain-prefixed stable IDs (`HOM-01`, `MKT-04`, `MSG-02`, `ADM-02` …) that never encode position or version | Registry §1; satisfies plan §10 change control (IDs survive layout change) | **APPROVED** |
+| NDR-06 | Back behaviour | Android system/predictive back and iOS edge gesture both pop the navigation stack; modal sheets close before the stack pops | Registry back matrix; avoids the "back closes the app" failure | **APPROVED** |
+| NDR-07 | Tab reselect | Reselecting the active tab returns that tab's stack to its root **and** restores the root's scroll position; a second reselect scrolls to top | Registry §4 | **APPROVED** |
+| NDR-08 | Deep-link authorisation | Every deep link resolves through the same authorisation path as in-app navigation; private, deleted, unauthorised and stale targets render a defined state instead of a blank screen | Registry §6 | **APPROVED** |
+| NDR-09 | AI and search entry points | Global overlays, not destinations, so they do not duplicate routes | Registry §7 | **APPROVED** |
+| NDR-10 | Admin surface | `ADM-02` is a separate authorised surface, not a tab; unreachable for non-owner/staff roles | Registry §8; `ADM-004`, `ADM-005` | **APPROVED** |
+
+## Appendix B — Compact-width ergonomics
+
+The plan's acceptance requires navigation to stay usable at compact widths. Rules:
+
+- 320–359 dp: tab labels hidden, icons retained with accessibility labels; two-line titles truncate to one line with ellipsis.
+- 360–599 dp: five tabs with labels; minimum touch target 48×48 dp with 8 dp separation.
+- ≥ 600 dp: navigation rail replaces the bottom bar; content max-width constrained so lists do not stretch.
+- Long translations (Hausa, Igbo, Yoruba) must be tested at 1.3× text scale; a tab label that wraps is a defect, not a compromise.
+
+**Verification status:** specified, **NOT RUN** — no rendered navigation exists (Phase 2 not authorised).
+
+## Appendix C — Route-level acceptance cases
+
+38 route acceptance cases (`RT-01`…`RT-38`) are enumerated in
+`P1-007-B-TEST-BLUEPRINT.md` §4 and cross-referenced in `P1-007-A-TRACEABILITY-MATRIX.md`.
+All are **specified, not executed**.
