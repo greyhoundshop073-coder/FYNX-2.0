@@ -127,8 +127,8 @@ python3 -c "count unique route IDs in P1-003 §4"
 
 The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scripts/phase1_validate.py` after fetching the Phase 0 evidence refs required for commit-SHA verification.
 
-- **Run:** [48392404957](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392404957)
-- **Branch / SHA:** `appjet` / `89bc5f632f36c727dc47857123acbef56b951f64`
+- **Run:** [48392788137](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392788137)
+- **Branch / SHA:** `appjet` / `92899af5c8204dc99406d83a661a517ea7316fd9`
 - **Conclusion:** SUCCESS
 - **Results:** 67 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
 

@@ -108,7 +108,7 @@ backup/restore, and full metrics/traces/alerting.
 | # | Blocker | Why it blocks | Owner | Exact action required |
 |---|---|---|---|---|
 | 1 | Work is on `appjet`, not `phase1/blueprint-execution` | The workspace checkout follows the branch selector in AppJet; no tool can change it | Project Owner | Select `phase1/blueprint-execution` in AppJet's branch selector, then request a re-sync. **The work is not claimed to be on that branch.** |
-| 2 | **CLOSED — exact-head Phase 1 CI exists** | The workflow now runs on `appjet` pushes and completed successfully on SHA `9938acc`; run 48392163524 recorded 67 validator checks passed and 0 failed. | — | No further action for this CI gap. Product/runtime tests remain separate and unexecuted. |
+| 2 | **CLOSED — exact-head Phase 1 CI exists** | The workflow now runs on `appjet` pushes and completed successfully on SHA `92899af`; run 48392788137 recorded 67 validator checks passed and 0 failed. | — | No further action for this CI gap. Product/runtime tests remain separate and unexecuted. |
 | 3 | 32 Phase 1 acceptance tests remain BLOCKED on the integrated product runtime (OD-57) | The Phase 1 `appjet` workflow has no PostgreSQL/Redis service containers and there is no integrated Phase 1 product application/API. A separate Phase 0 POC workflow passed selected database/queue/backend scenarios against real PostgreSQL/Redis; it does not satisfy the Phase 1 acceptance suite. | Project Owner / Project Lead | When Phase 2 is separately authorized, add approved PostgreSQL/Redis service containers and implement the corresponding Phase 1 acceptance suite before product endpoints are treated as ready. |
 | 4 | P1-004 needs full visual and device acceptance | A static five-tab preview and 10 screenshots now exist (P1-004-E). They are not the native 59-screen product, critical-journey proof, human design acceptance, OPPO A5 CPH2727 measurement or screen-reader verification. | Project Owner | Review the five-tab preview artefacts; authorize/arrange native critical-journey rendering and the OPPO A5 plus TalkBack/screen-reader verification when the relevant implementation is authorized. |
 | 5 | P1-005 architecture evidence remains incomplete (OD-A2) | Later Phase 0 POC runs add outbox recovery, PostgreSQL messaging, marketplace trigram search, notification-target, selected migrations and structured-log evidence. Media pipeline (ADR-008), product cache/push delivery (ADR-009), backup/restore (ADR-011), environment/secrets (ADR-012) and full metrics/traces/alerting (ADR-013) remain incomplete. | Project Owner / Project Lead | Keep all ADRs PROPOSED; review the reconciled 3/8/3 evidence table and authorize only the missing experiments/decisions before implementation. |
@@ -161,7 +161,7 @@ table, and it survived a passing round-1 validation because no check compared th
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-Run [48392163524](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392163524) completed **SUCCESS** on `appjet` at `9938accb13de449758e2acbf010f600f33e6a642`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **67 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
+Run [48392788137](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392788137) completed **SUCCESS** on `appjet` at `92899af5c8204dc99406d83a661a517ea7316fd9`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **67 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
 
 ---
 
@@ -212,8 +212,8 @@ documentation, and they cannot be closed by further writing.
 | Repository | `greyhoundshop073-coder/FYNX-2.0` |
 | **Primary delivery branch** | `appjet` |
 | Starting SHA | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Last CI-verified HEAD at this report revision** | `9938accb13de449758e2acbf010f600f33e6a642` |
-| Commit range | `03a76e2..9938acc` — 49 commits ahead, 0 behind |
+| **Last CI-verified HEAD at this report revision** | `92899af5c8204dc99406d83a661a517ea7316fd9` |
+| Commit range | `03a76e2..92899af` — 64 commits ahead, 0 behind |
 | Latest recorded Phase 1 CI | [Run 48387701544](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48387701544) — SUCCESS, 61 passed, 0 failed |
 | Visual evidence branch | `phase1/visual-preview-evidence` at `d3bad33e7014389bce2d570756ed369e8f20f6b3` |
 | Visual screenshot run | [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298) — SUCCESS, 10 PNG screenshots |
