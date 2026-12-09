@@ -6,6 +6,20 @@ import FeedPerformanceLab from "./FeedPerformanceLab";
 import { getOwnProfile, ProfileApiError, updateOwnProfile } from "./src/api/profile";
 import { publishPost, readPost, resolveNotificationTarget, SocialApiError } from "./src/api/social";
 import { readConversationMessages, sendConversationMessage, MessagingApiError } from "./src/api/messaging";
+import {
+  authorizePrivateSubscription,
+  completeMediaMetadata,
+  CommerceApiError,
+  getMarketplaceListing,
+  getMediaMetadata,
+  getPrivateResource,
+  listActingIdentities,
+  readOwnerSetting,
+  registerMediaMetadata,
+  revokeViewerAccess,
+  selectPersonalIdentity,
+  selectShopIdentity,
+} from "./src/api/commerce";
 
 type SessionState = "signed-out" | "active" | "expired" | "revoked";
 type Route = "Home" | "Profile:USER-B" | "Post:POST-B1" | "Conversation:CONVO-A" | "Unavailable";
@@ -57,6 +71,12 @@ export default function App() {
   const [postApiStatus, setPostApiStatus] = useState("Not published through the backend API.");
   const [socialApiBusy, setSocialApiBusy] = useState(false);
   const [notificationApiStatus, setNotificationApiStatus] = useState("Not resolved through the backend API.");
+  const [commerceApiBusy, setCommerceApiBusy] = useState(false);
+  const [commerceApiStatus, setCommerceApiStatus] = useState("Identity, marketplace, media metadata and private-resource API checks not yet run.");
+  const [apiIdentities, setApiIdentities] = useState<Array<Record<string, unknown>>>([]);
+  const [apiListing, setApiListing] = useState<Record<string, unknown> | null>(null);
+  const [apiAssetId, setApiAssetId] = useState("");
+  const [apiAssetKey, setApiAssetKey] = useState(() => `expo-media-${Date.now()}`);
   const [messageText, setMessageText] = useState("Hello from USER-A");
   const [lastMessageId, setLastMessageId] = useState("message-online-1");
   const [pendingMessage, setPendingMessage] = useState("");
@@ -142,6 +162,107 @@ export default function App() {
       setApiProfileBusy(false);
     }
   };
+
+  const runCommerceApi = async (pending: string, action: () => Promise<void>) => {
+    setCommerceApiBusy(true);
+    setCommerceApiStatus(pending);
+    try {
+      await action();
+    } catch (error) {
+      const message = error instanceof CommerceApiError
+        ? error.message
+        : "The backend commerce/access request failed.";
+      const requestId = error instanceof CommerceApiError ? error.requestId : undefined;
+      setCommerceApiStatus(message + (requestId ? ` Request ID: ${requestId}` : ""));
+      setNotice("The backend did not confirm this action.");
+    } finally {
+      setCommerceApiBusy(false);
+    }
+  };
+
+  const listIdentitiesFromApi = () => runCommerceApi("Loading server-authorized identities...", async () => {
+    const result = await listActingIdentities(apiBaseUrl, apiSessionToken);
+    setApiIdentities(result.identities);
+    setCommerceApiStatus(`Server returned ${result.identities.length} authorized identity option(s).`);
+    setNotice("TASK-08 identity list loaded from the backend.");
+  });
+
+  const selectPersonalFromApi = () => runCommerceApi("Selecting personal identity...", async () => {
+    const result = await selectPersonalIdentity(apiBaseUrl, apiSessionToken);
+    const identity = result.identity as Record<string, unknown>;
+    setActiveIdentity(String(identity.id ?? "personal"));
+    setCommerceApiStatus(`Backend selected personal identity · actor ${String(result.actorId)}`);
+    setNotice("TASK-08 personal identity selected by the backend.");
+  });
+
+  const selectShopFromApi = () => runCommerceApi("Checking SHOP-A membership and selecting shop identity...", async () => {
+    const result = await selectShopIdentity(apiBaseUrl, apiSessionToken, "SHOP-A");
+    const identity = result.identity as Record<string, unknown>;
+    setActiveIdentity(String(identity.id ?? "SHOP-A"));
+    setCommerceApiStatus(`SHOP-A · role ${String(result.role)} · capabilities ${Array.isArray(result.capabilities) ? result.capabilities.join(", ") : "none"}`);
+    setNotice("TASK-08 shop identity was selected using server-owned membership and role.");
+  });
+
+  const readOwnerSettingsFromApi = () => runCommerceApi("Checking owner-only payout settings...", async () => {
+    const result = await readOwnerSetting(apiBaseUrl, apiSessionToken, "SHOP-A", "PAYOUT_SETTINGS");
+    setCommerceApiStatus(`Owner setting allowed · ${JSON.stringify(result.value)}`);
+    setNotice("TASK-08 owner-only setting authorization confirmed by the backend.");
+  });
+
+  const loadListingFromApi = () => runCommerceApi("Loading canonical PRODUCT-A listing...", async () => {
+    const result = await getMarketplaceListing(apiBaseUrl, apiSessionToken, "PRODUCT-A");
+    setApiListing(result);
+    const variants = Array.isArray(result.variants) ? result.variants : [];
+    setCommerceApiStatus(`Canonical ${String(result.productId)} · ${String(result.title)} · ${variants.length} variant(s) · seller ${String(result.sellerShopId)}`);
+    setNotice("TASK-09 product detail loaded from the canonical marketplace API.");
+  });
+
+  const registerMediaMetadataFromApi = () => runCommerceApi("Registering synthetic media metadata only...", async () => {
+    const result = await registerMediaMetadata(apiBaseUrl, apiSessionToken, apiAssetKey, {
+      mediaType: "image",
+      byteSize: 430080,
+      checksum: "a".repeat(64),
+    });
+    const assetId = String(result.assetId);
+    setApiAssetId(assetId);
+    setCommerceApiStatus(`Metadata registered · ${assetId} · status ${String(result.status)} · no file bytes transferred`);
+    setNotice("TASK-04 synthetic media metadata registered; this is not a real upload.");
+  });
+
+  const completeMediaMetadataFromApi = () => runCommerceApi("Completing synthetic media metadata state...", async () => {
+    const result = await completeMediaMetadata(apiBaseUrl, apiSessionToken, apiAssetId);
+    setCommerceApiStatus(`Metadata state ${String(result.status)} · ${apiAssetId} · no object-storage transfer occurred`);
+    setNotice("TASK-04 metadata completion confirmed; actual media upload remains unimplemented.");
+  });
+
+  const refreshMediaMetadataFromApi = () => runCommerceApi("Reading synthetic media metadata...", async () => {
+    const result = await getMediaMetadata(apiBaseUrl, apiSessionToken, apiAssetId);
+    setCommerceApiStatus(`Asset ${String(result.assetId)} · ${String(result.status)} · owner ${String(result.ownerId)}`);
+    setNotice("TASK-04 media metadata read back from the backend.");
+  });
+
+  const loadPrivateResourceFromApi = () => runCommerceApi("Checking owner-shared private resource access...", async () => {
+    const result = await getPrivateResource(apiBaseUrl, apiSessionToken, "user-b", "PRIVATE-B");
+    setPrivateAccess(true);
+    setCommerceApiStatus(`Private resource granted · owner ${String(result.ownerId)} · viewer ${String(result.viewerId)}`);
+    setNotice("TASK-11 private-resource access granted by the backend.");
+  });
+
+  const authorizePrivateSubscriptionFromApi = () => runCommerceApi("Checking private subscription authorization only...", async () => {
+    const result = await authorizePrivateSubscription(apiBaseUrl, apiSessionToken, "user-b", "PRIVATE-B");
+    setCommerceApiStatus(`Authorized: ${String(result.authorized)} · transport: ${String(result.transport)} · no live subscription is opened`);
+    setNotice("TASK-11 authorization check passed; no WebSocket was opened.");
+  });
+
+  const revokePrivateResourceFromApi = () => runCommerceApi("Revoking USER-A viewer access as the USER-B owner...", async () => {
+    const result = await revokeViewerAccess(
+      apiBaseUrl, apiSessionToken, "user-b", "PRIVATE-B", "user-a",
+      `expo-task11-revoke-${Date.now()}`,
+    );
+    setPrivateAccess(false);
+    setCommerceApiStatus(`Revocation committed · duplicate ${String(result.duplicate)} · owner ${String(result.ownerId)} · viewer ${String(result.granteeId)}`);
+    setNotice("TASK-11 owner revocation committed; switch back to USER-A token to verify denial.");
+  });
 
   const sendMessageToApi = async () => {
     setMessageApiBusy(true);
@@ -371,6 +492,15 @@ export default function App() {
           <Action label="Remove media" onPress={() => setMediaState("not selected")} />
           <Action label="Retry upload" onPress={() => { if (mediaState === "interrupted" && networkOnline) setMediaState("uploaded"); setNotice(networkOnline ? "Upload retry completed without a duplicate attachment." : "Still offline; retry unavailable."); }} />
         </View>
+        <Text style={styles.taskId}>BACKEND API · SYNTHETIC METADATA ONLY</Text>
+        <Text style={textStyle}>This registers metadata and marks a record complete; no image bytes are uploaded or stored.</Text>
+        <View style={styles.actions}>
+          <Action label="Register media metadata" onPress={registerMediaMetadataFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Complete metadata record" onPress={completeMediaMetadataFromApi} disabled={commerceApiBusy || !apiAssetId || !apiSessionToken.trim()} />
+          <Action label="Read metadata record" onPress={refreshMediaMetadataFromApi} disabled={commerceApiBusy || !apiAssetId || !apiSessionToken.trim()} />
+          <Action label="New metadata idempotency key" onPress={() => { setApiAssetKey(`expo-media-${Date.now()}`); setApiAssetId(""); }} disabled={commerceApiBusy} />
+        </View>
+        <Text style={textStyle}>{commerceApiStatus}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-05" title="Create and publish a social post">
@@ -435,23 +565,31 @@ export default function App() {
       </TaskCard>
 
       <TaskCard id="TASK-08" title="Switch personal and business identity">
-        <Text style={textStyle}>Acting as: {activeIdentity} · SHOP-A owner USER-A · STAFF-A role {fixtures.shop.staffRole}</Text>
+        <Text style={textStyle}>Local mock identity: {activeIdentity} · SHOP-A owner USER-A · STAFF-A role {fixtures.shop.staffRole}</Text>
         <View style={styles.actions}>
-          <Action label="Act as USER-A" onPress={() => setActiveIdentity("USER-A")} />
-          <Action label="Act as SHOP-A owner" onPress={() => setActiveIdentity("SHOP-A")} />
-          <Action label="Act as STAFF-A" onPress={() => setActiveIdentity("STAFF-A")} />
-          <Action label="Open owner-only settings" onPress={() => setNotice(activeIdentity === "SHOP-A" ? "Owner-only setting allowed in mock server." : "Denied by role check: owner-only setting unavailable to this identity.")} />
+          <Action label="Act as USER-A (local mock)" onPress={() => setActiveIdentity("USER-A")} />
+          <Action label="Act as SHOP-A (local mock)" onPress={() => setActiveIdentity("SHOP-A")} />
+          <Action label="Act as STAFF-A (local mock)" onPress={() => setActiveIdentity("STAFF-A")} />
+          <Action label="List identities from API" onPress={listIdentitiesFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Select personal identity via API" onPress={selectPersonalFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Select SHOP-A via API" onPress={selectShopFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Read owner-only setting via API" onPress={readOwnerSettingsFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
         </View>
+        <Text style={textStyle}>Server identities: {apiIdentities.map((identity) => `${String(identity.type)}:${String(identity.id)} ${identity.role ? `(${String(identity.role)})` : ""}`).join(" · ") || "not loaded"}</Text>
+        <Text accessibilityLiveRegion="polite" style={textStyle}>{commerceApiStatus}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-09" title="Product detail and contextual seller chat">
-        <Text style={textStyle}>PRODUCT-A · seller SHOP-A · selected variant: {productVariant}</Text>
+        <Text style={textStyle}>Local fixture PRODUCT-A · selected variant: {productVariant}</Text>
         <View style={styles.actions}>
           <Action label="Select Blue variant" onPress={() => setProductVariant("blue")} />
           <Action label="Select last-unit variant" onPress={() => setProductVariant("last-unit")} />
+          <Action label="Load PRODUCT-A from API" onPress={loadListingFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
           <Action label="Ask seller" onPress={() => { setProductChatContext(`PRODUCT-A:${productVariant}`); pushRoute("Conversation:CONVO-A"); }} />
         </View>
+        {apiListing ? <Text style={textStyle}>Server listing: {String(apiListing.title)} · seller {String(apiListing.sellerShopId)} · variants {Array.isArray(apiListing.variants) ? apiListing.variants.map((variant) => { const item = variant as Record<string, unknown>; return `${String(item.label)} ${String(item.priceMinor)} ${String(item.currency)} stock ${String(item.availableStock)}`; }).join(" | ") : "none"}</Text> : null}
         <Text style={textStyle}>Conversation product context: {productChatContext || "not opened"}</Text>
+        <Text style={textStyle}>{commerceApiStatus}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-10" title="Atomic inventory reservation under contention">
@@ -460,13 +598,16 @@ export default function App() {
       </TaskCard>
 
       <TaskCard id="TASK-11" title="Permission denial and revoked access">
-        <Text style={textStyle}>RESOURCE-A visibility: {privateAccess ? "available" : "revoked / hidden"}</Text>
+        <Text style={textStyle}>Local mock RESOURCE-A visibility: {privateAccess ? "available" : "revoked / hidden"}</Text>
         <View style={styles.actions}>
-          <Action label="Load private resource" onPress={() => setNotice(privateAccess && session === "active" ? "Authorized resource loaded." : "Denied: active session and resource permission required.")} />
-          <Action label="Revoke resource access" onPress={() => { setPrivateAccess(false); setNotice("Permission revoked; local private cache cleared."); }} />
-          <Action label="Try cached re-entry" onPress={() => setNotice(privateAccess && session === "active" ? "Resource remains accessible." : "Denied: cached content is not shown after revocation.")} />
-          <Action label="Try realtime subscription" onPress={() => setNotice(privateAccess && session === "active" ? "Mock subscription allowed." : "Realtime subscription rejected after revocation.")} />
+          <Action label="Load private resource (local mock)" onPress={() => setNotice(privateAccess && session === "active" ? "Local mock resource visible." : "Local mock denied: active session and resource permission required.")} />
+          <Action label="Load PRIVATE-B from API" onPress={loadPrivateResourceFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Authorize subscription (check only)" onPress={authorizePrivateSubscriptionFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Revoke USER-A grant as owner" onPress={revokePrivateResourceFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Try cached re-entry (local mock)" onPress={() => setNotice(privateAccess && session === "active" ? "Local mock resource remains visible." : "Local mock denied after revocation.")} />
         </View>
+        <Text style={textStyle}>To test owner revocation, enter demo-token-user-b in the shared API token field; then switch back to demo-token-user-a and reload PRIVATE-B to verify 403.</Text>
+        <Text accessibilityLiveRegion="polite" style={textStyle}>{commerceApiStatus}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-12" title="Large text and accessible responsive controls">
