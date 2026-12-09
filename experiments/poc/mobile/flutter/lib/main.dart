@@ -524,9 +524,17 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                   action('Remove media', () => setState(() => mediaState = 'not selected')),
                   action('Retry upload', () => setState(() {
                     if (mediaState == 'interrupted' && networkOnline) mediaState = 'uploaded';
-                    notice = networkOnline ? 'Upload retry completed without a duplicate attachment.' : 'Still offline; retry unavailable.';
+                    notice = networkOnline ? 'Local mock upload retry completed without a duplicate attachment.' : 'Still offline; retry unavailable.';
                   })),
                 ]),
+                taskText('BACKEND API · SYNTHETIC METADATA ONLY · no file bytes or object storage'),
+                Wrap(children: [
+                  action('Register media metadata', registerMediaMetadataFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Complete metadata record', completeMediaMetadataFromApi, enabled: !apiBusy && apiAssetId.isNotEmpty),
+                  action('Read metadata record', readMediaMetadataFromApi, enabled: !apiBusy && apiAssetId.isNotEmpty),
+                  action('New metadata key', () => setState(() { apiAssetKey = 'flutter-media-${DateTime.now().microsecondsSinceEpoch}'; apiAssetId = ''; })),
+                ]),
+                taskText('Asset metadata ID: ${apiAssetId.isEmpty ? 'not registered' : apiAssetId} · $apiStatus'),
               ]),
               taskCard('TASK-05', 'Create and publish a social post', [
                 TextFormField(initialValue: postText, key: const ValueKey('post-text'), maxLines: 2, decoration: const InputDecoration(labelText: 'Synthetic post text'), onChanged: (value) => postText = value),
@@ -593,46 +601,54 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText(apiStatus),
               ]),
               taskCard('TASK-08', 'Switch personal and business identity', [
-                taskText('Acting as: $activeIdentity · SHOP-A owner USER-A · STAFF-A role $staffRole'),
+                taskText('Local mock identity: $activeIdentity · SHOP-A owner USER-A · STAFF-A role $staffRole'),
                 Wrap(children: [
-                  action('Act as USER-A', () => setState(() => activeIdentity = 'USER-A')),
-                  action('Act as SHOP-A owner', () => setState(() => activeIdentity = 'SHOP-A')),
-                  action('Act as STAFF-A', () => setState(() => activeIdentity = 'STAFF-A')),
-                  action('Open owner-only settings', () => setState(() {
-                    notice = activeIdentity == 'SHOP-A' ? 'Owner-only setting allowed in mock server.' : 'Denied by role check: owner-only setting unavailable to this identity.';
-                  })),
+                  action('Act as USER-A (local mock)', () => setState(() => activeIdentity = 'USER-A')),
+                  action('Act as SHOP-A (local mock)', () => setState(() => activeIdentity = 'SHOP-A')),
+                  action('Act as STAFF-A (local mock)', () => setState(() => activeIdentity = 'STAFF-A')),
+                  action('List identities from API', loadIdentitiesFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Select personal via API', selectPersonalFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Select SHOP-A via API', selectShopFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Read owner setting via API', readOwnerSettingFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
                 ]),
+                taskText('Server identities: ${apiIdentities.map((identity) { final item = identity as Map<String, dynamic>; return '${item['type']}:${item['id']} ${item['role'] ?? ''}'; }).join(' · ')}'),
+                taskText(apiStatus),
               ]),
               taskCard('TASK-09', 'Product detail and contextual seller chat', [
-                taskText('PRODUCT-A · seller SHOP-A · selected variant: $productVariant'),
+                taskText('Local fixture PRODUCT-A · selected variant: $productVariant'),
                 Wrap(children: [
                   action('Select Blue variant', () => setState(() => productVariant = 'blue')),
                   action('Select last-unit variant', () => setState(() => productVariant = 'last-unit')),
+                  action('Load PRODUCT-A from API', loadListingFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
                   action('Ask seller', () {
                     setState(() => productChatContext = 'PRODUCT-A:$productVariant');
                     pushRoute('Conversation:CONVO-A');
                   }),
                 ]),
+                if (apiListing != null) taskText('Server listing: ${apiListing!['title']} · seller ${apiListing!['sellerShopId']} · variants ${(apiListing!['variants'] as List<dynamic>? ?? []).map((variant) { final item = variant as Map<String, dynamic>; return '${item['label']} ${item['priceMinor']} ${item['currency']} stock ${item['availableStock']}'; }).join(' | ')}'),
                 taskText('Conversation product context: ${productChatContext.isEmpty ? 'not opened' : productChatContext}'),
+                taskText(apiStatus),
               ]),
               taskCard('TASK-10', 'Atomic inventory reservation under contention', [
                 taskText('Database contention and durable idempotency execute in the PostgreSQL CI integration job.'),
                 taskText('Shared PostgreSQL integration: 40 concurrent attempts against one unit; one idempotency replay; rollback on unavailable stock.'),
+                taskText(apiListing == null ? 'Load PRODUCT-A in TASK-09 to view canonical server stock.' : 'Server stock: ${(apiListing!['variants'] as List<dynamic>? ?? []).map((variant) { final item = variant as Map<String, dynamic>; return '${item['variantId']}: ${item['availableStock']}'; }).join(' · ')}. No mobile reservation endpoint is exposed in this POC.'),
               ]),
               taskCard('TASK-11', 'Permission denial and revoked access', [
-                taskText('RESOURCE-A visibility: ${privateAccess ? 'available' : 'revoked / hidden'}'),
+                taskText('Local mock RESOURCE-A visibility: ${privateAccess ? 'available' : 'revoked / hidden'} · API access: ${privateApiAccess ? 'granted' : 'not checked / revoked'}'),
                 Wrap(children: [
-                  action('Load private resource', () => setState(() {
-                    notice = privateAccess && session == MockSession.active ? 'Authorized resource loaded.' : 'Denied: active session and resource permission required.';
+                  action('Load private resource (local mock)', () => setState(() {
+                    notice = privateAccess && session == MockSession.active ? 'Local mock resource visible.' : 'Local mock denied: active session and resource permission required.';
                   })),
-                  action('Revoke resource access', () => setState(() { privateAccess = false; notice = 'Permission revoked; local private cache cleared.'; })),
-                  action('Try cached re-entry', () => setState(() {
-                    notice = privateAccess && session == MockSession.active ? 'Resource remains accessible.' : 'Denied: cached content is not shown after revocation.';
-                  })),
-                  action('Try realtime subscription', () => setState(() {
-                    notice = privateAccess && session == MockSession.active ? 'Mock subscription allowed.' : 'Realtime subscription rejected after revocation.';
+                  action('Load PRIVATE-B from API', loadPrivateResourceFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Authorize subscription (check only)', authorizePrivateSubscriptionFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Revoke USER-A grant as owner', revokePrivateResourceFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
+                  action('Try cached re-entry (local mock)', () => setState(() {
+                    notice = privateAccess && session == MockSession.active ? 'Local mock resource remains visible.' : 'Local mock denied after revocation.';
                   })),
                 ]),
+                taskText('To revoke as owner, enter demo-token-user-b; switch back to demo-token-user-a and reload PRIVATE-B to verify server denial.'),
+                taskText(apiStatus),
               ]),
               taskCard('TASK-12', 'Large text and accessible responsive controls', [
                 taskText('Text scale: ${largeText ? '200%' : 'default'} · button labels are exposed to semantics.'),
