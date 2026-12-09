@@ -507,8 +507,8 @@ Key commits on `integration/phase0-selective-2026-12-08`:
 ### Exact-head CI
 
 - Push Run #359 / `48235651331`: all executed jobs SUCCESS. Flutter analysis reported no issues and all 8 Flutter API/widget tests passed. Expo typecheck/export, backend checks and PostgreSQL/Redis checks also passed. Native Android/iOS build jobs were skipped by workflow conditions.
-- PR-event Run #360 / `48235656481`: Flutter, Expo and backend jobs completed SUCCESS. The PostgreSQL/Redis job had passed the earlier messaging and core database steps; queue benchmark remained in progress when this section was prepared.
-- P0-005 backend PR-event Run #140 / `48235656336`: backend job SUCCESS; PostgreSQL profile client step #17 passed, and social client step #18 was still running. No overall Run #140 pass is claimed yet.
+- PR-event Run #360 / `48235656481`: all executed jobs SUCCESS, including Flutter, Expo, backend and PostgreSQL/Redis suites. Native Android/iOS build jobs were skipped by workflow conditions.
+- P0-005 backend PR-event Run #140 / `48235656336`: both backend and PostgreSQL/Redis jobs completed SUCCESS, including TASK-03 profile, TASK-04/05/07 social, migration, ledger, session, Redis, outbox and queue reliability steps.
 
 Flutter's tests use a local HTTP server to verify API request contracts, bearer headers, typed authorization errors and configuration validation. They are client contract tests, not a physical-device or full live-server UI test.
 
