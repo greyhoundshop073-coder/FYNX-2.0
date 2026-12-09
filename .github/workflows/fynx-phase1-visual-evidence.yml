@@ -57,7 +57,12 @@ jobs:
                 assert.equal(active, tab, 'wrong active tab: ' + tab);
                 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
                 assert.equal(overflow, false, 'horizontal overflow: ' + tab + ' at ' + width);
-                await page.screenshot({ path: 'artifacts/visual-preview/' + tab + '-' + width + 'x' + height + '.png', fullPage: true });
+                const screenshot = await page.screenshot({
+                  path: 'artifacts/visual-preview/' + tab + '-' + width + 'x' + height + '.png',
+                  fullPage: false
+                });
+                assert.equal(screenshot.readUInt32BE(16), width, 'PNG width mismatch: ' + tab);
+                assert.equal(screenshot.readUInt32BE(20), height, 'PNG height mismatch: ' + tab);
                 if (tab === 'Home') {
                   const like = page.locator('.postactions button').first();
                   await like.click();
