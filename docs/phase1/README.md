@@ -5,8 +5,12 @@
 **Primary executor:** AppJet
 **Project Lead:** ChatGPT
 **Project Owner:** FYNX Owner
-**Working branch:** `appjet/phase1-blueprint-execution`
+**Intended working branch:** `phase1/blueprint-execution`
 **Repository:** `greyhoundshop073-coder/FYNX-2.0`
+**Actual delivery branch:** `appjet` — see gap **G-06** in §5. The workspace checkout is
+pinned to `appjet`, so every Phase 1 commit landed there. The dedicated Phase 1 branch
+exists but does not contain this work. Moving the delivery requires switching the AppJet
+branch selector to `phase1/blueprint-execution` and re-syncing.
 
 This directory holds the Phase 1 execution deliverables. It is an **index and
 working register**, not a replacement for any canonical governing document. Where
@@ -47,9 +51,52 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | [`P1-001-OPEN-OWNER-DECISION-REGISTER.md`](P1-001-OPEN-OWNER-DECISION-REGISTER.md) | Every unresolved owner-level decision, options, recommendation, decision owner |
 | [`P1-STARTUP-DECLARATION.md`](P1-STARTUP-DECLARATION.md) | GOV-001 startup declaration for this execution session |
 
-### P1-002 to P1-008
-Populated as each task completes. A task is listed here only once its deliverable
-files exist in this directory.
+### P1-002 — Feature-by-feature buildable specifications
+| Document | Contents |
+|---|---|
+| [`P1-002-TEMPLATE-AND-CONVENTIONS.md`](P1-002-TEMPLATE-AND-CONVENTIONS.md) | The 17-point feature template, ID conventions, state vocabulary, contract conventions |
+| [`P1-002-A-IDENTITY-AND-SOCIAL.md`](P1-002-A-IDENTITY-AND-SOCIAL.md) | ID-001..004, SOC-001..007 (11 IDs) |
+| [`P1-002-B-CREATE-AND-MESSAGING.md`](P1-002-B-CREATE-AND-MESSAGING.md) | CRT-001..004, MSG-001..006 (10 IDs) |
+| [`P1-002-C-MARKETPLACE-CORE.md`](P1-002-C-MARKETPLACE-CORE.md) | MKT-001..005, 009, 010, 015 (8 IDs) |
+| [`P1-002-D-MARKETPLACE-GATED.md`](P1-002-D-MARKETPLACE-GATED.md) | MKT-006..008, 011..014, 016 (8 IDs) |
+| [`P1-002-E-WALLET-PAYMENTS-AI.md`](P1-002-E-WALLET-PAYMENTS-AI.md) | WAL-001..006, PAY-001..002, AI-001..005 (13 IDs) |
+| [`P1-002-F-PLATFORM-SERVICES.md`](P1-002-F-PLATFORM-SERVICES.md) | NTF-001..003, SRCH-001..003, GLO-001..002, REL-001, OBS-001..002 (12 IDs) |
+| [`P1-002-G-SAFETY-ADMIN-COMPLIANCE.md`](P1-002-G-SAFETY-ADMIN-COMPLIANCE.md) | SAF-001..003, ADM-001..003, BIZ-001..002, CMP-001..010 (17 IDs) |
+
+### P1-003 — Final route and navigation contract
+| Document | Contents |
+|---|---|
+| [`P1-003-ROUTE-REGISTRY.md`](P1-003-ROUTE-REGISTRY.md) | Five-tab shell lock, 92 routes with parentage, entry points, back behaviour, deep links, auth class, state restoration; 38 route acceptance tests (all `NOT RUN`) |
+
+### P1-004 — Screen specifications and design system
+| Document | Contents |
+|---|---|
+| [`P1-004-A-DESIGN-SYSTEM.md`](P1-004-A-DESIGN-SYSTEM.md) | Semantic tokens, typography, spacing, elevation, component rules, all interaction states, motion, light/dark policy, accessibility |
+| [`P1-004-B-SCREEN-SPECIFICATIONS.md`](P1-004-B-SCREEN-SPECIFICATIONS.md) | 59 screen specifications with section order, actions, states, layout bands, focus order |
+
+### P1-005 — Architecture decisions and technical contracts
+| Document | Contents |
+|---|---|
+| [`P1-005-A-ARCHITECTURE-AND-ADRS.md`](P1-005-A-ARCHITECTURE-AND-ADRS.md) | ADR-001..014, module map and ownership, framework comparison against Phase 0 evidence, risk register |
+| [`P1-005-B-DATA-AND-API-CONTRACTS.md`](P1-005-B-DATA-AND-API-CONTRACTS.md) | ERD and data dictionary, database invariants, ~70 endpoint contracts, 16 event topics and payloads |
+
+### P1-006 — Security, privacy, safety and compliance
+| Document | Contents |
+|---|---|
+| [`P1-006-SECURITY-PRIVACY-COMPLIANCE.md`](P1-006-SECURITY-PRIVACY-COMPLIANCE.md) | Index and summary of the security baseline |
+| [`P1-006-A-THREAT-MODEL-AND-DATA.md`](P1-006-A-THREAT-MODEL-AND-DATA.md) | 16 threats (T-01..T-16), 6 trust boundaries, assets A1–A9, classification C1–C5, authorization model, deletion sequence |
+| [`P1-006-B-COMPLIANCE-AND-GATES.md`](P1-006-B-COMPLIANCE-AND-GATES.md) | Retention schedule, AI provider governance, provider register, store obligations, LQ-01..LQ-10 legal questions, gated-capability register |
+
+### P1-007 — Traceability and test blueprint
+| Document | Contents |
+|---|---|
+| [`P1-007-A-TRACEABILITY-MATRIX.md`](P1-007-A-TRACEABILITY-MATRIX.md) | Full requirement→feature→route→API→owner→control→test chain for all 79 IDs; 92 routes with zero orphans; 16 threats mapped; 7 exposed gaps |
+| [`P1-007-B-TEST-BLUEPRINT.md`](P1-007-B-TEST-BLUEPRINT.md) | Nine test layers, five-status vocabulary, real PostgreSQL/Redis mandate, evidence requirements, 8 release gates, Phase 2 entry criteria |
+
+### P1-008 — Project Owner blueprint review pack
+| Document | Contents |
+|---|---|
+| [`P1-008-PROJECT-OWNER-REVIEW-PACK.md`](P1-008-PROJECT-OWNER-REVIEW-PACK.md) | Consolidated review pack: scope, architecture, decisions required, risks, limitations, proposed Phase 2 entry plan. Not self-approved. |
 
 ---
 
@@ -58,13 +105,17 @@ files exist in this directory.
 | Task | Title | Status |
 |---|---|---|
 | P1-001 | Final product scope and Release 1 matrix | DONE — awaiting Project Lead review |
-| P1-002 | Feature-by-feature buildable specifications | NOT RUN |
-| P1-003 | Final route and navigation contract | NOT RUN |
-| P1-004 | Complete screen specifications and design system | NOT RUN |
-| P1-005 | Architecture decisions and technical contracts | NOT RUN |
-| P1-006 | Security, privacy, safety and compliance | NOT RUN |
-| P1-007 | Full traceability and test blueprint | NOT RUN |
-| P1-008 | Project Owner blueprint review pack | NOT RUN |
+| P1-002 | Feature-by-feature buildable specifications | DONE — all 79 IDs specified |
+| P1-003 | Final route and navigation contract | DONE — 92 routes, 38 acceptance tests specified |
+| P1-004 | Complete screen specifications and design system | DONE — design system + 59 screens |
+| P1-005 | Architecture decisions and technical contracts | DONE — 14 ADRs, ERD, API and event contracts |
+| P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |
+| P1-007 | Full traceability and test blueprint | DONE — zero orphan routes; 0 of 430+ tests executed |
+| P1-008 | Project Owner blueprint review pack | DONE — awaiting Project Lead review and Project Owner decision |
+
+**Phase 1 documentation is complete. Phase 1 is not accepted, and Phase 2 is not
+authorised.** No application code exists, no test has been executed, and no rendered
+UI or device verification has been performed.
 
 Status vocabulary is fixed and used identically in every Phase 1 document:
 `DONE` (deliverable exists and is internally checked), `IN_PROGRESS`, `BLOCKED`
@@ -117,6 +168,13 @@ and does not fabricate decision-log content.
 and `docs/FYNX_2.0_MASTER_SPECIFICATION.md` both exist. The `docs/` copy is treated as
 canonical for Phase 1; the duplication is flagged for Project Lead resolution rather
 than deleted by AppJet.
+
+**G-06 — Phase 1 work is committed to `appjet`, not the dedicated branch.** The workspace
+checkout is pinned to `appjet` and the branch selector is a control only the Project
+Owner can operate. Every Phase 1 commit therefore landed on `appjet`; the dedicated
+branch `phase1/blueprint-execution` exists but stops at an early commit. This is a
+delivery-governance discrepancy, not a content defect. Resolution: switch the AppJet
+branch selector to `phase1/blueprint-execution` and request a re-sync.
 
 **G-05 — Navigation map records itself as unlocked.** `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`
 states "proposed; main navigation is not locked", while the Project Owner has decided
