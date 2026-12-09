@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
-import { CommerceApiError, getMarketplaceListing as getExpoListing } from '../../mobile/expo/src/api/commerce';
+import { CommerceApiError, getMarketplaceListing as getExpoListing, reserveInventory as reserveExpoInventory, releaseInventory as releaseExpoInventory } from '../../mobile/expo/src/api/commerce';
 
 describe('TASK-09 canonical marketplace catalogue API', () => {
   let app: INestApplication | undefined;
@@ -95,6 +95,19 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
   });
 
   beforeEach(async () => {
+    // Each case starts from the canonical catalogue state; reservation and
+    // stock mutations in one test must never leak into another.
+    await pool.query(`TRUNCATE ${table('inventory_reservations')}`);
+    await pool.query(
+      `UPDATE ${table('listing_variants')}
+       SET available_stock = CASE variant_id
+         WHEN 'VARIANT-A-BLUE' THEN 2
+         WHEN 'VARIANT-A-LAST' THEN 1
+         ELSE available_stock
+       END
+       WHERE variant_id IN ('VARIANT-A-BLUE', 'VARIANT-A-LAST')`,
+    );
+
     // Each listing request starts with active synthetic buyer sessions.
     for (const token of ['demo-token-user-a', 'demo-token-user-b']) {
       const hash = createHash('sha256').update(token, 'utf8').digest('hex');
@@ -165,6 +178,39 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       expect.objectContaining({ variantId: 'VARIANT-A-BLUE', availableStock: 2, currency: 'NGN' }),
       expect.objectContaining({ variantId: 'VARIANT-A-LAST', availableStock: 1, currency: 'NGN' }),
     ]));
+
+    const reservation = await reserveExpoInventory(
+      baseUrl,
+      'demo-token-user-b',
+      'expo-marketplace-reservation-01',
+      { productId: 'PRODUCT-A', variantId: 'VARIANT-A-BLUE', quantity: 1 },
+    );
+    expect(reservation).toMatchObject({
+      productId: 'PRODUCT-A',
+      variantId: 'VARIANT-A-BLUE',
+      status: 'RESERVED',
+      availableStock: 1,
+      duplicate: false,
+    });
+    const replay = await reserveExpoInventory(
+      baseUrl,
+      'demo-token-user-b',
+      'expo-marketplace-reservation-01',
+      { productId: 'PRODUCT-A', variantId: 'VARIANT-A-BLUE', quantity: 1 },
+    );
+    expect(replay).toMatchObject({ reservationId: reservation.reservationId, duplicate: true });
+
+    const released = await releaseExpoInventory(
+      baseUrl,
+      'demo-token-user-b',
+      String(reservation.reservationId),
+    );
+    expect(released).toMatchObject({
+      reservationId: reservation.reservationId,
+      status: 'RELEASED',
+      availableStock: 2,
+      duplicate: false,
+    });
 
     await expect(getExpoListing(baseUrl, 'demo-token-expired', 'PRODUCT-A'))
       .rejects.toMatchObject({ name: 'CommerceApiError', status: 401 });

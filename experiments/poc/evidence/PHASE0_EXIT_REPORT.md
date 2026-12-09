@@ -85,7 +85,7 @@ authoritative server path; it does not prove the client journey.
 | Task | Journey | Status | Evidence / gap |
 |---|---|---|---|
 | TASK-01 | Sign in and recover session | PARTIAL | Server: session persistence, rotation, expiry and revocation suites green (CI #71). Client restart/background resume unverified — no device. |
-| TASK-02 | Home → profile → back | PARTIAL | Feed parity + lazy-list source contract PASS. Flutter widget test exists but was not executed (no Flutter SDK). |
+| TASK-02 | Home → profile → back | PARTIAL | Expo Android BackHandler and Flutter PopScope return to the prior in-app route; Flutter widget regression added. Process-death restoration and OS cold/warm deep-link entry remain separate device/OS checks. |
 | TASK-03 | Open and edit own profile | **SERVER VERIFIED** | 8/8 on PostgreSQL locally; CI run #71 step 15 success. Client save-pending indicator and draft retention still unimplemented. |
 | TASK-04 | Media select/preview/upload recovery | PARTIAL | Server: media registration, retry-safe completion, idempotent re-registration and cross-owner not-found all PASS on PostgreSQL (13/13, `test:social`). Device picker/preview and interrupted-upload recovery unverified — no device. |
 | TASK-05 | Create and publish post | PARTIAL | Server: publish applies once per idempotency key, reused key with different body → 409 without a second row, unowned/unuploaded media refused, 2000-code-point limit and unknown-field rejection PASS. Composer UI and Flutter duplicate-publish widget test not executed. |
@@ -93,7 +93,7 @@ authoritative server path; it does not prove the client journey.
 | TASK-07 | Deep link to notification target | PARTIAL | Server: recipient-scoped target resolution returns a server-supplied route; another recipient gets 404 `NOTIFICATION_NOT_FOUND` (PASS). Cold/warm-start deep-link routing unverified — device-bound. |
 | TASK-08 | Acting identity switch | PARTIAL | Server-enforced role authorization suite green (CI #71). Switcher UI and cache isolation unverified. |
 | TASK-09 | Marketplace detail + contextual chat | **SERVER VERIFIED** | Marketplace API suite green (CI #71); see `TASK09_MARKETPLACE_API.md`. |
-| TASK-10 | Atomic inventory under contention | **SERVER VERIFIED** | Concurrency contract 5/5 locally + backend reservation/ledger suites green (CI #71). |
+| TASK-10 | Atomic inventory under contention | **POC API VERIFIED** | Marketplace PostgreSQL API test proves 40-way contention (one reserve, 39 conflicts), same-key replay, payload mismatch denial, seller self-reservation denial, non-owner release denial, owner release replay, and one-time expiry restoration. Expo API flow is exercised by integration test; Flutter API client call assertions are included. Exact-head CI still required after fixture isolation. No order/payment created. |
 | TASK-11 | Permission denial / revoked access | **SERVER VERIFIED** | Private-resource-access and session-revocation suites green (CI #71); see `TASK11_PRIVATE_RESOURCE_ACCESS.md`. |
 | TASK-12 | Large text and responsive navigation | PARTIAL | 200% text layout contract PASS. Screen-reader/keyboard and device layout unverified. |
 

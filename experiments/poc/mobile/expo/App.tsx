@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { BackHandler, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import fixtures from "./assets/phase0-fixtures.json";
 import FeedPerformanceLab from "./FeedPerformanceLab";
@@ -96,12 +96,19 @@ export default function App() {
   const [productChatContext, setProductChatContext] = useState("");
   const [privateAccess, setPrivateAccess] = useState(true);
   const [largeText, setLargeText] = useState(false);
-  const [task10Note] = useState("Current API only reads catalogue stock; the reservation endpoint and contention regression are not implemented yet.");
-
   const currentRoute = routeStack[routeStack.length - 1] ?? "Home";
   const textStyle = useMemo(() => ({ fontSize: largeText ? 22 : 15 }), [largeText]);
   const pushRoute = (route: Route) => setRouteStack((previous) => [...previous, route]);
   const goBack = () => setRouteStack((previous) => previous.length > 1 ? previous.slice(0, -1) : previous);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (routeStack.length <= 1) return false;
+      setRouteStack((previous) => previous.length > 1 ? previous.slice(0, -1) : previous);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [routeStack.length]);
 
   const addMessage = (id: string, text: string) => {
     setMessages((previous) => previous.some((item) => item.id === id) ? previous : [...previous, { id, text }]);
@@ -617,10 +624,9 @@ export default function App() {
       </TaskCard>
 
       <TaskCard id="TASK-10" title="Atomic inventory reservation under contention">
-        <Text style={textStyle}>{task10Note}</Text>
-        <Text style={textStyle}>No reservation request is sent by this POC. Inventory stock is read-only until the reservation contract and transactional test are implemented.</Text>
+        <Text style={textStyle}>Use demo-token-user-b as the buyer. demo-token-user-a owns SHOP-A and is blocked from reserving its own listing.</Text>
         <Text style={textStyle}>{apiListing ? `Canonical server stock: ${(Array.isArray(apiListing.variants) ? apiListing.variants : []).map((variant) => { const item = variant as Record<string, unknown>; return `${String(item.variantId)} ${String(item.availableStock)}`; }).join(" · ")}.` : "Load PRODUCT-A in TASK-09 to view canonical server stock."}</Text>
-        <Text style={textStyle}>POC-only reservation: one unit for 15 minutes; expired holds are reclaimed on the next reservation attempt for that variant. Manual release is supported. No order, payment or buyer-protection flow is created.</Text>
+        <Text style={textStyle}>POC-only reservation: one unit for 15 minutes; expiry is reclaimed on the next reservation attempt for that variant. Manual release is supported. This creates no order, payment or buyer-protection hold.</Text>
         <View style={styles.actions}>
           <Action label="Reserve one unit (API)" onPress={reserveStockFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
           <Action label="Replay same reservation key" onPress={reserveStockFromApi} disabled={commerceApiBusy || !apiReservationId} />

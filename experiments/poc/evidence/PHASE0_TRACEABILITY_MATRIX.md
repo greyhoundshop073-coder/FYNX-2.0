@@ -70,7 +70,7 @@ code path. Documents, fixtures and source inspection never count as verification
 | MKT-011 campaign advertising | NOT-IMPLEMENTED | — | Product | PRODUCTION-GATE: legal + billing |
 | MKT-012/013 fees, escrow, disputes | CONTRACT-ONLY | Ledger entries and fee snapshot columns exist; no live money | Payments | PRODUCTION-GATE: DEC-025 |
 | MKT-014 handover/evidence | NOT-IMPLEMENTED | — | Product | Phase 1+ |
-| MKT-015 inventory reservation | POC-VERIFIED | Concurrent reservation cannot oversell; expiry releases stock | Backend | — |
+| MKT-015 inventory reservation | POC-VERIFIED | Marketplace PostgreSQL API tests: 40 concurrent requests against one remaining variant yield exactly one reservation and 39 conflicts; same-key replay is idempotent; different-payload key reuse rejected; seller self-reservation and non-owner release denied; owner release replay is safe; lazy expiry restores stock exactly once. Expo and Flutter reservation/release clients are tested. | Backend + Mobile | Synthetic 15-minute holds only; no order, checkout, payment or expiry worker |
 | MKT-016 provider webhook | POC-VERIFIED | Signature verification, duplicate and out-of-order handling | Backend | Synthetic events only |
 
 ## Wallet, payments, AI, platform

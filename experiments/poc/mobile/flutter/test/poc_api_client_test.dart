@@ -121,6 +121,36 @@ void main() {
           ],
           'synthetic': true,
         }));
+      } else if (request.uri.path == '/poc/marketplace/reservations' && request.method == 'POST') {
+        expect(request.headers.value('idempotency-key'), 'flutter-reservation-key');
+        final body = jsonDecode(bodyText) as Map<String, dynamic>;
+        expect(body, {
+          'productId': 'PRODUCT-A',
+          'variantId': 'VARIANT-A-BLUE',
+          'quantity': 1,
+        });
+        request.response.write(jsonEncode({
+          'reservationId': 'reservation_flutter_1',
+          'productId': 'PRODUCT-A',
+          'variantId': 'VARIANT-A-BLUE',
+          'quantity': 1,
+          'status': 'RESERVED',
+          'expiresAt': '2026-12-09T00:15:00.000Z',
+          'availableStock': 1,
+          'duplicate': false,
+          'synthetic': true,
+        }));
+      } else if (request.uri.path == '/poc/marketplace/reservations/reservation_flutter_1/release' && request.method == 'POST') {
+        request.response.write(jsonEncode({
+          'reservationId': 'reservation_flutter_1',
+          'productId': 'PRODUCT-A',
+          'variantId': 'VARIANT-A-BLUE',
+          'quantity': 1,
+          'status': 'RELEASED',
+          'availableStock': 2,
+          'duplicate': false,
+          'synthetic': true,
+        }));
       } else if (request.uri.path == '/poc/users/user-b/private/PRIVATE-B') {
         request.response.write(jsonEncode({
           'ownerId': 'user-b',
@@ -214,6 +244,17 @@ void main() {
       final listing = await client.getMarketplaceListing('PRODUCT-A');
       expect(listing['productId'], 'PRODUCT-A');
       expect((listing['variants'] as List).length, 1);
+
+      final reservation = await client.reserveInventory(
+        productId: 'PRODUCT-A',
+        variantId: 'VARIANT-A-BLUE',
+        quantity: 1,
+        idempotencyKey: 'flutter-reservation-key',
+      );
+      expect(reservation, containsPair('reservationId', 'reservation_flutter_1'));
+      expect(reservation, containsPair('status', 'RESERVED'));
+      final releasedReservation = await client.releaseInventory('reservation_flutter_1');
+      expect(releasedReservation, containsPair('status', 'RELEASED'));
 
       final privateResource = await client.getPrivateResource('user-b', 'PRIVATE-B');
       expect(privateResource['access'], 'GRANTED_VIEWER');

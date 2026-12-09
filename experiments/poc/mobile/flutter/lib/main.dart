@@ -464,7 +464,12 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
     final userB = fixturesReady ? fixtures['users'][1]['id'] as String : 'USER-B';
     final staffRole = fixturesReady ? fixtures['shop']['staffRole'] as String : 'CATALOG_EDITOR';
 
-    return Scaffold(
+    return PopScope<void>(
+      canPop: routeStack.length <= 1,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) goBack();
+      },
+      child: Scaffold(
       body: MediaQuery(
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(largeText ? 2.0 : 1.0),
@@ -659,7 +664,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
                 taskText(apiStatus),
               ]),
               taskCard('TASK-10', 'Atomic inventory reservation under contention', [
-                taskText('POC-only stock hold: one unit for 15 minutes. Expired holds are reclaimed on the next reservation attempt for that variant. Manual release is supported; no order or payment is created.'),
+                taskText('Use demo-token-user-b as buyer. demo-token-user-a owns SHOP-A and cannot reserve its own listing. POC-only 15-minute stock hold; it creates no order, checkout or payment.'),
                 taskText(apiListing == null ? 'Load PRODUCT-A in TASK-09 to view canonical server stock.' : 'Server stock: ${(apiListing!['variants'] as List<dynamic>? ?? []).map((variant) { final item = variant as Map<String, dynamic>; return '${item['variantId']}: ${item['availableStock']}'; }).join(' · ')}'),
                 Wrap(children: [
                   action('Reserve one unit via API', reserveStockFromApi, enabled: !apiBusy && apiTokenController.text.trim().isNotEmpty),
@@ -699,6 +704,7 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
