@@ -64,7 +64,7 @@ Those POC tests do not implement or verify the complete Phase 1 product acceptan
 
 ### 3.2 Repository-level checks now executed
 
-The three repository-level checks are now executed on the exact `appjet` commit in GitHub Actions: governance/traceability validation, conflict-marker scan, and relative-link integrity. The deterministic Phase 1 validator reports **61 checks passed, 0 failed**. These checks validate documentation consistency only; they do not count as product/runtime acceptance tests.
+The three repository-level checks are now executed on the exact `appjet` commit in GitHub Actions: governance/traceability validation, conflict-marker scan, and relative-link integrity. The deterministic Phase 1 validator reports **67 checks passed, 0 failed**. These checks validate documentation consistency only; they do not count as product/runtime acceptance tests.
 
 ---
 
@@ -92,7 +92,7 @@ The three repository-level checks are now executed on the exact `appjet` commit 
 
 | Check | Result |
 |---|---|
-| Governance and Phase 1 validator (GitHub Actions) | **PASS** — 61 checks passed, 0 failed; foundation step also checked 14 required documents and 81 feature IDs on `8bbc7a4dd894def6ee33f1705684039bad625b07` |
+| Governance and Phase 1 validator (GitHub Actions) | **PASS** — 67 checks passed, 0 failed; foundation step also checked 14 required documents and 81 feature IDs on `89bc5f632f36c727dc47857123acbef56b951f64` |
 | Conflict-marker scan across the repository | **PASS** — 0 files |
 | Relative-link resolution in `docs/phase1` | **PASS** — 39 links, 0 broken |
 | Feature coverage arithmetic (register vs matrix) | **PASS** — 81 = 81, no duplicates, no missing |
@@ -127,10 +127,10 @@ python3 -c "count unique route IDs in P1-003 §4"
 
 The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scripts/phase1_validate.py` after fetching the Phase 0 evidence refs required for commit-SHA verification.
 
-- **Run:** [48387701544](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48387701544)
-- **Branch / SHA:** `appjet` / `8bbc7a4dd894def6ee33f1705684039bad625b07`
+- **Run:** [48392404957](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392404957)
+- **Branch / SHA:** `appjet` / `89bc5f632f36c727dc47857123acbef56b951f64`
 - **Conclusion:** SUCCESS
-- **Results:** 61 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
+- **Results:** 67 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
 
 This is document-integrity and traceability evidence only. It does not execute the 54 specified product tests or unblock the 32 runtime-dependent tests.
 
