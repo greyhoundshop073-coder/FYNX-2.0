@@ -708,3 +708,15 @@ Exact-head CI:
 TASK-10 correction: both mobile task cards no longer claim a 40-attempt reservation regression. No inventory reservation endpoint or corresponding test exists in the current backend. The clients show canonical stock only. Reservation, idempotency, rollback/release and concurrency semantics remain an open POC requirement.
 
 The current selective integration candidate head is `b190a54fd35b8064bb651f02990d6c62df780911` on PR #17, still draft and unmerged. Phase 0 remains HOLD.
+
+
+---
+
+## 25. TASK-10 evidence correction — exact-head CI — 2026-12-09
+
+The correction removing the unsupported inventory reservation claim from both mobile task UIs passed exact-head CI at candidate SHA `b190a54fd35b8064bb651f02990d6c62df780911`:
+- POC push Run #395 / `48238197987`: all executed jobs SUCCESS (Expo, Flutter, backend, PostgreSQL/Redis).
+- POC PR-event Run #396 / `48238204028`: all executed jobs SUCCESS (Expo, Flutter, backend, PostgreSQL/Redis).
+- P0-005 PR-event Run #165 / `48238203911`: both backend and PostgreSQL/Redis jobs SUCCESS.
+
+This confirms the corrected UI and tests, not inventory reservation functionality. TASK-10 remains open until a POC reservation/release contract, transaction/locking/idempotency semantics and concurrent regression are implemented and tested.
