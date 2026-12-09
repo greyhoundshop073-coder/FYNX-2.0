@@ -1,6 +1,6 @@
 # FYNX 2.0 — Navigation and Screen Map
 
-**Status:** Five-tab navigation agreed by the Project Owner; full route registry and deep-route details are being reconciled in Phase 0.  
+**Status:** Five-tab navigation agreed by the Project Owner (DEC-010) and **locked** — Home | Discover | Create | Messages | Me. Phase 0 reconciliation is complete. The canonical route contract is `docs/phase1/P1-003-ROUTE-REGISTRY.md`: **143 routes** across 11 prefixes, with deep links, back behaviour and state restoration specified there. This document states navigation *intent*; the registry is authoritative for route IDs and transitions.  
 **Detailed companion:** [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md).
 
 ## 1. Primary navigation — agreed
@@ -51,7 +51,7 @@ Home Feed → Post Detail/Comments/Share → Public Profile; Stories/Status View
 Discover → Universal Search/Trending/Creators/People/Posts/Short Video/Marketplace → results/category/shop/product routes.
 
 ### Create
-Create tab → Create Studio → capture or gallery → Edit & Compose → Feed, Story or structured Shop Listing destination → upload/publish result. Drafts and retry/recovery routes preserve state. The original single-step Create screen remains a reference until its unique functions are reconciled.
+Create tab → Create Studio → capture or gallery → Edit & Compose → Feed, Story or structured Shop Listing destination → upload/publish result. Drafts and retry/recovery routes preserve state. The original single-step Create screen remains reference material until its unique functions are reconciled — this is **DEC-034 (Open, Project Owner decision required)**, not a Phase 0 navigation question.
 
 ### Messages
 Messages Inbox → Requests/New Conversation/Open Chat → attachments/shared media/voice note; Groups → Group Chat/Group Info. Order and product cards deep-link to canonical commerce routes. Conventional voice/video calls remain release-gated.
