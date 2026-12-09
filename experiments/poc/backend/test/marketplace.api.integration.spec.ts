@@ -43,6 +43,22 @@ describe('TASK-09 canonical marketplace catalogue API', () => {
       )`,
     );
     await pool.query(
+      `CREATE TABLE ${table('inventory_reservations')} (
+        reservation_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        buyer_id text NOT NULL,
+        idempotency_key text NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 128),
+        request_fingerprint char(64) NOT NULL,
+        product_id text NOT NULL REFERENCES ${table('listings')}(product_id),
+        variant_id text NOT NULL REFERENCES ${table('listing_variants')}(variant_id),
+        quantity integer NOT NULL CHECK (quantity > 0 AND quantity <= 10),
+        status text NOT NULL CHECK (status IN ('RESERVED', 'RELEASED', 'EXPIRED')),
+        expires_at timestamptz NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        released_at timestamptz,
+        UNIQUE (buyer_id, idempotency_key)
+      )`,
+    );
+    await pool.query(
       `INSERT INTO ${table('listings')}
        (product_id, seller_shop_id, title, description, category, status, created_at)
        VALUES
