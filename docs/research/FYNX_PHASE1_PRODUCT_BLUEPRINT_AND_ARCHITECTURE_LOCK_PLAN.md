@@ -2,12 +2,12 @@
 
 **Phase:** 1 — Product Blueprint and Architecture Lock  
 **Phase ID:** `FYNX-P1`  
-**Status:** DRAFT PLANNING DOCUMENT — Phase 0 remains active; Phase 1 is not started or authorized as the active phase  
+**Status:** ACTIVE — Phase 1 Product Blueprint and Architecture Lock (activated 2026-12-09 under DEC-040)  
 **Authority:** `docs/FYNX_ROADMAP.md` (DEC-029); Project Owner approves phase gates and implementation authorization  
 **Planning branch:** `project-lead/phase1-blueprint-planning`  
 **Scope:** planning and blueprint preparation only; no production implementation
 
-> This document expands the already-approved Phase 1 definition in the master numbered roadmap. It does not replace the roadmap, Master Specification, Feature Register, Navigation and Screen Map, Architecture Decisions, Security/Privacy/AI Rules, Compliance Rules or Decision Log. If a conflict exists, the canonical governing document and recorded decision take precedence. Phase 0 remains the active phase until the Project Owner approves its exit.
+> This document expands the already-approved Phase 1 definition in the master numbered roadmap. It does not replace the roadmap, Master Specification, Feature Register, Navigation and Screen Map, Architecture Decisions, Security/Privacy/AI Rules, Compliance Rules or Decision Log. If a conflict exists, the canonical governing document and recorded decision take precedence. Phase 0 closed on 2026-12-09 under DEC-040; this document is now the active Phase 1 execution guide. Phase 2 remains inactive pending the separate P1-008 authorization gate.
 
 ---
 
@@ -64,6 +64,8 @@ Phase 0 findings are inputs, not automatic approvals. POC code is evidence and r
 
 ### FYNX-P1-001 — Final product scope and release matrix
 
+**Status:** IN_PROGRESS — initial scope baseline and unresolved owner decisions are being reconciled against the Feature Register and DEC-040. No CORE/GATED/LATER/EXCLUDED release disposition is treated as final until the Project Owner reviews the matrix.
+
 **Purpose:** turn the complete product inventory into an explicit release plan without losing agreed features.
 
 **Required work**
@@ -119,8 +121,8 @@ For each Feature Register entry, complete the Master Specification template with
 **Purpose:** ensure the whole app feels like one connected product and users never get lost.
 
 **Required work**
-1. Compare the existing five-tab and six-tab candidates against actual journeys, Marketplace discoverability, Create usage, label clarity, touch ergonomics and accessibility.
-2. Preserve the current proposal as a proposal until the evidence-backed navigation decision is approved.
+1. Treat the Project Owner-approved five-tab navigation as fixed: Home | Discover | Create | Messages | Me. The five-versus-six-tab decision is already closed; do not reopen it without a new Project Owner decision.
+2. Validate canonical route mechanics, tab retention, compact-width ergonomics and cross-domain discoverability against the approved five-tab structure; Marketplace remains prominent inside Discover and via contextual Home/shop/product/notification entry points.
 3. Define canonical route IDs, screen names, parent routes, entry points, exit paths, deep links, authentication and role requirements.
 4. Define system back, gesture/predictive back, close, tab reselect, nested navigation and state restoration.
 5. Specify return behavior for drafts, scroll position, search filters, product context and active conversation.
@@ -360,7 +362,7 @@ A screen is not approved because a mockup looks attractive. It must also be usab
 
 These are not silently decided by this planning document:
 
-- Five-tab versus six-tab main navigation.
+- Five-tab navigation is DECIDED: Home | Discover | Create | Messages | Me. P1-003 validates route mechanics and screen hierarchy; it does not reopen tab count.
 - Final mobile framework and supported toolchain.
 - Final backend framework/runtime and hosting topology.
 - Initial launch-market sequence, currencies and localization scope.
@@ -414,4 +416,36 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 ---
 
-**Planning status:** This document is a structured Phase 1 planning baseline for review. It does not declare Phase 0 complete, Phase 1 active, or Phase 2 authorized.
+**Planning status:** Active Phase 1 execution guide under DEC-040. P1-001 is IN_PROGRESS. Phase 0 is closed; Phase 2 production implementation remains unauthorized until P1-001–P1-008 pass and the Project Owner grants separate authorization.
+
+
+---
+
+## 11. Phase 1 activation and P1-001 starting baseline — 2026-12-09
+
+**Phase gate:** Phase 0 is closed under DEC-040. Phase 1 is active. This document is now the active execution guide; the canonical roadmap remains the authority for phase/task IDs.
+
+### P1-001 baseline already decided
+
+| Area | Current baseline | P1-001 action |
+|---|---|---|
+| Product identity | Connect. Discover. Trade. One connected social, communication, discovery, AI and commerce product. | Preserve this promise across all release slices and journeys. |
+| Main navigation | Home | Discover | Create | Messages | Me | Keep fixed unless a new owner decision is recorded. |
+| Marketplace | First-class within Discover; contextual entry from Home product cards, product tags, shop/business profiles and notifications. | Preserve visibility and define CORE discovery/listing journeys separately from gated checkout/payment. |
+| Seller Centre | Located inside Marketplace, not a bottom tab. | Map seller onboarding, shop management and role-specific staff journeys. |
+| Money Planner | EXCLUDED. | Retain exclusion; do not reintroduce through adjacent features. |
+| Wallet | Product capability remains in the feature plan; real-money funding, withdrawal, custody, escrow/protected-funds, transfers and payouts are gated. | Separate harmless display/history design from legally/provider-gated money movement. |
+| AI | FYNX Assistant remains part of product direction; AI Studio generation scope is not assumed. | Classify assistant tasks, data boundaries, user confirmation and provider gates. |
+| Buyer protection / fulfillment | Buyer receipt and inspection/dispute outcome is a product requirement; seller-managed local delivery and pickup are the initial model. | Resolve exact inspection duration, dispute rules, commercial fee and provider/legal constraints; no custody implementation is authorized. |
+| Visual direction | Premium clean mirror-glass / pearl-white direction from selected references. | Convert references into measured design tokens and accessibility-safe components in P1-004. |
+
+### P1-001 decisions to resolve (do not invent answers)
+
+- Launch market sequence, age eligibility, currencies and localization scope.
+- Release 1 CORE/GATED/LATER/EXCLUDED disposition for every Feature Register ID.
+- Project Owner decisions DEC-033 (inspection duration), DEC-034 (Create-flow consolidation), DEC-035 (demo persona policy), DEC-036 (marketplace fee/payer), DEC-037 (conventional calls) and DEC-038 (advertising).
+- Release dependency order across Identity, Social/Content, Messaging, Discover/Marketplace, AI, Wallet and Trust/Safety.
+- Operational ownership and user-support/moderation response expectations.
+
+**P1-001 acceptance output:** a feature-ID-complete release matrix, persona/role matrix, launch-market/currency decision record, dependency map and explicit owner-gated decisions. The task is not DONE until these are reviewed and approved by the Project Owner.
+
