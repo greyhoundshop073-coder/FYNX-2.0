@@ -24,6 +24,7 @@
     "test:acting-identity": "jest --runInBand --runTestsByPath test/acting-identity.api.integration.spec.ts",
     "test:outbox": "tsx test/outbox-dispatcher.integration.ts",
     "test:marketplace-api": "jest --runInBand --runTestsByPath test/marketplace.api.integration.spec.ts",
+    "test:private-resource": "jest --runInBand --runTestsByPath test/private-resource-access.api.integration.spec.ts",
     "test:migrations": "tsx test/migrations.integration.ts",
     "test:rate-limit": "tsx test/rate-limit.redis.integration.ts",
     "test:search": "tsx test/marketplace-search.integration.ts",
