@@ -41,6 +41,7 @@ export type RateLimitBucket =
   | 'messaging-send'
   | 'messaging-read'
   | 'marketplace-read'
+  | 'marketplace-write'
   | 'private-resource'
   | 'identity'
   | 'health'
@@ -56,6 +57,7 @@ export const RATE_LIMIT_POLICIES: Record<RateLimitBucket, BasePolicy> = {
   'messaging-send': { limit: 240, windowMs: 60_000 },
   'messaging-read': { limit: 300, windowMs: 60_000 },
   'marketplace-read': { limit: 300, windowMs: 60_000 },
+  'marketplace-write': { limit: 60, windowMs: 60_000 },
   'private-resource': { limit: 300, windowMs: 60_000 },
   identity: { limit: 120, windowMs: 60_000 },
   health: { limit: 600, windowMs: 60_000 },
