@@ -97,6 +97,26 @@ export function getMarketplaceListing(baseUrl: string, token: string, productId:
   );
 }
 
+export function reserveInventory(
+  baseUrl: string,
+  token: string,
+  idempotencyKey: string,
+  input: { productId: string; variantId: string; quantity: number },
+) {
+  return request<Record<string, unknown>>(
+    baseUrl, token, "/poc/marketplace/reservations", "POST", input, idempotencyKey,
+  );
+}
+
+export function releaseInventory(baseUrl: string, token: string, reservationId: string) {
+  return request<Record<string, unknown>>(
+    baseUrl, token,
+    `/poc/marketplace/reservations/${encodeURIComponent(reservationId)}/release`,
+    "POST",
+    {},
+  );
+}
+
 export function getPrivateResource(baseUrl: string, token: string, ownerId: string, resourceId: string) {
   return request<Record<string, unknown>>(
     baseUrl, token,
