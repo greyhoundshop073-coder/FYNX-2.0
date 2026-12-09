@@ -16,6 +16,8 @@ import {
   listActingIdentities,
   readOwnerSetting,
   registerMediaMetadata,
+  reserveInventory,
+  releaseInventory,
   revokeViewerAccess,
   selectPersonalIdentity,
   selectShopIdentity,
@@ -77,6 +79,9 @@ export default function App() {
   const [apiListing, setApiListing] = useState<Record<string, unknown> | null>(null);
   const [apiAssetId, setApiAssetId] = useState("");
   const [apiAssetKey, setApiAssetKey] = useState(() => `expo-media-${Date.now()}`);
+  const [apiReservationId, setApiReservationId] = useState("");
+  const [apiReservationKey, setApiReservationKey] = useState(() => `expo-reserve-${Date.now()}`);
+  const [apiReservationStatus, setApiReservationStatus] = useState("No inventory hold requested.");
   const [messageText, setMessageText] = useState("Hello from USER-A");
   const [lastMessageId, setLastMessageId] = useState("message-online-1");
   const [pendingMessage, setPendingMessage] = useState("");
@@ -239,6 +244,25 @@ export default function App() {
     const result = await getMediaMetadata(apiBaseUrl, apiSessionToken, apiAssetId);
     setCommerceApiStatus(`Asset ${String(result.assetId)} · ${String(result.status)} · owner ${String(result.ownerId)}`);
     setNotice("TASK-04 media metadata read back from the backend.");
+  });
+
+  const reserveStockFromApi = () => runCommerceApi("Reserving one unit with a synthetic 15-minute inventory hold...", async () => {
+    const result = await reserveInventory(apiBaseUrl, apiSessionToken, apiReservationKey, {
+      productId: "PRODUCT-A",
+      variantId: "VARIANT-A-LAST",
+      quantity: 1,
+    });
+    setApiReservationId(String(result.reservationId));
+    setApiReservationStatus(`Reservation ${String(result.reservationId)} · ${String(result.status)} · expires ${String(result.expiresAt)} · remaining stock ${String(result.availableStock)} · duplicate ${String(result.duplicate)}`);
+    setCommerceApiStatus("TASK-10 inventory hold committed by PostgreSQL.");
+    setNotice("TASK-10 one-unit synthetic stock hold committed; no order or payment was created.");
+  });
+
+  const releaseStockFromApi = () => runCommerceApi("Releasing the synthetic inventory hold...", async () => {
+    const result = await releaseInventory(apiBaseUrl, apiSessionToken, apiReservationId);
+    setApiReservationStatus(`Reservation ${String(result.reservationId)} · ${String(result.status)} · available stock ${String(result.availableStock)} · duplicate ${String(result.duplicate)}`);
+    setCommerceApiStatus("TASK-10 inventory hold release confirmed by PostgreSQL.");
+    setNotice("TASK-10 inventory hold released; no order or payment was created.");
   });
 
   const loadPrivateResourceFromApi = () => runCommerceApi("Checking owner-shared private resource access...", async () => {
@@ -595,7 +619,15 @@ export default function App() {
       <TaskCard id="TASK-10" title="Atomic inventory reservation under contention">
         <Text style={textStyle}>{task10Note}</Text>
         <Text style={textStyle}>No reservation request is sent by this POC. Inventory stock is read-only until the reservation contract and transactional test are implemented.</Text>
-        <Text style={textStyle}>{apiListing ? `Canonical server stock: ${(Array.isArray(apiListing.variants) ? apiListing.variants : []).map((variant) => { const item = variant as Record<string, unknown>; return `${String(item.variantId)} ${String(item.availableStock)}`; }).join(" · ")}. No mobile reservation endpoint is exposed in this POC.` : "Load PRODUCT-A in TASK-09 to view canonical server stock. No mobile reservation endpoint is exposed in this POC."}</Text>
+        <Text style={textStyle}>{apiListing ? `Canonical server stock: ${(Array.isArray(apiListing.variants) ? apiListing.variants : []).map((variant) => { const item = variant as Record<string, unknown>; return `${String(item.variantId)} ${String(item.availableStock)}`; }).join(" · ")}.` : "Load PRODUCT-A in TASK-09 to view canonical server stock."}</Text>
+        <Text style={textStyle}>POC-only reservation: one unit for 15 minutes; expired holds are reclaimed on the next reservation attempt for that variant. Manual release is supported. No order, payment or buyer-protection flow is created.</Text>
+        <View style={styles.actions}>
+          <Action label="Reserve one unit (API)" onPress={reserveStockFromApi} disabled={commerceApiBusy || !apiBaseUrl.trim() || !apiSessionToken.trim()} />
+          <Action label="Replay same reservation key" onPress={reserveStockFromApi} disabled={commerceApiBusy || !apiReservationId} />
+          <Action label="Release inventory hold" onPress={releaseStockFromApi} disabled={commerceApiBusy || !apiReservationId || !apiSessionToken.trim()} />
+          <Action label="New reservation key" onPress={() => { setApiReservationKey(`expo-reserve-${Date.now()}`); setApiReservationId(""); setApiReservationStatus("Ready for a new inventory hold."); }} disabled={commerceApiBusy} />
+        </View>
+        <Text accessibilityLiveRegion="polite" style={textStyle}>{apiReservationStatus}</Text>
       </TaskCard>
 
       <TaskCard id="TASK-11" title="Permission denial and revoked access">
