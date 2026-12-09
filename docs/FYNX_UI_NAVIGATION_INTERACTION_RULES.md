@@ -43,8 +43,6 @@ Use available window dimensions, density, font scale and safe areas rather than 
 
 ## 6. Reference research rule
 Before designing a feature, inspect mature products' interaction conventions for that exact use case, then adapt useful patterns to FYNX. Do not copy competitor branding, fabricate feature parity, add empty tabs, or introduce a feature without real supporting data and a defined user journey.
-<<<<<<< HEAD
-=======
 
 
 ## 7. FYNX 2.0 selected navigation and Create-flow reconciliation
@@ -55,4 +53,3 @@ The newer selected screen references include Create Studio/Camera and Edit & Com
 The original single-step Create reference remains a source of useful capabilities (caption, hashtags, mentions, location, audience, product tagging and structured listing entry). These capabilities must be mapped into the camera/editor/listing flow; do not keep two competing publishing systems.
 
 For VIS-13 and VIS-14, Next is disabled until media exists. The editor has one unambiguous forward/publish sequence. Camera, editor, Settings, Notifications, Open Chat, AI Assistant, Seller Centre, Product Details and transaction/deep-workflow routes do not show the main five-tab bar unless a specific approved route contract says otherwise.
->>>>>>> refs/remotes/origin/main

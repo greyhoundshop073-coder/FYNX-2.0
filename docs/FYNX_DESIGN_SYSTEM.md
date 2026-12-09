@@ -35,8 +35,6 @@ Define purpose/content/route → compose full screen → measure layout → test
 
 ## Acceptance checklist
 No duplicate headings; correct top placement; no clipping/side drift/blank gaps; aligned grid; consistent controls; accessible text; correct insets; keyboard/scroll/back behavior; all states; functional controls; small/standard/large viewport checks; runtime screenshot matches approved design.
-<<<<<<< HEAD
-=======
 
 
 ## Selected FYNX 2.0 visual references
@@ -46,4 +44,3 @@ The selected references cover Home, Discover, Marketplace, Product Details, orig
 
 ## Reference-to-runtime acceptance
 For each visual reference, maintain an asset/source reference, viewport/safe-area measurement, region map, control inventory, route ID and correction list. Before sign-off, capture the implemented screen from the exact tested commit on representative devices, compare the runtime image with the selected reference and test every visible control and state. A written description or generated mockup alone is not runtime evidence.
->>>>>>> refs/remotes/origin/main

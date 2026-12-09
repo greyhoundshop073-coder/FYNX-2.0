@@ -8,11 +8,7 @@ AI is a core product domain. Capabilities and release placement require provider
 4. AI Seller Assistant for listings, replies and authorized shop insights.
 5. AI Search and recommendations, with clear sponsored-result labeling.
 6. AI Voice: speech input/output and possible realtime conversation.
-<<<<<<< HEAD
-7. AI Studio: creative workspace; exact scope of writing, photo editing, video editing, generation and templates remains open.
-=======
 7. AI Studio: creative workspace for approved writing and editing assistance. AI image generation and AI video generation are excluded from the inherited FYNX roadmap and must not be reintroduced without an explicit new Project Owner decision. AI-assisted photo editing is separate and remains to be scoped/approved.
->>>>>>> refs/remotes/origin/main
 8. AI History and Files with user controls and retention rules.
 9. AI Settings for privacy, consent, usage, connected tools and capability availability.
 
@@ -45,12 +41,6 @@ AI gateway/provider abstraction, task-based model routing, scoped conversation s
 These are source-level findings from inspected files and verifier assertions. They do not establish production safety, provider availability, cost, quality or on-device runtime reliability.
 
 ## Open decisions
-<<<<<<< HEAD
-AI Studio exact scope; image/video generation; Release 1 features; model/provider and fallback; voice provider/cost/latency; history defaults and retention; quotas/tiers; regional data processing.
-
-## Old-plan conflict
-Old FYNX build documentation excludes AI image/video generation while mentioning AI creation assistance and an AI photo editor. FYNX 2.0 must explicitly resolve what AI Studio means rather than silently include or exclude these capabilities.
-=======
 AI Studio's approved editing/writing scope; Release 1 capabilities; model/provider and fallback; voice provider/cost/latency; history defaults and retention; quotas/tiers; regional data processing. AI image and AI video generation remain excluded unless explicitly reopened by the Project Owner.
 
 ## Old-plan conflict
@@ -59,4 +49,3 @@ Old FYNX build documentation excludes AI image/video generation while mentioning
 
 ## Language and localization requirement
 Plan English, Nigerian Pidgin, Hausa, Igbo and Yorùbá for relevant app and AI experiences. AI translation must preserve meaning, identify uncertainty and avoid claiming certified/legal translation. The app's core navigation, settings, Marketplace labels, notifications and support journeys must not depend on AI to render correctly in the selected language.
->>>>>>> refs/remotes/origin/main

@@ -5,11 +5,8 @@
 **Status:** APPROVED — Project Owner approval received 2026-12-07  
 **Authority:** Project Owner approves phase gates; Project Lead maintains the canonical roadmap, task register and evidence review.
 
-<<<<<<< HEAD
 > **AMENDMENT — 2026-12-09 (Phase 1 execution).** The Project Lead's Phase 1 master execution assignment states: *"Phase 0 is CLOSED under DEC-040. Phase 1 is ACTIVE. Phase 2 is NOT authorized."* The phase status column below has been updated to reflect that instruction. **DEC-030 through DEC-040 are now present in `docs/FYNX_DECISION_LOG.md`** (confirmed during the 2026-12-09 baseline reconciliation against canonical `main`, commit `f6bc774`). The earlier note that the log ended at DEC-029 described an outdated baseline and has been corrected; open item OD-G2 in `docs/phase1/P1-001-OPEN-DECISION-REGISTER.md` is therefore closed on evidence. This amendment changes phase status reporting only; it does not close a gate, approve a deliverable or authorize Phase 2.
 
-=======
->>>>>>> refs/remotes/origin/main
 > **One phase at a time.** The active phase is the only phase the team may claim as current. Workstreams may work in parallel inside that phase when ownership and interfaces are clear, but no workstream may advance the project to a later phase. A phase closes only after every mandatory task, acceptance criterion and evidence requirement has passed review and the Project Owner approves the gate.
 
 The supporting investigation, conflict analysis, feature crosswalk and current status are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. This document is the single authoritative numbered delivery sequence. The Master Specification and Feature Register remain authoritative for product scope and feature meaning.
@@ -18,13 +15,8 @@ The supporting investigation, conflict analysis, feature crosswalk and current s
 
 | Phase | Name | Current status | Gate outcome |
 |---|---|---|---|
-<<<<<<< HEAD
 | 0 | Product Discovery and Technical Validation | CLOSED (per Phase 1 assignment; DEC-040 text not in decision log — OD-G2) | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
 | 1 | Product Blueprint and Architecture Lock | ACTIVE — IN_PROGRESS | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
-=======
-| 0 | Product Discovery and Technical Validation | IN_PROGRESS — ACTIVE | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
-| 1 | Product Blueprint and Architecture Lock | NOT_STARTED | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
->>>>>>> refs/remotes/origin/main
 | 2 | Core Platform Foundation | NOT_STARTED | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
 | 3 | Identity, Social and Content Creation | NOT_STARTED | Complete account/profile/social/feed/post/Status/group and creation journeys. |
 | 4 | Messaging, Realtime and Notifications | NOT_STARTED | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
@@ -58,20 +50,12 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 0 — Product Discovery and Technical Validation
 **Phase ID:** `FYNX-P0`  
-<<<<<<< HEAD
-**Current status:** CLOSED — per the Phase 1 master execution assignment ("Phase 0 is CLOSED under DEC-040"). The DEC-040 record itself is absent from `docs/FYNX_DECISION_LOG.md`; see OD-G2.  
-=======
 **Current status:** CLOSED — OWNER-AUTHORIZED BOUNDED GO (2026-12-09); see DEC-040 and Phase 0 exit register  
->>>>>>> refs/remotes/origin/main
 **Purpose:** discover the full FYNX product, inspect old-project lessons, validate the critical user journeys and test technical options before locking the blueprint. DEC-025 authorizes isolated POC experiments only.
 
 **Tasks**
 - `FYNX-P0-001` — Requirements and legacy evidence audit: reconcile all known user requirements, inspect relevant old FYNX source/tests and classify ADOPT / ADAPT / REJECT / INVESTIGATE.
-<<<<<<< HEAD
-- `FYNX-P0-002` — Product/UX journey and navigation investigation: route families, screen hierarchy, all major cross-domain journeys, states, back behavior, accessibility and five-/six-tab usability comparison.
-=======
 - `FYNX-P0-002` — Product/UX journey and navigation investigation: route families, screen hierarchy, all major cross-domain journeys, states, back behavior and accessibility; reconcile the Project Owner-approved five-tab navigation and remove stale six-tab proposal language unless new evidence is explicitly brought back for owner review.
->>>>>>> refs/remotes/origin/main
 - `FYNX-P0-003` — Architecture/toolchain investigation: mobile candidates, backend/module boundaries, data ownership, API/event contracts, queue, realtime, media, search, notification and infrastructure options.
 - `FYNX-P0-004` — Comparative mobile POC: approved TASK-01–TASK-12 against Expo and Flutter with equivalent fixtures, API behavior, navigation and evidence. Preserve the existing TASK IDs.
 - `FYNX-P0-005` — Backend/security/reliability POC: session and resource authorization, messaging persistence/idempotency, inventory contention, ledger invariants, webhook behavior, outbox/worker recovery and queue comparison.
@@ -80,11 +64,8 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 - `FYNX-P0-008` — Cross-workstream reconciliation and visual evidence: reconcile Product/UX and Architecture findings; maintain phase/task IDs, exact commits, workflow evidence, screenshots and open defects.
 - `FYNX-P0-009` — Phase 0 exit review: Project Lead audits every required deliverable and submits the gate recommendation to the Project Owner.
 
-<<<<<<< HEAD
-=======
 **Phase 0 master tracking register:** [FYNX Phase 0 Master Deliverable and Exit Register](research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md) is the consolidated index for task status, required evidence, owners, open decisions and exit checks. Specialist reports and POC logs remain the detailed evidence sources; the register does not replace them.
 
->>>>>>> refs/remotes/origin/main
 **Entry conditions**
 - DEC-025 authorization and isolation boundaries are in force.
 - READ FIRST and all required governing documents have been read.
@@ -269,11 +250,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 9 — Trust, Safety, Administration and Global Platform Completion
 **Phase ID:** `FYNX-P9`  
-<<<<<<< HEAD
-**Primary feature IDs:** SAF-001–SAF-003; ADM-001–ADM-003; GLO-001–GLO-002; REL-001; OBS-001–OBS-002; CMP-001–CMP-010; MKT-011.
-=======
 **Primary feature IDs:** SAF-001–SAF-003; ADM-001–ADM-005; GLO-001–GLO-002; REL-001; OBS-001–OBS-002; CMP-001–CMP-010; MKT-011.
->>>>>>> refs/remotes/origin/main
 
 **Tasks**
 - `FYNX-P9-001` — Report/block/mute/restrict/appeal and moderation workflows across social, messaging and Marketplace.
@@ -358,23 +335,12 @@ The full feature crosswalk is in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_A
 - Phase 6: AI-001, AI-002, AI-003, AI-004, AI-005.
 - Phase 7: WAL-001, WAL-002, WAL-003, WAL-004, WAL-005, WAL-006.
 - Phase 8: MKT-007, MKT-008, MKT-012, MKT-013, MKT-014, MKT-015, MKT-016; PAY-001, PAY-002; legally gated Wallet operations.
-<<<<<<< HEAD
-- Phase 9: SAF-001, SAF-002, SAF-003; ADM-001, ADM-002, ADM-003; GLO-001, GLO-002; REL-001; OBS-001, OBS-002; CMP-001, CMP-002, CMP-003, CMP-004, CMP-005, CMP-006, CMP-007, CMP-008, CMP-009, CMP-010; MKT-011.
-=======
 - Phase 9: SAF-001, SAF-002, SAF-003; ADM-001, ADM-002, ADM-003, ADM-004, ADM-005; GLO-001, GLO-002; REL-001; OBS-001, OBS-002; CMP-001, CMP-002, CMP-003, CMP-004, CMP-005, CMP-006, CMP-007, CMP-008, CMP-009, CMP-010; MKT-011.
->>>>>>> refs/remotes/origin/main
 
 Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the primary mapping does not mean security, privacy, accessibility, localization, observability or moderation may be postponed.
 
 ## 5. Current phase and task status
 
-<<<<<<< HEAD
-**Active phase: Phase 0 — Product Discovery and Technical Validation.** No other phase is active. Phase 0 is IN_PROGRESS and is not approved to close.
-
-Current Phase 0 tasks and evidence are tracked in the coordination ledger, Product/UX PR #1, Architecture/Security/Compliance PR #2, cross-workstream PR #3 and POC PR #4. Existing task IDs remain valid. The exact current POC run must be checked before each status report; the audit records the current known failure and toolchain update requirement.
-
-No production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or POC merge is authorized by DEC-025.
-=======
 **Active phase: Phase 1 — Product Blueprint and Architecture Lock.** Phase 0 closed on 2026-12-09 under DEC-040 with a Project Owner-authorized bounded GO. No other phase is active.
 
 **Current Phase 1 task:** FYNX-P1-001 — Final product scope and release matrix. P1-002 feature specification expansion follows in grouped domain batches; P1-003 through P1-007 remain in the approved sequence and may be parallelized only with explicit non-overlapping ownership. P1-008 is the Project Owner blueprint review and is the final Phase 1 gate.
@@ -382,7 +348,6 @@ No production implementation, production service, paid/cloud provisioning, real 
 The final Phase 0 evidence and accepted limitations are recorded in `docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md`. Historical PRs #1–#4, #17 and specialist reports remain provenance/evidence; their earlier draft/status text does not override the dated final disposition.
 
 Phase 1 is blueprint work only. DEC-025 remains controlling for the technical POC: no production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or merge of POC source to `main`. Phase 2 remains inactive until P1-001–P1-008 pass and the Project Owner separately authorizes implementation.
->>>>>>> refs/remotes/origin/main
 
 ## 6. Reporting, status and phase gate
 
@@ -393,11 +358,7 @@ Every meaningful update begins with:
 
 The same ID is required in PR title/description, commit subject, Actions run name, dashboard entry/evidence path and phase-exit report. The cross-phase foundation workflow is labelled `FYNX GOVERNANCE — ALL PHASES`.
 
-<<<<<<< HEAD
-A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped, missing or untested. The Project Lead reviews evidence and recommends GO/HOLD/NO-GO; the Project Owner approves the gate. A later discovery that exposes an earlier-phase omission formally reopens the earlier phase and its affected tasks.
-=======
 A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped, missing or untested, except where a phase-specific, dated Project Owner decision explicitly accepts a bounded non-critical limitation, records the evidence as NOT RUN (never PASS), assigns a later-phase owner and preserves a hard gate before the affected implementation/release. Critical security/data-integrity failures cannot be waived this way. The Project Lead reviews evidence and recommends GO/HOLD/NO-GO; the Project Owner approves the gate. A later discovery that exposes an earlier-phase omission formally reopens the earlier phase and its affected tasks.
->>>>>>> refs/remotes/origin/main
 
 ## 7. Release priority and external gates
 
@@ -421,10 +382,6 @@ A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped
 - Phase Structure Audit: `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`
 - Mandatory contributor startup: `FYNX_READ_FIRST.md`
 
-<<<<<<< HEAD
 **Status: APPROVED — Project Owner approval received 2026-12-07.**
 
 **Phase state at 2026-12-09 (superseding the statement above):** Phase 0 is CLOSED per the Phase 1 master execution assignment; **Phase 1 — Product Blueprint and Architecture Lock is the active phase**; Phase 2 is NOT authorized. Phase 1 deliverables are being produced on branch `phase1/blueprint-execution` under `docs/phase1/`. No phase gate has been approved by the Project Owner as a result of this amendment, and production implementation remains unauthorized.
-=======
-**Status: APPROVED — Project Owner approval received 2026-12-07. Phase 0 remains the only active phase; this approval does not close Phase 0 or authorize Phase 1/production implementation.**
->>>>>>> refs/remotes/origin/main

@@ -90,11 +90,7 @@ Protected-funds or escrow must not launch until legal counsel and the selected l
 Checkout displays product subtotal, delivery/pickup cost, marketplace fee (if any), payment fee treatment, discount/credit and final total. Server calculates amounts and snapshots the applied fee policy when payment commits. Provider fee, platform fee and seller net proceeds remain distinct.
 
 ## 7. Fulfillment
-<<<<<<< HEAD
-Delivery and pickup are separate flows. Delivery may capture carrier/tracking and delivery evidence. Pickup requires explicit handover confirmation. Both feed buyer order timeline and inspection eligibility. Automatic completion stops when an active dispute exists.
-=======
 Delivery and pickup are separate flows. The initial FYNX model is seller-arranged local delivery or seller/customer pickup; FYNX does not own a delivery fleet and does not require a carrier API. Sellers define delivery coverage and fees, and buyers see the applicable amount before checkout. Delivery may capture seller-arranged rider details, dispatch status and evidence. A rider/seller delivery report is not buyer receipt confirmation. Pickup requires explicit handover confirmation. Both feed the buyer order timeline and inspection eligibility. Automatic completion stops when an active dispute exists.
->>>>>>> refs/remotes/origin/main
 
 ## 8. Advertising and discovery
 Campaigns may promote canonical products, businesses or posts. Campaigns need separate approval, budget, targeting, payment, status, metrics and audit records. Ads link to existing products; they do not create duplicate stock or checkout systems. Paid placements are labeled and cannot override seller eligibility, privacy or relevance safeguards.
@@ -133,9 +129,6 @@ These are proposals; final release boundaries must be approved after market/prov
 12. AI-generated description is reviewed by seller; AI cannot publish or change price/stock without confirmation.
 
 ## 13. Evidence and status
-<<<<<<< HEAD
-This spec is a product proposal informed by FYNX_MARKETPLACE_MASTER_ARCHITECTURE.md in the old repository. The old source contains substantial marketplace code and verifier scripts, but none of the above is certified for FYNX 2.0 until independently implemented and tested.
-=======
 This spec is a product proposal informed by FYNX_MARKETPLACE_MASTER_ARCHITECTURE.md in the old repository. The old source contains substantial marketplace code and verifier scripts, but none of the above is certified for FYNX 2.0 until independently implemented and tested.
 
 ## 14. Old FYNX buyer-protection and local-delivery workflow — ADAPT
@@ -171,4 +164,3 @@ The old repository's Paystack integration is historical evidence only. The curre
 
 ### Commercial fee
 The old repository contained a configurable fee with a historical 5% default. Treat the previously discussed FYNX 5% as a candidate, not a locked commercial policy. The fee payer, percentage, category exceptions, refund behavior and provider-fee treatment require Project Owner approval.
->>>>>>> refs/remotes/origin/main

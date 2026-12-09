@@ -170,4 +170,4 @@ A phase is not DONE because a document or code change was pushed. Mandatory task
 
 If a later phase reveals a requirement missed in an earlier phase, record the original phase/task and formally reopen it. Do not hide an earlier-phase omission inside a later work item.
 
-**Current approved baseline (DEC-029):** The Phase 0–12 lifecycle and phase/task reporting rules are approved. Phase 0 remains active under DEC-025. This does not approve Phase 0 exit, Phase 1 commencement or production implementation. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
+**Current approved baseline (DEC-029 lifecycle rules; phase state per DEC-040):** The Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: ACTIVE** — Product Blueprint and Architecture Lock. **Phase 2: NOT AUTHORIZED.** DEC-025 remains on record as the historical Phase 0 technical POC authorization only; it does not authorize Phase 1 exit, Phase 2 commencement or production implementation. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
