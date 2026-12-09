@@ -23,9 +23,12 @@ no evidence row is an opinion.
 
 **Route references use the canonical three-digit IDs in `P1-003-ROUTE-REGISTRY.md`.** Features that are backend, operating-system or cross-cutting capabilities without a dedicated screen are explicitly marked `—` with a reason.
 
-**Everything in the EVIDENCE column is `NOT RUN`.** No code exists, so no test has executed. This document does
-not soften that: the status column reads `SPECIFIED` (designed, with an enforcement point) or `BLOCKED` (waiting
-on an owner decision or a gate). Nothing reads `PASS`.
+**Every Phase 1 product-acceptance row in the EVIDENCE column is `NOT RUN`.** No Phase 1 production
+application exists to execute these full acceptance journeys. Phase 0 contains separate, limited POC code and
+test suites (including NestJS, PostgreSQL/Redis and framework task-lab checks), but those tests are not the
+Phase 1 feature acceptance cases in this matrix and are not counted as their evidence. The status column
+therefore reads `SPECIFIED` (designed, with an enforcement point) or `BLOCKED` (waiting on a Phase 1
+integrated runtime or an owner-controlled gate). Nothing in this matrix reads `PASS`.
 
 ---
 
@@ -282,7 +285,8 @@ Recording these is the point of building the matrix. Each is a real finding, not
 3. 142 of 143 routes resolve to a feature, with the single documented exception above; zero orphan features in either direction. ✅
 4. All 16 threats map to a test group and an owning feature. ✅
 5. Every gated and later feature is marked `BLOCKED` with its specific gate or decision named. ✅
-6. No row claims `PASS`. Every test is `NOT RUN`, because no code exists. ✅
+6. No row claims `PASS`. Every Phase 1 product-acceptance case is `NOT RUN`; separate Phase 0 POC
+   tests are not substituted for these release acceptance cases. ✅
 7. Seven genuine gaps are recorded with consequences and resolutions rather than smoothed over. ✅
 
 ---

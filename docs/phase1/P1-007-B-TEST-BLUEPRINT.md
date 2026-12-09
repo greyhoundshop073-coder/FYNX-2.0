@@ -9,12 +9,19 @@
 
 ## 1. The position this blueprint starts from
 
-**Zero tests have been executed.** No test file exists in this repository for any FYNX feature, because no
-implementation exists. The Phase 0 branches contain no test suite and no CI job that runs one — the only workflow
-job validates governance documents.
+**Zero Phase 1 product-acceptance assertions have been executed.** This is not a claim that the repository
+contains no tests. Phase 0 has a separate, limited technical POC with NestJS/backend tests, PostgreSQL/Redis
+integration tests, and Expo/Flutter task-lab checks. Its successful GitHub Actions run
+[47707759246](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707759246)
+ran selected transaction/idempotency, messaging/outbox/reconnect, ledger-integrity, queue-recovery and
+framework-lab checks. The preceding historical run [47705825400](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47705825400)
+failed; the later run passed. The POC results are separately inventoried in
+`P1-005-D` §§2–5 and do not constitute acceptance of the 81 Phase 1 feature journeys or close the 89
+tracked Phase 1 acceptance entries.
 
-That has one consequence for this document: it specifies **what must be proven and how**, not what has been
-proven. Every test below is `NOT RUN`. Any report that implies otherwise would be false.
+This blueprint specifies **what the full product must prove and how**. Every product-acceptance assertion
+specified here remains `NOT RUN` unless a Phase 1 test ID has its own linked evidence. POC and
+documentation-validator successes must never be reported as product acceptance passes.
 
 ---
 
@@ -145,7 +152,8 @@ Examples: `MSG-001-03`, `SEC-T03-b`, `CMP-003-05`.
   order IDOR variant of `SEC-T03-a`).
 
 Counts specified in P1-007-A: **81 feature test groups**, **16 threat test groups**, **38 route acceptance tests**
-from P1-003. Total specified assertions exceed 430. Executed: **0**.
+from P1-003. Total specified Phase 1 product-acceptance assertions exceed 430. Executed against the
+Phase 1 acceptance suite: **0**. The separate Phase 0 POC test results are not included in this count.
 
 ---
 
@@ -158,11 +166,13 @@ from P1-003. Total specified assertions exceed 430. Executed: **0**.
 | Staging | Real managed PostgreSQL + Redis | Sandbox credentials | Pre-release verification, migrations against realistic data |
 | Production | Real | Real | Smoke checks and monitoring only, never destructive tests |
 
-**The CI service-container requirement is the concrete infrastructure need for Phase 2.** It does not exist in
-the current workflow, which provisions no services at all. Phase 2 cannot claim a passing database test until
-the workflow provides PostgreSQL and Redis service containers and runs the suite against them. This is stated as
-a prerequisite, not as a task the executor may quietly perform by weakening governance — modifying the workflow
-requires the Project Lead's approval, which is OD-57.
+**The Phase 1 `appjet` workflow currently provisions no PostgreSQL or Redis services**; it runs the
+governance/blueprint validator only. A separate Phase 0 POC workflow did provision PostgreSQL 17.6 and
+Redis 8.2.1 and passed selected backend integration scenarios (P1-005-D §4; run 47707759246). That
+proves the service-container pattern and selected POC behaviours, not that the Phase 1 acceptance suite
+has been implemented or run. Phase 2 database tests must run in an explicitly configured CI environment
+against real service containers. The Phase 1 workflow modification/approval requirement remains OD-57;
+do not infer approval from the separate POC workflow.
 
 ### 5.1 Test data
 
@@ -250,7 +260,8 @@ recommendation to the Project Lead, not a self-granted authorization.
 6. Eight release gates that block shipping on failure. ✅
 7. Phase 2 entry criteria stated as a recommendation, with the workflow approval (OD-57) recorded as the Lead's
    decision. ✅
-8. No test claimed as executed. Total specified assertions > 430; executed = 0. ✅
+8. No Phase 1 product-acceptance test claimed as executed. Total specified assertions > 430; Phase 1
+   acceptance assertions executed = 0. Separate Phase 0 POC test results are cited but not substituted. ✅
 
 ---
 
@@ -270,9 +281,14 @@ reported as a higher one:
 | E5 — Device journey | The journey works on real hardware | Scale, abuse resistance or production readiness |
 | E6 — Production readiness | Approved scope, controls, monitoring and owner sign-off | Nothing further |
 
-Current evidence state: **E0 only.** Every assertion in this blueprint is specified and NOT RUN.
-E3 is currently unreachable because the CI workflow provisions no PostgreSQL or Redis service
-containers (`OD-57`). E4 and E5 are unreachable in this environment: AppJet does not compile or
-package native Android/iOS applications and cannot run device tests, so any native build or device
-claim would be unsupported. Where the plan asks for native and device verification, the honest state
-is **NOT RUN**, not PASS.
+For the **Phase 1 product-acceptance assertions in this blueprint**, no linked implementation test has
+executed: these assertions remain `NOT RUN`. This is not an E0-only statement about the entire repository.
+Phase 0 produced selected E1/E2/E3 evidence for backend and framework POC scenarios; see
+`P1-005-D` §§2–5 and the exact successful run 47707759246. That evidence is bounded to those POC
+scenarios and does not prove the full Phase 1 release criteria.
+
+E3 has therefore been demonstrated for selected Phase 0 POC integration tests, but the Phase 1
+`appjet` workflow still provisions no PostgreSQL/Redis service containers and runs no product suite
+(`OD-57`). E4 and E5 remain unachieved: AppJet does not compile/package the native applications or
+run physical-device journeys. No native build or device success is implied; those criteria remain
+`NOT RUN`, not PASS.

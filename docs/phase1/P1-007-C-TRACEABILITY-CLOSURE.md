@@ -45,7 +45,7 @@ The canonical plan requires five states. Measured counts across `P1-007-A`:
 |---|---|---|
 | **EXECUTED** | **3** | Repository-level validation entries only; no product/runtime acceptance test has run |
 | **SPECIFIED** | **54** | Test defined, never run |
-| **BLOCKED** | **32** | Cannot run until an external prerequisite exists (no database, no queue, no app code) |
+| **BLOCKED** | **32** | Cannot run as Phase 1 product acceptance: the integrated Phase 1 product runtime and its full test surfaces are absent; separate Phase 0 POC services cover only selected scenarios |
 | **NOT RUN** | **0** | All three repository-level checks now have exact-commit CI evidence |
 | **WAIVED** | **0** | Nothing has been waived — no criterion was dropped to produce a green result |
 
@@ -53,9 +53,14 @@ The canonical plan requires five states. Measured counts across `P1-007-A`:
 
 ### 3.1 Why 32 are BLOCKED rather than NOT RUN
 
-They require runtime surfaces this repository does not contain: a real PostgreSQL instance for constraint and
-concurrency behaviour, a queue for outbox/worker recovery, webhook signature fixtures, and an application to
-exercise. Marking them NOT RUN would understate the obstacle; marking them SPECIFIED would overstate readiness.
+They require the Phase 1 integrated product runtime and acceptance harness, including real PostgreSQL
+transactions, queue/worker integration, provider webhook fixtures and the actual application journeys.
+A separate Phase 0 POC workflow did provision PostgreSQL 17.6 and Redis 8.2.1 and ran selected backend
+checks (including transactional/idempotency, messaging/outbox/reconnect, ledger integrity and queue-recovery
+scenarios); see `P1-005-D` §4 and run
+[47707759246](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707759246).
+Those POC tests do not implement or verify the complete Phase 1 product acceptance suite. Thus these
+32 entries remain BLOCKED as Phase 1 acceptance tests, not because no database/queue experiment ever ran.
 
 ### 3.2 Repository-level checks now executed
 
@@ -67,17 +72,17 @@ The three repository-level checks are now executed on the exact `appjet` commit 
 
 | Acceptance area | Test defined | Reason it cannot run in Phase 1 |
 |---|---|---|
-| Identity, session, resource authorization | Yes | No API or session store exists |
-| Messaging persistence, idempotency, ordering | Yes | No database, no queue |
-| Inventory consistency under concurrency | Yes | Requires real PostgreSQL with concurrent transactions |
-| Ledger invariants and financial integrity | Yes | Gated capability; no ledger implementation permitted |
-| Webhook signature, duplicate and out-of-order events | Yes | Requires provider fixtures and a receiver |
-| Worker recovery and outbox processing | Yes | Requires queue and worker |
-| Marketplace buyer/seller journeys | Yes | No client or server implementation |
-| Accessibility and screen-reader behaviour | Yes | No rendered UI |
-| Visual/design conformance | Yes | No rendered UI |
-| Localisation (Hausa/Igbo/Yoruba expansion) | Yes | No rendered UI |
-| Security controls (authz matrix, rate limits, secret handling) | Yes | No implementation to exercise |
+| Identity, session, resource authorization | Yes | Phase 1 integrated identity/API/session journeys are not implemented; the Phase 0 POC covers selected auth controls only |
+| Messaging persistence, idempotency, ordering | Yes | Full Phase 1 messaging journey is not implemented; the Phase 0 POC tested selected persistence/outbox/reconnect paths |
+| Inventory consistency under concurrency | Yes | Phase 0 POC tested selected PostgreSQL transactional/idempotency cases; full Release 1 catalogue/order integration is not implemented |
+| Ledger invariants and financial integrity | Yes | Phase 0 POC tested selected double-entry integrity; production wallet/ledger remains gated and unimplemented |
+| Webhook signature, duplicate and out-of-order events | Yes | No Phase 1 provider webhook receiver and signed provider fixtures |
+| Worker recovery and outbox processing | Yes | Phase 0 POC tested selected queue retry/recovery; full Phase 1 worker integration and acceptance suite are not implemented |
+| Marketplace buyer/seller journeys | Yes | No integrated Phase 1 client/server journey; the browser preview is a static five-tab reference |
+| Accessibility and screen-reader behaviour | Yes | Static preview exists; no native production UI or manual screen-reader verification |
+| Visual/design conformance | Yes | Five tab surfaces have static screenshots; all 59 screens and critical journeys lack rendered acceptance evidence |
+| Localisation (Hausa/Igbo/Yoruba expansion) | Yes | No integrated localized product UI or locale acceptance run |
+| Security controls (authz matrix, rate limits, secret handling) | Yes | Selected POC auth/security tests exist; full Phase 1 route-level controls and operational safeguards are not implemented |
 
 **No mandatory acceptance criterion is silently untested.** Each has a defined test or a stated reason.
 
@@ -87,7 +92,7 @@ The three repository-level checks are now executed on the exact `appjet` commit 
 
 | Check | Result |
 |---|---|
-| Governance and Phase 1 validator (GitHub Actions) | **PASS** — 61 checks passed, 0 failed; foundation step also checked 14 required documents and 81 feature IDs on `a3c24cd4056fb3fe010504a328aa5e7ebf6bd05e` |
+| Governance and Phase 1 validator (GitHub Actions) | **PASS** — 61 checks passed, 0 failed; foundation step also checked 14 required documents and 81 feature IDs on `8bbc7a4dd894def6ee33f1705684039bad625b07` |
 | Conflict-marker scan across the repository | **PASS** — 0 files |
 | Relative-link resolution in `docs/phase1` | **PASS** — 39 links, 0 broken |
 | Feature coverage arithmetic (register vs matrix) | **PASS** — 81 = 81, no duplicates, no missing |
@@ -95,7 +100,8 @@ The three repository-level checks are now executed on the exact `appjet` commit 
 | Stale route-count claims ("92 routes") | **PASS** — 0 remaining |
 
 These are **document-integrity checks**. They prove internal consistency, not product correctness, and they are
-not a substitute for the 32 blocked tests.
+not a substitute for the 32 blocked Phase 1 acceptance tests. Phase 0's separate selected POC test runs are
+reported independently in `P1-005-D`; their evidence is not silently transferred to these test IDs.
 
 ---
 
@@ -121,10 +127,10 @@ python3 -c "count unique route IDs in P1-003 §4"
 
 The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scripts/phase1_validate.py` after fetching the Phase 0 evidence refs required for commit-SHA verification.
 
-- **Run:** [48380745280](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380745280)
-- **Branch / SHA:** `appjet` / `a3c24cd4056fb3fe010504a328aa5e7ebf6bd05e`
+- **Run:** [48387701544](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48387701544)
+- **Branch / SHA:** `appjet` / `8bbc7a4dd894def6ee33f1705684039bad625b07`
 - **Conclusion:** SUCCESS
-- **Results:** 59 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
+- **Results:** 61 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
 
 This is document-integrity and traceability evidence only. It does not execute the 54 specified product tests or unblock the 32 runtime-dependent tests.
 
