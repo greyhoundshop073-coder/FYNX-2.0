@@ -231,10 +231,10 @@ purchase action while DEC-020 gating stands.
 | Per-screen role/auth, actions, data source, a11y and Back for all 59 | DONE — `P1-004-D`, machine-checked | — |
 | Universal requirements binding on every screen | DONE (§2) | — |
 | Contrast verified by computation | DONE (§3), 2 defects corrected | — |
-| **Rendered preview of the design system** | **NOT PRODUCED** | Authorise a narrow design preview build |
+| **Static browser preview** | **PARTIAL — 5 primary tab surfaces rendered at 390×844 and 1440×1000; 10 screenshots archived** | Full native/59-screen journey rendering and Project Owner visual review |
+| **Native 59-screen rendering** | **NOT PRODUCED** | Approved native preview build and critical-journey review |
 | **Tokens measured on hardware** | **NOT MEASURED** | Authorise device pass on OPPO A5 CPH2727 |
 | **Dark theme** | **NOT APPROVED (OD-39)** | Project Owner decision |
 | **Screen-reader pass** | **NOT RUN** | Requires rendered UI |
 
-P1-004 is therefore **PARTIAL** and stays PARTIAL. It cannot be closed by writing more prose; it needs
-artefacts that Phase 1 restrictions currently forbid.
+P1-004 is therefore **PARTIAL**. The isolated static preview is evidence for five tab-level surfaces only; it is not the 59-screen native product, a screen-reader pass or device validation. Remaining closure requires full critical-journey visual review, hardware measurement and the Owner decision on dark theme.

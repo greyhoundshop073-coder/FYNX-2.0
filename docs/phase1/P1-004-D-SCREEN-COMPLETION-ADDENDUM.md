@@ -16,9 +16,7 @@ two ever conflict, the inline block in P1-004-B wins and this file is corrected.
 and are not restated per screen. All interactive targets are 48dp minimum; all text scales to
 200% without loss of function; no state is conveyed by colour alone.
 
-**Honesty boundary.** These are written specifications. No screen has been rendered, measured,
-screenshot or device-tested. The OPPO A5 CPH2727 remains an untested target. Values that require
-device measurement are marked PROVISIONAL in P1-004-A and are not asserted here.
+**Honesty boundary.** The 59 normative screen specifications remain written specifications. A separate static browser prototype now renders five tab-level surfaces (Home, Discover, Create, Messages and Me) at 390×844 and 1440×1000; ten screenshots and automated smoke-test evidence are recorded in `P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`. This is not a rendering of all 59 screens, not a native app build and not a human visual/accessibility review. The OPPO A5 CPH2727 remains an untested hardware target. Values requiring device measurement remain PROVISIONAL in P1-004-A.
 
 ## 1. Authentication and onboarding
 

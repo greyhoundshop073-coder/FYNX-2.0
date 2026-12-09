@@ -74,6 +74,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | [`P1-004-A-DESIGN-SYSTEM.md`](P1-004-A-DESIGN-SYSTEM.md) | Semantic tokens, typography, spacing, elevation, component rules, all interaction states, motion, light/dark policy, accessibility |
 | [`P1-004-B-SCREEN-SPECIFICATIONS.md`](P1-004-B-SCREEN-SPECIFICATIONS.md) | 59 screen specifications with section order, actions, states, layout bands, focus order |
 | [`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`](P1-004-D-SCREEN-COMPLETION-ADDENDUM.md) | Normative completion of all 59 screens: role/auth, actions, data source, accessibility obligations, Back behaviour |
+| [`P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`](P1-004-E-RENDERED-PREVIEW-EVIDENCE.md) | Isolated static preview branch, Playwright smoke checks and 10 screenshot artefacts (five tabs × two viewports) |
 | [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) | Design-system reconciliation: computed contrast findings, universal requirements U-1…U-10, 59-row class matrix |
 
 ### P1-005 — Architecture decisions and technical contracts
@@ -94,7 +95,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 ### P1-007 — Traceability and test blueprint
 | Document | Contents |
 |---|---|
-| [`P1-007-A-TRACEABILITY-MATRIX.md`](P1-007-A-TRACEABILITY-MATRIX.md) | Full requirement→feature→route→API→owner→control→test chain for all 81 IDs; 143 routes with zero orphans; 16 threats mapped; 7 exposed gaps |
+| [`P1-007-A-TRACEABILITY-MATRIX.md`](P1-007-A-TRACEABILITY-MATRIX.md) | Full requirement→feature→canonical route→API→owner→control→test chain for all 81 IDs; 143 routes, 142 feature-owned plus the documented `SHR-001` exception; 16 threats mapped; 7 exposed gaps |
 | [`P1-007-B-TEST-BLUEPRINT.md`](P1-007-B-TEST-BLUEPRINT.md) | Nine test layers, five-status vocabulary, real PostgreSQL/Redis mandate, evidence requirements, 8 release gates, Phase 2 entry criteria |
 | [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md) | Traceability closure: five-state test separation, 142-of-143 route correction, exposed gaps |
 
@@ -112,16 +113,13 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | P1-001 | Final product scope and Release 1 matrix | DONE — awaiting Project Lead review |
 | P1-002 | Feature-by-feature buildable specifications | DONE — all 81 IDs specified |
 | P1-003 | Final route and navigation contract | DONE — 143 routes, 38 acceptance tests specified |
-| P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + 59 screen specifications written; tokens are PROVISIONAL/UNMEASURED and no rendered preview or device validation exists. All 59 screens are normatively completed in [`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`](P1-004-D-SCREEN-COMPLETION-ADDENDUM.md); reconciliation in [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) |
+| P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + all 59 screen specifications complete; a separate static preview renders five tab surfaces with 10 screenshot artefacts, but no 59-screen native rendering, OPPO A5 measurement, screen-reader pass or dark-theme approval exists. See [`P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`](P1-004-E-RENDERED-PREVIEW-EVIDENCE.md). |
 | P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API and event contracts present. The **module dependency map is now present** ([`P1-005-D`](P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md) §8, closing OD-A5) and Phase 0 evidence has been retrieved from eight branches, but **11 of 14 ADRs still lack full evidence** (6 unsupported, 5 partial); ADR-001 mobile framework remains evidence-gated and ADR-002's proposed Fastify/Drizzle stack is not validated by the NestJS POC. Reconciliation: [`P1-005-C`](P1-005-C-ARCHITECTURE-RECONCILIATION.md) |
 | P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |
-| P1-007 | Full traceability and test blueprint | **PARTIAL** — 81 IDs traceable; 143 routes (142 feature-owned plus documented `SHR-001` exception); 53 CI validator checks passed on `ed4642a`; 0 product acceptance assertions executed. Reconciliation: [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md) |
+| P1-007 | Full traceability and test blueprint | **PARTIAL** — 81/81 feature rows complete; all referenced routes resolve and agree with ownership; 143 routes (142 feature-owned plus documented `SHR-001` exception); 59 CI validator checks passed on `b626a63`; 0 product acceptance assertions executed. Reconciliation: [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md) |
 | P1-008 | Project Owner blueprint review pack | DONE — awaiting Project Lead review and Project Owner decision |
 
-**Phase 1 documentation is substantially complete: five tasks are DONE and three are
-PARTIAL. Phase 1 is not accepted, and Phase 2 is not authorised.** No application
-code exists, no product test has been executed, and no rendered UI or device
-verification has been performed. The three PARTIAL tasks are partial for **evidence**
+**Phase 1 documentation is substantially complete: five tasks are DONE and three are PARTIAL. Phase 1 is not accepted, and Phase 2 is not authorised.** No production application code or product runtime test exists. A static browser prototype of five primary tab surfaces has been rendered and smoke-tested; it is not a 59-screen native implementation. No OPPO A5 hardware validation or screen-reader pass has been performed. The three PARTIAL tasks are partial for **evidence**
 reasons, not for missing documents — each requires an artefact Phase 1 restrictions
 forbid or an environment this repository does not provide.
 
@@ -242,15 +240,8 @@ checks passed: 53   failed: 0
 Phase 1 blueprint validation passed.
 ```
 
-The validator executes 53 document and consistency assertions: feature-ID coverage (81/81), the route registry
-total (143), the ADR count and evidence score (14 ADRs at 4 supported / 4 partial / 6 not supported), the threat
-count (16), screen-addendum coverage (59 screens), the six forbidden module edges checked individually, module
-dependency agreement with `P1-005-D` §8.2, phase-state consistency, relative-link resolution, conflict markers,
-stale route counts, and agreement between this README, the handover report and the ADR data.
+The validator executes 59 document and consistency assertions: 81/81 feature-ID coverage; 81 complete traceability rows; canonical route-reference resolution and route-owner agreement; 143 route IDs with complete metadata and 142/143 feature ownership; 59 screen specifications and addendum rows; 14 ADRs at 3 supported / 5 partial / 6 not supported; 16 threats; all 15 module dependencies and 32 forbidden edges; phase-state consistency; relative-link resolution; conflict markers; stale route counts; and agreement between this README, the handover report and ADR data.
 
-It is **not** a product test. No product code exists in Phase 1, so nothing here proves runtime behaviour; every
-test in `P1-007` remains SPECIFIED and NOT RUN.
+It is **not** a product test. No product code exists in Phase 1, so nothing here proves runtime behaviour. Three repository/document checks are EXECUTED; the 54 specified and 32 blocked product/runtime acceptance entries remain unexecuted.
 
-**CI:** no GitHub Actions run exists for this HEAD. `gh workflow run fynx-foundation.yml --ref appjet` fails with
-`You are not logged into any GitHub hosts.` (exit 1), and the workflow triggers on `main` only. No CI result is
-claimed.
+**CI:** [Run 48377618112](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48377618112) completed SUCCESS on `appjet` at `b626a635185c385ff25e9f5e617cde2208dafc98`: 59 validator checks passed, 0 failed; foundation check passed (14 required documents and 81 feature IDs).
