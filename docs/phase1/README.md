@@ -149,16 +149,7 @@ feature. Both remain in the register and are traceable.
 
 ---
 
-**G-06 — CLOSED.** The ADR evidence score was stated as "3 supported, 5 partially supported, 6 not supported"
-while the table it summarised held 4/4/6. Corrected in `P1-005-D` §7 and in the handover §3.4. The Phase 1
-validator now recomputes the score from the table and fails if any stated figure disagrees, so the miscount cannot
-return unnoticed.
-
-**G-07 — OPEN (Owner decision).** Five architecture experiments exist on no branch at all: media upload/storage
-(ADR-008), search/queue/notification (ADR-009), migration and backup (ADR-011), secrets and environments
-(ADR-012) and observability (ADR-013). They are Phase 2 entry work; writing more specification cannot close them.
-
-## 6. Validation
+## 5. Recorded gaps and discrepancies
 
 These are observed facts about the repository at the start of Phase 1. They are
 reported, not silently repaired.
@@ -200,6 +191,15 @@ branch selector to `phase1/blueprint-execution` and request a re-sync.
 now states the five-tab shell (`Home | Discover | Create | Messages | Me`) is **locked** under `DEC-010` and
 points to the 143-route registry.
 
+**G-08 — CLOSED.** The ADR evidence score was stated as "3 supported, 5 partially supported, 6 not supported"
+while the table it summarised held **4/4/6**. Corrected in `P1-005-D` §7 and in the handover §3.4. The validator
+now recomputes the score from that table and fails if any stated figure disagrees, so a miscount cannot return
+unnoticed.
+
+**G-09 — OPEN (Owner decision).** Five architecture experiments exist on no branch at all: media upload and
+storage (ADR-008), search/queue/notification (ADR-009), migration and backup (ADR-011), secrets and environments
+(ADR-012) and observability (ADR-013). They are Phase 2 entry work; more specification cannot close them.
+
 ---
 
 ## 6. Phase 1 restrictions honoured
@@ -229,3 +229,28 @@ points to the 143-route registry.
 - [`docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`](../FYNX_COMPLIANCE_AND_PLATFORM_RULES.md) — compliance rules
 - [`docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md`](../FYNX_ENGINEERING_AND_DELIVERY_RULES.md) — delivery gates
 - [`docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md`](../FYNX_UI_NAVIGATION_INTERACTION_RULES.md) — UI contract
+
+---
+
+## 8. Validation
+
+Run against the delivered tree:
+
+```
+python3 scripts/phase1_validate.py
+checks passed: 53   failed: 0
+Phase 1 blueprint validation passed.
+```
+
+The validator executes 53 document and consistency assertions: feature-ID coverage (81/81), the route registry
+total (143), the ADR count and evidence score (14 ADRs at 4 supported / 4 partial / 6 not supported), the threat
+count (16), screen-addendum coverage (59 screens), the six forbidden module edges checked individually, module
+dependency agreement with `P1-005-D` §8.2, phase-state consistency, relative-link resolution, conflict markers,
+stale route counts, and agreement between this README, the handover report and the ADR data.
+
+It is **not** a product test. No product code exists in Phase 1, so nothing here proves runtime behaviour; every
+test in `P1-007` remains SPECIFIED and NOT RUN.
+
+**CI:** no GitHub Actions run exists for this HEAD. `gh workflow run fynx-foundation.yml --ref appjet` fails with
+`You are not logged into any GitHub hosts.` (exit 1), and the workflow triggers on `main` only. No CI result is
+claimed.
