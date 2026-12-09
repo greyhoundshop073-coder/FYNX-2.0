@@ -382,3 +382,35 @@ Project Lead remediation has been committed to the existing selective integratio
 **Acceptance boundary:** push CI now verifies both corrections on the candidate head: the new migration integration step and the acting-identity regression suite both passed in run #102. PR-event run #103 is retained as a second exact-head confirmation while it completes. The fixes are CI-verified for this synthetic POC scope; specialist owner review and overall P0-005 acceptance remain separate. The POC candidate remains isolated and unmerged.
 
 Other P0-005 residuals remain unchanged: real WebSocket subscription lifecycle, external push delivery, complete payment-to-order/ledger effects and production operational guarantees are not implemented by these changes. No real payment or production integration is authorised.
+
+
+---
+
+## 17. P0-004 mobile-to-backend integration progress — 2026-12-09
+
+The Project Lead has authorised autonomous day-to-day execution of the remaining Phase 0 work. Routine engineering and coordination steps should proceed without waiting for a separate approval at every step; DEC-025 isolation and production/financial safeguards remain in force.
+
+### TASK-01 and TASK-03 Expo vertical slice
+
+The existing Expo POC harness now has an initial real API-connected slice against the existing synthetic NestJS/PostgreSQL backend:
+
+| Change | Commit | Scope |
+|---|---|---|
+| Add typed authenticated profile API client | `33feb3183f7073975877a1bfd71a030eb412dbe4` | GET/PATCH `/poc/profile/me`, bearer header, structured API errors, request ID, response validation |
+| Connect TASK-03 profile load/save controls | `d3b4f5ea82360e34a85b786c240ddb3a31fd82ed` | Loads and saves through backend; updates authoritative UI state only after server response/read-back |
+| Add setup and safe network guidance | `2d1cd296bbda4784d8157ad3a80f5d667874fe5b` | Android emulator, iOS simulator and guarded physical-device connection notes |
+| Correct URL validation regex found by CI | `3ecc461f870f7534cc0bc8e5cc10b7b891d82fca` | Initial Run #305 exposed TypeScript parse errors; corrected source now passes Expo typecheck and Android JS export |
+| Exercise Expo API client against live NestJS/PostgreSQL test server | `6f6e923caa7a38434ec7b9b8ab9a649d41b578a8` | Extends existing TASK-03 integration suite with authenticated GET/PATCH/GET persistence and expired-token 401 checks |
+| Add real TASK-01 synthetic session validation control | `2e0080b99ffc81f2bc246da047a47c638d25484f` | Validates configured synthetic bearer token against backend; local session simulations are relabelled explicitly |
+
+The bearer token is entered in the POC UI and held in memory only; it is not persisted or logged. This is not production login, secure token storage, or a final authentication UX.
+
+### Exact-head CI status
+
+- Expo push Run #311 / `48232837626` and PR-event Run #312 / `48232845423` include the current TASK-01/TASK-03 client changes. Their Expo jobs completed SUCCESS, including TypeScript typecheck and Android JavaScript bundle export. Native Android/iOS build jobs were skipped by the normal PR-event workflow condition and are not claimed as new native proof.
+- Backend push Run #108 / `48232702409` and PR-event Run #110 / `48232845427` were triggered for the client integration regression additions. The TASK-03 PostgreSQL profile integration step is part of these runs; Run #110 was still in progress when this section was prepared. No pass is claimed for the new cross-layer client test until that step completes.
+- The earlier Expo Run #305 / `48232437378` failed at typecheck because the first URL-regex edit was incorrectly escaped. The defect was fixed in commit `3ecc461f870f7534cc0bc8e5cc10b7b891d82fca`; current-head Expo typecheck and export are green in Runs #311/#312.
+
+### Acceptance boundary
+
+TASK-01/TASK-03 are now **API-connected in the Expo POC source**, with Expo typecheck/export verified. The cross-layer Jest test remains CI-pending at the time of this entry. Physical-device execution, screenshot evidence, secure production authentication, and equivalent Flutter API integration remain open. TASK-04 onward remains local/mock or server-contract-only until separately integrated and tested. This does not close P0-004 or P0-009, and does not authorise production work.
