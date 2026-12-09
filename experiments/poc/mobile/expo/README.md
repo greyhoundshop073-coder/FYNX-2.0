@@ -49,3 +49,13 @@ The shared POC API address and synthetic token fields in TASK-03 are reused by:
 - **TASK-06:** authenticated text-message send, idempotent replay and conversation history read are now wired to the existing PostgreSQL-backed HTTP messaging API. Product context is passed as the canonical `PRODUCT-A` reference when the product enquiry context is selected.
 
 TASK-06 is still partial: this client slice does not implement WebSocket/live delivery, read receipts, typing/presence, offline outbox synchronization, attachments, voice/video, or reconnect/resubscription lifecycle. The existing local offline queue controls remain clearly marked as local mock behavior.
+
+
+## Further API-connected journeys
+
+- **TASK-04:** register, complete and read back synthetic media metadata. This is deliberately not described as an upload: no file bytes are transferred, no object-storage bucket is written, and no media processing occurs.
+- **TASK-08:** list server-authorized personal/shop identities, select personal or SHOP-A identity, and read owner-only settings. The server derives the actor and role from the session/membership; client role claims are not trusted.
+- **TASK-09:** load canonical PRODUCT-A detail and its authoritative variants, prices and stock from the marketplace API. The guarded demo seed creates the synthetic listing and shop membership needed for the product-context chat.
+- **TASK-11:** read an owner-shared private resource, run the subscription authorization check, and revoke USER-A's viewer grant using the USER-B owner token. The subscription endpoint explicitly reports `authorization-check-only`; it does not open a WebSocket or close a live connection.
+
+For TASK-11 revocation testing, enter `demo-token-user-b` in the shared token field to revoke USER-A's grant, then switch back to `demo-token-user-a` and attempt the resource read again. Expect a server denial after revocation.
