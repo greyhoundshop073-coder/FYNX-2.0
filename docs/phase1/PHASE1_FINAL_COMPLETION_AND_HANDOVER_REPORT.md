@@ -3,7 +3,7 @@
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Branch:** `appjet` (actual workspace checkout — see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Last CI-verified SHA:** `a3345ccb51aeebc185e59f3436b8c56131abfa62` (see §9; final handover refresh commit is reported separately)
+**Last CI-verified SHA:** `a3c24cd4056fb3fe010504a328aa5e7ebf6bd05e` (see §9; final handover refresh commit is reported separately)
 **Prepared by:** Phase 1 Completion Lead (ChatGPT)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
@@ -136,7 +136,7 @@ Run against the delivered tree on `appjet`.
 | 8 | contrast computation over the real palette (12 pairs, WCAG 2.2 formula) | 10 PASS, **2 FAIL** → both corrected (§3.2 B1, B2) | 0 |
 | 9 | `gh auth status` | `You are not logged into any GitHub hosts.` | **1** |
 | 10 | `gh workflow run fynx-foundation.yml --ref appjet` | `You are not logged into any GitHub hosts. To log in, run: gh auth login` | **1** |
-| 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator) | round 1: `checks passed: 32   failed: 0`; **round 2, delivered tree: `checks passed: 59   failed: 0`** — `Phase 1 blueprint validation passed.` | **0** |
+| 11 | `python3 scripts/phase1_validate.py` (Phase 1 blueprint validator) | round 1: `checks passed: 32   failed: 0`; **round 2, delivered tree: `checks passed: 61   failed: 0`** — `Phase 1 blueprint validation passed.` | **0** |
 | 12 | same validator, run against the tree **before** this round's corrections (revision 90) | `checks passed: 47   failed: 5` | **1** |
 | 13 | ADR evidence score recomputed from the `P1-005-D` §7 table | table: 3 supported / 5 partial / 6 not supported; ADR-002 is partial because the NestJS POC does not validate Fastify/Drizzle | 0 |
 
@@ -162,7 +162,7 @@ table, and it survived a passing round-1 validation because no check compared th
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-Run [48380532875](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380532875) completed **SUCCESS** on `appjet` at `a3345ccb51aeebc185e59f3436b8c56131abfa62`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **59 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
+Run [48380745280](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380745280) completed **SUCCESS** on `appjet` at `a3c24cd4056fb3fe010504a328aa5e7ebf6bd05e`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **61 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
 
 ---
 
@@ -213,9 +213,9 @@ documentation, and they cannot be closed by further writing.
 | Repository | `greyhoundshop073-coder/FYNX-2.0` |
 | **Primary delivery branch** | `appjet` |
 | Starting SHA | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Last CI-verified HEAD at this report revision** | `a3345ccb51aeebc185e59f3436b8c56131abfa62` |
+| **Last CI-verified HEAD at this report revision** | `a3c24cd4056fb3fe010504a328aa5e7ebf6bd05e` |
 | Commit range | `03a76e2..a3345cc` — 46 commits ahead, 0 behind |
-| Latest recorded Phase 1 CI | [Run 48380532875](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380532875) — SUCCESS, 59 passed, 0 failed |
+| Latest recorded Phase 1 CI | [Run 48380745280](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380745280) — SUCCESS, 59 passed, 0 failed |
 | Visual evidence branch | `phase1/visual-preview-evidence` at `d3bad33e7014389bce2d570756ed369e8f20f6b3` |
 | Visual screenshot run | [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298) — SUCCESS, 10 PNG screenshots |
 | Merge/deployment | No merge to `main`; no production deployment; Phase 2 not authorised |

@@ -239,7 +239,7 @@ lists and the P1-004-A budget.
 
 ### ADR-002 — Backend framework and modular boundaries
 
-**Status:** PROPOSED — EVIDENCE-GATED (`P1-005-D` §7 records the evidence as SUPPORTED; approval is a Lead/Owner
+**Status:** PROPOSED — EVIDENCE-GATED (`P1-005-D` §7 records the evidence as PARTIALLY SUPPORTED; approval is a Lead/Owner
 act this document does not perform)
 
 **Decision.** **Node.js 24 LTS + TypeScript**, HTTP via **Fastify**, validation via **Zod**, ORM/query layer via

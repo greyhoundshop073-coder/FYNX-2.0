@@ -157,16 +157,13 @@ Phase 0/Phase 1 state evidenced only by the assignment. Re-verified directly aga
 `DEC-040` are present, with `DEC-040` recording the Phase 0 exit (approved 2026-12-09). The phase state is now
 evidenced by the Decision Log itself. No decision text was authored by AppJet.
 
-**G-02 — Canonical Phase 1 plan document not found.** The assignment names
-`docs/research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md` as the
-canonical execution guide. No such file exists on `main`, on `appjet`, or on
-`project-lead/phase1-blueprint-planning`. Only
-`docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md` and
-`docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md` exist under `docs/research/`.
-Phase 1 was therefore executed against the assignment text plus the existing
-governance documents. AppJet has **not** created a competing Phase 1 plan document.
-If the Project Lead holds that plan outside the repository, it should be committed and
-this execution reconciled against it.
+**G-02 — CLOSED.** The canonical Phase 1 execution guide is now present at
+[`docs/research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md`](../research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md)
+on both `appjet` and `main`. It was absent from the original AppJet baseline, as recorded
+historically in `APPJET_EXECUTION_RECONCILIATION_REPORT.md` §B, but was later merged with the
+canonical `main` corpus. The earlier statement that the file does not exist on `main` or
+`appjet` is superseded. This closes the plan-location discrepancy; it does not imply Project
+Owner approval, Phase 1 acceptance or Phase 2 authorization.
 
 **G-03 — Stale phase status in canonical documents.** `docs/FYNX_ROADMAP.md` records
 Phase 0 as `IN_PROGRESS` and Phase 1 as `NOT_STARTED`. This contradicts the active
@@ -231,12 +228,12 @@ Run against the delivered tree:
 
 ```
 python3 scripts/phase1_validate.py
-checks passed: 59   failed: 0
+checks passed: 61   failed: 0
 Phase 1 blueprint validation passed.
 ```
 
-The validator executes 59 document and consistency assertions: 81/81 feature-ID coverage; 81 complete traceability rows; canonical route-reference resolution and route-owner agreement; 143 route IDs with complete metadata and 142/143 feature ownership; 59 screen specifications and addendum rows; 14 ADRs at 3 supported / 5 partial / 6 not supported; 16 threats; all 15 module dependencies and 32 forbidden edges; phase-state consistency; relative-link resolution; conflict markers; stale route counts; and agreement between this README, the handover report and ADR data.
+The validator executes 61 document and consistency assertions: 81/81 feature-ID coverage; 81 complete traceability rows; canonical route-reference resolution and route-owner agreement; 143 route IDs with complete metadata and 142/143 feature ownership; 59 screen specifications and addendum rows; 14 ADRs at 3 supported / 5 partial / 6 not supported; 16 threats; all 15 module dependencies and 32 forbidden edges; phase-state consistency; relative-link resolution; conflict markers; stale route counts; and agreement between this README, the handover report and ADR data.
 
 It is **not** a product test. No Phase 1 production application code exists, so nothing here proves runtime behaviour; Phase 0 POC code exists on separate evidence branches. Three repository/document checks are EXECUTED; the 54 specified and 32 blocked product/runtime acceptance entries remain unexecuted.
 
-**CI:** [Run 48380532875](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380532875) completed SUCCESS on `appjet` at `a3345ccb51aeebc185e59f3436b8c56131abfa62`: 59 validator checks passed, 0 failed; foundation check passed (14 required documents and 81 feature IDs).
+**CI:** [Run 48380745280](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48380745280) completed SUCCESS on `appjet` at `a3c24cd4056fb3fe010504a328aa5e7ebf6bd05e`: 61 validator checks passed, 0 failed; foundation check passed (14 required documents and 81 feature IDs).

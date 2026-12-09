@@ -7,6 +7,11 @@
 **Date:** 2026-12-09
 **Status:** Reconciliation DONE · P1-001 DONE (re-verified) · P1-002…P1-008 DONE as documents, **not yet re-checked against the canonical Phase 1 plan** (see §G)
 
+**Historical snapshot note (2026-12-09):** This report records the initial reconciliation state.
+The canonical Phase 1 plan and subsequent evidence/CI updates are now indexed in
+`docs/phase1/README.md` and superseding completion details are recorded in
+`PHASE1_FINAL_COMPLETION_AND_HANDOVER_REPORT.md`.
+
 This report answers sections A–E of the Project Lead's review assignment using measured Git
 evidence. Where I was wrong, it says so plainly rather than restating a claim.
 
