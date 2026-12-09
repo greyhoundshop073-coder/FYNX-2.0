@@ -442,3 +442,38 @@ The existing Expo POC now also connects TASK-05 post publication and TASK-07 not
 - Equivalent Flutter API-connected journeys, physical OPPO A5 execution, screenshots, OS accessibility and performance evidence remain open.
 
 This is meaningful P0-004 progress, not P0-004 completion and not Phase 0 exit.
+
+
+---
+
+## 19. P0-004 TASK-06 Expo messaging and runnable synthetic demo fixtures — 2026-12-09
+
+### TASK-06 client integration
+
+The Expo POC now connects authenticated text-message send, idempotent replay and conversation history read to the PostgreSQL-backed HTTP messaging API.
+
+| Change | Commit | Scope |
+|---|---|---|
+| Add typed Expo messaging API client | `81ffc71d96eefe7fa5c8d0007ca765dc9a61e9f3` | Authenticated send/read, canonical conversation id, idempotency payload and structured errors |
+| Connect TASK-06 UI to API | `9632844dafa85de366f689d77f26022a8088ac0e` | Send, replay, load history; merges server messages while keeping local simulation labels distinct |
+| Add cross-layer client tests | `ae0b33aff5131d3f068a62e6fa54847a8b07c20a` | Real NestJS/PostgreSQL test server; message send, idempotent replay, history, non-member 403 and expired-session 401 |
+| Document remaining realtime boundary | `791c3e977e67ff78d7cf51ca0e6e4bd0afb423aa` | HTTP persistence only; no WebSocket, receipts, presence, media or complete offline recovery |
+
+P0-005 backend PR-event Run #122 / `48233838886` completed SUCCESS in both jobs. Its NestJS messaging API test step passed with the Expo client cross-layer tests. The POC push Run #329 / `48233832560` and PR-event Run #330 / `48233838764` also completed SUCCESS for all executed jobs, including Expo typecheck/export, Flutter tests, backend and PostgreSQL/Redis tests.
+
+### Guarded synthetic mobile demo seed
+
+Added an idempotent local POC seed script:
+- Script: `experiments/poc/backend/scripts/seed-mobile-demo.ts`
+- Command: `POC_MODE=true POC_ALLOW_DEMO_SEED=true DATABASE_URL=... npm run seed:mobile-demo`
+- Creates only synthetic `CONVO-A`, USER-A/USER-B membership, SHOP-A owner membership, PRODUCT-A and one synthetic NGN variant.
+- Refuses to run unless both POC flags and a database URL are present.
+- Added the script directory to backend TypeScript checking.
+
+Seed-script/package/tsconfig commits: `3241ba484b02c6bfc9abdc3b7087144c9f7d1a72`, `224174ab1d9e6f82775f529207fca2fae9e68632`, `f66efef0c7df9d132cf360ba56820108440d31d7`; setup documentation commit `7eaf27b39dc95b02e9a350ce9302269cd0108927`.
+
+Current-head POC push Run #337 / `48234253801`: Expo typecheck/export, backend typecheck (including the seed script), Flutter static analysis/widget tests and PostgreSQL/Redis validation all completed SUCCESS. Native Android/iOS build jobs were skipped by workflow conditions. P0-005 PR-event Run #129 / `48234259630` has passed backend and the TASK-03, TASK-04/05/07 steps; its final queue-reliability step was still running when this section was written. Do not claim the overall Run #129 until it completes.
+
+### Acceptance boundary
+
+Expo now has initial API-connected POC slices for TASK-01, TASK-03, TASK-05, TASK-06 and TASK-07. TASK-04 remains partial: actual picker/permissions, binary media transfer, object storage, media processing/preview and upload recovery remain unimplemented. TASK-06 remains partial: live WebSocket delivery, read receipts, typing/presence, attachments/voice/video and full offline reconnect/resubscription are not implemented. Equivalent Flutter API integration and physical OPPO A5 device execution remain open. P0-004 and Phase 0 remain open.
