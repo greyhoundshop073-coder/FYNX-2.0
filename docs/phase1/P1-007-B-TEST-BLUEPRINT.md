@@ -251,3 +251,28 @@ recommendation to the Project Lead, not a self-granted authorization.
 7. Phase 2 entry criteria stated as a recommendation, with the workflow approval (OD-57) recorded as the Lead's
    decision. ✅
 8. No test claimed as executed. Total specified assertions > 430; executed = 0. ✅
+
+---
+
+## Appendix — Evidence classes and their limits
+
+The plan requires evidence rules that distinguish source presence, mock behaviour, CI, native builds,
+device behaviour and production readiness. They are not interchangeable, and no lower class may be
+reported as a higher one:
+
+| Class | What it proves | What it does not prove |
+|---|---|---|
+| E0 — Source presence | The code or document exists | That it runs, or that it is correct |
+| E1 — Unit test | Isolated logic is correct | Integration, persistence or UI behaviour |
+| E2 — Mocked integration | Control flow against a stub | Real provider behaviour, real database constraints |
+| E3 — CI integration | Behaviour against real PostgreSQL/Redis service containers | Native build, device behaviour, production configuration |
+| E4 — Native build | The app compiles and packages for the target platform | Device behaviour or store acceptance |
+| E5 — Device journey | The journey works on real hardware | Scale, abuse resistance or production readiness |
+| E6 — Production readiness | Approved scope, controls, monitoring and owner sign-off | Nothing further |
+
+Current evidence state: **E0 only.** Every assertion in this blueprint is specified and NOT RUN.
+E3 is currently unreachable because the CI workflow provisions no PostgreSQL or Redis service
+containers (`OD-57`). E4 and E5 are unreachable in this environment: AppJet does not compile or
+package native Android/iOS applications and cannot run device tests, so any native build or device
+claim would be unsupported. Where the plan asks for native and device verification, the honest state
+is **NOT RUN**, not PASS.

@@ -352,3 +352,28 @@ rendered for an unimplemented feature, because a toggle that does nothing is a m
 5. Every conflict found in the canonical rules is recorded as an owner decision, not silently resolved. ✅
    (OD-48, OD-49)
 6. No legal, regulatory, provider or store approval is claimed anywhere. ✅
+
+---
+
+## Appendix — Vendor and SDK inventory register (canonical plan P1-006 deliverable)
+
+Every external dependency is listed before adoption, with the data it receives. **No vendor in this
+table is approved**; approval requires the evidence named in the last column.
+
+| Vendor class | Purpose | Data shared | Transfer | Exit strategy | Status |
+|---|---|---|---|---|---|
+| Managed PostgreSQL | Primary datastore | All application data | Region per hosting choice | `pg_dump`/restore into standard PostgreSQL; no proprietary API | PROPOSED |
+| Redis-compatible cache/queue | Cache, rate limits, outbox dispatch | Session keys, counters, job payloads (no long-term personal data) | In-region | Cache is rebuildable; queues drain before cutover | PROPOSED |
+| Object storage + CDN | Media originals, derivatives, delivery | User media, public URLs | Global CDN edges | Copy objects out; URLs reissued under own domain | PROPOSED |
+| Push notification service | Delivery of push | Device tokens, notification payloads (minimised) | Global | Token export, re-register on new provider | PROPOSED |
+| Email delivery | Verification, recovery, receipts | Email address, minimal template data | Global | Standard SMTP/API swap | PROPOSED |
+| SMS OTP provider | Phone verification | Phone number, OTP | Global/regional | Provider-agnostic adapter | PROPOSED (`OD-45`) |
+| Breached-password lookup | Registration/reset screening | k-anonymity prefix only, never the full password | Global | Local deny-list fallback | PROPOSED (`OD-51`) |
+| Crash/error reporting SDK | Diagnostics | Stack traces, device metadata; no message content | Global | Remove SDK; logs remain | PROPOSED (`OD-52`) |
+| Product analytics SDK | Usage analytics | Pseudonymous events per consent state | Global | Remove SDK; server-side events only | PROPOSED (`OD-26`) |
+| AI model provider | Assistant, AI Studio | Only user-submitted content under an explicit consent boundary | Global | Provider-agnostic gateway; prompts are not vendor-specific | BLOCKED (`OD-50`) |
+| Payment provider | Future money movement | Identity, transaction data | Regional | Not adopted | GATED (`LQ-05`) |
+| Translation vendor | Hausa/Igbo/Yoruba copy | UI strings only, no user data | Global | Strings are repository-owned | PROPOSED (`OD-25`) |
+
+Each adoption also requires: permission review (what the SDK can read on device), processor terms,
+retention and deletion terms, security review and a named internal owner.

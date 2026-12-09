@@ -253,3 +253,47 @@ CI would produce test results that cannot be trusted — which is the exact fail
 | 8 | Phase 2 entry plan proposed, **not** self-authorised | ✅ |
 | 9 | Limitations stated: no code, no tests run, no device or a11y verification, no external approvals | ✅ |
 | 10 | Pack not self-approved; Project Lead review and Project Owner decision outstanding | ✅ |
+
+---
+
+## Appendix A — Phase 1 exit checklist (canonical plan §8)
+
+Mapped item by item. **No item is marked complete on the Project Owner's behalf.**
+
+| # | Exit condition | State | Evidence / reason |
+|---|---|---|---|
+| 1 | Every requirement and Feature Register ID has a reviewed disposition | **DONE (awaiting review)** | 81/81 machine-checked, 62 CORE / 12 GATED / 7 LATER / 0 EXCLUDED |
+| 2 | Every feature has a buildable specification or an owned decision gate | **DONE (awaiting review)** | 81/81 expanded on the 17-point template; gates in P1-006-B |
+| 3 | One canonical navigation and route contract is approved | **DONE (awaiting review)** | 92 routes, decision record NDR-01…NDR-10 in P1-003 Appendix A |
+| 4 | Every approved screen has a specification and visual acceptance reference | **PARTIAL** | 59 screens specified; **no rendered visual reference exists** |
+| 5 | One coherent design system covering responsive, accessibility, localisation | **PARTIAL** | Tokens are PROVISIONAL; measurement requires rendered screens |
+| 6 | Mobile/backend architecture selected with evidence and ADRs | **PARTIAL / BLOCKED** | Backend ADRs recorded; **mobile framework blocked** — no Expo/Flutter POC evidence exists |
+| 7 | Module/data ownership, ERD, migrations and API/event contracts reviewed | **DONE (awaiting review)** | P1-005-A/B, isolation and versioning appendices |
+| 8 | Security, privacy, AI, trust/safety, compliance and vendor controls specified | **DONE (awaiting review)** | P1-006-A/B incl. vendor register and activation matrix |
+| 9 | All requirements, routes, APIs, controls, risks, owners and tests traceable | **DONE (awaiting review)** | P1-007-A at 81/81, 0 orphan routes |
+| 10 | No competing source-of-truth documents or ownership conflicts | **DONE** | Root duplicate spec reduced to a pointer stub |
+| 11 | Risks, external approvals, dependencies, owners and safe disabled states explicit | **DONE (awaiting review)** | LQ-01…LQ-10, OD-24…OD-58 |
+| 12 | Project Lead consistency review complete | **NOT RUN** | Requires the Lead |
+| 13 | Project Owner explicitly approves Phase 1 closure | **NOT RUN** | Owner decision |
+| 14 | Project Owner separately decides on Phase 2 authorisation | **NOT RUN** | Owner decision; never implied by this pack |
+
+**Recommendation: HOLD.** Items 4–6 cannot be closed honestly inside Phase 1 restrictions, because
+they require rendered screens and a mobile spike that Phase 1 prohibits. The correct route is either a
+narrow Phase 1 addendum authorising a design preview and a framework spike, or explicit acceptance of
+the residual gaps.
+
+## Appendix B — Budget and provider assumptions
+
+No paid infrastructure has been provisioned and no provider has been engaged. Assumptions that would
+need owner approval before Phase 2: managed PostgreSQL, cache/queue, object storage plus CDN, push,
+email, SMS OTP, AI inference, analytics and crash reporting. Every one is a recurring cost; none is
+committed. The AI provider choice (`OD-50`) is the largest unbounded cost and blocks `AI-001…AI-005`.
+
+## Appendix C — Phase 0 evidence references and reopened defects
+
+Phase 0 closed under DEC-040. Referenced evidence: the backend technical POC (Workstream 5), the
+security/reliability findings, and the CI workflow that provisions PostgreSQL 17.6 and Redis 8.2.1.
+
+**Reopened Phase 0 defect:** the workflow's automatic trigger targets
+`poc/phase0-technical-validation`, so the task branch received no exact-head verification. Recorded as
+`OD-57`; not fixed here, because changing CI governance requires authorisation.

@@ -280,3 +280,24 @@ Recording these is the point of building the matrix. Each is a real finding, not
 5. Every gated and later feature is marked `BLOCKED` with its specific gate or decision named. ✅
 6. No row claims `PASS`. Every test is `NOT RUN`, because no code exists. ✅
 7. Seven genuine gaps are recorded with consequences and resolutions rather than smoothed over. ✅
+
+---
+
+## Appendix — Change-impact procedure (canonical plan P1-007 required work)
+
+The plan requires a procedure so that a changed feature or contract updates dependent screens, APIs
+and tests. This matrix is only trustworthy if it is maintained:
+
+1. **Identify impact.** From the changed row, follow the chain outward: feature ID → routes →
+   APIs/events → data owner → controls → tests. The matrix columns exist precisely to make this
+   traversal mechanical.
+2. **Classify the change.** Additive (no downstream edit), behavioural (dependent tests must be
+   re-derived), breaking (routes/contracts change; version per P1-005-B Appendix B).
+3. **Update the canonical artifact** and the decision log together; never edit one without the other.
+4. **Obtain owner approval** for scope, visual, architecture, data, security or compliance changes.
+5. **Re-derive acceptance tests** rather than reusing assertions that no longer describe the intent.
+6. **Preserve history.** Superseded decisions are annotated with the superseding ID, never deleted.
+
+**Accountability.** Every row carries one accountable owner and a reviewer; shared contracts (identity,
+messaging, marketplace, ledger) additionally require the cross-workstream review the plan mandates
+before being locked. A row with no owner is a defect.

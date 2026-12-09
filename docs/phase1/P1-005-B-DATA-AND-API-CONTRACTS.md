@@ -783,3 +783,50 @@ sequence (`conversation_seq`, `order_event.id`), never `occurred_at`.
 - No fee, limit or retention period is decided here — each is referenced to an OD in P1-001.
 - No gated capability is reachable; §9.6 endpoints are specified so that when they exist they are **off**.
 - No performance figure is claimed for any query in §4–§6.
+
+---
+
+## Appendix A — Entity-relationship notation and data dictionary conventions
+
+Canonical plan P1-005 requires an ERD/data dictionary deliverable.
+
+**Notation.** Entities are listed with: owner module, primary key, natural key, relationships
+(`1:1`, `1:N`, `N:M` via join entity), lifecycle states and soft-delete policy. Ownership is
+exclusive: exactly one module may write an entity; every other module reads through that module's
+interface or a published view. Cross-module writes are a defect by rule, not a style preference.
+
+**Relationship rules.** Every `N:M` relationship carries an explicit join entity with its own
+lifecycle (`follow`, `save`, `membership`, `cart_line`). No relationship is represented by an array
+column. Foreign keys are enforced in the database, not only in application code.
+
+**Data dictionary fields.** For each attribute: type, nullability, default, constraints, sensitivity
+class (public / internal / personal / sensitive-personal / financial), retention rule and lawful
+basis where personal. Sensitivity class drives masking in logs and analytics.
+
+## Appendix B — API versioning
+
+- Path versioning: `/v1/...`. Additive change (new optional field, new endpoint) ships inside `v1`.
+- Breaking change (field removal, type change, semantic change, auth change) requires `/v2` and a
+  documented deprecation window; `v1` stays served until every client version in the field is retired.
+- Every response carries a stable envelope: `data`, `error{code,message,details}`, `request_id`.
+- Pagination is cursor-based; offsets are not offered for mutable collections.
+- Mutating endpoints accept `Idempotency-Key`; replay returns the original result, not a duplicate.
+- Validation errors return field-level codes, never a generic failure.
+
+## Appendix C — Transaction isolation and constraints
+
+| Operation | Isolation | Rationale |
+|---|---|---|
+| Read-only feeds and lists | `READ COMMITTED` | Adequate; avoids unnecessary contention |
+| Listing stock decrement | `READ COMMITTED` + `SELECT ... FOR UPDATE` on the stock row | Prevents oversell under concurrency |
+| Wallet/ledger posting | `SERIALIZABLE` | Preserves ledger invariants under concurrent writes |
+| Order state transition | `READ COMMITTED` + optimistic version column | Rejects stale transitions instead of overwriting |
+| Outbox dispatch | `READ COMMITTED` + `FOR UPDATE SKIP LOCKED` | Safe parallel workers without double-send |
+
+Constraints are enforced in the schema: unique keys for natural identities, `CHECK` for money
+amounts (`>= 0`) and enum domains, `NOT NULL` on every field the domain treats as required.
+Indexes are defined for every foreign key and for the documented query patterns; unindexed
+high-frequency filters are a review defect.
+
+**Verification status:** specified. No isolation or constraint test has been executed — CI provides
+no PostgreSQL service container (`OD-57`).

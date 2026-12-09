@@ -265,3 +265,47 @@ SLA values in `SAF-002` are targets pending staffing decisions (OD-54).
 7. All twelve `GATED` IDs have a named approval, owner, evidence requirement and the four-part switch-on test. ✅
 8. Safety controls specify server-enforced blocking, append-only decisions and reviewer separation. ✅
 9. No legal, regulatory, DPO, provider or store approval is claimed anywhere in this document. ✅
+
+---
+
+## Appendix A — Financial capability activation matrix
+
+Canonical plan P1-006 deliverable: financial capability activation matrix. Every row is **disabled**
+in the product until the named evidence exists in writing.
+
+| Capability | State | Activation evidence required | Accountable owner | Disabled behaviour |
+|---|---|---|---|---|
+| Wallet balance display (no money movement) | DISPLAY ONLY | Ledger integrity test evidence | Backend lead | Shows zero/empty state; no funding control |
+| Transaction history and receipts | DISPLAY ONLY | Ledger read contract + retention rule | Backend lead | Empty state, no export of financial data |
+| Wallet funding | GATED | Written payment-provider approval + licensing opinion (`LQ-05`) | Project Owner | Control absent, not merely disabled |
+| Withdrawal / payout | GATED | Same as funding, plus settlement and reconciliation evidence | Project Owner | Absent |
+| Custody / protected funds / escrow | GATED | Custody licensing opinion + provider contract | Project Owner + counsel | Absent |
+| Peer transfers | GATED | Licensing opinion + fraud controls evidence | Project Owner | Absent |
+| Card/checkout payment capture | GATED | Provider approval + store digital-goods policy (`OD-53`) | Project Owner | Purchase control disabled with reason |
+| Refunds / reversals | GATED | Provider capability + dispute rules (`DEC-033`) | Project Owner | Absent |
+
+Rule: a gated control is **not rendered** rather than rendered-and-failing, except where the plan
+requires a disabled control with an explanation (checkout). No gated row may be marked ACTIVE by an
+engineer; activation is an owner decision recorded in the decision log.
+
+## Appendix B — Region, age and market policy
+
+Launch market, currency and age eligibility remain **open owner decisions** (`OD-27`, `OD-49`); this
+document does not select them. Engineering requirements that hold regardless of choice: age gate must
+be server-enforced and auditable; region determines currency display, tax handling and prohibited
+category lists; restricted categories must be configurable per region rather than hardcoded.
+
+## Appendix C — Vendor exit strategy and transfer position
+
+For each vendor in the P1-006-A register: data must be exportable in a documented format, deletion
+must be confirmable in writing, and no vendor may hold the only copy of any user data. Cross-border
+transfer position is **not asserted** here — it depends on the launch market decision and requires
+qualified advice, not an engineering assumption.
+
+## Appendix D — NDPC and Nigerian regulatory position
+
+**No NDPC registration, filing, DPO appointment or compliance certification exists.** This document
+records the engineering controls that a filing would expect (data inventory, purpose limitation,
+retention, DSR handling, breach process, processor terms) and routes the legal determination to
+`LQ-01`…`LQ-10` for qualified Nigerian counsel. Claiming regulatory approval without written evidence
+is prohibited by the plan and by this document.
