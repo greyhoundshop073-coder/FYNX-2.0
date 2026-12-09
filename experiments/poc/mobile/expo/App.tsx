@@ -91,7 +91,7 @@ export default function App() {
   const [productChatContext, setProductChatContext] = useState("");
   const [privateAccess, setPrivateAccess] = useState(true);
   const [largeText, setLargeText] = useState(false);
-  const [task10Note] = useState("Database contention and durable idempotency execute in the PostgreSQL CI integration job.");
+  const [task10Note] = useState("Current API only reads catalogue stock; the reservation endpoint and contention regression are not implemented yet.");
 
   const currentRoute = routeStack[routeStack.length - 1] ?? "Home";
   const textStyle = useMemo(() => ({ fontSize: largeText ? 22 : 15 }), [largeText]);
@@ -594,7 +594,7 @@ export default function App() {
 
       <TaskCard id="TASK-10" title="Atomic inventory reservation under contention">
         <Text style={textStyle}>{task10Note}</Text>
-        <Text style={textStyle}>Shared PostgreSQL integration: 40 concurrent attempts against one unit; one idempotency replay; rollback on unavailable stock.</Text>
+        <Text style={textStyle}>No reservation request is sent by this POC. Inventory stock is read-only until the reservation contract and transactional test are implemented.</Text>
         <Text style={textStyle}>{apiListing ? `Canonical server stock: ${(Array.isArray(apiListing.variants) ? apiListing.variants : []).map((variant) => { const item = variant as Record<string, unknown>; return `${String(item.variantId)} ${String(item.availableStock)}`; }).join(" · ")}. No mobile reservation endpoint is exposed in this POC.` : "Load PRODUCT-A in TASK-09 to view canonical server stock. No mobile reservation endpoint is exposed in this POC."}</Text>
       </TaskCard>
 
