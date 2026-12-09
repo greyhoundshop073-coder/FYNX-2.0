@@ -43,22 +43,31 @@ the Phase 0 branches directly. The finding is uncomfortable and must be stated p
 | `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md` | `poc/phase0-technical-validation` | `8a1dbb49` | The authorisation record for the POC scope. |
 | `docs/FYNX_ARCHITECTURE_DECISIONS.md` | `appjet` | `6172250` | Architectural **intent** statements. No measurements. |
 
-### 2.2 What does not exist
+### 2.2 What was reported absent, and where it was later found
 
-The following were expected by the assignment and are **not present on any reachable branch**:
+The following were reported as absent when this audit was written. Each statement was true of **`appjet` and the
+branches inspected at that time**, but several were **not** true of the repository as a whole: `P1-005-D` later
+retrieved the evidence from eight other branches. Each finding is preserved below with its corrected position,
+because deleting it would hide the error that made `OD-A2` necessary.
 
-1. **No PostgreSQL or Redis service containers in CI.** The workflow has a single job, `foundation-integrity`,
-   on `ubuntu-latest` with no `services:` block. A prior message to this workspace asserted that the workflow
-   "provisions PostgreSQL 17.6 and Redis 8.2.1". That assertion is **not supported by the workflow file**. I am
-   recording the contradiction rather than repeating it.
-2. **No backend implementation of the six assigned POC areas** — no session/auth middleware, no messaging
-   persistence, no inventory update path, no ledger, no webhook verifier, no worker. `server.mjs` is a file
-   server.
-3. **No test suite** beyond the governance validator. No integration tests, no concurrency tests, no
-   idempotency tests.
-4. **No Expo or Flutter application.** The framework comparison the assignment asks for cannot be evidenced by
-   anything in this repository.
-5. **No performance, memory or cold-start measurements** for either candidate framework.
+1. **No PostgreSQL or Redis service containers in the Phase 1 CI workflow.** True: `.github/workflows/fynx-foundation.yml`
+   has a single `foundation-integrity` job on `ubuntu-latest` with no `services:` block. **Corrected:** a
+   *different* workflow, `fynx-p0-005-backend-validation.yml` on `poc/task05-backend-security-reliability`, does
+   provision PostgreSQL 17.6 and Redis 8.2.1 and has passed (`P1-005-D` §4). The Phase 1 workflow still does not,
+   which is why `OD-57` stays open.
+2. **No backend implementation of the six assigned POC areas on `appjet`.** True of this branch: `server.mjs` is
+   a document server. **Corrected:** the NestJS POC implementing them exists at `experiments/poc/backend/` on
+   `poc/phase0-technical-validation`, and its executed results are recorded in
+   `docs/FYNX_P0_005_BACKEND_REVIEW_AND_READINESS.md` on `poc/task05-backend-security-reliability`
+   (`P1-005-D` §2–§3), including one real defect found and fixed.
+3. **No test suite on `appjet` beyond the governance validator.** True of this branch. **Corrected:** the POC
+   carries Jest suites and a CI workflow that runs them against real PostgreSQL and Redis, with one retained
+   historical failure (`P1-005-D` §4).
+4. **No Expo or Flutter application on `appjet`.** True of this branch. **Corrected:** both task labs exist on
+   `phase0/cross-workstream-poc-readiness` together with a 12-task parity audit that explicitly declines to score
+   equivalence (`P1-005-D` §5).
+5. **No performance, memory or cold-start measurements for either candidate framework.** **Still true on every
+   branch inspected.** This is the item that keeps ADR-001 unselected.
 
 ### 2.3 Consequence for this task
 
@@ -66,13 +75,17 @@ I will not fabricate POC results, and I will not present an unevidenced preferen
 Accordingly:
 
 - **ADR-001 (mobile framework)** is `PROPOSED — EVIDENCE-GATED` with a **required experiment** and a stated
-  fallback. The recommendation is reasoned from maintainability and team capability, not from benchmark numbers.
-- **ADR-002 (backend framework)** is `PROPOSED — EVIDENCE-GATED` with the same treatment.
+  fallback. `P1-005-D` §5 narrows the gap to measurement only: both candidates are viable, neither is preferable
+  on the evidence available.
+- **ADR-002 (backend framework)** is `PROPOSED — EVIDENCE-GATED`. Its evidence now exists and is cited
+  (`P1-005-D` §7: E1 NestJS POC, E2 executed results, E4 CI with service containers), but approval is a
+  Lead/Owner act that this document does not perform.
 - The six POC areas are re-specified in §5 as a **Phase 2 entry gate**, so the experiments still happen — but
   they are labelled as not yet done instead of being cited as done.
-- This is raised as **OD-43: Phase 0 evidence reconciliation** — the Project Lead must either point to where the
-  real POC lives (a different repository, an un-pushed local branch, or an artifact store) or accept that Phase 0
-  produced governance infrastructure only and that the technical experiments move into Phase 2 entry.
+- **OD-43 is answered and superseded by `P1-005-D`.** The evidence was not missing from the repository; it was on
+  eight other branches. `P1-005-D` §2–§7 retrieves and cites it, so what remains absent is narrowed to media
+  (ADR-008), migration/backup (ADR-011) and observability (ADR-013) — tracked as **OD-A2, ADVANCED NOT CLOSED**,
+  together with the framework performance measurement above.
 
 **This is not a blocking objection to Phase 1.** The blueprint work does not depend on POC numbers. It is a
 blocking objection to *citing* them, which is why every downstream statement is worded as a proposal with a
@@ -138,12 +151,12 @@ read another module's tables directly.
 | `catalogue` | `product`, `variant`, `category`, `product_media`, `product_spec`, `stock_level`, `stock_ledger` | `shop`, `platform` | ACTIVE (browse/detail only) |
 | `shop` | `shop`, `shop_member`, `shop_verification`, `seller_profile` | `identity`, `safety` | ACTIVE (apply + verify) |
 | `orders` | `cart`, `order`, `order_line`, `order_event`, `fulfilment`, `dispute` | `catalogue`, `platform` | **GATED** |
-| `wallet` | `wallet_account`, `ledger_entry`, `ledger_transaction`, `balance_snapshot` | — | **GATED** (balance reads only, always zero) |
+| `wallet` | `wallet_account`, `ledger_entry`, `ledger_transaction`, `balance_snapshot` | `platform` (audit/outbox only) | **GATED** (balance reads only, always zero) |
 | `payments` | `payment_intent`, `payment_attempt`, `webhook_event`, `refund` | `wallet`, `platform` | **GATED** |
-| `ai` | `ai_conversation`, `ai_message`, `ai_usage`, `ai_consent`, `provider_registry` | `catalogue` (read-only), `content` | ACTIVE (text assist only) |
+| `ai` | `ai_conversation`, `ai_message`, `ai_usage`, `ai_consent`, `provider_registry` | `catalogue` (read-only), `content`, `platform` | ACTIVE (text assist only) |
 | `search` | `search_index_*`, `trend_snapshot` | `platform` — reads other modules only via projections/events | ACTIVE (products, people, posts) |
-| `notifications` | `notification`, `notification_preference`, `push_token`, `delivery_attempt` | `identity` | ACTIVE |
-| `safety` | `report`, `moderation_case`, `moderation_action`, `appeal`, `policy_ack` | `identity`, `content` | ACTIVE |
+| `notifications` | `notification`, `notification_preference`, `push_token`, `delivery_attempt` | `identity`, `platform` | ACTIVE |
+| `safety` | `report`, `moderation_case`, `moderation_action`, `appeal`, `policy_ack` | `identity`, `content`, `platform` | ACTIVE |
 | `admin` | `admin_role`, `admin_action`, `approval_request` | everything, read + audited writes | ACTIVE (minimal) |
 | `platform` | `audit_log`, `outbox`, `idempotency_key`, `feature_flag`, `job`, `job_attempt`, `config` | — | ACTIVE |
 
@@ -157,7 +170,8 @@ previously implied by §3.3 and are **forbidden**. Full layering and rationale: 
 | `payments` → `orders` | §3.3 previously permitted `orders → payments` **and** `payments → orders`. That is a circular dependency: neither module is buildable or testable alone, and no transaction spanning both can be reasoned about. | `payments` publishes `payment.captured` / `payment.failed` via the outbox; `orders` subscribes and advances state. `orders` never awaits `payments` inside its own transaction. |
 | `catalogue` → `search` (synchronous write path) | Couples product-write latency to index health, while `search` is defined as projections only. | `catalogue` emits `product.updated`; `search` consumes. Index lag is bounded and observable, not a write failure. |
 | `social` → `media` | Named a module that does not exist in the ownership table. | Corrected to `content`. |
-| `wallet` → anything | An inbound edge would let an unapproved capability pull regulated state into an active module. Wallet is GATED (DEC-020). | Wallet is a leaf: it calls nothing and is read only by `payments`, and only when the gate is open. |
+| `wallet` → any business module (L1–L6) | An inbound edge would let an unapproved capability pull regulated state into an active module. Wallet is GATED (DEC-020). | Wallet is a leaf for business logic: it calls only `platform` (audit/outbox) and is read only by `payments`, and only when the gate is open. |
+| any module → `admin` | Privilege inversion: a product code path could invoke privileged actions. | `admin` calls modules; modules never call `admin`. Admin actions are requested through the audited admin surface, never from a feature module. |
 | `orders` / `payments` / `wallet` → `ai` | An AI path must never move money or mutate an order. | `ai` reads `catalogue` only; any AI-suggested action is a proposal the user confirms through the normal orders path. |
 | any module → `admin` | Privilege inversion. | `admin` calls modules; modules never call `admin`. |
 
@@ -178,7 +192,7 @@ Each ADR: decision, alternatives, evidence, consequences, risks, owner, status.
 
 ### ADR-001 — Mobile framework and toolchain
 
-**Status:** PROPOSED — EVIDENCE-GATED (OD-43)
+**Status:** PROPOSED — EVIDENCE-GATED (OD-43 answered by `P1-005-D`; remaining gap is measurement, OD-A2)
 
 **Proposed direction — NOT an approval.** If the required experiment below passes its stated condition, build
 the client with **Expo (React Native) + TypeScript**, targeting Android first, with iOS compiled but treated as
@@ -196,9 +210,10 @@ one as selected.
 | Native Android (Kotlin) + separate iOS | Best platform fidelity, best performance | Two codebases for a small team; unacceptable delivery cost for R1 |
 | PWA / web-first | Fastest first release | Push reliability on Android is poor; camera/upload and background behaviour weaker; store distribution expected by the market |
 
-**Evidence.** *None measured.* There is no Expo application and no Flutter application in this repository, and no
-benchmark, memory or cold-start data on any branch (§2.2). The recommendation therefore rests on three
-non-benchmark factors that are verifiable today: (a) the API contract set in `P1-005-B` is JSON/TypeScript, so a
+**Evidence.** *No measurement exists.* Both candidate labs exist on `phase0/cross-workstream-poc-readiness` and
+the 12-task parity audit in `P1-005-D` §5 finds both viable, so the direction is not unevidenced — but no
+benchmark, memory or cold-start data exists on any branch (§2.2 item 5). The recommendation therefore rests on
+three non-benchmark factors that are verifiable today: (a) the API contract set in `P1-005-B` is JSON/TypeScript, so a
 TypeScript client shares generated types; (b) the five-tab shell and 143-route registry in `P1-003` map to file-
 based routing without inventing a second navigation model; (c) the Project Owner's stated constraint that one
 coordinated product must ship with a small team favours one codebase.
@@ -228,7 +243,8 @@ lists and the P1-004-A budget.
 
 ### ADR-002 — Backend framework and modular boundaries
 
-**Status:** PROPOSED — EVIDENCE-GATED (OD-43)
+**Status:** PROPOSED — EVIDENCE-GATED (`P1-005-D` §7 records the evidence as SUPPORTED; approval is a Lead/Owner
+act this document does not perform)
 
 **Decision.** **Node.js 24 LTS + TypeScript**, HTTP via **Fastify**, validation via **Zod**, ORM/query layer via
 **Drizzle** (typed SQL, explicit migrations), background work in a **separate worker process** from the same
@@ -244,8 +260,11 @@ codebase, single Postgres connection pool per process.
 | Go | Performance, single binary, strong concurrency | Slowest feature velocity for a small team; more boilerplate for CRUD-heavy surfaces |
 | PHP/Laravel | Fast CRUD, mature ecosystem | Weakest fit for realtime messaging and typed contracts |
 
-**Evidence.** *None measured.* The only server code on any branch is the documentation server (§2.1), which is
-not a backend. No load test, no query benchmark, no cold-start figure exists.
+**Evidence.** The Phase 0 POC is a NestJS modular monolith that implements the six assigned areas, and its
+executed results are recorded in `docs/FYNX_P0_005_BACKEND_REVIEW_AND_READINESS.md` (`P1-005-D` §3). It does **not**
+evidence this ADR's own pass condition: no p95 latency at 100 concurrent writers, no forced-crash outbox test and
+no pool-exhaustion measurement exists. The POC validates modular boundaries and correctness, not this stack's
+performance under the stated load.
 
 **Required experiment before Phase 2 locks this.** Build one vertical slice — `POST /conversations`,
 `POST /messages` with idempotency, `GET /messages?cursor=` — against real PostgreSQL and Redis, then measure:
@@ -704,7 +723,7 @@ gate exists to prevent.
 
 | ID | Question | Options | Recommendation | Owner |
 |---|---|---|---|---|
-| **OD-43** | Where is the real Phase 0 backend POC evidence? The reachable branches contain a documentation server and a governance-doc validator, not the six experiments. | (a) Point to the real location; (b) accept Phase 0 produced governance only and move experiments to Phase 2 entry (§5); (c) re-run Phase 0 experiments now | (b) — the blueprint does not depend on the numbers, and §5 preserves the work | Project Lead |
+| **OD-43** | ~~Where is the real Phase 0 backend POC evidence?~~ **ANSWERED and superseded by `P1-005-D`:** the evidence existed on eight other branches; it was never missing from the repository. | (a) Retrieve and cite it (chosen); (b) treat it as absent | (a) — retrieved in `P1-005-D` §2–§7 | Project Lead |
 | **OD-44** | Which hosting provider and region for staging and production? | Managed Postgres + container host in-region; or a platform PaaS | Choose an in-region provider so latency and data-residency questions (P1-006) are answerable | Project Owner |
 | **OD-45** | Object storage and CDN provider for media | Cloud object storage + CDN; or a media SaaS | Provider review required before adoption (CMP-008); no vendor is approved by this document | Project Owner |
 | **OD-46** | Is iOS in R1 scope for store submission, or Android-only at launch? | Both; Android-first with iOS compiled but unreleased | Android-first, iOS compiled and tested, released after R1 stabilises | Project Owner |
