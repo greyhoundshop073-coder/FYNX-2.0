@@ -431,8 +431,8 @@ The existing Expo POC now also connects TASK-05 post publication and TASK-07 not
 
 ### Exact-head evidence
 
-- Expo push Run #321 / `48233338617` and PR-event Run #322 / `48233343137`: Expo TypeScript typecheck and Android JavaScript bundle export completed SUCCESS. Other jobs in those workflows were still running at the time of this entry; native Android/iOS jobs were skipped under the PR-event condition.
-- P0-005 backend PR-event Run #117 / `48233343257`: PostgreSQL TASK-03 profile API integration step #17 completed SUCCESS, including Expo client GET/PATCH/GET and expired-session handling. TASK-04/05/07 social API integration step #18 also completed SUCCESS, including the new Expo post-publish/replay/read-back and notification-target client tests. Later independent backend steps (migration, ledger and queue reliability) were still running; no overall Run #117 PASS is claimed here.
+- Expo push Run #321 / `48233338617` and PR-event Run #322 / `48233343137`: all executed jobs completed SUCCESS, including Expo TypeScript typecheck and Android JavaScript bundle export, Flutter static analysis/widget tests, backend checks and PostgreSQL/Redis checks. Native Android/iOS jobs were skipped under the PR-event condition and are not counted as new native proof.
+- P0-005 backend PR-event Run #117 / `48233343257`: the entire workflow completed SUCCESS in both `backend` and `postgres-redis` jobs. PostgreSQL TASK-03 profile API integration step #17 passed, including Expo client GET/PATCH/GET and expired-session handling. TASK-04/05/07 social API integration step #18 passed, including Expo post-publish/replay/read-back and notification-target client tests. The same run also passed the remaining session, Redis rate-limit, migration, ledger, outbox and queue-reliability steps.
 
 ### Remaining mobile boundary
 
