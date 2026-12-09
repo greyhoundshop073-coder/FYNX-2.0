@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import { AppModule } from '../src/app.module';
+import { getOwnProfile as getExpoOwnProfile, ProfileApiError, updateOwnProfile as updateExpoOwnProfile } from '../../mobile/expo/src/api/profile';
 
 describe('TASK-03 authenticated own-profile API', () => {
   let app: INestApplication | undefined;
@@ -117,6 +118,37 @@ describe('TASK-03 authenticated own-profile API', () => {
     await expect(returned.json()).resolves.toMatchObject({
       userId: 'user-a',
       bio: 'A harmless updated synthetic bio',
+    });
+  });
+
+  it('runs the Expo TASK-03 API client against authenticated NestJS and PostgreSQL', async () => {
+    const initial = await getExpoOwnProfile(baseUrl, 'demo-token-user-a');
+    expect(initial).toMatchObject({
+      userId: 'user-a',
+      bio: 'Synthetic USER-A profile',
+      synthetic: true,
+    });
+
+    const saved = await updateExpoOwnProfile(
+      baseUrl,
+      'demo-token-user-a',
+      'Updated through the Expo API client',
+    );
+    expect(saved).toMatchObject({
+      userId: 'user-a',
+      bio: 'Updated through the Expo API client',
+      synthetic: true,
+    });
+
+    const fresh = await getExpoOwnProfile(baseUrl, 'demo-token-user-a');
+    expect(fresh.bio).toBe('Updated through the Expo API client');
+    expect(Date.parse(fresh.updatedAt)).not.toBeNaN();
+  });
+
+  it('surfaces expired mobile bearer sessions as a typed API error', async () => {
+    await expect(getExpoOwnProfile(baseUrl, 'demo-token-expired')).rejects.toMatchObject({
+      name: 'ProfileApiError',
+      status: 401,
     });
   });
 
