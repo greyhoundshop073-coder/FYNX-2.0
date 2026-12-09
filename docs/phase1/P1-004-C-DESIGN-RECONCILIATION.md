@@ -50,8 +50,11 @@ conflict. `scripts/phase1_validate.py` asserts addendum coverage of all 59 IDs, 
 consistency of the screen count between `P1-004-B` and `P1-004-D` (`screen-addendum-covers-all`,
 `screen-addendum-rows-complete`, `screen-count-consistent`, `screen-spec-links-addendum`).
 
-The residual gap is unchanged and remains honest: these are written specifications. Nothing is rendered,
-measured, screenshotted or screen-reader tested, and no value here is presented as device-verified.
+The written specification gap is closed by the normative addendum, and limited rendered evidence now exists:
+`P1-004-E` records a static browser preview of the five primary tab surfaces, with 10 Playwright screenshots
+captured at the actual 390×844 and 1440×1000 viewports. This does not render the remaining 54 screens or
+critical journeys, and it is not a native app build, physical-device measurement or screen-reader pass. No
+token value here is presented as device-verified.
 
 ---
 
@@ -129,8 +132,10 @@ the tokens themselves, so they are reproducible by anyone running the formula in
 | **Screen-reader traversal order and announcement wording** | **REQUIRES DEVICE MEASUREMENT** | Needs TalkBack/VoiceOver |
 | **Dark theme surface ramp** | **REQUIRES PROJECT OWNER APPROVAL (OD-39)** | Appearance is a deferred decision; no dark palette is approved |
 
-**No value in this section is presented as measured.** The OPPO A5 CPH2727 named in the assignment has not been
-used; no preview build, screenshot or screen-reader pass exists.
+**No value in this section is presented as device-measured.** A static five-tab browser preview and 10
+viewport-verified screenshots are documented in `P1-004-E`; they provide visual reference evidence only.
+The OPPO A5 CPH2727 named in the assignment has not been used, and no native preview build or screen-reader
+pass exists.
 
 ---
 
