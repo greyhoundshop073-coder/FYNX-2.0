@@ -414,3 +414,31 @@ The bearer token is entered in the POC UI and held in memory only; it is not per
 ### Acceptance boundary
 
 TASK-01/TASK-03 are now **API-connected in the Expo POC source**, with Expo typecheck/export verified. The cross-layer Jest test remains CI-pending at the time of this entry. Physical-device execution, screenshot evidence, secure production authentication, and equivalent Flutter API integration remain open. TASK-04 onward remains local/mock or server-contract-only until separately integrated and tested. This does not close P0-004 or P0-009, and does not authorise production work.
+
+
+---
+
+## 18. P0-004 follow-on social API integration — 2026-12-09
+
+The existing Expo POC now also connects TASK-05 post publication and TASK-07 notification target resolution to the existing authenticated NestJS/PostgreSQL endpoints.
+
+| Change | Commit | Evidence/scope |
+|---|---|---|
+| Add typed Expo social API client | `49afeaa862f783d3be4804acdd0e663feaec751c` | Authenticated post publish/read-back and recipient-scoped notification target lookup |
+| Connect TASK-05 and TASK-07 UI journeys | `c0595df67a80b1f6efdec3cceeda2b5da4fa6a27` | Text-only post, idempotency replay, server read-back, server-supplied notification route |
+| Add cross-layer client integration tests | `66ac3a2769e2f2f099576670fa7486fe595d2b37`, `1e4fa2f24d31541d45a1b7cdf254148816357129` | Exercises Expo client against real NestJS/PostgreSQL test server; verifies canonical post replay/read-back and recipient authorization |
+| Document media-upload boundary and connected journeys | `31aa5bc1b733efc4f8b20ef8254be34f3bb8b396` | Explicitly states no actual binary media transfer/object storage is present |
+
+### Exact-head evidence
+
+- Expo push Run #321 / `48233338617` and PR-event Run #322 / `48233343137`: Expo TypeScript typecheck and Android JavaScript bundle export completed SUCCESS. Other jobs in those workflows were still running at the time of this entry; native Android/iOS jobs were skipped under the PR-event condition.
+- P0-005 backend PR-event Run #117 / `48233343257`: PostgreSQL TASK-03 profile API integration step #17 completed SUCCESS, including Expo client GET/PATCH/GET and expired-session handling. TASK-04/05/07 social API integration step #18 also completed SUCCESS, including the new Expo post-publish/replay/read-back and notification-target client tests. Later independent backend steps (migration, ledger and queue reliability) were still running; no overall Run #117 PASS is claimed here.
+
+### Remaining mobile boundary
+
+- TASK-01, TASK-03, TASK-05 and TASK-07 have an initial API-connected Expo POC slice with the stated CI evidence.
+- TASK-04 remains partial: actual picker/permissions, binary upload, object storage, media processing/preview and interrupted-upload recovery are not implemented. Synthetic media metadata completion is not treated as a real upload.
+- TASK-06 messaging remains local in the Expo UI despite the server-side messaging API tests; client send/history/reconnect integration remains open.
+- Equivalent Flutter API-connected journeys, physical OPPO A5 execution, screenshots, OS accessibility and performance evidence remain open.
+
+This is meaningful P0-004 progress, not P0-004 completion and not Phase 0 exit.
