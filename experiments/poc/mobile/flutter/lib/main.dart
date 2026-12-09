@@ -57,6 +57,11 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
   String messageText = 'Hello from USER-A';
   String apiMessageKey = 'flutter-message-${DateTime.now().microsecondsSinceEpoch}';
   int serverMessageCount = 0;
+  List<dynamic> apiIdentities = [];
+  Map<String, dynamic>? apiListing;
+  String apiAssetId = '';
+  String apiAssetKey = 'flutter-media-${DateTime.now().microsecondsSinceEpoch}';
+  bool privateApiAccess = false;
   String lastMessageId = 'message-online-1';
   String pendingMessage = '';
   final Set<String> seenMessages = {'seed-0'};
@@ -304,6 +309,125 @@ class _POCSessionScreenState extends State<POCSessionScreen> {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(value),
   );
+
+  Future<void> loadIdentitiesFromApi() => withApi((client) async {
+    final result = await client.listActingIdentities();
+    if (!mounted) return;
+    setState(() {
+      apiIdentities = result['identities'] as List<dynamic>;
+      apiStatus = 'Server returned ${apiIdentities.length} authorized identity option(s).';
+      notice = 'TASK-08 identity list loaded from backend.';
+    });
+  });
+
+  Future<void> selectPersonalFromApi() => withApi((client) async {
+    final result = await client.selectPersonalIdentity();
+    final identity = result['identity'] as Map<String, dynamic>;
+    if (!mounted) return;
+    setState(() {
+      activeIdentity = identity['id'].toString();
+      apiStatus = 'Backend selected personal identity · actor ${result['actorId']}';
+      notice = 'TASK-08 personal identity selected by backend.';
+    });
+  });
+
+  Future<void> selectShopFromApi() => withApi((client) async {
+    final result = await client.selectShopIdentity('SHOP-A');
+    final identity = result['identity'] as Map<String, dynamic>;
+    if (!mounted) return;
+    setState(() {
+      activeIdentity = identity['id'].toString();
+      apiStatus = 'SHOP-A · role ${result['role']} · capabilities ${result['capabilities']}';
+      notice = 'TASK-08 shop identity selected using server membership and role.';
+    });
+  });
+
+  Future<void> readOwnerSettingFromApi() => withApi((client) async {
+    final result = await client.readOwnerSetting('SHOP-A', 'PAYOUT_SETTINGS');
+    if (!mounted) return;
+    setState(() {
+      apiStatus = 'Owner setting allowed · ${result['value']}';
+      notice = 'TASK-08 owner-only setting authorization confirmed.';
+    });
+  });
+
+  Future<void> loadListingFromApi() => withApi((client) async {
+    final result = await client.getMarketplaceListing('PRODUCT-A');
+    if (!mounted) return;
+    final variants = result['variants'] as List<dynamic>? ?? [];
+    setState(() {
+      apiListing = result;
+      apiStatus = 'Canonical ${result['productId']} · ${result['title']} · ${variants.length} variant(s)';
+      notice = 'TASK-09 canonical marketplace product detail loaded.';
+    });
+  });
+
+  Future<void> registerMediaMetadataFromApi() => withApi((client) async {
+    final result = await client.registerMediaMetadata(
+      idempotencyKey: apiAssetKey,
+      mediaType: 'image',
+      byteSize: 430080,
+      checksum: 'a' * 64,
+    );
+    if (!mounted) return;
+    setState(() {
+      apiAssetId = result['assetId'].toString();
+      apiStatus = 'Metadata registered · $apiAssetId · status ${result['status']} · no file bytes transferred';
+      notice = 'TASK-04 synthetic metadata registered; this is not a real upload.';
+    });
+  });
+
+  Future<void> completeMediaMetadataFromApi() => withApi((client) async {
+    final result = await client.completeMediaMetadata(apiAssetId);
+    if (!mounted) return;
+    setState(() {
+      apiStatus = 'Metadata state ${result['status']} · $apiAssetId · no object-storage transfer occurred';
+      notice = 'TASK-04 metadata completion confirmed; actual upload remains unimplemented.';
+    });
+  });
+
+  Future<void> readMediaMetadataFromApi() => withApi((client) async {
+    final result = await client.getMediaMetadata(apiAssetId);
+    if (!mounted) return;
+    setState(() {
+      apiStatus = 'Asset ${result['assetId']} · ${result['status']} · owner ${result['ownerId']}';
+      notice = 'TASK-04 media metadata read back from backend.';
+    });
+  });
+
+  Future<void> loadPrivateResourceFromApi() => withApi((client) async {
+    final result = await client.getPrivateResource('user-b', 'PRIVATE-B');
+    if (!mounted) return;
+    setState(() {
+      privateApiAccess = true;
+      apiStatus = 'Private resource granted · owner ${result['ownerId']} · viewer ${result['viewerId']}';
+      notice = 'TASK-11 private resource access granted by backend.';
+    });
+  });
+
+  Future<void> authorizePrivateSubscriptionFromApi() => withApi((client) async {
+    final result = await client.authorizePrivateSubscription('user-b', 'PRIVATE-B');
+    if (!mounted) return;
+    setState(() {
+      apiStatus = 'Authorized: ${result['authorized']} · transport: ${result['transport']} · no live subscription opened';
+      notice = 'TASK-11 authorization check passed; no WebSocket was opened.';
+    });
+  });
+
+  Future<void> revokePrivateResourceFromApi() => withApi((client) async {
+    final result = await client.revokeViewerAccess(
+      ownerId: 'user-b',
+      resourceId: 'PRIVATE-B',
+      granteeId: 'user-a',
+      idempotencyKey: 'flutter-task11-revoke-${DateTime.now().microsecondsSinceEpoch}',
+    );
+    if (!mounted) return;
+    setState(() {
+      privateApiAccess = false;
+      apiStatus = 'Revocation committed · duplicate ${result['duplicate']} · owner ${result['ownerId']}';
+      notice = 'TASK-11 owner revocation committed; switch back to USER-A to verify denial.';
+    });
+  });
 
   @override
   Widget build(BuildContext context) {
