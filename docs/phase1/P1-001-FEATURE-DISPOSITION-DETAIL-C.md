@@ -141,6 +141,26 @@ Globalization (2), Reliability (1), Observability (2), Compliance (10) = **29 Fe
 - **Approval:** None.
 - **Old repo:** **INVESTIGATE**.
 
+### ADM-004 — Private Project Owner console (platform dashboard, oversight, financial reporting, moderation, announcements, AI/platform controls, analytics)
+- **Disposition:** CORE · **Release:** R1 · **Owner:** ENG + SEC
+- **Purpose / user value:** Gives the Project Owner a single private surface to see platform health and act on users, sellers, marketplace, orders, moderation, announcements, AI/platform controls and analytics, without holding a shared staff account.
+- **Personas:** P-09, P-10 (owner-level access; see `P1-001-PERSONA-AND-ROLE-MATRIX.md`).
+- **Dependencies:** ADM-001 (roles/audit), ADM-002, ADM-003, OBS-002 (analytics source), SAF-002 (moderation queues).
+- **Rationale:** DEC-039 established a separate private Owner console distinct from staff admin. Without it the Owner either shares staff credentials — defeating accountability — or cannot exercise oversight of the platform they are accountable for.
+- **Acceptance implications:** The console is not reachable by staff roles; every panel is read from authoritative data, not client-side aggregation; financial reporting shows nothing while payments are gated (LQ-05) and must display the gated state rather than a zero balance that implies live money; analytics never expose personal data beyond the aggregation policy in `P1-006-A`.
+- **Approval:** None for the console itself (DEC-039). Any panel that would display live financial figures depends on the LQ-05 gate.
+- **Old repo:** **ADAPT**.
+
+### ADM-005 — Owner-level authority, delegated staff RBAC, step-up confirmation, privileged-action approval and immutable audit/access history
+- **Disposition:** CORE · **Release:** R1 · **Owner:** ENG + SEC
+- **Purpose / user value:** Makes owner-level authority explicit, delegable and auditable, so privileged actions cannot be taken anonymously or by a single compromised account.
+- **Personas:** P-09, P-10 (owner and delegated staff; see persona matrix).
+- **Dependencies:** ADM-001, ADM-003, ID-003 (sessions/step-up), CMP-008 (audit retention).
+- **Rationale:** ADM-004 grants the most powerful access in the system. Privilege without step-up confirmation and immutable history is the highest-severity insider risk in the threat model (T-04 privilege escalation).
+- **Acceptance implications:** Owner authority is a distinct grant, not a superset flag on staff roles; step-up confirmation is required for privileged actions; every grant, delegation and privileged action writes an append-only audit row; access history is immutable to all roles including the owner; delegated staff cannot escalate their own role.
+- **Approval:** None (DEC-039).
+- **Old repo:** **ADAPT**.
+
 ---
 
 ## Domain: Business
@@ -335,7 +355,7 @@ Globalization (2), Reliability (1), Observability (2), Compliance (10) = **29 Fe
 
 ## Consistency notes for this file
 
-- 29 IDs covered: NTF-001..003, SRCH-001..003, SAF-001..003, ADM-001..003, BIZ-001..002, GLO-001..002, REL-001, OBS-001..002, CMP-001..010. Matches the register.
+- 31 IDs covered: NTF-001..003, SRCH-001..003, SAF-001..003, ADM-001..005, BIZ-001..002, GLO-001..002, REL-001, OBS-001..002, CMP-001..010. Matches the register.
 - GATED in this file: CMP-005 (1). No LATER and no EXCLUDED. Remaining 28 CORE.
 - **Deliberate overlap pairs recorded so Phase 2 does not duplicate work:**
   SAF-001 (mechanism: block/report) vs CMP-003 (policy and taxonomy);
