@@ -220,7 +220,12 @@ SAF-001 (report/block) — ships with first user-to-user surface
    └──→ SAF-002 (cases/queues/appeals) ← CMP-003, CRT-004
            └──→ ADM-002 (moderation/verification queues)
 SAF-003 (rate limits/risk/security alerts) ← ID-003, NTF-003
-ADM-001 (console/roles/audit) → ADM-002 → ADM-003 (reports/approvals)
+ADM-001 (console/roles/audit) → ADM-002 → ADM-003 (reports/approvals) → ADM-004 (private Owner console) → ADM-005 (owner authority, delegated RBAC, step-up, immutable access history)
+
+**Rule D13:** `ADM-004` depends on `ADM-005` for its authority model. The private Owner
+console must never be built on a shared staff account, and `ADM-005` must land with the
+first privileged surface — an owner console without step-up confirmation and immutable
+access history is a higher risk than no console at all.
 CMP-003 (UGC policy/taxonomy) → SAF-001, SAF-002 (mechanism)
 CMP-004 (restricted products/verification/takedowns) → MKT-004, ADM-002
 ```
