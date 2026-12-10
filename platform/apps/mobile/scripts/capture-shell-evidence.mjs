@@ -166,7 +166,7 @@ async function main() {
     });
 
     // The Discover tab exposes Marketplace without a competing Seller Centre entry.
-    await page.getByRole('tab', { name: 'Discover' }).click();
+    await page.getByRole('tab', { name: 'Discover', exact: true }).click();
     await shoot(page, '06-discover', async () => {
       await page.getByRole('heading', { name: 'Discover', exact: true }).waitFor();
       const sellerCentreButtons = await page.getByRole('button', { name: 'Open Seller Centre' }).count();
@@ -177,7 +177,7 @@ async function main() {
     });
 
     // Me renders the connection card in its honest un-checked state.
-    await page.getByRole('tab', { name: 'Me' }).click();
+    await page.getByRole('tab', { name: 'Me', exact: true }).click();
     await shoot(page, '07-me-connection', async () => {
       await page.getByRole('heading', { name: 'Me', exact: true }).waitFor();
       await page.getByText('Backend connection').waitFor();
