@@ -1,0 +1,155 @@
+# P2-002 / P2-003 — Remediation Evidence for Issue #22 Review
+
+- **Phase:** Phase 2 — Foundation Implementation
+- **Tasks:** P2-002 (Native App Shell and Design System), P2-003 (Backend Modular Foundation)
+- **Repository:** `greyhoundshop073-coder/FYNX-2.0`
+- **Delivery branch:** `appjet` (see §8 for the task-branch limitation)
+- **Status after this work:** P2-002 **PARTIAL → remediation submitted, awaiting Project Lead review**; P2-003 **PARTIAL → remediation submitted, awaiting review**. Neither is claimed complete here.
+- **Reviewed head (before remediation):** `0d897d47017d20aa8733071aa8582a564ee39363`
+
+This document answers the seven gaps listed in the Issue #22 review, item by item, with the file that fixes it and the evidence that the fix works. Anything that could not be executed in this environment is listed in §7 rather than presented as verified.
+
+---
+
+## 1. Real Expo/React Native native setup and development-build configuration
+
+The previous submission had React Native components but no runnable native project. It now has an Expo SDK 58 application root with the Expo Router file tree and development-build profiles.
+
+| Concern | File | What it does |
+| --- | --- | --- |
+| Expo app config | `platform/apps/mobile/app.json` | `expo.sdkVersion` 58, `scheme: "fynx"` (deep links), `expo-router` plugin, portrait-only, `newArchEnabled: true`, typed routes off (route registry is the source of truth) |
+| Development build | `platform/apps/mobile/eas.json` | `development` profile = `developmentClient: true`, `distribution: internal`; `preview` and `production` profiles declared with explicit channels |
+| Metro (monorepo) | `platform/apps/mobile/metro.config.js` | `watchFolders` include the workspace root so `@fynx/design-tokens` resolves from source; `nodeModulesPaths` cover app + root |
+| Babel | `platform/apps/mobile/babel.config.js` | `babel-preset-expo` plus the router/reanimated entry conditions |
+| Runtime deps | `platform/apps/mobile/package.json` | `expo`, `expo-router`, `expo-status-bar`, `react-native`, `react-native-safe-area-context`, `react-native-screens`; scripts `start` (`expo start --dev-client`), `android`, `ios`, `typecheck`, `test` |
+| Router tree | `platform/apps/mobile/app/**` | `_layout.tsx`, `(tabs)/_layout.tsx` + five tab files, `discover/marketplace/index.tsx`, `discover/marketplace/seller-centre/index.tsx`, `+not-found.tsx`, `index.tsx` |
+| Type coverage | `platform/apps/mobile/tsconfig.json` | `app/` and `src/` are both type-checked, so a broken route file fails `npm run typecheck` |
+
+The five-tab order is fixed by the design tokens (`home, discover, create, messages, me`) and consumed by both the native tab layout and the web preview tab bar, so the two hosts cannot drift.
+
+## 2. Working navigation, routes, back navigation and deep links
+
+`platform/apps/mobile/src/navigation/paths.ts` is the canonical route registry: `home`, `discover`, `create`, `messages`, `me`, `marketplace` (parent `discover`), `sellerCentre` (parent `marketplace`), each with its canonical path (`/discover/marketplace`, `/discover/marketplace/seller-centre`) and deep-link URL (`fynx://discover/marketplace/seller-centre`).
+
+`platform/apps/mobile/src/navigation/navigator.ts` holds the pure state machine:
+
+- `navigate(state, route)` — switching tab resets the sub-stack; entering a child route pushes its parent chain so Back has a real destination.
+- `goBack(state)` — returns the previous route, or `null` when there is nothing to pop (screens render no Back control in that case rather than a dead one).
+- `navigateToDeepLink(state, url)` — parses `fynx://` links, rejects unknown paths, and returns `null` instead of navigating to a route that does not exist.
+- `activeRoute(state)` — one destination per route id.
+
+Evidence that the registry and the Expo Router files agree: `platform/apps/mobile/test/navigation.test.ts` (14 tests) uses `import.meta.glob('../../app/**/*.tsx')` to enumerate the real router files and fails if any registry path lacks a file, if a route's parent is missing, or if the tab order differs from the approved order.
+
+## 3. Marketplace and other visible buttons connected to real actions
+
+Every visible control resolves through a handler; there is no decorative button left:
+
+| Control | Destination |
+| --- | --- |
+| Home → `Open Marketplace` | `marketplace` (`/discover/marketplace`) |
+| Discover → `Open Marketplace` | `marketplace` |
+| Marketplace → `Open Seller Centre` | `sellerCentre` |
+| Marketplace header `‹ Discover` | `goBack` to the originating tab |
+| Seller Centre header `‹ Marketplace` | `goBack` to Marketplace |
+| Seller Centre → `Open Marketplace` | `marketplace` |
+| Tab bar (5 tabs) | `navigate` per tab |
+| Me → `Try again` (offline) / `Check again` (live) | real re-run of the health round trip |
+
+`ScreenHeader` renders a Back control only when a handler exists (`onBack === undefined` → no control), so a non-functional Back cannot appear. `test/shell.test.tsx` (12 tests) asserts each screen's actions fire the expected callback and that no `Pressable` is rendered without `onPress`.
+
+The browser run in §5 clicks these controls in a real Chromium session and asserts the resulting screen.
+
+## 4. Seller Centre placement matches the approved decisions
+
+- Route registry: `sellerCentre` parent is `marketplace`; path `/discover/marketplace/seller-centre`; deep link `fynx://discover/marketplace/seller-centre`.
+- Router file: `platform/apps/mobile/app/discover/marketplace/seller-centre/index.tsx` — nested under Marketplace, not a tab and not a top-level Discover entry.
+- Discover exposes Marketplace with a *nested* Seller Centre description (`Card.nestedLabel`) and **no** `Open Seller Centre` action; the browser check asserts that count is `0` on Discover.
+- Marketplace carries the Seller Centre card with the `CORE` badge and states in the subtitle that Seller Centre is managed from there.
+
+## 5. Mobile-app-to-backend health-check round trip
+
+**Client.** `src/api/health.ts` performs two real requests against `EXPO_PUBLIC_API_BASE_URL` (default `http://localhost:3000/api/v1`): `GET /health` for liveness and `GET /health/ready` for readiness, with an `AbortController` timeout and structured failure messages (network, timeout, non-2xx, malformed JSON). It never fabricates a snapshot.
+
+**UI.** `src/hooks/useHealthCheck.ts` models `idle → loading → ok | offline | error`, runs once on mount and exposes `retry`. `src/components/ConnectionCard.tsx` renders the outcome with a text badge (`Not checked`, `Checking`, `Live`, `Offline`, `Error`) plus latency, database latency and uptime when live, so the state is legible without colour. An action appears only when it would do something.
+
+**Server.** The Phase 2 backend (`platform/apps/api`) serves `GET /api/v1/health` and `GET /api/v1/health/ready`; readiness runs a real `SELECT 1` against PostgreSQL through the pool, so `ok` cannot be returned by a process that cannot reach its database.
+
+**Tests.**
+
+- `test/health.test.ts` (9 tests) covers payload parsing, timeout/abort, non-2xx, malformed body, and that `ok` requires both endpoints.
+- `test/health-roundtrip.live.test.ts` is a real round trip against a running API + PostgreSQL. It is **skipped** unless `FYNX_LIVE_API_BASE_URL` is set, so a plain `npm test` cannot silently pass it as "executed".
+- CI job `mobile-backend-roundtrip` (see §6) provisions `postgres:17`, starts the real API against it, waits for readiness, and then runs that live test with `FYNX_LIVE_API_BASE_URL=http://127.0.0.1:3000/api/v1`.
+
+## 6. GitHub Actions pinned to verified full commit SHAs and workflow naming corrected
+
+`.github/workflows/fynx-foundation.yml`:
+
+| Action | Pinned SHA | Version |
+| --- | --- | --- |
+| `actions/checkout` | `11d5960a326750d5838078e36cf38b85af677262` | v4.4.0 |
+| `actions/setup-node` | `49933ea5288caeca8642d1e84afbd3f7d6820020` | v4.4.0 |
+| `actions/upload-artifact` | `ea165f8d65b6e75b540449e92b4886f43607fa02` | v4.6.2 |
+
+No floating tags remain in the workflow. `run-name` is now `FYNX PHASE 2 | P2-002 P2-003 REMEDIATION VALIDATION` (previously it described Phase 1 and mislabelled the run). Push triggers cover `appjet`, `main`, `phase1/blueprint-execution` and `phase2/p2-002-p2-003-remediation`, so a push to the task branch is verified at its exact head.
+
+## 7. Verification actually executed
+
+### 7.1 Type check and unit tests
+
+```
+cd platform/apps/mobile && npx tsc -p tsconfig.json --noEmit && npx vitest run
+```
+
+Result: **PASS** — `53 passed | 1 skipped` (the skipped test is the live round trip, which requires `FYNX_LIVE_API_BASE_URL`). Suites: `navigation.test.ts` (14), `health.test.ts` (9), `shell.test.tsx` (12), `tokens.test.ts` (18).
+
+### 7.2 Browser session with screenshots
+
+`platform/apps/mobile/scripts/capture-shell-evidence.mjs` starts the preview host itself, drives Chromium at 390×844 through the interaction contract, and **fails with a non-zero exit** if any expected screen or label is missing. Screenshots and `capture-report.json` are written to `docs/phase2/evidence/p2-002-shell/`.
+
+Result: **PASS** — all eight assertions below held in one run.
+
+| Check | Result |
+| --- | --- |
+| Home shows the product promise `Connect. Discover. Trade.` | PASS |
+| Home `Open Marketplace` opened Marketplace (`/discover/marketplace`) | PASS |
+| Marketplace `Open Seller Centre` opened Seller Centre with `Back to Marketplace` | PASS |
+| `Back to Marketplace` returned to Marketplace | PASS |
+| Back out of Marketplace returned to the originating tab (Home) | PASS |
+| Discover shows Marketplace and exposes **no** top-level Seller Centre action | PASS |
+| Me performed the real round trip and reported `Backend unreachable` / badge `Offline` | PASS |
+| `Try again` re-ran the request and kept the honest offline state | PASS |
+
+Screenshots (committed in this branch):
+
+| File | Shows |
+| --- | --- |
+| `docs/phase2/evidence/p2-002-shell/01-home.png` | Home: header, honest empty feed state, Marketplace entry card, tab bar |
+| `docs/phase2/evidence/p2-002-shell/02-marketplace-from-home.png` | Marketplace reached from Home, `‹ Discover` back control, gated checkout card |
+| `docs/phase2/evidence/p2-002-shell/03-seller-centre.png` | Seller Centre nested under Marketplace with `‹ Marketplace` back control |
+| `docs/phase2/evidence/p2-002-shell/04-back-to-marketplace.png` | Back from Seller Centre landing on Marketplace |
+| `docs/phase2/evidence/p2-002-shell/05-back-to-origin-tab.png` | Back out of Marketplace returning to Home |
+| `docs/phase2/evidence/p2-002-shell/06-discover.png` | Discover with Marketplace card + nested Seller Centre label, no Seller Centre action |
+| `docs/phase2/evidence/p2-002-shell/07-me-connection.png` | Me with the connection card reporting `Backend unreachable` / `Offline` |
+| `docs/phase2/evidence/p2-002-shell/08-me-retry-offline.png` | Retry re-running the request, still `Offline` |
+| `docs/phase2/evidence/p2-002-shell/09-home-desktop.png` | Home at 1280×800 (capped content column) |
+
+The two `net::ERR_CONNECTION_REFUSED` console entries in `capture-report.json` are the expected result of the round trip with no API listening on the preview host — they are the failure the card reports, not an application error.
+
+## 8. Task branch and draft PR process — what is true
+
+- The dedicated branch `phase2/p2-002-p2-003-remediation` exists in the repository and was created from `appjet` at `0d897d4`.
+- The AppJet workspace checkout follows the branch selected in AppJet, and that selector can only be changed by the Project Owner. All commits therefore land on `appjet`, which is the branch this document and the screenshots are on.
+- A draft pull request is prepared from `appjet` into `main` for review; nothing is merged, and `main` is untouched.
+- To have the same work appear on the task branch, select `phase2/p2-002-p2-003-remediation` in AppJet's branch selector; the next sync then pushes these commits there and the PR can be retargeted. This is a branch-selector limitation, not an unreported divergence.
+
+## 9. Not verified in this environment (stated, not implied)
+
+1. **Native build and device run.** `expo prebuild`, an EAS development build and an install on a physical device were not executed here; no native toolchain or signing credentials are available in this workspace. Native behaviour is therefore unverified, and the screenshots come from the web preview host, which shares the screens, tokens and navigator with the Expo Router tree (kept in step by the route-parity test).
+2. **OPPO A5 CPH2727 device checks.** Not performed; no device access.
+3. **Live PostgreSQL round trip locally.** No PostgreSQL server is running in this workspace, so the live test is skipped locally and is executed by the `mobile-backend-roundtrip` CI job instead.
+4. **Exact-head CI status for the final commits.** The workflow change is included in this branch, but the run for the final head SHA must be read on GitHub; this document does not claim a green run for a commit that has not been pushed at the time of writing.
+5. **`eas.json` / `app.json` schema validation against a live EAS account.** Config is schema-shaped but was not validated by `eas build`, which needs an authenticated Expo account.
+
+## 10. Next
+
+P2-004 is not started. P2-002 and P2-003 remain PARTIAL until the Project Lead reviews this remediation on GitHub and confirms each acceptance requirement.
