@@ -52,6 +52,21 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
   assert.equal(await page.locator("#wireframe .productgrid").count(), 2);
   assert.equal(await page.locator("#wireframe .trustmock").count(), 1);
 
+  // Verify R1 gated screens show honest gate states, never future R2 purchase controls.
+  const gatedCases = [
+    { index: 20, route: "MKT-SELLER-ORDERS", forbidden: ["two-person refund", "revenue figure"] },
+    { index: 23, route: "MKT-CART", forbidden: ["quantity stepper", "checkout action"] },
+    { index: 24, route: "MKT-CHECKOUT", forbidden: ["payment method", "order summary"] },
+    { index: 25, route: "MKT-ORDER", forbidden: ["tracking timeline", "receipt download"] },
+    { index: 48, route: "WAL-HOME", forbidden: ["Add money", "Withdraw", "Send", "Pay"] }
+  ];
+  for (const test of gatedCases) {
+    await page.locator(`#screenlist button[data-index="${test.index}"]`).click();
+    assert.equal(await page.locator("#route").innerText(), test.route);
+    const visibleState = await page.locator("#wireframe").innerText();
+    for (const forbidden of test.forbidden) assert.ok(!visibleState.includes(forbidden), `${test.route} must not render ${forbidden}`);
+  }
+
   // Verify the connected Marketplace journey moves through category, search and product detail.
   await page.locator('[data-journey="Marketplace buyer"]').click();
   assert.match(await page.locator("#journeyStatus").innerText(), /Marketplace buyer/i);
