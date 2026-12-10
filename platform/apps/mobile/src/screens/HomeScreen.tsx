@@ -3,8 +3,8 @@ import { ScreenState } from '../components/ScreenState';
 import { Screen } from '../shell/Screen';
 
 export interface HomeScreenProps {
-  /** Contextual Marketplace entry point; routing is owned by the navigation task. */
-  readonly onOpenMarketplace?: () => void;
+  /** Contextual Marketplace entry point; resolves to `/discover/marketplace`. */
+  readonly onOpenMarketplace: () => void;
 }
 
 export function HomeScreen({ onOpenMarketplace }: HomeScreenProps) {

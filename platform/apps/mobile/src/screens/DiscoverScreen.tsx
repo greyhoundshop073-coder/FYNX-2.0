@@ -6,15 +6,17 @@ import { Screen } from '../shell/Screen';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface DiscoverScreenProps {
-  readonly onOpenMarketplace?: () => void;
-  readonly onOpenSellerCentre?: () => void;
+  /** Marketplace is a prominent destination inside Discover. */
+  readonly onOpenMarketplace: () => void;
 }
 
 /**
- * Marketplace is prominent inside Discover and Seller Centre lives inside
+ * Marketplace is prominent inside Discover, and Seller Centre lives inside
  * Marketplace — the two structural decisions from Phase 1 that must not drift.
+ * Seller Centre therefore has no entry point of its own here: it is reached
+ * through `/discover/marketplace`, which keeps it inside its parent.
  */
-export function DiscoverScreen({ onOpenMarketplace, onOpenSellerCentre }: DiscoverScreenProps) {
+export function DiscoverScreen({ onOpenMarketplace }: DiscoverScreenProps) {
   const { colors } = useTheme();
 
   return (
@@ -46,13 +48,6 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenSellerCentre }: Discov
         actionLabel="Open Marketplace"
         onAction={onOpenMarketplace}
         badge="CORE"
-      />
-
-      <Card
-        title="Seller Centre"
-        description="Reachable through Marketplace only, so sellers are never given a sixth tab."
-        actionLabel="Open Seller Centre"
-        onAction={onOpenSellerCentre}
       />
 
       <ScreenState
