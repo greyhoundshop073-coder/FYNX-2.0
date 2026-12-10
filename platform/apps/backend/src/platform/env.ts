@@ -116,9 +116,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
 
 @Injectable()
 export class EnvService {
-  readonly env: AppEnv;
-
-  constructor(source: NodeJS.ProcessEnv = process.env) {
-    this.env = loadEnv(source);
-  }
+  /**
+   * Read at construction from process.env. The parameter must not be a Nest
+   * injection token: a constructor parameter typed as ProcessEnv would make the
+   * container look for an `Object` provider and fail to boot the application.
+   */
+  readonly env: AppEnv = loadEnv(process.env);
 }
