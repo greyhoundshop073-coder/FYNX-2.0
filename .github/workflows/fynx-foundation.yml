@@ -615,6 +615,17 @@ jobs:
             exit 1
           fi
           tail -5 "$RUNNER_TEMP/xcodebuild.log"
+          # Resolve the product from Xcode's own build settings instead of assuming a
+          # derived-data layout, so the launch step cannot drift from what was built.
+          # -derivedDataPath must match the build invocation above. Without it the
+          # settings query reports the default DerivedData location, which can point
+          # at a stale product from an earlier build instead of the one just made.
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
+            -sdk iphonesimulator -derivedDataPath build -showBuildSettings 2>/dev/null \
+            | awk -F' = ' '/^ *TARGET_BUILD_DIR /{d=$2} /^ *FULL_PRODUCT_NAME /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
+            > "$RUNNER_TEMP/ios-app-path.txt"
+          echo "resolved product: $(cat "$RUNNER_TEMP/ios-app-path.txt")"
+          find build -name '*.app' -type d 2>/dev/null | head -5
 
       - name: Install and launch FYNX on the simulator
         working-directory: platform/apps/mobile/ios
@@ -624,8 +635,18 @@ jobs:
           bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
           good() { echo "PASS  $1"; }
 
-          app=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' 2>/dev/null | head -1)
-          [ -n "$app" ] || { echo "::error::No simulator .app was produced"; exit 1; }
+          app=$(cat "$RUNNER_TEMP/ios-app-path.txt" 2>/dev/null)
+          echo "settings-resolved product: ${app:-<none>}"
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            app=$(find build -name '*.app' -type d 2>/dev/null | head -1)
+            echo "fallback product: ${app:-<none>}"
+          fi
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            echo "::error::No simulator .app was produced"
+            echo "--- derived data contents ---" >&2
+            find build -maxdepth 5 -type d 2>/dev/null | head -25 >&2
+            exit 1
+          fi
           echo "app=$app"
 
           # The JavaScript must be inside the bundle, otherwise the app would need
@@ -646,16 +667,8 @@ jobs:
             good "the .app contains no Expo development launcher"
           fi
 
-          udid=$(xcrun simctl list devices available -j | python3 -c "
-import json,sys
-devices = json.load(sys.stdin)['devices']
-for runtime in sorted(devices):
-    for device in devices[runtime]:
-        if device.get('isAvailable') and device['name'].startswith('iPhone'):
-            print(device['udid'])
-            raise SystemExit(0)
-raise SystemExit('no iPhone simulator is available')
-")
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/simulators.json"
+          udid=$(python3 -c "import json; d = json.load(open('$RUNNER_TEMP/simulators.json'))['devices']; print(next(d[r][i]['udid'] for r in sorted(d) for i in range(len(d[r])) if d[r][i].get('isAvailable') and d[r][i]['name'].startswith('iPhone')))")
           echo "simulator=$udid"
           xcrun simctl boot "$udid" 2>/dev/null || true
           xcrun simctl bootstatus "$udid" -b
@@ -684,7 +697,9 @@ raise SystemExit('no iPhone simulator is available')
           ls -l "$RUNNER_TEMP/ios-simulator-launch.png" 2>/dev/null || true
 
           if [ "$fail" -ne 0 ]; then
-            echo "The iOS simulator validation failed" >&2
+            echo "The iOS simulator validation failed (see the FAIL lines above)" >&2
+            echo "--- installed bundle identifiers ---" >&2
+            xcrun simctl listapps "$udid" 2>/dev/null | grep -a 'CFBundleIdentifier' | head -20 >&2 || true
             exit 1
           fi
           echo "FYNX built, installed and launched on the iOS simulator."
