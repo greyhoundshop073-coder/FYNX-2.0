@@ -346,7 +346,7 @@ user hitting `SHR-002` is redirected to `MKT-003` preserving the same id.
 
 | Route ID | Path | Screen | Capability | Feature owner(s) |
 |---|---|---|---|---|
-| `ADM-001` | `/admin` | Dashboard | `admin.view` | ADM-001 |
+| `ADM-001` | `/admin` | Dashboard | `admin.view` | ADM-001, ADM-004 |
 | `ADM-002` | `/admin/users` | User search and view | `user.view` | ADM-002 |
 | `ADM-003` | `/admin/users/{id}` | User detail | `user.view` | ADM-002 |
 | `ADM-004` | `/admin/sellers` | Verification queue | `seller.verify` | BIZ-001, CMP-005 |
