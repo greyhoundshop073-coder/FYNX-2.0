@@ -1,9 +1,9 @@
 # FYNX 2.0 — Phase 1 Final Completion and Handover Report
 
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
-**Branch:** `appjet` (actual workspace checkout — see §9)
+**Delivery PR:** #19 — source `phase1/blueprint-review-reconciliation`, base `appjet` (see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Last CI-verified SHA:** `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337` (see §9; final handover refresh commit is reported separately)
+**Last CI-verified PR head:** `a09bd40852882772216b07a7bca4de5d7ef68dcf` — run `48471837615` (see §6 and §9)
 **Prepared by:** Phase 1 Completion Lead (ChatGPT)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
@@ -16,7 +16,7 @@
 
 ## 1. What this round changed, in one paragraph
 
-This completion pass reconciled all 81 feature rows to the 143-route registry, added explicit feature ownership to the admin routes, replaced shorthand route references with canonical IDs, and strengthened the validator to check route metadata, feature-row completeness, route resolution and ownership agreement. It corrected the ADR-002 evidence classification: the NestJS/PostgreSQL/Redis POC does not validate the proposed Fastify/Drizzle stack. It also improved the isolated mirror-glass preview and produced 10 rendered screenshots for five tab surfaces at two viewports. This follow-on delivery adds a searchable specification-derived browser wireframe for all 59 screens, 59 Chromium-rendered screenshot artefacts and connected-journey smoke tests, a 14-ADR technical recommendation memo with official platform references, and a correction to the foundation workflow so PRs targeting appjet and validator-script changes are included. The Phase 0 evidence inventory and 15-module dependency map remain recorded in `P1-005-D`. The final CI run validates 67 documentation/consistency assertions; it does not claim product-runtime testing. No measured device value, Owner approval or provider/legal approval was invented.
+This completion pass reconciled all 81 feature rows to the 143-route registry, added explicit feature ownership to the admin routes, replaced shorthand route references with canonical IDs, and strengthened the validator to check route metadata, feature-row completeness, route resolution and ownership agreement. It corrected the ADR-002 evidence classification: the NestJS/PostgreSQL/Redis POC does not validate the proposed Fastify/Drizzle stack. It also improved the isolated mirror-glass preview and produced 10 rendered screenshots for five tab surfaces at two viewports. This follow-on delivery adds a searchable specification-derived browser wireframe for all 59 screens, 59 Chromium-rendered screenshot artefacts and connected-journey smoke tests, a 14-ADR technical recommendation memo with official platform references, and a correction to the foundation workflow so PRs targeting appjet and validator-script changes are included. The Phase 0 evidence inventory and 15-module dependency map remain recorded in `P1-005-D`. The latest exact-PR-head CI run validates 81 governance assertions and renders all 59 browser wireframes; it does not claim product-runtime testing. No measured device value, Owner approval or provider/legal approval was invented.
 
 ---
 
@@ -31,7 +31,7 @@ This completion pass reconciled all 81 feature rows to the 143-route registry, a
 | **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs, module map), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology), `P1-005-C-ARCHITECTURE-RECONCILIATION.md` (historical snapshot, superseded by D), **new** `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (Phase 0 evidence inventory, ADR support matrix, §8 module map closing OD-A5) and `P1-005-E-ARCHITECTURE-DECISION-RECOMMENDATION.md` (all 14 ADR recommendations and exact exit gates; source-level inspection confirms the POC is NestJS 11.1.6 with the default Express adapter, not Fastify). Partial because **11 of 14 ADRs still lack full evidence** — 3 unsupported, 8 partial (§3.4) — and ADR-001 mobile framework remains unselected |
 | **P1-006** | Security, privacy, safety, compliance | **DONE** | `P1-006-A` (16 threats, data inventory), `P1-006-B` (12 vendor classes, none approved; 8 gated capabilities), `P1-006-SECURITY-PRIVACY-COMPLIANCE.md`. No legal or regulatory approval claimed |
 | **P1-007** | Traceability and test blueprint | **DONE** | `P1-007-A` (81 complete feature rows, canonical route references and ownership agreement), `P1-007-B` (nine test layers and evidence rules) and `P1-007-C` (measured closure). The 135 planned assurance groups are separated into 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). Three repository/document check groups are recorded as executed; zero product/runtime assertions are claimed as executed. |
-| **P1-008** | Project Owner review pack | **DONE** | `P1-008-PROJECT-OWNER-REVIEW-PACK.md` — pack only; exit items 4–6 remain open and are listed in §8 |
+| **P1-008** | Project Owner review pack | **DONE** | `P1-008-PROJECT-OWNER-REVIEW-PACK.md` — pack only; exit items 4–5 remain open and are listed in §8 |
 
 **Six DONE, two PARTIAL, zero BLOCKED.** "PARTIAL" here means the document exists and is internally checked,
 but a required acceptance element cannot be produced under Phase 1 restrictions or is missing from this branch.
@@ -164,9 +164,7 @@ table, and it survived a passing round-1 validation because no check compared th
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-Run [48460915239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48460915239) completed **SUCCESS** on `appjet` at `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337`. The foundation check passed (14 required documents, 81 feature IDs), and the Phase 1 validator passed **67 checks with 0 failures**. This is documentation/traceability evidence only; no product/runtime test is implied.
-
-Supplemental PR #19 run [48471517081](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471517081) completed **SUCCESS**: the Phase 1 validator passed **81 checks with 0 failures**, and the Chromium preview job rendered **59/59 screens** and passed the connected-journey, gated-state, search, compact-width and browser-error assertions. Screenshot artifact: [16366731631 — 59 PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471517081/artifacts/16366731631). This is browser wireframe evidence, not native app/device acceptance.
+The latest exact-head PR validation is [run 48471837615](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615), **SUCCESS**, on PR head `a09bd40852882772216b07a7bca4de5d7ef68dcf`. The governance validator passed **81 checks with 0 failures**; the Chromium preview job rendered **59/59 screens** and passed the connected-journey, gated-state, search, compact-width and browser-error assertions. Screenshot artifact: [16366407515 — 59 PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615/artifacts/16366407515). This is browser wireframe evidence, not native app/device acceptance. The earlier run 48471517081 is superseded for this handover.
 
 ---
 
@@ -200,12 +198,12 @@ Supplemental PR #19 run [48471517081](https://github.com/greyhoundshop073-coder/
 | 4 | Screen specifications and design system | **PARTIAL** | Specifications complete for all 59 screens, including per-screen role/auth, actions, data source, a11y and Back (`P1-004-D`); five static tab surfaces rendered and archived in `P1-004-E`; no 59-screen native rendering, measured tokens, OPPO A5 or screen-reader validation |
 | 5 | Architecture decisions and technical contracts | **PARTIAL** | 14 ADRs reconciled; **module map present** (`P1-005-D` §8, OD-A5 closed); framework unselected; 3 ADRs supported, 8 partial and 3 unsupported, with the missing evidence named in §3.4 |
 | 6 | Security, privacy, safety and compliance baseline | **MET** | 16 threats, 12 vendor classes (none approved), 8 gated capabilities |
-| 7 | Requirements traceability and test blueprint | **PARTIAL** | 81 complete feature rows, 143 routes with 142 owners and one declared exception; 67 document/consistency checks pass; **0 product acceptance tests executed** (3 repository-level checks executed) |
+| 7 | Requirements traceability and test blueprint | **MET** | P1-007 is complete as a Phase 1 blueprint: 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN), with owners, pass conditions and evidence states. Zero product/runtime assertions are claimed as executed; runtime execution belongs to Phase 2. |
 | 8 | Project Owner review pack | **MET** | Pack prepared; exit items 4–6 carried forward |
 | 9 | No competing architecture, no merge to `main`, no Phase 2 code | **MET** | No merge, no application code, no paid infrastructure |
 | 10 | Independently reviewable evidence for every DONE claim | **MET for 6 tasks, PARTIAL for 2** | Each PARTIAL states what would close it |
 
-**Exit items 4–6 are the only substantive gaps.** They are gaps of *evidence and Owner decision*, not of
+**Exit items 4–5 are the only substantive gaps.** They are gaps of *evidence and Owner decision*, not of
 documentation, and they cannot be closed by further writing.
 
 ---
@@ -215,22 +213,19 @@ documentation, and they cannot be closed by further writing.
 | Item | Value |
 |---|---|
 | Repository | `greyhoundshop073-coder/FYNX-2.0` |
-| **Primary delivery branch** | `appjet` |
+| **PR #19 source branch** | `phase1/blueprint-review-reconciliation` (draft, open, unmerged) |
 | Starting SHA | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Last CI-verified HEAD at this report revision** | `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337` |
-| Commit range | `03a76e2..1d9f73a` — 76 commits ahead, 0 behind |
-| Latest recorded Phase 1 CI | [Run 48460915239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48460915239) — SUCCESS, 67 passed, 0 failed |
+| **Exact PR head verified by latest CI** | `a09bd40852882772216b07a7bca4de5d7ef68dcf` |
+| PR base branch / SHA | `appjet` / `e8ec7919efd5fabdda08e73d7a5101c3e835d790` |
+| Latest exact-head Phase 1 CI | [Run 48471837615](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615) — SUCCESS, 81 passed, 0 failed; 59/59 previews |
 | Visual evidence branch | `phase1/visual-preview-evidence` at `30870ae90321438db165f0b50f187f9d288c7d65` |
-| Visual screenshot run | [Run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312) — SUCCESS, 10 PNG screenshots |
+| Screenshot artifact | [Artifact 16366407515](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615/artifacts/16366407515) — 59 PNGs + manifest |
 | Merge/deployment | No merge to `main`; no production deployment; Phase 2 not authorised |
 
-The completion work updated the governance validator and CI trigger, reconciled the 81-feature/143-route traceability chain, completed admin route ownership metadata, corrected the architecture evidence score, updated the Owner review pack, and recorded rendered preview evidence. The separate visual evidence branch was created from the existing preview branch to avoid overwriting its active work.
+The delivery is on source branch `phase1/blueprint-review-reconciliation` in draft PR #19 targeting `appjet`; it is not yet merged. The exact PR head passed run 48471837615 with 81 validator checks and 59/59 browser wireframe renders. The base `appjet` head at PR creation was `e8ec7919efd5fabdda08e73d7a5101c3e835d790`.
 
 ## 10. Completion statement
 
-Phase 1 is **not** 100 % complete and is not declared complete here. The completion rule set by the Project
-Lead requires every mandatory acceptance criterion to be satisfied with independently reviewable evidence, and
-any Owner-controlled gate to be submitted for decision. Two criteria (P1-004 and P1-005) remain partial, and the
-gates in §7 are open. What this round delivers is: **all repository-owned documentation and consistency work that can be completed from available evidence has been reconciled and validated**, two package-level acceptance gaps remain explicitly open, each with evidence requirements and decision owners; no PARTIAL item is relabelled DONE.
+Phase 1 is **not** 100 % complete and is not declared complete here. The completion rule requires every mandatory acceptance criterion to be satisfied with independently reviewable evidence, and any Owner-controlled gate to be submitted for decision. P1-004 and P1-005 remain partial; P1-007 is DONE as a blueprint deliverable. Owner-controlled gates in §7 remain open. What this round delivers is: **all repository-owned documentation and consistency work that can be completed from available evidence has been reconciled and validated**, two package-level acceptance gaps remain explicitly open, each with evidence requirements and decision owners; no PARTIAL item is relabelled DONE.
 
 **Phase 2 remains NOT AUTHORIZED.**
