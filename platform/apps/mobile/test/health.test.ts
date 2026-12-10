@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_API_BASE_URL,
+  EXPECTED_API_VERSION,
   checkBackendHealth,
+  readErrorEnvelope,
   resolveApiBaseUrl,
+  unwrapSuccessEnvelope,
 } from '../src/api/health';
 
 interface Call {
@@ -31,10 +34,15 @@ function scriptedFetch(responses: readonly Response[], calls: Call[] = []): type
   return impl as unknown as typeof fetch;
 }
 
-const liveness = { status: 'ok', service: 'fynx-api', uptimeSeconds: 42.5 };
-const readiness = {
+/** Exactly what the backend's ResponseEnvelopeInterceptor emits. */
+function envelope<T>(data: T, apiVersion = EXPECTED_API_VERSION): unknown {
+  return { data, meta: { requestId: 'req-abc-123', apiVersion } };
+}
+
+const livenessData = { status: 'ok', service: 'fynx-api', uptimeSeconds: 42.5 };
+const readinessData = {
   status: 'ready',
-  checks: { database: { ok: true, latencyMs: 3 } },
+  checks: { database: { ok: true, latencyMs: 3, serverVersion: '17.6' } },
 };
 
 describe('api base url', () => {
@@ -50,13 +58,76 @@ describe('api base url', () => {
   });
 });
 
+describe('success envelope', () => {
+  it('accepts the documented { data, meta } shape and exposes version metadata', () => {
+    const result = unwrapSuccessEnvelope(envelope(livenessData));
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.envelope.data).toEqual(livenessData);
+      expect(result.envelope.apiVersion).toBe(EXPECTED_API_VERSION);
+      expect(result.envelope.requestId).toBe('req-abc-123');
+    }
+  });
+
+  it('rejects a root-shaped payload, which is the defect that broke the live round trip', () => {
+    const result = unwrapSuccessEnvelope(livenessData);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reason).toContain('no "data" field');
+    }
+  });
+
+  it('rejects a missing or non-object data field', () => {
+    expect(unwrapSuccessEnvelope({ meta: { apiVersion: '1' } })).toMatchObject({ ok: false });
+    expect(unwrapSuccessEnvelope({ data: 'ok', meta: { apiVersion: '1' } })).toMatchObject({
+      ok: false,
+    });
+    expect(unwrapSuccessEnvelope({ data: [livenessData], meta: { apiVersion: '1' } })).toMatchObject(
+      { ok: false },
+    );
+  });
+
+  it('rejects a missing meta object or missing apiVersion', () => {
+    const noMeta = unwrapSuccessEnvelope({ data: livenessData });
+    expect(noMeta.ok).toBe(false);
+    if (!noMeta.ok) {
+      expect(noMeta.reason).toContain('"meta"');
+    }
+    const noVersion = unwrapSuccessEnvelope({ data: livenessData, meta: { requestId: 'r' } });
+    expect(noVersion.ok).toBe(false);
+    if (!noVersion.ok) {
+      expect(noVersion.reason).toContain('apiVersion');
+    }
+  });
+
+  it('rejects an unexpected API version so silent contract drift cannot pass', () => {
+    const result = unwrapSuccessEnvelope(envelope(livenessData, '2'));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reason).toContain('expected "1"');
+    }
+  });
+});
+
+describe('error envelope', () => {
+  it('reads code and message without exposing the rest of the body', () => {
+    expect(
+      readErrorEnvelope({ error: { code: 'SERVICE_UNAVAILABLE', message: 'PostgreSQL down' } }),
+    ).toEqual({ code: 'SERVICE_UNAVAILABLE', message: 'PostgreSQL down' });
+    expect(readErrorEnvelope({ nope: true })).toEqual({ code: null, message: null });
+  });
+});
+
 describe('mobile to backend round trip', () => {
-  it('reports ok only after liveness and PostgreSQL readiness both pass', async () => {
+  it('reports ok only after enveloped liveness and PostgreSQL readiness both pass', async () => {
     const calls: Call[] = [];
     let clock = 0;
     const result = await checkBackendHealth({
       baseUrl: 'http://api.test/api/v1',
-      fetchImpl: scriptedFetch([jsonResponse(liveness), jsonResponse(readiness)], calls),
+      fetchImpl: scriptedFetch(
+        [jsonResponse(envelope(livenessData)), jsonResponse(envelope(readinessData))],
+        calls,
+      ),
       now: () => {
         clock += 2;
         return clock;
@@ -72,25 +143,43 @@ describe('mobile to backend round trip', () => {
       expect(result.snapshot.service).toBe('fynx-api');
       expect(result.snapshot.uptimeSeconds).toBe(42.5);
       expect(result.snapshot.databaseLatencyMs).toBe(3);
+      expect(result.snapshot.databaseServerVersion).toBe('17.6');
       expect(result.snapshot.baseUrl).toBe('http://api.test/api/v1');
+      expect(result.snapshot.apiVersion).toBe(EXPECTED_API_VERSION);
+      expect(result.snapshot.requestId).toBe('req-abc-123');
     }
   });
 
-  it('reports an error when the API answers with a failure status', async () => {
+  it('reports an error when the API answers with an error envelope', async () => {
     const result = await checkBackendHealth({
       baseUrl: 'http://api.test/api/v1',
-      fetchImpl: scriptedFetch([jsonResponse({ error: 'down' }, 503)]),
+      fetchImpl: scriptedFetch([
+        jsonResponse({ error: { code: 'INTERNAL', message: 'boom', requestId: 'r' } }, 503),
+      ]),
     });
     expect(result.phase).toBe('error');
     if (result.phase !== 'ok') {
       expect(result.message).toContain('503');
+      expect(result.message).toContain('INTERNAL');
     }
   });
 
-  it('reports an error when the payload does not match the contract', async () => {
+  it('reports an error for a root-shaped payload instead of accepting it', async () => {
     const result = await checkBackendHealth({
       baseUrl: 'http://api.test/api/v1',
-      fetchImpl: scriptedFetch([jsonResponse({ status: 'degraded' })]),
+      fetchImpl: scriptedFetch([jsonResponse(livenessData)]),
+    });
+    expect(result.phase).toBe('error');
+    if (result.phase !== 'ok') {
+      expect(result.message).toContain('did not match the API contract');
+      expect(result.message).toContain('"data"');
+    }
+  });
+
+  it('reports an error when the envelope carries an invalid status', async () => {
+    const result = await checkBackendHealth({
+      baseUrl: 'http://api.test/api/v1',
+      fetchImpl: scriptedFetch([jsonResponse(envelope({ status: 'degraded', service: 's' }))]),
     });
     expect(result.phase).toBe('error');
     if (result.phase !== 'ok') {
@@ -98,10 +187,36 @@ describe('mobile to backend round trip', () => {
     }
   });
 
+  it('reports an error when the envelope carries the wrong API version', async () => {
+    const result = await checkBackendHealth({
+      baseUrl: 'http://api.test/api/v1',
+      fetchImpl: scriptedFetch([jsonResponse(envelope(livenessData, '2'))]),
+    });
+    expect(result.phase).toBe('error');
+    if (result.phase !== 'ok') {
+      expect(result.message).toContain('expected "1"');
+    }
+  });
+
+  it('reports an error when readiness data is malformed', async () => {
+    const result = await checkBackendHealth({
+      baseUrl: 'http://api.test/api/v1',
+      fetchImpl: scriptedFetch([
+        jsonResponse(envelope(livenessData)),
+        jsonResponse(envelope({ status: 'ready', checks: { database: { ok: false } } })),
+      ]),
+    });
+    expect(result.phase).toBe('error');
+    if (result.phase !== 'ok') {
+      expect(result.message).toContain('/health/ready');
+    }
+  });
+
   it('reports offline when the API cannot be reached at all', async () => {
     const result = await checkBackendHealth({
       baseUrl: 'http://api.test/api/v1',
-      fetchImpl: (() => Promise.reject(new TypeError('Network request failed'))) as unknown as typeof fetch,
+      fetchImpl: (() =>
+        Promise.reject(new TypeError('Network request failed'))) as unknown as typeof fetch,
     });
     expect(result.phase).toBe('offline');
     if (result.phase !== 'ok') {
@@ -113,13 +228,17 @@ describe('mobile to backend round trip', () => {
     const result = await checkBackendHealth({
       baseUrl: 'http://api.test/api/v1',
       fetchImpl: scriptedFetch([
-        jsonResponse(liveness),
-        jsonResponse({ status: 'not_ready' }, 503),
+        jsonResponse(envelope(livenessData)),
+        jsonResponse(
+          { error: { code: 'SERVICE_UNAVAILABLE', message: 'PostgreSQL is not reachable' } },
+          503,
+        ),
       ]),
     });
     expect(result.phase).toBe('error');
     if (result.phase !== 'ok') {
       expect(result.message).toContain('PostgreSQL is not ready');
+      expect(result.message).toContain('SERVICE_UNAVAILABLE');
     }
   });
 
