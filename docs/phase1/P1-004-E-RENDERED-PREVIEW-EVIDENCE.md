@@ -6,9 +6,9 @@
 **Preview source:** `poc/fynx-visual-preview`  
 **Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
 **Five-tab prototype workflow:** [Run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312) (10 exact-viewport screenshots; historical supporting evidence)  
-**Latest all-screen workflow:** [Run 48477080450 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450)  
-**Latest artifact:** [59 rendered screenshots + manifest — artifact 16368860765](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450/artifacts/16368860765)  
-**Verified PR head:** `aee3619431ed7242997104420fa7cd98c05501da`
+**Latest all-screen workflow:** [Run 48481218726 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726)  
+**Latest artifact:** [59 rendered screenshots + manifest — artifact 16370446604](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726/artifacts/16370446604)  
+**Verified PR head:** `17b9d2cf210750bb86e725109c019b89942c5a7e`
 
 ## What was rendered
 
@@ -16,9 +16,9 @@ A second, specification-driven preview is now committed at [`preview/59-screen-p
 
 ## All-59-screen browser rendering and smoke evidence
 
-**Latest exact-PR-head browser-rendering job:** [Run 48477080450 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450)  
-**Artifact:** [59 screen PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450/artifacts/16368860765)  
-**Artifact ID:** 16368860765 · **Verified PR head:** `aee3619431ed7242997104420fa7cd98c05501da`
+**Latest exact-PR-head browser-rendering job:** [Run 48481218726 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726)  
+**Artifact:** [59 screen PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726/artifacts/16370446604)  
+**Artifact ID:** 16370446604 · **Verified PR head:** `17b9d2cf210750bb86e725109c019b89942c5a7e`
 
 The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
 
