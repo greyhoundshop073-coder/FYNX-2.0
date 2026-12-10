@@ -592,12 +592,15 @@ check("mobile-lab-evidence-not-denied",
 
 # ------------------------------------- 14. assurance inventories are measured separately
 p1_007_c = read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md")
+# Markdown prose may wrap at arbitrary line boundaries. Normalize whitespace before
+# checking semantic inventory phrases so layout-only wrapping cannot fail validation.
+p1_007_c_normalized = re.sub(r"\\s+", " ", p1_007_c)
 check("test-inventory-summary-reconciled",
-      "81 feature test groups" in p1_007_c
-      and "16 threat test groups" in p1_007_c
-      and "38 route acceptance tests" in p1_007_c
-      and "135 planned assurance groups" in p1_007_c
-      and "previous single **89-entry** aggregate was not traceable" in p1_007_c,
+      "81 feature test groups" in p1_007_c_normalized
+      and "16 threat test groups" in p1_007_c_normalized
+      and "38 route acceptance tests" in p1_007_c_normalized
+      and "135 planned assurance groups" in p1_007_c_normalized
+      and "previous single **89-entry** aggregate was not traceable" in p1_007_c_normalized,
       "closure must separately state 81 feature, 16 threat and 38 route groups; no obsolete combined 89-entry total")
 check("product-runtime-tests-not-claimed-executed",
       "Product assertions executed remain **zero**" in p1_007_c
