@@ -6,9 +6,9 @@
 **Preview source:** `poc/fynx-visual-preview`  
 **Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
 **Five-tab prototype workflow:** [Run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312) (10 exact-viewport screenshots; historical supporting evidence)  
-**Latest all-screen workflow:** [Run 48481218726 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726)  
-**Latest artifact:** [59 rendered screenshots + manifest — artifact 16370446604](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726/artifacts/16370446604)  
-**Verified PR head:** `17b9d2cf210750bb86e725109c019b89942c5a7e`
+**Latest all-screen workflow:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)  
+**Latest artifact:** [59 rendered screenshots + manifest — artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761)  
+**Verified PR head:** `a5229c80fa1e2431fde622841118d1171a9f02cc`
 
 ## What was rendered
 
@@ -16,9 +16,9 @@ A second, specification-driven preview is now committed at [`preview/59-screen-p
 
 ## All-59-screen browser rendering and smoke evidence
 
-**Latest exact-PR-head browser-rendering job:** [Run 48481218726 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726)  
-**Artifact:** [59 screen PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726/artifacts/16370446604)  
-**Artifact ID:** 16370446604 · **Verified PR head:** `17b9d2cf210750bb86e725109c019b89942c5a7e`
+**Latest exact-PR-head browser-rendering job:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)  
+**Artifact:** [59 screen PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761)  
+**Artifact ID:** 16371170761 · **Verified PR head:** `a5229c80fa1e2431fde622841118d1171a9f02cc`
 
 The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
 
@@ -71,6 +71,6 @@ This evidence does **not** prove:
 - 200% text scaling, screen-reader behaviour, OS safe areas, dark theme or real device rendering;
 - the OPPO A5 CPH2727 has been tested.
 
-The prototype branch is separate from `appjet` and was not merged into `main`. The earlier artifact from run `48375551298` used full-page captures and did not consistently match the declared viewport dimensions; it is superseded by this exact-viewport artifact. The earlier five-tab artifact is temporary. The latest all-59-screen artifact is attached to exact-PR-head run [48481218726](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726): [artifact 16370446604](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48481218726/artifacts/16370446604), containing 59 PNGs and a manifest. Retain it before its GitHub Actions retention period expires if long-term evidence is required.
+The prototype branch is separate from `appjet` and was not merged into `main`. The earlier artifact from run `48375551298` used full-page captures and did not consistently match the declared viewport dimensions; it is superseded by this exact-viewport artifact. The earlier five-tab artifact is temporary. The latest all-59-screen artifact is attached to exact-PR-head run [48482402643](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643): [artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761), containing 59 PNGs and a manifest. Retain it before its GitHub Actions retention period expires if long-term evidence is required.
 
-**P1-004 remains PARTIAL for acceptance evidence, not missing screen coverage.** Latest exact-PR-head rendering passed in run 48481218726 (artifact 16370446604). All 59 screen contracts now have a browser-rendered, searchable wireframe preview, in addition to the five tab-level visual surfaces and 10 exact-viewport screenshots. The remaining gates are native/runtime acceptance, hardware measurement and screen-reader validation; OPPO A5 physical testing remains with the Project Owner. No physical test is claimed.
+**P1-004 remains PARTIAL for acceptance evidence, not missing screen coverage.** Latest exact-PR-head rendering passed in run 48482402643 (artifact 16371170761). All 59 screen contracts now have a browser-rendered, searchable wireframe preview, in addition to the five tab-level visual surfaces and 10 exact-viewport screenshots. The remaining gates are native/runtime acceptance, hardware measurement and screen-reader validation; OPPO A5 physical testing remains with the Project Owner. No physical test is claimed.
