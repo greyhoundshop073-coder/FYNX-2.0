@@ -12,9 +12,9 @@
 | DEC-008 | Layout | Measured, responsive, no duplicate headings/clipping/misalignment; screenshot approval | Agreed |
 | DEC-009 | Old UI | Do not use old layout as design template | Agreed |
 | DEC-010 | Main navigation | Five tabs in exact order: Home, Discover, Create, Messages, Me. Marketplace is prominent inside Discover and linked from Home/shop profiles; Seller Centre is nested inside Marketplace, not a tab. | Agreed |
-| DEC-011 | Mobile framework | Proof of concept required | Open |
-| DEC-012 | Backend | Modular monolith provisional | Proposed |
-| DEC-013 | Infrastructure | Railway API/workers; Neon PostgreSQL; R2 media; GitHub source/CI | Proposed |
+| DEC-011 | Mobile framework | Superseded by DEC-041: Expo + React Native + TypeScript selected by Project Owner | Closed / Superseded |
+| DEC-012 | Backend | Modular monolith plus worker(s), NestJS 11.1.6/default Express adapter; PostgreSQL durable source of truth; Redis for justified supporting workloads (DEC-043) | Approved Phase 2 starting baseline |
+| DEC-013 | Infrastructure | GitHub source/CI; Railway API/worker hosting; Neon PostgreSQL; Cloudflare R2 media; Redis supporting workloads where justified | Approved direction; service/security gates remain |
 | DEC-014 | Launch market | Nigeria-first versus multi-market sequence | Open |
 | DEC-015 | AI Studio | Photo editing, image/video generation and creative scope | Open |
 | DEC-016 | Calls | Voice/video call release placement | Open |
