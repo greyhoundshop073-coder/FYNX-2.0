@@ -775,7 +775,7 @@ any enabled control.
 ### S-26 Order detail — `MKT-ORDER` — **GATED**
 
 **Section order (normative).**
-1. R1 gate notice; no order status, tracking timeline or receipt is shown.
+1. R1 gate notice.
 
 
 **Rendered while gated.** Gate notice; no order status, no tracking timeline, no receipt.
