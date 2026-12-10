@@ -39,7 +39,6 @@ export function MarketplaceScreen({ onBack, onOpenSellerCentre }: MarketplaceScr
         title="Checkout and payments"
         description="Buying, funding, escrow and payouts stay gated until provider and legal approvals exist."
         badge="Gated"
-        gated
       />
     </Screen>
   );

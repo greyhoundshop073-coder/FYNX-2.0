@@ -37,7 +37,6 @@ export function SellerCentreScreen({ onBack, onOpenMarketplace }: SellerCentreSc
         title="Payouts"
         description="Seller payouts stay gated with the other financial capabilities (DEC-020)."
         badge="Gated"
-        gated
       />
     </Screen>
   );

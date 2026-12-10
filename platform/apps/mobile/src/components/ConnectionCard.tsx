@@ -132,9 +132,9 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    fontSize: typography.subtitle.fontSize,
-    lineHeight: typography.subtitle.lineHeight,
-    fontWeight: typography.subtitle.weight,
+    fontSize: typography.headline.fontSize,
+    lineHeight: typography.headline.lineHeight,
+    fontWeight: typography.headline.weight,
   },
   badge: {
     borderWidth: StyleSheet.hairlineWidth,

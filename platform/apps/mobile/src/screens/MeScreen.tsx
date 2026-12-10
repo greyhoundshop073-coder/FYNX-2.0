@@ -36,7 +36,6 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
         title="Wallet"
         description="Planned. Funding, withdrawal, custody, escrow and payouts require provider and legal approval, so no money movement is offered."
         badge="Gated"
-        gated
       />
       <Card
         title="Settings"
