@@ -312,6 +312,15 @@ adr_doc = read(P1 / "P1-005-A-ARCHITECTURE-AND-ADRS.md")
 adrs = re.findall(r"^### ADR-\d+ .+", adr_doc, re.M)
 check("adr-count", len(adrs) == 14, f"{len(adrs)} ADRs (expected 14)")
 
+recommendation_doc = P1 / "P1-005-E-ARCHITECTURE-DECISION-RECOMMENDATION.md"
+recommendation_text = read(recommendation_doc) if recommendation_doc.is_file() else ""
+recommended_adrs = set(re.findall(r"^\\| ADR-(\\d{3}) ", recommendation_text, re.M))
+expected_adrs = {f"{n:03d}" for n in range(1, 15)}
+check("architecture-recommendation-covers-all-adrs",
+      recommendation_doc.is_file() and recommended_adrs == expected_adrs,
+      f"recommendation rows={len(recommended_adrs)} missing={sorted(expected_adrs-recommended_adrs) or 'none'}")
+
+
 approved = re.findall(r"^\|\s*ADR-\d+\s*\|.*\bAPPROVED\b", adr_doc, re.M)
 check("no-self-approved-adrs", not approved, f"{len(approved)} ADR(s) marked APPROVED")
 
@@ -511,6 +520,16 @@ check("screen-addendum-rows-complete", not incomplete,
 
 check("screen-spec-links-addendum", "P1-004-D-SCREEN-COMPLETION-ADDENDUM.md" in spec_txt,
       "P1-004-B must reference the normative addendum")
+
+# Browser preview must stay in parity with the canonical 59-screen contract.
+preview_path = P1 / "preview" / "59-screen-preview.html"
+preview_html = read(preview_path) if preview_path.is_file() else ""
+preview_ids = set(re.findall(r'"(S-\\d{2})"', preview_html))
+expected_screen_ids = {f"S-{n:02d}" for n in range(1, 60)}
+check("59-screen-preview-covers-all-contracts",
+      preview_path.is_file() and preview_ids == expected_screen_ids,
+      f"preview IDs={len(preview_ids)} missing={sorted(expected_screen_ids-preview_ids)[:5] or 'none'} extra={sorted(preview_ids-expected_screen_ids)[:5] or 'none'}")
+
 
 # ------------------- 12b. newer evidence reconciled into handover, README and ADRs
 p1_005_d = read(P1 / "P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md")
