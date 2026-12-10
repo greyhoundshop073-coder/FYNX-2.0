@@ -1,13 +1,13 @@
 # P1-004-E — Rendered preview evidence
 
 **Task:** FYNX-P1-004 · **Phase:** 1 — Product Blueprint and Architecture Lock  
-**Status:** PARTIAL — 59 specification-derived browser wireframes now exist; native/device acceptance remains Owner-owned  
+**Status:** PARTIAL — 59 screen previews and six reference-oriented layouts render; visual fidelity and source asset delivery remain open  
 **Evidence branch:** `phase1/visual-preview-evidence`  
 **Preview source:** `poc/fynx-visual-preview`  
 **Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
 **Five-tab prototype workflow:** [Run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312) (10 exact-viewport screenshots; historical supporting evidence)  
-**Latest all-screen workflow before reference-layout update:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)\n**Latest all-screen workflow:** [Run 48497739318 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497739318) (59 screenshots; six primary custom compositions; 11 connected journeys; header and tab-navigation refinement included)  
-**Latest artifact:** [59 rendered screenshots + manifest — artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761)  
+**Latest all-screen workflow before reference-layout update:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)\n**Latest exact-PR-head workflow:** [Run 48497930402 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402) (59 screenshots; six primary custom compositions; 11 connected journeys; Marketplace structural assertions)  
+**Latest artifact:** [59 rendered screenshots + manifest — artifact 16377602087](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402/artifacts/16377602087)  
 **Verified PR head:** `a62ff1eb166dd0daf3a17ec3c985ebcdb642e5e3`
 
 ## What was rendered
@@ -16,9 +16,9 @@ A second, specification-driven preview is now committed at [`preview/59-screen-p
 
 ## All-59-screen browser rendering and smoke evidence
 
-**Latest exact-PR-head browser-rendering job:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)  
-**Artifact:** [59 screen PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761)  
-**Artifact ID:** 16371170761 · **Verified PR head:** `a5229c80fa1e2431fde622841118d1171a9f02cc`
+**Latest exact-PR-head browser-rendering job:** [Run 48497930402 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402)  
+**Artifact:** [59 screen PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402/artifacts/16377602087)  
+**Artifact ID:** 16371170761 · **Verified PR head:** `95618ed2879cc4afc5dc17edf84a16e6ec18cde0`
 
 The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
 
@@ -45,14 +45,14 @@ This is browser-rendered specification evidence. It does not claim native app ex
 
 The Project Owner confirmed the supplied screenshot set as the visual source of truth. A side-by-side audit found that the previous generic wireframe layouts did not match the six primary reference compositions. Dedicated layouts were added for S-08, S-10, S-13, S-16, S-27 and S-28.
 
-The updated browser-render job [48497188505](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497188505) completed successfully:
+The latest browser-render job [48497930402](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402) completed successfully:
 - governance validator: PASS;
 - browser smoke: PASS;
 - all 59 screen PNGs captured;
 - all 11 connected journey entry points passed;
 - Marketplace-specific structural assertions passed, including category chips, curated shelves, trust strip and all-products grid.
 
-The follow-up header and bottom-navigation refinement is included in the latest successful run 48497511658 at PR head `8d126b960a222383d8b4d1e687ebf771836f613d`.
+The follow-up header, bottom-navigation, custom-screen smoke assertions and Marketplace structure refinements are included in run 48497930402 at PR head `95618ed2879cc4afc5dc17edf84a16e6ec18cde0`.
 
 The source PDF discrepancy is documented separately: the cover claims 27 images, but only 18 embedded screenshot images were extractable from the supplied copy. The image binaries are not yet repository-hosted. See `P1-004-F`, `P1-004-H` and `P1-004-I`.
 
@@ -89,3 +89,12 @@ This evidence does **not** prove:
 The prototype branch is separate from `appjet` and was not merged into `main`. The earlier artifact from run `48375551298` used full-page captures and did not consistently match the declared viewport dimensions; it is superseded by this exact-viewport artifact. The earlier five-tab artifact is temporary. The latest all-59-screen artifact is attached to exact-PR-head run [48482402643](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643): [artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761), containing 59 PNGs and a manifest. Retain it before its GitHub Actions retention period expires if long-term evidence is required.
 
 **P1-004 remains PARTIAL for acceptance evidence, not missing screen coverage.** Latest exact-PR-head rendering passed in run 48482402643 (artifact 16371170761). All 59 screen contracts now have a browser-rendered, searchable wireframe preview, in addition to the five tab-level visual surfaces and 10 exact-viewport screenshots. The remaining gates are native/runtime acceptance, hardware measurement and screen-reader validation; OPPO A5 physical testing remains with the Project Owner. No physical test is claimed.
+
+
+## Latest reconciliation and acceptance boundary — 2026-12-10
+
+The exact latest PR head `95618ed2879cc4afc5dc17edf84a16e6ec18cde0` passed [run 48497930402](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402): governance validation PASS; 59-screen Chromium rendering PASS; all 11 connected-journey entry checks PASS; Marketplace structure assertions PASS. Artifact [16377602087](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402/artifacts/16377602087) contains 59 PNGs and a manifest.
+
+The preview now has six dedicated reference-oriented structures (Home, Discover, Marketplace, Product Details, Create capture and Create edit/publish). These use neutral empty placeholders and preserve honest disabled/unavailable states. They are not pixel-perfect reproductions, production screens or evidence of live data.
+
+The primary comparison audit records material discrepancies that remain: image/media geometry, exact section positioning, typography/surface details and some navigation proportions require human design review against the source images. The supplied PDF says 27 references but embeds only 18 screenshots; the 18 binary assets are extracted in the current review workspace but are not hosted in GitHub, and nine are absent from the supplied PDF. P1-004 remains PARTIAL until the complete reference source package is available, repository asset access is established, the visual corrections are reviewed/accepted, and the separate native/accessibility/device gates are addressed at the correct phase.
