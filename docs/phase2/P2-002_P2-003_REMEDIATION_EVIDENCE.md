@@ -213,7 +213,20 @@ A native compile cannot run in this workspace: the sandbox refuses Android SDK i
 - `expo-native-config` — runs `npx expo config --type prebuild --json`, validates `scheme`, `android.package` and the `expo-router` plugin with Node, then runs `npx expo prebuild --platform android --no-install --clean` and asserts `android/app/build.gradle`, `android/gradlew` and an `applicationId` were generated.
 - `android-native-build` — reports the runner's JDK/SDK, generates the native project, runs `./gradlew --no-daemon assembleDebug`, asserts the APK exists and contains `AndroidManifest.xml`, and uploads it as `fynx-android-debug-<sha>`.
 
-Both jobs use only the action pins already present in the workflow (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`) plus the SDK and JDK preinstalled on `ubuntu-latest`. No new third-party action, no EAS, no paid provisioning. The compile result is authoritative only once the run for the delivered SHA is read on GitHub; it is not claimed here.
+Both jobs use only the action pins already present in the workflow (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`) plus the SDK and JDK preinstalled on `ubuntu-latest`. No new third-party action, no EAS, no paid provisioning.
+
+**Observed result on the delivered SHA.** CI run `48538191217` at `687373d27baa2a4ba4a90077a945bdcd4f07f2ca` finished with every job green, including `Compile the Android debug APK`:
+
+| Step | Result |
+|---|---|
+| Report the native toolchain | success |
+| Install the client shell | success |
+| Generate the native Android project | success |
+| Compile the debug APK (`./gradlew --no-daemon --stacktrace assembleDebug`) | success |
+| Verify the APK artifact (exists, contains `AndroidManifest.xml`) | success |
+| Upload the debug APK | success |
+
+So a real Gradle/Android-toolchain compile of the Expo Router tree succeeded and produced a debug APK. The artifact is attached to that run as `fynx-android-debug-687373d…`; it has not been installed or exercised on hardware.
 
 ### 10.4 Backend foundation
 
@@ -221,7 +234,7 @@ Both jobs use only the action pins already present in the workflow (`actions/che
 
 ### 10.5 What is still not proven
 
-- The Android APK has not been compiled in this workspace (platform limitation above); its evidence is the CI job, pending a run on the delivered SHA.
+- The Android APK was **not** compiled in this workspace (platform limitation above); it was compiled successfully in CI run `48538191217` on the delivered SHA. The resulting APK has not been installed on a device, so runtime behaviour on hardware remains unproven.
 - No PostgreSQL server exists in this sandbox (client binaries only), so the live mobile→backend→PostgreSQL round trip and the migration path execute in the `mobile-backend-roundtrip` CI job against `postgres:17`, not locally.
 - Physical-device behaviour on the OPPO A5 CPH2727 is unverified.
 
