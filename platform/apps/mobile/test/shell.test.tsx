@@ -24,9 +24,10 @@ describe('five-tab shell', () => {
 
   it('marks only the active tab as selected', () => {
     const html = render('discover');
-    const selected = [...html.matchAll(/aria-label="(Home|Discover|Create|Messages|Me)"[^>]*aria-selected="true"/g)].map(
-      (match) => match[1],
-    );
+    const tabTags = html.match(/<[^>]*role="tab"[^>]*>/g) ?? [];
+    const selected = tabTags
+      .filter((tag) => tag.includes('aria-selected="true"'))
+      .map((tag) => /aria-label="([^"]+)"/.exec(tag)?.[1]);
     expect(selected).toEqual(['Discover']);
   });
 

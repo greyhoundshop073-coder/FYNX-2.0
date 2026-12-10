@@ -83,6 +83,7 @@ export function TabBar({ active, onSelect }: TabBarProps) {
             key={tab}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            aria-selected={selected}
             accessibilityLabel={tabLabels[tab]}
             onPress={() => onSelect(tab)}
             style={[styles.item, { minHeight: touch.tabBarHeight, opacity: selected ? 1 : 0.86 }]}
