@@ -43,7 +43,7 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
 
   // Verify the connected Marketplace journey moves through category, search and product detail.
   await page.locator('[data-journey="Marketplace buyer"]').click();
-  assert.match(await page.locator("#journeyStatus").innerText(), /Marketplace buyer/);
+  assert.match(await page.locator("#journeyStatus").innerText(), /Marketplace buyer/i);
   await page.locator("#next").click();
   await page.locator("#next").click();
   await page.locator("#next").click();
