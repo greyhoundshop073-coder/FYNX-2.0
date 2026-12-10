@@ -314,7 +314,7 @@ check("adr-count", len(adrs) == 14, f"{len(adrs)} ADRs (expected 14)")
 
 recommendation_doc = P1 / "P1-005-E-ARCHITECTURE-DECISION-RECOMMENDATION.md"
 recommendation_text = read(recommendation_doc) if recommendation_doc.is_file() else ""
-recommended_adrs = set(re.findall(r"^\\| ADR-(\\d{3}) ", recommendation_text, re.M))
+recommended_adrs = set(re.findall(r"^\| ADR-(\d{3}) ", recommendation_text, re.M))
 expected_adrs = {f"{n:03d}" for n in range(1, 15)}
 check("architecture-recommendation-covers-all-adrs",
       recommendation_doc.is_file() and recommended_adrs == expected_adrs,
@@ -524,7 +524,7 @@ check("screen-spec-links-addendum", "P1-004-D-SCREEN-COMPLETION-ADDENDUM.md" in 
 # Browser preview must stay in parity with the canonical 59-screen contract.
 preview_path = P1 / "preview" / "59-screen-preview.html"
 preview_html = read(preview_path) if preview_path.is_file() else ""
-preview_ids = set(re.findall(r'"(S-\\d{2})"', preview_html))
+preview_ids = set(re.findall(r'"(S-\d{2})"', preview_html))
 expected_screen_ids = {f"S-{n:02d}" for n in range(1, 60)}
 check("59-screen-preview-covers-all-contracts",
       preview_path.is_file() and preview_ids == expected_screen_ids,
