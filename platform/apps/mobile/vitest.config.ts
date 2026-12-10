@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       'react-native': 'react-native-web',
+      'react-native-safe-area-context': path.resolve(__dirname, 'test/safe-area-stub.tsx'),
       '@fynx/design-tokens': path.resolve(__dirname, '../../packages/design-tokens/src/index.ts'),
     },
     extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.jsx', '.js'],
