@@ -394,6 +394,14 @@ rendered in R1.
 
 ### S-09 Home search entry — `HOME-SEARCH-ENTRY`
 
+**Section order (normative).**
+1. Home header search affordance (opens the shared universal-search surface).
+2. Recent searches with individual-clear and clear-all actions.
+3. Suggested people.
+4. Trending terms.
+5. Empty-state prompt; once a query exists, offer the Products / Shops / People / Posts scope switch.
+
+
 **Purpose.** A fast path into universal search without a full search screen of its own.
 
 **Behaviour.** The header search affordance opens the **universal search surface** (`SRCH`), which is the same
@@ -681,6 +689,12 @@ rule; price is entered and transmitted in minor units with no float arithmetic.
 
 ### S-21 Seller orders — `MKT-SELLER-ORDERS` — **GATED**
 
+**Section order (normative).**
+1. R1 header: "Orders".
+2. R1 gate notice explaining that orders are unavailable pending payment and regulatory approvals.
+3. R1 primary action: "Open Messages".
+
+
 **Purpose.** Present, in R1, as a truthful placeholder rather than a broken list.
 
 **Rendered content while gated.** Header → `gate-notice`: "Orders aren't available yet. FYNX is completing
@@ -722,6 +736,11 @@ collection count stays truthful.
 
 ### S-24 Cart — `MKT-CART` — **GATED**
 
+**Section order (normative).**
+1. R1 gate notice.
+2. "Message sellers instead" action.
+
+
 **Rendered while gated.** `gate-notice` + "Message sellers instead" action. The tab/route is reachable only
 from a deep link in R1; no cart icon is displayed. The route must not 404 — a 404 suggests a bug, whereas the
 gate explains a deliberate limit.
@@ -734,6 +753,12 @@ checkout button. Financial totals are server-calculated (MKT-007).
 ---
 
 ### S-25 Checkout — `MKT-CHECKOUT` — **GATED**
+
+**Section order (normative).**
+1. R1 explanation of the checkout restriction.
+2. Policy link.
+3. "Contact seller" action.
+
 
 **Rendered while gated.** Explanation + policy link + "Contact seller". No address form, no payment method
 selector, no order summary.
@@ -748,6 +773,10 @@ any enabled control.
 ---
 
 ### S-26 Order detail — `MKT-ORDER` — **GATED**
+
+**Section order (normative).**
+1. R1 gate notice.
+
 
 **Rendered while gated.** Gate notice; no order status, no tracking timeline, no receipt.
 
@@ -864,6 +893,10 @@ read state is monotonic and never regresses.
 
 ### S-35 Message requests — `MSG-REQUESTS` — **R2**
 
+**Section order (normative).**
+1. R1 deep-link gate notice explaining that message requests arrive in R2 and unknown senders cannot message yet.
+
+
 **Rendered in R1:** not shown at all (the feature is LATER). If reached by deep link: a gate notice explaining
 that requests arrive in R2 and that unknown senders cannot message yet. No empty inbox.
 
@@ -910,6 +943,16 @@ profile shows what others see via a preview toggle · error · offline.
 
 ### S-39 Edit profile — `ME-EDIT`
 
+**Section order (normative).**
+1. Header with Back and "Edit profile" title.
+2. Avatar and cover image controls.
+3. Display name and handle fields.
+4. Bio field with character counter and website field.
+5. Business category field only for a business identity.
+6. Contact-visibility control.
+7. Save action; preserve entered values on validation, upload, offline or save failure.
+
+
 **Fields.** Avatar, cover, display name, handle, bio (counter), website, business category (business role only),
 contact visibility.
 
@@ -934,6 +977,16 @@ Language → Data and downloads → Help → Legal → Sign out → Delete accou
 
 ### S-41 Privacy settings — `ME-PRIVACY`
 
+**Section order (normative).**
+1. Header: "Privacy".
+2. Private-account control.
+3. "Who can message me" options: Everyone / Followers / Nobody.
+4. Activity-visibility control.
+5. Blocked-accounts entry.
+6. Location-sharing control, off by default and requiring explicit consent.
+7. Plain explanation that personalised ads are not applicable in R1; do not show a dead toggle.
+
+
 **Controls.** Private account toggle · who can message me (Everyone / Followers / Nobody — R1) · who can see
 activity · blocked accounts entry · location sharing (off by default, explicit consent) · personalised ads
 (**not applicable** — no ads in R1, and the screen says so rather than showing a dead toggle).
@@ -946,6 +999,14 @@ implemented — a decorative privacy control is a trust failure, not a placehold
 ---
 
 ### S-42 Notification settings — `ME-NOTIFICATIONS`
+
+**Section order (normative).**
+1. Header: "Notifications".
+2. Per-category controls: likes, comments, follows, messages, Marketplace and announcements.
+3. Per-channel controls: in-app and push.
+4. Quiet-hours controls.
+5. OS-permission-denied banner with a deep link to the operating-system notification settings.
+
 
 **Controls.** Per-category: likes, comments, follows, messages, marketplace, announcements. Per-channel:
 in-app, push. Quiet hours.
@@ -980,6 +1041,13 @@ user cannot lock themselves out by accident.
 ---
 
 ### S-45 Appearance — `ME-SETTINGS-APPEARANCE` — **R2 (OD-39)**
+
+**Section order (normative).**
+1. R2-only appearance settings entry; do not show this screen in R1 while OD-39 defers dark mode.
+2. Theme selector: System / Light / Dark.
+3. Reduce-motion override.
+4. Text-size preview.
+
 
 **Controls.** System / Light / Dark · reduce motion override · text size preview.
 
@@ -1017,6 +1085,14 @@ not-found state, not a crash.
 
 ### S-49 Wallet — `WAL-HOME` — **read-only in R1**
 
+**Section order (normative).**
+1. Balance card showing ₦0.00 and "Wallet is not active yet".
+2. Gate notice explaining that funding and withdrawal are pending approval.
+3. "What you'll be able to do" with three future-tense, clearly labelled points.
+4. Transaction-history empty state.
+5. The gate notice is the only interactive element; no money-movement controls appear.
+
+
 **Rendered content.** Balance card showing **₦0.00** with the label "Wallet is not active yet" → `gate-notice`
 explaining that funding and withdrawal are pending approval → "What you'll be able to do" (three plain points,
 future tense, clearly labelled) → transaction history (empty, with an honest empty state).
@@ -1030,6 +1106,11 @@ zero; the screen cannot be mistaken for an active wallet.
 ---
 
 ### S-50 Wallet activity — `WAL-ACTIVITY`
+
+**Section order (normative).**
+1. Header: "Wallet activity".
+2. R1 empty state: "No transactions yet."
+
 
 **Rendered content.** Empty state only in R1: "No transactions yet." When enabled: chronological ledger entries
 with type, amount, running balance, reference and receipt link.
@@ -1088,6 +1169,14 @@ before the next action; drafts and unsent messages are not lost on switch.
 ---
 
 ### S-53 Report flow — `SAF-REPORT`
+
+**Section order (normative).**
+1. Reason picker grouped in plain language.
+2. Optional detail field.
+3. Block offer where relevant to the reported content.
+4. Submit action.
+5. Confirmation explaining what happens next without promising a response time.
+
 
 **Sheet sequence.** 1) Reason picker (grouped, plain language), 2) optional detail, 3) block offer where
 relevant, 4) submit, 5) confirmation with what happens next.
@@ -1166,6 +1255,13 @@ kept"; the 30-day cancellation path works and is discoverable.
 
 ### S-59 Error / not-found / offline shell — `GLO-ERROR`
 
+**Section order (normative).**
+1. Not-found variant: "We couldn't find that." with Go home and Search actions.
+2. Forbidden variant: "You don't have access to this." with Go back and Home actions.
+3. Offline variant: "You're offline." with Retry action.
+4. Small support reference caption only; never show raw error codes, stack traces or request IDs as the headline.
+
+
 Three variants, one component:
 
 | Variant | Copy | Action |
@@ -1203,12 +1299,10 @@ reference code appears in small caption text for support, never as the headline.
 
 ## 12. What has not been done (stated plainly)
 
-- **No screen has been rendered.** Not one pixel of this specification has been built. Every state listed is a
-  requirement, not an observation.
+- **No production/native screen has been implemented.** A specification-derived browser wireframe catalogue now renders all 59 screen contracts and has 59 Chromium screenshot artefacts. These are design-review wireframes, not full-fidelity product screens or connected feature implementations. Every state listed remains a requirement, not a runtime observation.
 - **No device testing.** The OPPO A5 CPH2727 has not been used. No dimensions, safe-area values or performance
   numbers are asserted from it.
-- **No visual reference images exist** beyond the described direction. `P1-004-A` specifies the system in
-  values; a rendered prototype is Phase 2 work and requires Project Owner visual sign-off (OD-38, OD-40).
+- **No full-fidelity native visual reference set exists.** `P1-004-A` specifies the system in values; the browser wireframe catalogue is the current screen-by-screen visual aid. Native rendering and final device visual acceptance remain separate gates (OD-38, OD-40).
 - **No accessibility audit has been run** — the obligations in §2 and P1-004-A §9 are requirements to build
   against, and P1-007 defines the tests that will prove them.
 - **No load, latency or capacity figures** are given for any screen, because none has been measured.
@@ -1218,7 +1312,7 @@ reference code appears in small caption text for support, never as the headline.
 ## 13. Acceptance for P1-004-B
 
 - [x] Every route from P1-003 has a screen owner in the index (§1)
-- [x] Section order specified normatively for the highest-traffic screens
+- [x] Normative section order specified for all 59 screens
 - [x] Eight states addressed per screen, with "not applicable" justified where used
 - [x] Gated screens specified as truthful states, not broken lists or disabled-looking controls
 - [x] Keyboard, safe-area, Back and focus-order behaviour specified
@@ -1226,7 +1320,7 @@ reference code appears in small caption text for support, never as the headline.
 - [x] Dynamic type at 200% and localisation at +40% accounted for
 - [x] Screen-reader treatment specified for money, gate notices and streaming AI output
 - [x] Cross-screen invariants extracted so they can be tested once rather than per screen
-- [x] No claim of implementation, rendering, device testing or accessibility audit
+- [x] No claim of production implementation, native rendering, device testing or accessibility audit
 
 ---
 
@@ -1272,6 +1366,4 @@ disabled with the reason, not a fake success path.
 ## Appendix C — Responsive verification matrix
 
 Compact (320–599 dp), standard (600–899 dp) and large (≥ 900 dp) layouts are specified per screen.
-Verification status: **NOT RUN** — no rendered screens exist, no emulator profile was exercised and no
-physical device test was performed, including on the named OPPO A5 CPH2727. No device dimensions are
-hardcoded anywhere in this specification.
+Browser wireframe verification: **PASS** — all 59 screen contracts have a searchable browser wireframe and a Chromium phone-frame screenshot. Native responsive verification status: **NOT RUN** — no native app or emulator profile was exercised and no physical device test was performed, including on the named OPPO A5 CPH2727. No device dimensions are hardcoded anywhere in this specification.

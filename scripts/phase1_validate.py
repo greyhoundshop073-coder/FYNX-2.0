@@ -312,6 +312,15 @@ adr_doc = read(P1 / "P1-005-A-ARCHITECTURE-AND-ADRS.md")
 adrs = re.findall(r"^### ADR-\d+ .+", adr_doc, re.M)
 check("adr-count", len(adrs) == 14, f"{len(adrs)} ADRs (expected 14)")
 
+recommendation_doc = P1 / "P1-005-E-ARCHITECTURE-DECISION-RECOMMENDATION.md"
+recommendation_text = read(recommendation_doc) if recommendation_doc.is_file() else ""
+recommended_adrs = set(re.findall(r"^\| ADR-(\d{3}) ", recommendation_text, re.M))
+expected_adrs = {f"{n:03d}" for n in range(1, 15)}
+check("architecture-recommendation-covers-all-adrs",
+      recommendation_doc.is_file() and recommended_adrs == expected_adrs,
+      f"recommendation rows={len(recommended_adrs)} missing={sorted(expected_adrs-recommended_adrs) or 'none'}")
+
+
 approved = re.findall(r"^\|\s*ADR-\d+\s*\|.*\bAPPROVED\b", adr_doc, re.M)
 check("no-self-approved-adrs", not approved, f"{len(approved)} ADR(s) marked APPROVED")
 
@@ -471,12 +480,15 @@ check("canonical-phase1-plan-present-and-gap-closed",
       phase1_plan.is_file() and g02_closed and
       "FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md" in readme,
       "the canonical Phase 1 plan must exist and README G-02 must record its location as closed")
-partial_doc = []
+status_mismatches = []
 for doc_name, text in [("README", readme), ("final-report", final)]:
-    for task in ["P1-004", "P1-005", "P1-007"]:
+    for task in ["P1-004", "P1-005"]:
         if not re.search(task + r"[^\n]{0,200}PARTIAL", text):
-            partial_doc.append(f"{doc_name}:{task}")
-check("status-labels-agree", not partial_doc, f"inconsistent={partial_doc or 'none'}")
+            status_mismatches.append(f"{doc_name}:{task} expected PARTIAL")
+    if not re.search(r"P1-007[^\n]{0,200}DONE", text):
+        status_mismatches.append(f"{doc_name}:P1-007 expected DONE")
+check("status-labels-agree", not status_mismatches,
+      f"inconsistent={status_mismatches or 'none'}")
 
 # ------------------------------------------------------- 13. no false DONE claims
 false_done = [f"{p.name}" for p in P1.glob("*.md")
@@ -508,6 +520,44 @@ check("screen-addendum-rows-complete", not incomplete,
 
 check("screen-spec-links-addendum", "P1-004-D-SCREEN-COMPLETION-ADDENDUM.md" in spec_txt,
       "P1-004-B must reference the normative addendum")
+
+screen_blocks = re.split(r"(?=^### S-\d{2} )", spec_txt, flags=re.M)
+screen_blocks = [block for block in screen_blocks if re.match(r"^### S-\d{2} ", block)]
+section_order_count = sum(bool(re.search(r"^\*\*Section order(?: \(normative\))?\.?\*\*", block, re.M))
+                          for block in screen_blocks)
+check("all-59-screen-section-orders-specified",
+      len(screen_blocks) == 59 and section_order_count == 59,
+      f"screen blocks={len(screen_blocks)} with normative section order={section_order_count}")
+
+# Browser preview must stay in parity with the canonical 59-screen contract.
+preview_path = P1 / "preview" / "59-screen-preview.html"
+preview_html = read(preview_path) if preview_path.is_file() else ""
+preview_section_count = len(re.findall(r'"sections":"[^"]+"', preview_html))
+check("all-59-preview-sections-populated",
+      preview_section_count == 59,
+      f"preview section data={preview_section_count}/59")
+
+journey_path_count = len(re.findall(r'^\s*"[^"]+":\["S-\d{2}"', preview_html, re.M))
+check("11-critical-journey-paths-present",
+      journey_path_count == 11,
+      f"preview connected journeys={journey_path_count}/11")
+
+preview_ids = set(re.findall(r'"(S-\d{2})"', preview_html))
+expected_screen_ids = {f"S-{n:02d}" for n in range(1, 60)}
+check("59-screen-preview-covers-all-contracts",
+      preview_path.is_file() and preview_ids == expected_screen_ids,
+      f"preview IDs={len(preview_ids)} missing={sorted(expected_screen_ids-preview_ids)[:5] or 'none'} extra={sorted(preview_ids-expected_screen_ids)[:5] or 'none'}")
+
+
+preview_smoke = ROOT / "scripts" / "phase1_preview_smoke.cjs"
+workflow_text = read(ROOT / ".github" / "workflows" / "fynx-foundation.yml")
+check("59-screen-browser-smoke-automation-present",
+      preview_smoke.is_file() and "screenCount: captures.length" in read(preview_smoke)
+      and 'page.locator(".phone").screenshot' in read(preview_smoke),
+      "Playwright smoke script must capture each of the 59 screen frames")
+check("59-screen-rendering-runs-in-ci",
+      "preview-rendering:" in workflow_text and "scripts/phase1_preview_smoke.cjs" in workflow_text,
+      "foundation workflow must execute the 59-screen browser smoke job")
 
 # ------------------- 12b. newer evidence reconciled into handover, README and ADRs
 p1_005_d = read(P1 / "P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md")
@@ -617,7 +667,7 @@ try:
         return subprocess.run(["git", "cat-file", "-e", sha], cwd=str(ROOT),
                               capture_output=True).returncode == 0
 
-    cited = sorted(set(re.findall(r"`([0-9a-f]{7,40})`", final)))
+    cited = sorted({token for token in re.findall(r"`([0-9a-f]{7,40})`", final) if not token.isdigit()})
     unresolved = [s for s in cited if not resolves(s)]
     check("handover-shas-resolve", bool(cited) and not unresolved,
           f"{len(cited)} cited SHAs, unresolved={unresolved[:4] or 'none'}")

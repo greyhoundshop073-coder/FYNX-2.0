@@ -13,7 +13,7 @@ on:
       - "FYNX_READ_FIRST.md"
       - "scripts/**"
   pull_request:
-    branches: [main]
+    branches: [main, appjet]
     paths:
       - "README.md"
       - "docs/**"
@@ -21,6 +21,7 @@ on:
       - ".github/PULL_REQUEST_TEMPLATE.md"
       - "AGENTS.md"
       - "FYNX_READ_FIRST.md"
+      - "scripts/**"
   workflow_dispatch:
 
 permissions:
@@ -140,7 +141,7 @@ jobs:
           PY
 
       - name: Fetch Phase 0 evidence branches for SHA verification
-        if: github.ref_name == 'appjet'
+        if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
         run: |
           git fetch --no-tags origin \
             poc/phase0-technical-validation \
@@ -152,5 +153,35 @@ jobs:
             docs/phase0-connected-product-blueprint
 
       - name: Run Phase 1 blueprint and traceability validator
-        if: github.ref_name == 'appjet'
+        if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
         run: python3 scripts/phase1_validate.py -v
+
+  preview-rendering:
+    name: Render all 59 P1-004 screen previews
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm install --prefix /tmp/fynx-preview --no-save playwright
+          /tmp/fynx-preview/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Render all screen contracts and test connected journeys
+        run: node scripts/phase1_preview_smoke.cjs
+
+      - name: Upload 59-screen screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynx-phase1-59-screen-preview-${{ github.sha }}
+          path: artifacts/phase1-59-screen-preview/
+          if-no-files-found: error
+          retention-days: 30
