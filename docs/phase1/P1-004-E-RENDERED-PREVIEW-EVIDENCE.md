@@ -16,9 +16,9 @@ A second, specification-driven preview is now committed at [`preview/59-screen-p
 
 ## All-59-screen browser rendering and smoke evidence
 
-**Workflow:** [Run 48470026038 — both jobs SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470026038)  
-**Artifact:** [59 screen PNGs + manifest (60 files)](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470026038/artifacts/16363804343)  
-**Artifact ID:** 16363804343 · **Size:** 2,933,398 bytes · **Retention:** through 2027-01-09
+**Browser-rendering job:** [Run 48470263799 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470263799)  
+**Artifact:** [59 screen PNGs + manifest (60 files)](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470263799/artifacts/16364938649)  
+**Artifact ID:** 16364938649 · **Size:** 2,933,398 bytes · **Retention:** through 2027-01-09
 
 The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
 
