@@ -16,21 +16,25 @@ A second, specification-driven preview is now committed at [`preview/59-screen-p
 
 ## All-59-screen browser rendering and smoke evidence
 
-**Browser-rendering job:** [Run 48470263799 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470263799)  
-**Artifact:** [59 screen PNGs + manifest (60 files)](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470263799/artifacts/16364938649)  
-**Artifact ID:** 16364938649 · **Size:** 2,933,398 bytes · **Retention:** through 2027-01-09
+**Browser-rendering job:** [Run 48471517081 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471517081)  
+**Artifact:** [59 screen PNGs + manifest (60 files)](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471517081/artifacts/16366731631)  
+**Artifact ID:** 16366731631 · **Size:** 3,153,090 bytes · **Retention:** through 2027-01-09
 
 The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
+
+All 59 screens now have an explicit normative section order in P1-004-B; the 14 previously missing orders were completed from their existing behaviour, state, field and gated-content requirements. The wireframe renderer maps those sections into chips, product shelves/grids, rows, search/entry fields, trust notices and action components. Markdown emphasis/code markers are removed from displayed labels.
 
 The preview exposes 11 selectable connected-journey paths: Onboarding, Social feed, Discover, Marketplace buyer, Seller listing, Create & publish, Messaging, AI assistance, Profile edit, Safety & account lifecycle, and Trust & settings.
 
 Automated browser assertions passed for:
-- all 59 screen entries, titles and route identifiers;
+- all 59 screen entries, titles, route identifiers and non-empty specified section stacks;
 - all 59 individual PNG captures;
 - exactly four GATED screens and two R2 screens in their release filters;
 - Marketplace buyer navigation through search to product detail and back;
+- all 11 critical journey entry points open their expected first screen;
 - Profile edit round-trip to the profile hub;
 - Seller listing journey keeping Seller Orders visibly GATED;
+- five gated/read-only financial and commerce screens do not render future R2 purchase/order controls;
 - screen search for the AI Assistant route;
 - no horizontal page overflow at a 390px viewport;
 - zero browser page errors.
