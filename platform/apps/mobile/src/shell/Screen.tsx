@@ -8,6 +8,9 @@ import { useTheme } from '../theme/ThemeProvider';
 export interface ScreenProps {
   readonly title: string;
   readonly subtitle?: string;
+  /** When provided, the header renders a real Back control that calls it. */
+  readonly onBack?: () => void;
+  readonly backLabel?: string;
   readonly children: ReactNode;
 }
 
@@ -15,13 +18,18 @@ export interface ScreenProps {
  * Every tab renders through this frame so the header owns the title, the content
  * column is capped on large screens and the gutter follows the viewport class.
  */
-export function Screen({ title, subtitle, children }: ScreenProps) {
+export function Screen({ title, subtitle, onBack, backLabel, children }: ScreenProps) {
   const { colors } = useTheme();
   const { gutter, contentWidth } = useViewport();
 
   return (
     <View style={[styles.root, { backgroundColor: colors.canvas }]}>
-      <ScreenHeader title={title} subtitle={subtitle} />
+      <ScreenHeader
+        title={title}
+        subtitle={subtitle}
+        {...(onBack === undefined ? {} : { onBack })}
+        {...(backLabel === undefined ? {} : { backLabel })}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingHorizontal: gutter }]}
