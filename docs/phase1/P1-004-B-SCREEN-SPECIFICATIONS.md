@@ -693,8 +693,6 @@ rule; price is entered and transmitted in minor units with no float arithmetic.
 1. R1 header: "Orders".
 2. R1 gate notice explaining that orders are unavailable pending payment and regulatory approvals.
 3. R1 primary action: "Open Messages".
-4. Do not render an order list, status tabs, filters, counts, revenue or empty-table state while gated.
-5. R2 enabled state only: status tabs → order list → per-order detail → fulfil/cancel actions → two-person refund approval.
 
 
 **Purpose.** Present, in R1, as a truthful placeholder rather than a broken list.
@@ -741,8 +739,6 @@ collection count stays truthful.
 **Section order (normative).**
 1. R1 gate notice.
 2. "Message sellers instead" action.
-3. No cart icon, line items, quantity controls, totals or checkout action while gated; route is deep-link-only.
-4. Future enabled state: seller-grouped line items with variant and quantity → subtotal and delivery estimate → checkout action.
 
 
 **Rendered while gated.** `gate-notice` + "Message sellers instead" action. The tab/route is reachable only
@@ -762,7 +758,6 @@ checkout button. Financial totals are server-calculated (MKT-007).
 1. R1 explanation of the checkout restriction.
 2. Policy link.
 3. "Contact seller" action.
-4. Future enabled state only: address → delivery method → review → payment → confirmation, with distinct actionable failure states.
 
 
 **Rendered while gated.** Explanation + policy link + "Contact seller". No address form, no payment method
@@ -781,7 +776,6 @@ any enabled control.
 
 **Section order (normative).**
 1. R1 gate notice; no order status, tracking timeline or receipt is shown.
-2. Future enabled state only: status timeline → items and fee-broken-down totals → delivery/pickup details → contact seller → dispute/return entry points → receipt download.
 
 
 **Rendered while gated.** Gate notice; no order status, no tracking timeline, no receipt.
@@ -901,8 +895,6 @@ read state is monotonic and never regresses.
 
 **Section order (normative).**
 1. R1 deep-link gate notice explaining that message requests arrive in R2 and unknown senders cannot message yet.
-2. Do not render an empty request inbox in R1.
-3. R2 request-list content is introduced only when the feature is enabled.
 
 
 **Rendered in R1:** not shown at all (the feature is LATER). If reached by deep link: a gate notice explaining
@@ -1118,7 +1110,6 @@ zero; the screen cannot be mistaken for an active wallet.
 **Section order (normative).**
 1. Header: "Wallet activity".
 2. R1 empty state: "No transactions yet."
-3. Future enabled state only: chronological ledger entries showing type, amount, running balance, reference and authenticated receipt link.
 
 
 **Rendered content.** Empty state only in R1: "No transactions yet." When enabled: chronological ledger entries
