@@ -173,6 +173,8 @@ Route acceptance tests are a separate stable test namespace because they prove n
 | Identity and gates | `RT-060`–`RT-064` | Seller/personal context, in-flight mutation ownership, disabled gate states, seller onboarding and duplicate route pushes | **5 NOT RUN** |
 | **Total** | **38 stable IDs** | Each ID has exact route scope, linked feature/control, pass condition and accountable owner in `P1-007-A` §12.1 | **38 NOT RUN** |
 
+**Exact route test ID inventory:** `RT-001`, `RT-002`, `RT-003`, `RT-004`, `RT-005`, `RT-006`, `RT-010`, `RT-011`, `RT-012`, `RT-013`, `RT-014`, `RT-015`, `RT-016`, `RT-017`, `RT-018`, `RT-019`, `RT-020`, `RT-030`, `RT-031`, `RT-032`, `RT-033`, `RT-034`, `RT-035`, `RT-036`, `RT-037`, `RT-038`, `RT-039`, `RT-050`, `RT-051`, `RT-052`, `RT-053`, `RT-054`, `RT-055`, `RT-060`, `RT-061`, `RT-062`, `RT-063`, `RT-064`.
+
 These entries are specified acceptance tests, not executed results. Phase 1 CI validates the blueprint only. `NOT RUN` is the correct state until the corresponding Phase 2 route implementation and test environment are available.
 
 ## 5. Environments
