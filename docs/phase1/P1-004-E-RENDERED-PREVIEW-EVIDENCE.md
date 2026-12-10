@@ -14,6 +14,29 @@
 
 A second, specification-driven preview is now committed at [`preview/59-screen-preview.html`](preview/59-screen-preview.html). It indexes all 59 S-01…S-59 screen contracts, provides searchable screen navigation, and renders each screen's ordered content regions in the mirror-glass phone frame. The role, data source, actions, accessibility obligations, Back behaviour, states and acceptance notes are drawn from P1-004-B and its normative P1-004-D addendum. Release/gated/R2 distinctions are retained. This closes the previous gap where only five tab surfaces had a browser preview; it is a wireframe catalogue, not a native implementation or full-fidelity interaction build.
 
+## All-59-screen browser rendering and smoke evidence
+
+**Workflow:** [Run 48470026038 — both jobs SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470026038)  
+**Artifact:** [59 screen PNGs + manifest (60 files)](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48470026038/artifacts/16363804343)  
+**Artifact ID:** 16363804343 · **Size:** 2,933,398 bytes · **Retention:** through 2027-01-09
+
+The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
+
+The preview exposes 11 selectable connected-journey paths: Onboarding, Social feed, Discover, Marketplace buyer, Seller listing, Create & publish, Messaging, AI assistance, Profile edit, Safety & account lifecycle, and Trust & settings.
+
+Automated browser assertions passed for:
+- all 59 screen entries, titles and route identifiers;
+- all 59 individual PNG captures;
+- exactly four GATED screens and two R2 screens in their release filters;
+- Marketplace buyer navigation through search to product detail and back;
+- Profile edit round-trip to the profile hub;
+- Seller listing journey keeping Seller Orders visibly GATED;
+- screen search for the AI Assistant route;
+- no horizontal page overflow at a 390px viewport;
+- zero browser page errors.
+
+This is browser-rendered specification evidence. It does not claim native app execution, connected API behaviour, a completed screen-reader audit, or OPPO A5 physical acceptance.
+
 ## Five-tab screenshot evidence
 
 The isolated static browser prototype was aligned to the Phase 1 mirror-glass direction: warm light surfaces, restrained green accent, subtle borders/shadows, visible keyboard focus and reduced-motion handling. Product art remains placeholder content; the prototype is not production UI.
