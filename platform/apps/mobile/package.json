@@ -3,8 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "description": "FYNX Expo + React Native client shell: five-tab navigation, design tokens and shared components.",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo start --dev-client --android",
+    "ios": "expo start --dev-client --ios",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "preview": "vite --config vite.config.ts",
