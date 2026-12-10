@@ -537,7 +537,7 @@ check("all-59-preview-sections-populated",
       preview_section_count == 59,
       f"preview section data={preview_section_count}/59")
 
-journey_path_count = len(re.findall(r'^\\s*"[^"]+":\\["S-\\d{2}"', preview_html, re.M))
+journey_path_count = len(re.findall(r'^\s*"[^"]+":\["S-\d{2}"', preview_html, re.M))
 check("11-critical-journey-paths-present",
       journey_path_count == 11,
       f"preview connected journeys={journey_path_count}/11")
