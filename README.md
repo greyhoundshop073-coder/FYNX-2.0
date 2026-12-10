@@ -27,5 +27,9 @@ Every chat, agent and contributor must first read the root `AGENTS.md` and the f
 - No fake interactions or unverified claims of completion.
 - A green build is necessary but not sufficient; runtime behavior and visual evidence are required.
 
-## Status
-Foundation planning only. Product scope, navigation, mobile framework, launch market and several release boundaries remain subject to investigation and approval. Money Planner is excluded from the initial FYNX 2.0 scope; Wallet remains a distinct planned system. AI and Marketplace are core product domains.
+## Current delivery status
+**Phase 2 — Core Platform Foundation is active and Owner-authorized (DEC-044), subject to the reuse-first infrastructure rule (DEC-045).** Phase 1 is closed with P1-004/P1-005 carry-forward gates; see `docs/FYNX_ROADMAP.md` and `docs/phase2/FYNX_PHASE2_CORE_PLATFORM_FOUNDATION_EXECUTION_PLAN.md`.
+
+The repository currently contains the approved product/architecture specifications, governance checks and browser preview tooling. It does not yet contain the production Expo mobile app or FYNX backend application. The existing `server.mjs` is a documentation/preview server, not the FYNX API.
+
+Existing old-FYNX services (Railway, Neon/PostgreSQL, Cloudflare, Gemini and Firebase FCM) must be audited and reused where suitable. Do not introduce duplicate providers or new paid resources without a documented gap, alternatives/cost and explicit Project Owner approval. Redis remains optional. No live money movement, customer-fund custody/escrow or unapproved payment activation is authorized. Money Planner is excluded from initial scope; Wallet remains separately planned. AI and Marketplace are core product domains.
