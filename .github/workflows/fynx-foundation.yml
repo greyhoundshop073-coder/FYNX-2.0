@@ -12,6 +12,7 @@ on:
       - "AGENTS.md"
       - "FYNX_READ_FIRST.md"
       - "scripts/**"
+      - "platform/**"
   pull_request:
     branches: [main, appjet]
     paths:
@@ -22,6 +23,7 @@ on:
       - "AGENTS.md"
       - "FYNX_READ_FIRST.md"
       - "scripts/**"
+      - "platform/**"
   workflow_dispatch:
 
 permissions:
