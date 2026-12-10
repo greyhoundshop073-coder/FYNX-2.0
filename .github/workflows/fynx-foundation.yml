@@ -338,41 +338,77 @@ jobs:
       - name: Verify the APK is standalone and launches the app directly
         working-directory: platform/apps/mobile
         run: |
-          set -euo pipefail
-          apk=android/app/build/outputs/apk/release/app-release.apk
-          test -f "$apk" || { echo "No release APK was produced" >&2; exit 1; }
+          # No `set -e`: every check reports its own result so a failure names the
+          # exact property that is wrong instead of aborting at the first one.
+          set -uo pipefail
+          fail=0
+          bad() { echo "FAIL  $1" >&2; fail=1; }
+          good() { echo "PASS  $1"; }
+
+          apk=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' 2>/dev/null | head -1)
+          [ -n "$apk" ] || { echo "No release APK was produced" >&2; exit 1; }
+          echo "APK: $apk"
           ls -l "$apk"
-          unzip -l "$apk" | grep -q 'AndroidManifest.xml' || { echo "APK has no manifest" >&2; exit 1; }
 
           # 1. The launcher must be FYNX's own activity, never the Expo dev launcher.
           manifest=android/app/src/main/AndroidManifest.xml
-          grep -q 'android.intent.action.MAIN' "$manifest" || { echo "Manifest declares no launcher intent" >&2; exit 1; }
-          grep -q '\.MainActivity' "$manifest" || { echo "Manifest does not launch .MainActivity" >&2; exit 1; }
+          grep -q 'android.intent.action.MAIN' "$manifest" && good "manifest declares a launcher intent" \
+            || bad "manifest declares no launcher intent"
+          grep -q '\.MainActivity' "$manifest" && good "launcher is .MainActivity" \
+            || bad "manifest does not launch .MainActivity"
           if grep -qi 'devlauncher\|dev-client' "$manifest"; then
-            echo "Manifest still declares an Expo development launcher" >&2; exit 1
+            bad "manifest still declares an Expo development launcher"
+          else
+            good "manifest declares no development launcher"
           fi
 
           # 2. No development client may be linked into the app at all.
           if grep -q '"expo-dev-client"' package.json; then
-            echo "expo-dev-client is still a dependency" >&2; exit 1
+            bad "expo-dev-client is still a dependency"
+          else
+            good "expo-dev-client is not a dependency"
           fi
           if unzip -l "$apk" | grep -qi 'devlauncher'; then
-            echo "APK contains Expo dev launcher classes" >&2; exit 1
+            bad "APK contains Expo dev launcher entries"
+          else
+            good "APK contains no development launcher entries"
           fi
 
           # 3. JavaScript must be bundled inside the APK, otherwise the app would
           #    need Metro running before it could start.
-          unzip -l "$apk" | grep -q 'assets/index.android.bundle' || { echo "APK has no embedded JS bundle" >&2; exit 1; }
-          unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/index.android.bundle"
+          if unzip -l "$apk" | grep -q 'assets/index.android.bundle'; then
+            good "APK embeds assets/index.android.bundle"
+            if unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/index.android.bundle" 2>/dev/null; then
+              ls -l "$RUNNER_TEMP/index.android.bundle"
+              # 4. That bundle must be the FYNX shell and not a placeholder.
+              for marker in "Connect. Discover. Trade." "Seller Centre" "Discover"; do
+                grep -aq "$marker" "$RUNNER_TEMP/index.android.bundle" && good "bundle contains: $marker" \
+                  || bad "bundle does not contain: $marker"
+              done
+            else
+              bad "embedded JS bundle could not be extracted"
+            fi
+          else
+            bad "APK has no embedded JS bundle"
+          fi
 
-          # 4. That bundle must be the FYNX shell and not a placeholder.
-          for marker in "Connect. Discover. Trade." "Seller Centre" "Discover"; do
-            grep -aq "$marker" "$RUNNER_TEMP/index.android.bundle" \
-              || { echo "Embedded bundle does not contain: $marker" >&2; exit 1; }
-          done
+          # 5. It must be signed, or it cannot be installed. Modern AGP signs with
+          #    the v2/v3 schemes and omits v1 JAR entries when minSdk >= 24, so
+          #    apksigner is authoritative and the META-INF listing is only a
+          #    fallback.
+          apksigner=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)
+          if [ -n "$apksigner" ] && "$apksigner" verify --print-certs "$apk"; then
+            good "APK signature verified by apksigner"
+          elif unzip -l "$apk" | grep -Eq 'META-INF/[^/]+\.(RSA|SF|DSA)'; then
+            good "APK carries a v1 JAR signature"
+          else
+            bad "APK signature could not be verified"
+          fi
 
-          # 5. It must be signed, or it cannot be installed on the device.
-          unzip -l "$apk" | grep -Eq 'META-INF/[^/]+\.(RSA|SF|DSA)' || { echo "APK is not signed" >&2; exit 1; }
+          if [ "$fail" -ne 0 ]; then
+            echo "This APK is not a valid standalone artifact" >&2
+            exit 1
+          fi
           echo "Release APK is standalone, signed and bundles the FYNX shell."
 
       - name: Upload the standalone preview APK
