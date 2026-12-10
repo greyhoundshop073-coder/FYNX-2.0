@@ -71,6 +71,6 @@ The renderer uses neutral skeletons and explicit empty camera/publish states. It
 
 **Verified run:** [48497188505 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497188505). Governance validation and Playwright browser smoke both passed; 59/59 PNGs and the 11 connected journey assertions completed. The dedicated Marketplace assertions (Category chip row, Curated shelves, Trust strip, All-products grid) also passed.
 
-A follow-up correction removes the duplicated generic app bar from the six primary custom screens and activates the correct Home/Discover bottom-tab state, including Marketplace under Discover. That follow-up is recorded at preview commit `cdcbae49afda31fdb29dc21b7adeffc47c102f3f`; the subsequent CI run is queued/in progress and is not yet claimed as passed.
+A follow-up correction removes the duplicated generic app bar from the six primary custom screens and activates the correct Home/Discover bottom-tab state, including Marketplace under Discover. This is verified in [run 48497511658 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497511658) at PR head `8d126b960a222383d8b4d1e687ebf771836f613d`.
 
 The earlier MAJOR MISMATCH findings describe the original generic preview before this correction. The new layouts address the principal structural mismatch, but a human comparison against all original reference assets is still required. Repository-hosted screenshot binaries remain outstanding, and the supplied PDF still has a nine-image discrepancy. P1-004 remains PARTIAL.
