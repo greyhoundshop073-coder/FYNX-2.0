@@ -51,6 +51,14 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
   await page.locator("#prev").click();
   assert.equal(await page.locator("#route").innerText(), "MKT-SEARCH");
 
+  // Verify profile edit is a connected round-trip to the profile hub.
+  await page.locator('[data-journey="Profile edit"]').click();
+  await page.locator("#next").click();
+  await page.locator("#next").click();
+  assert.equal(await page.locator("#route").innerText(), "ME-EDIT");
+  await page.locator("#next").click();
+  assert.equal(await page.locator("#route").innerText(), "ME-PROFILE");
+
   // Verify the seller journey exposes gated seller-order UI as gated, not enabled.
   await page.locator('[data-journey="Seller listing"]').click();
   for (let i = 0; i < 6; i++) await page.locator("#next").click();
@@ -69,7 +77,7 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
   fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify({
     screenCount: captures.length,
     captures,
-    journeys: ["Onboarding", "Social feed", "Discover", "Marketplace buyer", "Seller listing", "Create & publish", "Messaging", "AI assistance", "Trust & settings"],
+    journeys: ["Onboarding", "Social feed", "Discover", "Marketplace buyer", "Seller listing", "Create & publish", "Messaging", "AI assistance", "Profile edit", "Safety & account lifecycle", "Trust & settings"],
     assertions: ["59 screens render", "GATED/R2 filters", "Marketplace journey", "seller gate remains GATED", "screen search", "390px no horizontal overflow", "no page errors"]
   }, null, 2));
   await browser.close();
