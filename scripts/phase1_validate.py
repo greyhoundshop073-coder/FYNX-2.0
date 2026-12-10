@@ -649,7 +649,7 @@ try:
         return subprocess.run(["git", "cat-file", "-e", sha], cwd=str(ROOT),
                               capture_output=True).returncode == 0
 
-    cited = sorted(set(re.findall(r"`([0-9a-f]{7,40})`", final)))
+    cited = sorted({token for token in re.findall(r"`([0-9a-f]{7,40})`", final) if not token.isdigit()})
     unresolved = [s for s in cited if not resolves(s)]
     check("handover-shas-resolve", bool(cited) and not unresolved,
           f"{len(cited)} cited SHAs, unresolved={unresolved[:4] or 'none'}")
