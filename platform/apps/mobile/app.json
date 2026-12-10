@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "FYNX",
+    "slug": "fynx",
+    "scheme": "fynx",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fynx.app"
+    },
+    "android": {
+      "package": "com.fynx.app",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

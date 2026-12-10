@@ -1,0 +1,22 @@
+import { defineConfig } from 'vitest/config';
+import path from 'node:path';
+
+/**
+ * Shell tests render the real components through react-native-web and assert on
+ * the produced markup, so a broken tab order or a missing Marketplace entry
+ * fails here rather than in review.
+ */
+export default defineConfig({
+  resolve: {
+    alias: {
+      'react-native': 'react-native-web',
+      '@fynx/design-tokens': path.resolve(__dirname, '../../packages/design-tokens/src/index.ts'),
+    },
+    extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.jsx', '.js'],
+  },
+  esbuild: { jsx: 'automatic' },
+  test: {
+    environment: 'node',
+    include: ['test/**/*.test.tsx', 'test/**/*.test.ts'],
+  },
+});
