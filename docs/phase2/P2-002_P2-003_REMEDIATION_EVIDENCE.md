@@ -18,10 +18,10 @@ The previous submission had React Native components but no runnable native proje
 | Concern | File | What it does |
 | --- | --- | --- |
 | Expo app config | `platform/apps/mobile/app.json` | `expo.sdkVersion` 58, `scheme: "fynx"` (deep links), `expo-router` plugin, portrait-only, `newArchEnabled: true`, typed routes off (route registry is the source of truth) |
-| Development build | `platform/apps/mobile/eas.json` | `development` profile = `developmentClient: true`, `distribution: internal`; `preview` and `production` profiles declared with explicit channels |
+| Build profiles | `platform/apps/mobile/eas.json` | `development` = `developmentClient: true`; `preview` and `production` = `developmentClient: false`. The preview/internal-testing artifact is a standalone APK and must never contain the development client |
 | Metro (monorepo) | `platform/apps/mobile/metro.config.js` | `watchFolders` include the workspace root so `@fynx/design-tokens` resolves from source; `nodeModulesPaths` cover app + root |
 | Babel | `platform/apps/mobile/babel.config.js` | `babel-preset-expo` plus the router/reanimated entry conditions |
-| Runtime deps | `platform/apps/mobile/package.json` | `expo`, `expo-router`, `expo-status-bar`, `react-native`, `react-native-safe-area-context`, `react-native-screens`; scripts `start` (`expo start --dev-client`), `android`, `ios`, `typecheck`, `test` |
+| Runtime deps | `platform/apps/mobile/package.json` | `expo`, `expo-router`, `expo-status-bar`, `react-native`, `react-native-safe-area-context`, `react-native-screens`; scripts `start` (`expo start`), `android`, `ios`, `typecheck`, `test`, `build:android:preview`. `expo-dev-client` is deliberately **not** a dependency |
 | Router tree | `platform/apps/mobile/app/**` | `_layout.tsx`, `(tabs)/_layout.tsx` + five tab files, `discover/marketplace/index.tsx`, `discover/marketplace/seller-centre/index.tsx`, `+not-found.tsx`, `index.tsx` |
 | Type coverage | `platform/apps/mobile/tsconfig.json` | `app/` and `src/` are both type-checked, so a broken route file fails `npm run typecheck` |
 
@@ -201,7 +201,7 @@ Regression coverage (`platform/apps/mobile/test/health.test.ts`, 18 tests): enve
 - Marketplace exists only as `app/discover/marketplace/index.tsx`; there is no top-level or tab-level Marketplace route;
 - Seller Centre exists only as `app/discover/marketplace/seller-centre/index.tsx`;
 - the root layout mounts a `Stack` and does **not** mount a `Tabs`; the tab group supplies its own layout;
-- `scheme: "fynx"`, `android.package`/`ios.bundleIdentifier` = `com.fynx.app`, the `expo-router` plugin, the `expo-dev-client` dependency and the `--dev-client` start scripts;
+- `scheme: "fynx"`, `android.package`/`ios.bundleIdentifier` = `com.fynx.app`, the `expo-router` plugin, plain `expo start` scripts and **no** `expo-dev-client` dependency, so a built APK launches FYNX instead of the Expo launcher;
 - Back from Marketplace returns to whichever of the five tabs launched it, and Seller Centre unwinds to Marketplace before returning to that tab.
 
 These are structural runtime checks of the shipped tree. They are **not** a device build and are not presented as one.
@@ -237,6 +237,25 @@ So a real Gradle/Android-toolchain compile of the Expo Router tree succeeded and
 - The Android APK was **not** compiled in this workspace (platform limitation above); it was compiled successfully in CI run `48538191217` on the delivered SHA. The resulting APK has not been installed on a device, so runtime behaviour on hardware remains unproven.
 - No PostgreSQL server exists in this sandbox (client binaries only), so the live mobile→backend→PostgreSQL round trip and the migration path execute in the `mobile-backend-roundtrip` CI job against `postgres:17`, not locally.
 - Physical-device behaviour on the OPPO A5 CPH2727 is unverified.
+
+### 10.6 Standalone preview APK — build-delivery correction
+
+The first preview artifact installed but opened the Expo Development Build launcher instead of FYNX. There were two independent causes, both in build configuration rather than in app code:
+
+1. `expo-dev-client` was a **runtime dependency**, so `expo prebuild` declared the Expo development launcher as the app's launch activity. An APK built that way always opens the launcher and waits for Metro, a dev server or a QR code.
+2. The CI job ran `assembleDebug`. A debug build ships no JavaScript bundle; it loads the bundle from Metro at runtime. Even without the dev client, such an APK cannot start on its own.
+
+Corrections:
+
+| Change | File | Effect |
+| --- | --- | --- |
+| `expo-dev-client` removed from dependencies; `start`/`android`/`ios` no longer pass `--dev-client` | `platform/apps/mobile/package.json` | The generated native project no longer declares a development launcher |
+| `preview` and `production` profiles set `developmentClient: false`; `preview` keeps `distribution: internal` and `android.buildType: apk` | `platform/apps/mobile/eas.json` | A preview build is a standalone APK; only `development` uses the dev client |
+| The job builds `assembleRelease` for `arm64-v8a,armeabi-v7a` | `.github/workflows/fynx-foundation.yml` | JavaScript is embedded in the APK, so no Metro is needed; `arm64-v8a` covers the OPPO A5 (CPH2727) |
+| New assertions on the built APK | `.github/workflows/fynx-foundation.yml` | Launcher is `.MainActivity` with no dev-launcher entry; no `expo-dev-client` dependency; no dev-launcher classes in the APK; `assets/index.android.bundle` present; the bundle contains the FYNX shell strings; a `META-INF` signature is present |
+| Tests assert the absence rather than the presence | `platform/apps/mobile/test/route-tree.test.ts` | Reintroducing the dev client fails the suite |
+
+The release APK is signed with the debug keystore that the Expo prebuild template applies to the `release` build type, which makes it directly installable for internal testing without provisioning signing credentials. It is an internal-testing artifact, not a store-ready one. App code, routes and the P2-002/P2-003 remediation are unchanged by this correction.
 
 ## 11. Next
 
