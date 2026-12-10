@@ -471,12 +471,15 @@ check("canonical-phase1-plan-present-and-gap-closed",
       phase1_plan.is_file() and g02_closed and
       "FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md" in readme,
       "the canonical Phase 1 plan must exist and README G-02 must record its location as closed")
-partial_doc = []
+status_mismatches = []
 for doc_name, text in [("README", readme), ("final-report", final)]:
-    for task in ["P1-004", "P1-005", "P1-007"]:
+    for task in ["P1-004", "P1-005"]:
         if not re.search(task + r"[^\n]{0,200}PARTIAL", text):
-            partial_doc.append(f"{doc_name}:{task}")
-check("status-labels-agree", not partial_doc, f"inconsistent={partial_doc or 'none'}")
+            status_mismatches.append(f"{doc_name}:{task} expected PARTIAL")
+    if not re.search(r"P1-007[^\n]{0,200}DONE", text):
+        status_mismatches.append(f"{doc_name}:P1-007 expected DONE")
+check("status-labels-agree", not status_mismatches,
+      f"inconsistent={status_mismatches or 'none'}")
 
 # ------------------------------------------------------- 13. no false DONE claims
 false_done = [f"{p.name}" for p in P1.glob("*.md")
