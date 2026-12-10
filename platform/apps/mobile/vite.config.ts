@@ -12,6 +12,12 @@ export default defineConfig({
   resolve: {
     alias: {
       'react-native': 'react-native-web',
+      /**
+       * The real safe-area library ships a native module that Vite cannot bundle
+       * for the browser. The harness maps it to a zero-inset shim so the preview
+       * stays buildable; the shipping app keeps the real library.
+       */
+      'react-native-safe-area-context': path.resolve(__dirname, 'preview/safe-area-web.tsx'),
       '@fynx/design-tokens': path.resolve(__dirname, '../../packages/design-tokens/src/index.ts'),
     },
     extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.jsx', '.js'],
