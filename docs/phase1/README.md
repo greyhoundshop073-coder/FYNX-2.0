@@ -5,12 +5,10 @@
 **Primary executor:** AppJet
 **Project Lead:** ChatGPT
 **Project Owner:** FYNX Owner
-**Working branch:** `appjet` (actual checkout). The intended `phase1/blueprint-execution` cannot be selected from the workspace — a branch-selector control only the Project Owner operates.
+**Review delivery branch:** `phase1/blueprint-review-reconciliation` (PR #19, draft/open/unmerged).
+**PR target:** `appjet` at base SHA `e8ec7919efd5fabdda08e73d7a5101c3e835d790` when PR #19 was opened.
 **Repository:** `greyhoundshop073-coder/FYNX-2.0`
-**Actual delivery branch:** `appjet` — see gap **G-06** in §5. The workspace checkout is
-pinned to `appjet`, so every Phase 1 commit landed there. The dedicated Phase 1 branch
-exists but does not contain this work. Moving the delivery requires switching the AppJet
-branch selector to `phase1/blueprint-execution` and re-syncing.
+The historical AppJet checkout limitation recorded in §5 explains the original execution branch; the completed review package is now isolated on the dedicated source branch above. It is not yet integrated into `appjet`.
 
 This directory holds the Phase 1 execution deliverables. It is an **index and
 working register**, not a replacement for any canonical governing document. Where
@@ -74,7 +72,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | [`P1-004-A-DESIGN-SYSTEM.md`](P1-004-A-DESIGN-SYSTEM.md) | Semantic tokens, typography, spacing, elevation, component rules, all interaction states, motion, light/dark policy, accessibility |
 | [`P1-004-B-SCREEN-SPECIFICATIONS.md`](P1-004-B-SCREEN-SPECIFICATIONS.md) | 59 screen specifications with section order, actions, states, layout bands, focus order |
 | [`P1-004-D-SCREEN-COMPLETION-ADDENDUM.md`](P1-004-D-SCREEN-COMPLETION-ADDENDUM.md) | Normative completion of all 59 screens: role/auth, actions, data source, accessibility obligations, Back behaviour |
-| [`P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`](P1-004-E-RENDERED-PREVIEW-EVIDENCE.md) | Five primary tab surfaces, 10 exact-viewport screenshots, plus searchable browser wireframes and 59 Playwright PNG captures for all 59 screen contracts (`preview/59-screen-preview.html`); 11 journey paths and gated-state smoke tests passed in exact-PR-head run 48471837615 (artifact 16366407515) |
+| [`P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`](P1-004-E-RENDERED-PREVIEW-EVIDENCE.md) | Five primary tab surfaces, 10 exact-viewport screenshots, plus searchable browser wireframes and 59 Playwright PNG captures for all 59 screen contracts (`preview/59-screen-preview.html`); 11 journey paths and gated-state smoke tests passed in exact-PR-head run 48477080450 (artifact 16368860765) |
 | [`P1-004-C-DESIGN-RECONCILIATION.md`](P1-004-C-DESIGN-RECONCILIATION.md) | Design-system reconciliation: computed contrast findings, universal requirements U-1…U-10, 59-row class matrix |
 
 ### P1-005 — Architecture decisions and technical contracts
@@ -114,7 +112,7 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 | P1-001 | Final product scope and Release 1 matrix | DONE — awaiting Project Lead review |
 | P1-002 | Feature-by-feature buildable specifications | DONE — all 81 IDs specified |
 | P1-003 | Final route and navigation contract | DONE — 143 routes, 38 acceptance tests specified |
-| P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + all 59 screen specifications complete; five tab surfaces have 10 exact-viewport screenshots and all 59 screens now have a searchable browser wireframe preview plus 59 Playwright PNG captures (browser job run 48471837615; artifact 16366407515). Browser smoke checks cover connected Marketplace/Profile journeys and gated seller orders. Native/runtime acceptance, OPPO A5 measurement and screen-reader pass remain open; device testing is Owner-owned. See [`P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`](P1-004-E-RENDERED-PREVIEW-EVIDENCE.md). |
+| P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + all 59 screen specifications complete; five tab surfaces have 10 exact-viewport screenshots and all 59 screens now have a searchable browser wireframe preview plus 59 Playwright PNG captures (browser job run 48477080450; artifact 16368860765). Browser smoke checks cover connected Marketplace/Profile journeys and gated seller orders. Native/runtime acceptance, OPPO A5 measurement and screen-reader pass remain open; device testing is Owner-owned. See [`P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`](P1-004-E-RENDERED-PREVIEW-EVIDENCE.md). |
 | P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API/event contracts, module dependency map and a complete evidence-led recommendation for all 14 ADRs are present. The proposed baseline favours the tested NestJS + PostgreSQL + Redis POC; mobile framework selection and media, recovery, secrets and production observability evidence remain gated. Latest backend POC run [48094234390](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390) passed both jobs but does not approve an ADR. See [`P1-005-D`](P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md) and [`P1-005-E`](P1-005-E-ARCHITECTURE-DECISION-RECOMMENDATION.md). |
 | P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |
 | P1-007 | Full traceability and test blueprint | **DONE** — 81/81 feature rows, 16 threat groups and 38 route-acceptance tests are mapped with owners, pass conditions and truthful execution states. The 29 BLOCKED feature groups and 38 NOT RUN route tests are carried into Phase 2; they are not missing Phase 1 blueprint work. Zero product/runtime assertions are claimed as executed. See [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md). |
