@@ -29,7 +29,13 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
     assert.equal(id, `S-${String(i + 1).padStart(2, "0")}`);
     assert.ok(title.trim().length > 0, `${id} must have a title`);
     assert.ok(route.trim().length > 0, `${id} must resolve to a canonical route`);
-    assert.ok(await page.locator("#wireframe .wire").count() >= 2, `${id} must render its specified sections and system states`);
+    const customReferenceScreen = ["S-08", "S-10", "S-13", "S-16", "S-27", "S-28"].includes(id);
+    if (customReferenceScreen) {
+      assert.equal(await page.locator("#wireframe .refscreen").count(), 1, `${id} must render its reference-aligned composition`);
+      assert.ok((await page.locator("#states").innerText()).trim().length > 0, `${id} must retain its system-state contract`);
+    } else {
+      assert.ok(await page.locator("#wireframe .wire").count() >= 2, `${id} must render its specified sections and system states`);
+    }
     await page.locator(".phone").screenshot({ path: path.join(outDir, `${id}.png`) });
     captures.push({ id, title, route, screenshot: `${id}.png` });
   }
