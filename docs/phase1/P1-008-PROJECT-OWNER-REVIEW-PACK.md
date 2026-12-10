@@ -23,8 +23,8 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004 and
 | **P1-001** Product scope | **DONE** | 81-feature Release 1 matrix, persona/role matrix, dependency map, market/currency decision and 31-item open-decision register |
 | **P1-002** Feature specifications | **DONE** | All 81 Feature Register IDs expanded across P1-002-A…G using the 17-point specification template |
 | **P1-003** Navigation and routes | **DONE** | 143 canonical routes; route parentage, entry points, auth, Back, deep links and state restoration; admin routes now carry explicit feature-owner metadata |
-| **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 written screen specifications; per-screen role/auth, actions, data source, accessibility and Back addendum; five tab-level static preview surfaces and 10 rendered screenshots, plus a searchable browser wireframe catalogue covering all 59 screen specifications. Playwright rendered all 59 phone-frame screenshots; all 11 journey entry points, Marketplace buyer, Profile edit, seller gating, five gated/read-only screens, compact-width overflow and page-error checks passed (browser job run 48482402643; artifact 16371170761). No native/runtime, hardware or screen-reader acceptance |
-| **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts and module map. Later Phase 0 POC runs add partial worker, search/queue, migration and observability evidence. Evidence score: 3 supported, 8 partially supported, 3 not supported; no ADR is approved |
+| **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 normative screen specifications; six dedicated reference-oriented browser layouts; 59 PNGs; all 11 connected journey entry points and Marketplace-specific composition assertions pass (run 48497930402; artifact 16377602087). The six layouts remain structural approximations, not pixel-perfect designs. The supplied reference PDF claims 27 images but contains 18 embedded screenshots, and the binaries are not repository-hosted. Native/runtime, hardware and screen-reader acceptance remain separate |
+| **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts and module map. Later Phase 0 POC runs add partial worker, search/queue, migration and observability evidence. Evidence score: 3 supported, 8 partially supported, 3 not supported. DEC-041 / ADR-041 records the Owner-approved mobile direction; remaining ADR recommendations and evidence gates are not thereby approved |
 | **P1-006** Security and compliance | **DONE** | 16 threats, trust boundaries, data classification, retention/deletion baseline, AI governance, provider register, 12 gated capabilities and LQ-01…LQ-10 legal questions |
 | **P1-007** Feature/route traceability and tests | **DONE** | 81 complete feature rows; 16 threat groups; 38 route-acceptance IDs; 142/143 routes feature-owned with the `SHR-001` exception documented. The 135 planned assurance groups are separated into 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). Zero product/runtime assertions are claimed as executed. |
 | **P1-008** Owner review pack | **DONE** | This pack is prepared for Project Owner review; it does not constitute acceptance |
@@ -66,7 +66,7 @@ The authoritative decision descriptions are in `P1-005-A-ARCHITECTURE-AND-ADRS.m
 | ADR-013 | Observability: logs, metrics, traces, audit, alerting | **PARTIALLY SUPPORTED** | Structured request-ID logging, safe errors and dead-letter operations exist; metrics, traces, alert delivery and SLO dashboards remain open |
 | ADR-014 | CI/CD, artifacts and release controls | **PARTIALLY SUPPORTED** | Multi-job CI with real service containers exists on POC evidence branches; signing, promotion and rollback controls remain untested |
 
-**Evidence score:** 3 supported (ADR-004, ADR-005, ADR-010), 8 partially supported (ADR-002, ADR-003, ADR-006, ADR-007, ADR-009, ADR-011, ADR-013, ADR-014), 3 not supported (ADR-001, ADR-008, ADR-012). No ADR is approved. The NestJS POC must not be represented as proof that Fastify/Drizzle was tested.
+**Phase 0 evidence score:** 3 supported (ADR-004, ADR-005, ADR-010), 8 partially supported (ADR-002, ADR-003, ADR-006, ADR-007, ADR-009, ADR-011, ADR-013, ADR-014), 3 not supported by the POC evidence (ADR-001, ADR-008, ADR-012). DEC-041 / ADR-041 is separately settled by the Project Owner as the mobile direction; that does not convert the comparative POC to complete or approve unrelated ADR recommendations. The NestJS POC must not be represented as proof that Fastify/Drizzle was tested.
 
 The module dependency map is present and internally checked: 15 modules, 32 forbidden dependency edges, six explicit forbidden-edge rules. This closes the documentation gap OD-A5; code-level enforcement is still future implementation work.
 
@@ -167,7 +167,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-001, P1-0
 | All 143 route IDs are inventoried; 142 feature-owned and one documented exception | **MET** |
 | All 59 screen specifications have normative completion rows | **MET** |
 | Visual screenshot evidence is recorded with limitations | **MET** — five tab surfaces only |
-| Architecture evidence and ADR gaps are stated accurately | **MET** — 3/8/3 evidence score; no ADR approved |
+| Architecture evidence and ADR gaps are stated accurately | **MET** — 3/8/3 Phase 0 evidence score is explicit; DEC-041 mobile direction is Owner-approved; remaining ADR gates are open |
 | Security/compliance gates and external approvals are identified | **MET** |
 | Product/runtime acceptance tests pass | **NOT MET** — zero executed |
 | P1-004 and P1-005 are fully closed | **NOT MET** — remain PARTIAL |
@@ -181,7 +181,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-001, P1-0
 1. Product scope and Release 1 matrix: **MET** (81/81).
 2. Feature-by-feature specifications: **MET** (81/81).
 3. Navigation and route contract: **MET** (143 routes; canonical route ownership and traceability checks pass).
-4. Screen specifications and design system: **PARTIAL** (59 specifications; static preview evidence for five tabs; device/native/accessibility gaps remain).
+4. Screen specifications and design system: **PARTIAL** (59 specifications; six reference-oriented layouts and 59 browser screenshots; source image package discrepancy, repository asset hosting, visual review, and separate native/accessibility/device gates remain).
 5. Architecture and technical blueprint: **PARTIAL** (module map and evidence reconciliation complete; 3/8/3 ADR evidence score; approvals/gaps remain).
 6. Security, privacy and compliance blueprint: **MET as a specification**; no legal/provider approval claimed.
 7. Feature/route validation and test blueprint: **DONE** (81 feature groups, 16 threat groups and 38 route tests mapped; zero product/runtime assertions executed, as expected for the Phase 1 blueprint stage).
