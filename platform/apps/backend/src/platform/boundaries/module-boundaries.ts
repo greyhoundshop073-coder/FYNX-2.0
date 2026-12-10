@@ -83,7 +83,7 @@ export function findBoundaryViolations(files: readonly SourceFile[]): BoundaryVi
 }
 
 export function importSpecifiers(source: string): string[] {
-  const specifiers: string[] = [];
+  const found: { index: number; specifier: string }[] = [];
   const patterns = [
     /import\s+(?:type\s+)?[^'"]*?from\s*['"]([^'"]+)['"]/g,
     /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
@@ -93,8 +93,9 @@ export function importSpecifiers(source: string): string[] {
   for (const pattern of patterns) {
     for (const match of source.matchAll(pattern)) {
       const specifier = match[1];
-      if (specifier !== undefined) specifiers.push(specifier);
+      if (specifier !== undefined) found.push({ index: match.index ?? 0, specifier });
     }
   }
-  return specifiers;
+  // Source order, so a reported violation points at the import a reader sees.
+  return found.sort((a, b) => a.index - b.index).map((entry) => entry.specifier);
 }

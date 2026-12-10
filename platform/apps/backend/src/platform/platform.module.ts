@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '../database/database.module';
-import { OutboxModule } from '../outbox/outbox.module';
-import { UnitOfWork } from '../database/unit-of-work';
+import { DatabaseModule } from './database/database.module';
+import { OutboxModule } from './outbox/outbox.module';
+import { UnitOfWork } from './database/unit-of-work';
 
 /**
  * The single import a domain module needs. It exposes the write path (UnitOfWork)
