@@ -29,9 +29,9 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004 and
 | **P1-007** Feature/route traceability and tests | **DONE** | 81 complete feature rows; 16 threat groups; 38 route-acceptance IDs; 142/143 routes feature-owned with the `SHR-001` exception documented. The 135 planned assurance groups are separated into 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). Zero product/runtime assertions are claimed as executed. |
 | **P1-008** Owner review pack | **DONE** | This pack is prepared for Project Owner review; it does not constitute acceptance |
 
-**Overall:** six work packages DONE; two PARTIAL (P1-004 and P1-005); zero BLOCKED. Phase 1 is not accepted and Phase 2 is not authorised.
+**Overall:** six work packages DONE; two PARTIAL (P1-004 and P1-005); zero BLOCKED. DEC-041 settles the mobile framework direction; do not ask the Owner to select Expo vs Flutter again. Phase 1 is not accepted and Phase 2 is not authorised.
 
-**Latest exact-PR-head CI:** [Run 48482402643](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643) — SUCCESS on `phase1/blueprint-review-reconciliation` at `a5229c80fa1e2431fde622841118d1171a9f02cc`; both governance and 59-screen rendering jobs passed; 81 governance checks, 59/59 screenshots. Artifact [16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761).
+**Latest exact-PR-head CI:** [Run 48497930402](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402) — SUCCESS at PR head `95618ed2879cc4afc5dc17edf84a16e6ec18cde0`; both governance and 59-screen rendering jobs passed; 81 governance checks, 59/59 screenshots and 11 journey checks. Artifact [16377602087](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402/artifacts/16377602087).
 
 ## 3. Release 1 scope
 
@@ -51,7 +51,7 @@ The authoritative decision descriptions are in `P1-005-A-ARCHITECTURE-AND-ADRS.m
 
 | ADR | Actual subject | Evidence status | Remaining gap |
 |---|---|---|---|
-| ADR-001 | Mobile framework and toolchain | **NOT SUPPORTED** | Expo/React Native vs Flutter parity, native modules, deep links, accessibility and device/performance evidence remain open |
+| ADR-001 | Mobile framework and toolchain | **Owner-selected: Expo + React Native + TypeScript (DEC-041 / ADR-041); comparative POC remains PARTIAL** | Focused native modules, Android/iOS builds, deep links, accessibility, localization and device/performance acceptance remain open |
 | ADR-002 | Backend framework and modular boundaries | **PARTIALLY SUPPORTED** | NestJS 11.1.6 + default Express adapter + PostgreSQL/Redis POC ran; it does not validate the proposed Fastify + Zod + Drizzle stack or compare HTTP adapters directly |
 | ADR-003 | Worker and background-job design | **PARTIALLY SUPPORTED** | Outbox claim/retry/lease recovery, crash-window idempotency, heartbeat, poison handling, replay and retention are tested; production alert/capacity evidence remains open |
 | ADR-004 | Database and data ownership | **SUPPORTED** | PostgreSQL 17.6 constraints and contention evidence exist; production sizing and migration tooling remain untested |
