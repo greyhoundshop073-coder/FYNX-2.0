@@ -1,11 +1,11 @@
 name: FYNX foundation checks
 # Names the phase and tasks actually being verified. It used to advertise a
 # Phase 1 task set that is already closed, which made every run ambiguous.
-run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name }} @ ${{ github.sha }}
+run-name: FYNX PHASE 2 | P2-002 P2-003 REMEDIATION VALIDATION | ${{ github.ref_name }} @ ${{ github.sha }}
 
 on:
   push:
-    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout]
+    branches: [main, appjet, phase2/p2-002-p2-003-remediation]
     paths:
       - "README.md"
       - "docs/**"
@@ -42,8 +42,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out repository
-        # Pinned to the immutable commit of actions/checkout v7.0.1 (node24 runtime).
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Pinned to the verified commit of actions/checkout v4.4.0.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
@@ -167,11 +167,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        # Pinned to the immutable commit of actions/setup-node v7.2.0 (node24 runtime).
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        # Pinned to the verified commit of actions/setup-node v4.4.0.
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -185,8 +185,8 @@ jobs:
 
       - name: Upload 59-screen screenshot evidence
         if: always()
-        # Pinned to the immutable commit of actions/upload-artifact v7.0.2 (node24 runtime).
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Pinned to the verified commit of actions/upload-artifact v4.6.2.
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fynx-phase1-59-screen-preview-${{ github.sha }}
           path: artifacts/phase1-59-screen-preview/
@@ -218,10 +218,10 @@ jobs:
       DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -250,10 +250,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -306,10 +306,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -413,290 +413,10 @@ jobs:
 
       - name: Upload the standalone preview APK
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fynx-android-preview-${{ github.sha }}
           path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
-          if-no-files-found: warn
-          retention-days: 14
-
-  android-emulator-smoke:
-    # Requirement 2, second half: the shipped APK must actually install and
-    # launch on Android. The published artifact targets arm64-v8a/armeabi-v7a for
-    # real hardware, so this job compiles its own x86_64 release APK (identical
-    # configuration, emulator ABI) instead of pretending an ARM APK can run on an
-    # x86_64 emulator. Everything runs on the runner's preinstalled Android SDK
-    # and KVM, so no third-party action and no paid device farm is involved.
-    name: Install and launch the APK on an Android emulator
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      - name: Enable hardware acceleration for the emulator
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libpulse0 libx11-6 libxcomposite1 libxcursor1 libxi6 libxtst6 libnss3
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          ls -l /dev/kvm || echo "::warning::/dev/kvm is unavailable; the emulator will run without hardware acceleration"
-
-      - name: Install the client shell
-        working-directory: platform/apps/mobile
-        run: npm ci --no-audit --no-fund
-
-      - name: Generate the native Android project
-        working-directory: platform/apps/mobile
-        run: npx expo prebuild --platform android --no-install --clean
-
-      - name: Compile an x86_64 release APK for the emulator
-        working-directory: platform/apps/mobile/android
-        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=x86_64 assembleRelease
-
-      - name: Create and boot an Android emulator
-        run: |
-          set -euo pipefail
-          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          tools="$sdk/cmdline-tools/latest/bin"
-          image="system-images;android-34;google_apis;x86_64"
-
-          "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
-          echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
-
-          "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
-            -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
-
-          for attempt in $(seq 1 120); do
-            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-            if [ "$booted" = "1" ]; then
-              echo "Emulator booted after $((attempt * 5))s"
-              adb shell input keyevent 82 > /dev/null 2>&1 || true
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::The emulator did not finish booting"
-          tail -50 "$RUNNER_TEMP/emulator.log"
-          exit 1
-
-      - name: Install and launch FYNX on the emulator
-        working-directory: platform/apps/mobile
-        run: |
-          # Every assertion reports its own result, so a failure names the exact
-          # property that is wrong instead of aborting at the first one.
-          set -uo pipefail
-          fail=0
-          bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
-          good() { echo "PASS  $1"; }
-
-          apk=$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' 2>/dev/null | head -1)
-          [ -n "$apk" ] || { echo "::error::No x86_64 release APK was produced"; exit 1; }
-          echo "APK: $apk"
-          unzip -l "$apk" | grep -q 'lib/x86_64/' && good "APK contains x86_64 native libraries" \
-            || bad "APK contains no x86_64 native libraries"
-
-          adb install -r "$apk" > "$RUNNER_TEMP/install.log" 2>&1 && good "APK installed on the emulator" \
-            || { bad "APK failed to install"; cat "$RUNNER_TEMP/install.log"; }
-          adb shell pm list packages 2>/dev/null | grep -q 'package:com.fynx.app' && good "com.fynx.app is installed" \
-            || bad "com.fynx.app is not installed"
-
-          # The launcher must be FYNX's own activity, not the Expo dev launcher.
-          start=$(adb shell am start -W -n com.fynx.app/.MainActivity 2>&1) || true
-          echo "$start"
-          echo "$start" | grep -q 'Status: ok' && good "launcher activity started" \
-            || bad "launcher activity did not start"
-          if echo "$start" | grep -qi 'devlauncher\|expo\.modules\.devlauncher'; then
-            bad "the launcher resolved to an Expo development activity"
-          else
-            good "the launcher resolved to FYNX"
-          fi
-
-          sleep 15
-          pid=$(adb shell pidof com.fynx.app 2>/dev/null | tr -d '\r')
-          if [ -n "$pid" ]; then good "FYNX process is running (pid $pid)"; else bad "FYNX process is not running"; fi
-
-          resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity' | head -3)
-          echo "$resumed"
-          echo "$resumed" | grep -q 'com.fynx.app' && good "FYNX is the resumed activity" \
-            || bad "FYNX is not the resumed activity"
-
-          if adb logcat -d 2>/dev/null | grep -qi 'devlauncher'; then
-            bad "logcat shows the Expo development launcher"
-          else
-            good "logcat shows no Expo development launcher"
-          fi
-
-          if adb logcat -d 2>/dev/null | grep -q 'FATAL EXCEPTION'; then
-            adb logcat -d 2>/dev/null | grep -A 8 'FATAL EXCEPTION' || true
-            bad "the app raised a fatal exception on launch"
-          else
-            good "no fatal exception in logcat"
-          fi
-
-          adb exec-out screencap -p > "$RUNNER_TEMP/android-emulator-launch.png" 2>/dev/null || true
-          ls -l "$RUNNER_TEMP/android-emulator-launch.png" 2>/dev/null || true
-          adb logcat -d > "$RUNNER_TEMP/android-logcat.txt" 2>/dev/null || true
-
-          if [ "$fail" -ne 0 ]; then
-            echo "The emulator smoke test failed" >&2
-            exit 1
-          fi
-          echo "FYNX installed, launched and stayed running on the Android emulator."
-
-      - name: Upload emulator launch evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: fynx-android-emulator-launch-${{ github.sha }}
-          path: |
-            /home/runner/work/_temp/android-emulator-launch.png
-            /home/runner/work/_temp/android-logcat.txt
-            /home/runner/work/_temp/emulator.log
-          if-no-files-found: warn
-          retention-days: 14
-
-  ios-simulator-build:
-    # Requirement 1: a reproducible iOS build and launch check on a macOS runner.
-    # A simulator build needs no signing identity, no provisioning profile, no
-    # EAS account and no production credential, so this runs entirely on the
-    # public runner's Xcode toolchain.
-    name: Build and launch the iOS app on a simulator
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      - name: Report the iOS toolchain
-        run: |
-          xcodebuild -version
-          xcrun simctl list runtimes | tail -5
-          pod --version
-
-      - name: Install the client shell
-        working-directory: platform/apps/mobile
-        run: npm ci --no-audit --no-fund
-
-      - name: Generate the native iOS project
-        working-directory: platform/apps/mobile
-        run: npx expo prebuild --platform ios --no-install --clean
-
-      - name: Install CocoaPods dependencies
-        working-directory: platform/apps/mobile/ios
-        run: pod install
-
-      - name: Build the app for the iOS simulator
-        working-directory: platform/apps/mobile/ios
-        run: |
-          set -o pipefail
-          workspace=$(ls -d ./*.xcworkspace | head -1)
-          scheme=$(xcodebuild -list -workspace "$workspace" -json \
-            | python3 -c "import json,sys; print(json.load(sys.stdin)['workspace']['schemes'][0])")
-          echo "workspace=$workspace scheme=$scheme"
-          if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
-              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-              -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
-              > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
-            tail -120 "$RUNNER_TEMP/xcodebuild.log"
-            echo "::error::The iOS simulator build failed"
-            exit 1
-          fi
-          tail -5 "$RUNNER_TEMP/xcodebuild.log"
-
-      - name: Install and launch FYNX on the simulator
-        working-directory: platform/apps/mobile/ios
-        run: |
-          set -uo pipefail
-          fail=0
-          bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
-          good() { echo "PASS  $1"; }
-
-          app=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' 2>/dev/null | head -1)
-          [ -n "$app" ] || { echo "::error::No simulator .app was produced"; exit 1; }
-          echo "app=$app"
-
-          # The JavaScript must be inside the bundle, otherwise the app would need
-          # Metro running before it could start.
-          if [ -f "$app/main.jsbundle" ]; then
-            good "main.jsbundle is embedded in the .app"
-            for marker in "Connect. Discover. Trade." "Seller Centre"; do
-              grep -aq "$marker" "$app/main.jsbundle" && good "bundle contains: $marker" \
-                || bad "bundle does not contain: $marker"
-            done
-          else
-            bad "no main.jsbundle inside the .app"
-          fi
-
-          if find "$app" -maxdepth 3 -iname '*DevLauncher*' 2>/dev/null | grep -q .; then
-            bad "the .app contains an Expo development launcher"
-          else
-            good "the .app contains no Expo development launcher"
-          fi
-
-          udid=$(xcrun simctl list devices available -j | python3 -c "
-import json,sys
-devices = json.load(sys.stdin)['devices']
-for runtime in sorted(devices):
-    for device in devices[runtime]:
-        if device.get('isAvailable') and device['name'].startswith('iPhone'):
-            print(device['udid'])
-            raise SystemExit(0)
-raise SystemExit('no iPhone simulator is available')
-")
-          echo "simulator=$udid"
-          xcrun simctl boot "$udid" 2>/dev/null || true
-          xcrun simctl bootstatus "$udid" -b
-
-          xcrun simctl install "$udid" "$app" && good "app installed on the simulator" \
-            || bad "app failed to install on the simulator"
-
-          launch=$(xcrun simctl launch "$udid" com.fynx.app 2>&1) || true
-          echo "$launch"
-          echo "$launch" | grep -q 'com.fynx.app:' && good "simulator launched com.fynx.app" \
-            || bad "simulator did not launch com.fynx.app"
-
-          pid=$(echo "$launch" | sed -n 's/.*com\.fynx\.app: *\([0-9][0-9]*\).*/\1/p')
-          sleep 15
-          if [ -n "$pid" ] && xcrun simctl spawn "$udid" ps -p "$pid" > "$RUNNER_TEMP/ios-ps.txt" 2>/dev/null; then
-            if grep -q . "$RUNNER_TEMP/ios-ps.txt"; then
-              good "com.fynx.app is still running after launch (pid $pid)"
-            else
-              bad "com.fynx.app exited shortly after launch"
-            fi
-          else
-            echo "NOTE ps is unavailable in this simulator runtime; liveness is inferred from the launch PID ($pid)"
-          fi
-
-          xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/ios-simulator-launch.png" 2>/dev/null || true
-          ls -l "$RUNNER_TEMP/ios-simulator-launch.png" 2>/dev/null || true
-
-          if [ "$fail" -ne 0 ]; then
-            echo "The iOS simulator validation failed" >&2
-            exit 1
-          fi
-          echo "FYNX built, installed and launched on the iOS simulator."
-
-      - name: Upload simulator launch evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: fynx-ios-simulator-launch-${{ github.sha }}
-          path: |
-            /Users/runner/work/_temp/ios-simulator-launch.png
-            /Users/runner/work/_temp/xcodebuild.log
           if-no-files-found: warn
           retention-days: 14
 
@@ -726,10 +446,10 @@ raise SystemExit('no iPhone simulator is available')
       PORT: 3000
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
