@@ -80,7 +80,7 @@ The approved direction remains premium mirror-glass / pearl-white: restrained su
 - Workflow: [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298)
 - Screenshots: [10-image artifact](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298/artifacts/16322425239)
 
-A second specification-derived preview at `docs/phase1/preview/59-screen-preview.html` renders all 59 screen contracts as searchable wireframes. It is a browser review aid, not the native application or a full-fidelity interaction implementation. Neither preview proves device behaviour or screen-reader acceptance.t or physical-device testing. The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39).
+A second specification-derived preview at `docs/phase1/preview/59-screen-preview.html` renders all 59 screen contracts as searchable wireframes. It is a browser review aid, not the native application or a full-fidelity interaction implementation. Neither preview proves device behaviour or screen-reader acceptance. The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39). The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39).
 
 ## 6. Security, privacy and compliance
 
