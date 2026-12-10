@@ -85,6 +85,7 @@ developer account, no signing identity and no production credential**:
 | `48572819055` | `581ac86` | Job ran; step 9 failed: `No simulator .app was produced` |
 | `48574345575` | `e414003` | Job cancelled — superseded by a newer push |
 | `48575767235` | `a4891e7` | **Steps 1–8 green, step 9 failed** (`Install and launch FYNX on the simulator`) |
+| `48578394431` | `74aabbd` | **Steps 1–8 green, step 9 failed again**, with the derived-data parity fix applied |
 
 On run `48575767235` the toolchain, `expo prebuild`, `pod install` and the Release
 simulator build all succeeded, so the failure is confined to install/launch, not to
@@ -109,9 +110,35 @@ Three defects were found and corrected across this work:
   both invocations, the resolved and fallback paths are echoed, and a failure now
   dumps the installed bundle identifiers for the next diagnosis.
 
-**Not claimed:** the iOS job has not yet reported a green launch in a completed run.
-Until a run on this revision finishes green, iOS launch validation is **NOT RUN /
-unverified**, not passed.
+**Not claimed:** the iOS job has not reported a green launch in any completed run. iOS
+launch validation is therefore **FAILED / unverified**, not passed.
+
+### Why this is not yet resolved
+
+Run `48578394431` repeats the same signature — prebuild, CocoaPods and the Release
+simulator build all succeed, and only install/launch fails — so the derived-data parity
+change (`93a2d08`) was **not** the root cause.
+
+The exact failing assertion still cannot be read from this workspace: `gh` is
+unauthenticated and no GitHub token is available, so job logs and the uploaded
+`fynx-ios-simulator-launch-*` artifact are inaccessible. Only step-level status is
+obtainable from the public runs/jobs API, and further blind edits to a job that consumes
+a macOS runner per attempt are not justified.
+
+Next diagnostic steps, in order of likelihood, using the log from the next run (the step
+now prints the installed bundle identifiers on failure):
+
+1. `simctl launch com.fynx.app` fails because the built product's
+   `PRODUCT_BUNDLE_IDENTIFIER` is not `com.fynx.app` — compare it with the printed
+   identifiers and launch the actual identifier.
+2. The `main.jsbundle` marker assertion fails because Hermes bytecode stores strings in
+   a form `grep -a` does not match — inspect the string table instead of treating a miss
+   as a product defect.
+3. `simctl install` rejects the unsigned product — drop `CODE_SIGNING_ALLOWED=NO` and
+   let the simulator accept an ad-hoc signed build.
+
+The Android emulator job covers launch semantics on Android, so the launch path is not
+unverified on both platforms; iOS specifically remains open.
 
 ---
 
@@ -142,7 +169,8 @@ New job `android-emulator-smoke`. This is a real emulator launch, not a static c
 | Run | Commit | Emulator outcome |
 | --- | --- | --- |
 | `48572819055` | `581ac86` | Cancelled — superseded by the next push |
-| `48575767235` | `a4891e7` | Steps 1–7 green (x86_64 Release APK compiled); boot and launch steps in progress at the time of writing |
+| `48575767235` | `a4891e7` | Steps 1–7 green (x86_64 Release APK compiled); boot/launch still running at last observation |
+| `48578394431` | `74aabbd` | Steps 1–6 green (x86_64 Release APK compiled); boot/launch still running at last observation |
 
 **Not claimed:** the Android emulator job has not yet reported a completed verdict, and
 the Project Owner's OPPO A5 (CPH2727) install-and-launch test has **not** been
