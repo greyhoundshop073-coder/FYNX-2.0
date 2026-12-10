@@ -646,8 +646,16 @@ jobs:
             good "the .app contains no Expo development launcher"
           fi
 
-          xcrun simctl list devices available -j > "$RUNNER_TEMP/simulators.json"
-          udid=$(python3 -c "import json; d = json.load(open('$RUNNER_TEMP/simulators.json'))['devices']; print(next(d[r][i]['udid'] for r in sorted(d) for i in range(len(d[r])) if d[r][i].get('isAvailable') and d[r][i]['name'].startswith('iPhone')))")
+          udid=$(xcrun simctl list devices available -j | python3 -c "
+import json,sys
+devices = json.load(sys.stdin)['devices']
+for runtime in sorted(devices):
+    for device in devices[runtime]:
+        if device.get('isAvailable') and device['name'].startswith('iPhone'):
+            print(device['udid'])
+            raise SystemExit(0)
+raise SystemExit('no iPhone simulator is available')
+")
           echo "simulator=$udid"
           xcrun simctl boot "$udid" 2>/dev/null || true
           xcrun simctl bootstatus "$udid" -b
