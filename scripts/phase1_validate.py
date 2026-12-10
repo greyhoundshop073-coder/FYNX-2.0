@@ -531,6 +531,16 @@ check("59-screen-preview-covers-all-contracts",
       f"preview IDs={len(preview_ids)} missing={sorted(expected_screen_ids-preview_ids)[:5] or 'none'} extra={sorted(preview_ids-expected_screen_ids)[:5] or 'none'}")
 
 
+preview_smoke = ROOT / "scripts" / "phase1_preview_smoke.cjs"
+workflow_text = read(ROOT / ".github" / "workflows" / "fynx-foundation.yml")
+check("59-screen-browser-smoke-automation-present",
+      preview_smoke.is_file() and "screenCount: captures.length" in read(preview_smoke)
+      and 'page.locator(".phone").screenshot' in read(preview_smoke),
+      "Playwright smoke script must capture each of the 59 screen frames")
+check("59-screen-rendering-runs-in-ci",
+      "preview-rendering:" in workflow_text and "scripts/phase1_preview_smoke.cjs" in workflow_text,
+      "foundation workflow must execute the 59-screen browser smoke job")
+
 # ------------------- 12b. newer evidence reconciled into handover, README and ADRs
 p1_005_d = read(P1 / "P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md")
 check("readme-cites-p1005d", "P1-005-D" in readme, "README must index the Phase 0 evidence retrieval")
