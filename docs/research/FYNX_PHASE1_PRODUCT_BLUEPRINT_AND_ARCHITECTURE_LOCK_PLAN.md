@@ -449,3 +449,8 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 **P1-001 acceptance output:** a feature-ID-complete release matrix, persona/role matrix, launch-market/currency decision record, dependency map and explicit owner-gated decisions. The task is not DONE until these are reviewed and approved by the Project Owner.
 
+
+
+## Owner gate amendment — 2026-12-10
+
+The Project Owner has approved the Phase 1 blueprint and architecture and explicitly authorized Phase 2. Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES; Phase 2 — Core Platform Foundation is ACTIVE — OWNER AUTHORIZED. The P1-004 and P1-005 residuals listed in the P1-008 Owner Decision amendment are not erased: they must be entered into Phase 2 task ownership and acceptance evidence. Phase 2 may begin production foundation implementation using the approved starting baseline in DEC-043. This authorization does not approve paid provisioning, live payment integrations, real customer data outside approved controls, or regulated money movement. Do not merge to main.
