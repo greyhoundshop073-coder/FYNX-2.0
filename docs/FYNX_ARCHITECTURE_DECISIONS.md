@@ -44,3 +44,38 @@ The Project Owner approved the following starting architecture for Phase 2:
 - Topology: modular monolith with separately deployed worker process(es); avoid premature microservices.
 
 This is the approved Phase 2 starting baseline, not a claim of completed technical validation. P1-005 remains PARTIAL and its remaining evidence gaps are Phase 2 gates. Verify native dependency compatibility, Android/iOS reproducible builds, API/contract tests, media lifecycle, migration/backup/restore, secrets, metrics/traces/alerts, security and performance before declaring the foundation complete. Existing legal, privacy, provider, store and financial restrictions remain unchanged.
+
+## Reuse-first infrastructure and existing FYNX capability — controlling amendment (DEC-045)
+
+The Owner's 2026-12-10 clarification constrains this architecture. The stack above defines logical application responsibilities; it does **not** authorize duplicating providers, creating new paid resources or replacing usable old FYNX infrastructure.
+
+### Existing old-app evidence reviewed
+
+The old repository `greyhoundshop073-coder/FYNX` contains:
+- A Node.js backend using Express and the `pg` PostgreSQL client.
+- A shared PostgreSQL connection pool and a PostgreSQL-backed background-job queue/table (`fynx_background_jobs`); the worker/job capability therefore already exists in the old backend.
+- A Google Gemini provider implementation.
+- Firebase Cloud Messaging (FCM) server integration.
+- A media adapter that can read PostgreSQL, Neon Object Storage and Cloudflare R2 objects by provider marker. Its rollout document says PostgreSQL is the default, Neon Object Storage was enabled on named Neon branches but had no bucket in the recorded 2026-11-08 snapshot, and Cloudflare R2 is an optional later provider.
+- A documented Railway primary-host direction and Render fallback direction. Do not operate both as active production writers/duplicate hosts.
+
+The Owner confirms existing Cloudflare, Railway, Neon, PostgreSQL, Google Gemini and Firebase FCM resources. Repository evidence describes integrations/configuration; it does not by itself prove current account billing, live health, credentials or active production traffic. Verify those before migration or activation.
+
+### Provider overlap and reuse rules
+
+| Responsibility | Existing resource/capability | Phase 2 rule |
+|---|---|---|
+| Hosting | Railway (existing); Render is documented as fallback | Reuse Railway where suitable. Do not add another host or activate Render as a second live backend without explicit migration approval. |
+| Durable database | PostgreSQL through existing Neon | Treat PostgreSQL as the database engine and Neon as its managed service. Reuse the existing Neon project/appropriate branch; do not add a second PostgreSQL provider/database by default. |
+| Object/media storage | Owner has Cloudflare; old adapter supports R2; old docs also describe Neon Object Storage | Choose one existing suitable active object store. Do not operate Cloudflare R2 and Neon Object Storage as duplicate active stores. Keep PostgreSQL BYTEA compatibility where required. |
+| AI | Existing Gemini integration | Reuse Gemini. Do not add a second model provider unless a documented capability, resilience or cost case is approved. |
+| Push notifications | Existing Firebase FCM integration | Reuse FCM. Do not add another push provider for the same delivery role without an approved gap. |
+| Background jobs | Existing PostgreSQL-backed job queue/worker code | Reuse/adapt and test it first. A separate worker process may run on existing Railway capacity; it does not imply another hosting vendor. |
+| Backend framework | Existing Node.js/Express backend; approved target direction names NestJS with Express adapter | Assess incremental NestJS integration/adaptation and reuse of existing modules/contracts/data. Do not assume a wholesale rewrite is required. |
+| Cache/ephemeral data | Redis was proposed as optional supporting infrastructure | Redis is not a mandatory dependency. Add only after measurements show a real need that existing facilities cannot suitably meet, and only after Owner approval of any new cost. |
+
+### Mandatory pre-implementation audit
+
+Before provisioning, migrating or replacing anything, create a verified inventory recording resource/provider, account/project/environment, exact resource identifier (never secrets), current status/health, data ownership, region, billing/cost, backups/recovery, current consumers and suitability. Classify each as **REUSE**, **ADAPT**, **REPLACE** (with demonstrated technical/security/reliability reason) or **NOT USED**.
+
+No new paid service, duplicate provider, database, bucket, Redis instance or hosting platform may be created or activated without: (1) evidence of a genuine gap, (2) alternatives including reuse/adaptation, (3) expected cost, and (4) explicit Project Owner approval. Never copy secrets into GitHub or reports.
