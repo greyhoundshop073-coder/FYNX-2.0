@@ -32,3 +32,15 @@ PR checks: formatting, lint, type checks, unit/integration/security/build. UI/E2
 
 ## Open decisions
 Mobile/backend framework, launch market/currency, payment provider/compliance, realtime and push providers, AI provider/data terms, deployment environments and secret ownership.
+
+
+## Owner-approved Phase 2 starting baseline — 2026-12-10 (DEC-043)
+
+The Project Owner approved the following starting architecture for Phase 2:
+- Mobile: Expo + React Native + TypeScript; custom Expo development builds and React Native New Architecture. Flutter is not the selected production client.
+- Backend: NestJS 11.1.6 using the default Express adapter actually exercised in the POC. Do not claim Fastify or Drizzle was validated.
+- Data: PostgreSQL is the authoritative durable system of record.
+- Redis: use for justified queue/cache/rate-limit/presence or other ephemeral/derived workloads; never make it the durable source of truth. Confirm the exact worker/queue pattern through Phase 2 acceptance tests.
+- Topology: modular monolith with separately deployed worker process(es); avoid premature microservices.
+
+This is the approved Phase 2 starting baseline, not a claim of completed technical validation. P1-005 remains PARTIAL and its remaining evidence gaps are Phase 2 gates. Verify native dependency compatibility, Android/iOS reproducible builds, API/contract tests, media lifecycle, migration/backup/restore, secrets, metrics/traces/alerts, security and performance before declaring the foundation complete. Existing legal, privacy, provider, store and financial restrictions remain unchanged.
