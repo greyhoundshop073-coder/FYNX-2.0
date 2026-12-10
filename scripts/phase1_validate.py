@@ -425,15 +425,18 @@ for p in sorted(P1.glob("*.md")):
 check("decision-ids-resolve", not dangling, f"{len(decisions)} logged decisions, dangling={dangling[:5] or 'none'}")
 
 # --------------------------------------------------------------- 9. phase state
+# Owner decisions DEC-042–DEC-044 closed Phase 1 and authorized Phase 2.
+# DEC-045 adds the reuse-first infrastructure gate; do not regress to the
+# superseded Phase 1-active / Phase 2-unauthorized snapshot.
 state_ok = []
 for name in ["FYNX_READ_FIRST.md", "AGENTS.md", "docs/FYNX_ROADMAP.md"]:
     t = read(ROOT / name)
     state_ok.append(
-        re.search(r"Phase 0[^\n]{0,60}CLOSED", t, re.I) is not None
-        and re.search(r"Phase 1[^\n]{0,60}ACTIVE", t, re.I) is not None
-        and re.search(r"Phase 2[^\n]{0,60}NOT AUTHORI[SZ]ED", t, re.I) is not None
+        re.search(r"Phase 0[^\n]*CLOSED", t, re.I) is not None
+        and re.search(r"Phase 1[^\n]*CLOSED", t, re.I) is not None
+        and re.search(r"Phase 2[^\n]*ACTIVE", t, re.I) is not None
     )
-check("phase-state-consistent", all(state_ok), f"{sum(state_ok)}/3 governing docs state 0-CLOSED / 1-ACTIVE / 2-NOT AUTHORIZED")
+check("phase-state-consistent", all(state_ok), f"{sum(state_ok)}/3 governing docs state 0-CLOSED / 1-CLOSED / 2-ACTIVE")
 
 stale_phase = [f"{p.relative_to(ROOT)}" for p in md_files()
                if any(re.search(r"Phase 0 (is )?(currently )?(ACTIVE|OPEN)\b", line, re.I)
