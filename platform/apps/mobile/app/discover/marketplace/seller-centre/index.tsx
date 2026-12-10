@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { paths } from '../../../src/navigation/paths';
-import { SellerCentreScreen } from '../../../src/screens/SellerCentreScreen';
+import { paths } from '../../../../src/navigation/paths';
+import { SellerCentreScreen } from '../../../../src/screens/SellerCentreScreen';
 
 /**
  * /discover/marketplace/seller-centre — Seller Centre lives inside Marketplace.
