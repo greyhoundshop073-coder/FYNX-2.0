@@ -521,9 +521,9 @@ check("screen-addendum-rows-complete", not incomplete,
 check("screen-spec-links-addendum", "P1-004-D-SCREEN-COMPLETION-ADDENDUM.md" in spec_txt,
       "P1-004-B must reference the normative addendum")
 
-screen_blocks = re.split(r"(?=^### S-\\d{2} )", spec_txt, flags=re.M)
-screen_blocks = [block for block in screen_blocks if re.match(r"^### S-\\d{2} ", block)]
-section_order_count = sum(bool(re.search(r"^\\*\\*Section order(?: \\(normative\\))?\\.?\\*\\*", block, re.M))
+screen_blocks = re.split(r"(?=^### S-\d{2} )", spec_txt, flags=re.M)
+screen_blocks = [block for block in screen_blocks if re.match(r"^### S-\d{2} ", block)]
+section_order_count = sum(bool(re.search(r"^\*\*Section order(?: \(normative\))?\.?\*\*", block, re.M))
                           for block in screen_blocks)
 check("all-59-screen-section-orders-specified",
       len(screen_blocks) == 59 and section_order_count == 59,
