@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
-import type { TxContext } from '../database/database.service';
+import { DatabaseService, type TxContext } from '../database/database.service';
 
 export interface OutboxEventInput {
   topic: string;
@@ -64,6 +64,9 @@ function toRecord(row: OutboxRow): OutboxRecord {
 const SELECT_COLUMNS = `id, topic, payload, headers, idempotency_key, status, attempts,
                         available_at, locked_by, locked_at, last_error, created_at, delivered_at`;
 
+const RETURNING_COLUMNS = `m.id, m.topic, m.payload, m.headers, m.idempotency_key, m.status, m.attempts,
+                           m.available_at, m.locked_by, m.locked_at, m.last_error, m.created_at, m.delivered_at`;
+
 export interface ClaimOptions {
   workerId: string;
   limit: number;
@@ -75,11 +78,14 @@ export interface ClaimOptions {
  *
  * PostgreSQL is the durable source of truth (DEC-043); the queue is a table, so
  * a committed domain write and its event are always in the same transaction.
- * Claiming uses FOR UPDATE SKIP LOCKED so multiple workers never take the same
- * message, and a stale in_flight lock can be reclaimed after lockSeconds.
+ * Claiming uses FOR UPDATE SKIP LOCKED so concurrent workers never take the same
+ * message, and a stale in_flight lock is reclaimable after lockSeconds.
  */
 @Injectable()
 export class OutboxService {
+  constructor(private readonly database: DatabaseService) {}
+
+  /** Append inside a domain transaction; duplicate (topic, key) is a no-op. */
   async append(
     tx: TxContext,
     event: OutboxEventInput,
@@ -89,7 +95,12 @@ export class OutboxService {
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (topic, idempotency_key) DO NOTHING
        RETURNING id`,
-      [event.topic, JSON.stringify(event.payload), JSON.stringify(event.headers ?? {}), event.idempotencyKey],
+      [
+        event.topic,
+        JSON.stringify(event.payload),
+        JSON.stringify(event.headers ?? {}),
+        event.idempotencyKey,
+      ],
     );
     const id = inserted.rows[0]?.id ?? null;
     return { id, duplicate: id === null };
@@ -103,12 +114,12 @@ export class OutboxService {
 
   async claimBatch(options: ClaimOptions): Promise<OutboxRecord[]> {
     const { workerId, limit, lockSeconds } = options;
-    const result = await this.queryRows(
+    const result = await this.database.query<OutboxRow>(
       `WITH candidate AS (
          SELECT id
            FROM outbox_messages
           WHERE (status = 'pending' AND available_at <= now())
-             OR (status = 'in_flight' AND locked_at < now() - make_interval(secs => $3))
+             OR (status = 'in_flight' AND locked_at < now() - make_interval(secs => $3::int))
           ORDER BY available_at ASC, created_at ASC
           FOR UPDATE SKIP LOCKED
           LIMIT $2
@@ -120,16 +131,20 @@ export class OutboxService {
               attempts = m.attempts + 1
          FROM candidate c
         WHERE m.id = c.id
-        RETURNING ${SELECT_COLUMNS.split(',').map((c) => `m.${c.trim()}`).join(', ')}`,
+        RETURNING ${RETURNING_COLUMNS}`,
       [workerId, limit, lockSeconds],
     );
-    return result.map(toRecord);
+    return result.rows.map(toRecord);
   }
 
   async markDelivered(id: string): Promise<void> {
-    await this.runQuery(
+    await this.database.query(
       `UPDATE outbox_messages
-          SET status = 'delivered', delivered_at = now(), locked_by = NULL, locked_at = NULL, last_error = NULL
+          SET status = 'delivered',
+              delivered_at = now(),
+              locked_by = NULL,
+              locked_at = NULL,
+              last_error = NULL
         WHERE id = $1`,
       [id],
     );
@@ -137,11 +152,11 @@ export class OutboxService {
 
   /**
    * Exponential backoff capped at 60s. When the attempt budget is exhausted the
-   * message becomes dead rather than looping forever; dead messages are the
-   * operator's queue, not a silent drop.
+   * message becomes dead instead of looping forever: dead messages are visible
+   * operator work, not a silent drop.
    */
   async markFailed(id: string, error: string, maxAttempts: number): Promise<OutboxRecord | null> {
-    const result = await this.queryRows(
+    const result = await this.database.query<OutboxRow>(
       `UPDATE outbox_messages
           SET status = CASE WHEN attempts >= $2 THEN 'dead' ELSE 'pending' END,
               last_error = $3,
@@ -155,39 +170,32 @@ export class OutboxService {
         RETURNING ${SELECT_COLUMNS}`,
       [id, maxAttempts, error.slice(0, 2000)],
     );
-    const row = result[0];
+    const row = result.rows[0];
     return row === undefined ? null : toRecord(row);
   }
 
   async findById(id: string): Promise<OutboxRecord | null> {
-    const rows = await this.queryRows(`SELECT ${SELECT_COLUMNS} FROM outbox_messages WHERE id = $1`, [id]);
-    const row = rows[0];
+    const result = await this.database.query<OutboxRow>(
+      `SELECT ${SELECT_COLUMNS} FROM outbox_messages WHERE id = $1`,
+      [id],
+    );
+    const row = result.rows[0];
     return row === undefined ? null : toRecord(row);
   }
 
   async stats(): Promise<Record<OutboxStatus, number>> {
-    const result = await this.queryRows<{ status: OutboxStatus; count: string }>(
+    const result = await this.database.query<{ status: OutboxStatus; count: string }>(
       'SELECT status, count(*)::text AS count FROM outbox_messages GROUP BY status',
     );
-    const stats: Record<OutboxStatus, number> = { pending: 0, in_flight: 0, delivered: 0, dead: 0 };
-    for (const row of result) {
+    const stats: Record<OutboxStatus, number> = {
+      pending: 0,
+      in_flight: 0,
+      delivered: 0,
+      dead: 0,
+    };
+    for (const row of result.rows) {
       stats[row.status] = Number(row.count);
     }
     return stats;
-  }
-
-  // The outbox owns no transaction of its own: claim/mark run in autocommit so a
-  // worker failure never leaves a half-finished transaction holding row locks.
-  protected async queryRows<R extends QueryResultRow = OutboxRow>(
-    text: string,
-    values?: unknown[],
-  ): Promise<R[]> {
-    const { Pool } = await import('pg');
-    void Pool;
-    throw new Error('queryRows must be provided by the concrete outbox repository');
-  }
-
-  protected async runQuery(_text: string, _values?: unknown[]): Promise<void> {
-    throw new Error('runQuery must be provided by the concrete outbox repository');
   }
 }
