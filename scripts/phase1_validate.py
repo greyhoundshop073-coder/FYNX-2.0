@@ -521,6 +521,19 @@ check("screen-addendum-rows-complete", not incomplete,
 check("screen-spec-links-addendum", "P1-004-D-SCREEN-COMPLETION-ADDENDUM.md" in spec_txt,
       "P1-004-B must reference the normative addendum")
 
+screen_blocks = re.split(r"(?=^### S-\\d{2} )", spec_txt, flags=re.M)
+screen_blocks = [block for block in screen_blocks if re.match(r"^### S-\\d{2} ", block)]
+section_order_count = sum(bool(re.search(r"^\\*\\*Section order(?: \\(normative\\))?\\.?\\*\\*", block, re.M))
+                          for block in screen_blocks)
+check("all-59-screen-section-orders-specified",
+      len(screen_blocks) == 59 and section_order_count == 59,
+      f"screen blocks={len(screen_blocks)} with normative section order={section_order_count}")
+preview_section_count = len(re.findall(r'"sections":"[^"]+"', preview_html))
+check("all-59-preview-sections-populated",
+      preview_section_count == 59,
+      f"preview section data={preview_section_count}/59")
+
+
 # Browser preview must stay in parity with the canonical 59-screen contract.
 preview_path = P1 / "preview" / "59-screen-preview.html"
 preview_html = read(preview_path) if preview_path.is_file() else ""
