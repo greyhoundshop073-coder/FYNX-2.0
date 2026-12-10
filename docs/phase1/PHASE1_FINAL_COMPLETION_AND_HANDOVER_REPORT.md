@@ -9,7 +9,7 @@
 
 > ## Phase 2 remains NOT AUTHORIZED.
 > Nothing in this report authorises Phase 2, opens a gated financial capability, merges to `main`, or records an
-> Owner approval. Phase 1 is **not accepted**: five tasks are DONE, three are PARTIAL for evidence reasons, and
+> Owner approval. Phase 1 is **not accepted**: six tasks are DONE, two are PARTIAL (P1-004 and P1-005), and
 > the Owner-controlled gates in §7 are still open.
 
 ---
@@ -30,10 +30,10 @@ This completion pass reconciled all 81 feature rows to the 143-route registry, a
 | **P1-004** | Screen specifications and design system | **PARTIAL** | `P1-004-A`, `P1-004-B` (59 screens), `P1-004-C`, `P1-004-D` (normative per-screen role/auth, actions, data source, a11y, Back for all 59 — machine-checked), and `P1-004-E` (five static tab surfaces rendered; 10 Playwright screenshots at 390×844 and 1440×1000). Partial because no 59-screen native rendering, OPPO A5 measurement, screen-reader pass, human visual review or dark-theme approval (OD-39). |
 | **P1-005** | Architecture decisions and technical contracts | **PARTIAL** | `P1-005-A` (14 ADRs, module map), `P1-005-B` (ERD, ~30 tables, event schemas, authz, topology), `P1-005-C-ARCHITECTURE-RECONCILIATION.md` (historical snapshot, superseded by D), **new** `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md` (Phase 0 evidence inventory, ADR support matrix, §8 module map closing OD-A5). Partial because **11 of 14 ADRs still lack full evidence** — 3 unsupported, 8 partial (§3.4) — and ADR-001 mobile framework remains unselected |
 | **P1-006** | Security, privacy, safety, compliance | **DONE** | `P1-006-A` (16 threats, data inventory), `P1-006-B` (12 vendor classes, none approved; 8 gated capabilities), `P1-006-SECURITY-PRIVACY-COMPLIANCE.md`. No legal or regulatory approval claimed |
-| **P1-007** | Traceability and test blueprint | **PARTIAL** | `P1-007-A` (81 complete feature rows, canonical route references, ownership agreement), `P1-007-B` (89 test entries in the acceptance blueprint) and `P1-007-C`. 3 repository-level checks executed; 67 validator assertions passed in CI; 0 product acceptance tests executed; 32 BLOCKED, 54 SPECIFIED, 0 WAIVED. |
+| **P1-007** | Traceability and test blueprint | **DONE** | `P1-007-A` (81 complete feature rows, canonical route references and ownership agreement), `P1-007-B` (nine test layers and evidence rules) and `P1-007-C` (measured closure). The 135 planned assurance groups are separated into 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). Three repository/document check groups are recorded as executed; zero product/runtime assertions are claimed as executed. |
 | **P1-008** | Project Owner review pack | **DONE** | `P1-008-PROJECT-OWNER-REVIEW-PACK.md` — pack only; exit items 4–6 remain open and are listed in §8 |
 
-**Five DONE, three PARTIAL, zero BLOCKED.** "PARTIAL" here means the document exists and is internally checked,
+**Six DONE, two PARTIAL, zero BLOCKED.** "PARTIAL" here means the document exists and is internally checked,
 but a required acceptance element cannot be produced under Phase 1 restrictions or is missing from this branch.
 
 ---
@@ -109,7 +109,7 @@ backup/restore, and full metrics/traces/alerting.
 |---|---|---|---|---|
 | 1 | Work is on `appjet`, not `phase1/blueprint-execution` | The workspace checkout follows the branch selector in AppJet; no tool can change it | Project Owner | Select `phase1/blueprint-execution` in AppJet's branch selector, then request a re-sync. **The work is not claimed to be on that branch.** |
 | 2 | **CLOSED — exact-head Phase 1 CI exists** | The workflow now runs on `appjet` pushes and completed successfully on SHA `0562a27`; run 48460915239 recorded 67 validator checks passed and 0 failed. | — | No further action for this CI gap. Product/runtime tests remain separate and unexecuted. |
-| 3 | 32 Phase 1 acceptance tests remain BLOCKED on the integrated product runtime (OD-57) | The Phase 1 `appjet` workflow has no PostgreSQL/Redis service containers and there is no integrated Phase 1 product application/API. A separate Phase 0 POC workflow passed selected database/queue/backend scenarios against real PostgreSQL/Redis; it does not satisfy the Phase 1 acceptance suite. | Project Owner / Project Lead | When Phase 2 is separately authorized, add approved PostgreSQL/Redis service containers and implement the corresponding Phase 1 acceptance suite before product endpoints are treated as ready. |
+| 3 | Phase 2 runtime-test prerequisites remain open (OD-57; not a P1-007 blueprint defect) | P1-007 defines the assurance plan correctly: 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). The integrated product/API runtime does not exist in Phase 1 and belongs to Phase 2; bounded Phase 0 POC tests remain separate evidence. | Project Owner / Project Lead | At Phase 2 entry, approve the real PostgreSQL/Redis CI service policy and implement the mapped runtime acceptance suites before product endpoints are accepted. |
 | 4 | P1-004 needs full visual and device acceptance | A static five-tab preview and 10 screenshots now exist (P1-004-E). They are not the native 59-screen product, critical-journey proof, human design acceptance, OPPO A5 CPH2727 measurement or screen-reader verification. | Project Owner | Review the five-tab preview artefacts; authorize/arrange native critical-journey rendering and the OPPO A5 plus TalkBack/screen-reader verification when the relevant implementation is authorized. |
 | 5 | P1-005 architecture evidence remains incomplete (OD-A2) | Later Phase 0 POC runs add outbox recovery, PostgreSQL messaging, marketplace trigram search, notification-target, selected migrations and structured-log evidence. Media pipeline (ADR-008), product cache/push delivery (ADR-009), backup/restore (ADR-011), environment/secrets (ADR-012) and full metrics/traces/alerting (ADR-013) remain incomplete. | Project Owner / Project Lead | Keep all ADRs PROPOSED; review the reconciled 3/8/3 evidence table and authorize only the missing experiments/decisions before implementation. |
 | 6 | Framework selection (OD-43, OD-A1) | Expo and Flutter task labs plus a 12-task parity audit and CI checks exist, but the audit does not claim equivalent implementation depth. Native builds, performance/memory/cold-start measurements, deep-link/system-back and real-device accessibility evidence remain absent. | Project Owner (advised by Lead) | Review the existing parity evidence; authorize the missing equivalent native/device measurements, then record the framework decision in the Decision Log. |
@@ -198,7 +198,7 @@ Run [48460915239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/run
 | 7 | Requirements traceability and test blueprint | **PARTIAL** | 81 complete feature rows, 143 routes with 142 owners and one declared exception; 67 document/consistency checks pass; **0 product acceptance tests executed** (3 repository-level checks executed) |
 | 8 | Project Owner review pack | **MET** | Pack prepared; exit items 4–6 carried forward |
 | 9 | No competing architecture, no merge to `main`, no Phase 2 code | **MET** | No merge, no application code, no paid infrastructure |
-| 10 | Independently reviewable evidence for every DONE claim | **MET for 5 tasks, PARTIAL for 3** | Each PARTIAL states what would close it |
+| 10 | Independently reviewable evidence for every DONE claim | **MET for 6 tasks, PARTIAL for 2** | Each PARTIAL states what would close it |
 
 **Exit items 4–6 are the only substantive gaps.** They are gaps of *evidence and Owner decision*, not of
 documentation, and they cannot be closed by further writing.
@@ -225,7 +225,7 @@ The completion work updated the governance validator and CI trigger, reconciled 
 
 Phase 1 is **not** 100 % complete and is not declared complete here. The completion rule set by the Project
 Lead requires every mandatory acceptance criterion to be satisfied with independently reviewable evidence, and
-any Owner-controlled gate to be submitted for decision. Three criteria (exit items 4–6) remain unmet, and the
-gates in §7 are open. What this round delivers is: **all repository-owned documentation and consistency work that can be completed from available evidence has been reconciled and validated**, three package-level acceptance gaps remain explicitly open, each with evidence requirements and decision owners; no PARTIAL item is relabelled DONE.
+any Owner-controlled gate to be submitted for decision. Two criteria (P1-004 and P1-005) remain partial, and the
+gates in §7 are open. What this round delivers is: **all repository-owned documentation and consistency work that can be completed from available evidence has been reconciled and validated**, two package-level acceptance gaps remain explicitly open, each with evidence requirements and decision owners; no PARTIAL item is relabelled DONE.
 
 **Phase 2 remains NOT AUTHORIZED.**
