@@ -135,6 +135,23 @@ Screenshots (committed in this branch):
 
 The two `net::ERR_CONNECTION_REFUSED` console entries in `capture-report.json` are the expected result of the round trip with no API listening on the preview host — they are the failure the card reports, not an application error.
 
+### 7.3 Dependency security scan
+
+`run_tests(preset: "security")` (OSV-Scanner 2.7.0, whole repository, no build or application execution) at this revision:
+
+- **910 packages checked, 0 high/critical, scan passed.**
+- Three **moderate** findings remain, none blocking and none with an in-range fix:
+
+| Advisory | Package | Installed | Fixed | File |
+| --- | --- | --- | --- | --- |
+| GHSA-c6wh-w8c3-cv3g | `glob` | 7.2.3 | 14.0.6 (major) | `platform/apps/backend/package-lock.json` |
+| GHSA-c859-jr93-m5j4 | `minimatch` | 10.2.6 | 11.0.8 (major) | `platform/apps/mobile/package-lock.json` |
+| GHSA-g3hv-75wg-m249 | `minimatch` | 10.2.6 | 11.0.1 (major) | `platform/apps/mobile/package-lock.json` |
+
+Both packages are transitive build/tooling dependencies; the published fixes are major bumps that would change the toolchain graph, so they are recorded here rather than force-upgraded inside a remediation branch. They affect build-time globbing, not the shipped runtime path.
+
+A scan pass covers only known advisories for resolved packages — it is not proof of source-level security, and the scan reports one local/unknown-source package outside public advisory coverage.
+
 ## 8. Task branch and draft PR process — what is true
 
 - The dedicated branch `phase2/p2-002-p2-003-remediation` exists in the repository and was created from `appjet` at `0d897d4`.
