@@ -137,7 +137,7 @@ The two `net::ERR_CONNECTION_REFUSED` console entries in `capture-report.json` a
 
 ### 7.3 Dependency security scan
 
-`run_tests(preset: "security")` (OSV-Scanner 2.7.0, whole repository, no build or application execution) at this revision:
+`run_tests(preset: "security")` (OSV-Scanner 2.7.0, whole repository, no build or application execution) was re-run after the dependency manifest changed at revision 54 (the `verify:roundtrip` script entry in `platform/apps/mobile/package.json`). Result at that revision:
 
 - **910 packages checked, 0 high/critical, scan passed.**
 - Three **moderate** findings remain, none blocking and none with an in-range fix:
