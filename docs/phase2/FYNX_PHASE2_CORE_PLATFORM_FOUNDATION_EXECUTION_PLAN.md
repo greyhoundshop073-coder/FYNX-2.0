@@ -148,3 +148,14 @@ This gate does not cancel Phase 2 authorization. It changes the execution order:
 - **Status:** PARTIAL — repository, Railway and Neon inventory recorded; Cloudflare-side and safe active-provider mapping remain open.
 - **Evidence:** `docs/phase2/FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md`.
 - **Next:** resolve only the outstanding verification items listed in that inventory. Preserve all current resources and staged changes. No deletion, provisioning, migration, secret rotation or deployment is authorized by this audit.
+
+
+### FYNX-P2-001 — Repository, CI/CD and supply-chain foundation
+
+- **Status:** PARTIAL — repository and current CI audited; app-specific CI, ownership mapping and branch-protection evidence remain open.
+- **Audit:** `docs/phase2/FYNX_PHASE2_REPOSITORY_CI_AUDIT.md`.
+- The existing repository currently contains documentation/preview tooling, not an Expo app or FYNX API. `server.mjs` is a documentation server; no app/backend package manifests or lockfiles exist yet.
+- The existing foundation workflow currently validates governance and renders the 59-screen Phase 1 preview. It is not mobile/backend build CI. Its action references are pinned to immutable commit SHAs and its run label is corrected to `FYNX GOVERNANCE — ALL PHASES`.
+- The stale phase-state assertion in `scripts/phase1_validate.py` was updated to reflect the Owner-approved Phase 2 state. Exact PR validation run `48512640079` passed both the governance validator and the 59-screen preview job on merge-test SHA `46e365afcf39a391a4a960cecb0053e296cece14`. The later workflow/README updates require their own exact-head run before this task can advance.
+- `.github/CODEOWNERS` is absent. The rulesets API returned an empty list; classic branch-protection inspection was denied to this connection (HTTP 403), so protection status is **UNVERIFIED**, not absent or confirmed. No repository settings were changed.
+- **Next:** obtain Owner-side confirmation of classic protection for `main` and `appjet`, establish actual CODEOWNERS identities, then add mobile/backend CI once P2-002/P2-003 create real app manifests. Do not add empty placeholder jobs or report unrun application tests as green.
