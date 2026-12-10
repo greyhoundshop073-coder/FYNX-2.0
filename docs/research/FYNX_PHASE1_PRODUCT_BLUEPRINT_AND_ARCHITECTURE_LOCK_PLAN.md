@@ -2,12 +2,12 @@
 
 **Phase:** 1 — Product Blueprint and Architecture Lock  
 **Phase ID:** `FYNX-P1`  
-**Status:** ACTIVE — Phase 1 Product Blueprint and Architecture Lock (activated 2026-12-09 under DEC-040)  
+**Status:** CLOSED — OWNER ACCEPTED WITH CARRY-FORWARD GATES (DEC-042–DEC-044, 2026-12-10); Phase 2 ACTIVE  
 **Authority:** `docs/FYNX_ROADMAP.md` (DEC-029); Project Owner approves phase gates and implementation authorization  
 **Planning branch:** `project-lead/phase1-blueprint-planning`  
 **Scope:** planning and blueprint preparation only; no production implementation
 
-> This document expands the already-approved Phase 1 definition in the master numbered roadmap. It does not replace the roadmap, Master Specification, Feature Register, Navigation and Screen Map, Architecture Decisions, Security/Privacy/AI Rules, Compliance Rules or Decision Log. If a conflict exists, the canonical governing document and recorded decision take precedence. Phase 0 closed on 2026-12-09 under DEC-040; this document is now the active Phase 1 execution guide. Phase 2 remains inactive pending the separate P1-008 authorization gate.
+> This document expands the already-approved Phase 1 definition in the master numbered roadmap. It does not replace the roadmap, Master Specification, Feature Register, Navigation and Screen Map, Architecture Decisions, Security/Privacy/AI Rules, Compliance Rules or Decision Log. If a conflict exists, the canonical governing document and recorded decision take precedence. Phase 0 closed on 2026-12-09 under DEC-040; this document is now the active Phase 1 execution guide. Phase 2 is authorized under DEC-044; residual P1-004/P1-005 evidence gates remain active in Phase 2 and before affected release acceptance.
 
 ---
 
@@ -27,7 +27,7 @@ Phase 1 converts reviewed Phase 0 findings into one complete, internally consist
 
 **Phase 1 deliverable:** an approved blueprint pack that can be handed to Phase 2 implementation teams without requiring them to guess product intent, screen placement, contracts, architecture, security rules or acceptance criteria.
 
-Phase 1 is a planning, specification and architecture-lock phase. Production application implementation belongs to Phase 2, after a separate Project Owner authorization.
+Phase 1 was a planning, specification and architecture-lock phase. The Project Owner authorized Phase 2 on 2026-12-10 under DEC-044; production foundation implementation may now proceed within the approved Phase 2 scope and gates.
 
 ## 2. Governing inputs and order of authority
 
