@@ -141,7 +141,7 @@ The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scrip
 - **Conclusion:** SUCCESS
 - **Results:** 67 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
 
-This is document-integrity and traceability evidence only. It does not execute the 54 specified product tests or unblock the 32 runtime-dependent tests.
+This is document-integrity and traceability evidence only. It does not execute the 81 feature test groups (52 SPECIFIED, 29 BLOCKED), the 16 threat test groups or the 38 route tests (NOT RUN). These are product/runtime acceptance activities for Phase 2, not missing Phase 1 blueprint work.
 
 ---
 
