@@ -92,7 +92,7 @@ The three repository-level checks are now executed on the exact `appjet` commit 
 
 | Check | Result |
 |---|---|
-| Governance and Phase 1 validator (GitHub Actions) | **PASS** — 67 checks passed, 0 failed; foundation step also checked 14 required documents and 81 feature IDs on `757c39fd4c094ccdb57ec72e2a427865d1748e5a` |
+| Governance and Phase 1 validator (GitHub Actions) | **PASS** — 67 checks passed, 0 failed; foundation step also checked 14 required documents and 81 feature IDs on `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337` |
 | Conflict-marker scan across the repository | **PASS** — 0 files |
 | Relative-link resolution in `docs/phase1` | **PASS** — 39 links, 0 broken |
 | Feature coverage arithmetic (register vs matrix) | **PASS** — 81 = 81, no duplicates, no missing |
@@ -127,8 +127,8 @@ python3 -c "count unique route IDs in P1-003 §4"
 
 The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scripts/phase1_validate.py` after fetching the Phase 0 evidence refs required for commit-SHA verification.
 
-- **Run:** [48460806145](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48460806145)
-- **Branch / SHA:** `appjet` / `757c39fd4c094ccdb57ec72e2a427865d1748e5a`
+- **Run:** [48460915239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48460915239)
+- **Branch / SHA:** `appjet` / `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337`
 - **Conclusion:** SUCCESS
 - **Results:** 67 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
 
