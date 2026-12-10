@@ -19,8 +19,8 @@ on POC head `b212729` passed its backend and PostgreSQL/Redis jobs, including th
 social, messaging, outbox recovery, webhook, ledger and queue suites. The earlier failure
 [47705825400](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47705825400)
 is retained in history; later heads fixed the messaging HTTP failure. The POC results are separately inventoried in
-`P1-005-D` §§2–5 and do not constitute acceptance of the 81 Phase 1 feature journeys or close the 89
-tracked Phase 1 acceptance entries.
+`P1-005-D` §§2–5 and do not constitute acceptance of any of the 81 feature groups, 16 threat groups or
+38 route-acceptance tests in the Phase 1 product blueprint.
 
 This blueprint specifies **what the full product must prove and how**. Every product-acceptance assertion
 specified here remains `NOT RUN` unless a Phase 1 test ID has its own linked evidence. POC and
