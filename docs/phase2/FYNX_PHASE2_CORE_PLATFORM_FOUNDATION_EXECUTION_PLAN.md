@@ -104,3 +104,39 @@ Phase 2 is not complete until:
 ## 6. Explicit exclusions
 
 This authorization does not approve live checkout, custody/escrow, wallet funding, withdrawal, transfers, payouts, live financial integrations, production customer-fund movement, paid provisioning outside separately approved budget, or any legal/provider/store exception. DEC-020 remains controlling. No merge to main is authorized.
+
+
+## 7. Reuse-first infrastructure gate — mandatory before implementation/provisioning (DEC-045)
+
+The Owner's clarification controls this execution plan. The existing FYNX 2.0 architecture is a logical target, not authorization to duplicate any service already owned or used by old FYNX.
+
+### Old FYNX capabilities already identified from repository evidence
+
+- Existing Node.js/Express backend and PostgreSQL client/shared pool.
+- PostgreSQL-backed background-job queue and worker implementation.
+- Gemini AI provider integration.
+- Firebase FCM push-notification integration.
+- Media adapter supporting PostgreSQL BYTEA, Neon Object Storage and Cloudflare R2 provider markers.
+- Railway documented as primary backend host; Render documented only as fallback.
+- Existing Neon project documented. The old storage rollout's 2026-11-08 snapshot reports Neon Object Storage enabled on branches but no bucket provisioned then. The Owner confirms existing Cloudflare resources; verify the actual R2 bucket/account state rather than assuming it is configured or active.
+
+### Required decisions before relevant work starts
+
+| Area | Required action | Prohibited default |
+|---|---|---|
+| Railway | Inspect existing project/service/environment/deployments and capacity; reuse if suitable | Creating another hosting service/provider by default |
+| Neon/PostgreSQL | Inspect existing project, branches, database, connection, backup and billing; reuse suitable database | Buying another PostgreSQL service because the architecture says PostgreSQL |
+| Cloudflare R2 / Neon Object Storage | Verify existing Cloudflare bucket and compare with existing Neon object-storage state; select one suitable active store | Running both as duplicate active media stores or creating a second bucket without approval |
+| Gemini | Reuse and assess existing integration, model/API compatibility and terms | Adding another AI provider by default |
+| Firebase FCM | Reuse existing token registration and delivery integration | Adding a second push provider for the same purpose |
+| NestJS/Express | Assess adapting the existing Express backend into the approved NestJS-with-Express direction, preserving working modules and contracts where sound | Wholesale rewrite merely to change framework |
+| Background worker | Reuse/adapt PostgreSQL-backed jobs; determine whether a separate process is needed and run it on existing Railway capacity if suitable | Treating a separate worker as a requirement for a new paid host |
+| Redis | Benchmark existing job/cache needs and alternatives first | Provisioning Redis by default |
+
+### Inventory deliverable and gate
+
+Create a Phase 2 infrastructure reuse inventory with each resource's provider, exact project/service/branch/bucket identifiers, environment, status/health, region, ownership, billing/cost, backup/recovery state, consumers, suitability and evidence date. Do not include credentials or secret values. Classify each item REUSE, ADAPT, REPLACE (with evidence-based technical/security/reliability rationale) or NOT USED.
+
+No implementation step may provision or activate a new paid provider/resource until the inventory demonstrates a genuine gap, records reuse/adaptation alternatives and expected cost, and the Project Owner explicitly approves it. The worker may be a separate process on existing Railway capacity. Redis remains optional. PostgreSQL is the database technology; Neon is the existing managed database service, not an additional database to purchase. Cloudflare and Neon Object Storage are alternative media-storage choices, not two stores to activate by default.
+
+This gate does not cancel Phase 2 authorization. It changes the execution order: **audit existing resources first, then reuse/adapt, then implement the approved foundation.** No new paid provisioning is authorized by DEC-044.
