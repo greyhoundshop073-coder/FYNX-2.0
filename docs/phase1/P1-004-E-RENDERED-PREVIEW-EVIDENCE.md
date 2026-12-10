@@ -6,9 +6,9 @@
 **Preview source:** `poc/fynx-visual-preview`  
 **Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
 **Five-tab prototype workflow:** [Run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312) (10 exact-viewport screenshots; historical supporting evidence)  
-**Latest all-screen workflow:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)  
+**Latest all-screen workflow before reference-layout update:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)\n**Reference-layout update workflow:** [Run 48497188505 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497188505) (59 screenshots; six primary custom compositions; 11 connected journeys)  
 **Latest artifact:** [59 rendered screenshots + manifest — artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761)  
-**Verified PR head:** `a5229c80fa1e2431fde622841118d1171a9f02cc`
+**Verified PR head for the reference-layout update:** `1ceac9d886bb8d5863202057652727460224166a` (a later navigation/header refinement is under validation at PR head `cdcbae49afda31fdb29dc21b7adeffc47c102f3f`)
 
 ## What was rendered
 
@@ -22,7 +22,7 @@ A second, specification-driven preview is now committed at [`preview/59-screen-p
 
 The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
 
-All 59 screens now have an explicit normative section order in P1-004-B; the 14 previously missing orders were completed from their existing behaviour, state, field and gated-content requirements. The wireframe renderer maps those sections into chips, product shelves/grids, rows, search/entry fields, trust notices and action components. Markdown emphasis/code markers are removed from displayed labels.
+All 59 screens now have an explicit normative section order in P1-004-B; the 14 previously missing orders were completed from their existing behaviour, state, field and gated-content requirements. The wireframe renderer maps those sections into chips, product shelves/grids, rows, search/entry fields, trust notices and action components. Six primary screens now have dedicated reference-oriented compositions: Home, Discover, Marketplace, Product Details, Create capture and Create edit/publish. These are geometry/structure approximations with neutral empty placeholders, not a claim of pixel-perfect or native visual fidelity. Markdown emphasis/code markers are removed from displayed labels.
 
 The preview exposes 11 selectable connected-journey paths: Onboarding, Social feed, Discover, Marketplace buyer, Seller listing, Create & publish, Messaging, AI assistance, Profile edit, Safety & account lifecycle, and Trust & settings.
 
@@ -40,6 +40,21 @@ Automated browser assertions passed for:
 - zero browser page errors.
 
 This is browser-rendered specification evidence. It does not claim native app execution, connected API behaviour, a completed screen-reader audit, or OPPO A5 physical acceptance.
+
+## Approved reference reconciliation — current status
+
+The Project Owner confirmed the supplied screenshot set as the visual source of truth. A side-by-side audit found that the previous generic wireframe layouts did not match the six primary reference compositions. Dedicated layouts were added for S-08, S-10, S-13, S-16, S-27 and S-28.
+
+The updated browser-render job [48497188505](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497188505) completed successfully:
+- governance validator: PASS;
+- browser smoke: PASS;
+- all 59 screen PNGs captured;
+- all 11 connected journey entry points passed;
+- Marketplace-specific structural assertions passed, including category chips, curated shelves, trust strip and all-products grid.
+
+The follow-up header and bottom-navigation refinement is at PR head `cdcbae49afda31fdb29dc21b7adeffc47c102f3f`; its new CI run is queued/in progress and is not yet claimed as passed.
+
+The source PDF discrepancy is documented separately: the cover claims 27 images, but only 18 embedded screenshot images were extractable from the supplied copy. The image binaries are not yet repository-hosted. See `P1-004-F`, `P1-004-H` and `P1-004-I`.
 
 ## Five-tab screenshot evidence
 
