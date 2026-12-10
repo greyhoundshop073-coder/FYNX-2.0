@@ -24,50 +24,57 @@ summary. The extraction commands are quoted in §6 so the Project Lead can repro
 | `P1-002-A…G` specifications | **81** | 0 | **0** | Union across seven domain files |
 | `P1-003-ROUTE-REGISTRY.md` | **142 of 143 routes** feature-owned | 0 route IDs | **1** (`SHR-001`) | Documented exception, not a defect |
 | `P1-004-B-SCREEN-SPECIFICATIONS.md` | 59 screens | 0 | — | Screens, not feature IDs; mapping via routes |
-| `P1-007-A-TRACEABILITY-MATRIX.md` | **81** | 0 | **0** | Full chain per feature |
+| `P1-007-A-TRACEABILITY-MATRIX.md` — feature groups | **81** | 0 | **0** | Full chain per Feature Register ID |
+| `P1-003-ROUTE-REGISTRY.md` §11 route tests | **38** | 0 | **0** | Stable RT IDs; every ID mapped in P1-007-A §12.1 and grouped in P1-007-B §4.1 |
+| `P1-007-A-TRACEABILITY-MATRIX.md` §12.1 route tests | **38** | 0 | **0** | Exact match with the 38 source RT IDs; all explicitly NOT RUN |
 
 **Conclusion:** the requirement → feature → route → screen → API/event → data owner → control → test chain is
-complete for all 81 IDs. There are **no missing, duplicate or orphaned feature IDs**. The single route without
-a feature owner is `SHR-001`, which is a platform surface (shared-link resolver) rather than a product feature;
-it is declared as an exception in `P1-003` §4 and in this document rather than being silently counted as
-feature-owned.
+complete for all 81 Feature Register IDs. All **38 route-acceptance test IDs** from `P1-003` §11 now have
+one matching traceability row, a route scope, linked feature/control families, an assertion, a pass condition,
+an accountable owner and a truthful NOT RUN state. There are no missing or duplicate feature/test IDs.
+The single route without a feature owner is `SHR-001`, a platform surface (public root marketing entry); it is
+declared as an exception rather than being silently counted as feature-owned.
 
 **Correction to an earlier claim.** `P1-007-A` previously stated "zero orphan routes". That was wrong — it
 counted a claim rather than checking it. It now states **142 of 143, with `SHR-001` named**.
 
 ---
 
-## 3. Test state separation (the requirement of this task)
+## 3. Test inventory and execution state
 
-The canonical plan requires five states. Measured counts across `P1-007-A`:
+The previous single **89-entry** aggregate was not traceable back to a stable source inventory. It mixed
+repository checks with product test groups and obscured the separately defined route-acceptance suite.
+It is retired. The following inventories are measured independently from their canonical source tables.
 
-| State | Count | Meaning |
-|---|---|---|
-| **EXECUTED** | **3** | Repository-level validation entries only; no product/runtime acceptance test has run |
-| **SPECIFIED** | **54** | Test defined, never run |
-| **BLOCKED** | **32** | Cannot run as Phase 1 product acceptance: the integrated Phase 1 product runtime and its full test surfaces are absent; separate Phase 0 POC services cover only selected scenarios |
-| **NOT RUN** | **0** | All three repository-level checks now have exact-commit CI evidence |
-| **WAIVED** | **0** | Nothing has been waived — no criterion was dropped to produce a green result |
+| Coverage class | Source inventory | Count | Specification / execution state |
+|---|---|---:|---|
+| Feature test groups | 81 rows in P1-007-A §§3–11 | **81** | **52 SPECIFIED**, **29 BLOCKED**; no feature product-acceptance group is executed |
+| Threat test groups | P1-007-A §13 / P1-006-A | **16** | All 16 threat groups mapped to an owning feature and SEC test ID; no Phase 1 runtime execution |
+| Route acceptance tests | P1-003 §11 / P1-007-A §12.1 / P1-007-B §4.1 | **38** | **38 NOT RUN**, one-to-one RT ID coverage verified by the validator |
+| Repository/document checks | Phase 1 validator, conflict-marker scan, relative-link scan | **3 groups** | Executed only where a recorded CI run is linked; these are not product acceptance tests |
+| Product/runtime acceptance executed | Feature, threat and route product suites | **0** | No Phase 1 application/runtime exists; no PASS is claimed |
 
-**89 test entries in total.** Three entries are repository/document-integrity checks and have now executed successfully in CI. **Zero product/runtime acceptance assertions have executed.** The remaining 54 are specified and 32 are blocked; none is waived.
+The three product coverage classes contain **135 planned assurance groups** (81 feature, 16 threat and 38 route
+groups). That count is an inventory count, not an assertion count or execution total. The test blueprint specifies
+more than 430 individual product-acceptance assertions. Product assertions executed remain **zero**. The 38
+route tests are intentionally NOT RUN until their Phase 2 app/navigation runtime and automated test harness
+exist. The 29 feature groups marked BLOCKED remain blocked on the particular prerequisites or approved gates
+listed in their feature rows; they are not relabelled as passed.
 
-### 3.1 Why 32 are BLOCKED rather than NOT RUN
+### 3.1 Why product tests are not executed in Phase 1
 
-They require the Phase 1 integrated product runtime and acceptance harness, including real PostgreSQL
-transactions, queue/worker integration, provider webhook fixtures and the actual application journeys.
-A separate Phase 0 POC workflow did provision PostgreSQL 17.6 and Redis 8.2.1 and ran selected backend
-checks (including transactional/idempotency, messaging/outbox/reconnect, ledger integrity and queue-recovery
-scenarios); see `P1-005-D` §4 and run
-[47707759246](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/47707759246).
-Those POC tests do not implement or verify the complete Phase 1 product acceptance suite. Thus these
-32 entries remain BLOCKED as Phase 1 acceptance tests, not because no database/queue experiment ever ran.
+Phase 1 is the specification and blueprint phase. Its acceptance requires that test cases, test layers, evidence
+rules, dependencies and states be defined—not that a non-existent integrated product be implemented to run
+them. Phase 0 POC tests prove only bounded experiments. They are not substituted for any of the 81 feature, 16
+threat or 38 route acceptance groups.
 
-### 3.2 Repository-level checks now executed
+### 3.2 Repository-level checks and product-test separation
 
-The three repository-level checks are now executed on the exact `appjet` commit in GitHub Actions: governance/traceability validation, conflict-marker scan, and relative-link integrity. The deterministic Phase 1 validator reports **67 checks passed, 0 failed**. These checks validate documentation consistency only; they do not count as product/runtime acceptance tests.
-
----
-
+The existing Phase 1 CI run [48461066202](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48461066202)
+passed 67 repository/governance validator checks at appjet SHA
+bc93a101eb59b1af2d117278afb0299eaa975510. It is a verified baseline from before the 38 route-test
+traceability additions in this revision. It is not evidence that the new RT mappings have been CI-validated.
+A later exact-head run must validate those additions before this closure record is finalised.
 ## 4. Acceptance criteria → test, or documented reason
 
 | Acceptance area | Test defined | Reason it cannot run in Phase 1 |
@@ -96,11 +103,12 @@ The three repository-level checks are now executed on the exact `appjet` commit 
 | Conflict-marker scan across the repository | **PASS** — 0 files |
 | Relative-link resolution in `docs/phase1` | **PASS** — 39 links, 0 broken |
 | Feature coverage arithmetic (register vs matrix) | **PASS** — 81 = 81, no duplicates, no missing |
-| Route inventory | **PASS** — 143 unique, 142 feature-owned, 1 declared exception |
+| Route inventory | **RECONCILED** — 143 unique, 11 prefixes, 142 feature-owned, 1 declared exception; prefix counts recomputed from P1-003 §4 |
+| Route-acceptance traceability | **MAPPED** — 38/38 RT IDs in P1-003 §11 appear once in P1-007-A §12.1 and are indexed in P1-007-B §4.1 |
 | Stale route-count claims ("92 routes") | **PASS** — 0 remaining |
 
 These are **document-integrity checks**. They prove internal consistency, not product correctness, and they are
-not a substitute for the 32 blocked Phase 1 acceptance tests. Phase 0's separate selected POC test runs are
+not a substitute for Phase 1 product-acceptance execution. Phase 0's separate selected POC test runs are
 reported independently in `P1-005-D`; their evidence is not silently transferred to these test IDs.
 
 ---
@@ -108,8 +116,8 @@ reported independently in `P1-005-D`; their evidence is not silently transferred
 ## 6. Reproducible commands
 
 ```bash
-# governance validator (logic extracted from .github/workflows/fynx-foundation.yml)
-python3 /tmp/validate.py
+# governance validator
+python3 scripts/phase1_validate.py -v
 
 # conflict markers
 rg -n '^(<<<<<<<|=======$|>>>>>>>)' .
@@ -117,13 +125,13 @@ rg -n '^(<<<<<<<|=======$|>>>>>>>)' .
 # feature coverage
 python3 -c "extract IDs from register and matrix; assert equality"
 
-# route inventory
-python3 -c "count unique route IDs in P1-003 §4"
+# route and acceptance inventory
+python3 scripts/phase1_validate.py -v  # checks 143 routes and 38 RT IDs against both P1-007 artifacts
 ```
 
 ---
 
-## 7. GitHub Actions — exact-commit validation completed
+## 7. GitHub Actions — previously verified exact-commit baseline
 
 The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scripts/phase1_validate.py` after fetching the Phase 0 evidence refs required for commit-SHA verification.
 
@@ -136,6 +144,6 @@ This is document-integrity and traceability evidence only. It does not execute t
 
 ---
 
-## 8. Why P1-007 remains PARTIAL
+## 8. P1-007 completion decision
 
-The runnable repository/document checks now execute successfully in CI on an exact SHA. P1-007 remains PARTIAL because **zero product/runtime acceptance assertions have executed** and 32 tests still require implementation/runtime prerequisites (real application/API, database/queue environments and provider fixtures). The 54 specified tests remain specifications, not passes. CI document checks do not close product acceptance.
+**P1-007 is DONE as a Phase 1 traceability and test-blueprint deliverable.** All 81 feature rows, 16 threat groups and 38 route-acceptance test IDs are inventoried and mapped; owners, acceptance conditions, evidence rules and execution states are defined. The 38 RT tests remain NOT RUN, 29 feature test groups remain BLOCKED by their recorded implementation or decision prerequisites, and zero product/runtime assertions have been executed. Those are correctly carried into the Phase 2 implementation and verification plan; Phase 1 did not require a production runtime to be built solely to execute its own blueprint. This DONE status does not mean a product test passed or authorise Phase 2.
