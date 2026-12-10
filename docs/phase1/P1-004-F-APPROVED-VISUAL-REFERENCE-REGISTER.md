@@ -2,9 +2,9 @@
 
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock  
 **Task:** FYNX-P1-004  
-**Status:** PARTIAL — reference authority and screen mapping recorded; image-level comparison and preview correction remain open  
+**Status:** PARTIAL — primary comparison completed; major mismatches documented; source asset hosting and nine-image source discrepancy remain open  
 **Authority:** Project Owner confirmation recorded on 2026-12-10 in PR #19 comment 7578210019  
-**Visual source of truth:** `FYNX 2.0 Reference Images Compilation & Visual Specification.pdf` (27 supplied reference images; 38-page compilation)
+**Visual source of truth:** `FYNX 2.0 Reference Images Compilation & Visual Specification.pdf` (38-page compilation; cover claims 27 references, but only 18 embedded screenshot objects were extractable in the supplied copy; see P1-004-I)
 
 ## 1. Binding visual direction
 
@@ -45,7 +45,7 @@ The screenshots are visual references, not a FYNX data source. Their example peo
 | Data integrity | No illustrative screenshot content represented as live app records; honest empty/loading/error states | **REQUIRED** — inspect every preview and future implementation against §3. |
 | Native/device validation | Native render, accessibility and physical-device evidence | **OUT OF SCOPE FOR THIS PHASE 1 REVIEW** — physical OPPO A5 testing remains Project Owner-owned and must be recorded during the later implementation acceptance stage. |
 
-## 5. Discrepancy categories to record during side-by-side review
+## 8. Discrepancy categories to record during side-by-side review
 
 For each mapped screen, record the reference observation, current preview/spec observation, severity, required correction and evidence link for:
 1. Header height, alignment, title and action placement.
@@ -60,11 +60,11 @@ For each mapped screen, record the reference observation, current preview/spec o
 
 Do not mark a comparison as passed merely because the screen name or content sections match. The composition must be reviewed against the actual image.
 
-## 6. Existing browser preview — correct interpretation
+## 6. Side-by-side audit outcome\n\nThe primary reference comparison has now been performed against the latest successful 59-screen CI artifact. Six primary screens (Home, Discover, Marketplace, Product Details, Create capture and Create edit/publish) show major composition mismatches: the current preview is a text-heavy specification wireframe rather than a faithful image-led rendering of the approved screenshots. See `P1-004-H-PRIMARY-REFERENCE-SIDE-BY-SIDE-AUDIT.md` for per-screen findings and required corrections. The complete embedded-image inventory and screen mapping are in `P1-004-I-REFERENCE-SCREENSHOT-EXTRACTION-INVENTORY.md`.\n\n## 7. Existing browser preview — correct interpretation
 
 The 59-screen preview and its Playwright captures remain useful for route coverage, section-order review and browser smoke tests. They are **not** proof that the 59 screens visually match the approved reference compilation. Keep those evidence types separate in reports and review packs.
 
-P1-004 remains PARTIAL until the 27-image mapping, accessible reference assets, side-by-side discrepancy audit and corrected reference-aligned previews are evidenced. This document records the acceptance contract; it does not claim the visual work is complete.
+P1-004 remains PARTIAL: the six-screen audit found major visual mismatches; only 18 of the claimed 27 screenshots are embedded in the supplied PDF; image binaries are not yet repository-hosted; and reference-aligned preview corrections are not yet complete. This document records the acceptance contract; it does not claim the visual work is complete.
 
 ## 7. Safety and phase boundary
 
