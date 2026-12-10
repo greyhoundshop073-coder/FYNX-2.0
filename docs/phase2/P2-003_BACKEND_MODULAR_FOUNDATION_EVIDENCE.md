@@ -78,3 +78,11 @@ row-lock behaviour. They are not SQLite or in-memory substitutes.
    boundary and unit-of-work contracts.
 2. Record the queue decision with measured outbox-polling numbers before adding any broker.
 3. P2-006: health/readiness, structured privacy-safe logs, metrics and backup/restore evidence.
+
+## 6. CI coverage
+
+The `platform-foundation` job added in `.github/workflows/fynx-foundation.yml` runs this suite
+against a PostgreSQL 17 service container on every push that touches `platform/**`, so the
+integration tests no longer depend on a developer's local server. The job's command sequence was
+verified locally from the committed lockfiles (4 suites / 43 tests passed). The Actions run for
+commit `53303ed` is **NOT VERIFIED** here: this environment has no authenticated Actions access.

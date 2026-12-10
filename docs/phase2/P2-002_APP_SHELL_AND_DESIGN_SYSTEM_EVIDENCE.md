@@ -141,3 +141,26 @@ CPH2727 was not available, so no physical-device claim is made anywhere.
 2. Add the visual regression job in P2-001 CI using the committed screenshots as the baseline.
 3. Connect the shell to the P2-003 backend for the first typed API round trip once P2-004
    identity and session primitives exist.
+
+## 8. CI coverage added with this work package
+
+The existing workflow ignored `platform/**`, so no CI job could ever exercise the new packages.
+This work package adds the `platform-foundation` job (PostgreSQL 17 service; backend
+`npm ci` → `typecheck` → `build` → `npm test`; client `npm ci` → `typecheck` → `npm test` →
+`preview:build`) and adds `platform/**` to the push and pull_request path filters.
+
+The exact command sequence was executed locally from the committed lockfiles before the workflow
+change was pushed:
+
+| Step | Result |
+| --- | --- |
+| `npm ci` (backend, client) | Completed from committed lockfiles |
+| Backend `typecheck` + `build` | Passed |
+| Backend `jest --runInBand` (both projects) | 4 suites, 43 tests passed |
+| Client `typecheck` | Passed |
+| Client `vitest run` | 2 files, 27 tests passed |
+| Client `preview:build` | Passed (340.50 kB bundle) |
+
+The GitHub Actions run for this commit is **NOT VERIFIED** from this environment: there is no
+authenticated Actions access here (`gh` is unauthenticated), so no run URL or run conclusion is
+claimed. The Project Lead should read the run for commit `53303ed`.
