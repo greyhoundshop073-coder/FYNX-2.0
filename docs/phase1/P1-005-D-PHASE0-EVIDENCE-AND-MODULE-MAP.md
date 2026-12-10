@@ -112,9 +112,7 @@ implemented end to end. The backend POC exit report itself recommends HOLD.
 
 **This resolves a Phase 1 blocker in principle:** a workflow with PostgreSQL 17.6 and Redis 8.2.1 service
 containers exists and has passed (`fynx-p0-005-backend-validation.yml` on E2's branch). The Phase 1 workflow on
-`appjet` still provisions no such services, so P1-007's 32 BLOCKED tests remain blocked **on this branch** while
-the pattern needed to unblock them is demonstrated elsewhere. That distinction is now evidenced rather than
-assumed.
+`appjet` still provisions no such services. The 29 BLOCKED feature test groups remain dependent on the Phase 2 runtime/test environment; this is a Phase 2 verification prerequisite, not a missing P1-007 blueprint deliverable. The pattern needed for real PostgreSQL/Redis CI services is demonstrated by the separate POC workflow.
 
 ---
 
