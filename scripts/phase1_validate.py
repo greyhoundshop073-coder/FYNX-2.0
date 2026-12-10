@@ -536,6 +536,12 @@ preview_section_count = len(re.findall(r'"sections":"[^"]+"', preview_html))
 check("all-59-preview-sections-populated",
       preview_section_count == 59,
       f"preview section data={preview_section_count}/59")
+
+journey_path_count = len(re.findall(r'^\\s*"[^"]+":\\["S-\\d{2}"', preview_html, re.M))
+check("11-critical-journey-paths-present",
+      journey_path_count == 11,
+      f"preview connected journeys={journey_path_count}/11")
+
 preview_ids = set(re.findall(r'"(S-\d{2})"', preview_html))
 expected_screen_ids = {f"S-{n:02d}" for n in range(1, 60)}
 check("59-screen-preview-covers-all-contracts",
