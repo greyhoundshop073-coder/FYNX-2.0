@@ -7,7 +7,7 @@
 
 ## 1. Executive recommendation
 
-Use a **TypeScript modular monolith with a separate worker and PostgreSQL as the system of record**. Reuse the existing NestJS + PostgreSQL + Redis POC as the backend evidence baseline. Do not replace it with the currently proposed Fastify + Zod + Drizzle stack without a direct comparison: the Phase 0 POC did not test that alternative. Keep the mobile framework decision open until equivalent native builds and measurements are captured on the same target conditions. Keep media, push, secrets, backup/restore and production observability as explicit evidence gates.
+Use a **TypeScript modular monolith with a separate worker and PostgreSQL as the system of record**. Reuse the existing NestJS + PostgreSQL + Redis POC as the backend evidence baseline. Do not replace it with the currently proposed Fastify + Zod + Drizzle stack without a direct comparison: the Phase 0 POC did not test that alternative. The Project Owner has selected **Expo + React Native + TypeScript** under DEC-041 / ADR-041; this selection is a product direction decision, not a claim that comparative POC testing is complete. Keep the focused Expo/native dependency, Android/iOS build, navigation, media, messaging, notification, accessibility/localization and performance gates explicit. Keep media, push, secrets, backup/restore and production observability as explicit evidence gates.
 
 This is the lowest-rework path because it builds on code and CI that actually ran, preserves the agreed module boundaries, and avoids treating an untested alternative as a proven improvement.
 
@@ -15,7 +15,7 @@ This is the lowest-rework path because it builds on code and CI that actually ra
 
 | ADR | Recommendation | Evidence position | Required disposition |
 |---|---|---|---|
-| ADR-001 Mobile framework | Keep Expo / React Native and Flutter as candidates; do not lock either from task-ID parity or CI compilation alone. | E5/E6 prove task coverage and static/native build checks, not equivalent journeys, device performance, accessibility or lifecycle behaviour. | **EVIDENCE GATE.** Run the same critical journeys on both candidates; record cold start, scroll/frame stability, memory, deep links, media picker, system Back, process restoration and accessibility. The Owner's OPPO A5 physical pass remains Owner-owned. |
+| ADR-001 Mobile framework | **Expo + React Native + TypeScript selected by the Project Owner (DEC-041 / ADR-041).** Flutter is not the current product direction. | Phase 0 provides configured build and partial task/API evidence; it does not prove all TASK-01–TASK-12 journeys, equivalent performance, full accessibility or production readiness. | **FOCUSED ACCEPTANCE GATE.** Validate Expo native dependencies and Android/iOS builds, navigation/deep links/system Back, media picker/upload/recovery, messaging/realtime, notifications, accessibility/localization, performance and process restoration. The Owner's OPPO A5 physical pass remains Owner-owned. Do not reopen Flutter absent new material evidence or a new Owner decision. |
 | ADR-002 Backend framework | Prefer the existing **NestJS POC** as the starting candidate. Do not adopt Fastify + Zod + Drizzle as though tested. | The POC pins NestJS 11.1.6 and @nestjs/platform-express 11.1.6; its bootstrap uses the default Express adapter. E1/E2/E4 ran this stack with PostgreSQL/Redis and real integration/security suites. It does not validate Fastify + Zod + Drizzle. | **LEAD/OWNER DECISION.** Accept the evidence-backed NestJS baseline or authorize a bounded comparison. If upgrading NestJS, benchmark its supported HTTP adapters against representative FYNX routes rather than relying on generic microbenchmarks. |
 | ADR-003 Worker / jobs | Keep durable work intent in the PostgreSQL outbox; keep dispatch behind a worker adapter. | Retry, claims, leases, crash-window recovery, heartbeat, poison handling, replay and retention have POC evidence; production alert/capacity evidence is absent. | Select the queue adapter only after recording the POC comparison criteria and operational ownership. Preserve idempotent consumers and outbox replay. |
 | ADR-004 Database | PostgreSQL is the recommended system of record. | PostgreSQL 17.6 schema, constraints, stock ledger and contention tests are recorded. | Accept as baseline; production sizing and full migration coverage remain later operational gates. |
@@ -37,14 +37,14 @@ This is the lowest-rework path because it builds on code and CI that actually ra
 - **Data:** PostgreSQL as authoritative state; Redis only for explicitly ephemeral/derived concerns, never as the sole record of orders, messages, inventory or financial state.
 - **Durability:** transactional outbox for asynchronous work; idempotent consumers; retry, dead-letter and replay operations.
 - **Boundaries:** module-owned tables and the permitted dependency edges in P1-005-D §8; no cross-module writes.
-- **Mobile:** framework remains unselected until equivalent evidence is produced. Do not claim Expo or Flutter is faster from the current evidence.
+- **Mobile:** Expo + React Native + TypeScript is the Owner-selected direction under DEC-041 / ADR-041. This is not a performance-comparison claim; focused acceptance gates remain before Phase 2.
 - **Money:** wallet, custody, escrow, funding, withdrawal, payout and payment execution remain disabled under DEC-020 until applicable approvals exist.
 
 ## 4. Exact remaining evidence gates
 
 These are not missing Phase 1 documents. They are named experiments or approvals that cannot honestly be fabricated by documentation:
 
-1. ADR-001: comparable native journey and performance measurements for Expo and Flutter; physical OPPO A5 validation remains with the Project Owner.
+1. ADR-001: focused Expo acceptance across native dependencies, Android/iOS builds, navigation/deep links/system Back, media, messaging/realtime, notifications, accessibility/localization, performance and process restoration; physical OPPO A5 validation remains with the Project Owner. The comparative mobile POC remains PARTIAL and is not represented as proof of full journey parity.
 2. ADR-002: written Lead/Owner selection of NestJS, or authorization and results of a direct Fastify comparison.
 3. ADR-008: real synthetic OS-picker → signed upload → processing → retrieval → deletion/retry path.
 4. ADR-011: full migration inventory, rollback rehearsal and backup/WAL restore with measured RPO/RTO.
