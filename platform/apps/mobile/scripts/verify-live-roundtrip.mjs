@@ -12,7 +12,7 @@
  * Exit code is non-zero when any stage fails, so it is usable as a check.
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -24,10 +24,33 @@ const mobileRoot = path.resolve(here, '..');
 const repoRoot = path.resolve(mobileRoot, '..', '..', '..');
 const backendRoot = path.join(repoRoot, 'platform/apps/backend');
 
-const PG_BIN = process.env.FYNX_PG_BIN ?? '/usr/lib/postgresql/17/bin';
+const PG_BIN = resolvePgBin();
 const PG_PORT = Number(process.env.FYNX_PG_PORT ?? 55432);
 const API_PORT = Number(process.env.FYNX_API_PORT ?? 3000);
 const API_BASE_URL = `http://127.0.0.1:${API_PORT}/api/v1`;
+
+/**
+ * PostgreSQL server binaries live in a versioned directory that differs per
+ * distribution, so they are discovered rather than assumed.
+ */
+function resolvePgBin() {
+  if (process.env.FYNX_PG_BIN !== undefined) {
+    return process.env.FYNX_PG_BIN;
+  }
+  const candidates = [];
+  const versionedRoots = ['/usr/lib/postgresql', '/usr/pgsql', '/opt/homebrew/opt/postgresql'];
+  for (const root of versionedRoots) {
+    if (!existsSync(root)) continue;
+    const entries = readdirSync(root)
+      .filter((entry) => /^\d+/.test(entry))
+      .sort((a, b) => Number.parseInt(b, 10) - Number.parseInt(a, 10));
+    for (const entry of entries) {
+      candidates.push(path.join(root, entry, 'bin'));
+    }
+  }
+  candidates.push('/usr/local/pgsql/bin', '/usr/local/bin', '/usr/bin');
+  return candidates.find((dir) => existsSync(path.join(dir, 'initdb'))) ?? candidates[0];
+}
 
 function log(message) {
   process.stdout.write(`[roundtrip] ${message}\n`);
@@ -100,7 +123,11 @@ async function main() {
 
   try {
     if (!existsSync(path.join(PG_BIN, 'initdb'))) {
-      throw new Error(`PostgreSQL server binaries not found at ${PG_BIN} (set FYNX_PG_BIN)`);
+      throw new Error(
+        `PostgreSQL server binaries not found (looked in ${PG_BIN}). ` +
+          'Install a PostgreSQL server or set FYNX_PG_BIN to its bin directory. ' +
+          'Without it this requirement can only be verified by the mobile-backend-roundtrip CI job.',
+      );
     }
 
     log(`initialising throwaway cluster in ${dataDir}`);
