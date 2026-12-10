@@ -29,6 +29,7 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
     assert.equal(id, `S-${String(i + 1).padStart(2, "0")}`);
     assert.ok(title.trim().length > 0, `${id} must have a title`);
     assert.ok(route.trim().length > 0, `${id} must resolve to a canonical route`);
+    assert.ok(await page.locator("#wireframe .wire").count() >= 2, `${id} must render its specified sections and system states`);
     await page.locator(".phone").screenshot({ path: path.join(outDir, `${id}.png`) });
     captures.push({ id, title, route, screenshot: `${id}.png` });
   }
@@ -40,6 +41,16 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
   assert.equal(await page.locator("#screenlist button").count(), 2, "two R2 screens expected");
   await page.locator('[data-filter="ALL"]').click();
   assert.equal(await page.locator("#screenlist button").count(), 59);
+
+  // Verify the Marketplace wireframe uses the normative, screen-specific section order.
+  await page.locator('#screenlist button[data-index="12"]').click();
+  const marketplaceWire = await page.locator("#wireframe").innerText();
+  for (const section of ["Category chip row", "Curated shelves", "Trust strip", "All-products grid"]) {
+    assert.ok(marketplaceWire.includes(section), `Marketplace wireframe must show: ${section}`);
+  }
+  assert.equal(await page.locator("#wireframe .chips").count(), 1);
+  assert.equal(await page.locator("#wireframe .productgrid").count(), 2);
+  assert.equal(await page.locator("#wireframe .trustmock").count(), 1);
 
   // Verify the connected Marketplace journey moves through category, search and product detail.
   await page.locator('[data-journey="Marketplace buyer"]').click();
