@@ -1,0 +1,80 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
+
+(async () => {
+  const root = process.cwd();
+  const htmlPath = path.join(root, "docs/phase1/preview/59-screen-preview.html");
+  const outDir = path.join(root, "artifacts/phase1-59-screen-preview");
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+
+  await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
+  const count = await page.locator("#screenlist button").count();
+  assert.equal(count, 59, "screen directory must contain all 59 screen contracts");
+
+  const captures = [];
+  for (let i = 0; i < 59; i++) {
+    const button = page.locator("#screenlist button").nth(i);
+    await button.click();
+    const id = (await page.locator("#screenid").innerText()).split(" ")[0];
+    const title = await page.locator("#title").innerText();
+    const route = await page.locator("#route").innerText();
+    assert.equal(id, `S-${String(i + 1).padStart(2, "0")}`);
+    assert.ok(title.trim().length > 0, `${id} must have a title`);
+    assert.ok(route.trim().length > 0, `${id} must resolve to a canonical route`);
+    await page.locator(".phone").screenshot({ path: path.join(outDir, `${id}.png`) });
+    captures.push({ id, title, route, screenshot: `${id}.png` });
+  }
+
+  // Verify the Release filters preserve the documented GATED and R2 screen groups.
+  await page.locator('[data-filter="GATED"]').click();
+  assert.equal(await page.locator("#screenlist button").count(), 4, "four GATED screens expected");
+  await page.locator('[data-filter="R2"]').click();
+  assert.equal(await page.locator("#screenlist button").count(), 2, "two R2 screens expected");
+  await page.locator('[data-filter="ALL"]').click();
+  assert.equal(await page.locator("#screenlist button").count(), 59);
+
+  // Verify the connected Marketplace journey moves through category, search and product detail.
+  await page.locator('[data-journey="Marketplace buyer"]').click();
+  assert.match(await page.locator("#journeyStatus").innerText(), /Marketplace buyer/);
+  await page.locator("#next").click();
+  await page.locator("#next").click();
+  await page.locator("#next").click();
+  assert.equal(await page.locator("#route").innerText(), "MKT-PRODUCT");
+  await page.locator("#prev").click();
+  assert.equal(await page.locator("#route").innerText(), "MKT-SEARCH");
+
+  // Verify the seller journey exposes gated seller-order UI as gated, not enabled.
+  await page.locator('[data-journey="Seller listing"]').click();
+  for (let i = 0; i < 6; i++) await page.locator("#next").click();
+  assert.equal(await page.locator("#route").innerText(), "MKT-SELLER-ORDERS");
+  assert.equal(await page.locator("#release").innerText(), "GATED");
+
+  // Verify search and compact-width layout.
+  await page.locator("#q").fill("S-48");
+  assert.equal(await page.locator("#screenlist button").count(), 1);
+  await page.locator("#q").fill("");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(overflow, false, "390px viewport must not have horizontal page overflow");
+
+  assert.deepEqual(errors, [], "browser console page errors must be empty");
+  fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify({
+    screenCount: captures.length,
+    captures,
+    journeys: ["Onboarding", "Social feed", "Discover", "Marketplace buyer", "Seller listing", "Create & publish", "Messaging", "AI assistance", "Trust & settings"],
+    assertions: ["59 screens render", "GATED/R2 filters", "Marketplace journey", "seller gate remains GATED", "screen search", "390px no horizontal overflow", "no page errors"]
+  }, null, 2));
+  await browser.close();
+  console.log(`Rendered ${captures.length}/59 screens; all browser smoke assertions passed.`);
+})().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
