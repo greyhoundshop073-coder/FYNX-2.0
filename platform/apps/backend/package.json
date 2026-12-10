@@ -1,0 +1,33 @@
+{
+  "name": "@fynx/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FYNX modular-monolith backend foundation (NestJS 11.1.6, Express adapter, PostgreSQL authority).",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "start:dev": "ts-node src/main.ts",
+    "worker": "ts-node src/worker.ts",
+    "migrate": "ts-node src/platform/database/migrate-cli.ts",
+    "test": "jest --runInBand",
+    "test:unit": "jest --selectProjects unit --runInBand",
+    "test:integration": "jest --selectProjects integration --runInBand"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.1.6",
+    "@nestjs/core": "11.1.6",
+    "@nestjs/platform-express": "11.1.6",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.0",
+    "@types/pg": "8.11.10",
+    "@types/supertest": "6.0.2",
+    "supertest": "7.3.2",
+    "ts-node": "10.9.2"
+  }
+}
