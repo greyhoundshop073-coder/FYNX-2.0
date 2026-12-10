@@ -1,0 +1,60 @@
+# P1-005-E — Architecture decision recommendation and evidence exit plan
+
+**Task:** FYNX-P1-005 · **Phase:** Phase 1 — Product Blueprint and Architecture Lock  
+**Status:** COMPLETE AS A TECHNICAL RECOMMENDATION; ADR approval remains a Project Lead / Project Owner decision  
+**Authority:** P1-005-A (ADR definitions), P1-005-D (Phase 0 evidence), P1-005-B (data/API contracts)  
+**Boundary:** This memo does not approve a vendor, framework, provider, production deployment, or Phase 2.
+
+## 1. Executive recommendation
+
+Use a **TypeScript modular monolith with a separate worker and PostgreSQL as the system of record**. Reuse the existing NestJS + PostgreSQL + Redis POC as the backend evidence baseline. Do not replace it with the currently proposed Fastify + Zod + Drizzle stack without a direct comparison: the Phase 0 POC did not test that alternative. Keep the mobile framework decision open until equivalent native builds and measurements are captured on the same target conditions. Keep media, push, secrets, backup/restore and production observability as explicit evidence gates.
+
+This is the lowest-rework path because it builds on code and CI that actually ran, preserves the agreed module boundaries, and avoids treating an untested alternative as a proven improvement.
+
+## 2. Decision-by-decision recommendation
+
+| ADR | Recommendation | Evidence position | Required disposition |
+|---|---|---|---|
+| ADR-001 Mobile framework | Keep Expo / React Native and Flutter as candidates; do not lock either from task-ID parity or CI compilation alone. | E5/E6 prove task coverage and static/native build checks, not equivalent journeys, device performance, accessibility or lifecycle behaviour. | **EVIDENCE GATE.** Run the same critical journeys on both candidates; record cold start, scroll/frame stability, memory, deep links, media picker, system Back, process restoration and accessibility. The Owner's OPPO A5 physical pass remains Owner-owned. |
+| ADR-002 Backend framework | Prefer the existing **NestJS POC** as the starting candidate. Do not adopt Fastify + Zod + Drizzle as though tested. | E1/E2/E4 ran NestJS with PostgreSQL/Redis and real integration/security suites. They do not validate the proposed Fastify/Drizzle stack. | **LEAD/OWNER DECISION.** Either accept NestJS as the evidence-backed baseline or authorize a bounded, apples-to-apples comparison before choosing another framework. |
+| ADR-003 Worker / jobs | Keep durable work intent in the PostgreSQL outbox; keep dispatch behind a worker adapter. | Retry, claims, leases, crash-window recovery, heartbeat, poison handling, replay and retention have POC evidence; production alert/capacity evidence is absent. | Select the queue adapter only after recording the POC comparison criteria and operational ownership. Preserve idempotent consumers and outbox replay. |
+| ADR-004 Database | PostgreSQL is the recommended system of record. | PostgreSQL 17.6 schema, constraints, stock ledger and contention tests are recorded. | Accept as baseline; production sizing and full migration coverage remain later operational gates. |
+| ADR-005 Module boundaries | Retain the 15-module, layered modular-monolith contract in P1-005-D §8. | Permitted and forbidden edges are documented; 32 forbidden-edge checks are recorded. | Accept the boundary contract; add import/DI graph enforcement before production implementation. |
+| ADR-006 API | Keep versioned /v1 HTTP contracts, schema validation, cursor pagination and explicit idempotency for retried mutations. | Versioned POC routes exist; public contract tests are absent. | Add contract tests and compatibility checks before public release. |
+| ADR-007 Realtime | Persist messages and authorization decisions first; treat WebSocket as delivery transport, not the source of truth. | Persistence, membership authorization, idempotency and cursor catch-up are evidenced; WebSocket, push and multi-device sync are not. | Keep reconnect/cursor catch-up as the correctness path; prove live transport and multi-device behaviour before enabling. |
+| ADR-008 Media | Do not select or enable a production media pipeline yet. | Picker, signed upload, processing, deletion and recovery were simulated or absent. | **BLOCKED BY EVIDENCE.** Run a bounded synthetic upload/processing/deletion experiment before selecting storage or processing vendors. |
+| ADR-009 Search / cache / notifications | Start with PostgreSQL-backed catalogue search and event-fed projections; keep push delivery disabled until verified. | Trigram search, outbox, Redis rate counters and notification targets have partial evidence; universal search, cache invalidation, push and full preferences do not. | Specify freshness/consistency targets, test invalidation and delivery retries, then choose cache/push components. |
+| ADR-010 Authentication | Retain the POC's hashed-token, rotation, revocation and resource-authorization controls. | Strongest evidence set; a TOCTOU authorization defect was fixed and regression-tested. | Carry the regression tests forward; close sliding idle timeout and production key custody before release. |
+| ADR-011 Migration / recovery | Use versioned, transactional, idempotent migrations with an explicit owner per module. | Selected migration paths exist; complete coverage, rollback rehearsal and backup/WAL restore are unverified. | **EVIDENCE GATE.** Produce a restore rehearsal with measured RPO/RTO and a rollback test before production. |
+| ADR-012 Environments / secrets | Require separate dev/test/staging/production boundaries, managed secrets, least privilege and rotation; never commit secrets. | No environment/secret-management experiment exists. | **EVIDENCE GATE.** Prove deployment configuration and secret rotation in a non-production environment. |
+| ADR-013 Observability | Standardize request/correlation IDs, structured redacted logs, metrics, traces, actionable alerts and SLOs. | Request-ID logs and dead-letter operations exist; metrics, traces, alert delivery and SLO dashboards are incomplete. | **EVIDENCE GATE.** Demonstrate one end-to-end trace and alert from a synthetic failure through on-call handling. |
+| ADR-014 CI/CD | Require immutable build artifacts, automated gates, signed/promoted releases and tested rollback. | Multi-job CI exists; signing, promotion and rollback controls are not evidenced. | Keep CI as a release gate; add artifact provenance, environment promotion and rollback evidence before production. |
+
+## 3. Coherent baseline (proposed, not approved)
+
+- **Application shape:** modular monolith; separate worker process; no premature microservices.
+- **Backend candidate:** existing NestJS POC, subject to Lead/Owner acceptance.
+- **Data:** PostgreSQL as authoritative state; Redis only for explicitly ephemeral/derived concerns, never as the sole record of orders, messages, inventory or financial state.
+- **Durability:** transactional outbox for asynchronous work; idempotent consumers; retry, dead-letter and replay operations.
+- **Boundaries:** module-owned tables and the permitted dependency edges in P1-005-D §8; no cross-module writes.
+- **Mobile:** framework remains unselected until equivalent evidence is produced. Do not claim Expo or Flutter is faster from the current evidence.
+- **Money:** wallet, custody, escrow, funding, withdrawal, payout and payment execution remain disabled under DEC-020 until applicable approvals exist.
+
+## 4. Exact remaining evidence gates
+
+These are not missing Phase 1 documents. They are named experiments or approvals that cannot honestly be fabricated by documentation:
+
+1. ADR-001: comparable native journey and performance measurements for Expo and Flutter; physical OPPO A5 validation remains with the Project Owner.
+2. ADR-002: written Lead/Owner selection of NestJS, or authorization and results of a direct Fastify comparison.
+3. ADR-008: real synthetic OS-picker → signed upload → processing → retrieval → deletion/retry path.
+4. ADR-011: full migration inventory, rollback rehearsal and backup/WAL restore with measured RPO/RTO.
+5. ADR-012: non-production environment and managed-secret rotation demonstration.
+6. ADR-013: metrics, trace propagation, alert delivery and a rehearsed response path.
+7. ADR-014: artifact signing/provenance, promotion and rollback exercise.
+8. ADR-003/006/007/009: close the specific production alert/load, public contract, WebSocket/push/multi-device, cache invalidation and notification-preference gaps in the table above.
+
+## 5. Phase 1 completion boundary
+
+The architecture workstream's **documentation and evidence reconciliation are complete**: the ADRs are classified, the evidence sources are indexed, the module contract is explicit, and this memo makes the recommended path and every remaining gate actionable. P1-005 must remain **PARTIAL** until the required technical experiments and decision authority are satisfied. This is deliberate accuracy, not unfinished writing.
+
+No ADR is marked APPROVED by this memo. Phase 2 remains NOT AUTHORIZED.
