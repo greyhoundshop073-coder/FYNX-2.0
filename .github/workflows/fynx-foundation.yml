@@ -617,8 +617,11 @@ jobs:
           tail -5 "$RUNNER_TEMP/xcodebuild.log"
           # Resolve the product from Xcode's own build settings instead of assuming a
           # derived-data layout, so the launch step cannot drift from what was built.
+          # -derivedDataPath must match the build invocation above. Without it the
+          # settings query reports the default DerivedData location, which can point
+          # at a stale product from an earlier build instead of the one just made.
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
-            -sdk iphonesimulator -showBuildSettings 2>/dev/null \
+            -sdk iphonesimulator -derivedDataPath build -showBuildSettings 2>/dev/null \
             | awk -F' = ' '/^ *TARGET_BUILD_DIR /{d=$2} /^ *FULL_PRODUCT_NAME /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
             > "$RUNNER_TEMP/ios-app-path.txt"
           echo "resolved product: $(cat "$RUNNER_TEMP/ios-app-path.txt")"
@@ -633,8 +636,10 @@ jobs:
           good() { echo "PASS  $1"; }
 
           app=$(cat "$RUNNER_TEMP/ios-app-path.txt" 2>/dev/null)
+          echo "settings-resolved product: ${app:-<none>}"
           if [ -z "$app" ] || [ ! -d "$app" ]; then
             app=$(find build -name '*.app' -type d 2>/dev/null | head -1)
+            echo "fallback product: ${app:-<none>}"
           fi
           if [ -z "$app" ] || [ ! -d "$app" ]; then
             echo "::error::No simulator .app was produced"
@@ -692,7 +697,9 @@ jobs:
           ls -l "$RUNNER_TEMP/ios-simulator-launch.png" 2>/dev/null || true
 
           if [ "$fail" -ne 0 ]; then
-            echo "The iOS simulator validation failed" >&2
+            echo "The iOS simulator validation failed (see the FAIL lines above)" >&2
+            echo "--- installed bundle identifiers ---" >&2
+            xcrun simctl listapps "$udid" 2>/dev/null | grep -a 'CFBundleIdentifier' | head -20 >&2 || true
             exit 1
           fi
           echo "FYNX built, installed and launched on the iOS simulator."
