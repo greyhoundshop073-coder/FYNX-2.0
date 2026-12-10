@@ -594,7 +594,7 @@ check("mobile-lab-evidence-not-denied",
 p1_007_c = read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md")
 # Markdown prose may wrap at arbitrary line boundaries. Normalize whitespace before
 # checking semantic inventory phrases so layout-only wrapping cannot fail validation.
-p1_007_c_normalized = re.sub(r"\\s+", " ", p1_007_c)
+p1_007_c_normalized = re.sub(r"\s+", " ", p1_007_c)
 check("test-inventory-summary-reconciled",
       "81 feature test groups" in p1_007_c_normalized
       and "16 threat test groups" in p1_007_c_normalized
