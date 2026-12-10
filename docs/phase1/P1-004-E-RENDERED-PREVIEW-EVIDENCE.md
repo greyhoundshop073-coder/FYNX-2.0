@@ -6,9 +6,9 @@
 **Preview source:** `poc/fynx-visual-preview`  
 **Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
 **Five-tab prototype workflow:** [Run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312) (10 exact-viewport screenshots; historical supporting evidence)  
-**Latest all-screen workflow before reference-layout update:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)\n**Latest all-screen workflow:** [Run 48497511658 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497511658) (59 screenshots; six primary custom compositions; 11 connected journeys; header and tab-navigation refinement included)  
+**Latest all-screen workflow before reference-layout update:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)\n**Latest all-screen workflow:** [Run 48497739318 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497739318) (59 screenshots; six primary custom compositions; 11 connected journeys; header and tab-navigation refinement included)  
 **Latest artifact:** [59 rendered screenshots + manifest — artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761)  
-**Verified PR head:** `8d126b960a222383d8b4d1e687ebf771836f613d`
+**Verified PR head:** `a62ff1eb166dd0daf3a17ec3c985ebcdb642e5e3`
 
 ## What was rendered
 
