@@ -16,6 +16,7 @@
       }
     },
     "preview": {
+      "developmentClient": false,
       "distribution": "internal",
       "channel": "preview",
       "android": {
@@ -23,6 +24,7 @@
       }
     },
     "production": {
+      "developmentClient": false,
       "channel": "production",
       "autoIncrement": true
     }
