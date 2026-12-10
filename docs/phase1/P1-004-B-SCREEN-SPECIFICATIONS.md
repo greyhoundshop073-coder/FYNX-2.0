@@ -1308,12 +1308,10 @@ reference code appears in small caption text for support, never as the headline.
 
 ## 12. What has not been done (stated plainly)
 
-- **No screen has been rendered.** Not one pixel of this specification has been built. Every state listed is a
-  requirement, not an observation.
+- **No production/native screen has been implemented.** A specification-derived browser wireframe catalogue now renders all 59 screen contracts and has 59 Chromium screenshot artefacts. These are design-review wireframes, not full-fidelity product screens or connected feature implementations. Every state listed remains a requirement, not a runtime observation.
 - **No device testing.** The OPPO A5 CPH2727 has not been used. No dimensions, safe-area values or performance
   numbers are asserted from it.
-- **No visual reference images exist** beyond the described direction. `P1-004-A` specifies the system in
-  values; a rendered prototype is Phase 2 work and requires Project Owner visual sign-off (OD-38, OD-40).
+- **No full-fidelity native visual reference set exists.** `P1-004-A` specifies the system in values; the browser wireframe catalogue is the current screen-by-screen visual aid. Native rendering and final device visual acceptance remain separate gates (OD-38, OD-40).
 - **No accessibility audit has been run** — the obligations in §2 and P1-004-A §9 are requirements to build
   against, and P1-007 defines the tests that will prove them.
 - **No load, latency or capacity figures** are given for any screen, because none has been measured.
@@ -1323,7 +1321,7 @@ reference code appears in small caption text for support, never as the headline.
 ## 13. Acceptance for P1-004-B
 
 - [x] Every route from P1-003 has a screen owner in the index (§1)
-- [x] Section order specified normatively for the highest-traffic screens
+- [x] Normative section order specified for all 59 screens
 - [x] Eight states addressed per screen, with "not applicable" justified where used
 - [x] Gated screens specified as truthful states, not broken lists or disabled-looking controls
 - [x] Keyboard, safe-area, Back and focus-order behaviour specified
@@ -1331,7 +1329,7 @@ reference code appears in small caption text for support, never as the headline.
 - [x] Dynamic type at 200% and localisation at +40% accounted for
 - [x] Screen-reader treatment specified for money, gate notices and streaming AI output
 - [x] Cross-screen invariants extracted so they can be tested once rather than per screen
-- [x] No claim of implementation, rendering, device testing or accessibility audit
+- [x] No claim of production implementation, native rendering, device testing or accessibility audit
 
 ---
 
@@ -1377,6 +1375,4 @@ disabled with the reason, not a fake success path.
 ## Appendix C — Responsive verification matrix
 
 Compact (320–599 dp), standard (600–899 dp) and large (≥ 900 dp) layouts are specified per screen.
-Verification status: **NOT RUN** — no rendered screens exist, no emulator profile was exercised and no
-physical device test was performed, including on the named OPPO A5 CPH2727. No device dimensions are
-hardcoded anywhere in this specification.
+Browser wireframe verification: **PASS** — all 59 screen contracts have a searchable browser wireframe and a Chromium phone-frame screenshot. Native responsive verification status: **NOT RUN** — no native app or emulator profile was exercised and no physical device test was performed, including on the named OPPO A5 CPH2727. No device dimensions are hardcoded anywhere in this specification.
