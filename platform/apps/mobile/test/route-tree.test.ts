@@ -1,0 +1,112 @@
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { tabs } from '@fynx/design-tokens';
+import { goBack, initialNavState, navigate, type NavState } from '../src/navigation/navigator';
+import { activeRoute } from '../src/navigation/navigator';
+
+/**
+ * These assertions read the real Expo Router tree on disk and the real Expo
+ * config, so they fail if a route is moved, a tab is added or Seller Centre
+ * escapes Marketplace. They are structural runtime checks of the shipped tree,
+ * not a substitute for a device build.
+ */
+const appRoot = join(__dirname, '..', 'app');
+
+function listFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return listFiles(full);
+    return [relative(appRoot, full).replaceAll('\\', '/')];
+  });
+}
+
+const routeFiles = listFiles(appRoot).filter((file) => file.endsWith('.tsx'));
+const tabFiles = routeFiles
+  .filter((file) => file.startsWith('(tabs)/'))
+  .map((file) => file.replace('(tabs)/', '').replace('.tsx', ''));
+
+const appConfig = JSON.parse(readFileSync(join(__dirname, '..', 'app.json'), 'utf8')) as {
+  expo?: {
+    scheme?: string;
+    plugins?: unknown[];
+    android?: { package?: string };
+    ios?: { bundleIdentifier?: string };
+  };
+};
+
+describe('the shipped Expo Router tree', () => {
+  it('contains exactly the five approved tabs and no sixth tab', () => {
+    const tabsOnDisk = tabFiles.filter((name) => name !== '_layout').sort();
+    expect(tabsOnDisk).toEqual(['create', 'discover', 'home', 'me', 'messages']);
+    // The approved order comes from the shared token package, not from the tree.
+    expect([...tabs]).toEqual(['home', 'discover', 'create', 'messages', 'me']);
+  });
+
+  it('keeps Marketplace out of the tab bar and inside Discover', () => {
+    expect(tabFiles).not.toContain('marketplace');
+    expect(tabFiles).not.toContain('marketplace/index');
+    expect(existsSync(join(appRoot, 'discover', 'marketplace', 'index.tsx'))).toBe(true);
+    expect(routeFiles.some((file) => /^marketplace/.test(file))).toBe(false);
+  });
+
+  it('keeps Seller Centre nested inside Marketplace', () => {
+    expect(existsSync(join(appRoot, 'discover', 'marketplace', 'seller-centre.tsx'))).toBe(true);
+    expect(routeFiles.some((file) => /^seller-centre/.test(file))).toBe(false);
+    expect(tabFiles).not.toContain('seller-centre');
+  });
+
+  it('has a single root layout that mounts a Stack over the tab group', () => {
+    const rootLayout = readFileSync(join(appRoot, '_layout.tsx'), 'utf8');
+    expect(rootLayout).toMatch(/from 'expo-router'/u);
+    expect(rootLayout).toMatch(/<Stack/u);
+    expect(rootLayout).toMatch(/\(tabs\)/u);
+  });
+
+  it('mounts the tab bar from the shared token order rather than a hard-coded list', () => {
+    const tabsLayout = readFileSync(join(appRoot, '(tabs)', '_layout.tsx'), 'utf8');
+    expect(tabsLayout).toMatch(/tabs\.map/u);
+    expect(tabsLayout).toMatch(/from '@fynx\/design-tokens'/u);
+  });
+});
+
+describe('the shipped Expo config', () => {
+  it('reserves the fynx scheme used by the deep links', () => {
+    expect(appConfig.expo?.scheme).toBe('fynx');
+  });
+
+  it('declares the native application identifiers the build needs', () => {
+    expect(appConfig.expo?.android?.package).toBe('app.fynx.mobile');
+    expect(appConfig.expo?.ios?.bundleIdentifier).toBe('app.fynx.mobile');
+  });
+
+  it('enables expo-router and the expo-dev-client used for native development builds', () => {
+    const plugins = (appConfig.expo?.plugins ?? []).map((plugin) =>
+      Array.isArray(plugin) ? plugin[0] : plugin,
+    );
+    expect(plugins).toContain('expo-router');
+    expect(plugins).toContain('expo-dev-client');
+  });
+});
+
+describe('back behaviour from Marketplace for every entry point', () => {
+  it.each([...tabs])('returns to the %s tab when Back leaves Marketplace', (tab) => {
+    const onTab = navigate(initialNavState, tab);
+    const onMarketplace = navigate(onTab, 'marketplace');
+    expect(onMarketplace.tab).toBe('discover');
+
+    const back = goBack(onMarketplace);
+    expect(back).not.toBeNull();
+    expect((back as NavState).tab).toBe(tab);
+    expect(activeRoute(back as NavState)).toBe(tab);
+  });
+
+  it('unwinds Seller Centre to Marketplace and then to the originating tab', () => {
+    const fromMessages = navigate(navigate(initialNavState, 'messages'), 'sellerCentre');
+    const toMarketplace = goBack(fromMessages);
+    expect(activeRoute(toMarketplace as NavState)).toBe('marketplace');
+
+    const toTab = goBack(toMarketplace as NavState);
+    expect((toTab as NavState).tab).toBe('messages');
+  });
+});
