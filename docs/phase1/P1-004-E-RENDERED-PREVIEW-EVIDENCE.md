@@ -1,7 +1,7 @@
 # P1-004-E — Rendered preview evidence
 
 **Task:** FYNX-P1-004 · **Phase:** 1 — Product Blueprint and Architecture Lock  
-**Status:** PARTIAL — rendered evidence exists for five primary tab surfaces only  
+**Status:** PARTIAL — 59 specification-derived browser wireframes now exist; native/device acceptance remains Owner-owned  
 **Evidence branch:** `phase1/visual-preview-evidence`  
 **Preview source:** `poc/fynx-visual-preview`  
 **Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
@@ -9,6 +9,10 @@
 **Artifact:** [Download 10 rendered screenshots](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312/artifacts/16328990480)  
 **Artifact name:** `fynx-phase1-visual-preview-30870ae90321438db165f0b50f187f9d288c7d65`  
 **Artifact size:** 533,973 bytes · **Retention:** 30 days
+
+## What was rendered
+
+A second, specification-driven preview is now committed at [`preview/59-screen-preview.html`](preview/59-screen-preview.html). It indexes all 59 S-01…S-59 screen contracts, provides searchable screen navigation, and renders each screen's ordered content regions in the mirror-glass phone frame. The role, data source, actions, accessibility obligations, Back behaviour, states and acceptance notes are drawn from P1-004-B and its normative P1-004-D addendum. Release/gated/R2 distinctions are retained. This closes the previous gap where only five tab surfaces had a browser preview; it is a wireframe catalogue, not a native implementation or full-fidelity interaction build.
 
 ## What was rendered
 
@@ -34,7 +38,7 @@ The Playwright workflow completed successfully on `phase1/visual-preview-evidenc
 ## Scope and limitations
 
 This evidence does **not** prove:
-- all 59 normative screen specifications have been visually implemented;
+- all 59 screens are fully designed at production fidelity or that all feature interactions are implemented;
 - a native Android/iOS application exists or has been built;
 - the visual output has passed human design review or a full WCAG/axe audit;
 - 200% text scaling, screen-reader behaviour, OS safe areas, dark theme or real device rendering;
@@ -42,4 +46,4 @@ This evidence does **not** prove:
 
 The prototype branch is separate from `appjet` and was not merged into `main`. The earlier artifact from run `48375551298` used full-page captures and did not consistently match the declared viewport dimensions; it is superseded by this exact-viewport artifact. The current artifact is temporary, expires on 2027-01-08, and should be retained before then if long-term evidence is required.
 
-**P1-004 remains PARTIAL.** The written 59-screen specifications are complete and five tab-level surfaces have actual browser-rendered evidence. Native critical-journey rendering, Project Owner visual acceptance, hardware measurement and screen-reader validation remain open.
+**P1-004 remains PARTIAL for acceptance evidence, not missing screen coverage.** All 59 screen contracts now have a browser-rendered, searchable wireframe preview, in addition to the five tab-level visual surfaces and 10 exact-viewport screenshots. The remaining gates are native/runtime acceptance, hardware measurement and screen-reader validation; OPPO A5 physical testing remains with the Project Owner. No physical test is claimed.
