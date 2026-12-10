@@ -31,7 +31,7 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004 and
 
 **Overall:** six work packages DONE; two PARTIAL (P1-004 and P1-005); zero BLOCKED. DEC-041 settles the mobile framework direction; do not ask the Owner to select Expo vs Flutter again. Phase 1 is not accepted and Phase 2 is not authorised.
 
-**Latest exact-PR-head CI:** [Run 48497930402](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402) — SUCCESS at PR head `95618ed2879cc4afc5dc17edf84a16e6ec18cde0`; both governance and 59-screen rendering jobs passed; 81 governance checks, 59/59 screenshots and 11 journey checks. Artifact [16377602087](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497930402/artifacts/16377602087).
+**Latest exact-PR-head CI:** [Run 48502917106](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48502917106) — SUCCESS for PR #19 validation; governance and 59-screen rendering jobs both passed, including 59/59 screenshot generation and the configured browser journey assertions. Earlier artifact links remain historical evidence, not a claim of native visual fidelity.
 
 ## 3. Release 1 scope
 
@@ -80,7 +80,7 @@ The approved direction remains premium mirror-glass / pearl-white: restrained su
 - Workflow: [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298)
 - Screenshots: [10-image artifact](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298/artifacts/16322425239)
 
-A second specification-derived preview at `docs/phase1/preview/59-screen-preview.html` renders all 59 screen contracts as searchable wireframes. It is a browser review aid, not the native application or a full-fidelity interaction implementation. Neither preview proves device behaviour or screen-reader acceptance. The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39). The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39).
+A second specification-derived preview at `docs/phase1/preview/59-screen-preview.html` renders all 59 screen contracts as searchable wireframes. It is a browser review aid, not the native application or a full-fidelity interaction implementation. Neither preview proves device behaviour or screen-reader acceptance. The OPPO A5 CPH2727 remains untested. The agreed Release 1 visual direction remains pearl-white / mirror-glass; OD-39 concerns a separate optional dark appearance policy and does not reopen that settled direction.
 
 ## 6. Security, privacy and compliance
 
@@ -102,7 +102,7 @@ The full register, with options, evidence, dependencies and named decision owner
 | Decision | Decision owner | Why it remains open |
 |---|---|---|
 | OD-39 — dark theme/appearance policy | Project Owner | No dark palette approved |
-| OD-43 — Expo/React Native vs Flutter | Project Owner | POC parity and device evidence insufficient |
+| OD-43 — Expo/React Native vs Flutter | **CLOSED / SUPERSEDED** | Project Owner selected Expo + React Native + TypeScript under DEC-041 / ADR-041 on 2026-12-10. Do not reopen absent new material evidence. |
 | OD-A1 — backend framework | Project Lead / Owner as governed | NestJS POC does not validate proposed Fastify/Drizzle stack |
 | OD-57 — CI service-container policy | Project Owner | Approval to extend the required test environment is still recorded open; document-only CI is not a database test |
 | OD-49 — age policy | Project Owner | Product positioning and restricted-mode decision |
@@ -130,7 +130,7 @@ No item above is closed merely because it appears in this pack.
 | Oversell or inconsistent stock | High | PostgreSQL constraints/ledger design and concurrency POC evidence; production migrations and runtime tests remain |
 | Moderation without staffed operations | High | OD-54 and moderation controls; Owner must define staffing and SLA |
 | Unapproved AI or third-party data processing | High | OD-50, consent and provider register; no provider is approved |
-| UI is assumed device-ready from written specs | Medium | Five-tab static screenshots exist; native 59-screen rendering and OPPO A5 validation remain open |
+| UI is assumed device-ready from written specs | Medium | 59-screen browser preview and six reference-oriented compositions exist; human reference-conformance review, native rendering and OPPO A5 validation remain open |
 | Blueprint drifts during implementation | Medium | 81-row traceability matrix, 143-route registry and 61-check CI validator; continue checks at each milestone |
 
 ## 9. Phase 2 — proposal only, not authorisation
@@ -147,7 +147,7 @@ A possible implementation order can be prepared after these gates; it is not app
 
 ## 10. What is genuinely not done
 
-- **P1-004:** 59 written specifications are complete; five tab surfaces have static screenshots. The remaining native 59-screen/critical-journey rendering, human visual review, OPPO A5 measurement, screen-reader pass and OD-39 dark-theme decision remain open.
+- **P1-004:** 59 written specifications and 59 browser previews are complete; six primary compositions are reference-oriented approximations. Human reference-conformance review, native rendering, screen-reader pass and OPPO A5 measurement remain separate acceptance gates. OD-39 is an optional dark-appearance policy decision and does not block the settled pearl-white Release 1 direction.
 - **P1-005:** architecture blueprint and module map exist; 3 ADRs are supported, 8 partial, 3 unsupported. Mobile framework measurements, backend stack selection, complete search/cache/push, media pipeline, backup/restore, secrets and full observability remain open.
 - **P1-007:** DONE as the Phase 1 traceability/test blueprint. It maps 81 feature groups, 16 threat groups and 38 route tests (135 planned assurance groups). Within the 81 feature groups, 52 are SPECIFIED and 29 are BLOCKED; the 38 route tests are NOT RUN. The old 89-entry aggregate (3 executed / 54 specified / 32 blocked) is retired because it combined unlike inventories. **Zero product/runtime acceptance assertions have executed.**
 - No native production application is implemented in Phase 1.
@@ -166,7 +166,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-001, P1-0
 | All 81 feature IDs are accounted for | **MET** |
 | All 143 route IDs are inventoried; 142 feature-owned and one documented exception | **MET** |
 | All 59 screen specifications have normative completion rows | **MET** |
-| Visual screenshot evidence is recorded with limitations | **MET** — five tab surfaces only |
+| Visual screenshot evidence is recorded with limitations | **MET** — 59 browser previews; six primary reference-oriented compositions; not pixel-perfect/native acceptance |
 | Architecture evidence and ADR gaps are stated accurately | **MET** — 3/8/3 Phase 0 evidence score is explicit; DEC-041 mobile direction is Owner-approved; remaining ADR gates are open |
 | Security/compliance gates and external approvals are identified | **MET** |
 | Product/runtime acceptance tests pass | **NOT MET** — zero executed |
