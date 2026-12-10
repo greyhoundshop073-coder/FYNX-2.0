@@ -1,6 +1,6 @@
 # FYNX 2.0 — Complete Feature Behaviour & Interaction Specification
 
-**Version:** 0.1 — Project Lead research draft  
+**Version:** 0.2 — Project Lead research draft  
 **Status:** DRAFT — not yet approved by the Project Owner  
 **Related work:** Issue #24 (authoring and acceptance); Issue #23 (quality/failure-prevention evidence); Issue #22 (active Phase 2 implementation)  
 **Product promise:** Connect. Discover. Trade.
@@ -548,9 +548,196 @@ The Phase 1 blueprint defines P1-005 deliverables as architecture overview/modul
 
 Feed ranking/defaults; Create/ Home shortcut reconciliation (DEC-034); seller verification tiers; inspection duration/auto-completion (DEC-033); fees (DEC-036); conventional calls (DEC-037); advertising (DEC-038); launch market/currency; messaging encryption/key recovery/backups; AI provider/data/retention/Studio scope; Wallet/payment activation (DEC-020); and Hausa/Igbo/Yorùbá rollout order remain open where the governing decision log says so. No recommendation in this document closes them.
 
-## 14. Completion status
+## 14. People discovery, contact matching, QR identity, sharing and growth — PROPOSED EXTENSION
+
+**Status:** Project Lead recommendation for Project Owner review. This section expands existing feature contracts; it does not create a new top-level product domain, authorize implementation, or change any release disposition.
+
+### 14.1 Fit with the existing FYNX product
+
+This capability belongs inside the existing connected product. Do not create a separate Friends app, contact-management system, referral platform, search engine, AI provider, notification provider or database.
+
+| User outcome | Existing capability to extend | Boundary |
+|---|---|---|
+| Find a person by username or permitted phone lookup | SRCH-001/002/003; ID-002/003 | One permission-aware search/identity service; phone verification is not public discovery consent. |
+| Discover suggested people | SOC-003; SRCH-002/003 | Suggestions are explainable, privacy-filtered and controllable; ranking remains subject to the existing Owner decision. |
+| Open a profile and connect | ID-002/004; SOC-003; SOC-007; MSG-001 | Reuse canonical profile, relationship, block and conversation state. |
+| Scan or show a personal QR | ID-002; SRCH-002; existing profile/share surfaces | QR resolves to a revocable opaque public profile token, never a database ID or credential. |
+| Share FYNX, a profile, post, shop or product | SOC-002; GLO-003; existing SHR share surfaces | Reuse the native system Sharesheet and canonical share-link resolver. |
+| Invite a new person | SOC-002 plus a proposed invitation sub-capability | Referral attribution is an extension of sharing; staff invitations remain separate. |
+| Notify about a connection or invitation | NTF-001/002/003 | Emit only after an authoritative state transition; respect preferences and deduplicate. |
+| Draft an invitation or explain discovery | AI-001/002; AI-004 only within its existing LATER disposition | AI drafts or explains; it does not search private contacts, send, follow or message autonomously. |
+| Prevent abuse and enforce privacy | ID-003; SOC-007; SAF-001/002/003; CMP-002/006 | Central policy and server authorization apply across all entry points. |
+| Review platform growth | ADM-004/005; OBS-001/002 | Owner-level aggregate metrics, access-controlled and privacy-minimized; no default access to raw private searches or conversations. |
+
+**Canonical feature IDs remain unchanged.** SRCH-002 already covers permission-aware people search; SOC-002 already includes sharing; SOC-003 already includes relationships and suggested connections; MSG-001 already owns direct conversation entry; ID-002/003 own profile and verified contact controls. The Feature Register does not currently name a dedicated QR or referral feature. Treat QR identity and invitation attribution as proposed sub-capabilities of those existing IDs unless the Owner later approves a new feature ID.
+
+### 14.2 Entry points and navigation
+
+- Messages Inbox: an **Add People (+)** action opens the existing new-message/person picker (MSG-001 / route MSG-006) with tabs or filters for username, phone lookup, QR scan and selected contacts where supported.
+- Discover: People suggestions and people search remain in Discover (DISC-005 and the existing search overlay/results routes). Do not add a sixth bottom tab.
+- Me/Profile: **My QR** and **Share Profile** are contextual profile actions. They must not create a second profile route or duplicate profile identity.
+- Global Share sheet (GLO-003): share FYNX, the user's profile, eligible posts, products, shops and eligible group invitations using one reusable share component.
+- Existing public share landing/resolver routes (SHR-004 and SHR-006) should resolve canonical destinations. Referral links may use the generic resolver only after its token-purpose contract is explicitly extended and tested. SHR-005 is currently a staff-invite route and must not be repurposed for consumer referrals.
+- Do not add a new canonical route ID for QR, contact matching or referrals without reconciling the P1-003 route registry and obtaining Owner approval. A screen/sheet can be specified as a subview of an existing route where appropriate.
+
+### 14.3 Find people by username
+
+1. User opens Add People or Discover People and enters a username.
+2. Search normalizes only the documented username rules (case/Unicode/allowed characters); it must not silently rewrite a different person's handle.
+3. Exact match is preferred. Suggestions are returned only when the account's discoverability and audience policy permit them.
+4. Result cards expose only approved public profile fields and a canonical profile destination.
+5. Follow, relationship request, message or profile actions are shown only when the viewer and target's settings, relationship state, age/safety policy and block state permit them.
+6. A username change invalidates or redirects old handles according to a documented alias/retention policy; impersonation/lookalike reporting remains available.
+
+Acceptance: exact and partial query; Unicode/lookalike handles; case normalization; private profile; blocked pair; deleted/suspended account; stale index; username change; rate limit; empty results; query cancellation and retry.
+
+### 14.4 Find people by phone number
+
+- Phone lookup is optional and separate from account verification. A verified phone number does **not** automatically mean the account owner consents to being found by phone.
+- User may enter a number with country selection; the server canonicalizes valid numbers to E.164 using a maintained numbering library and returns generic outcomes where privacy requires.
+- Lookup must use a keyed, server-side index (for example, a keyed HMAC of the canonical number with managed key rotation), not a plain hash that permits offline dictionary attacks. Never expose the index, canonical phone or matching account's private number.
+- Before lookup, apply account discovery preference, viewer eligibility, block/restriction, age/safety and anti-abuse policy. A non-discoverable account must not be distinguishable from a non-member through response text, timing or metadata.
+- Apply per-account, per-device, per-network and risk-based limits; detect distributed enumeration; use progressive friction and security monitoring without revealing thresholds to attackers.
+- Do not use phone lookup as an authentication bypass, password recovery oracle or public profile identifier.
+- A no-match result may offer a user-initiated invitation flow, but must not confirm whether a hidden/non-discoverable FYNX account exists.
+
+Acceptance: country-code parsing; invalid/ambiguous numbers; verified-but-not-discoverable account; non-member; blocked pair; high-volume and distributed enumeration; timing comparison; key rotation; account deletion/number change; generic response consistency.
+
+### 14.5 Selected contacts — minimum-scope design
+
+**Default recommendation: user-selected contacts only; no automatic address-book upload and no broad READ_CONTACTS permission for an invite/referral-only use case.**
+
+- On Android 17/API 37+, use the system Android Contact Picker and request only the fields needed (normally a selected phone number, not every contact field).
+- On older Android versions, use the narrowest available system contact-selection intent/picker and process only the contact explicitly selected. Do not assume the Android 17 picker exists on older OS versions.
+- Do not add READ_CONTACTS merely to make inviting friends easier. Google Play's current guidance says apps whose use case is only inviting/referring someone should not request broad contact access; broad READ_CONTACTS on apps targeting Android 17/API 37+ requires the picker to be insufficient for core functionality and a Play Console declaration/review.
+- Explain what selected data will be used for before opening the picker. Declining or cancelling must not block username, phone-entry, QR or normal messaging features.
+- Process the selected values ephemerally where possible. Do not upload, persist, hash, log or retain unrelated address-book entries. If matching is performed server-side, disclose that selected contact data is sent for matching, minimize fields, protect transport and define deletion/retention.
+- No background contact sync, silent re-checking, contact graph building or invitations to people without the user's explicit choice.
+
+Google Play policy reference and Android version compatibility must be rechecked immediately before release; policy dates and platform APIs can change.
+
+### 14.6 QR identity
+
+**My QR**
+- Show a QR code for a public, revocable profile-sharing token; provide native share/save and copy-profile-link actions.
+- Token must be random, high entropy, non-sequential, scoped to the intended share purpose, revocable and replaceable. It must not encode a database ID, phone, email, access token, session token or private profile fields.
+- A QR refresh revokes the old token according to a clear user-visible warning. Rotation does not change the account's canonical identity.
+
+**Scan QR**
+- Ask for camera permission only after the user chooses Scan QR. Provide a manual link/username fallback.
+- Parse a strict allowlist of FYNX link formats; reject arbitrary schemes, malformed payloads, oversized data and unexpected redirects.
+- Resolve the token on the backend, then re-check account status, privacy, block relationship and current visibility before opening the canonical profile.
+- Expired, revoked, malformed or unavailable tokens produce a safe explanation and retry path; they never reveal token ownership or private profile existence.
+- Scanning a QR opens a profile; it does not automatically follow, message, add a contact or send an invitation.
+
+Acceptance: valid token; revoked/expired token; replay; copied token; malformed/deep-link injection; account deletion/suspension; block after QR creation; privacy changed after QR creation; camera denied; manual fallback; token rotation and cache invalidation.
+
+### 14.7 Share FYNX, profiles and content; invitation lifecycle
+
+Use the native platform Sharesheet rather than building separate WhatsApp, Telegram, SMS or email integrations. FYNX creates a short-lived or appropriately scoped link and a neutral preview; the user chooses the destination app and confirms sending there.
+
+Supported share targets are governed by the source object's permissions:
+- FYNX app landing/invitation;
+- the user's own profile;
+- public or audience-authorized posts;
+- public shop and product pages;
+- group invitation only where the group feature is enabled and the inviter has permission (SOC-006 remains LATER in Release 1).
+
+Invitation lifecycle:
+1. User selects Invite Friends and sees what will be shared.
+2. Backend creates or reuses an opaque invitation token with expiry, revocation and purpose scope.
+3. OS Sharesheet opens; FYNX does not silently send SMS or messages.
+4. Recipient opens a web/app landing page. Existing users resolve to the canonical in-app destination; new users see the appropriate store/web onboarding path.
+5. Registration and attribution are recorded only after the recipient's own consent and successful qualifying event; opening a link is not a registration or connection.
+6. The inviter sees a privacy-safe status such as shared/opened/joined only where policy permits. Do not expose the invitee's private activity or contact details.
+7. Duplicate taps, link previews, crawlers and repeated opens do not create duplicate conversions or rewards.
+
+Referral rewards, incentives, ranking boosts and financial benefits are **not** included by this proposal and require separate commercial, fraud, tax, store-policy and Owner approval. No monetary reward is implied.
+
+### 14.8 Suggested people and relationship safety
+
+- Suggestions may use permitted signals such as voluntarily selected contacts, mutual follows/connections, declared interests or public interactions only after purpose, consent and privacy review.
+- Do not infer sensitive traits, expose hidden contact relationships, or suggest a blocked/restricted account to either party.
+- Provide user controls to dismiss a suggestion, reduce a signal/source where feasible, manage discoverability and understand the broad reason for a suggestion.
+- Apply privacy and safety eligibility before ranking, not after returning a result. Ranking remains Owner-controlled; this section does not approve a ranking formula.
+- Follow/request/message actions reuse canonical relationship and messaging services and remain subject to idempotency, recipient settings and block rules.
+
+### 14.9 AI assistance boundary
+
+- AI-001 may explain how to find people and help navigate existing authorized discovery features.
+- AI-002 may draft an invitation in English, Nigerian Pidgin, Hausa, Igbo or Yorùbá for the user to review and edit.
+- AI-004 remains LATER for AI search/recommendations/voice; this proposal does not pull it into Release 1.
+- AI may query only the existing authenticated FYNX search/capability registry with the current user's authorization. It cannot inspect the device address book, enumerate accounts, reveal hidden profiles, bypass blocks, or invent people.
+- AI never sends an invitation, follow, relationship request or message without a separate user action and the same server-side authorization as the normal UI.
+- No raw private prompts, contact lists or private message contents are exposed to administrators through growth analytics.
+
+### 14.10 Notifications and privacy-safe growth measurement
+
+- Connection/request/invitation notifications are emitted only after authoritative server events, carry opaque references and deep-link through the canonical route registry.
+- Push is best-effort; in-app state remains authoritative. Respect notification preferences, quiet controls, blocked relationships and lock-screen privacy.
+- Proposed aggregate measures: invitation tokens created; share-sheet launches (not proof of message sent); landing visits; completed registrations attributed under a defined consent model; QR profile opens; permitted phone/username lookup success; contact-picker selection completion; accepted connections; abuse/rate-limit events.
+- Define denominators, attribution windows, bot/link-preview filtering, deduplication, retention and deletion. Avoid collecting the actual phone number, address-book contents or raw search text for analytics.
+- ADM-004 may show aggregate and thresholded cohort metrics with freshness, definitions and minimum cohort sizes to reduce re-identification. Individual-level investigation requires a separate, case-based, least-privilege safety/support reason and audit trail; it is not a growth dashboard default.
+- AI-generated summaries must use only these authorized aggregates and disclose limitations; small cohorts and sensitive categories are suppressed.
+
+### 14.11 Proposed logical data concepts — not approved physical schema
+
+These names describe concepts only and do not assert that tables already exist or authorize migrations:
+- discovery preferences attached to the existing user/profile privacy model;
+- keyed phone lookup index, separately protected from public profile data;
+- revocable public profile/QR token;
+- invitation token and its status/expiry/purpose;
+- deduplicated invitation lifecycle events and consent-aware attribution;
+- existing block/restriction and relationship records reused as the policy source.
+
+Before P1-005/Phase 2 data-contract acceptance, inspect the actual ERD, data dictionary and API/event catalogue. Prefer extending existing user, privacy, relationship, share-link, notification and audit records. Do not create parallel block, relationship, profile, contact or notification tables. Define ownership, uniqueness, idempotency, key rotation, retention, deletion, export and backup behavior before any migration.
+
+### 14.12 Failure and recovery contract
+
+| Condition | Required behavior |
+|---|---|
+| Username/phone has no permitted result | Generic no-result state; preserve input; optional user-controlled invite action without account-existence disclosure. |
+| Private/non-discoverable account | Omit or return the same safe unavailable response as policy requires; no profile metadata leak. |
+| User blocked/restricted | No discovery, contact or notification path that bypasses the block. |
+| Contact picker cancelled/permission unavailable | Continue with manual username/phone and QR; explain no penalty. |
+| Camera denied or unavailable | Offer manual username/link entry. |
+| QR malformed, expired or revoked | Safe error, no redirect to untrusted scheme, scan-again/manual fallback. |
+| Invitation expired/revoked | Explain expiry and let the inviter create a new link; old token stays invalid. |
+| App not installed | Safe web landing and official store destination; preserve intended public target without leaking private data. |
+| Weak network / timeout | Preserve query and draft; distinguish not-submitted from unknown outcome; reconcile before retry. |
+| Duplicate share/open/webhook/event | Idempotent processing; no duplicate conversion, notification or reward. |
+| Abuse or enumeration suspected | Risk-based throttling/challenge and monitoring; avoid disclosing detection thresholds. |
+| Account deleted/suspended or privacy changed | Re-check at resolution time; invalidate or restrict existing tokens as policy requires. |
+
+### 14.13 Release and approval placement
+
+- **Phase 2 foundation:** document contracts and security boundaries only; no new production implementation is authorized by this proposal. Reconcile existing search/profile/share/deep-link services and P1-005 contracts first.
+- **Release 1 candidate, subject to Owner review:** username discovery, privacy-aware people suggestions, profile sharing, QR profile links, user-initiated native sharing, phone lookup only if privacy/legal review approves the design, and minimal invitation attribution. All must reuse existing IDs and services.
+- **LATER/dependency-bound:** group invitations remain tied to SOC-006 LATER; AI search/recommendations remain AI-004 LATER; any broader contact-sync or social-graph feature requires separate review.
+- **Never enabled by this proposal:** broad address-book harvesting, automated bulk invitations, undisclosed contact uploads, paid referral rewards, unrestricted admin access to individual discovery histories, or AI-initiated sends.
+- Existing GATED financial capabilities remain unchanged.
+
+### 14.14 Owner decisions required before blueprint lock
+
+1. Should phone-number discovery be enabled by default, disabled by default, or offered as an explicit opt-in? Recommendation: explicit opt-in, separate from phone verification.
+2. Should a user's public QR resolve to a public profile only, or offer a separate limited “connect” action after the profile opens? Recommendation: profile only; user chooses follow/message.
+3. Should invitation attribution be one-level (direct inviter only) with no rewards? Recommendation: yes for initial release.
+4. What minimum aggregate cohort threshold and retention window should Owner Admin use? Must be defined with privacy/legal review.
+5. Should phone lookup be included in Release 1 after privacy review, or held until a later release? No implementation until decided.
+
+### 14.15 External policy references checked 2026-12-10
+
+- Google Play, [Understanding Restricted Permissions with minimum scope alternatives](https://support.google.com/googleplay/android-developer/answer/16935362?hl=en): broad READ_CONTACTS is restricted for apps targeting Android 17/API 37+ unless the Android Contact Picker is insufficient for core functionality and the required Play Console declaration is accepted. Google specifically lists invite/referral-only use cases among those that typically should not request broad contact access.
+- Android Developers, [Android 17 Contact Picker](https://developer.android.com/about/versions/17/features/contact-picker): available on Android 17/API 37+; users select specific contact fields. It is not backported to earlier Android versions.
+- Google Play, [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311): selected contact data remains personal and sensitive data; disclosure, consent, security and purpose limitation still apply.
+
+## 15. Completion status
+
 
 - [x] One behavior contract for each of the 81 Feature Register IDs.
+- [x] Proposed People Discovery, QR, sharing, invitation and privacy-safe growth behavior mapped to existing Feature Register IDs.
+- [x] Contact-picker/Google Play policy checked against current official guidance.
+- [ ] Owner decisions in §14.14; no new Feature IDs or route IDs approved.
 - [x] Preserve 62 CORE / 12 GATED / 7 LATER and capability exclusions.
 - [x] Product-wide action, state, privacy, offline, retry and navigation rules.
 - [x] First-pass crosswalk for all route families in P1-003.
