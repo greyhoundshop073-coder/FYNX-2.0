@@ -21,7 +21,7 @@ USER REQUIREMENT → FEATURE ID → PERSONA / JOURNEY → ROUTE / SCREEN ID → 
 with no feature is a destination nobody asked for. An API with no authorization control is a breach. A test with
 no evidence row is an opinion.
 
-**Route references use the canonical three-digit IDs in `P1-003-ROUTE-REGISTRY.md`.** Features that are backend, operating-system or cross-cutting capabilities without a dedicated screen are explicitly marked `—` with a reason.
+**Route references use the canonical three-digit IDs in `P1-003-ROUTE-REGISTRY.md`.** Features that are backend, operating-system or cross-cutting capabilities without a dedicated screen are explicitly marked `—` with a reason. The 38 route-acceptance tests (`RT-NNN`) from P1-003 §11 are separately mapped to route scope, owning feature/control, pass condition, accountable owner and execution state in §12.1.
 
 **Every Phase 1 product-acceptance row in the EVIDENCE column is `NOT RUN`.** No Phase 1 production
 application exists to execute these full acceptance journeys. Phase 0 contains separate, limited POC code and
@@ -215,20 +215,20 @@ for ever flipping a money gate.
 
 ## 12. Route coverage — every route reaches a feature
 
-| Prefix | Routes | Features reached | Orphans |
-| --- | --- | --- | --- |
-| `AUTH-*` | 8 | ID-001, ID-003, CMP-001, CMP-006 | 0 |
-| `HOME-*` | 6 | SOC-001..005 | 0 |
-| `DISC-*` | 9 | MKT-001, SRCH-001..003, AI-001, SOC-002 | 0 |
-| `MKT-*` | 16 | MKT-001..016 | 0 |
-| `BUS-*` | 4 | BIZ-001, BIZ-002, ID-004 | 0 |
-| `CRT-*` | 9 | CRT-001..004, SOC-003, AI-002 | 0 |
-| `MSG-*` | 7 | MSG-001..006, MKT-006 | 0 |
-| `ME-*` | 14 | ID-002, ID-003, WAL-001..003, AI-005, NTF-003, CMP-002..004 | 0 |
-| `GLO-*` | 8 | CMP-001, CMP-004..009, SOC-007, SAF-001 | 0 |
-| `ADM-*` | 9 | ADM-001..005, SAF-001..003 | 0 |
-| `SHR-*` | 4 | ID-002, SOC-004, MKT-003, SOC-001 | 0 |
-| **Total** | **143** | **81 features** | **0** |
+| Prefix | Routes in P1-003 §4 | Unique feature IDs referenced | Unowned routes |
+|---|---:|---|---:|
+| `AUTH-*` | 12 | `CMP-001`, `CMP-003`, `CMP-006`, `CMP-007`, `CMP-009`, `ID-001`, `ID-002`, `ID-003`, `SAF-003`, `SRCH-003` | 0 |
+| `HOME-*` | 8 | `SOC-001`, `SOC-002`, `SOC-005`, `SOC-006` | 0 |
+| `DISC-*` | 7 | `AI-004`, `SOC-003`, `SOC-004`, `SRCH-001`, `SRCH-002`, `SRCH-003` | 0 |
+| `MKT-*` | 16 | `AI-003`, `MKT-001`, `MKT-002`, `MKT-003`, `MKT-004`, `MKT-005`, `MKT-007`, `MKT-008`, `MKT-010`, `MKT-012`, `MKT-013`, `MKT-014`, `MKT-015`, `SRCH-003`, `WAL-005` | 0 |
+| `CRT-*` | 10 | `AI-002`, `CRT-001`, `CRT-002`, `CRT-003`, `CRT-004`, `MKT-004`, `MKT-009` | 0 |
+| `MSG-*` | 10 | `MKT-006`, `MSG-001`, `MSG-002`, `MSG-003`, `MSG-004`, `MSG-005`, `MSG-006`, `SOC-006` | 0 |
+| `ME-*` | 30 | `AI-001`, `AI-005`, `BIZ-001`, `BIZ-002`, `CMP-002`, `CMP-003`, `CMP-004`, `CMP-005`, `CMP-006`, `CMP-007`, `CMP-008`, `CMP-009`, `GLO-001`, `GLO-002`, `ID-002`, `ID-003`, `ID-004`, `MKT-009`, `NTF-003`, `SAF-001`, `SAF-002`, `SAF-003`, `SOC-004`, `SOC-007`, `WAL-001`, `WAL-002`, `WAL-003`, `WAL-004`, `WAL-006` | 0 |
+| `BUS-*` | 13 | `AI-003`, `BIZ-001`, `BIZ-002`, `MKT-004`, `MKT-006`, `MKT-008`, `MKT-009`, `MKT-011`, `MKT-015`, `WAL-006` | 0 |
+| `GLO-*` | 12 | `AI-001`, `AI-004`, `CMP-003`, `MKT-002`, `MSG-001`, `MSG-004`, `MSG-005`, `NTF-001`, `REL-001`, `SAF-001`, `SOC-001`, `SOC-002`, `SOC-003`, `SOC-007` | 0 |
+| `SHR-*` | 6 | `BIZ-001`, `ID-002`, `MKT-003`, `MKT-004`, `MKT-010`, `SOC-002`, `SOC-004` | 1 |
+| `ADM-*` | 19 | `ADM-001`, `ADM-002`, `ADM-003`, `ADM-004`, `ADM-005`, `AI-005`, `BIZ-001`, `CMP-001`, `CMP-005`, `CMP-006`, `CMP-007`, `CMP-008`, `CMP-009`, `CMP-010`, `MKT-008`, `MKT-012`, `MKT-013`, `NTF-001`, `NTF-003`, `OBS-001`, `OBS-002`, `SAF-001`, `SAF-002`, `WAL-004` | 0 |
+| **Total** | **143** | **77 unique feature IDs across the registry** | **1** |
 
 142 of the 143 routes resolve to at least one Feature Register ID. The single exception is `SHR-001`
 (`/`, the public root marketing entry), a platform surface with no feature owner; it is retained
@@ -236,6 +236,51 @@ deliberately as the store-listing entry point and is declared here rather than s
 for, and no feature is unreachable.
 
 ---
+
+### 12.1 Route acceptance test traceability (38 tests)
+
+The 38 acceptance tests defined in P1-003 §11 are first-class test entries, not a count-only reference. The scope column names the canonical route IDs, route families or registry-wide rule each assertion covers. The linked feature/control column points to the requirement and control families; route-wide assertions intentionally cover more than one feature. Each entry has the accountable route-contract owner. All 38 remain **NOT RUN** because they require the integrated Phase 2 app/runtime; no repository check or POC result is substituted for them.
+
+| Test ID | Route scope | Linked feature / control | Assertion | Pass condition | Test state | Accountable owner |
+|---|---|---|---|---|---|---|
+| `RT-001` | All 143 routes in P1-003 §4; parent/child links in §§5–6. | All 81 feature rows; shared route/navigation contract. | Every registered route is reachable through its declared parent/navigation entry; no orphan route. | No orphan routes. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-002` | Canonical destinations in P1-003 §§2.2 and 4.1–4.10; canonical profile, product, shop, conversation and shared-link destinations. | All route-owning features and canonical-destination ownership. | Each concept resolves to exactly one canonical authenticated destination; redirects/previews resolve to it without creating duplicates. | No duplicates. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-003` | All 143 route IDs in P1-003 §4 compared with prior accepted registry history. | All route-owning features; route-registry governance. | A published route ID is never reused or repurposed; retirement is recorded and IDs remain reserved. | Registry diff check. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-004` | All 143 route rows in P1-003 §4 plus auth, role and failure rules in §§7–10. | ID-001/003/004, SOC-007, SAF-*, ADM-*, MKT-*, MSG-*; all route-level controls. | Every route declares authentication and role requirements and has a defined denial/not-found/gated/error outcome. | Registry completeness check. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-005` | All path-bearing routes in P1-003 §4 and deep-link rules in §9; overlays/sheets retain documented non-route behaviour. | All route-owning features and shared-link platform surfaces. | Every registered path resolves to its same canonical route and resource identifier; redirects preserve the requested target. | Path/deep-link parity. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-006` | Externally shareable and notification deep-link paths, including SHR-002..SHR-006 and protected routes reached through links. | Identity, messaging, Marketplace, social and platform link handling. | No URL path, query, fragment or payload contains access tokens, credentials, message bodies or personal data. | Link audit. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-010` | All detail routes with a declared parent in P1-003 §4; stack rules in §§2.3, 5 and 6. | All route-owning features. | Back from a detail route returns exactly one level to its declared parent/origin without duplicating or skipping a route. | Destination matches parent. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-011` | Four stack-tab roots: HOME-001, DISC-001, MSG-001 and ME-001; previous-tab history in §2.3. | SOC-001, SRCH-003, MSG-001, ID-004; Create sheet rules. | Back at a non-root tab root returns to the previously selected tab; Create restores the underlying tab. | Tab switches, no exit. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-012` | HOME-001 Home root and app-shell exit behaviour in §§2.3 and 7. | SOC-001; platform navigation. | Back at Home root exits the app rather than switching tabs or reopening an overlay. | Exits. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-013` | HOME-001, DISC-001, MSG-001 and ME-001 roots and their descendants in §4. | Social, Discover/search, messaging, profile/settings and Marketplace entry routes. | Switching tabs preserves each stack and scroll offset for the session without resetting or needlessly refetching fresh lists. | State preserved. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-014` | HOME-001, DISC-001, MSG-001 and ME-001 tab roots; Create sheet rules in §2.2. | CRT-004 plus four stack-tab feature areas. | Re-tapping the selected tab pops its stack to root; re-tapping at root scrolls to top; Create dismisses to the previous tab. | Correct both times. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-015` | GLO-001..GLO-012 shared overlays/sheets and CRT-001 Create sheet; stack rules in §§2.2–2.3. | GLO-001..012, CRT-001/004, SOC-001/002, MSG-001/004, CMP-003. | Back dismisses the presented overlay/sheet and returns to the unchanged underlying route and tab. | Route unchanged. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-016` | CRT-002..CRT-008 composer, media, draft and listing-edit flows; unsaved form state in screen specifications. | CRT-002/003, CRT-004, MKT-009; create/listing editing. | Back from an unsaved composer or listing editor presents discard confirmation; retention or discard is explicit. | Confirmation shown. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-017` | MKT-011 cart, MKT-012 checkout and MKT-013 completion; transition in P1-003 §6. | MKT-007/008/012/013; gated commerce journey. | After completion/confirmation, Back cannot re-enter checkout or replay a paid transition. | Cannot reach MKT-012 by Back. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-018` | All Android app-shell route transitions and Back-stack destinations in P1-003 §§2, 5–6. | All mobile route-owning features; platform navigation. | Android predictive Back preview matches the route/overlay that will actually be revealed. | Preview matches. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-019` | All iOS app-shell detail, modal and sheet transitions in P1-003 §§2, 5–6. | All mobile route-owning features; platform navigation. | iOS edge-swipe pops one route; interception is limited to documented cases. | No global disable. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-020` | All declared navigation flows in P1-003 §§5–6, including auth, Marketplace, messaging, seller and overlay journeys. | All route-owning features. | No specified journey exceeds the six-route practical stack depth; overflow is restructured per contract. | Depth audit. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-030` | Protected routes in P1-003 §4 plus AUTH-001..AUTH-012; pending-target rules in §9. | ID-001/003, CMP-001/003/006 and all protected feature routes. | A signed-out user authenticates, then returns to the originally requested permitted target; no target is lost or opened before auth. | Target opens after sign-in. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-031` | Dynamic resource routes for product/shop/profile/conversation/order/listing/report/admin surfaces; error/not-found handling in §9 and P1-004 S-59. | MKT-003/004, MKT-005, ID-002, MSG-001/002, MKT-014/015, BIZ-001, ADM-002/003 and platform error handling. | A deleted or unavailable target resolves to a not-found state with a usable recovery path and no private-resource disclosure. | No dead end. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-032` | ME-002 authenticated profile and SHR-004 signed-out public profile. | ID-002, SOC-004; profile privacy controls. | A private profile is indistinguishable from a non-existent profile to an unauthorized visitor. | Not-found response. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-033` | MSG-002 one-to-one, MSG-007 group and MSG-010 product-context conversations. | MSG-001..MSG-006, MSG-007/008, MKT-006, SOC-006. | A non-participant receives the same not-found behaviour as an absent conversation; no membership or existence leak. | Not access denied. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-034` | Every read surface returning content/user/shop/message data where block rules apply across HOME, DISC, MKT, MSG, ME and SHR. | SOC-007, SAF-001/003 and all modules consuming protected content. | A blocked relationship cannot reveal content/resource existence through feeds, search, profiles, Marketplace, messaging or shared links. | Block not disclosed. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-035` | Every route attached to a GATED disposition in P1-001/P1-006-B; includes commerce/order, financial and regulated admin surfaces. | All GATED feature IDs; DEC-020 and P1-006-B controls. | Every gated destination shows the explanatory disabled state; no active-looking purchase, wallet or financial control is available. | No raw error, no fake control. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-036` | Pending deep-link lifecycle across auth, protected routing and shared-link resolution; AUTH-001..AUTH-006 plus P1-003 §9. | ID-001/003, SHR-002..SHR-006 and route restoration. | A pending target expires at the specified bounded lifetime and cannot reappear after expiry, logout or account switch. | Does not resurface. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-037` | Dynamic product/shop/content destinations, especially MKT-003..MKT-010 and MKT-011..MKT-016. | MKT-001..MKT-016, SRCH-001/003, catalogue and orders. | An outdated target returns current authoritative content/availability; no stale price or stock is rendered as current. | No stale-price display. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-038` | Notification centre and notification destinations for buyer/seller, messaging, order, safety and account events; GLO-001 and P1-003 §10. | NTF-001..NTF-003, MSG-001/002, MKT-014/015, BUS-001..BUS-013, ID-003 and SAF-*. | Notification deep links resolve to the permitted destination for the recipient's current role and membership. | Buyer/seller targets differ correctly. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-039` | Push payload producers and route targets for messages, moderation, financial/order and account events. | NTF-001/002/003, MSG-001..MSG-010, SAF-001/002, MKT-014/015, WAL-001..WAL-006. | Push payloads contain only minimum routing metadata; message text, enforcement reasons, order values and personal data are absent. | Payload audit. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-050` | CRT-002 post composer, CRT-004 edit and CRT-005 drafts; process death/relaunch. | CRT-001..CRT-003 and AI-002 where drafts assist composition. | A saved/autosaved composer draft restores exactly after process termination, without duplicate publication or silent loss. | Content restored exactly. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-051` | CRT-006..CRT-008 listing creation/edit/inventory plus BUS-002..BUS-004 seller listing surfaces. | MKT-009, MKT-004, BIZ-001; seller listing data. | Server-backed listing draft/edits survive process termination and restore to the correct seller/listing context. | Server draft restored. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-052` | Financial route family: ME-009..ME-014, MKT-012..MKT-016 and ADM-008/ADM-009 where financial/order data is shown. | WAL-001..WAL-006, PAY-001/002, MKT-007/008/012/013/016, ADM-003/004. | After relaunch, sensitive financial/order routes show loading then fresh server data; cached balances/transactions are never shown as current. | Loading state, then server data. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-053` | Four app-shell tab roots HOME-001, DISC-001, MSG-001 and ME-001; Create sheet has no separate restorable tab stack. | SOC-001, SRCH-003, MSG-001, ID-004, CRT-004. | After termination, tabs restore at their roots; no arbitrary deep stack or sheet is unexpectedly reopened. | Bounded restoration. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-054` | MSG-002, MSG-007 and MSG-010 conversation surfaces reached from MSG-001 or product context. | MSG-001..MSG-006, MKT-006, SOC-006. | Conversation restoration resumes at the last-read boundary with correct ordering/unread position, not the beginning. | Correct boundary. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-055` | Marketplace filters/results: MKT-001..MKT-010 and GLO-010. | MKT-001..MKT-005, MKT-008..MKT-010, SRCH-003. | Filters survive background/foreground within a session and reset on full process termination as specified. | As specified. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-060` | ME-008 identity switch while in BUS-001 Seller Centre; destination MKT-001. | ID-004, BIZ-001/002, MKT-009. | Switching from business to personal identity inside Seller Centre returns to Marketplace, never an unauthorized seller route. | No unauthorized route. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-061` | ME-008 and in-flight mutations from business context, including BUS-002..BUS-013 and CRT-006..CRT-010. | ID-004, BIZ-001, MKT-009; all seller mutation endpoints. | A role/identity switch cannot retarget an already-submitted mutation to the new identity; operation completes under original principal or is cancelled. | Original identity or cancelled. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-062` | Every route whose owning feature is GATED in P1-001/P1-006-B; payment, wallet movement, checkout, order and regulated admin routes. | All GATED feature IDs; DEC-020, CMP-005 and provider/legal gates. | With all gates closed, every gated route renders a truthful explanation and exposes no enabled-looking action. | No enabled-looking control. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-063` | CRT-006 seller-listing entry, CRT-009 shop creation, CRT-010 verification and BUS-001..BUS-013 Seller Centre. | MKT-004/009/011, BIZ-001/002, ID-004. | A signed-in non-seller is directed into shop creation/onboarding rather than an error or unauthorized seller surface. | Not an error screen. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
+| `RT-064` | All canonical route destinations and deeplink/notification navigation paths across P1-003 §§4, 6 and 9. | All route-owning features and platform navigation. | A rapid double-tap or duplicate delivery resolves to one stack entry and one destination; it is not stacked twice. | Single route. | **NOT RUN** — Phase 2 integrated runtime | Project Lead |
 
 ## 13. Threat coverage — every threat has a test and an owning feature
 
@@ -288,6 +333,7 @@ Recording these is the point of building the matrix. Each is a real finding, not
 6. No row claims `PASS`. Every Phase 1 product-acceptance case is `NOT RUN`; separate Phase 0 POC
    tests are not substituted for these release acceptance cases. ✅
 7. Seven genuine gaps are recorded with consequences and resolutions rather than smoothed over. ✅
+8. All 38 route-acceptance test IDs from P1-003 §11 appear exactly once in §12.1, are linked to route scope and owning feature/control, and are explicitly `NOT RUN` until the integrated runtime exists. ✅
 
 ---
 
