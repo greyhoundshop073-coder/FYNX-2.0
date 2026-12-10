@@ -1,9 +1,11 @@
 name: FYNX foundation checks
-run-name: FYNX PHASE 1 | P1-004 P1-005 P1-007 VALIDATION | ${{ github.ref_name }} @ ${{ github.sha }}
+# Names the phase and tasks actually being verified. It used to advertise a
+# Phase 1 task set that is already closed, which made every run ambiguous.
+run-name: FYNX PHASE 2 | P2-002 P2-003 REMEDIATION VALIDATION | ${{ github.ref_name }} @ ${{ github.sha }}
 
 on:
   push:
-    branches: [main, appjet]
+    branches: [main, appjet, phase2/p2-002-p2-003-remediation]
     paths:
       - "README.md"
       - "docs/**"
@@ -40,7 +42,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        # Pinned to the verified commit of actions/checkout v4.4.0.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
@@ -164,10 +167,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        # Pinned to the verified commit of actions/setup-node v4.4.0.
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -181,7 +185,8 @@ jobs:
 
       - name: Upload 59-screen screenshot evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        # Pinned to the verified commit of actions/upload-artifact v4.6.2.
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fynx-phase1-59-screen-preview-${{ github.sha }}
           path: artifacts/phase1-59-screen-preview/
@@ -190,6 +195,8 @@ jobs:
 
   platform-foundation:
     name: Validate P2-002 client shell and P2-003 backend foundation
+    # Node 22 is the floor for React Native 0.88 (`engines`) and satisfies the
+    # backend's >=20 requirement, so one runtime covers both packages.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -211,10 +218,10 @@ jobs:
       DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -233,3 +240,70 @@ jobs:
           npm run typecheck
           npm test
           npm run preview:build
+
+  mobile-backend-roundtrip:
+    # Requirement 5: the mobile client itself, with the real `fetch`, must reach a
+    # running API and a running PostgreSQL. Unit tests with a scripted fetch cannot
+    # prove that, so this job starts the real stack and runs the live test file.
+    name: Live mobile client to backend health round trip
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fynx
+          POSTGRES_PASSWORD: fynx
+          POSTGRES_DB: fynx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx
+      PORT: 3000
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Install the backend and the mobile client
+        run: |
+          npm ci --prefix platform/apps/backend --no-audit --no-fund
+          npm ci --prefix platform/apps/mobile --no-audit --no-fund
+
+      - name: Build and start the API
+        working-directory: platform/apps/backend
+        run: |
+          npm run build
+          nohup node dist/main.js > "$RUNNER_TEMP/fynx-api.log" 2>&1 &
+
+      - name: Wait for the API to accept connections
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/api/v1/health > /dev/null; then
+              echo "API answered liveness after $attempt attempt(s)"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API did not become reachable" >&2
+          cat "$RUNNER_TEMP/fynx-api.log" >&2
+          exit 1
+
+      - name: Run the live mobile to backend round trip
+        working-directory: platform/apps/mobile
+        env:
+          FYNX_LIVE_API_BASE_URL: http://127.0.0.1:3000/api/v1
+        run: npx vitest run test/health-roundtrip.live.test.ts
+
+      - name: Show API log when the round trip fails
+        if: failure()
+        run: cat "$RUNNER_TEMP/fynx-api.log"
