@@ -1,0 +1,10 @@
+{
+  "name": "@fynx/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FYNX semantic design tokens derived from the Owner-approved P1-004-A design system.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "license": "UNLICENSED"
+}
