@@ -1,65 +1,131 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { tabs, type TabKey } from '@fynx/design-tokens';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import type { TabKey } from '@fynx/design-tokens';
 import { TabBar } from './components/TabBar';
 import { CreateScreen } from './screens/CreateScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { MarketplaceScreen } from './screens/MarketplaceScreen';
 import { MeScreen } from './screens/MeScreen';
 import { MessagesScreen } from './screens/MessagesScreen';
-import { ThemeProvider } from './theme/ThemeProvider';
-import { useTheme } from './theme/ThemeProvider';
+import { SellerCentreScreen } from './screens/SellerCentreScreen';
+import { ThemeProvider, useTheme } from './theme/ThemeProvider';
+import {
+  activeRoute,
+  goBack,
+  initialNavState,
+  navigate,
+  navigateToDeepLink,
+  type NavState,
+} from './navigation/navigator';
+import type { RouteId } from './navigation/paths';
 
-export interface AppShellProps {
-  readonly initialTab?: TabKey;
+interface RouteContentProps {
+  readonly route: RouteId;
+  readonly onNavigate: (route: RouteId) => void;
+  readonly onBack: () => void;
 }
 
-function activeScreen(tab: TabKey) {
-  switch (tab) {
+/**
+ * One destination per route id. Every visible control on these screens resolves
+ * through `onNavigate`, so a button can only exist if its destination does.
+ */
+function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
+  switch (route) {
     case 'home':
-      return <HomeScreen />;
+      return <HomeScreen onOpenMarketplace={() => onNavigate('marketplace')} />;
     case 'discover':
-      return <DiscoverScreen />;
+      return <DiscoverScreen onOpenMarketplace={() => onNavigate('marketplace')} />;
     case 'create':
       return <CreateScreen />;
     case 'messages':
       return <MessagesScreen />;
     case 'me':
       return <MeScreen />;
+    case 'marketplace':
+      return (
+        <MarketplaceScreen
+          onBack={onBack}
+          onOpenSellerCentre={() => onNavigate('sellerCentre')}
+        />
+      );
+    case 'sellerCentre':
+      return (
+        <SellerCentreScreen onBack={onBack} onOpenMarketplace={() => onNavigate('marketplace')} />
+      );
   }
 }
 
-/**
- * The shell owns exactly three things: the safe-area frame, the active tab and
- * the tab bar. Screens own their own content, which keeps the five-tab decision
- * in one place.
- */
-export function AppShell({ initialTab = 'home' }: AppShellProps) {
-  const [active, setActive] = useState<TabKey>(tabs.includes(initialTab) ? initialTab : 'home');
+export interface AppShellProps {
+  readonly state: NavState;
+  readonly onSelectTab: (tab: TabKey) => void;
+  readonly onNavigate: (route: RouteId) => void;
+  readonly onBack: () => void;
+}
+
+export function AppShell({ state, onSelectTab, onNavigate, onBack }: AppShellProps) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { backgroundColor: colors.canvas }]}>
-      <View style={{ height: insets.top, backgroundColor: colors.mirrorStart }} />
-      <View style={styles.body}>{activeScreen(active)}</View>
-      <TabBar active={active} onSelect={setActive} />
+      <View style={styles.content}>
+        <RouteContent route={activeRoute(state)} onNavigate={onNavigate} onBack={onBack} />
+      </View>
+      <TabBar active={state.tab} onSelect={onSelectTab} />
     </View>
   );
 }
 
-export function App() {
+export interface AppProps {
+  /** Cold-start deep link, e.g. `fynx://discover/marketplace/seller-centre`. */
+  readonly initialUrl?: string;
+}
+
+/**
+ * Web preview and test host for the shell. The native binary uses the Expo
+ * Router tree in `app/`; both hosts drive the same navigator, screens and
+ * tokens, and the route-parity test keeps the two in step.
+ */
+export function App({ initialUrl }: AppProps = {}) {
+  const [state, setState] = useState<NavState>(() => {
+    if (initialUrl === undefined) {
+      return initialNavState;
+    }
+    return navigateToDeepLink(initialNavState, initialUrl) ?? initialNavState;
+  });
+
+  const handleSelectTab = useCallback((tab: TabKey) => {
+    setState((current) => navigate(current, tab));
+  }, []);
+
+  const handleNavigate = useCallback((route: RouteId) => {
+    setState((current) => navigate(current, route));
+  }, []);
+
+  const handleBack = useCallback(() => {
+    setState((current) => goBack(current) ?? current);
+  }, []);
+
   return (
     <ThemeProvider mode="light">
       <SafeAreaProvider>
-        <AppShell />
+        <AppShell
+          state={state}
+          onSelectTab={handleSelectTab}
+          onNavigate={handleNavigate}
+          onBack={handleBack}
+        />
       </SafeAreaProvider>
     </ThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  body: { flex: 1 },
+  root: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+  },
 });
