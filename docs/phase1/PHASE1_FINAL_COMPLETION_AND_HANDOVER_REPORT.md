@@ -3,7 +3,7 @@
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Delivery PR:** #19 — source `phase1/blueprint-review-reconciliation`, base `appjet` (see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Latest corrected PR head:** `a5229c80fa1e2431fde622841118d1171a9f02cc` — run `48482402643` (see §6 and §9)
+**Latest CI-validated PR head:** `a5229c80fa1e2431fde622841118d1171a9f02cc` — run `48482402643`. A later documentation-only evidence-pointer commit is `26478fb759920438b12eb7e9b18fa295faec6f8b`.
 **Prepared by:** Phase 1 Completion Lead (ChatGPT)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
@@ -164,7 +164,7 @@ table, and it survived a passing round-1 validation because no check compared th
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-The latest corrected exact-head PR validation is [run 48482402643](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643), **SUCCESS**, on PR head `aee3619431ed7242997104420fa7cd98c05501da`. Both jobs passed: governance validation and Chromium rendering. The governance validator passed **81 checks with 0 failures**; the preview job rendered **59/59 screens**, passed the connected-journey, gated-state, search, compact-width and browser-error assertions, and uploaded [artifact 16371170761 — 59 PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761). This is browser wireframe evidence, not native app/device acceptance.
+The latest full exact-head PR validation is [run 48482402643](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643), **SUCCESS**, on PR head `a5229c80fa1e2431fde622841118d1171a9f02cc`. The subsequent documentation-only commit `26478fb759920438b12eb7e9b18fa295faec6f8b` updates the handover, README, review pack and screenshot-artifact pointers; it does not change application code or validation scripts. Both jobs passed: governance validation and Chromium rendering. The governance validator passed **81 checks with 0 failures**; the preview job rendered **59/59 screens**, passed the connected-journey, gated-state, search, compact-width and browser-error assertions, and uploaded [artifact 16371170761 — 59 PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761). This is browser wireframe evidence, not native app/device acceptance.
 
 ---
 
@@ -222,7 +222,7 @@ documentation, and they cannot be closed by further writing.
 | Screenshot artifact | [Artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761) — 59 PNGs + manifest |
 | Merge/deployment | No merge to `main`; no production deployment; Phase 2 not authorised |
 
-The delivery is on source branch `phase1/blueprint-review-reconciliation` in draft PR #19 targeting `appjet`; it is not yet merged. The exact corrected PR head `aee3619431ed7242997104420fa7cd98c05501da` passed run 48482402643: both jobs successful, 81 governance checks and 59/59 browser wireframe renders. The base `appjet` head at PR creation was `e8ec7919efd5fabdda08e73d7a5101c3e835d790`.
+The delivery is on source branch `phase1/blueprint-review-reconciliation` in draft PR #19 targeting `appjet`; it is not yet merged. The exact CI-validated PR head `a5229c80fa1e2431fde622841118d1171a9f02cc` passed run 48482402643: both jobs successful, 81 governance checks and 59/59 browser wireframe renders. The base `appjet` head at PR creation was `e8ec7919efd5fabdda08e73d7a5101c3e835d790`.
 
 ## 10. Completion statement
 
