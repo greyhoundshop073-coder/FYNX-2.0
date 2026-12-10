@@ -238,9 +238,9 @@ rt_trace_rows = []
 for line in rt_trace_section.splitlines():
     if line.startswith("|"):
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if cells and re.fullmatch(r"\`RT-\d{3}\`", cells[0]):
+        if cells and re.fullmatch(r"`RT-\d{3}`", cells[0]):
             rt_trace_rows.append(cells)
-rt_trace_ids = [r[0].strip("\`") for r in rt_trace_rows]
+rt_trace_ids = [r[0].strip("`") for r in rt_trace_rows]
 rt_missing = sorted(rt_source_unique - set(rt_trace_ids))
 rt_extra = sorted(set(rt_trace_ids) - rt_source_unique)
 rt_duplicates = sorted({i for i in rt_trace_ids if rt_trace_ids.count(i) > 1})
@@ -276,7 +276,7 @@ check("route-acceptance-group-totals",
 
 feature_state_counts = {"SPECIFIED": 0, "BLOCKED": 0}
 for _, cells in trace_rows:
-    state = cells[8].upper() if len(cells) > 8 else ""
+    state = cells[8].strip("*` ").upper() if len(cells) > 8 else ""
     if state.startswith("SPECIFIED"):
         feature_state_counts["SPECIFIED"] += 1
     elif state.startswith("BLOCKED"):
@@ -292,8 +292,8 @@ for rid in route_ids:
 coverage_rows = rows_under_heading(trace_doc, r"^## 12\.")
 coverage_prefix_counts = {}
 for row in coverage_rows:
-    if row and re.fullmatch(r"\`[A-Z]{2,6}-\*\`", row[0]) and len(row) >= 2:
-        coverage_prefix_counts[row[0].strip("\`").replace("-*", "")] = int(re.sub(r"[^0-9]", "", row[1]) or 0)
+    if row and re.fullmatch(r"`[A-Z]{2,6}-\*`", row[0]) and len(row) >= 2:
+        coverage_prefix_counts[row[0].strip("`").replace("-*", "")] = int(re.sub(r"[^0-9]", "", row[1]) or 0)
 check("route-prefix-summary-matches-registry",
       coverage_prefix_counts == registry_prefix_counts,
       f"document={coverage_prefix_counts} registry={registry_prefix_counts}")
@@ -597,7 +597,7 @@ check("test-inventory-summary-reconciled",
       and "16 threat test groups" in p1_007_c
       and "38 route acceptance tests" in p1_007_c
       and "135 planned assurance groups" in p1_007_c
-      and "zero" in p1_007_c.lower(),
+      and "previous single **89-entry** aggregate was not traceable" in p1_007_c,
       "closure must separately state 81 feature, 16 threat and 38 route groups; no obsolete combined 89-entry total")
 check("product-runtime-tests-not-claimed-executed",
       "Product assertions executed remain **zero**" in p1_007_c
