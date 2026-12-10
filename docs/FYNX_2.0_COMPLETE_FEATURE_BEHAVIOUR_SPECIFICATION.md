@@ -344,13 +344,206 @@ Primary references reviewed for this draft (accessed 2026-12-10):
 - OpenAI API, Guardrails and approvals: https://developers.openai.com/api/docs/guides/agents/guardrails-approvals
 - Google Gemini Interactions API, security and access-control considerations: https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/developer-guide
 
-## 8. Next specification pass
 
-This v0.1 draft establishes cross-product behavior principles and the first domain behavior pass. The next pass must:
-1. Map every one of the 81 Feature Register IDs and all 143 canonical route IDs to a behavior contract or explicit not-applicable/deferred classification.
-2. Expand every CORE and GATED feature into individual action/state/acceptance tables, not just domain summaries.
-3. Reconcile all P1-002 feature specifications and P1-005 API/event/data contracts.
-4. Add a route-to-feature-to-test traceability matrix and a separate evidence ledger for Issue #23.
-5. Present unresolved choices and proposed defaults to the Project Owner before marking this document approved.
+---
 
-**No implementation authorization is implied by this draft.**
+## 9. Feature-by-feature behaviour contracts — complete 81-ID register
+
+Each row is a distinct behavior contract for an existing Feature Register ID. The route registry remains authoritative for exact paths, parentage, navigation and role gates. CORE/GATED/LATER placement is unchanged. These contracts specify behavior; they do not authorize implementation of GATED or LATER capabilities.
+
+### 9.1 Identity and profiles
+
+| ID / scope | Expected user behaviour | Authority, states and failure rules | Essential tests |
+|---|---|---|---|
+| ID-001 — registration, login, recovery | Welcome → sign up/sign in → verify → profile setup → Home. Offer configured identifiers and clear verification steps. Recovery returns access without revealing whether an account exists. | Server owns identity, credential policy, code expiry, rate limits and sessions. Show sent/cooldown/invalid/expired/locked/success states. Never log credentials or codes. | Duplicate account; expired/reused code; resend abuse; account enumeration; interrupted verification; recovery replay. |
+| ID-002 — personal/business profiles, verification, privacy | Create/edit personal profile; eligible user creates/links business identity; public profile/shop opens canonical destination. | Server enforces ownership, role, field visibility and verification tier. Failed edits retain input. Badge explains exactly what was checked. | Private profile link; unauthorized edit; revoked role; badge scope; contact privacy; duplicate business link. |
+| ID-003 — contact verification, devices, sessions, deletion | Security settings show verified contacts and active sessions. User revokes one/all devices, updates recovery methods and requests account deletion after reauthentication. | Revocation is immediate server-side. Deletion explains consequences, retention exceptions and active support/order dependencies. Step-up authentication for sensitive changes. | Revoked device reuse; logout all; lost recovery channel; deletion with open case; duplicate deletion; app-switcher privacy. |
+| ID-004 — profile media, bio, links, privacy, mode | Me hub shows own identity/content. Edit avatar, cover, bio, links and visibility. Switch personal/business context without changing account owner. | Validate media/links; preserve input on failure. Confirm switch if unsaved work exists. Every request rechecks active identity and capability. | Switch during upload; role revoked; private content via public profile; failed avatar upload; unsafe link. |
+
+### 9.2 Social, stories and communities
+
+| ID / scope | Expected user behaviour | Authority, states and failure rules | Essential tests |
+|---|---|---|---|
+| SOC-001 — feed, posts, media, comments, reactions, follows | Home feed; open canonical post; react/comment/follow/save/share; author edits/deletes within policy; viewer reports/hides. | Server owns feed cursor, audience and post state. Reversible reactions may be optimistic but roll back on rejection. Preserve scroll/drafts. | Duplicate reaction; failed update; deleted/private post; two-device conflict; cursor refresh; blocked author. |
+| SOC-002 — stories, groups, saves, sharing, discovery | Story rail opens viewer; saved content opens private saved area; group/story destinations obey release gates. | Expiry and audience are server-controlled. Expired/deleted content shows safe unavailable state. Saves are owner-private and reversible. | Expiry boundary; audience change; duplicate view; unsave offline; unauthorized deep link. |
+| SOC-003 — feed ranking, follows, relationships, profile activity | Following/discovery feed modes only as approved. Follow/unfollow and relationship requests show pending/accepted/declined/blocked. | Ranking defaults remain Owner-controlled. Server applies privacy/safety eligibility before ranking. Mutations idempotent and reversible. | Follow race; private-account request; blocked relationship; ranking reset; stale activity. |
+| SOC-004 — post detail, comments, mentions, hashtags, audience | Threaded comments/replies, reaction selector, mention/hashtag navigation and visible audience. | Server validates parent, mention visibility, author rights and moderation. Removed content does not leak through thread previews. | Reply to deleted parent; private mention; duplicate comment; block; moderation removal. |
+| SOC-005 — stories/status lifecycle (LATER) | Planned: story rail → viewer → next/previous; composer selects text/photo/video/approved voice, previews, sets audience and expiry, publishes. | LATER in R1. Server controls audience/expiry/viewer visibility. Draft/upload recoverable; cache cannot revive expired story. | Expiry; private audience; interrupted upload; viewer privacy; blocked viewer. |
+| SOC-006 — groups/communities (LATER) | Planned create/join flow explains public/private rules; group feed/chat share membership; owner/admin invites, approves, removes and moderates; member leaves/reports. | LATER in R1. Server authorizes membership and roles. Invite links expire/revoke and cannot bypass private approval. | Reused invite; removed member cached route; admin demotion; private group search leak; leave during send. |
+| SOC-007 — social safety controls | Post/profile menus distinguish hide, mute, restrict, block and report. Manage blocked/muted accounts in settings; undo reversible hides. | Server applies effects across feed, search, profile, comments, mentions and messaging. Report is private; no unsupported outcome/time promise. | Cross-surface block; mute vs block; unblock; report retry/dedupe; blocked direct link. |
+
+### 9.3 Marketplace and business
+
+| ID / scope | Expected user behaviour | Authority, states and failure rules | Essential tests |
+|---|---|---|---|
+| MKT-001 — Marketplace home, shelves, categories | Discover → prominent Marketplace → curated shelves/categories/shops/products. Home cards link to same canonical objects. | Catalogue owns eligibility, price, stock and sponsored labels. Empty/error shelf does not blank whole page. | Duplicate identity; stale price; hidden listing; empty category; sponsored label. |
+| MKT-002 — search, filters, sort, recommendations | Search Marketplace; category-aware filters/sort; optional location only with permission; active filters shown as removable chips. | Filter private/restricted/unavailable listings before ranking. Preserve query and cursor. No inferred precise location. | Filter reset; typo/no result; invalid cursor; location denied; unlisted item. |
+| MKT-003 — product detail, variants, stock, specs | Show media, title, price/currency, condition, stock, variants, specs, seller, fulfillment, returns and reviews. Variant selection updates dependent values. | Listing service is authoritative. Disable unavailable variants/actions. Order-time snapshot remains distinct from current listing. | Variant race; stock zero; listing edited while open; seller suspended; stale price. |
+| MKT-004 — shops, onboarding, seller verification | Seller setup collects required shop details and verification; public shopfront shows approved identity, catalogue, policies and contact path. | Verification tier/status is server-owned: pending, more-info, rejected, approved. KYC documents never public. | Incomplete onboarding; duplicate shop; revoked verification; staff access; document isolation. |
+| MKT-005 — wishlist, collections, recently viewed, compare, alerts | Save/unsave; organize private collections; clear recently viewed; compare selected products; configure/remove price alert only if supported. | Saved state syncs across devices. Alerts opt-in and deduplicated; do not promise unsupported monitoring. | Save conflict; deleted listing; incompatible compare; duplicate alert; clear history. |
+| MKT-006 — product-context messaging | Message Seller opens/reuses one conversation carrying canonical product context and current listing link. | Chat is not authority for price/stock/order. Stale/unlisted context is labelled and links to current record. | Reuse existing thread; stale card; seller blocked; nonparticipant link; listing removed. |
+| MKT-007 — cart, checkout, payment (GATED) | Add/remove/change quantity; review seller grouping, availability, fulfillment and total. Checkout remains visibly unavailable until gates open. | Cart is not order/payment. Revalidate price/stock/fees before checkout. No live provider call or payment-success UI before legal/provider and Owner approval. | Stock race; price change; cart restore; disabled checkout bypass; duplicate submit; currency mismatch. |
+| MKT-008 — fulfillment, tracking, returns, refunds, disputes (GATED financial actions) | Order detail separates preparation, dispatch/pickup, handover, buyer receipt/inspection and support/dispute. | Delivery claim is not buyer receipt. Dispute pauses conflicting completion/release. Refund movement remains gated. Never invent deadlines. | False delivery claim; pickup evidence; dispute; role loss; reordered event; return eligibility. |
+| MKT-009 — reviews, Seller Centre, inventory, promotions, analytics | Eligible buyer submits review once. Seller Centre prioritizes orders needing action, listings, stock and support; promotions/analytics only when enabled. | Review eligibility server-checked; seller cannot review own listing or erase valid review. Stock changes audited; reserved differs from available. | Duplicate review; stock race; unauthorized staff; disabled promotions; analytics privacy. |
+| MKT-010 — canonical product identity | Every card/tag/post/search/chat/notification/order/review resolves to one listing identity. | Canonical ID and immutable order snapshot prevent divergence. Merge/repair is privileged and audited. | Same item across surfaces; duplicate import; merge; historical snapshot. |
+| MKT-011 — campaign advertising (LATER) | Future campaign flow: create → creative review → approved audience/budget/duration → run/pause/cancel → metrics. Sponsored label appears on every surface. | LATER. No campaign before creative, billing/store and targeting policy gates. Sensitive targeting prohibited. | Unapproved creative; budget race; pause propagation; missing ad label; prohibited targeting. |
+| MKT-012 — fee breakdown/order fee snapshot (GATED) | Before gated checkout, buyer/seller see itemized fee/tax/delivery and exact accepted version. | Fee payer/rate unresolved; do not assume. Approved order stores immutable fee snapshot; changed total requires renewed acceptance. | Fee version change; rounding; partial refund; currency mismatch; seller net. |
+| MKT-013 — protected order/escrow lifecycle (GATED) | Design-only state model may be documented; no custody/release control active. Future buyer sees milestones/dispute; seller sees fulfillment duties. | DEC-020 controls. No custody/escrow/release of funds without written legal/provider approval and Owner authorization. Dispute freezes release. | Gated endpoint attempt; illegal transition; dispute/release race; duplicate event. |
+| MKT-014 — delivery/pickup handover and inspection | Seller selects approved delivery/pickup arrangement; both sides see method and evidence requirements. Buyer explicitly confirms actual receipt/condition. | Seller cannot self-confirm buyer receipt. Inspection duration/auto-completion remains open. Evidence is access-controlled and retained by policy. | Seller self-confirm; wrong recipient; pickup code replay; unresolved deadline; evidence upload failure. |
+| MKT-015 — inventory reservation/concurrency | When order flow is enabled, available/reserved/sold are distinct; reservation expires/cancels once under policy. | Server transaction/locking is authoritative; client never decrements stock. R1 catalogue must not imply reservation when checkout is gated. | Two buyers last item; duplicate reservation; delayed expiry; cancellation replay; concurrent edit. |
+| MKT-016 — provider webhook/reconciliation (GATED) | Admin/support sees verification/reconciliation state; user sees pending/verified/failed only from authoritative status. | Signed webhook, idempotency, amount/currency/reference/owner checks; reconcile out-of-order events. No live provider transactions now. | Invalid signature; duplicate/reordered webhook; amount mismatch; timeout; replay. |
+| BIZ-001 — business identity, staff, settings | Owner edits shop identity/contact/settings and invites staff with scoped roles; public shopfront reflects approved fields. | Owner/staff capabilities distinct; invite expires/revokes; contact visibility enforced. | Expired invite; role downgrade; owner transfer; private contact leak; concurrent edits. |
+| BIZ-002 — seller operations/support | Seller Centre guides listing, inventory, order action, shop health and support. Non-seller sees onboarding, not empty dashboard. | Seller capability checked per API action; suspension/read-only explains access. Payment controls remain gated. | Suspension mid-session; staff payout attempt; listing moderation; support authorization. |
+
+### 9.4 Messaging and notifications
+
+| ID / scope | Expected user behaviour | Authority, states and failure rules | Essential tests |
+|---|---|---|---|
+| MSG-001 — one-to-one/group chat, requests, attachments, voice notes | Inbox → conversation; composer sends text and approved attachment/voice types. Unknown senders enter requests where policy requires. | Server message IDs/sequence authoritative; offline items visibly unsent. Group capability follows LATER disposition. | Send timeout; duplicate send; offline queue; request accept/decline; permission denied. |
+| MSG-002 — delivery/read, retries, reconnect, search | Show sending/sent/delivered/read/failed only when confirmed. Reconnect fills sequence gaps; search is participant-authorized. | Deduplicate by client operation ID; reconcile unknown sends before retry. Receipts obey privacy settings. | Recipient offline; receipts disabled; gap fill; reordered events; membership revoke. |
+| MSG-003 — voice/video calling (LATER) | No live call affordance in R1. Future call shows permission preflight, ringing/connecting/active/reconnecting/ended/failed, participant and controls. | LATER; provider, abuse, consent, battery/data and privacy review required. Never show fake call UI. | Permission denied; incoming call interrupts playback; network handover; block/report. |
+| MSG-004 — requests, inbox filters, media, voice notes | Filter inbox without losing position. Contextual picker; voice note has timer, cancel, preview, progress and retry. | Media scoped to participants; resumable/cancellable upload. Unknown sender preview does not leak read/presence. | Filter restore; revoked access; microphone denied; interrupted upload; oversized media. |
+| MSG-005 — group membership/roles/controls (LATER) | Future group details: members, roles, invite, mute, pin, search, report, leave. | LATER and depends on SOC-006. Role change invalidates permissions immediately; retention follows policy. | Removed member cache; invite replay; admin demotion; leave while sending; private media leak. |
+| MSG-006 — edit/delete, replies, reactions, forwarding, presence/receipts | Message menu offers only allowed actions; edited/deleted/forwarded state clear; reply anchors to source; presence follows privacy settings. | Server owns edit window, delete scope and receipt events. Forwarding rechecks source visibility. | Edit expiry; delete race; forward private content; receipt opt-out; stale typing event. |
+| NTF-001 — notifications/device routing | Register device after contextual permission; manage devices/categories. In-app centre works when push denied. | Push is best-effort, not source of truth. Tokens scoped to account/device, rotated/revoked on logout. | Permission denied; token rotation; logout; duplicate push; multi-device. |
+| NTF-002 — notification centre/unread/deep links | Group meaningful events, filters and quiet controls. Tap opens exact authorized destination and returns to notification context. | Server deduplicates/read state; payload carries opaque reference, not sensitive body. Deleted/private target shows safe unavailable state. | Duplicate event; read race; expired target; cold-start link; quiet hours. |
+| NTF-003 — notification event types | Social/chat/market/order/wallet/security/AI event templates have priority, dedupe key and canonical target. Security alerts separate from optional engagement. | Emit after authoritative change; prevent loops and sensitive lock-screen previews. Wallet notices informational while movement gated. | Duplicate job; stale order event; wrong recipient; security suppression; expired auth. |
+
+### 9.5 Search, AI and creation
+
+| ID / scope | Expected user behaviour | Authority, states and failure rules | Essential tests |
+|---|---|---|---|
+| SRCH-001 — universal search | One entry searches permitted people, posts, shops, products and categories; result opens canonical destination. | Permission filtering before snippets/ranking; private, clearable history; no cross-tenant leakage. | Private result leak; deleted item; timeout; clear history; canonical route. |
+| SRCH-002 — entity search | Type filters select people/posts/groups/products/shops/categories; cards show correct identity/metadata. | Index may lag, but detail rechecks access/existence. Groups are LATER; no false R1 results. | Stale index after block; hidden shop; group filter; duplicate entity; empty results. |
+| SRCH-003 — suggestions, recents, filters, ranking, typo handling | Suggestions appear after deliberate input; dismiss/clear recents; filters; empty state offers refinements. | Cancel stale requests; avoid sensitive query logging; suggestions never disclose private entities. | Fast typing race; typo; empty result; history opt-out; malicious query. |
+| AI-001 — Assistant/history/attachments | Open Assistant from approved global/contextual entry; ask, attach allowed context and resume history. Distinguish sourced facts from generated advice. | Context is user/task-scoped. History/attachments follow deletion/retention controls. Provider outage preserves prompt and offers safe fallback. | Cross-user retrieval; deleted history; unsupported attachment; timeout; unsupported language. |
+| AI-002 — contextual writing/captions/descriptions | From composer/listing, request draft; preview/edit/regenerate/discard. Nothing publishes automatically. | AI output is untrusted draft; user explicitly publishes. Protect personal data/IP and label where required. | Prompt injection; fabricated product facts; cancel; publish without approval; language quality. |
+| AI-003 — shopping/seller assistant (LATER) | Future assistant compares authorized catalogue and answers seller workflow questions with links to current records. | LATER; read-only first. Never invent stock/shipping/ratings. Mutation needs separate confirmation and authorization. | Stale stock; private seller data; fabricated comparison; cross-shop access; tool injection. |
+| AI-004 — voice, AI search/recommendations (LATER) | Future voice is user-triggered and visibly recording; AI search returns typed results and refinement controls. | LATER. No always-on listening; microphone contextual; transcript use disclosed; personalization opt-out. | Mic denied; noisy transcript; wrong locale; accidental recording; injection. |
+| AI-005 — AI Studio/history/privacy/usage/safety | Bounded approved editing tools; select input → preview proposal → accept/discard. History, privacy, usage and safety controls visible. | No image/video generation unless separately approved. Server enforces tool allowlist, quota and cost limits. | Unsafe output; quota; history delete; input rights; cost limit; tool escalation. |
+| CRT-001 — composer/camera/gallery/drafts entry | Create tab opens one canonical Create Studio/sheet; Post or Marketplace listing → capture/import → preview/edit → details → explicit publish/save. | No parallel composer. Save draft before destructive navigation; request permission only at point of use. | Entry from all tabs; close with draft; denied permission; repeated tap; restart restore. |
+| CRT-002 — camera/gallery permissions/photo editing | User chooses camera/gallery; crop/rotate/text preview before commit; original retained where allowed. | Use system picker where possible; permission denial gives settings guidance and alternative. | Limited photos; one-time permission; rotate metadata; low storage; edit cancel. |
+| CRT-003 — video capture/upload/edit | Capture/import, trim, choose thumbnail, captions, preview and upload with progress/resume. | Validate codec/duration/size; transcode distinct from publish; data-saver quality change disclosed. | Unsupported codec; background interruption; chunk retry; thumbnail failure; caption accessibility. |
+| CRT-004 — media library/reuse/transcode/storage | Reuse only authorized existing media; show upload/transcode/thumbnail/ready/failed. Delete/replace follows reference counts and retention. | DB references and object lifecycle stay consistent. Never delete shared media still referenced; orphan cleanup delayed/audited. | Reuse permissions; orphan cleanup; transcode failure; account deletion; shared media reference. |
+
+### 9.6 Wallet, safety, administration and platform operations
+
+| ID / scope | Expected user behaviour | Authority, states and failure rules | Essential tests |
+|---|---|---|---|
+| WAL-001 — Wallet home, ledger, receipts | Me → Wallet shows approved informational history/receipts; entry opens detail and receipt if supported. | Immutable authoritative ledger; distinguish pending/posted/reversed/failed. No movement implied. | Duplicate event; receipt authorization; stale balance; pending vs posted; retention. |
+| WAL-002 — internal transfers/limits/risk (GATED) | No active transfer control in R1. Future flow previews recipient, amount, fee and limit before confirmation. | GATED; provider/legal/Owner approval. Server checks recipient, risk, limits and idempotency. | Gated endpoint bypass; recipient mismatch; duplicate transfer; limit race; risk hold. |
+| WAL-003 — external funding/payouts/disputes/reconciliation (GATED) | No funding/withdrawal/payout control active. Future status clearly pending/failed/confirmed after provider verification. | GATED; no funds movement until approved. Unknown outcome remains pending pending reconciliation. | Provider timeout; duplicate webhook; payout reversal; KYC expiry; mismatch. |
+| WAL-004 — onboarding, balance, currency, transaction detail/statements | If informational Wallet enabled, explain eligibility/source, show currency and transaction details; export only if supported/authorized. | Currency is explicit, not inferred from locale. Stale balance marked; no cross-account statement leakage. | Currency mismatch; stale cache; export access; identity switch; zero balance. |
+| WAL-005 — deposits, withdrawals, transfers, bill pay, limits/fees (GATED) | All controls unavailable until approved; explain inactive capability without collecting payment credentials. | GATED; no live API/funds. Server flags and audit enforce disabled state; terms/limits/fees approved before activation. | Deep link; feature-flag bypass; stale config; unsupported country; disabled provider. |
+| WAL-006 — payment status, reversals, fraud, disputes/support (GATED) | Detail distinguishes pending/confirmed/failed/reversed/review/disputed and provides case/support route. | GATED for financial activity. Status from ledger/provider reconciliation, never client redirect. | Redirect spoof; reversal; duplicate event; dispute freeze; support authorization. |
+| SAF-001 — report, block, appeal, moderation | Report content/account/message/listing with category and optional evidence; block controls consistent; eligible decisions expose appeal. | Private deduplicated case; receipt is not takedown promise. Moderation and appeal authority separated. | Retry; malicious evidence; block propagation; late appeal; moderator conflict. |
+| SAF-002 — complaints, evidence, queues, enforcement/escalation | User sees case reference, evidence request, status, next action and closure/appeal. Staff queue prioritizes severity/policy. | Evidence least-privilege; retention/legal hold; staff actions reason-coded and immutable audit. | Upload failure; duplicate case; unauthorized staff; missed escalation; appeal chain. |
+| SAF-003 — spam, rate limits, device risk/account protection | Clear security alerts and recovery guidance; abusive actions rate-limited with retry guidance. | Risk signals protected from attackers. False positives have recovery/support path; no indefinite lock without review policy. | OTP abuse; spam burst; device change; false positive; recovery attack. |
+| ADM-001 — admin console, roles, audit | Staff enter separate admin shell after authorization; see only permitted queues/actions. | Server-enforced scoped RBAC, revocable sessions, access/action audit. No shared superuser client role. | Role escalation; revoked token; missing audit; direct API access; minimization. |
+| ADM-002 — user/profile/seller/listing/order moderation | Staff inspect case-relevant record, apply approved moderation, request info or escalate; user sees understandable outcome. | Mask sensitive data by default; no bypass of financial gates. Record actor/reason/time/evidence. | Wrong-target moderation; staff overreach; payout attempt; appeal; audit completeness. |
+| ADM-003 — announcements/support/staff approvals | Staff draft, preview and publish scoped service notices; handle support cases; restricted actions require second approval. | Versioned audience scope; no impersonation. Separation of duties enforced where required. | Wrong audience; duplicate send; unapproved publish; self-approval; audit gap. |
+| ADM-004 — private Project Owner console | Owner-only dashboard summarizes platform, users, sellers, marketplace, orders, AI and operations; gated finance is informational only. | Owner authority distinct from staff; step-up auth and access logs. Metrics show freshness/definitions; tile is not an action. | Staff denied; stale metric; step-up; sensitive export; gated action. |
+| ADM-005 — owner authority, delegated RBAC, privileged approval | Owner grants/revokes narrow staff capabilities, reviews approvals and inspects immutable access/action history. | Only Owner can grant; step-up for privilege changes; staff cannot self-grant or grant Owner authority. | Privilege escalation; owner recovery; self-grant; approval replay; audit tamper. |
+| GLO-001 — locale, language, currency, timezone | Settings choose language/region/timezone; format dates/numbers; show currency code where ambiguous. Language does not silently change legal/account country or price currency. | Locale is preference; server stores canonical values/timestamps. | Locale change; timezone edge; NGN format; language fallback; currency mismatch. |
+| GLO-002 — multilingual, region, RTL readiness | English baseline; Hausa, Igbo and Yorùbá staged. View original and machine translation where offered; long strings and future RTL supported. | Translation quality labelled/reviewed; legal/financial copy requires approved translation. Stage order remains Owner decision. | Diacritics; long strings; mixed language; fallback; RTL; translation error. |
+| REL-001 — weak network/offline/retry/degradation | Safe cached reads with freshness; resumable uploads; drafts persist. Each action says queued, not sent, pending or confirmed. | Classify cacheable/queueable/online-only. Never queue money movement, destructive action or public publish without approved protocol. | Offline launch; reconnect storm; duplicate retry; stale cache; app kill upload; conflict. |
+| OBS-001 — logs, metrics, traces, crash and health | Dashboards show service health/correlated traces; support diagnoses failures without message contents/secrets. | Structured redacted logs, correlation IDs, bounded retention and access audit. Health/readiness truthful. | Secret/PII scan; trace correlation; DB-down readiness; retention expiry. |
+| OBS-002 — crash/performance/alerting/incident audit | Capture crashes, startup/render/API latency and incidents; alerts have owner, severity and runbook. | Sampling/privacy filters; deduplicated alerts; incident actions recorded. | Offline crash upload; alert storm; missing owner; PII breadcrumb; closure evidence. |
+| PAY-001 — provider abstraction, authorization, signed webhooks, settlement (GATED) | No provider payment live. Future adapter presents consistent status with provider reference/receipt. | GATED. Verify signature, amount, currency, merchant, reference and idempotency server-side. Redirect is not proof. | Invalid signature; duplicate webhook; amount mismatch; wrong account; replay; outage. |
+| PAY-002 — refunds, chargebacks, reversals, payouts, audit (GATED) | No refund/payout live. Future case shows amount, reason, status and next action after approval. | GATED. Immutable ledger; reversal is a new event, never deletion of history. | Partial refund; chargeback after payout; duplicate reversal; reconciliation drift; unauthorized export. |
+| CMP-001 — policy register/jurisdiction | User sees current applicable policy and version; staff tracks jurisdiction, owner and review date. | Policy applicability is explicit by country/storefront; stale acceptance triggers re-acceptance. | Version change; wrong jurisdiction; expired policy; acceptance audit. |
+| CMP-002 — consent, data inventory, deletion/retention | Settings explain data purposes and allow applicable access/export/deletion requests and consent changes. | Purpose/version/time recorded; deletion orchestrated across systems/processors/backups subject to legal holds. | Withdrawal; partial deletion; processor failure; legal hold; duplicate request. |
+| CMP-003 — UGC moderation/child-safety/prohibited content | Users can report/block; policy explains prohibited content and safety escalation. | Age and child-safety gates are server-enforced; specialist escalation and evidence access restricted. | Underage access; prohibited content; urgent report; escalation failure; evidence privacy. |
+| CMP-004 — seller verification/restricted goods/terms/takedown | Seller accepts terms; listing category and restricted goods checked; takedown reason and appeal visible. | Marketplace policy engine enforces country/category eligibility; verification and takedown audited. | Prohibited listing; region restriction; seller appeal; repeated relisting; false badge. |
+| CMP-005 — billing classification/provider/KYC/AML (GATED) | No financial capability enabled until store/provider/regulatory classification is approved. | GATED. Provider written approval, jurisdiction and compliance controls required; no real funds. | Gated route; unsupported store SKU; KYC expiry; provider rejection; audit. |
+| CMP-006 — AI governance/provider/data consent | AI entry explains provider/data use; user controls history/attachments and confirms consequential actions. | Model/tool registry, consent, least privilege, safety evaluation and audit; model text never grants authority. | Provider change; prompt injection; data disclosure; confirmation bypass; retention. |
+| CMP-007 — SDK/API/vendor governance | No user-facing screen required; staff/engineering maintain provider inventory, scopes, terms, DPA, SBOM and review status. | New SDK/provider blocked until privacy/security/terms/cost/exit review and Owner approval where required. | Unreviewed dependency; permission drift; expired DPA; SBOM gap; deletion test. |
+| CMP-008 — incidents, breach/support/regulator requests | Support and staff can open incident/case, record severity, owner, containment, communications and closure. | Restricted access, retention, legal review and documented notification decisions. | Incident escalation; missed deadline; unauthorized disclosure; closure without evidence. |
+| CMP-009 — accessibility | Core journeys work with screen reader, text scaling, contrast, reduced motion, keyboard/switch and captions. | Accessibility is a release gate, not optional polish; status never conveyed by color alone. | VoiceOver/TalkBack; 200% text; focus order; reduced motion; contrast; captions. |
+| CMP-010 — copyright/IP/media licensing | Upload flow confirms rights; report/takedown and counter-notice route exists; licensed assets tracked. | Music/catalogue features remain disabled without rights. Preserve notice/evidence and repeat-infringer policy as legally approved. | Copyright report; counter-notice; unlicensed music; asset provenance; takedown propagation. |
+
+### 9.7 Release integrity
+
+The 81 rows above preserve the authoritative release composition: **62 CORE / 12 GATED / 7 LATER**. Stories (SOC-005), groups (SOC-006), group messaging (MSG-005), conventional calls (MSG-003), advertising (MKT-011), shopping assistant (AI-003) and AI voice/search/recommendations (AI-004) remain LATER. Checkout, custody, refunds, transfers, funding and payouts remain GATED. Wallet history is distinct from money movement. Money Planner remains excluded as a capability. A route existing does not make its feature live.
+
+## 10. Route and screen coverage audit
+
+### 10.1 Route-count discrepancy — must be reconciled
+
+A machine-assisted count of distinct route-ID rows in the current P1-003 Route Registry on this branch returned **181 IDs**, not the **143** repeated in earlier planning/report text. The 181 IDs span AUTH, HOME, DISC, MKT, CRT, MSG, ME, BUS, GLO, SHR, ADM and RT families. This is a real source discrepancy, not a count to silently normalize.
+
+Until reconciled, P1-003 remains authoritative for route identity. Do not delete, renumber or merge IDs to force 143. The owner of P1-003 must determine whether entries are canonical routes, aliases, state-only records, operational routes or retired IDs and update the registry's count definition.
+
+### 10.2 First-pass route-family to behavior crosswalk
+
+- AUTH-* → ID-001/003, ID-002, CMP-001/009: welcome, account creation, verification, recovery, profile setup, policy, re-acceptance, MFA and age gate.
+- HOME-* → SOC-001–007: feed, post, comments, stories, saved content and groups. LATER surfaces stay disabled/hidden in R1.
+- DISC-* → SRCH-001–003, SOC-003/004: Discover, universal search/results, trends, people, short video and creator discovery.
+- MKT-* → MKT-001–016, SRCH-002/003: Marketplace, category, product, search, shop, reviews, wishlist, compare, cart, checkout, orders and dispute. GATED routes show safe disabled state.
+- CRT-* → CRT-001–004 and MKT-004/009: Create sheet, composer, camera, editor, drafts, listing, inventory, shop creation and verification.
+- MSG-* → MSG-001–006, MKT-006, SOC-006: inbox, conversation, details, media, requests, new message, groups, search and product context. Group routes follow LATER disposition.
+- ME-* → ID-002/004, WAL-001–006, AI-001/005, notifications, safety and support: profile, businesses, identity switch, wallet, AI history, orders, settings, privacy, security, language, accessibility and appeals.
+- BUS-* → BIZ-001/002, MKT-009, CMP-004: Seller Centre, shop settings, listings, inventory, orders, staff and seller support.
+- GLO-* → SRCH-001, AI-001, NTF-001–003, sharing, settings and global overlays. Each overlay returns to its exact origin.
+- SHR-* → public share landing for product/shop/profile/content; re-check authorization and redirect to canonical authenticated destination; never expose private content.
+- ADM-* → ADM-001–005, SAF-002/003, CMP-001–008 and OBS-001/002: staff admin and private Owner Admin with separate authorization.
+- RT-* → REL-001, OBS-001/002 and cross-cutting compliance/operations. Confirm each operational route's owning feature in the final matrix; do not treat it as a consumer tab.
+
+### 10.3 Route-level acceptance
+
+Every route ID must prove: canonical identity; authentication/role/object authorization before rendering; every declared entry origin; correct Back/close and state restoration; loading/populated/empty/stale/offline/permission-denied/unavailable/retry states as applicable; malformed/deleted/private/revoked target safety; accessibility/localization; privacy-minimized analytics; and server-side release disposition. A hidden button is not a security gate.
+
+## 11. Source reconciliation and outstanding evidence
+
+### 11.1 Sources checked on this branch
+
+- FYNX_FEATURE_REGISTER.md — 81 feature IDs.
+- phase1/P1-001-RELEASE-SCOPE-MATRIX.md — 62 CORE / 12 GATED / 7 LATER.
+- phase1/P1-003-ROUTE-REGISTRY.md — route paths, parent, auth, role and feature mapping.
+- FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md — screen references and user journeys.
+- FYNX_UI_NAVIGATION_INTERACTION_RULES.md and FYNX_DESIGN_SYSTEM.md — five-tab, Create and mirror-glass rules.
+- FYNX_MARKETPLACE_PRODUCT_EXPERIENCE.md — buyer/seller and marketplace positioning.
+- FYNX_SECURITY_PRIVACY_AI_RULES.md and FYNX_COMPLIANCE_AND_PLATFORM_RULES.md — security/privacy/legal boundaries.
+
+### 11.2 P1-002 specification audit
+
+P1-003 declares dependency on seven P1-002 specification files, but targeted repository searches in this pass did not identify those files by their P1-002 naming. This is not proof that equivalent specifications do not exist; they may be grouped under different paths or embedded in the Master/Connected Product documents. The seven exact paths must be recovered from P1-002 task/PR evidence and each compared with the 81 contracts above. P1-002 is not marked reconciled until that comparison is complete.
+
+### 11.3 P1-005 API/event/data-contract audit
+
+This pass has not yet established a complete inventory of the P1-005 contract artifacts. This document therefore defines observable behavior and authority boundaries, not invented endpoint names or payload schemas. No endpoint, event, field, table or enum is approved solely because it appears here. The next pass must fetch the actual P1-005 artifacts and map each behavior mutation/read to approved API/event/data contracts and contract-test references. Mismatches must be recorded, not guessed around.
+
+## 12. Cross-feature test matrix
+
+| Test family | Required scenario | Expected result |
+|---|---|---|
+| Happy path | Valid user performs action with correct role/network | One authoritative transition and clear confirmation |
+| Validation | Missing, malformed, out-of-range or stale input | Inline explanation; no unintended partial mutation |
+| Authorization | Wrong user/role/tenant, revoked session, private object | Server rejects; no sensitive data in UI/logs |
+| Offline | Interrupted before/after server acceptance | Distinguish not submitted, pending and confirmed; no duplicate |
+| Retry/idempotency | Double tap, timeout, restart, repeated event | One logical operation; status reconciliation |
+| Concurrency | Two actors modify stock/profile/membership/state | Deterministic conflict; authoritative state preserved |
+| Privacy | Private/deleted/blocked/expired object via cache/search/notification/share/AI | No leakage; safe unavailable/permission state |
+| Accessibility | Screen reader, keyboard/switch, large text, contrast, reduced motion | Essential actions operable and understandable |
+| Localization | English, Hausa, Igbo, Yorùbá; long strings/diacritics/currency/date/time | No clipping or meaning loss; approved legal/financial translation |
+| Performance | Cold start, scroll, media decode, search, chat history, poor network | Agreed budgets; bounded preload and memory |
+| Observability | Failure and sensitive action | Correlation/audit without secrets or content leakage |
+| Release gate | GATED/LATER route invoked directly or with stale config | Server disposition enforced; no gated action executes |
+
+## 13. Owner decisions — recommendations are not approvals
+
+Feed ranking/defaults; Create/ Home shortcut reconciliation (DEC-034); seller verification tiers; inspection duration/auto-completion (DEC-033); fees (DEC-036); conventional calls (DEC-037); advertising (DEC-038); launch market/currency; messaging encryption/key recovery/backups; AI provider/data/retention/Studio scope; Wallet/payment activation (DEC-020); and Hausa/Igbo/Yorùbá rollout order remain open where the governing decision log says so. No recommendation in this document closes them.
+
+## 14. Completion status
+
+- [x] One behavior contract for each of the 81 Feature Register IDs.
+- [x] Preserve 62 CORE / 12 GATED / 7 LATER and capability exclusions.
+- [x] Product-wide action, state, privacy, offline, retry and navigation rules.
+- [x] First-pass crosswalk for all route families in P1-003.
+- [ ] Enumerate all 181 route IDs into route-to-feature-to-test matrix; reconcile conflict with 143.
+- [ ] Identify and inspect all seven exact P1-002 artifacts.
+- [ ] Inspect complete P1-005 API/event/data contracts and map behavior to approved schemas.
+- [ ] Resolve source contradictions and update decision log only where authorized.
+- [ ] Project Owner review of proposed defaults/open decisions.
+
+**Status remains DRAFT / INCOMPLETE pending the unchecked reconciliation items.** This is a substantive 81-feature behavior specification, not a claim that route/API contracts are fully reconciled and not implementation authorization.
