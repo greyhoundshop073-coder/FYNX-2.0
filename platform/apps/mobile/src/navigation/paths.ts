@@ -52,6 +52,17 @@ export function ancestorsOf(route: StackRouteId): readonly RouteId[] {
 }
 
 /**
+ * The tab a stack destination belongs to. Marketplace and Seller Centre both
+ * resolve to Discover, which is what the tab bar highlights while they are open
+ * — the structure stays visible instead of the shell pretending Marketplace is
+ * a sixth top-level destination.
+ */
+export function tabAncestorOf(route: StackRouteId): TabKey {
+  const parent = parentOf[route];
+  return isTabRoute(parent) ? parent : tabAncestorOf(parent);
+}
+
+/**
  * Where Back goes when the navigation stack is empty. A tab falls back to Home
  * so Back from a tab is never a dead end, and Home itself reports `null` so the
  * host can exit or hand back to the platform.
