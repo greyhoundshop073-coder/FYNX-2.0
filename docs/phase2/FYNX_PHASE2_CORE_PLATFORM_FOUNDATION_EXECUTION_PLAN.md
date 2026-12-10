@@ -108,6 +108,8 @@ This authorization does not approve live checkout, custody/escrow, wallet fundin
 
 ## 7. Reuse-first infrastructure gate — mandatory before implementation/provisioning (DEC-045)
 
+**Current inventory:** [`FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md`](FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md). The first read-only audit is recorded there. P2-000 remains PARTIAL until the database endpoint mapping, Cloudflare R2 bucket/usage/billing, active media-provider selector and provider credential/configuration checks are safely verified. Do not proceed to provisioning or migrations while these items remain unresolved.
+
 The Owner's clarification controls this execution plan. The existing FYNX 2.0 architecture is a logical target, not authorization to duplicate any service already owned or used by old FYNX.
 
 ### Old FYNX capabilities already identified from repository evidence
@@ -140,3 +142,9 @@ Create a Phase 2 infrastructure reuse inventory with each resource's provider, e
 No implementation step may provision or activate a new paid provider/resource until the inventory demonstrates a genuine gap, records reuse/adaptation alternatives and expected cost, and the Project Owner explicitly approves it. The worker may be a separate process on existing Railway capacity. Redis remains optional. PostgreSQL is the database technology; Neon is the existing managed database service, not an additional database to purchase. Cloudflare and Neon Object Storage are alternative media-storage choices, not two stores to activate by default.
 
 This gate does not cancel Phase 2 authorization. It changes the execution order: **audit existing resources first, then reuse/adapt, then implement the approved foundation.** No new paid provisioning is authorized by DEC-044.
+
+
+### FYNX-P2-000 — Existing-resource audit (precondition)
+- **Status:** PARTIAL — repository, Railway and Neon inventory recorded; Cloudflare-side and safe active-provider mapping remain open.
+- **Evidence:** `docs/phase2/FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md`.
+- **Next:** resolve only the outstanding verification items listed in that inventory. Preserve all current resources and staged changes. No deletion, provisioning, migration, secret rotation or deployment is authorized by this audit.
