@@ -6,6 +6,17 @@
  * `/health/ready` (PostgreSQL readiness) endpoints and classifies every outcome
  * into exactly one state: `ok`, `error` or `offline`. It never throws, so a
  * screen can always render an honest state instead of crashing.
+ *
+ * Contract: the backend wraps every success payload in the documented envelope
+ *
+ *     { "data": { ... }, "meta": { "requestId": "...", "apiVersion": "1" } }
+ *
+ * (see `platform/apps/backend/src/platform/http/response.envelope.ts`) and every
+ * failure in `{ "error": { "code", "message", "requestId" } }`. This client
+ * unwraps and validates that envelope. Reading health fields from the response
+ * root is what previously broke the live mobile → API → PostgreSQL round trip,
+ * so a root-shaped payload is rejected with an explicit reason instead of being
+ * silently accepted.
  */
 export type HealthPhase = 'idle' | 'loading' | 'ok' | 'error' | 'offline';
 
@@ -19,6 +30,10 @@ export interface HealthSnapshot {
   readonly readinessLatencyMs: number;
   readonly databaseLatencyMs: number;
   readonly databaseServerVersion: string | null;
+  /** `meta.apiVersion` echoed by the API, so a contract drift is visible. */
+  readonly apiVersion: string;
+  /** `meta.requestId` of the liveness response, for log correlation. */
+  readonly requestId: string | null;
 }
 
 export interface HealthFailure {
@@ -42,6 +57,8 @@ export interface FetchHealthOptions {
 export const DEFAULT_API_BASE_URL = 'http://localhost:3000/api/v1';
 export const apiBaseUrlEnvVar = 'EXPO_PUBLIC_API_BASE_URL';
 export const DEFAULT_TIMEOUT_MS = 4000;
+/** The only API version this client understands; `meta.apiVersion` must match. */
+export const EXPECTED_API_VERSION = '1';
 
 function readEnvValue(): string | undefined {
   const scope = globalThis as {
@@ -141,6 +158,76 @@ function failure(
   return { phase, message, baseUrl, checkedAt };
 }
 
+interface SuccessEnvelope {
+  readonly data: Record<string, unknown>;
+  readonly apiVersion: string;
+  readonly requestId: string | null;
+}
+
+type UnwrappedEnvelope =
+  | { readonly ok: true; readonly envelope: SuccessEnvelope }
+  | { readonly ok: false; readonly reason: string };
+
+/**
+ * Validate the documented `{ data, meta }` envelope. The failure reasons name
+ * the rejected field only; they never echo response bodies or credentials.
+ */
+export function unwrapSuccessEnvelope(body: unknown): UnwrappedEnvelope {
+  const root = asRecord(body);
+  if (root === null) {
+    return { ok: false, reason: 'the response body is not a JSON object' };
+  }
+  if (!('data' in root)) {
+    return {
+      ok: false,
+      reason: 'the response has no "data" field; the API returns { data, meta }',
+    };
+  }
+  const data = asRecord(root.data);
+  if (data === null) {
+    return { ok: false, reason: 'the "data" field is not an object' };
+  }
+  const meta = asRecord(root.meta);
+  if (meta === null) {
+    return { ok: false, reason: 'the response has no "meta" object' };
+  }
+  const apiVersion = readString(meta.apiVersion);
+  if (apiVersion === null) {
+    return { ok: false, reason: 'the "meta.apiVersion" field is missing' };
+  }
+  if (apiVersion !== EXPECTED_API_VERSION) {
+    return {
+      ok: false,
+      reason: `the API version is "${apiVersion}", expected "${EXPECTED_API_VERSION}"`,
+    };
+  }
+  return {
+    ok: true,
+    envelope: { data, apiVersion, requestId: readString(meta.requestId) },
+  };
+}
+
+interface ApiErrorBody {
+  readonly code: string | null;
+  readonly message: string | null;
+}
+
+/** Read `{ error: { code, message } }` so a failure can be reported precisely. */
+export function readErrorEnvelope(body: unknown): ApiErrorBody {
+  const error = asRecord(asRecord(body)?.error);
+  return { code: readString(error?.code), message: readString(error?.message) };
+}
+
+function describeHttpFailure(status: number, body: unknown): string {
+  const { code, message } = readErrorEnvelope(body);
+  const parts = [`HTTP ${status}`];
+  if (code !== null) {
+    parts.push(code);
+  }
+  const suffix = parts.join(', ');
+  return message === null ? `(${suffix})` : `(${suffix}: ${message})`;
+}
+
 /**
  * Perform the round trip: liveness, then PostgreSQL readiness. Readiness is part
  * of the check because an API that answers while its database is down is not a
@@ -176,17 +263,33 @@ export async function checkBackendHealth(options: FetchHealthOptions = {}): Prom
   if (!liveness.ok) {
     return failure(
       'error',
-      `The API answered ${liveness.status} at /health.`,
+      `The API answered ${describeHttpFailure(liveness.status, liveness.body)} at /health.`,
       baseUrl,
       checkedAt,
     );
   }
 
-  const livenessBody = asRecord(liveness.body);
-  const service = readString(livenessBody?.service);
-  const uptimeSeconds = readNumber(livenessBody?.uptimeSeconds);
-  if (livenessBody?.status !== 'ok' || service === null || uptimeSeconds === null) {
-    return failure('error', 'The /health response did not match the API contract.', baseUrl, checkedAt);
+  const livenessEnvelope = unwrapSuccessEnvelope(liveness.body);
+  if (!livenessEnvelope.ok) {
+    return failure(
+      'error',
+      `The /health response did not match the API contract: ${livenessEnvelope.reason}.`,
+      baseUrl,
+      checkedAt,
+    );
+  }
+
+  const livenessData = livenessEnvelope.envelope.data;
+  const service = readString(livenessData.service);
+  const uptimeSeconds = readNumber(livenessData.uptimeSeconds);
+  if (livenessData.status !== 'ok' || service === null || uptimeSeconds === null) {
+    return failure(
+      'error',
+      'The /health response did not match the API contract: "data" must contain ' +
+        'status "ok", a service name and uptimeSeconds.',
+      baseUrl,
+      checkedAt,
+    );
   }
 
   const readinessStartedAt = now();
@@ -209,19 +312,31 @@ export async function checkBackendHealth(options: FetchHealthOptions = {}): Prom
   if (!readiness.ok) {
     return failure(
       'error',
-      `The API is reachable but PostgreSQL is not ready (HTTP ${readiness.status}).`,
+      `The API is reachable but PostgreSQL is not ready ` +
+        `${describeHttpFailure(readiness.status, readiness.body)}.`,
       baseUrl,
       checkedAt,
     );
   }
 
-  const readinessBody = asRecord(readiness.body);
-  const database = asRecord(asRecord(readinessBody?.checks)?.database);
-  const databaseLatencyMs = readNumber(database?.latencyMs);
-  if (readinessBody?.status !== 'ready' || database?.ok !== true || databaseLatencyMs === null) {
+  const readinessEnvelope = unwrapSuccessEnvelope(readiness.body);
+  if (!readinessEnvelope.ok) {
     return failure(
       'error',
-      'The /health/ready response did not match the API contract.',
+      `The /health/ready response did not match the API contract: ${readinessEnvelope.reason}.`,
+      baseUrl,
+      checkedAt,
+    );
+  }
+
+  const readinessData = readinessEnvelope.envelope.data;
+  const database = asRecord(asRecord(readinessData.checks)?.database);
+  const databaseLatencyMs = readNumber(database?.latencyMs);
+  if (readinessData.status !== 'ready' || database?.ok !== true || databaseLatencyMs === null) {
+    return failure(
+      'error',
+      'The /health/ready response did not match the API contract: "data" must contain ' +
+        'status "ready" and checks.database with ok true and latencyMs.',
       baseUrl,
       checkedAt,
     );
@@ -238,6 +353,8 @@ export async function checkBackendHealth(options: FetchHealthOptions = {}): Prom
       readinessLatencyMs,
       databaseLatencyMs,
       databaseServerVersion: readString(database?.serverVersion),
+      apiVersion: livenessEnvelope.envelope.apiVersion,
+      requestId: livenessEnvelope.envelope.requestId,
     },
   };
 }
