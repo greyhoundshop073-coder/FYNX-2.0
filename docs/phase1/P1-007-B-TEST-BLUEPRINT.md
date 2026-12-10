@@ -149,7 +149,7 @@ Nine layers. Each has a purpose, a boundary, and a reason it cannot be replaced 
 
 Examples: `MSG-001-03`, `SEC-T03-b`, `CMP-003-05`.
 
-- The prefix is the Feature Register ID or the threat ID, so a test always names the thing it proves.
+- Feature and threat tests use their Feature Register or threat ID as the prefix. Route tests use `RT-NNN` and point to one or more canonical routes and features in P1-007-A §12.1.
 - The number is stable once allocated; a deleted test leaves a gap rather than renumbering.
 - The letter suffix marks a variant of the same assertion under different conditions (e.g. `SEC-T03-b` is the
   order IDOR variant of `SEC-T03-a`).
@@ -159,6 +159,21 @@ from P1-003. Total specified Phase 1 product-acceptance assertions exceed 430. E
 Phase 1 acceptance suite: **0**. The separate Phase 0 POC test results are not included in this count.
 
 ---
+
+### 4.1 Route acceptance test IDs (`RT-NNN`)
+
+Route acceptance tests are a separate stable test namespace because they prove navigation, routing, authorization at entry points, stack state and restoration across multiple feature IDs. Their source of truth is `P1-003-ROUTE-REGISTRY.md` §11; the route-by-route trace is in `P1-007-A` §12.1.
+
+| Group | IDs | Coverage | Current state |
+|---|---|---|---|
+| Registry integrity | `RT-001`–`RT-006` | Registry reachability, canonical destinations, ID stability, route metadata, deep-link parity and link privacy | **6 NOT RUN** |
+| Back and stack | `RT-010`–`RT-020` | Parent Back, tab roots/stacks, overlays, discard confirmation, checkout completion, predictive/iOS Back, depth | **11 NOT RUN** |
+| Deep links and authorization | `RT-030`–`RT-039` | Auth target return, deleted/private targets, conversation membership, block hiding, gates, expiry, stale content, notification routing and payload privacy | **10 NOT RUN** |
+| Restoration | `RT-050`–`RT-055` | Composer/listing drafts, financial cache, tab roots, conversation read boundary and Marketplace filters | **6 NOT RUN** |
+| Identity and gates | `RT-060`–`RT-064` | Seller/personal context, in-flight mutation ownership, disabled gate states, seller onboarding and duplicate route pushes | **5 NOT RUN** |
+| **Total** | **38 stable IDs** | Each ID has exact route scope, linked feature/control, pass condition and accountable owner in `P1-007-A` §12.1 | **38 NOT RUN** |
+
+These entries are specified acceptance tests, not executed results. Phase 1 CI validates the blueprint only. `NOT RUN` is the correct state until the corresponding Phase 2 route implementation and test environment are available.
 
 ## 5. Environments
 
@@ -262,6 +277,7 @@ recommendation to the Project Lead, not a self-granted authorization.
 5. Evidence requirements listed, including the honest statement that no manual device or screen-reader
    verification has occurred. ✅
 6. Eight release gates that block shipping on failure. ✅
+9. All 38 route-acceptance tests have stable IDs, route scopes, pass conditions, ownership and `NOT RUN` status recorded in P1-007-A §12.1. ✅
 7. Phase 2 entry criteria stated as a recommendation, with the workflow approval (OD-57) recorded as the Lead's
    decision. ✅
 8. No Phase 1 product-acceptance test claimed as executed. Total specified assertions > 430; Phase 1
