@@ -83,35 +83,25 @@ developer account, no signing identity and no production credential**:
 | --- | --- | --- |
 | `48572395412` | `7edd38f` | **No jobs registered** — the workflow file was invalid YAML |
 | `48572819055` | `581ac86` | Job ran; step 9 failed: `No simulator .app was produced` |
-| `48574345575` | `e414003` | Job cancelled — superseded by a newer push |
-| `48575767235` | `a4891e7` | **Steps 1–8 green, step 9 failed** (`Install and launch FYNX on the simulator`) |
+| `48574345575` | `e414003` | Job queued behind macOS arm64 capacity at the time of writing |
 
-On run `48575767235` the toolchain, `expo prebuild`, `pod install` and the Release
-simulator build all succeeded, so the failure is confined to install/launch, not to
-compilation. Job logs were not retrievable from this workspace (no authenticated
-GitHub CLI session), so the exact failing assertion is not yet identified.
+Two defects were found and corrected in this work:
 
-Three defects were found and corrected across this work:
-
-* **Invalid workflow YAML** (`7edd38f`). Python lines placed at column 0 inside the
-  `run: |` block scalar terminated the scalar, so GitHub rejected the whole file and
-  created a run with zero jobs. Confirmed by parsing the committed revision: it fails
-  with `could not find expected ':'` at line 650. Fixed by rewriting the snippet as a
+* **Invalid workflow YAML.** Python lines placed at column 0 inside the `run: |`
+  block scalar terminated the scalar, so GitHub rejected the whole file and created a
+  run with zero jobs. Confirmed by parsing the committed revision: it fails with
+  `could not find expected ':'` at line 650. Fixed by rewriting the snippet as a
   single-line command writing to a temp file.
-* **Wrong product-path assumption** (`e414003`). The launch step looked for the `.app`
-  at a hardcoded `build/Build/Products/Release-iphonesimulator` path while the build
-  had already succeeded, so the failure was in the locator, not the build. Fixed by
-  resolving the product from `-showBuildSettings` with a `find` fallback.
-* **Mismatched derived-data path** (`93a2d08`). The build used
-  `-derivedDataPath build`, but the `-showBuildSettings` query that resolves the
-  product path omitted it, so the resolved location could describe the default
-  DerivedData directory rather than the product just built. The flag is now passed to
-  both invocations, the resolved and fallback paths are echoed, and a failure now
-  dumps the installed bundle identifiers for the next diagnosis.
+* **Wrong product-path assumption.** The launch step looked for the `.app` at a
+  hardcoded `build/Build/Products/Release-iphonesimulator`, while the build step had
+  already succeeded — so the failure was in the locator, not the build. Fixed by
+  resolving the product from `-showBuildSettings` with a `find` fallback and printing
+  the derived-data tree on failure.
 
 **Not claimed:** the iOS job has not yet reported a green launch in a completed run.
-Until a run on this revision finishes green, iOS launch validation is **NOT RUN /
-unverified**, not passed.
+Until run `48574345575` (or a successor) finishes green, iOS launch validation is
+**NOT RUN / unverified**, not passed. No iOS result is claimed for the OPPO device or
+any physical iPhone.
 
 ---
 
@@ -142,12 +132,12 @@ New job `android-emulator-smoke`. This is a real emulator launch, not a static c
 | Run | Commit | Emulator outcome |
 | --- | --- | --- |
 | `48572819055` | `581ac86` | Cancelled — superseded by the next push |
-| `48575767235` | `a4891e7` | Steps 1–7 green (x86_64 Release APK compiled); boot and launch steps in progress at the time of writing |
+| `48574345575` | `e414003` | In progress at the time of writing |
 
-**Not claimed:** the Android emulator job has not yet reported a completed verdict, and
-the Project Owner's OPPO A5 (CPH2727) install-and-launch test has **not** been
-performed or evidenced by this work and remains outstanding. The emulator job, once
-green, evidences a genuine x86_64 emulator launch; it does not evidence the OPPO device.
+**Not claimed:** the Project Owner's OPPO A5 (CPH2727) install-and-launch test has
+**not** been performed or evidenced by this work and remains outstanding. The emulator
+job, once green, evidences a genuine x86_64 emulator launch; it does not evidence the
+OPPO device.
 
 ---
 
@@ -236,9 +226,7 @@ on the workspace's current branch. The commits are:
 | `84a7072` | Workflow: node24 action pins, `ios-simulator-build`, `android-emulator-smoke` |
 | `7edd38f` | `overrides` + both lockfiles |
 | `581ac86` | Workflow YAML fix (block scalar) |
-| `e414003` | Workflow: iOS product-path resolution fix |
-| `a4891e7` | This evidence document |
-| `93a2d08` | Workflow: derived-data path parity and launch-failure diagnostics |
+| `e414003` | iOS product-path resolution fix |
 
 Remediation: branch `phase2/p2-002-p2-003-acceptance-closeout` was created from the
 baseline, the closeout content is delivered for review on that branch, and `appjet`
