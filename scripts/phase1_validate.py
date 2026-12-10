@@ -206,7 +206,7 @@ bad_trace_routes = []
 owner_mismatches = []
 for fid, cells in trace_rows:
     route_cell = cells[3]
-    refs = re.findall(r"([A-Z]{2,6})-(d{3})(?:..(d{3}))?", route_cell)
+    refs = re.findall(r"\b([A-Z]{2,6})-(\d{3})(?:\.\.(\d{3}))?\b", route_cell)
     for prefix, first, last in refs:
         lo, hi = int(first), int(last or first)
         for n in range(lo, hi + 1):
@@ -219,6 +219,92 @@ check("traceability-route-refs-resolve", not bad_trace_routes,
       f"invalid canonical route references={bad_trace_routes[:5] or 'none'}")
 check("traceability-route-ownership-agrees", not owner_mismatches,
       f"feature/route owner mismatches={owner_mismatches[:5] or 'none'}")
+
+
+# Route-acceptance tests are a separate first-class inventory (RT-NNN).
+rt_start = routes_doc.find("## 11. Route acceptance tests")
+rt_end = routes_doc.find("## 12.", rt_start + 1) if rt_start >= 0 else -1
+rt_source_section = routes_doc[rt_start:rt_end] if rt_start >= 0 and rt_end > rt_start else ""
+rt_source_ids = re.findall(r"^\|\s*\`(RT-\d{3})\`", rt_source_section, re.M)
+rt_source_unique = set(rt_source_ids)
+check("route-acceptance-source-count",
+      len(rt_source_ids) == 38 and len(rt_source_unique) == 38,
+      f"P1-003 §11 has {len(rt_source_ids)} rows / {len(rt_source_unique)} unique RT IDs (expected 38)")
+
+rt_trace_start = trace_doc.find("### 12.1 Route acceptance test traceability")
+rt_trace_end = trace_doc.find("## 13.", rt_trace_start + 1) if rt_trace_start >= 0 else -1
+rt_trace_section = trace_doc[rt_trace_start:rt_trace_end] if rt_trace_start >= 0 and rt_trace_end > rt_trace_start else ""
+rt_trace_rows = []
+for line in rt_trace_section.splitlines():
+    if line.startswith("|"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and re.fullmatch(r"\`RT-\d{3}\`", cells[0]):
+            rt_trace_rows.append(cells)
+rt_trace_ids = [r[0].strip("\`") for r in rt_trace_rows]
+rt_missing = sorted(rt_source_unique - set(rt_trace_ids))
+rt_extra = sorted(set(rt_trace_ids) - rt_source_unique)
+rt_duplicates = sorted({i for i in rt_trace_ids if rt_trace_ids.count(i) > 1})
+check("route-acceptance-traceability-complete",
+      len(rt_trace_rows) == 38 and set(rt_trace_ids) == rt_source_unique and not rt_duplicates,
+      f"trace rows={len(rt_trace_rows)} missing={rt_missing or 'none'} extra={rt_extra or 'none'} duplicates={rt_duplicates or 'none'}")
+rt_bad_rows = [
+    r[0] for r in rt_trace_rows
+    if len(r) != 7 or any(not r[i] for i in (1, 2, 3, 4, 5, 6))
+    or "NOT RUN" not in r[5] or r[6] != "Project Lead"
+]
+check("route-acceptance-rows-complete-and-not-run",
+      not rt_bad_rows,
+      f"38 rows require scope, feature/control, assertion, pass condition, NOT RUN and owner; incomplete={rt_bad_rows[:5] or 'none'}")
+
+blueprint_doc = read(P1 / "P1-007-B-TEST-BLUEPRINT.md")
+rt_inventory = re.search(r"^\*\*Exact route test ID inventory:\*\*\s*(.+)$", blueprint_doc, re.M)
+rt_blue_ids = re.findall(r"RT-\d{3}", rt_inventory.group(1)) if rt_inventory else []
+check("route-acceptance-blueprint-index-complete",
+      len(rt_blue_ids) == 38 and len(set(rt_blue_ids)) == 38 and set(rt_blue_ids) == rt_source_unique,
+      f"blueprint inventory={len(rt_blue_ids)} IDs; missing={sorted(rt_source_unique-set(rt_blue_ids)) or 'none'}")
+
+rt_group_counts = {
+    "registry": sum(1 for i in rt_source_unique if 1 <= int(i[-3:]) <= 6),
+    "back-stack": sum(1 for i in rt_source_unique if 10 <= int(i[-3:]) <= 20),
+    "deeplink": sum(1 for i in rt_source_unique if 30 <= int(i[-3:]) <= 39),
+    "restoration": sum(1 for i in rt_source_unique if 50 <= int(i[-3:]) <= 55),
+    "identity-gates": sum(1 for i in rt_source_unique if 60 <= int(i[-3:]) <= 64),
+}
+check("route-acceptance-group-totals",
+      rt_group_counts == {"registry": 6, "back-stack": 11, "deeplink": 10, "restoration": 6, "identity-gates": 5},
+      f"{rt_group_counts} (expected 6/11/10/6/5)")
+
+feature_state_counts = {"SPECIFIED": 0, "BLOCKED": 0}
+for _, cells in trace_rows:
+    state = cells[8].upper() if len(cells) > 8 else ""
+    if state.startswith("SPECIFIED"):
+        feature_state_counts["SPECIFIED"] += 1
+    elif state.startswith("BLOCKED"):
+        feature_state_counts["BLOCKED"] += 1
+check("feature-test-group-state-counts",
+      len(trace_rows) == 81 and feature_state_counts == {"SPECIFIED": 52, "BLOCKED": 29},
+      f"feature rows={len(trace_rows)} {feature_state_counts} (expected 81 / 52 specified / 29 blocked)")
+
+registry_prefix_counts: dict[str, int] = {}
+for rid in route_ids:
+    prefix = rid.split("-")[0]
+    registry_prefix_counts[prefix] = registry_prefix_counts.get(prefix, 0) + 1
+coverage_rows = rows_under_heading(trace_doc, r"^## 12\.")
+coverage_prefix_counts = {}
+for row in coverage_rows:
+    if row and re.fullmatch(r"\`[A-Z]{2,6}-\*\`", row[0]) and len(row) >= 2:
+        coverage_prefix_counts[row[0].strip("\`").replace("-*", "")] = int(re.sub(r"[^0-9]", "", row[1]) or 0)
+check("route-prefix-summary-matches-registry",
+      coverage_prefix_counts == registry_prefix_counts,
+      f"document={coverage_prefix_counts} registry={registry_prefix_counts}")
+
+threat_section = trace_doc[trace_doc.find("## 13. Threat coverage"):]
+threat_ids = set(re.findall(r"\bSEC-T\d{2}\b", threat_section))
+check("threat-test-groups-traced",
+      len(threat_ids) == 16,
+      f"{len(threat_ids)} unique threat test groups (expected 16)")
+
+
 
 
 # --------------------------------------------------------------- 6. ADR integrity
@@ -504,25 +590,22 @@ check("mobile-lab-evidence-not-denied",
       "Appendix B must acknowledge Expo/Flutter task labs and retain native/device gaps")
 
 
-# ------------------------------------- 14. declared totals agree with source data
-state_counts: dict[str, int] = {}
-for r in rows_under_heading(read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md"), r"^## *3\."):
-    label = r[0].strip("* ").upper() if r else ""
-    if label in {"EXECUTED", "SPECIFIED", "BLOCKED", "NOT RUN", "WAIVED"} and len(r) > 1:
-        state_counts[label] = int(re.sub(r"[^0-9]", "", r[1]) or 0)
-test_total = sum(state_counts.values())
-check("test-entry-total", test_total == 89, f"{state_counts} = {test_total} (declared 89)")
-check("document-checks-executed-product-tests-not-run",
-      state_counts.get("EXECUTED") == 3 and state_counts.get("NOT RUN") == 0
-      and state_counts.get("WAIVED") == 0
-      and "zero product/runtime acceptance assertions have executed" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md").lower(),
-      f"document-level EXECUTED={state_counts.get('EXECUTED')} NOT RUN={state_counts.get('NOT RUN')} WAIVED={state_counts.get('WAIVED')}")
-check("test-total-stated",
-      "89" in read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md") and "89 test" in final,
-      "P1-007-C and the handover must state the 89-test total")
+# ------------------------------------- 14. assurance inventories are measured separately
+p1_007_c = read(P1 / "P1-007-C-TRACEABILITY-CLOSURE.md")
+check("test-inventory-summary-reconciled",
+      "81 feature test groups" in p1_007_c
+      and "16 threat test groups" in p1_007_c
+      and "38 route acceptance tests" in p1_007_c
+      and "135 planned assurance groups" in p1_007_c
+      and "zero" in p1_007_c.lower(),
+      "closure must separately state 81 feature, 16 threat and 38 route groups; no obsolete combined 89-entry total")
+check("product-runtime-tests-not-claimed-executed",
+      "Product assertions executed remain **zero**" in p1_007_c
+      and "38 NOT RUN" in p1_007_c,
+      "product acceptance remains unexecuted; route suite remains NOT RUN")
+
 threats = set(re.findall(r"\bT-\d{2}\b", read(P1 / "P1-006-A-THREAT-MODEL-AND-DATA.md")))
 check("threat-count", len(threats) == 16, f"{len(threats)} threats (expected 16)")
-
 # ------------------------- 15. every commit SHA cited by the handover must exist
 try:
     import subprocess
