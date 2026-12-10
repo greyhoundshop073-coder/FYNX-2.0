@@ -72,7 +72,7 @@ The browser run in §5 clicks these controls in a real Chromium session and asse
 
 **UI.** `src/hooks/useHealthCheck.ts` models `idle → loading → ok | offline | error`, runs once on mount and exposes `retry`. `src/components/ConnectionCard.tsx` renders the outcome with a text badge (`Not checked`, `Checking`, `Live`, `Offline`, `Error`) plus latency, database latency and uptime when live, so the state is legible without colour. An action appears only when it would do something.
 
-**Server.** The Phase 2 backend (`platform/apps/api`) serves `GET /api/v1/health` and `GET /api/v1/health/ready`; readiness runs a real `SELECT 1` against PostgreSQL through the pool, so `ok` cannot be returned by a process that cannot reach its database.
+**Server.** The Phase 2 backend (`platform/apps/backend`) serves `GET /api/v1/health` and `GET /api/v1/health/ready`; readiness runs a real `SELECT 1` against PostgreSQL through the pool, so `ok` cannot be returned by a process that cannot reach its database.
 
 **Tests.**
 
@@ -178,6 +178,53 @@ What this means for the requirement:
 4. **Exact-head CI status for the final commits.** The workflow change is included in this branch, but the run for the final head SHA must be read on GitHub; this document does not claim a green run for a commit that has not been pushed at the time of writing.
 5. **`eas.json` / `app.json` schema validation against a live EAS account.** Config is schema-shaped but was not validated by `eas build`, which needs an authenticated Expo account.
 
-## 10. Next
+## 10. Consolidated remediation (P2-002 + P2-003) — envelope contract, route-tree tests, native build gate
+
+This section supersedes the earlier statements above that this work was outstanding. Every claim below is tied to a file or a command that was actually run.
+
+### 10.1 The response-envelope defect, and its proper fix
+
+The live round trip was red because the two sides disagreed about the wire shape. `ResponseEnvelopeInterceptor` wraps every successful body as `{ data, meta: { requestId, apiVersion } }`, and errors as `{ error: { code, message, requestId } }`. The mobile client read `status`, `service` and `uptimeSeconds` from the response root, so a healthy API still classified as a contract failure.
+
+The client was corrected rather than the server, because the envelope is the documented platform contract that every future endpoint uses; weakening it to satisfy one caller would have removed the guarantee for all of them.
+
+- `platform/apps/mobile/src/api/health.ts` now exports `EXPECTED_API_VERSION`, `unwrapSuccessEnvelope` and `readErrorEnvelope`, and validates: a `data` object, a `meta` object, a present `apiVersion` equal to `1`, and a `status` inside the documented union. A root-shaped payload is rejected with an explicit reason instead of being coerced.
+- `HealthSnapshot` gained `apiVersion` and `requestId`, so the screen can show which contract revision answered.
+
+Regression coverage (`platform/apps/mobile/test/health.test.ts`, 18 tests): enveloped success; **root-shaped payload rejected** (the exact CI failure); missing or non-object `data`; missing `meta`/`apiVersion`; wrong `apiVersion`; error envelope on liveness; malformed readiness data; PostgreSQL-not-ready 503; unreachable API; timeout; non-JSON body; and the guarantee that the client never throws.
+
+### 10.2 Route tree, tabs, Marketplace, Seller Centre and back behaviour
+
+`platform/apps/mobile/test/route-tree.test.ts` reads the shipped `app/` tree and `app.json` from disk at test time rather than asserting against source strings, so a moved route fails the suite:
+
+- exactly five tab files — `home`, `discover`, `create`, `messages`, `me` — and their order comes from `@fynx/design-tokens`, not a hard-coded list;
+- Marketplace exists only as `app/discover/marketplace/index.tsx`; there is no top-level or tab-level Marketplace route;
+- Seller Centre exists only as `app/discover/marketplace/seller-centre/index.tsx`;
+- the root layout mounts a `Stack` and does **not** mount a `Tabs`; the tab group supplies its own layout;
+- `scheme: "fynx"`, `android.package`/`ios.bundleIdentifier` = `com.fynx.app`, the `expo-router` plugin, the `expo-dev-client` dependency and the `--dev-client` start scripts;
+- Back from Marketplace returns to whichever of the five tabs launched it, and Seller Centre unwinds to Marketplace before returning to that tab.
+
+These are structural runtime checks of the shipped tree. They are **not** a device build and are not presented as one.
+
+### 10.3 Native Android build — what is executable, and where
+
+A native compile cannot run in this workspace: the sandbox refuses Android SDK installation (`native_build_unsupported`; AppJet executes web builds only), and there is no preinstalled SDK. Rather than substitute the browser preview, the native compile is defined as a reproducible CI gate in `.github/workflows/fynx-foundation.yml`:
+
+- `expo-native-config` — runs `npx expo config --type prebuild --json`, validates `scheme`, `android.package` and the `expo-router` plugin with Node, then runs `npx expo prebuild --platform android --no-install --clean` and asserts `android/app/build.gradle`, `android/gradlew` and an `applicationId` were generated.
+- `android-native-build` — reports the runner's JDK/SDK, generates the native project, runs `./gradlew --no-daemon assembleDebug`, asserts the APK exists and contains `AndroidManifest.xml`, and uploads it as `fynx-android-debug-<sha>`.
+
+Both jobs use only the action pins already present in the workflow (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`) plus the SDK and JDK preinstalled on `ubuntu-latest`. No new third-party action, no EAS, no paid provisioning. The compile result is authoritative only once the run for the delivered SHA is read on GitHub; it is not claimed here.
+
+### 10.4 Backend foundation
+
+`npm run typecheck && npm run build && npm test` in `platform/apps/backend` passes 43 tests across the unit and integration projects, including the transaction-rollback/outbox integration suite, the outbox dispatcher, environment validation and module-boundary rules. Health and readiness are exercised through the real Nest application, which maps `GET /api/health` and `GET /api/health/ready` under API version 1.
+
+### 10.5 What is still not proven
+
+- The Android APK has not been compiled in this workspace (platform limitation above); its evidence is the CI job, pending a run on the delivered SHA.
+- No PostgreSQL server exists in this sandbox (client binaries only), so the live mobile→backend→PostgreSQL round trip and the migration path execute in the `mobile-backend-roundtrip` CI job against `postgres:17`, not locally.
+- Physical-device behaviour on the OPPO A5 CPH2727 is unverified.
+
+## 11. Next
 
 P2-004 is not started. P2-002 and P2-003 remain PARTIAL until the Project Lead reviews this remediation on GitHub and confirms each acceptance requirement.
