@@ -291,10 +291,17 @@ jobs:
           echo "Native Android project generated from the Expo Router tree."
 
   android-native-build:
-    # Requirement 2: a reproducible Android debug compile with a real native
-    # toolchain. Uses the Android SDK and JDK preinstalled on the runner, so no
-    # paid EAS provisioning and no unpinned third-party action is required.
-    name: Compile the Android debug APK
+    # Requirement 2 plus the P2-002 build-delivery correction: a reproducible,
+    # standalone Android compile with a real native toolchain. Uses the Android
+    # SDK and JDK preinstalled on the runner, so no paid EAS provisioning and no
+    # unpinned third-party action is required.
+    #
+    # This builds a RELEASE APK on purpose. A debug build of a React Native app
+    # ships no JavaScript and loads it from Metro, and a dev-client build opens
+    # the Expo launcher, so neither can start FYNX on its own. assembleRelease
+    # embeds assets/index.android.bundle, and the prebuild template signs release
+    # with the debug keystore, which makes the artifact directly installable.
+    name: Compile the standalone Android preview APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -321,25 +328,59 @@ jobs:
         working-directory: platform/apps/mobile
         run: npx expo prebuild --platform android --no-install --clean
 
-      - name: Compile the debug APK
+      - name: Compile the standalone release APK
         working-directory: platform/apps/mobile/android
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+        # arm64-v8a covers the OPPO A5 (CPH2727) test target and armeabi-v7a keeps
+        # the artifact usable on 32-bit hardware; skipping the x86 ABIs halves the
+        # native compile without affecting real devices.
+        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
 
-      - name: Verify the APK artifact
+      - name: Verify the APK is standalone and launches the app directly
         working-directory: platform/apps/mobile
         run: |
-          apk=android/app/build/outputs/apk/debug/app-debug.apk
-          test -f "$apk" || { echo "No debug APK was produced" >&2; exit 1; }
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$apk" || { echo "No release APK was produced" >&2; exit 1; }
           ls -l "$apk"
           unzip -l "$apk" | grep -q 'AndroidManifest.xml' || { echo "APK has no manifest" >&2; exit 1; }
-          echo "Debug APK compiled and contains a manifest."
 
-      - name: Upload the debug APK
+          # 1. The launcher must be FYNX's own activity, never the Expo dev launcher.
+          manifest=android/app/src/main/AndroidManifest.xml
+          grep -q 'android.intent.action.MAIN' "$manifest" || { echo "Manifest declares no launcher intent" >&2; exit 1; }
+          grep -q '\.MainActivity' "$manifest" || { echo "Manifest does not launch .MainActivity" >&2; exit 1; }
+          if grep -qi 'devlauncher\|dev-client' "$manifest"; then
+            echo "Manifest still declares an Expo development launcher" >&2; exit 1
+          fi
+
+          # 2. No development client may be linked into the app at all.
+          if grep -q '"expo-dev-client"' package.json; then
+            echo "expo-dev-client is still a dependency" >&2; exit 1
+          fi
+          if unzip -l "$apk" | grep -qi 'devlauncher'; then
+            echo "APK contains Expo dev launcher classes" >&2; exit 1
+          fi
+
+          # 3. JavaScript must be bundled inside the APK, otherwise the app would
+          #    need Metro running before it could start.
+          unzip -l "$apk" | grep -q 'assets/index.android.bundle' || { echo "APK has no embedded JS bundle" >&2; exit 1; }
+          unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/index.android.bundle"
+
+          # 4. That bundle must be the FYNX shell and not a placeholder.
+          for marker in "Connect. Discover. Trade." "Seller Centre" "Discover"; do
+            grep -aq "$marker" "$RUNNER_TEMP/index.android.bundle" \
+              || { echo "Embedded bundle does not contain: $marker" >&2; exit 1; }
+          done
+
+          # 5. It must be signed, or it cannot be installed on the device.
+          unzip -l "$apk" | grep -Eq 'META-INF/[^/]+\.(RSA|SF|DSA)' || { echo "APK is not signed" >&2; exit 1; }
+          echo "Release APK is standalone, signed and bundles the FYNX shell."
+
+      - name: Upload the standalone preview APK
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: fynx-android-debug-${{ github.sha }}
-          path: platform/apps/mobile/android/app/build/outputs/apk/debug/*.apk
+          name: fynx-android-preview-${{ github.sha }}
+          path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
           retention-days: 14
 
