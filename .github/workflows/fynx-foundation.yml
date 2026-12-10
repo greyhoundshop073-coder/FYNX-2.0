@@ -241,6 +241,108 @@ jobs:
           npm test
           npm run preview:build
 
+  expo-native-config:
+    # Requirement 2: the Expo configuration must resolve and the native project
+    # must actually generate. This is a JS-only gate (no SDK install, no EAS),
+    # so it stays cheap, and the compile itself runs in android-native-build.
+    name: Resolve Expo config and generate the native Android project
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Install the client shell
+        working-directory: platform/apps/mobile
+        run: npm ci --no-audit --no-fund
+
+      - name: Resolve the Expo configuration for prebuild
+        working-directory: platform/apps/mobile
+        run: |
+          npx expo config --type prebuild --json > "$RUNNER_TEMP/expo-config.json"
+          node -e '
+            const config = require(process.env.RUNNER_TEMP + "/expo-config.json");
+            const problems = [];
+            if (config.scheme !== "fynx") problems.push(`scheme is ${config.scheme}, expected fynx`);
+            if (!config.android?.package) problems.push("android.package is missing");
+            if (!config.plugins?.includes("expo-router")) problems.push("expo-router plugin is missing");
+            if (problems.length) {
+              console.error(problems.join("\n"));
+              process.exit(1);
+            }
+            console.log(`Expo config resolved: scheme=${config.scheme} android=${config.android.package} sdk=${config.sdkVersion}`);
+          '
+
+      - name: Generate the native Android project
+        working-directory: platform/apps/mobile
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Verify the generated native project
+        working-directory: platform/apps/mobile
+        run: |
+          test -f android/app/build.gradle || { echo "android/app/build.gradle was not generated" >&2; exit 1; }
+          test -f android/gradlew || { echo "gradlew was not generated" >&2; exit 1; }
+          grep -q 'applicationId' android/app/build.gradle || { echo "applicationId missing" >&2; exit 1; }
+          echo "Native Android project generated from the Expo Router tree."
+
+  android-native-build:
+    # Requirement 2: a reproducible Android debug compile with a real native
+    # toolchain. Uses the Android SDK and JDK preinstalled on the runner, so no
+    # paid EAS provisioning and no unpinned third-party action is required.
+    name: Compile the Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Report the native toolchain
+        run: |
+          java -version
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          ls "${ANDROID_HOME}/platforms" 2>/dev/null | tail -3
+          ls "${ANDROID_HOME}/build-tools" 2>/dev/null | tail -3
+
+      - name: Install the client shell
+        working-directory: platform/apps/mobile
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate the native Android project
+        working-directory: platform/apps/mobile
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Compile the debug APK
+        working-directory: platform/apps/mobile/android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify the APK artifact
+        working-directory: platform/apps/mobile
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$apk" || { echo "No debug APK was produced" >&2; exit 1; }
+          ls -l "$apk"
+          unzip -l "$apk" | grep -q 'AndroidManifest.xml' || { echo "APK has no manifest" >&2; exit 1; }
+          echo "Debug APK compiled and contains a manifest."
+
+      - name: Upload the debug APK
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fynx-android-debug-${{ github.sha }}
+          path: platform/apps/mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
   mobile-backend-roundtrip:
     # Requirement 5: the mobile client itself, with the real `fetch`, must reach a
     # running API and a running PostgreSQL. Unit tests with a scripted fetch cannot
