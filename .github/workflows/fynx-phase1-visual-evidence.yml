@@ -124,7 +124,7 @@ jobs:
               await browser.close();
               console.log('PASS: 59 unique screen IDs, each rendered at 390x844 and 1440x1000 (118 screenshots).');
             })().catch(error => { console.error(error); process.exit(1); });
-            NODE
+          NODE
             test "$(find artifacts/screen-gallery -name '*.png' | wc -l)" -eq 118
           fi
           echo "Primary tab screenshots: $(find artifacts/primary-tabs -name '*.png' | wc -l)"
