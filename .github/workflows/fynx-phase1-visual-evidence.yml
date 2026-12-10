@@ -4,8 +4,10 @@ on:
   push:
     branches:
       - phase1/visual-preview-evidence
+      - phase1/visual-preview-59-screen-evidence
     paths:
       - index.html
+      - screens.html
       - .github/workflows/fynx-phase1-visual-evidence.yml
   workflow_dispatch:
 
@@ -13,28 +15,28 @@ permissions:
   contents: read
 
 concurrency:
-  group: fynx-phase1-visual-evidence
+  group: fynx-phase1-visual-evidence-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   render-preview:
-    name: Render five-tab preview at phone and desktop viewports
+    name: Render five tabs and all 59 screen blueprints
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - name: Check out preview
+      - name: Check out visual evidence
         uses: actions/checkout@v4
 
       - name: Install Playwright runner
         run: npm install --no-save playwright@1.56.1
 
-      - name: Render and smoke-test all five primary destinations
+      - name: Render and smoke-test primary destinations
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p artifacts/visual-preview
+          mkdir -p artifacts/primary-tabs artifacts/screen-gallery
           python3 -m http.server 8080 --directory . >/tmp/fynx-preview-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
@@ -56,13 +58,13 @@ jobs:
                 const active = await page.locator('.nav button[aria-current="page"]').getAttribute('data-tab');
                 assert.equal(active, tab, 'wrong active tab: ' + tab);
                 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-                assert.equal(overflow, false, 'horizontal overflow: ' + tab + ' at ' + width);
-                const screenshot = await page.screenshot({
-                  path: 'artifacts/visual-preview/' + tab + '-' + width + 'x' + height + '.png',
+                assert.equal(overflow, false, 'primary-tab horizontal overflow: ' + tab + ' at ' + width);
+                const png = await page.screenshot({
+                  path: 'artifacts/primary-tabs/' + tab + '-' + width + 'x' + height + '.png',
                   fullPage: false
                 });
-                assert.equal(screenshot.readUInt32BE(16), width, 'PNG width mismatch: ' + tab);
-                assert.equal(screenshot.readUInt32BE(20), height, 'PNG height mismatch: ' + tab);
+                assert.equal(png.readUInt32BE(16), width);
+                assert.equal(png.readUInt32BE(20), height);
                 if (tab === 'Home') {
                   const like = page.locator('.postactions button').first();
                   await like.click();
@@ -74,13 +76,65 @@ jobs:
             await browser.close();
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
-          test "$(find artifacts/visual-preview -name '*.png' | wc -l)" -eq 10
-          find artifacts/visual-preview -type f -printf '%f %s bytes\n' | sort
+          test "$(find artifacts/primary-tabs -name '*.png' | wc -l)" -eq 10
 
-      - name: Upload rendered screen evidence
+          if [[ -f screens.html ]]; then
+            node <<'NODE'
+            const { chromium } = require('playwright');
+            const assert = require('node:assert/strict');
+            (async () => {
+              const browser = await chromium.launch({ headless: true });
+              const catalogue = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+              await catalogue.goto('http://127.0.0.1:8080/screens.html', { waitUntil: 'networkidle' });
+              const ids = await catalogue.evaluate(() => window.FYNX_SCREEN_IDS);
+              assert.equal(ids.length, 59, 'expected exactly 59 normative screen specs');
+              assert.equal(new Set(ids).size, 59, 'screen IDs must be unique');
+              assert.equal(ids[0], 'S-01');
+              assert.equal(ids[58], 'S-59');
+              await catalogue.close();
+
+              for (const width of [390, 1440]) {
+                const height = width === 390 ? 844 : 1000;
+                for (const id of ids) {
+                  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+                  await page.goto('http://127.0.0.1:8080/screens.html?screen=' + id, { waitUntil: 'networkidle' });
+                  const selected = await page.locator('.navitem[aria-current="page"]').getAttribute('data-id');
+                  assert.equal(selected, id, 'gallery did not select ' + id);
+                  const rendered = await page.locator('.screen-tag').textContent();
+                  assert.ok(rendered.includes(id), 'screen frame missing ' + id);
+                  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+                  assert.equal(overflow, false, 'gallery horizontal overflow: ' + id + ' at ' + width);
+                  const png = await page.screenshot({
+                    path: 'artifacts/screen-gallery/' + id + '-' + width + 'x' + height + '.png',
+                    fullPage: false
+                  });
+                  assert.equal(png.readUInt32BE(16), width, 'gallery PNG width mismatch: ' + id);
+                  assert.equal(png.readUInt32BE(20), height, 'gallery PNG height mismatch: ' + id);
+                  await page.close();
+                }
+              }
+
+              const interaction = await browser.newPage({ viewport: { width: 390, height: 844 } });
+              await interaction.goto('http://127.0.0.1:8080/screens.html?screen=S-01', { waitUntil: 'networkidle' });
+              await interaction.locator('#next').click();
+              assert.ok((await interaction.locator('.screen-tag').textContent()).includes('S-02'));
+              await interaction.locator('#filter').fill('Marketplace');
+              assert.ok(await interaction.locator('.navitem').count() > 0);
+              await interaction.close();
+              await browser.close();
+              console.log('PASS: 59 unique screen IDs, each rendered at 390x844 and 1440x1000 (118 screenshots).');
+            })().catch(error => { console.error(error); process.exit(1); });
+            NODE
+            test "$(find artifacts/screen-gallery -name '*.png' | wc -l)" -eq 118
+          fi
+          echo "Primary tab screenshots: $(find artifacts/primary-tabs -name '*.png' | wc -l)"
+          echo "Screen gallery screenshots: $(find artifacts/screen-gallery -name '*.png' | wc -l)"
+          du -sh artifacts
+
+      - name: Upload visual evidence
         uses: actions/upload-artifact@v4
         with:
-          name: fynx-phase1-visual-preview-${{ github.sha }}
-          path: artifacts/visual-preview/*.png
+          name: fynx-phase1-visual-evidence-${{ github.sha }}
+          path: artifacts/**/*.png
           if-no-files-found: error
           retention-days: 30
