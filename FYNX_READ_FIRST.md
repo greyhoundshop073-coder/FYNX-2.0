@@ -45,11 +45,12 @@ Also read the exact feature register, screen/navigation specification, design sy
 
 ### Current approved-work boundary
 
-- DEC-025 authorizes an isolated Phase 0 technical proof of concept only, under the exact limits in `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`.
-- DEC-026 adopts the Professional Engineering Standard as the governing engineering baseline.
-- DEC-027 establishes this mandatory governing-document read gate.
-- Do not treat an experimental POC as production architecture approval.
-- Do not merge POC work into `main`, start production implementation, provision paid/cloud infrastructure, use production credentials or real customer data, or perform live financial operations without the required separate authorization.
+- DEC-025 authorizes the historical isolated Phase 0 technical POC only; it is not the current Phase 2 implementation authority.
+- DEC-026 adopts the Professional Engineering Standard; DEC-027/DEC-028 establish this mandatory read gate.
+- DEC-042–DEC-044 record the Owner-approved Phase 1 acceptance and Phase 2 Core Platform Foundation authorization.
+- DEC-045 is the controlling reuse-first amendment: inspect and reuse existing old-FYNX resources first; no duplicate provider or new paid service/resource without a documented gap, cost/alternative review and explicit Owner approval.
+- Phase 2 implementation may proceed only within `docs/phase2/FYNX_PHASE2_CORE_PLATFORM_FOUNDATION_EXECUTION_PLAN.md` and its gates. Do not use production customer data, move real customer funds, perform destructive migrations, provision new paid infrastructure or merge to `main` without the separate approvals required for those actions.
+- No live wallet custody/escrow, checkout, funding, withdrawal, transfer or payout is authorized; DEC-020 remains controlling.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
 
 Always verify decision status and current wording in the live decision log. This section is a navigation aid, not a substitute for reading the decisions.
@@ -170,4 +171,4 @@ A phase is not DONE because a document or code change was pushed. Mandatory task
 
 If a later phase reveals a requirement missed in an earlier phase, record the original phase/task and formally reopen it. Do not hide an earlier-phase omission inside a later work item.
 
-**Current approved baseline (DEC-029 lifecycle rules; phase state per DEC-040):** The Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: ACTIVE** — Product Blueprint and Architecture Lock. **Phase 2: NOT AUTHORIZED.** DEC-025 remains on record as the historical Phase 0 technical POC authorization only; it does not authorize Phase 1 exit, Phase 2 commencement or production implementation. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
+**Current approved baseline (DEC-040–DEC-045):** The Phase 0–12 lifecycle is approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044); P1-004 and P1-005 residual gates remain tracked. **Phase 2: ACTIVE — OWNER AUTHORIZED** (DEC-044), subject to the reuse-first infrastructure gate in DEC-045 and the Phase 2 execution plan. The current first task is FYNX-P2-000 — existing-resource audit; implementation/provisioning must respect its recorded gates. No new paid/duplicate services, live money movement or merge to `main` is authorized by the phase transition.
