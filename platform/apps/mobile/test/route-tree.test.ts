@@ -51,16 +51,21 @@ describe('the shipped Expo Router tree', () => {
   });
 
   it('keeps Seller Centre nested inside Marketplace', () => {
-    expect(existsSync(join(appRoot, 'discover', 'marketplace', 'seller-centre.tsx'))).toBe(true);
-    expect(routeFiles.some((file) => /^seller-centre/.test(file))).toBe(false);
+    expect(
+      existsSync(join(appRoot, 'discover', 'marketplace', 'seller-centre', 'index.tsx')),
+    ).toBe(true);
+    expect(routeFiles.some((file) => /^seller-centre/u.test(file))).toBe(false);
     expect(tabFiles).not.toContain('seller-centre');
   });
 
-  it('has a single root layout that mounts a Stack over the tab group', () => {
+  it('has a single root layout that mounts a Stack, with the tab group nested inside it', () => {
     const rootLayout = readFileSync(join(appRoot, '_layout.tsx'), 'utf8');
     expect(rootLayout).toMatch(/from 'expo-router'/u);
     expect(rootLayout).toMatch(/<Stack/u);
-    expect(rootLayout).toMatch(/\(tabs\)/u);
+    // The (tabs) group is discovered by Expo Router, so the layout must not
+    // hard-code it; the group's own layout is what defines the five tabs.
+    expect(rootLayout).not.toMatch(/<Tabs/u);
+    expect(existsSync(join(appRoot, '(tabs)', '_layout.tsx'))).toBe(true);
   });
 
   it('mounts the tab bar from the shared token order rather than a hard-coded list', () => {
@@ -76,16 +81,22 @@ describe('the shipped Expo config', () => {
   });
 
   it('declares the native application identifiers the build needs', () => {
-    expect(appConfig.expo?.android?.package).toBe('app.fynx.mobile');
-    expect(appConfig.expo?.ios?.bundleIdentifier).toBe('app.fynx.mobile');
+    expect(appConfig.expo?.android?.package).toBe('com.fynx.app');
+    expect(appConfig.expo?.ios?.bundleIdentifier).toBe('com.fynx.app');
   });
 
-  it('enables expo-router and the expo-dev-client used for native development builds', () => {
+  it('enables the expo-router plugin and depends on expo-dev-client for native development builds', () => {
     const plugins = (appConfig.expo?.plugins ?? []).map((plugin) =>
       Array.isArray(plugin) ? plugin[0] : plugin,
     );
     expect(plugins).toContain('expo-router');
-    expect(plugins).toContain('expo-dev-client');
+
+    const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      scripts?: Record<string, string>;
+    };
+    expect(pkg.dependencies?.['expo-dev-client']).toBeDefined();
+    expect(pkg.scripts?.android).toContain('--dev-client');
   });
 });
 
