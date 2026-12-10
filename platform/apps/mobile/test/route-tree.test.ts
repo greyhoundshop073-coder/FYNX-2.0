@@ -85,7 +85,7 @@ describe('the shipped Expo config', () => {
     expect(appConfig.expo?.ios?.bundleIdentifier).toBe('com.fynx.app');
   });
 
-  it('enables the expo-router plugin and depends on expo-dev-client for native development builds', () => {
+  it('enables the expo-router plugin and ships without the development client', () => {
     const plugins = (appConfig.expo?.plugins ?? []).map((plugin) =>
       Array.isArray(plugin) ? plugin[0] : plugin,
     );
@@ -95,8 +95,35 @@ describe('the shipped Expo config', () => {
       dependencies?: Record<string, string>;
       scripts?: Record<string, string>;
     };
-    expect(pkg.dependencies?.['expo-dev-client']).toBeDefined();
-    expect(pkg.scripts?.android).toContain('--dev-client');
+
+    // A development client makes an installed APK open the Expo launcher and
+    // wait for Metro/QR instead of starting FYNX, so it must not be linked in.
+    expect(pkg.dependencies?.['expo-dev-client']).toBeUndefined();
+
+    for (const [name, command] of Object.entries(pkg.scripts ?? {})) {
+      expect(command, `script "${name}" still targets the development client`).not.toContain(
+        '--dev-client',
+      );
+    }
+  });
+
+  it('declares a preview profile that builds a standalone APK', () => {
+    const eas = JSON.parse(readFileSync(join(__dirname, '..', 'eas.json'), 'utf8')) as {
+      build?: Record<
+        string,
+        { developmentClient?: boolean; distribution?: string; android?: { buildType?: string } }
+      >;
+    };
+
+    // The preview/internal-testing artifact must never use the dev client.
+    const preview = eas.build?.preview;
+    expect(preview).toBeDefined();
+    expect(preview?.developmentClient ?? false).toBe(false);
+    expect(preview?.android?.buildType).toBe('apk');
+    expect(preview?.distribution).toBe('internal');
+
+    expect(eas.build?.production?.developmentClient ?? false).toBe(false);
+    expect(eas.build?.development?.developmentClient).toBe(true);
   });
 });
 
