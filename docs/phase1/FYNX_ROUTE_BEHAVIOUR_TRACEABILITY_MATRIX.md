@@ -191,3 +191,16 @@ For every row above, the implementation and test plan must attach: (1) the canon
 - [ ] Project Owner review.
 
 **DRAFT — route inventory complete; behavior-to-API/test traceability remains open.**
+
+## Feature-owner mapping discrepancies requiring reconciliation
+
+The Feature column below is reproduced from P1-003 as currently written; it is not silently treated as correct. Cross-check against the canonical Feature Register before implementation:
+
+- **SOC-003/SOC-004:** Feature Register defines feed ranking/following under SOC-003 and post detail/comments/reactions/mentions under SOC-004. P1-001 dependency map calls SOC-003 short video and SOC-004 discovery/ranking; P1-003 DISC-006 maps short video to SOC-003. Owner/Project Lead reconciliation required.
+- **SOC-005/SOC-006:** Feature Register defines SOC-005 Stories/status and SOC-006 Groups. P1-001 dependency map reverses the labels; P1-003 story/group routes align with the Feature Register.
+- **MSG-002/MSG-005:** Feature Register defines MSG-002 delivery/read/reconnect/search and MSG-005 group membership/roles (LATER). P1-001 dependency map calls MSG-002 group messages (CORE); correct the mapping before scheduling.
+- **Marketplace review routes:** P1-003 MKT-006 shop reviews and MKT-007 product reviews currently map to MKT-015; Feature Register places verified reviews in MKT-009. Review-route feature ownership needs correction.
+- **Marketplace order/dispute routes:** P1-003 MKT-016 dispute currently maps to MKT-012 alone; Feature Register separates fulfilment/returns/disputes (MKT-008), protected order lifecycle (MKT-013), delivery/pickup (MKT-014), provider reconciliation (MKT-016) and payment reversals (PAY-002/WAL-006). Map each route to only the feature contracts it actually exercises.
+- **Route ID vs feature ID:** matching prefixes/numbers do not imply identical meaning. The route ID is a destination identifier; the Feature column is the owning feature mapping. Never conflate them.
+
+No route IDs are renamed here. Update the source P1-003 Feature column only after the Project Lead confirms the corrected mapping and the Project Owner approves any scope/meaning change.
