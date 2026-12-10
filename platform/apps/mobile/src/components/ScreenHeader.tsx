@@ -1,21 +1,44 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { maxFontSizeMultiplier, space, typography } from '@fynx/design-tokens';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface ScreenHeaderProps {
   readonly title: string;
   /** Secondary line that states what the screen is for, never a fake count. */
   readonly subtitle?: string;
+  /** Real back action. Without it the header renders no back control at all. */
+  readonly onBack?: () => void;
+  /** Names the destination, so the control says where it actually goes. */
+  readonly backLabel?: string;
 }
 
 /**
  * The header owns the title. Screens never draw their own page title, which is
  * what previously produced duplicated headings per screen.
  */
-export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, onBack, backLabel }: ScreenHeaderProps) {
   const { colors } = useTheme();
   return (
     <View style={[styles.container, { borderBottomColor: colors.hairline }]}>
+      {onBack !== undefined ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Back to ${backLabel ?? 'previous screen'}`}
+          onPress={onBack}
+          hitSlop={8}
+          style={({ pressed }) => [
+            styles.back,
+            { borderColor: colors.hairline, opacity: pressed ? 0.72 : 1 },
+          ]}
+        >
+          <Text
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            style={[styles.backText, { color: colors.textPrimary }]}
+          >
+            {`\u2039 ${backLabel ?? 'Back'}`}
+          </Text>
+        </Pressable>
+      ) : null}
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={maxFontSizeMultiplier}
@@ -42,6 +65,19 @@ const styles = StyleSheet.create({
     paddingTop: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: space.xxs,
+  },
+  back: {
+    alignSelf: 'flex-start',
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    marginBottom: space.xxs,
+  },
+  backText: {
+    fontSize: typography.label.fontSize,
+    lineHeight: typography.label.lineHeight,
   },
   title: {
     fontSize: typography.title.fontSize,
