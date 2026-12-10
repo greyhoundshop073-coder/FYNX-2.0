@@ -6,9 +6,9 @@
 **Preview source:** `poc/fynx-visual-preview`  
 **Preview commit:** `30870ae90321438db165f0b50f187f9d288c7d65` (viewport-capture correction)  
 **Five-tab prototype workflow:** [Run 48389632312](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48389632312) (10 exact-viewport screenshots; historical supporting evidence)  
-**Latest all-screen workflow before reference-layout update:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)\n**Reference-layout update workflow:** [Run 48497188505 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497188505) (59 screenshots; six primary custom compositions; 11 connected journeys)  
+**Latest all-screen workflow before reference-layout update:** [Run 48482402643 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643)\n**Latest all-screen workflow:** [Run 48497511658 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48497511658) (59 screenshots; six primary custom compositions; 11 connected journeys; header and tab-navigation refinement included)  
 **Latest artifact:** [59 rendered screenshots + manifest — artifact 16371170761](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48482402643/artifacts/16371170761)  
-**Verified PR head for the reference-layout update:** `1ceac9d886bb8d5863202057652727460224166a` (a later navigation/header refinement is under validation at PR head `cdcbae49afda31fdb29dc21b7adeffc47c102f3f`)
+**Verified PR head:** `8d126b960a222383d8b4d1e687ebf771836f613d`
 
 ## What was rendered
 
@@ -52,7 +52,7 @@ The updated browser-render job [48497188505](https://github.com/greyhoundshop073
 - all 11 connected journey entry points passed;
 - Marketplace-specific structural assertions passed, including category chips, curated shelves, trust strip and all-products grid.
 
-The follow-up header and bottom-navigation refinement is at PR head `cdcbae49afda31fdb29dc21b7adeffc47c102f3f`; its new CI run is queued/in progress and is not yet claimed as passed.
+The follow-up header and bottom-navigation refinement is included in the latest successful run 48497511658 at PR head `8d126b960a222383d8b4d1e687ebf771836f613d`.
 
 The source PDF discrepancy is documented separately: the cover claims 27 images, but only 18 embedded screenshot images were extractable from the supplied copy. The image binaries are not yet repository-hosted. See `P1-004-F`, `P1-004-H` and `P1-004-I`.
 
