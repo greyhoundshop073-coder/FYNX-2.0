@@ -11,10 +11,10 @@
 
 Two separate decisions are required, and neither is assumed:
 
-1. **Accept or reject the Phase 1 blueprint** (P1-001 through P1-007), with the three evidence gaps in §10 explicitly considered.
+1. **Accept or reject the Phase 1 blueprint** (P1-001 through P1-007), with the two remaining evidence gaps in §10 explicitly considered.
 2. **Authorise or withhold Phase 2.** Acceptance of the blueprint does not automatically authorise Phase 2.
 
-The current evidence does **not** justify declaring Phase 1 complete: P1-004, P1-005 and P1-007 remain PARTIAL. This pack is a review aid, not an approval record.
+The current evidence does **not** justify declaring Phase 1 complete: P1-004 and P1-005 remain PARTIAL. P1-007 is DONE as a Phase 1 traceability and test-blueprint deliverable; its product/runtime tests are correctly scheduled for Phase 2. This pack is a review aid, not an approval record.
 
 ## 2. Deliverables and current status
 
@@ -26,10 +26,10 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004, P1
 | **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 written screen specifications; per-screen role/auth, actions, data source, accessibility and Back addendum; five tab-level static preview surfaces and 10 rendered screenshots. No 59-screen native rendering, hardware or screen-reader acceptance |
 | **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts and module map. Later Phase 0 POC runs add partial worker, search/queue, migration and observability evidence. Evidence score: 3 supported, 8 partially supported, 3 not supported; no ADR is approved |
 | **P1-006** Security and compliance | **DONE** | 16 threats, trust boundaries, data classification, retention/deletion baseline, AI governance, provider register, 12 gated capabilities and LQ-01…LQ-10 legal questions |
-| **P1-007** Feature/route traceability and tests | **PARTIAL** | 81 complete feature rows; 143 route IDs; 142 feature-owned plus documented `SHR-001` exception; all feature-route references resolve and agree with route ownership. 67 document/consistency assertions pass in CI; no product acceptance test has executed |
+| **P1-007** Feature/route traceability and tests | **DONE** | 81 complete feature rows; 16 threat groups; 38 route-acceptance IDs; 142/143 routes feature-owned with the `SHR-001` exception documented. The 135 planned assurance groups are separated into 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). Zero product/runtime assertions are claimed as executed. |
 | **P1-008** Owner review pack | **DONE** | This pack is prepared for Project Owner review; it does not constitute acceptance |
 
-**Overall:** five work packages DONE; three PARTIAL (P1-004, P1-005, P1-007); zero BLOCKED. Phase 1 is not accepted and Phase 2 is not authorised.
+**Overall:** six work packages DONE; two PARTIAL (P1-004 and P1-005); zero BLOCKED. Phase 1 is not accepted and Phase 2 is not authorised.
 
 **Latest recorded CI before this review-pack update:** [Run 48392788137](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48392788137) — SUCCESS on `appjet` at `92899af5c8204dc99406d83a661a517ea7316fd9`, 67 validator checks passed, 0 failed.
 
@@ -137,7 +137,7 @@ No item above is closed merely because it appears in this pack.
 
 Phase 2 must not start from this pack. Before the first Phase 2 production commit:
 1. Project Owner formally accepts or rejects the Phase 1 blueprint and records any accepted residual gaps.
-2. The three partial work packages have verified closure evidence or explicit Owner-approved residual-risk dispositions.
+2. P1-004 and P1-005 have verified closure evidence or explicit Owner-approved residual-risk dispositions.
 3. The client/backend stack and required technical ADRs are accepted through the governance process.
 4. CI has the approved real PostgreSQL/Redis test environment and product acceptance tests are runnable.
 5. Required provider, store-policy, privacy and legal approvals are obtained before their gated capabilities are implemented or enabled.
@@ -149,20 +149,20 @@ A possible implementation order can be prepared after these gates; it is not app
 
 - **P1-004:** 59 written specifications are complete; five tab surfaces have static screenshots. The remaining native 59-screen/critical-journey rendering, human visual review, OPPO A5 measurement, screen-reader pass and OD-39 dark-theme decision remain open.
 - **P1-005:** architecture blueprint and module map exist; 3 ADRs are supported, 8 partial, 3 unsupported. Mobile framework measurements, backend stack selection, complete search/cache/push, media pipeline, backup/restore, secrets and full observability remain open.
-- **P1-007:** 81 feature rows and 143 routes reconcile; 67 document/consistency assertions pass in CI. Of 89 test entries, 3 repository-level checks are executed, 54 are specified and 32 are blocked. **Zero product/runtime acceptance tests have executed.**
+- **P1-007:** DONE as the Phase 1 traceability/test blueprint. It maps 81 feature groups, 16 threat groups and 38 route tests (135 planned assurance groups). Within the 81 feature groups, 52 are SPECIFIED and 29 are BLOCKED; the 38 route tests are NOT RUN. The old 89-entry aggregate (3 executed / 54 specified / 32 blocked) is retired because it combined unlike inventories. **Zero product/runtime acceptance assertions have executed.**
 - No native production application is implemented in Phase 1.
 - No physical OPPO A5 CPH2727 validation or screen-reader pass has occurred.
 - No Owner acceptance, Phase 2 authorisation, payment-provider approval or legal approval is implied.
 
 ## 11. Recommendation to the Project Lead
 
-Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-004, P1-005 and P1-007 remain PARTIAL; Phase 2 remains **NOT AUTHORIZED**. Do not convert documentation checks or a static browser prototype into claims of production readiness. Use the full open-decision register and the evidence records to drive the remaining Owner and external reviews.
+Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-001, P1-002, P1-003, P1-006 and P1-007 are DONE; P1-004 and P1-005 remain PARTIAL; Phase 2 remains **NOT AUTHORIZED**. Do not convert documentation checks or a static browser prototype into claims of production readiness. Use the full open-decision register and the evidence records to drive the remaining Owner and external reviews.
 
 ## 12. Acceptance checklist for this pack
 
 | Check | State |
 |---|---|
-| Eight Phase 1 work packages have consistent recorded status | **MET** — five DONE, three PARTIAL |
+| Eight Phase 1 work packages have consistent recorded status | **MET** — six DONE, two PARTIAL |
 | All 81 feature IDs are accounted for | **MET** |
 | All 143 route IDs are inventoried; 142 feature-owned and one documented exception | **MET** |
 | All 59 screen specifications have normative completion rows | **MET** |
@@ -170,7 +170,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-004, P1-0
 | Architecture evidence and ADR gaps are stated accurately | **MET** — 3/8/3 evidence score; no ADR approved |
 | Security/compliance gates and external approvals are identified | **MET** |
 | Product/runtime acceptance tests pass | **NOT MET** — zero executed |
-| P1-004, P1-005 and P1-007 are fully closed | **NOT MET** — remain PARTIAL |
+| P1-004 and P1-005 are fully closed | **NOT MET** — remain PARTIAL |
 | Project Owner accepts Phase 1 | **NOT DECIDED** |
 | Project Owner separately authorises Phase 2 | **NOT DECIDED — Phase 2 remains NOT AUTHORIZED** |
 
@@ -184,7 +184,7 @@ Maintain the current state: Phase 1 is **ACTIVE and NOT ACCEPTED**; P1-004, P1-0
 4. Screen specifications and design system: **PARTIAL** (59 specifications; static preview evidence for five tabs; device/native/accessibility gaps remain).
 5. Architecture and technical blueprint: **PARTIAL** (module map and evidence reconciliation complete; 3/8/3 ADR evidence score; approvals/gaps remain).
 6. Security, privacy and compliance blueprint: **MET as a specification**; no legal/provider approval claimed.
-7. Feature/route validation and test blueprint: **PARTIAL** (67 documentation/consistency checks pass; zero product acceptance tests executed).
+7. Feature/route validation and test blueprint: **DONE** (81 feature groups, 16 threat groups and 38 route tests mapped; zero product/runtime assertions executed, as expected for the Phase 1 blueprint stage).
 8. Final handover and Owner review pack: **PREPARED**; Owner acceptance still outstanding.
 
 ## Appendix B — Budget and provider assumptions
