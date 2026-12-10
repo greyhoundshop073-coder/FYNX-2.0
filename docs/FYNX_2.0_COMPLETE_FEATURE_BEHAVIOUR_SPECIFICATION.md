@@ -470,9 +470,9 @@ The 81 rows above preserve the authoritative release composition: **62 CORE / 12
 
 ### 10.1 Route-count discrepancy — must be reconciled
 
-A machine-assisted count of distinct route-ID rows in the current P1-003 Route Registry on this branch returned **181 IDs**, not the **143** repeated in earlier planning/report text. The 181 IDs span AUTH, HOME, DISC, MKT, CRT, MSG, ME, BUS, GLO, SHR, ADM and RT families. This is a real source discrepancy, not a count to silently normalize.
+The canonical route tables in P1-003 contain **143 route entries**: AUTH 12, HOME 8, DISC 7, MKT 16, CRT 10, MSG 10, ME 30, BUS 13, GLO 12, SHR 6 and ADM 19. This confirms the previously reported 143-route count. A broader text-token scan found 181 distinct route-like IDs because it also counted IDs repeated in diagrams, aliases and cross-references (including RT-* references); those are not 181 canonical route rows. Do not count references as routes. RT-* references must be classified separately against their owning operational/test specification and are not added to the 143 canonical route count unless P1-003 formally adds them.
 
-Until reconciled, P1-003 remains authoritative for route identity. Do not delete, renumber or merge IDs to force 143. The owner of P1-003 must determine whether entries are canonical routes, aliases, state-only records, operational routes or retired IDs and update the registry's count definition.
+The separate route-to-feature inventory is now in docs/phase1/FYNX_ROUTE_BEHAVIOUR_TRACEABILITY_MATRIX.md. It enumerates all 143 canonical rows without changing P1-003.
 
 ### 10.2 First-pass route-family to behavior crosswalk
 
@@ -540,7 +540,7 @@ Feed ranking/defaults; Create/ Home shortcut reconciliation (DEC-034); seller ve
 - [x] Preserve 62 CORE / 12 GATED / 7 LATER and capability exclusions.
 - [x] Product-wide action, state, privacy, offline, retry and navigation rules.
 - [x] First-pass crosswalk for all route families in P1-003.
-- [ ] Enumerate all 181 route IDs into route-to-feature-to-test matrix; reconcile conflict with 143.
+- [x] Enumerate all 143 canonical P1-003 route rows in docs/phase1/FYNX_ROUTE_BEHAVIOUR_TRACEABILITY_MATRIX.md; RT-* cross-references remain separately classified.
 - [ ] Identify and inspect all seven exact P1-002 artifacts.
 - [ ] Inspect complete P1-005 API/event/data contracts and map behavior to approved schemas.
 - [ ] Resolve source contradictions and update decision log only where authorized.
