@@ -23,7 +23,7 @@ The current evidence does **not** justify declaring Phase 1 complete: P1-004 and
 | **P1-001** Product scope | **DONE** | 81-feature Release 1 matrix, persona/role matrix, dependency map, market/currency decision and 31-item open-decision register |
 | **P1-002** Feature specifications | **DONE** | All 81 Feature Register IDs expanded across P1-002-A…G using the 17-point specification template |
 | **P1-003** Navigation and routes | **DONE** | 143 canonical routes; route parentage, entry points, auth, Back, deep links and state restoration; admin routes now carry explicit feature-owner metadata |
-| **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 written screen specifications; per-screen role/auth, actions, data source, accessibility and Back addendum; five tab-level static preview surfaces and 10 rendered screenshots. No 59-screen native rendering, hardware or screen-reader acceptance |
+| **P1-004** Product and visual design | **PARTIAL** | Mirror-glass design system and 59 written screen specifications; per-screen role/auth, actions, data source, accessibility and Back addendum; five tab-level static preview surfaces and 10 rendered screenshots, plus a searchable browser wireframe catalogue covering all 59 screen specifications. No native/runtime, hardware or screen-reader acceptance |
 | **P1-005** Architecture blueprint | **PARTIAL** | 14 ADRs, ERD/data dictionary, API/event contracts and module map. Later Phase 0 POC runs add partial worker, search/queue, migration and observability evidence. Evidence score: 3 supported, 8 partially supported, 3 not supported; no ADR is approved |
 | **P1-006** Security and compliance | **DONE** | 16 threats, trust boundaries, data classification, retention/deletion baseline, AI governance, provider register, 12 gated capabilities and LQ-01…LQ-10 legal questions |
 | **P1-007** Feature/route traceability and tests | **DONE** | 81 complete feature rows; 16 threat groups; 38 route-acceptance IDs; 142/143 routes feature-owned with the `SHR-001` exception documented. The 135 planned assurance groups are separated into 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). Zero product/runtime assertions are claimed as executed. |
@@ -47,7 +47,7 @@ Release 1 is designed around social, messaging, marketplace browse/negotiate, id
 
 ## 4. Architecture evidence — actual ADRs and status
 
-The authoritative decision descriptions are in `P1-005-A-ARCHITECTURE-AND-ADRS.md`; the evidence score and source inventory are in `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md`.
+The authoritative decision descriptions are in `P1-005-A-ARCHITECTURE-AND-ADRS.md`; the evidence score and source inventory are in `P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md`; the recommended disposition for every ADR is consolidated in `P1-005-E-ARCHITECTURE-DECISION-RECOMMENDATION.md`.
 
 | ADR | Actual subject | Evidence status | Remaining gap |
 |---|---|---|---|
@@ -80,7 +80,7 @@ The approved direction remains premium mirror-glass / pearl-white: restrained su
 - Workflow: [Run 48375551298](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298)
 - Screenshots: [10-image artifact](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48375551298/artifacts/16322425239)
 
-This is a static browser prototype, not the native application and not all 59 screens. It has not had human visual acceptance, a complete accessibility audit or physical-device testing. The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39).
+A second specification-derived preview at `docs/phase1/preview/59-screen-preview.html` renders all 59 screen contracts as searchable wireframes. It is a browser review aid, not the native application or a full-fidelity interaction implementation. Neither preview proves device behaviour or screen-reader acceptance.t or physical-device testing. The OPPO A5 CPH2727 remains untested. Dark theme remains an Owner decision (OD-39).
 
 ## 6. Security, privacy and compliance
 
