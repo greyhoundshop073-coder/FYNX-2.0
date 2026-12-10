@@ -38,8 +38,5 @@
     "vite": "^7.0.0",
     "vitest": "^4.1.12"
   },
-  "license": "UNLICENSED",
-  "overrides": {
-    "minimatch": "^11.0.8"
-  }
+  "license": "UNLICENSED"
 }
