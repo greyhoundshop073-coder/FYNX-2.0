@@ -176,20 +176,21 @@ async function main() {
       report.checks.push('Discover shows Marketplace with no top-level Seller Centre action');
     });
 
-    // Me renders the connection card in its honest un-checked state.
+    // Me performs the round trip on mount; with no API listening it must show a
+    // real failure state instead of an implied connection.
     await page.getByRole('tab', { name: 'Me', exact: true }).click();
     await shoot(page, '07-me-connection', async () => {
       await page.getByRole('heading', { name: 'Me', exact: true }).waitFor();
-      await page.getByText('Backend connection').waitFor();
-      report.checks.push('Me renders the backend connection card');
+      await page.getByText('Backend unreachable').waitFor({ timeout: 25_000 });
+      await page.getByText('Offline', { exact: true }).waitFor();
+      report.checks.push('Me performed the round trip and reported the unreachable backend');
     });
 
-    // Requirement 5 at the UI level: pressing Check now performs the round trip
-    // and reports a real failure state when no API is listening.
-    await page.getByRole('button', { name: 'Check now' }).click();
-    await shoot(page, '08-me-check-offline', async () => {
-      await page.getByText(/Could not reach the backend|timed out|HTTP 5/).first().waitFor({ timeout: 20_000 });
-      report.checks.push('Check now performed a real request and reported the unreachable backend');
+    // The retry control re-runs the same request and keeps reporting the truth.
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await shoot(page, '08-me-retry-offline', async () => {
+      await page.getByText('Backend unreachable').waitFor({ timeout: 25_000 });
+      report.checks.push('Try again re-ran the request and kept the honest offline state');
     });
 
     report.consoleErrors = consoleErrors;
