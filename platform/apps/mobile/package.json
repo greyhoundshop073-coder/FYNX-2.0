@@ -10,6 +10,7 @@
     "ios": "expo start --dev-client --ios",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "verify:roundtrip": "node scripts/verify-live-roundtrip.mjs",
     "preview": "vite --config vite.config.ts",
     "preview:build": "vite build --config vite.config.ts"
   },

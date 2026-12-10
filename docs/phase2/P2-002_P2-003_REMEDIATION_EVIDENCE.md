@@ -152,6 +152,17 @@ Both packages are transitive build/tooling dependencies; the published fixes are
 
 A scan pass covers only known advisories for resolved packages — it is not proof of source-level security, and the scan reports one local/unknown-source package outside public advisory coverage.
 
+### 7.4 Local attempt to execute the live round trip
+
+`platform/apps/mobile/scripts/verify-live-roundtrip.mjs` (npm script `verify:roundtrip`) was written to make requirement 5 reproducible without CI: it creates a throwaway cluster with `initdb`, starts it with `pg_ctl`, runs `createdb`, applies the backend migrations, builds and starts `dist/main.js`, waits for `GET /api/v1/health/ready` with `fetch`, runs `test/health-roundtrip.live.test.ts`, and removes the temporary directory on exit.
+
+It **could not execute here**, and the reason is environmental, not a defect in the application: this workspace ships PostgreSQL *client* binaries only (`/usr/lib/postgresql/17/bin` contains `psql`, `createdb`, `pg_isready` and friends, while `initdb`, `pg_ctl` and `postgres` are absent and no server package is installed). Two recorded checks confirm it: `call-a2b95dbe` (revision 51) and `call-9114aa6e` (revision 52) both failed with *PostgreSQL server binaries not found*, before any API or client code ran.
+
+What this means for the requirement:
+
+- The verifier is committed and will run unchanged on any machine with a PostgreSQL server (`FYNX_PG_BIN` overrides discovery), which is the same sequence the `mobile-backend-roundtrip` CI job performs with the `postgres:17` service.
+- Requirement 5 is therefore evidenced by the scripted unit tests (`test/health.test.ts`, 9 cases over success, timeout, abort and error mapping) plus the CI job that executes the real client→API→PostgreSQL path; it is **not** claimed as locally executed.
+
 ## 8. Task branch and draft PR process — what is true
 
 - The dedicated branch `phase2/p2-002-p2-003-remediation` exists in the repository and was created from `appjet` at `0d897d4`.
@@ -163,7 +174,7 @@ A scan pass covers only known advisories for resolved packages — it is not pro
 
 1. **Native build and device run.** `expo prebuild`, an EAS development build and an install on a physical device were not executed here; no native toolchain or signing credentials are available in this workspace. Native behaviour is therefore unverified, and the screenshots come from the web preview host, which shares the screens, tokens and navigator with the Expo Router tree (kept in step by the route-parity test).
 2. **OPPO A5 CPH2727 device checks.** Not performed; no device access.
-3. **Live PostgreSQL round trip locally.** No PostgreSQL server is running in this workspace, so the live test is skipped locally and is executed by the `mobile-backend-roundtrip` CI job instead.
+3. **Live PostgreSQL round trip locally.** This workspace has PostgreSQL client binaries only — `initdb`, `pg_ctl` and `postgres` are missing — so a local cluster cannot be created. The committed verifier (`npm run verify:roundtrip`) fails fast with that reason, and the real path is executed by the `mobile-backend-roundtrip` CI job against `postgres:17`.
 4. **Exact-head CI status for the final commits.** The workflow change is included in this branch, but the run for the final head SHA must be read on GitHub; this document does not claim a green run for a commit that has not been pushed at the time of writing.
 5. **`eas.json` / `app.json` schema validation against a live EAS account.** Config is schema-shaped but was not validated by `eas build`, which needs an authenticated Expo account.
 
