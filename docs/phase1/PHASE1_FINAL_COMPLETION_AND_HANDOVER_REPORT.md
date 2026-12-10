@@ -3,7 +3,7 @@
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
 **Delivery PR:** #19 — source `phase1/blueprint-review-reconciliation`, base `appjet` (see §9)
 **Starting SHA:** `03a76e24dc3f84ea9e2cb04892e153f85a5085a8`
-**Last CI-verified PR head:** `a09bd40852882772216b07a7bca4de5d7ef68dcf` — run `48471837615` (see §6 and §9)
+**Latest corrected PR head:** `aee3619431ed7242997104420fa7cd98c05501da` — run `48477080450` (see §6 and §9)
 **Prepared by:** Phase 1 Completion Lead (ChatGPT)
 **Reviewer:** Project Lead (ChatGPT) · **Decision owner:** Project Owner (FYNX Owner)
 
@@ -110,8 +110,8 @@ backup/restore, and full metrics/traces/alerting.
 
 | # | Blocker | Why it blocks | Owner | Exact action required |
 |---|---|---|---|---|
-| 1 | Work is on `appjet`, not `phase1/blueprint-execution` | The workspace checkout follows the branch selector in AppJet; no tool can change it | Project Owner | Select `phase1/blueprint-execution` in AppJet's branch selector, then request a re-sync. **The work is not claimed to be on that branch.** |
-| 2 | **CLOSED — exact-head Phase 1 CI exists** | The workflow now runs on `appjet` pushes and completed successfully on SHA `0562a27`; run 48460915239 recorded 67 validator checks passed and 0 failed. | — | No further action for this CI gap. Product/runtime tests remain separate and unexecuted. |
+| 1 | **CLOSED — delivery is isolated on the dedicated review branch** | PR #19 carries the completion package from `phase1/blueprint-review-reconciliation` into `appjet`; the PR remains draft and unmerged pending Project Owner review. | Project Owner | Review PR #19 and decide whether to mark it ready and merge it into `appjet`. Do not merge to `main`; no Phase 2 authorization is implied. |
+| 2 | **CLOSED — exact-head CI passed after final report corrections** | Run 48477080450 on PR head `aee3619431ed7242997104420fa7cd98c05501da` completed SUCCESS: 81 governance checks passed and all 59 browser previews rendered; both jobs passed. | — | No further CI action. Product/runtime and physical-device testing are distinct and remain unexecuted. |
 | 3 | Phase 2 runtime-test prerequisites remain open (OD-57; not a P1-007 blueprint defect) | P1-007 defines the assurance plan correctly: 81 feature groups (52 SPECIFIED, 29 BLOCKED), 16 threat groups and 38 route tests (NOT RUN). The integrated product/API runtime does not exist in Phase 1 and belongs to Phase 2; bounded Phase 0 POC tests remain separate evidence. | Project Owner / Project Lead | At Phase 2 entry, approve the real PostgreSQL/Redis CI service policy and implement the mapped runtime acceptance suites before product endpoints are accepted. |
 | 4 | P1-004 needs full visual and device acceptance | A static five-tab preview and 10 screenshots now exist (P1-004-E). They are not the native 59-screen product, critical-journey proof, human design acceptance, OPPO A5 CPH2727 measurement or screen-reader verification. | Project Owner | Review the five-tab preview artefacts; authorize/arrange native critical-journey rendering and the OPPO A5 plus TalkBack/screen-reader verification when the relevant implementation is authorized. |
 | 5 | P1-005 architecture evidence remains incomplete (OD-A2) | Later Phase 0 POC runs add outbox recovery, PostgreSQL messaging, marketplace trigram search, notification-target, selected migrations and structured-log evidence. Media pipeline (ADR-008), product cache/push delivery (ADR-009), backup/restore (ADR-011), environment/secrets (ADR-012) and full metrics/traces/alerting (ADR-013) remain incomplete. | Project Owner / Project Lead | Keep all ADRs PROPOSED; review the reconciled 3/8/3 evidence table and authorize only the missing experiments/decisions before implementation. |
@@ -164,7 +164,7 @@ table, and it survived a passing round-1 validation because no check compared th
 
 ## 6. GitHub Actions — exact-commit Phase 1 validation
 
-The latest exact-head PR validation is [run 48471837615](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615), **SUCCESS**, on PR head `a09bd40852882772216b07a7bca4de5d7ef68dcf`. The governance validator passed **81 checks with 0 failures**; the Chromium preview job rendered **59/59 screens** and passed the connected-journey, gated-state, search, compact-width and browser-error assertions. Screenshot artifact: [16366407515 — 59 PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615/artifacts/16366407515). This is browser wireframe evidence, not native app/device acceptance. The earlier run 48471517081 is superseded for this handover.
+The latest corrected exact-head PR validation is [run 48477080450](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450), **SUCCESS**, on PR head `aee3619431ed7242997104420fa7cd98c05501da`. Both jobs passed: governance validation and Chromium rendering. The governance validator passed **81 checks with 0 failures**; the preview job rendered **59/59 screens**, passed the connected-journey, gated-state, search, compact-width and browser-error assertions, and uploaded [artifact 16368860765 — 59 PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450/artifacts/16368860765). This is browser wireframe evidence, not native app/device acceptance.
 
 ---
 
@@ -215,17 +215,17 @@ documentation, and they cannot be closed by further writing.
 | Repository | `greyhoundshop073-coder/FYNX-2.0` |
 | **PR #19 source branch** | `phase1/blueprint-review-reconciliation` (draft, open, unmerged) |
 | Starting SHA | `03a76e24dc3f84ea9e2cb04892e153f85a5085a8` |
-| **Exact PR head verified by latest CI** | `a09bd40852882772216b07a7bca4de5d7ef68dcf` |
+| **Exact PR head verified by latest CI** | `aee3619431ed7242997104420fa7cd98c05501da` |
 | PR base branch / SHA | `appjet` / `e8ec7919efd5fabdda08e73d7a5101c3e835d790` |
-| Latest exact-head Phase 1 CI | [Run 48471837615](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615) — SUCCESS, 81 passed, 0 failed; 59/59 previews |
+| Latest exact-head Phase 1 CI | [Run 48477080450](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450) — SUCCESS, both jobs; 81 governance checks, 59/59 previews |
 | Visual evidence branch | `phase1/visual-preview-evidence` at `30870ae90321438db165f0b50f187f9d288c7d65` |
-| Screenshot artifact | [Artifact 16366407515](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615/artifacts/16366407515) — 59 PNGs + manifest |
+| Screenshot artifact | [Artifact 16368860765](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48477080450/artifacts/16368860765) — 59 PNGs + manifest |
 | Merge/deployment | No merge to `main`; no production deployment; Phase 2 not authorised |
 
-The delivery is on source branch `phase1/blueprint-review-reconciliation` in draft PR #19 targeting `appjet`; it is not yet merged. The exact PR head passed run 48471837615 with 81 validator checks and 59/59 browser wireframe renders. The base `appjet` head at PR creation was `e8ec7919efd5fabdda08e73d7a5101c3e835d790`.
+The delivery is on source branch `phase1/blueprint-review-reconciliation` in draft PR #19 targeting `appjet`; it is not yet merged. The exact corrected PR head `aee3619431ed7242997104420fa7cd98c05501da` passed run 48477080450: both jobs successful, 81 governance checks and 59/59 browser wireframe renders. The base `appjet` head at PR creation was `e8ec7919efd5fabdda08e73d7a5101c3e835d790`.
 
 ## 10. Completion statement
 
-Phase 1 is **not** 100 % complete and is not declared complete here. The completion rule requires every mandatory acceptance criterion to be satisfied with independently reviewable evidence, and any Owner-controlled gate to be submitted for decision. P1-004 and P1-005 remain partial; P1-007 is DONE as a blueprint deliverable. Owner-controlled gates in §7 remain open. What this round delivers is: **all repository-owned documentation and consistency work that can be completed from available evidence has been reconciled and validated**, two package-level acceptance gaps remain explicitly open, each with evidence requirements and decision owners; no PARTIAL item is relabelled DONE.
+Phase 1 is **not** 100 % complete and is not declared complete here. The completion rule requires every mandatory acceptance criterion to be satisfied with independently reviewable evidence, and any Owner-controlled gate to be submitted for decision. P1-004 and P1-005 remain partial; P1-007 is DONE as a blueprint deliverable. Owner-controlled gates in §7 remain open. The CI run does not itself close the Owner review, framework selection or architecture evidence gates. What this round delivers is: **all repository-owned documentation and consistency work that can be completed from available evidence has been reconciled and validated**, two package-level acceptance gaps remain explicitly open, each with evidence requirements and decision owners; no PARTIAL item is relabelled DONE.
 
 **Phase 2 remains NOT AUTHORIZED.**
