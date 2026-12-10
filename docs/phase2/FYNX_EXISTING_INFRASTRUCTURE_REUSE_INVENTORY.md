@@ -34,6 +34,8 @@ Production service variable names include `DATABASE_URL`, `FYNX_MEDIA_STORAGE_PR
 
 Testing service variable names include `DATABASE_URL`, `FYNX_MEDIA_STORAGE_PROVIDER`, `FYNX_NEON_*`, `GEMINI_API_KEY`, Paystack/wallet settings and other app integrations. No Firebase service-account variable names were listed. The testing service currently has seven staged configuration changes, including Neon storage variables. Do not accept, clear or overwrite those staged changes as part of this audit.
 
+The failed deployment's build log shows that the backend `prestart` test chain aborts on `verify-marketplace-discovery-query.mjs:46`: assertion `legacy listing pagination must interpolate numbered PostgreSQL placeholders` fails. Railway then reports a healthcheck failure because the application does not complete startup. This is a test/prestart blocker, not evidence that the database or Railway host must be replaced. The deployment's logs also show several other backend checks passing before the assertion. Keep this as an old-app reference defect; do not patch the old app as part of the FYNX 2.0 reuse audit.
+
 Variable **names only** were inspected; secret values were not retrieved or copied.
 
 ### Neon / PostgreSQL
@@ -94,7 +96,7 @@ Cloudflare account/bucket/usage/billing details could not be verified through th
 2. Inspect Cloudflare R2 bucket existence, jurisdiction, contents/usage, billing and current production use. Do not create or modify a bucket.
 3. Verify the active media provider selector through a secret-safe mechanism; do not retrieve unrelated secrets.
 4. Verify Gemini and FCM configuration sources and whether production needs activation, without copying secret values.
-5. Review the failed Railway testing deployment and its staged changes separately; do not mutate them during inventory.
+5. Review the failed Railway testing deployment and its staged changes separately; the current known startup blocker is the prestart assertion in `verify-marketplace-discovery-query.mjs:46`; do not mutate the old service or staged configuration during inventory.
 6. Decide which existing Neon project/branches are canonical and document retention/backup requirements before archiving or deleting anything.
 7. Only after the inventory is accepted, design the NestJS/Express adaptation and worker execution plan against these existing resources.
 
