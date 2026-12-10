@@ -14,7 +14,7 @@
 
 A second, specification-driven preview is now committed at [`preview/59-screen-preview.html`](preview/59-screen-preview.html). It indexes all 59 S-01…S-59 screen contracts, provides searchable screen navigation, and renders each screen's ordered content regions in the mirror-glass phone frame. The role, data source, actions, accessibility obligations, Back behaviour, states and acceptance notes are drawn from P1-004-B and its normative P1-004-D addendum. Release/gated/R2 distinctions are retained. This closes the previous gap where only five tab surfaces had a browser preview; it is a wireframe catalogue, not a native implementation or full-fidelity interaction build.
 
-## What was rendered
+## Five-tab screenshot evidence
 
 The isolated static browser prototype was aligned to the Phase 1 mirror-glass direction: warm light surfaces, restrained green accent, subtle borders/shadows, visible keyboard focus and reduced-motion handling. Product art remains placeholder content; the prototype is not production UI.
 
