@@ -41,7 +41,12 @@ const playwrightCandidates = [
 async function loadPlaywright() {
   for (const candidate of playwrightCandidates) {
     try {
-      return await import(candidate);
+      const loaded = await import(candidate);
+      // CommonJS builds expose the API on `default` when named-export detection fails.
+      const chromium = loaded.chromium ?? loaded.default?.chromium;
+      if (chromium !== undefined) {
+        return { chromium };
+      }
     } catch {
       // try the next candidate
     }
