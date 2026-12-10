@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   maxFontSizeMultiplier,
@@ -55,6 +55,11 @@ export function TabBar({ active, onSelect }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const duration = reducedMotion ? motion.reduced : motion.fast;
+  /**
+   * React Native ignores transitionDuration; react-native-web honours it. Typed
+   * through ViewStyle so the native build keeps a single style contract.
+   */
+  const webTransition = { transitionDuration: `${duration}ms` } as unknown as ViewStyle;
 
   return (
     <View
@@ -85,10 +90,8 @@ export function TabBar({ active, onSelect }: TabBarProps) {
             <View
               style={[
                 styles.indicator,
-                {
-                  backgroundColor: selected ? colors.accent : 'transparent',
-                  transitionDuration: `${duration}ms`,
-                },
+                { backgroundColor: selected ? colors.accent : 'transparent' },
+                webTransition,
               ]}
             />
             <TabGlyph tab={tab} color={tint} />
