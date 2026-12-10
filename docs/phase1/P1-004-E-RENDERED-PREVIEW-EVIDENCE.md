@@ -16,9 +16,9 @@ A second, specification-driven preview is now committed at [`preview/59-screen-p
 
 ## All-59-screen browser rendering and smoke evidence
 
-**Browser-rendering job:** [Run 48471517081 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471517081)  
-**Artifact:** [59 screen PNGs + manifest (60 files)](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471517081/artifacts/16366731631)  
-**Artifact ID:** 16366731631 · **Size:** 3,153,090 bytes · **Retention:** through 2027-01-09
+**Latest exact-PR-head browser-rendering job:** [Run 48471837615 — SUCCESS](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615)  
+**Artifact:** [59 screen PNGs + manifest](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48471837615/artifacts/16366407515)  
+**Artifact ID:** 16366407515 · **Verified PR head:** `a09bd40852882772216b07a7bca4de5d7ef68dcf`
 
 The Playwright run opened the committed HTML preview in Chromium and rendered all **59/59** screen contracts in canonical S-01…S-59 order. It captured one phone-frame PNG per screen and wrote a manifest containing each screen ID, title, route and image filename.
 
@@ -71,6 +71,6 @@ This evidence does **not** prove:
 - 200% text scaling, screen-reader behaviour, OS safe areas, dark theme or real device rendering;
 - the OPPO A5 CPH2727 has been tested.
 
-The prototype branch is separate from `appjet` and was not merged into `main`. The earlier artifact from run `48375551298` used full-page captures and did not consistently match the declared viewport dimensions; it is superseded by this exact-viewport artifact. The current artifact is temporary, expires on 2027-01-08, and should be retained before then if long-term evidence is required.
+The prototype branch is separate from `appjet` and was not merged into `main`. The earlier artifact from run `48375551298` used full-page captures and did not consistently match the declared viewport dimensions; it is superseded by this exact-viewport artifact. The earlier five-tab artifact is temporary. The latest all-59-screen artifact is attached to run 48471837615; retain it before its GitHub Actions retention period expires if long-term evidence is required.
 
 **P1-004 remains PARTIAL for acceptance evidence, not missing screen coverage.** All 59 screen contracts now have a browser-rendered, searchable wireframe preview, in addition to the five tab-level visual surfaces and 10 exact-viewport screenshots. The remaining gates are native/runtime acceptance, hardware measurement and screen-reader validation; OPPO A5 physical testing remains with the Project Owner. No physical test is claimed.
