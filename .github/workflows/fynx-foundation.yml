@@ -141,7 +141,7 @@ jobs:
           PY
 
       - name: Fetch Phase 0 evidence branches for SHA verification
-        if: github.ref_name == 'appjet'
+        if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
         run: |
           git fetch --no-tags origin \
             poc/phase0-technical-validation \
