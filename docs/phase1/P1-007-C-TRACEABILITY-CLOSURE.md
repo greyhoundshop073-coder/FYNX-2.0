@@ -132,16 +132,17 @@ python3 scripts/phase1_validate.py -v  # checks 143 routes and 38 RT IDs against
 
 ---
 
-## 7. GitHub Actions — previously verified exact-commit baseline
+## 7. GitHub Actions — current validation evidence
 
-The Phase 1 workflow was updated to run on `appjet` pushes and to execute `scripts/phase1_validate.py` after fetching the Phase 0 evidence refs required for commit-SHA verification.
+The Phase 1 workflow runs the governance/traceability validator and renders the 59-screen browser catalogue with Playwright.
 
-- **Run:** [48460915239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48460915239)
-- **Branch / SHA:** `appjet` / `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337`
+- **Latest PR #19 validation:** [Run 48502917106](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48502917106)
 - **Conclusion:** SUCCESS
-- **Results:** 67 Phase 1 validator checks passed, 0 failed; the foundation check also passed (14 required documents and 81 feature IDs).
+- **Jobs:** `Validate product and phase governance` — SUCCESS; `Render all 59 P1-004 screen previews` — SUCCESS.
+- **Evidence:** all 59 screen previews rendered and the configured browser journey assertions passed.
+- **Earlier baseline:** [Run 48460915239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48460915239), `appjet` / `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337`, SUCCESS (67 validator checks).
 
-This is document-integrity and traceability evidence only. It does not execute the 81 feature test groups (52 SPECIFIED, 29 BLOCKED), the 16 threat test groups or the 38 route tests (NOT RUN). These are product/runtime acceptance activities for Phase 2, not missing Phase 1 blueprint work.
+This is document-integrity, traceability and browser-preview evidence only. It does not execute the 81 feature test groups (52 SPECIFIED, 29 BLOCKED), the 16 threat test groups or the 38 route tests (NOT RUN). These remain product/runtime acceptance activities for Phase 2, not missing Phase 1 blueprint work.
 
 ---
 
