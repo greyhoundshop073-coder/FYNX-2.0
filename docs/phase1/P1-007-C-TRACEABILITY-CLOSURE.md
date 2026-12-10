@@ -2,7 +2,7 @@
 
 **Task:** P1-007 — Full traceability and test blueprint
 **Branch:** `appjet`
-**Status:** **PARTIAL** — 81-feature traceability and 143-route inventory reconciled; 3 repository-level checks executed in CI; **0 product acceptance assertions executed**
+**Status:** **DONE** — Phase 1 traceability and test-blueprint deliverable complete: 81 feature groups, 16 threat groups and all 38 route tests mapped; 3 repository-level checks recorded; **0 product acceptance assertions executed**
 **Reconciles:** `P1-007-A-TRACEABILITY-MATRIX.md`, `P1-007-B-TEST-BLUEPRINT.md`
 
 ---
@@ -44,7 +44,8 @@ counted a claim rather than checking it. It now states **142 of 143, with `SHR-0
 
 The previous single **89-entry** aggregate was not traceable back to a stable source inventory. It mixed
 repository checks with product test groups and obscured the separately defined route-acceptance suite.
-It is retired. The following inventories are measured independently from their canonical source tables.
+It is retired. The correct inventory is **81 feature test groups, 16 threat test groups and 38 route acceptance
+tests**. The following inventories are measured independently from their canonical source tables.
 
 | Coverage class | Source inventory | Count | Specification / execution state |
 |---|---|---:|---|
