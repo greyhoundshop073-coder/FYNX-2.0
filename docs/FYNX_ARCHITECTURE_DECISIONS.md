@@ -5,7 +5,7 @@ Status: principles recorded; stack not locked.
 Preserve old `greyhoundshop073-coder/FYNX` as reference. Do not build FYNX 2.0 inside it. New private repository: `greyhoundshop073-coder/FYNX-2.0`.
 
 ## Mobile stack
-Blueprints disagree: React Native + Expo versus Flutter; old app is Kotlin/Jetpack Compose. Run a proof of concept with equivalent navigation, safe-area, font-scale, keyboard, responsive, media, chat/realtime, accessibility, UI/screenshot tests, build reliability and maintenance criteria. Do not choose based on popularity alone.
+**Selected direction: Expo + React Native + TypeScript (DEC-041; Project Owner approved 2026-12-10).** Use custom Expo development builds for the actual FYNX native runtime; Expo Go is not the production-development target. Adopt the React Native New Architecture and keep native modules/configuration available through Expo config plugins or native projects when required. This selection is a product/engineering direction, not a claim that the existing Phase 0 POC completed every end-to-end journey or proved a performance win over Flutter. Before Phase 2 implementation, close the focused acceptance gates in `docs/adr/ADR-041-mobile-framework-expo-react-native.md`: task-script traceability, native dependency compatibility, navigation/back/deep links, media, messaging/reconnect, notifications, accessibility/localization, reproducible Android/iOS builds and measured runtime evidence. Do not pin SDK/package versions until the chosen dependency set is verified together. Flutter was a credible candidate and built successfully in the POC, but is not selected; do not maintain two production mobile stacks.
 
 ## Backend
 Provisional modular monolith plus separately deployed worker(s), not premature microservices. Modules: identity/access, profiles/social, feed/content/media, messaging, marketplace/orders, wallet/ledger/payments, AI, notifications, trust/safety and admin/audit.
@@ -31,4 +31,4 @@ PostgreSQL authoritative for durable state. Wallet uses append-only double-entry
 PR checks: formatting, lint, type checks, unit/integration/security/build. UI/E2E and screenshot checks protect critical journeys. Artifacts must identify exact commits. Green compilation alone is not completion; real-device smoke tests are required.
 
 ## Open decisions
-Mobile/backend framework, launch market/currency, payment provider/compliance, realtime and push providers, AI provider/data terms, deployment environments and secret ownership.
+Backend framework/runtime and its final ADR; launch market/currency; payment provider/compliance; realtime and push providers; AI provider/data terms; deployment environments and secret ownership. The mobile framework direction is selected under DEC-041; exact Expo SDK, React Native, navigation and native-library versions remain validation items, not competing framework choices.

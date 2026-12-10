@@ -12,7 +12,7 @@
 | DEC-008 | Layout | Measured, responsive, no duplicate headings/clipping/misalignment; screenshot approval | Agreed |
 | DEC-009 | Old UI | Do not use old layout as design template | Agreed |
 | DEC-010 | Main navigation | Five tabs in exact order: Home, Discover, Create, Messages, Me. Marketplace is prominent inside Discover and linked from Home/shop profiles; Seller Centre is nested inside Marketplace, not a tab. | Agreed |
-| DEC-011 | Mobile framework | Proof of concept required | Open |
+| DEC-011 | Mobile framework | Select Expo + React Native + TypeScript as the FYNX 2.0 mobile direction, subject to the focused acceptance gates recorded in DEC-041 and its ADR. | Approved direction — 2026-12-10; validation gates open |
 | DEC-012 | Backend | Modular monolith provisional | Proposed |
 | DEC-013 | Infrastructure | Railway API/workers; Neon PostgreSQL; R2 media; GitHub source/CI | Proposed |
 | DEC-014 | Launch market | Nigeria-first versus multi-market sequence | Open |
@@ -48,3 +48,6 @@
 
 
 | DEC-040 | Phase 0 exit and bounded Phase 1 transition | On 2026-12-09 the Project Owner directed the Project Lead to close the existing Phase 0 and commence Phase 1. Accept a bounded GO based on reviewed exact-head POC/backend/native-build evidence and the canonical Phase 0 exit register. Physical-device/OS accessibility and comparative journey limitations are NOT RUN/PARTIAL, not PASS; they transfer to Phase 1 screen/architecture acceptance and remain hard gates before Phase 2 UI acceptance/public pilot. Legal, provider, app-store, wallet/custody and real-money permissions are not granted. This decision activates Phase 1 Product Blueprint and Architecture Lock only; it does not authorize Phase 2 production implementation. | Approved by Project Owner — 2026-12-09 |
+
+
+| DEC-041 | FYNX 2.0 mobile framework | The Project Owner approved the Project Lead's evidence-informed recommendation to use **Expo + React Native + TypeScript** for the production mobile direction. Use custom Expo development builds (not Expo Go as the production development runtime), the React Native New Architecture, and native modules/config plugins where required. This decision does not claim that the Phase 0 comparative POC completed all TASK-01–TASK-12 journeys or proved React Native performance superiority; the POC exit register still records comparative journey work as PARTIAL. Before Phase 2 implementation, close the acceptance gates in `docs/adr/ADR-041-mobile-framework-expo-react-native.md`, including dependency compatibility, native Android/iOS builds, navigation/back/deep links, media, messaging/reconnect, notifications, accessibility, localization and runtime evidence. Exact SDK and package versions are deferred until compatibility checks. Flutter is not selected for the production client. This decision does not itself authorize Phase 2 production implementation. | Approved by Project Owner — 2026-12-10; acceptance gates open |

@@ -222,7 +222,7 @@ Use the OPPO A5 CPH2727 as a representative real-device target when available, b
 **Purpose:** select a maintainable, secure, supportable architecture based on Phase 0 evidence.
 
 **Required decisions**
-1. Mobile framework/toolchain and rationale from equivalent Expo/Flutter/native POC evidence.
+1. Mobile framework/toolchain direction approved under DEC-041: Expo + React Native + TypeScript. Complete the ADR-041 acceptance gates and pin mutually compatible SDK/native-library versions before Phase 2 implementation.
 2. Backend framework/runtime and modular-monolith boundaries; worker separation only where justified.
 3. Module ownership and dependency rules for identity, profiles/social, feed/content/media, messaging, Marketplace, orders, wallet/ledger, AI, notifications, trust/safety and admin.
 4. Canonical data ownership, entity relationships, ERD/data dictionary and cross-module access rules.
@@ -363,7 +363,7 @@ A screen is not approved because a mockup looks attractive. It must also be usab
 These are not silently decided by this planning document:
 
 - Five-tab navigation is DECIDED: Home | Discover | Create | Messages | Me. P1-003 validates route mechanics and screen hierarchy; it does not reopen tab count.
-- Final mobile framework and supported toolchain.
+- Mobile framework direction is selected under DEC-041 (Expo + React Native + TypeScript); exact Expo SDK, React Native, navigation and native-library versions remain evidence-gated until compatibility and critical-journey acceptance is complete.
 - Final backend framework/runtime and hosting topology.
 - Initial launch-market sequence, currencies and localization scope.
 - Final CORE/GATED/LATER/EXCLUDED disposition for each feature.
@@ -449,3 +449,12 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 **P1-001 acceptance output:** a feature-ID-complete release matrix, persona/role matrix, launch-market/currency decision record, dependency map and explicit owner-gated decisions. The task is not DONE until these are reviewed and approved by the Project Owner.
 
+
+
+---
+
+## 12. Mobile framework decision update — DEC-041 (2026-12-10)
+
+The Project Owner approved Expo + React Native + TypeScript as the FYNX 2.0 mobile framework direction. The decision and its limits are recorded in [DEC-041](../FYNX_DECISION_LOG.md) and [ADR-041](../adr/ADR-041-mobile-framework-expo-react-native.md).
+
+This closes the **framework selection** question for P1-005, but does not by itself mark P1-005 complete. The Phase 0 comparative mobile POC remains PARTIAL because the task-by-task record for TASK-01–TASK-12 and several real journey/runtime checks were not proven. The focused acceptance gates in ADR-041 must be completed before Phase 2 implementation. Exact SDK/package versions remain unpinned until a coherent dependency set passes compatibility and native build checks. No production app code is authorized by this decision.
