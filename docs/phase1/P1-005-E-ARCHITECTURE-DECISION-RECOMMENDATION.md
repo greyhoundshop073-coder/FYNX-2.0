@@ -70,3 +70,8 @@ The source-level inspection of the actual Phase 0 backend removes an ambiguity i
 - [Flutter's UI performance guidance](https://docs.flutter.dev/perf/ui-performance) requires profile-mode measurement because debug-mode performance is misleading; its frame timeline identifies the 16 ms budget for 60 Hz rendering. Use profile/release-equivalent conditions for both candidates and the same journey/data/device conditions.
 
 **Result:** the backend recommendation is now narrower and more precise: keep the tested NestJS 11 + Express POC as the proven starting point; choose or upgrade the Nest HTTP adapter only after an apples-to-apples workload benchmark. The mobile framework remains evidence-gated because the current task-lab parity and build evidence is not a comparative runtime measurement.
+
+
+## Owner decision amendment — 2026-12-10 (DEC-043 / DEC-044)
+
+The Project Owner has now approved the Phase 2 starting architecture baseline: Expo + React Native + TypeScript; NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as the durable source of truth; Redis for justified queue/cache/ephemeral or derived workloads; modular monolith plus separately deployed worker(s). This supersedes the earlier 'proposed, not approved' and 'Phase 2 remains NOT AUTHORIZED' statements above. The recommendation remains evidence-bound: no Fastify/Drizzle validation is claimed, and the comparative mobile POC remains PARTIAL. P1-005 remains PARTIAL until the focused native, media, migration/restore, secrets, observability, security and operational gates are evidenced. DEC-044 authorizes Phase 2 foundation implementation, not live financial activity or waiver of these gates.
