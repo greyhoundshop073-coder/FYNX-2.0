@@ -187,3 +187,49 @@ jobs:
           path: artifacts/phase1-59-screen-preview/
           if-no-files-found: error
           retention-days: 30
+
+  platform-foundation:
+    name: Validate P2-002 client shell and P2-003 backend foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fynx
+          POSTGRES_PASSWORD: fynx
+          POSTGRES_DB: fynx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Integration tests create their own fynx_test database from this server.
+      DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install, typecheck and test the backend foundation
+        working-directory: platform/apps/backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run build
+          npm test
+
+      - name: Install, typecheck and test the client shell
+        working-directory: platform/apps/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+          npm run preview:build
