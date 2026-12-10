@@ -25,7 +25,7 @@ async function countRows(table: string): Promise<number> {
   return Number(result.rows[0]?.count ?? '0');
 }
 
-async function postEcho(body: unknown, key?: string): Test {
+function postEcho(body: unknown, key?: string): Test {
   const call = request(http).post('/api/v1/system/echo');
   if (key !== undefined) call.set('Idempotency-Key', key);
   // superagent's send() returns the same Test instance so .expect() stays chainable.
