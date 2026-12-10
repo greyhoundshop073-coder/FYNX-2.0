@@ -24,6 +24,26 @@ The canonical registry contains **143 route entries**: AUTH 12, HOME 8, DISC 7, 
 | SHR-* | Public limited landing; expose only public fields; sign-in handoff to canonical authenticated route; private/deleted targets show safe unavailable state. |
 | ADM-* | Staff/Owner administrative surface; capability checked server-side before rendering and every action; least-privilege data; step-up/approval and immutable audit for sensitive changes. |
 
+### People discovery and sharing — route reuse (proposed)
+
+The People Discovery / QR / invitation proposal is a behavior extension of existing routes, not a new route family:
+
+| Existing route | Reused behavior | Feature contracts |
+|---|---|---|
+| DISC-001 / DISC-005 | Discover hub and People suggestions | SRCH-002/003, SOC-003, SOC-007 |
+| DISC-002 / DISC-003 | Username and permitted phone lookup through universal search/results | SRCH-001/002/003, ID-002/003, SAF-003 |
+| MSG-001 / MSG-006 | Messages Inbox → New message / Add People picker | MSG-001, SRCH-002/003, ID-002, SOC-007 |
+| ME-001 / ME-002 / SHR-004 | My Profile, canonical public profile and signed-out profile landing; My QR / Share Profile are contextual actions, not duplicate profile routes | ID-002/004, SOC-002, SOC-007 |
+| GLO-003 | Native Sharesheet for profile, FYNX invitation and eligible content | SOC-002 |
+| SHR-006 | Public short-link resolver for approved share/referral token purposes, only after token-purpose contract is defined | SOC-002, ID-002, CMP-002 |
+| GLO-001 / GLO-002 | Notifications and AI Assistant overlays retain origin and route through authorized destinations | NTF-001/002/003, AI-001/002 |
+
+**No new route ID is approved by this proposal.** QR scanning/display can be a subview/action within existing profile or Add People flows. Consumer referral links must not reuse SHR-005, which is currently reserved for staff-invite acceptance. SHR-006 currently describes a generic share-link resolver; extending it to referral-purpose tokens requires an explicit contract and tests before implementation.
+
+**Feature mapping discrepancy to retain for reconciliation:** the P1-003/derived matrix currently maps DISC-005 People suggestions to SOC-004. The Feature Register defines SOC-003 as relationships and suggested connections, while SOC-004 owns post detail/comments/reactions. The proposed canonical mapping is SOC-003 + SRCH-002/003 + SOC-007. Do not silently change the authoritative P1-003 route registry; reconcile and approve the crosswalk before route implementation.
+
+**Release boundary:** username discovery, profile sharing and QR profile resolution are candidates for Release 1 review. Phone lookup remains subject to explicit discoverability choice and privacy/security review. Group invitations remain unavailable while SOC-006 is LATER. AI-004 search/recommendations remains LATER.
+
 ## Complete canonical route inventory
 
 | Route ID | Path / surface | Screen | Parent | Auth | Role / capability | Feature owner(s) |
