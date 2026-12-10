@@ -1,5 +1,5 @@
 # FYNX 2.0 — Architecture Decisions
-Status: principles recorded; stack not locked.
+Status: Owner-approved Phase 2 starting baseline (DEC-041 and DEC-043); technical acceptance gates remain open.
 
 ## Repository boundary
 Preserve old `greyhoundshop073-coder/FYNX` as reference. Do not build FYNX 2.0 inside it. New private repository: `greyhoundshop073-coder/FYNX-2.0`.
@@ -8,7 +8,7 @@ Preserve old `greyhoundshop073-coder/FYNX` as reference. Do not build FYNX 2.0 i
 Blueprints disagree: React Native + Expo versus Flutter; old app is Kotlin/Jetpack Compose. Run a proof of concept with equivalent navigation, safe-area, font-scale, keyboard, responsive, media, chat/realtime, accessibility, UI/screenshot tests, build reliability and maintenance criteria. Do not choose based on popularity alone.
 
 ## Backend
-Provisional modular monolith plus separately deployed worker(s), not premature microservices. Modules: identity/access, profiles/social, feed/content/media, messaging, marketplace/orders, wallet/ledger/payments, AI, notifications, trust/safety and admin/audit.
+Owner-approved Phase 2 starting baseline: NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as durable source of truth; Redis for justified queue/cache/ephemeral or derived workloads; modular monolith plus separately deployed worker(s), not premature microservices. Do not claim Fastify/Drizzle was validated. Modules: identity/access, profiles/social, feed/content/media, messaging, marketplace/orders, wallet/ledger/payments, AI, notifications, trust/safety and admin/audit.
 
 ## Infrastructure responsibilities
 - GitHub: source, review and CI.
