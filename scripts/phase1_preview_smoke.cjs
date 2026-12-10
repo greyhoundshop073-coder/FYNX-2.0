@@ -67,6 +67,27 @@ const { chromium } = require("/tmp/fynx-preview/node_modules/playwright");
     for (const forbidden of test.forbidden) assert.ok(!visibleState.includes(forbidden), `${test.route} must not render ${forbidden}`);
   }
 
+  // Verify every documented critical journey is selectable and opens its canonical first screen.
+  const journeyStarts = [
+    ["Onboarding", "S-01"],
+    ["Social feed", "S-08"],
+    ["Discover", "S-10"],
+    ["Marketplace buyer", "S-13"],
+    ["Seller listing", "S-22"],
+    ["Create & publish", "S-27"],
+    ["Messaging", "S-33"],
+    ["AI assistance", "S-08"],
+    ["Profile edit", "S-37"],
+    ["Safety & account lifecycle", "S-53"],
+    ["Trust & settings", "S-37"]
+  ];
+  for (const [name, firstScreen] of journeyStarts) {
+    await page.locator(`[data-journey="${name}"]`).click();
+    const currentId = (await page.locator("#screenid").innerText()).split(" ")[0];
+    assert.equal(currentId, firstScreen, `${name} must open at ${firstScreen}`);
+    assert.ok((await page.locator("#journeyStatus").innerText()).toLowerCase().includes(name.toLowerCase()));
+  }
+
   // Verify the connected Marketplace journey moves through category, search and product detail.
   await page.locator('[data-journey="Marketplace buyer"]').click();
   assert.match(await page.locator("#journeyStatus").innerText(), /Marketplace buyer/i);
