@@ -120,7 +120,7 @@ No new paid provider/resource may be provisioned or activated without a document
 - **Next:** resolve only the outstanding verification items using read-only/secret-safe checks. No deletion, provisioning, secret rotation, migration or deployment is authorized by this audit.
 
 ### P2-001 — Repository, CI/CD and supply-chain foundation
-- **Status:** PARTIAL — application CI and native build workflows now exist; classic branch protection, CODEOWNERS, dependency/security/SBOM scanning and artifact provenance remain open.
+- **Status:** PARTIAL — application CI and native build workflows now exist; CODEOWNERS is proposed in PR #26; classic branch protection, dependency/security/SBOM scanning and artifact provenance remain open.
 - **Evidence:** `FYNX_PHASE2_REPOSITORY_CI_AUDIT.md`.
 - **Next:** verify repository protection/ownership and add supply-chain controls against the actual mobile/backend manifests. Do not add empty placeholder checks or report unrun scans as green.
 
