@@ -9,7 +9,7 @@ Branch: `appjet`
 | Requirement (execution plan, P2-003) | State |
 | --- | --- |
 | NestJS 11 with the Express adapter and explicit module boundaries | Implemented, boundaries asserted by test |
-| PostgreSQL schema/migration conventions and transaction ownership | Implemented — SQL migrations, runner, unit-of-work |
+| PostgreSQL schema/migration conventions and transaction ownership | Implemented — SQL migrations, checksum-verified runner, transaction ownership and cross-process advisory-locked migration serialization |
 | Contract tests | Implemented for envelope, errors and health |
 | Worker process | Implemented (`src/worker.ts`) |
 | Idempotent job/outbox patterns | Implemented — transactional outbox, consumer dedupe |
@@ -61,7 +61,7 @@ Design notes worth keeping:
 Integration tests are serialised (`maxWorkers: 1`) because they assert on real transaction and
 row-lock behaviour. They are not SQLite or in-memory substitutes.
 
-## 4. Limitations
+## 4. Migration concurrency regression proof\n\n`test/integration/platform.test.ts` creates an isolated PostgreSQL schema and starts two migration runners concurrently. The acceptance assertion requires exactly two migrations to be applied once, exactly two to be observed as skipped by the other runner, and exactly two rows in `schema_migrations`. The schema is dropped after the test. This proves serialization against the real PostgreSQL service rather than a mock.\n\n## 5. Limitations
 
 1. The queue implementation decision (dedicated broker vs. outbox-table polling at scale) is
    still open; no measured throughput evidence exists yet, so no choice is recorded.
@@ -72,14 +72,14 @@ row-lock behaviour. They are not SQLite or in-memory substitutes.
 4. No production database or paid infrastructure was provisioned; the integration suite runs
    against the local PostgreSQL available in this environment.
 
-## 5. Next steps
+## 6. Next steps
 
 1. P2-004: identity, session and authorization primitives on top of the existing module
    boundary and unit-of-work contracts.
 2. Record the queue decision with measured outbox-polling numbers before adding any broker.
 3. P2-006: health/readiness, structured privacy-safe logs, metrics and backup/restore evidence.
 
-## 6. CI coverage
+## 7. CI coverage
 
 The `platform-foundation` job added in `.github/workflows/fynx-foundation.yml` runs this suite
 against a PostgreSQL 17 service container on every push that touches `platform/**`, so the

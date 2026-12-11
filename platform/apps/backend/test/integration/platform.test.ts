@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { Pool } from 'pg';
 import request from 'supertest';
 import type { Test } from 'supertest';
 import { createApp } from '../../src/app.factory';
@@ -8,7 +9,8 @@ import { DomainError } from '../../src/platform/errors/domain-error';
 import { buildHandlers } from '../../src/platform/outbox/handlers';
 import { OutboxDispatcher } from '../../src/platform/outbox/outbox.dispatcher';
 import { OutboxService, type OutboxRecord } from '../../src/platform/outbox/outbox.service';
-import { configureTestEnv } from './test-env';
+import { configureTestEnv, testDatabaseUrl } from './test-env';
+import { runMigrations } from '../../src/platform/database/migrator';
 
 configureTestEnv();
 
@@ -220,6 +222,38 @@ describe('migrations', () => {
       ]);
     }
     await expect(database.migrate()).resolves.toMatchObject({ applied: [] });
+  });
+});
+
+
+describe('migration concurrency safety', () => {
+  it('serialises concurrent runners before reading and applying migration state', async () => {
+    const schema = 'p2_migration_concurrency';
+    await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await database.query(`CREATE SCHEMA ${schema}`);
+
+    const migrationPool = new Pool({
+      connectionString: testDatabaseUrl(),
+      options: `-c search_path=${schema}`,
+      max: 2,
+    });
+
+    try {
+      const reports = await Promise.all([
+        runMigrations(migrationPool),
+        runMigrations(migrationPool),
+      ]);
+
+      expect(reports.reduce((count, report) => count + report.applied.length, 0)).toBe(2);
+      expect(reports.reduce((count, report) => count + report.skipped.length, 0)).toBe(2);
+      const versions = await migrationPool.query<{ count: string }>(
+        'SELECT count(*)::text AS count FROM schema_migrations',
+      );
+      expect(Number(versions.rows[0]?.count)).toBe(2);
+    } finally {
+      await migrationPool.end();
+      await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    }
   });
 });
 
