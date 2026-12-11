@@ -1085,6 +1085,8 @@ not-found state, not a crash.
 
 ### S-49 Wallet — `WAL-HOME` — **GATED (not rendered in R1)**
 
+**Section order (normative).** R1 gate state → hidden route and navigation → no Wallet UI or zero-balance placeholder → generic unavailable response for direct links → future Wallet design and acceptance → NOT RUN evidence.
+
 **R1 treatment.** No Wallet entry point, screen, zero-balance card, empty-state placeholder or wallet-specific
 gate notice is rendered. The route is hidden and the server capability remains false. A direct deep link resolves
 to the generic capability-unavailable response and returns to the previous valid route.
@@ -1102,6 +1104,8 @@ the server returns all WAL-001 capabilities as unavailable.
 ---
 
 ### S-50 Wallet activity / receipts — `WAL-ACTIVITY` — **GATED (not rendered in R1)**
+
+**Section order (normative).** R1 gate state → hidden route and navigation → no ledger, receipt or history UI → generic unavailable response for direct links → future Wallet activity design and acceptance → NOT RUN evidence.
 
 **R1 treatment.** No Wallet activity list, ledger, receipt or transaction-history empty state is rendered. The
 route is hidden; direct links resolve to the generic capability-unavailable response.

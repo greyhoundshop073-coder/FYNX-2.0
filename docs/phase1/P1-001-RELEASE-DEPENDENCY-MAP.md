@@ -154,26 +154,28 @@ a data-integrity failure. It must be solved at the database layer (P1-005), not 
 
 ## 7. Wallet and payment chain (all gated)
 
-All six Wallet feature IDs are **GATED for Release 1** under DEC-046 and DEC-020. The dependency map is retained for design readiness only; no wallet balance, ledger, receipt, statement, funding, transfer, withdrawal or payout capability is user-enabled at launch.
+All six Wallet feature IDs are **GATED for Release 1** under DEC-046 and DEC-020. The dependency map is
+for future design only; no Wallet screen, balance, ledger, receipt, statement, funding, transfer, withdrawal,
+bill-payment or payout capability is user-enabled in R1.
 
 ```
-WAL-001 (wallet home and ledger history) ← MKT-012 ledger design, GLO-001
-WAL-004 (onboarding, balance, currency and statements) ← WAL-001
-WAL-002 (internal transfers) ← WAL-001, SAF-003
-WAL-003 (external funding/payouts) ← WAL-002, PAY-001
-WAL-005 (deposits/withdrawals/bills/limits/fees) ← PAY-001, PAY-002
-WAL-006 (payment status/reversals/fraud/disputes) ← PAY-002
+WAL-001 (Wallet home, ledger history and receipts) ← WAL-004, GLO-001
+WAL-004 (onboarding, balance, currency, transaction detail, receipts and statements) ← WAL-001, CMP-002/003/009
+WAL-002 (internal transfers, limits and risk controls) ← WAL-001, WAL-004, SAF-003
+WAL-003 (external funding/payouts, disputes and reconciliation) ← PAY-001, PAY-002, CMP-003, CMP-005
+WAL-005 (deposits, withdrawals, transfers, bills, limits and fees) ← WAL-002, WAL-003, PAY-001/002, CMP-005
+WAL-006 (payment status, reversals, fraud, disputes and support) ← WAL-003, WAL-005, PAY-002, SAF-001/003
 PAY-001 (provider abstraction) ← CMP-005
 PAY-002 (refunds/chargebacks/reconciliation) ← PAY-001
 ```
 
-**Rule D8:** WAL-001 through WAL-006 are GATED. No wallet screen, balance, ledger,
-receipt, statement or money-movement action may be presented as live until the
-specific legal, provider, ledger-integrity and Project Owner go-live gates are
-satisfied. Marketplace order records are separate from a wallet ledger.
+**Rule D8:** WAL-001 through WAL-006 are GATED. No Wallet screen, balance, ledger, receipt,
+statement or money-movement action may be presented as live until the specific legal, provider,
+ledger-integrity and Project Owner go-live gates are satisfied. Marketplace order receipts are
+separate commerce records and never create Wallet ledger entries.
 
-**Rule D9:** CMP-005 precedes PAY-001, not the reverse. Compliance evidence is the
-gate condition; the provider integration is downstream of it.
+**Rule D9:** CMP-005 precedes PAY-001, not the reverse. Compliance evidence is the gate condition;
+the provider integration is downstream of it.
 
 ---
 
