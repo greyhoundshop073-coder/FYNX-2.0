@@ -439,17 +439,11 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 | Buyer protection / fulfillment | Buyer receipt and inspection/dispute outcome is a product requirement; seller-managed local delivery and pickup are the initial model. | Resolve exact inspection duration, dispute rules, commercial fee and provider/legal constraints; no custody implementation is authorized. |
 | Visual direction | Premium clean mirror-glass / pearl-white direction from selected references. | Convert references into measured design tokens and accessibility-safe components in P1-004. |
 
-### P1-001 decisions to resolve (do not invent answers)
+### P1-001 — approved outcome (DEC-046, 2026-12-11)
 
-- Launch market sequence, age eligibility, currencies and localization scope.
-- Release 1 CORE/GATED/LATER/EXCLUDED disposition for every Feature Register ID.
-- Project Owner decisions DEC-033 (inspection duration), DEC-034 (Create-flow consolidation), DEC-035 (demo persona policy), DEC-036 (marketplace fee/payer), DEC-037 (conventional calls) and DEC-038 (advertising).
-- Release dependency order across Identity, Social/Content, Messaging, Discover/Marketplace, AI, Wallet and Trust/Safety.
-- Operational ownership and user-support/moderation response expectations.
+The Project Owner approved the 81-ID Release 1 disposition matrix on 2026-12-11. The canonical table is `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md`; it maps all 81 Feature Register IDs exactly once: 63 CORE, 14 GATED, 3 LATER and one split CORE/LATER row (AI-005). The initial public-release recommendation is 18+ only, subject to current Nigerian legal requirements, Apple/Google policy and qualified legal review. This is not an age-assurance certification.
 
-**P1-001 acceptance output:** a feature-ID-complete release matrix, persona/role matrix, launch-market/currency decision record, dependency map and explicit owner-gated decisions. The task is not DONE until these are reviewed and approved by the Project Owner.
-
-
+P1-001 is **COMPLETE — OWNER APPROVED**. The market/currency recommendation and any other genuinely open items remain governed by their own decision-register entries; approval of the release matrix does not silently decide fees, inspection duration, provider selection, regulated activity or legal questions.
 
 ## Owner gate amendment — 2026-12-10
 

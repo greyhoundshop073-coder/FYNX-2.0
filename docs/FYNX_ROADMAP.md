@@ -341,13 +341,17 @@ Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the
 
 ## 5. Current phase and task status
 
-**Active phase: Phase 1 — Product Blueprint and Architecture Lock.** Phase 0 closed on 2026-12-09 under DEC-040 with a Project Owner-authorized bounded GO. No other phase is active.
+**Phase 0 — CLOSED** under DEC-040.
 
-**Current Phase 1 task:** FYNX-P1-001 — Final product scope and release matrix. P1-002 feature specification expansion follows in grouped domain batches; P1-003 through P1-007 remain in the approved sequence and may be parallelized only with explicit non-overlapping ownership. P1-008 is the Project Owner blueprint review and is the final Phase 1 gate.
+**Phase 1 — CLOSED, accepted with carry-forward gates** under DEC-042–DEC-044. P1-001 release scope is approved under DEC-046 (2026-12-11). P1-002, P1-003, P1-006 and P1-007 have completed specification/traceability deliverables. P1-004 and P1-005 remain honestly PARTIAL: native/device/accessibility and visual-reference acceptance, plus the remaining architecture evidence gates, carry forward into Phase 2 and affected release acceptance. P1-008 records the Project Owner's bounded Phase 1 acceptance; it does not relabel those residuals as complete.
 
-The final Phase 0 evidence and accepted limitations are recorded in `docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md`. Historical PRs #1–#4, #17 and specialist reports remain provenance/evidence; their earlier draft/status text does not override the dated final disposition.
+**Phase 2 — ACTIVE, Project Owner authorized** under DEC-044. The approved starting baseline is Expo + React Native + TypeScript; NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as durable source of truth; Redis only for justified supporting workloads; modular monolith plus worker process roles. DEC-045 requires reuse-first infrastructure and prohibits duplicate/new paid providers without a documented gap and explicit approval.
 
-Phase 1 is blueprint work only. DEC-025 remains controlling for the technical POC: no production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or merge of POC source to `main`. Phase 2 remains inactive until P1-001–P1-008 pass and the Project Owner separately authorizes implementation.
+**Current Phase 2 implementation focus:** FYNX-P2-004 — identity, session and authorization foundation, integrated after the P2-003 outbox lease-fencing prerequisite. P2-000/P2-001 reuse and repository/CI work remains under review; P2-003 and P2-004 exact-head CI/security acceptance remains required. Work stays on `appjet` and owned feature branches. This authorization does not permit a merge to `main`, live financial activity, Wallet custody/escrow, checkout, funding, withdrawals, transfers or payouts.
+
+The Phase 1 handover pack under `docs/phase1/` is supporting evidence; canonical product scope remains in the Master Specification, Feature Register, Decision Log and the linked release matrix. Historical phase-state text is superseded by the dated decisions above.
+
+
 
 ## 6. Reporting, status and phase gate
 
