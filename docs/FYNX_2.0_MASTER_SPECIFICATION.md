@@ -1,5 +1,5 @@
 # FYNX 2.0 — Master Product Specification
-Version 0.3 · Updated 2026-12-11 · Canonical product scope baseline carried into Phase 1 blueprint expansion · Phase 1 detailed specification/release decisions in progress · Phase 2 implementation not authorized.
+Version 0.4 · Updated 2026-12-11 · Owner-approved cross-domain product direction recorded for Phase 1 expansion · P1-001 release matrix IN_REVIEW · Phase 2 implementation not authorized.
 
 ## Product purpose
 FYNX is a connected platform where people connect socially, communicate privately, discover people/content/products, create and publish, buy and sell through a trusted marketplace, use a secure wallet and access useful AI assistance.
@@ -17,6 +17,26 @@ FYNX is a connected platform where people connect socially, communicate privatel
 8. Evidence-based completion: tests, exact-commit builds, runtime behavior and visual review.
 
 ## Core systems
+
+## Owner-approved cross-domain product requirements — 2026-12-11
+
+The Project Owner approved the following product directions for Phase 1 blueprint expansion. They preserve existing Feature Register IDs and do not, by themselves, approve Release 1 disposition, technical architecture, legal/provider eligibility or implementation.
+
+- **One connected identity:** one FYNX account may link a personal identity with one or more authorized business/shop identities. Personal and shop presentation remain distinct; business actions are server-authorized per shop and delegated role.
+- **One Create Studio:** one shared camera/gallery/media pipeline routes to Post, Status or structured Marketplace Listing. Destination-specific fields and rules remain distinct; drafts and uploads must recover safely.
+- **Distinct communication spaces:** direct Chats, bounded Groups and broader Communities are related but separate destinations and permission models. Orders / Shop Chats provides transaction context; it does not replace My Orders or Seller Orders.
+- **Unified Activity Centre and universal search:** one permission-aware notifications/activity destination and one search experience across people, posts, videos, groups, products, shops and categories. Natural-language interpretation may refine filters but must return authorized, current records.
+- **Contextual FYNX Assistant:** one assistant can help across relevant app contexts and, when enabled, research external sources with links and clear source distinction. Private prompts/messages remain user-scoped; admin insights use aggregated, de-identified trends by default. Consequential actions require user review and confirmation.
+- **Wallet boundary:** design accurate, read-only wallet information only where authoritative records and legal/provider terms permit. Funding, withdrawal, transfers, custody, escrow/protected funds, bill payment and payouts remain disabled pending DEC-020 approvals and Project Owner authorization.
+- **Central user controls:** provide coherent Privacy & Security and Support & Safety destinations. Reporting must retain the exact reported target under access controls; staff case handling and Owner Admin remain separate.
+- **Seller operations:** Seller Centre stays inside Marketplace. Shop owners may delegate limited, revocable, shop-scoped staff roles; staff do not inherit owner, financial or platform-admin privileges.
+- **Trust and transaction clarity:** specify evidence-backed seller trust/reviews, one canonical order lifecycle, buyer receipt distinct from seller/rider delivery evidence, user-controlled recommendations, account protection/recovery, Help & Learning, listing/media validation and consistent truthful retry/recovery states.
+- **Nigeria-first usability:** Nigeria is the first launch market and NGN the initial currency (DEC-014), while the architecture remains multi-market ready. Plan English, Nigerian Pidgin, Hausa, Igbo and Yorùbá; include accessibility, Data Saver and weak-network behavior as shared requirements.
+- **Optional contact and appearance features:** contact sync is opt-in, purpose-specific and consent-based. Chat backgrounds remain user-controlled and must not harm readability, accessibility or performance.
+- **Media distinctions:** optional seller listing video is canonical product media that may appear in Discover and the product gallery. It is distinct from Status video, ordinary creator/Reels video and conventional voice/video calls.
+
+Detailed requirements and handoffs are in [the Phase 1 Product Blueprint and Architecture Lock Plan](research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md), especially Sections 12–15. P1-002 through P1-007 must expand these requirements into feature, route, screen, architecture, security and test contracts without creating duplicate modules or IDs. The 81-ID release matrix remains IN_REVIEW until Project Owner acceptance.
+
 - **Identity:** registration, sign-in, recovery, sessions, personal/business profiles, privacy, verification, security and deletion.
 - **Social:** feed, posts, photos/video, comments, reactions, follows, shares, saves, stories, groups and discovery.
 - **Marketplace:** buyer and seller journeys; search, categories, filters, product variants/stock/specifications, shop storefronts, seller onboarding, wishlist, compare, contextual enquiries, cart, checkout, orders, fulfilment, tracking, returns, refunds, disputes, verified reviews, seller centre, promotions, analytics and marketplace moderation. One canonical product identity connects product detail, optional social-feed sharing, business profiles, advertising, chat, orders, reviews, inventory and analytics. Transaction design separately models order state, protected-funds state, inventory reservation, fee breakdown/snapshots, provider events, fulfillment evidence and dispute resolution.
