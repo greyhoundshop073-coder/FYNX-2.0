@@ -5,7 +5,7 @@ run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name
 
 on:
   push:
-    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout]
+    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle]
     paths:
       - "README.md"
       - "docs/**"
@@ -16,7 +16,7 @@ on:
       - "scripts/**"
       - "platform/**"
   pull_request:
-    branches: [main, appjet]
+    branches: [main, appjet, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation]
     paths:
       - "README.md"
       - "docs/**"
@@ -468,17 +468,26 @@ jobs:
           image="system-images;android-34;google_apis;x86_64"
 
           "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
+          adb_bin="$sdk/platform-tools/adb"
+          if [ ! -x "$adb_bin" ]; then
+            echo "::error::Android platform-tools installed without an executable adb at $adb_bin"
+            find "$sdk" -type f -name adb -print 2>/dev/null | head -10
+            exit 1
+          fi
+          # GitHub Actions gives each step a fresh shell. Persist platform-tools
+          # for the later install/launch step, and use the resolved binary here.
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
+          "$adb_bin" wait-for-device
 
           for attempt in $(seq 1 120); do
-            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
-              adb shell input keyevent 82 > /dev/null 2>&1 || true
+              "$adb_bin" shell input keyevent 82 > /dev/null 2>&1 || true
               exit 0
             fi
             sleep 5
@@ -490,9 +499,13 @@ jobs:
       - name: Install and launch FYNX on the emulator
         working-directory: platform/apps/mobile
         run: |
-          # Every assertion reports its own result, so a failure names the exact
-          # property that is wrong instead of aborting at the first one.
+          # Each Actions step starts a fresh shell; also resolve platform-tools
+          # explicitly so a PATH difference cannot turn a successful APK build
+          # into a false emulator failure.
           set -uo pipefail
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export PATH="$sdk/platform-tools:$PATH"
+          command -v adb >/dev/null || { echo "::error::adb is missing from Android platform-tools"; exit 1; }
           fail=0
           bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
           good() { echo "PASS  $1"; }
@@ -603,8 +616,11 @@ jobs:
         run: |
           set -o pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
+          # CocoaPods adds many dependency schemes (for example "boost").
+          # Building the first listed scheme can succeed while producing no FYNX.app.
+          # Select the actual application scheme explicitly and fail if it is absent.
           scheme=$(xcodebuild -list -workspace "$workspace" -json \
-            | python3 -c "import json,sys; print(json.load(sys.stdin)['workspace']['schemes'][0])")
+            | python3 -c "import json,sys; schemes=json.load(sys.stdin)['workspace']['schemes']; assert 'FYNX' in schemes, f'FYNX app scheme missing; found: {schemes}'; print('FYNX')")
           echo "workspace=$workspace scheme=$scheme"
           if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
