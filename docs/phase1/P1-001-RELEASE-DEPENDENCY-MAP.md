@@ -159,7 +159,7 @@ for future design only; no Wallet screen, balance, ledger, receipt, statement, f
 bill-payment or payout capability is user-enabled in R1.
 
 ```
-WAL-001 (Wallet home, ledger history and receipts) ← WAL-004, GLO-001
+WAL-001 (Wallet home, ledger history and receipts) ← ID-003, BIZ-002, GLO-001, CMP-002/003
 WAL-004 (onboarding, balance, currency, transaction detail, receipts and statements) ← WAL-001, CMP-002/003/009
 WAL-002 (internal transfers, limits and risk controls) ← WAL-001, WAL-004, SAF-003
 WAL-003 (external funding/payouts, disputes and reconciliation) ← PAY-001, PAY-002, CMP-003, CMP-005
