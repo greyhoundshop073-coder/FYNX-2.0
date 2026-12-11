@@ -37,7 +37,7 @@ Re-read relevant governing documents when resuming after a break or when they ch
 
 - The Project Lead / Control Tower owns canonical scope, shared contracts, integration and acceptance.
 - No chat edits another workstream's files or changes shared contracts without coordination.
-- No production work outside approved decisions. DEC-025 authorizes only isolated Phase 0 experiments under its stated boundaries.
+- Work only within current Owner-approved decisions. DEC-025 is historical Phase 0 POC authorization; DEC-044 authorizes Phase 2 Core Platform Foundation within its execution plan, and DEC-045 requires reuse-first infrastructure with no duplicate/new paid resources without explicit Owner approval.
 - Old FYNX repository is read-only reference material.
 - Trace features end to end; no fake or disconnected controls.
 - Apply security, privacy, compliance, accessibility, reliability, compatibility and test requirements from the governing documents.
