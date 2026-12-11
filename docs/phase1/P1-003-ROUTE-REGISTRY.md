@@ -200,7 +200,7 @@ because the URL must be shareable/restorable; internally it is `HOME-001` with `
 | `MKT-012` | `/checkout` | Checkout | `MKT-011` | verified | — | MKT-007 |
 | `MKT-013` | `/checkout/complete/{orderId}` | Confirmation | `MKT-012` | auth | — | MKT-008 |
 | `MKT-014` | `/orders` | Buyer orders | `ME-001` | auth | — | MKT-008, MKT-014 |
-| `MKT-015` | `/orders/{orderId}` | Order detail / tracking | `MKT-014` | auth | buyer | MKT-008, MKT-013, MKT-014, WAL-005 |
+| `MKT-015` | `/orders/{orderId}` | Order detail / tracking | `MKT-014` | auth | buyer | MKT-008, MKT-013, MKT-014 |
 | `MKT-016` | `/orders/{orderId}/dispute` | Dispute / return | `MKT-015` | auth | buyer | MKT-012 |
 
 **Note on `MKT-014`:** buyer orders sit under the Me tab, not under Marketplace. An order is the buyer's
@@ -292,8 +292,8 @@ Me hub historically offered a shop entry; the destination is canonical in one pl
 | `BUS-002` | `/seller/listings` | Listings | `BUS-001` | auth | seller | MKT-009 |
 | `BUS-003` | `/seller/listings/{listingId}` | Listing detail | `BUS-002` | auth | seller | MKT-009 |
 | `BUS-004` | `/seller/inventory` | Inventory | `BUS-001` | auth | seller | MKT-009 |
-| `BUS-005` | `/seller/orders` | Seller orders | `BUS-001` | auth | seller | MKT-008, MKT-009, WAL-006 |
-| `BUS-006` | `/seller/orders/{orderId}` | Seller order detail | `BUS-005` | auth | seller | MKT-008, MKT-009, WAL-006 |
+| `BUS-005` | `/seller/orders` | Seller orders | `BUS-001` | auth | seller | MKT-008, MKT-009 |
+| `BUS-006` | `/seller/orders/{orderId}` | Seller order detail | `BUS-005` | auth | seller | MKT-008, MKT-009 |
 | `BUS-007` | `/seller/messages` | Buyer messages | `BUS-001` | auth | seller | MKT-006 |
 | `BUS-008` | `/seller/reviews` | Reviews | `BUS-001` | auth | seller | MKT-015 |
 | `BUS-009` | `/seller/promotions` | Promotions | `BUS-001` | auth | seller | MKT-011 |
@@ -353,7 +353,7 @@ user hitting `SHR-002` is redirected to `MKT-003` preserving the same id.
 | `ADM-005` | `/admin/listings` | Listing moderation | `listing.moderate` | ADM-002, CMP-007, SAF-001 |
 | `ADM-006` | `/admin/cases` | Moderation cases | `case.view` | SAF-001, SAF-002 |
 | `ADM-007` | `/admin/cases/{id}` | Case detail | `case.view` | SAF-002 |
-| `ADM-008` | `/admin/orders` | Orders (read-only financial view) | `order.view` | MKT-008, WAL-004 |
+| `ADM-008` | `/admin/orders` | Orders (read-only order-record view) | `order.view` | MKT-008 |
 | `ADM-009` | `/admin/disputes` | Disputes | `dispute.view` | MKT-012, MKT-013 |
 | `ADM-010` | `/admin/staff` | Staff, roles, grants | `staff.manage` | ADM-001, BIZ-001 |
 | `ADM-011` | `/admin/audit` | Audit log | `audit.view` | ADM-003, ADM-005, OBS-002 |
