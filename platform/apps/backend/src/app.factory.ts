@@ -7,6 +7,7 @@ import {
   ResponseEnvelopeInterceptor,
 } from './platform/http/response.envelope';
 import { requestContextMiddleware } from './platform/http/request-context.middleware';
+import { apiSecurityHeadersMiddleware, createCorsOptions } from './platform/http/api-security.middleware';
 
 /**
  * Builds the HTTP application without binding a port, so tests and the process
@@ -22,6 +23,9 @@ export async function createApp(): Promise<INestApplication> {
     defaultVersion: env.apiDefaultVersion,
   });
 
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
+  app.use(apiSecurityHeadersMiddleware);
+  app.enableCors(createCorsOptions());
   app.use(requestContextMiddleware);
   app.useGlobalInterceptors(new ResponseEnvelopeInterceptor());
   app.useGlobalFilters(new ErrorEnvelopeFilter());
