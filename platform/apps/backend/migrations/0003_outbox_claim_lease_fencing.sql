@@ -1,7 +1,6 @@
 -- 0003_outbox_claim_lease_fencing.sql
--- FYNX-P2-003: a worker may finish after its lock expires and another worker
--- reclaims the message. A unique lease token fences stale acknowledgements so
--- an old worker cannot mark the newer worker's claim delivered or failed.
+-- A unique token identifies each claim, including every stale-lock reclaim.
+-- This prevents an old worker from overwriting the state of a newer claim.
 
 ALTER TABLE outbox_messages
   ADD COLUMN lease_token uuid;

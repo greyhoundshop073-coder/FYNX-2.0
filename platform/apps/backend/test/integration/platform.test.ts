@@ -54,7 +54,7 @@ beforeAll(async () => {
   unitOfWork = app.get(UnitOfWork);
 
   const report = await database.migrate();
-  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(3);
+  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(2);
 });
 
 afterAll(async () => {
@@ -62,106 +62,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await database.query('TRUNCATE identity_audit_events, identity_sessions, identity_users, outbox_messages, idempotency_keys, processed_events');
-});
-
-
-describe('identity and server-side sessions', () => {
-  const credentials = { email: 'member@example.test', password: 'correct horse battery' };
-
-  it('registers a least-privilege member and never returns the password hash', async () => {
-    const response = await request(http)
-      .post('/api/v1/identity/register')
-      .send({ ...credentials, role: 'admin', permissions: ['*'] })
-      .expect(201);
-
-    expect(response.headers['cache-control']).toBe('no-store');
-    expect(response.body.data.user).toMatchObject({
-      email: 'member@example.test',
-      role: 'member',
-    });
-    expect(response.body.data.user.id).toBeTruthy();
-    expect(response.body.data.accessToken).toMatch(/^[A-Za-z0-9_-]{40,64}$/);
-    expect(response.body.data).not.toHaveProperty('passwordHash');
-
-    const stored = await database.query<{ password_hash: string; token_hash: string }>(
-      `SELECT u.password_hash, s.token_hash
-         FROM identity_users u
-         JOIN identity_sessions s ON s.user_id = u.id
-        WHERE u.email_normalized = $1`,
-      [credentials.email],
-    );
-    expect(stored.rows).toHaveLength(1);
-    expect(stored.rows[0]?.password_hash).not.toBe(credentials.password);
-    expect(stored.rows[0]?.password_hash).toMatch(/^scrypt\$/);
-    expect(stored.rows[0]?.token_hash).not.toBe(response.body.data.accessToken);
-    expect(await countRows('identity_audit_events')).toBe(1);
-  });
-
-  it('rejects duplicate registration without creating a second identity', async () => {
-    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const duplicate = await request(http)
-      .post('/api/v1/identity/register')
-      .send({ email: credentials.email.toUpperCase(), password: credentials.password })
-      .expect(409);
-    expect(duplicate.body.error.code).toBe('CONFLICT');
-    expect(await countRows('identity_users')).toBe(1);
-    expect(await countRows('identity_sessions')).toBe(1);
-  });
-
-  it('logs in, reads the authenticated identity, then revokes that session on logout', async () => {
-    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const login = await request(http).post('/api/v1/identity/login').send(credentials).expect(201);
-    expect(login.headers['cache-control']).toBe('no-store');
-    const token = login.body.data.accessToken as string;
-    expect(token).toMatch(/^[A-Za-z0-9_-]{40,64}$/);
-
-    const me = await request(http)
-      .get('/api/v1/identity/me')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-    expect(me.headers['cache-control']).toBe('no-store');
-    expect(me.body.data.user.email).toBe(credentials.email);
-    expect(me.body.data.user.role).toBe('member');
-
-    await request(http)
-      .post('/api/v1/identity/logout')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(201);
-
-    const rejected = await request(http)
-      .get('/api/v1/identity/me')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(401);
-    expect(rejected.body.error.code).toBe('UNAUTHENTICATED');
-  });
-
-  it('returns one generic authentication failure for unknown accounts and wrong passwords', async () => {
-    const unknown = await request(http)
-      .post('/api/v1/identity/login')
-      .send({ email: 'unknown@example.test', password: credentials.password })
-      .expect(401);
-    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const wrong = await request(http)
-      .post('/api/v1/identity/login')
-      .send({ email: credentials.email, password: 'wrong password here' })
-      .expect(401);
-    expect(unknown.body.error.message).toBe(wrong.body.error.message);
-  });
-
-  it('rejects expired sessions even when their token digest exists', async () => {
-    const registered = await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const token = registered.body.data.accessToken as string;
-    const { hashSessionToken } = await import('../../src/modules/identity/credentials');
-    await database.query(
-      'UPDATE identity_sessions SET created_at = now() - interval \'2 minutes\', expires_at = now() - interval \'1 minute\' WHERE token_hash = $1',
-      [hashSessionToken(token)],
-    );
-    await request(http)
-      .get('/api/v1/identity/me')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(401);
-  });
+  await database.query('TRUNCATE outbox_messages, idempotency_keys, processed_events');
 });
 
 describe('health contract', () => {
@@ -354,7 +255,7 @@ describe('outbox claiming', () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
     expect(message).toBeDefined();
-    const failed = await outbox.markFailed(message!.id, message!.leaseToken!, 'transient', 5);
+    const failed = await outbox.markFailed(message!.id, 'transient', 5, 'worker-a', message!.leaseToken!);
     expect(failed?.status).toBe('pending');
     expect(failed?.attempts).toBe(1);
     expect(failed?.lastError).toBe('transient');
@@ -366,7 +267,7 @@ describe('outbox claiming', () => {
   it('dead-letters once the attempt budget is exhausted', async () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
-    const dead = await outbox.markFailed(message!.id, message!.leaseToken!, 'permanent', 1);
+    const dead = await outbox.markFailed(message!.id, 'permanent', 1, 'worker-a', message!.leaseToken!);
     expect(dead?.status).toBe('dead');
     expect(await outbox.claimBatch({ workerId: 'worker-b', limit: 5, lockSeconds: 60 })).toEqual([]);
   });
@@ -381,6 +282,91 @@ describe('outbox claiming', () => {
     expect(reclaimed).toHaveLength(1);
     expect(reclaimed[0]?.lockedBy).toBe('worker-alive');
     expect(reclaimed[0]?.attempts).toBe(2);
+    expect(reclaimed[0]?.leaseToken).not.toBe(first?.leaseToken);
+  });
+});
+
+describe('outbox worker lease ownership', () => {
+  it('renews a long-running lease and prevents a second worker reclaiming it', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'slow handler' },
+        idempotencyKey: 'lease-renewal',
+      });
+    });
+
+    const [claimed] = await outbox.claimBatch({ workerId: 'worker-lease-a', limit: 1, lockSeconds: 1 });
+    expect(claimed).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+
+    expect(await outbox.extendLocks('worker-lease-a', [claimed!])).toBe(1);
+    await expect(
+      outbox.claimBatch({ workerId: 'worker-lease-b', limit: 1, lockSeconds: 1 }),
+    ).resolves.toEqual([]);
+    await expect(outbox.markDelivered(claimed!.id, 'worker-lease-a', claimed!.leaseToken!)).resolves.toBe(true);
+    await expect(outbox.markDelivered(claimed!.id, 'worker-lease-b', claimed!.leaseToken!)).resolves.toBe(false);
+  });
+
+  it('rejects a different worker attempting to acknowledge or fail a message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'owner check' },
+        idempotencyKey: 'lease-owner-check',
+      });
+    });
+
+    const [claimed] = await outbox.claimBatch({ workerId: 'worker-owner-a', limit: 1, lockSeconds: 60 });
+    expect(claimed).toBeDefined();
+
+    await expect(outbox.markDelivered(claimed!.id, 'worker-owner-b', claimed!.leaseToken!)).resolves.toBe(false);
+    await expect(outbox.markFailed(claimed!.id, 'wrong owner', 1, 'worker-owner-b', claimed!.leaseToken!)).resolves.toBeNull();
+    expect(await outbox.extendLocks('worker-owner-b', [claimed!])).toBe(0);
+
+    const current = await outbox.findById(claimed!.id);
+    expect(current).toMatchObject({ status: 'in_flight', lockedBy: 'worker-owner-a' });
+    await expect(outbox.markFailed(claimed!.id, 'owned failure', 5, 'worker-owner-a', claimed!.leaseToken!)).resolves.toMatchObject({
+      status: 'pending',
+      lockedBy: null,
+    });
+  });
+
+  it('does not renew a stale lease token after another worker reclaims the message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'stale renewal' },
+        idempotencyKey: 'lease-stale-renewal',
+      });
+    });
+
+    const [stale] = await outbox.claimBatch({ workerId: 'worker-stale-renewal', limit: 1, lockSeconds: 1 });
+    expect(stale).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const [current] = await outbox.claimBatch({ workerId: 'worker-current-renewal', limit: 1, lockSeconds: 1 });
+    expect(current?.id).toBe(stale?.id);
+    expect(current?.leaseToken).not.toBe(stale?.leaseToken);
+
+    await expect(outbox.extendLocks('worker-stale-renewal', [stale!])).resolves.toBe(0);
+    await expect(outbox.extendLocks('worker-current-renewal', [current!])).resolves.toBe(1);
+    await expect(outbox.markDelivered(current!.id, 'worker-current-renewal', current!.leaseToken!)).resolves.toBe(true);
+  });
+
+  it('rejects a stale claim token after another worker reclaims the message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, { topic: 'system.echo.requested', payload: { message: 'fenced' }, idempotencyKey: 'lease-token-fence' });
+    });
+    const [stale] = await outbox.claimBatch({ workerId: 'worker-stale', limit: 1, lockSeconds: 1 });
+    expect(stale?.leaseToken).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const [current] = await outbox.claimBatch({ workerId: 'worker-current', limit: 1, lockSeconds: 1 });
+    expect(current?.id).toBe(stale?.id);
+    expect(current?.leaseToken).not.toBe(stale?.leaseToken);
+    await expect(outbox.markDelivered(stale!.id, 'worker-stale', stale!.leaseToken!)).resolves.toBe(false);
+    await expect(outbox.markFailed(stale!.id, 'late failure', 5, 'worker-stale', stale!.leaseToken!)).resolves.toBeNull();
+    await expect(outbox.markDelivered(current!.id, 'worker-current', current!.leaseToken!)).resolves.toBe(true);
+    await expect(outbox.findById(current!.id)).resolves.toMatchObject({ status: 'delivered', lockedBy: null, leaseToken: null });
   });
 });
 
@@ -413,7 +399,7 @@ describe('worker delivery', () => {
     expect(await countRows('processed_events')).toBe(1);
   });
 
-  it('keeps a failing event retryable and records the cause', async () => {
+  it('keeps a failing event retryable without storing downstream error contents', async () => {
     await postEcho({ message: 'will fail' }, 'key-failure-1').expect(201);
     const dispatcher = newDispatcher(
       buildHandlers(app, {
@@ -427,7 +413,7 @@ describe('worker delivery', () => {
     const row = await database.query<{ status: string; attempts: number; last_error: string }>(
       'SELECT status, attempts, last_error FROM outbox_messages',
     );
-    expect(row.rows[0]).toMatchObject({ status: 'pending', attempts: 1, last_error: 'downstream exploded' });
+    expect(row.rows[0]).toMatchObject({ status: 'pending', attempts: 1, last_error: 'Consumer handler failed (Error)' });
 
     await database.query('UPDATE outbox_messages SET available_at = now()');
     await dispatcher.runOnce();

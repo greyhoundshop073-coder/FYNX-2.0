@@ -141,8 +141,35 @@ export class OutboxService {
     return result.rows.map(toRecord);
   }
 
-  /** Acknowledges only the exact claim; stale workers cannot overwrite a newer claim. */
-  async markDelivered(id: string, leaseToken: string): Promise<boolean> {
+  /**
+   * Extend only the exact claims held by this process. Matching the per-claim
+   * token as well as the worker ID prevents an expired claim from renewing a
+   * later claim, even if a worker identifier is accidentally reused.
+   */
+  async extendLocks(
+    workerId: string,
+    leases: readonly Pick<OutboxRecord, 'id' | 'leaseToken'>[],
+  ): Promise<number> {
+    const activeLeases = leases.filter(
+      (lease): lease is { id: string; leaseToken: string } => lease.leaseToken !== null,
+    );
+    if (activeLeases.length === 0) return 0;
+
+    const result = await this.database.query(
+      `UPDATE outbox_messages AS message
+          SET locked_at = now()
+         FROM unnest($2::uuid[], $3::uuid[]) AS lease(id, token)
+        WHERE message.id = lease.id
+          AND message.status = 'in_flight'
+          AND message.locked_by = $1
+          AND message.lease_token = lease.token`,
+      [workerId, activeLeases.map((lease) => lease.id), activeLeases.map((lease) => lease.leaseToken)],
+    );
+    return result.rowCount ?? 0;
+  }
+
+  /** Acknowledgements are accepted only while this exact worker owns the lease. */
+  async markDelivered(id: string, workerId: string, leaseToken: string): Promise<boolean> {
     const result = await this.database.query(
       `UPDATE outbox_messages
           SET status = 'delivered',
@@ -151,8 +178,11 @@ export class OutboxService {
               locked_at = NULL,
               lease_token = NULL,
               last_error = NULL
-        WHERE id = $1 AND status = 'in_flight' AND lease_token = $2`,
-      [id, leaseToken],
+        WHERE id = $1
+          AND status = 'in_flight'
+          AND locked_by = $2
+          AND lease_token = $3`,
+      [id, workerId, leaseToken],
     );
     return result.rowCount === 1;
   }
@@ -162,7 +192,13 @@ export class OutboxService {
    * message becomes dead instead of looping forever: dead messages are visible
    * operator work, not a silent drop.
    */
-  async markFailed(id: string, leaseToken: string, error: string, maxAttempts: number): Promise<OutboxRecord | null> {
+  async markFailed(
+    id: string,
+    error: string,
+    maxAttempts: number,
+    workerId: string,
+    leaseToken: string,
+  ): Promise<OutboxRecord | null> {
     const result = await this.database.query<OutboxRow>(
       `UPDATE outbox_messages
           SET status = CASE WHEN attempts >= $2 THEN 'dead' ELSE 'pending' END,
@@ -174,9 +210,12 @@ export class OutboxService {
                 WHEN attempts >= $2 THEN available_at
                 ELSE now() + make_interval(secs => LEAST(power(2, attempts)::int, 60))
               END
-        WHERE id = $1 AND status = 'in_flight' AND lease_token = $4
+        WHERE id = $1
+          AND status = 'in_flight'
+          AND locked_by = $4
+          AND lease_token = $5
         RETURNING ${SELECT_COLUMNS}`,
-      [id, maxAttempts, error.slice(0, 2000), leaseToken],
+      [id, maxAttempts, error.slice(0, 2000), workerId, leaseToken],
     );
     const row = result.rows[0];
     return row === undefined ? null : toRecord(row);

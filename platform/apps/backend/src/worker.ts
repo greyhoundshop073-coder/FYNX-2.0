@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { EnvService } from './platform/env';
@@ -29,7 +30,7 @@ async function bootstrap(): Promise<void> {
   const dispatcher = new OutboxDispatcher({
     outbox,
     handlers: buildHandlers(app),
-    workerId: env.workerId,
+    workerId: `${env.workerId}-${randomUUID()}`,
     batchSize: env.outboxBatchSize,
     maxAttempts: env.outboxMaxAttempts,
     lockSeconds: env.outboxLockSeconds,
@@ -41,6 +42,7 @@ async function bootstrap(): Promise<void> {
 }
 
 bootstrap().catch((error: unknown) => {
-  console.error('Fatal worker error:', error instanceof Error ? error.message : String(error));
+  const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
+  console.error(`Fatal worker error (${exceptionType})`);
   process.exit(1);
 });
