@@ -305,8 +305,8 @@ for _, cells in trace_rows:
     elif state.startswith("BLOCKED"):
         feature_state_counts["BLOCKED"] += 1
 check("feature-test-group-state-counts",
-      len(trace_rows) == 81 and feature_state_counts == {"SPECIFIED": 52, "BLOCKED": 29},
-      f"feature rows={len(trace_rows)} {feature_state_counts} (expected 81 / 52 specified / 29 blocked)")
+      len(trace_rows) == 81 and feature_state_counts == {"SPECIFIED": 50, "BLOCKED": 31},
+      f"feature rows={len(trace_rows)} {feature_state_counts} (expected 81 / 50 specified / 31 blocked)")
 
 registry_prefix_counts: dict[str, int] = {}
 for rid in route_ids:
