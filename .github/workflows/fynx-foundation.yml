@@ -347,14 +347,79 @@ jobs:
 
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          pattern = re.compile(r'(?m)^.*foojay-resolver-convention.*(?:\r?\n|$)')
-          source, removed = pattern.subn("", source)
-          if not removed:
-              raise SystemExit(f"Expected Foojay declaration was not found in {path}")
+          source, _ = re.subn(r'(?m)^.*foojay-resolver-convention.*(?:\r?\n|$)', "", source)
+
+          def block_end(text, start):
+              opening = text.find("{", start)
+              if opening < 0:
+                  raise SystemExit(f"Missing opening brace in {path}")
+              depth = 0
+              for index in range(opening, len(text)):
+                  if text[index] == "{":
+                      depth += 1
+                  elif text[index] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return index
+              raise SystemExit(f"Unclosed pluginManagement block in {path}")
+
+          start = source.find("pluginManagement")
+          if start < 0:
+              source = """pluginManagement {
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                      }
+                  }
+              }
+          }
+
+          """ + source
+          else:
+              end = block_end(source, start)
+              block = source[start:end + 1]
+              repo_start = block.find("repositories")
+              if repo_start < 0:
+                  block = block[:-1] + """
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+          }"""
+              else:
+                  repo_end = block_end(block, repo_start)
+                  repositories = block[repo_start:repo_end + 1]
+                  additions = []
+                  for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
+                      if repository not in repositories:
+                          additions.append(repository)
+                  if additions:
+                      block = block[:repo_end] + "\n" + "\n".join("        " + item for item in additions) + "\n" + block[repo_end:]
+              if "resolutionStrategy" not in block:
+                  block = block[:-1] + """
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                      }
+                  }
+              }
+          }"""
+              source = source[:start] + block + source[end + 1:]
+
           if "foojay-resolver-convention" in source:
-              raise SystemExit("Foojay resolver declaration remains; refusing an unverified build setup.")
+              raise SystemExit("Unexpected Foojay resolver declaration remains.")
+          if "org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}" not in source:
+              raise SystemExit("Kotlin plugin direct-module resolution rule was not installed.")
           path.write_text(source, encoding="utf-8")
-          print("Using the pinned JDK 17; no toolchain download plugin is required.")
+          print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
           PY
           java -version
 
@@ -509,14 +574,79 @@ jobs:
 
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          pattern = re.compile(r'(?m)^.*foojay-resolver-convention.*(?:\r?\n|$)')
-          source, removed = pattern.subn("", source)
-          if not removed:
-              raise SystemExit(f"Expected Foojay declaration was not found in {path}")
+          source, _ = re.subn(r'(?m)^.*foojay-resolver-convention.*(?:\r?\n|$)', "", source)
+
+          def block_end(text, start):
+              opening = text.find("{", start)
+              if opening < 0:
+                  raise SystemExit(f"Missing opening brace in {path}")
+              depth = 0
+              for index in range(opening, len(text)):
+                  if text[index] == "{":
+                      depth += 1
+                  elif text[index] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return index
+              raise SystemExit(f"Unclosed pluginManagement block in {path}")
+
+          start = source.find("pluginManagement")
+          if start < 0:
+              source = """pluginManagement {
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                      }
+                  }
+              }
+          }
+
+          """ + source
+          else:
+              end = block_end(source, start)
+              block = source[start:end + 1]
+              repo_start = block.find("repositories")
+              if repo_start < 0:
+                  block = block[:-1] + """
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+          }"""
+              else:
+                  repo_end = block_end(block, repo_start)
+                  repositories = block[repo_start:repo_end + 1]
+                  additions = []
+                  for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
+                      if repository not in repositories:
+                          additions.append(repository)
+                  if additions:
+                      block = block[:repo_end] + "\n" + "\n".join("        " + item for item in additions) + "\n" + block[repo_end:]
+              if "resolutionStrategy" not in block:
+                  block = block[:-1] + """
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                      }
+                  }
+              }
+          }"""
+              source = source[:start] + block + source[end + 1:]
+
           if "foojay-resolver-convention" in source:
-              raise SystemExit("Foojay resolver declaration remains; refusing an unverified build setup.")
+              raise SystemExit("Unexpected Foojay resolver declaration remains.")
+          if "org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}" not in source:
+              raise SystemExit("Kotlin plugin direct-module resolution rule was not installed.")
           path.write_text(source, encoding="utf-8")
-          print("Using the pinned JDK 17; no toolchain download plugin is required.")
+          print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
           PY
           java -version
 
