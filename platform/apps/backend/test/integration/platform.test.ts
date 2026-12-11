@@ -300,7 +300,7 @@ describe('outbox worker lease ownership', () => {
     expect(claimed).toBeDefined();
     await new Promise((resolve) => setTimeout(resolve, 1100));
 
-    expect(await outbox.extendLocks('worker-lease-a')).toBe(1);
+    expect(await outbox.extendLocks('worker-lease-a', [claimed!])).toBe(1);
     await expect(
       outbox.claimBatch({ workerId: 'worker-lease-b', limit: 1, lockSeconds: 1 }),
     ).resolves.toEqual([]);
@@ -322,7 +322,7 @@ describe('outbox worker lease ownership', () => {
 
     await expect(outbox.markDelivered(claimed!.id, 'worker-owner-b', claimed!.leaseToken!)).resolves.toBe(false);
     await expect(outbox.markFailed(claimed!.id, 'wrong owner', 1, 'worker-owner-b', claimed!.leaseToken!)).resolves.toBeNull();
-    expect(await outbox.extendLocks('worker-owner-b')).toBe(0);
+    expect(await outbox.extendLocks('worker-owner-b', [claimed!])).toBe(0);
 
     const current = await outbox.findById(claimed!.id);
     expect(current).toMatchObject({ status: 'in_flight', lockedBy: 'worker-owner-a' });
@@ -330,6 +330,27 @@ describe('outbox worker lease ownership', () => {
       status: 'pending',
       lockedBy: null,
     });
+  });
+
+  it('does not renew a stale lease token after another worker reclaims the message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'stale renewal' },
+        idempotencyKey: 'lease-stale-renewal',
+      });
+    });
+
+    const [stale] = await outbox.claimBatch({ workerId: 'worker-stale-renewal', limit: 1, lockSeconds: 1 });
+    expect(stale).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const [current] = await outbox.claimBatch({ workerId: 'worker-current-renewal', limit: 1, lockSeconds: 1 });
+    expect(current?.id).toBe(stale?.id);
+    expect(current?.leaseToken).not.toBe(stale?.leaseToken);
+
+    await expect(outbox.extendLocks('worker-stale-renewal', [stale!])).resolves.toBe(0);
+    await expect(outbox.extendLocks('worker-current-renewal', [current!])).resolves.toBe(1);
+    await expect(outbox.markDelivered(current!.id, 'worker-current-renewal', current!.leaseToken!)).resolves.toBe(true);
   });
 
   it('rejects a stale claim token after another worker reclaims the message', async () => {

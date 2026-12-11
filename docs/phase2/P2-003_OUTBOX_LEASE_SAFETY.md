@@ -10,7 +10,7 @@ The PostgreSQL outbox used `FOR UPDATE SKIP LOCKED` and stale-lock reclamation, 
 
 ## Implementation
 
-- Renew outstanding leases for the worker process while a claimed batch is processed.
+- Renew outstanding leases while a claimed batch is processed, matching worker ID plus each exact message ID and lease token. An expired claim cannot renew a later claim, even if a worker identifier is reused.
 - Generate a unique process-specific worker ID even when Railway supplies a static `WORKER_ID`.
 - Give every claim a fresh UUID lease token and make successful/failed acknowledgements conditional on `status = 'in_flight'`, the exact `locked_by` owner and that claim's token.
 - Backfill tokens for any existing in-flight rows and enforce that only in-flight rows carry a token.
@@ -30,6 +30,7 @@ The test suite adds:
 - A unit test throws a sentinel email/password in a downstream error and proves only `Consumer handler failed (Error)` is stored.
 - A PostgreSQL integration test proving a renewed lease cannot be reclaimed by another worker.
 - A PostgreSQL integration test proving a different worker cannot acknowledge, fail or renew a message it does not own.
+- A PostgreSQL integration test proving an old lease token cannot renew a claim after another worker has reclaimed the same message.
 - A PostgreSQL integration test proving an old lease token cannot acknowledge or fail a message after reclamation by a new worker.
 - Existing retry, dead-letter, stale-lock reclamation and consumer-deduplication tests remain in place.
 

@@ -142,16 +142,28 @@ export class OutboxService {
   }
 
   /**
-   * Extend every active lease owned by this process. Worker IDs are unique per
-   * process instance, so a different replica cannot renew another worker's rows.
+   * Extend only the exact claims held by this process. Matching the per-claim
+   * token as well as the worker ID prevents an expired claim from renewing a
+   * later claim, even if a worker identifier is accidentally reused.
    */
-  async extendLocks(workerId: string): Promise<number> {
+  async extendLocks(
+    workerId: string,
+    leases: readonly Pick<OutboxRecord, 'id' | 'leaseToken'>[],
+  ): Promise<number> {
+    const activeLeases = leases.filter(
+      (lease): lease is { id: string; leaseToken: string } => lease.leaseToken !== null,
+    );
+    if (activeLeases.length === 0) return 0;
+
     const result = await this.database.query(
-      `UPDATE outbox_messages
+      `UPDATE outbox_messages AS message
           SET locked_at = now()
-        WHERE status = 'in_flight'
-          AND locked_by = $1`,
-      [workerId],
+         FROM unnest($2::uuid[], $3::uuid[]) AS lease(id, token)
+        WHERE message.id = lease.id
+          AND message.status = 'in_flight'
+          AND message.locked_by = $1
+          AND message.lease_token = lease.token`,
+      [workerId, activeLeases.map((lease) => lease.id), activeLeases.map((lease) => lease.leaseToken)],
     );
     return result.rowCount ?? 0;
   }

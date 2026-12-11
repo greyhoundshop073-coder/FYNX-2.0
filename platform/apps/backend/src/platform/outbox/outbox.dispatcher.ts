@@ -62,7 +62,7 @@ export class OutboxDispatcher {
     const heartbeat = setInterval(() => {
       if (renewalInFlight !== null) return;
       renewalInFlight = outbox
-        .extendLocks(workerId)
+        .extendLocks(workerId, claimed)
         .then(() => undefined)
         .catch((error: unknown) => {
           const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
@@ -77,11 +77,11 @@ export class OutboxDispatcher {
     try {
       for (const record of claimed) {
         if (record.leaseToken === null) {
-        failed += 1;
-        this.logger.error(`Outbox message ${record.id} was claimed without a lease token`);
-        continue;
-      }
-      const handler = handlers.get(record.topic);
+          failed += 1;
+          this.logger.error(`Outbox message ${record.id} was claimed without a lease token`);
+          continue;
+        }
+        const handler = handlers.get(record.topic);
         if (handler === undefined) {
           const dead = await outbox.markFailed(
             record.id,

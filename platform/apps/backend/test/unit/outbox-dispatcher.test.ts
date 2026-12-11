@@ -25,14 +25,14 @@ interface FakeOutbox {
   outbox: OutboxService;
   claimed: OutboxRecord[][];
   delivered: { id: string; workerId: string; leaseToken: string }[];
-  renewed: string[];
+  renewed: { workerId: string; leases: Pick<OutboxRecord, 'id' | 'leaseToken'>[] }[];
   failed: { id: string; error: string; maxAttempts: number; workerId: string; leaseToken: string }[];
 }
 
 function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
   const claimed: OutboxRecord[][] = [];
   const delivered: { id: string; workerId: string; leaseToken: string }[] = [];
-  const renewed: string[] = [];
+  const renewed: { workerId: string; leases: Pick<OutboxRecord, 'id' | 'leaseToken'>[] }[] = [];
   const failed: { id: string; error: string; maxAttempts: number; workerId: string; leaseToken: string }[] = [];
   const outbox = {
     async claimBatch() {
@@ -40,8 +40,8 @@ function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
       claimed.push(next);
       return next;
     },
-    async extendLocks(workerId: string) {
-      renewed.push(workerId);
+    async extendLocks(workerId: string, leases: readonly Pick<OutboxRecord, 'id' | 'leaseToken'>[]) {
+      renewed.push({ workerId, leases: [...leases] });
       return 1;
     },
     async markDelivered(id: string, workerId: string, leaseToken: string) {
@@ -120,7 +120,10 @@ describe('outbox dispatcher', () => {
     });
 
     await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
-    expect(fake.renewed).toContain('worker-test');
+    expect(fake.renewed[0]).toMatchObject({
+      workerId: 'worker-test',
+      leases: [{ id: '00000000-0000-4000-8000-000000000001', leaseToken: 'lease-token-1' }],
+    });
     expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test', leaseToken: 'lease-token-1' }]);
   });
 
