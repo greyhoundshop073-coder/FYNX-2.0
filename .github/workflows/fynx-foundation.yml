@@ -603,8 +603,11 @@ jobs:
         run: |
           set -o pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
+          # CocoaPods adds many dependency schemes (for example "boost").
+          # Building the first listed scheme can succeed while producing no FYNX.app.
+          # Select the actual application scheme explicitly and fail if it is absent.
           scheme=$(xcodebuild -list -workspace "$workspace" -json \
-            | python3 -c "import json,sys; print(json.load(sys.stdin)['workspace']['schemes'][0])")
+            | python3 -c "import json,sys; schemes=json.load(sys.stdin)['workspace']['schemes']; assert 'FYNX' in schemes, f'FYNX app scheme missing; found: {schemes}'; print('FYNX')")
           echo "workspace=$workspace scheme=$scheme"
           if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
