@@ -365,7 +365,7 @@ A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped
 - Real-money Wallet operations, protected funds/escrow, Marketplace checkout, refunds, seller payouts and other regulated activity require jurisdiction-specific legal review and written provider approval.
 - If an external approval is unavailable, the capability remains disabled and is not represented as live. The Project Owner must explicitly decide whether it is excluded from the current release and deferred.
 - Conventional voice/video calls, advanced AI Studio generation, ads, advanced analytics and other later capabilities remain visible and decision-gated; they are not silently deleted.
-- No launch market, payment provider or legal model is assumed by this roadmap.
+- The first launch market is Nigeria and the initial currency is NGN under DEC-014. Paystack is the preferred first Nigeria payment-integration candidate under DEC-017, subject to FYNX account eligibility, current provider terms and written approval for the exact marketplace flow. No legal model, custody/escrow permission, regulated-funds authority or provider approval is implied; DEC-020 remains the hard gate.
 
 ## 8. Governing references
 
