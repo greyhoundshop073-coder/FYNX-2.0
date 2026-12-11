@@ -1,0 +1,166 @@
+# FYNX-P2-002 — Native app shell and design system
+
+Status: **IMPLEMENTED AND TESTED IN THIS WORKSPACE — device/Expo build validation NOT RUN**
+Task: FYNX-P2-002 (GitHub Issue #22)
+Branch: `appjet`
+Owner: AppJet (primary executor) · Reviewer: Project Lead · Approver: FYNX Owner
+
+This record states exactly what exists, what was executed, and what was not executed.
+It does not claim device rendering, Expo custom development build output or measured
+device performance, because none of those were produced in this environment.
+
+## 1. Scope of the work package
+
+| Requirement (execution plan, P2-002) | State |
+| --- | --- |
+| Five-tab shell Home \| Discover \| Create \| Messages \| Me | Implemented and asserted in tests |
+| Semantic design tokens from the approved mirror-glass / pearl-white direction | Implemented, contrast-asserted |
+| Shared components (header, card, states, tab bar, screen frame) | Implemented |
+| Safe areas | Implemented via `react-native-safe-area-context`; web harness uses a zero-inset shim |
+| Compact / standard / large viewport behaviour | Implemented as a token-driven contract and asserted |
+| Text scaling | Implemented (`maxFontSizeMultiplier` on every text node) |
+| Touch targets | Implemented (48 minimum) and asserted |
+| Reduced motion | Implemented from the OS setting and asserted |
+| Screenshot regression | Baseline screenshots committed; no automated image diff yet |
+| Marketplace prominent inside Discover, reachable from Home | Implemented and asserted |
+| Seller Centre inside Marketplace, never a sixth tab | Implemented and asserted |
+| No synthetic production-like content | Asserted in tests |
+| Expo custom development builds + New Architecture | **NOT RUN** — no Android/iOS SDK, emulator or EAS credentials in this environment |
+
+## 2. Files
+
+Design tokens (framework-agnostic, no React dependency):
+
+- `platform/packages/design-tokens/src/index.ts` — semantic colour tokens for light and
+  dark, type ramp, spacing rhythm, radii, elevation, bounded blur, motion, touch targets,
+  breakpoints, WCAG contrast helpers, tab order, route constants.
+
+Client shell:
+
+- `platform/apps/mobile/src/App.tsx` — `App` / `AppShell`, owns safe-area frame, active tab,
+  tab bar; screens own their own content.
+- `platform/apps/mobile/src/components/TabBar.tsx` — five tabs from the token order, per-tab
+  accessible label, selected state, reduced-motion-aware indicator.
+- `platform/apps/mobile/src/components/ScreenHeader.tsx` — single owner of a screen title.
+- `platform/apps/mobile/src/components/ScreenState.tsx` — empty / loading / error / offline /
+  gated states with one shared visual language.
+- `platform/apps/mobile/src/components/Card.tsx` — surface card with a nested-destination row
+  (used for Seller Centre inside Marketplace).
+- `platform/apps/mobile/src/shell/Screen.tsx` — responsive content column with the token gutter.
+- `platform/apps/mobile/src/screens/{Home,Discover,Create,Messages,Me}Screen.tsx`.
+- `platform/apps/mobile/src/theme/ThemeProvider.tsx`, `src/hooks/useReducedMotion.ts`,
+  `src/hooks/useViewport.ts`.
+- `platform/apps/mobile/index.ts` — public surface.
+
+Review harness (not the shipping target):
+
+- `platform/apps/mobile/preview/` — Vite + `react-native-web` harness that renders the real
+  components in a browser for review and screenshot evidence.
+- `platform/apps/mobile/preview/safe-area-web.tsx` — zero-inset web stand-in, because the
+  real safe-area library ships a native module Vite cannot bundle for the browser.
+
+Tests:
+
+- `platform/apps/mobile/test/tokens.test.ts` (18 tests) — contrast ratios for body text,
+  focus ring and status colours in both themes; non-opaque colours rejected; spacing rhythm;
+  line height never below font size; text-scaling ceiling; viewport mapping; bounded blur;
+  touch-target floors; reduced motion collapsing to 0; five-tab order; Marketplace nested in
+  Discover; Seller Centre nested in Marketplace.
+- `platform/apps/mobile/test/shell.test.tsx` (9 tests) — renders the real shell through
+  `react-native-web` and asserts exactly five tabs in the approved order, one selected tab,
+  every tab labelled, honest Home empty state with a Marketplace entry point, Marketplace
+  prominent in Discover with Seller Centre nested and absent from the tab bar, gated Wallet
+  with no money action, no fabricated counts/prices/users, and an explicit reason for each
+  empty surface.
+
+## 3. Executed checks
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Strict type check | `cd platform/apps/mobile && npx tsc -p tsconfig.json --noEmit` | PASS |
+| Unit/render tests | `cd platform/apps/mobile && npx vitest run` | PASS — 2 files, 27 tests |
+| Preview bundle | `cd platform/apps/mobile && npx vite build --config vite.config.ts` | PASS — 327 modules, 340.50 kB (107.14 kB gzip) |
+| Screenshot capture | Chromium against the built preview at 320×640, 390×844 and 820×900 | Captured, committed under `docs/phase2/evidence/p2-002/` |
+
+An earlier run of the shell test failed on the selected-tab assertion because
+`react-native-web` did not emit `aria-selected` from `accessibilityState`. The tab now also
+passes `aria-selected` explicitly, which is the correct accessibility attribute for the role
+and is also what a screen reader reads on web. The test was corrected to read the attribute
+from the same element as the tab role, not loosened.
+
+## 4. Screenshots (react-native-web preview harness)
+
+- `docs/phase2/evidence/p2-002/p2-002-home-compact-320x640.png`
+- `docs/phase2/evidence/p2-002/p2-002-home-standard-390x844.png`
+- `docs/phase2/evidence/p2-002/p2-002-discover-standard-390x844.png`
+- `docs/phase2/evidence/p2-002/p2-002-me-standard-390x844.png`
+- `docs/phase2/evidence/p2-002/p2-002-home-large-820x900.png`
+
+These are browser renders of the same component tree, not device screenshots. The OPPO A5
+CPH2727 was not available, so no physical-device claim is made anywhere.
+
+## 5. Product decisions preserved
+
+- Connect. Discover. Trade. — stated on Home, not decorated with fake activity.
+- Five tabs, fixed order, single source in `@fynx/design-tokens`; a screen cannot add or
+  reorder a tab.
+- Marketplace is a destination inside Discover with a contextual entry point from Home;
+  Seller Centre is reachable only through Marketplace.
+- Wallet is shown as **Gated** with the reason (provider and legal approval) and no funding,
+  withdrawal, custody, escrow or payout action.
+- Money Planner does not appear.
+- No invented users, posts, products, prices, counts or notifications; every unconnected
+  surface states why it is empty.
+
+## 6. Limitations (not failures of the code)
+
+1. **Expo custom development builds and React Native New Architecture were not produced.**
+   This environment has no Android SDK, Xcode, emulator or EAS credentials. The client code is
+   React Native and Expo-compatible, but "Expo development build verified on device" is NOT a
+   claim made here.
+2. **Safe-area behaviour on a real device is unverified.** The native library is the runtime
+   dependency; the preview harness uses a zero-inset shim, so notch and gesture-bar handling
+   needs device confirmation.
+3. **Token values are proposals, not measurements.** Contrast, touch targets and type sizes are
+   checked by computation and tests; blur radius, elevation and motion timings are design
+   values that still need low-end-device performance measurement (the OPPO A5 target).
+4. **Screenshot regression is a committed baseline, not an automated diff gate.** No visual
+   diff job exists yet; that belongs to P2-001 CI work.
+5. **Mobile framework ratification is an Owner decision.** Per the Phase 1 ADRs the framework
+   choice awaits equivalent Expo and Flutter evidence; this shell is the React Native
+   implementation of the approved design and navigation contract, and the token package is
+   framework-agnostic so the design decisions survive a framework change.
+6. **No API round trip yet.** The shell renders local honest states only; the typed,
+   authenticated API round trip from the execution plan is P2-004 territory and is not
+   claimed.
+
+## 7. Next steps
+
+1. Produce an Expo development build and verify safe areas, text scaling and reduced motion on
+   the OPPO A5 CPH2727; record real measurements and replace proposed blur/elevation values.
+2. Add the visual regression job in P2-001 CI using the committed screenshots as the baseline.
+3. Connect the shell to the P2-003 backend for the first typed API round trip once P2-004
+   identity and session primitives exist.
+
+## 8. CI coverage added with this work package
+
+The existing workflow ignored `platform/**`, so no CI job could ever exercise the new packages.
+This work package adds the `platform-foundation` job (PostgreSQL 17 service; backend
+`npm ci` → `typecheck` → `build` → `npm test`; client `npm ci` → `typecheck` → `npm test` →
+`preview:build`) and adds `platform/**` to the push and pull_request path filters.
+
+The exact command sequence was executed locally from the committed lockfiles before the workflow
+change was pushed:
+
+| Step | Result |
+| --- | --- |
+| `npm ci` (backend, client) | Completed from committed lockfiles |
+| Backend `typecheck` + `build` | Passed |
+| Backend `jest --runInBand` (both projects) | 4 suites, 43 tests passed |
+| Client `typecheck` | Passed |
+| Client `vitest run` | 2 files, 27 tests passed |
+| Client `preview:build` | Passed (340.50 kB bundle) |
+
+The GitHub Actions run for this commit is **NOT VERIFIED** from this environment: there is no
+authenticated Actions access here (`gh` is unauthenticated), so no run URL or run conclusion is
+claimed. The Project Lead should read the run for commit `53303ed`.

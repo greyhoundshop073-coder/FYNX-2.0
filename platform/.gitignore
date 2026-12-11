@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.vite/
+artifacts/
+*.log
+.env
+.env.local

@@ -1,0 +1,8 @@
+import { useRouter } from 'expo-router';
+import { paths } from '../../src/navigation/paths';
+import { HomeScreen } from '../../src/screens/HomeScreen';
+
+export default function HomeRoute() {
+  const router = useRouter();
+  return <HomeScreen onOpenMarketplace={() => router.navigate(paths.marketplace)} />;
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@fynx/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FYNX Expo + React Native client shell: five-tab navigation, design tokens and shared components.",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "build:android:preview": "expo prebuild --platform android --clean && cd android && ./gradlew assembleRelease",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "verify:roundtrip": "node scripts/verify-live-roundtrip.mjs",
+    "preview": "vite --config vite.config.ts",
+    "preview:build": "vite build --config vite.config.ts"
+  },
+  "dependencies": {
+    "@fynx/design-tokens": "file:../../packages/design-tokens",
+    "expo": "^58.1.2",
+    "expo-constants": "^58.0.16",
+    "expo-linking": "^58.0.17",
+    "expo-router": "^58.0.35",
+    "expo-status-bar": "^58.0.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-native": "^0.88.2",
+    "react-native-gesture-handler": "^3.3.0",
+    "react-native-safe-area-context": "^5.11.1",
+    "react-native-screens": "^4.31.0",
+    "react-native-web": "^0.21.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^4.1.12"
+  },
+  "license": "UNLICENSED",
+  "overrides": {
+    "minimatch": "^11.0.8"
+  }
+}
