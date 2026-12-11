@@ -91,9 +91,9 @@ Do not claim these checks pass until implemented and run on an exact commit. Do 
 
 ## 8. Remaining P2-001 acceptance items
 
-1. Owner verifies classic branch protection and required checks for `main` and `appjet`.
-2. Confirm CODEOWNERS identities/team ownership and add ownership rules.
+1. Owner verifies classic branch protection and required checks for `main` and `appjet`; the connected API cannot verify classic protection.
+2. Review/accept the new CODEOWNERS owner identity and confirm any additional team ownership.
 3. Add dependency/security/license/SBOM/secret-scanning controls for the actual manifests.
 4. Add artifact provenance and exact-SHA build metadata.
 5. Retain governance, browser-preview, backend, mobile, native and live round-trip checks.
-6. Keep P2-001 **PARTIAL** until the applicable repository settings and supply-chain controls have verifiable evidence.
+6. Keep P2-001 **PARTIAL** until repository settings and supply-chain controls have verifiable evidence.
