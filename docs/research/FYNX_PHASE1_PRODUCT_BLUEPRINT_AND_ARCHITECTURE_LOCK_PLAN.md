@@ -874,3 +874,71 @@ The following eight areas were checked against the existing Feature Register, Ma
 | CMP-010 | IP & licensing | Copyright complaints, counter-notices, media/music licences and asset provenance | **CORE** | Copyright/IP complaints, music/media licensing and asset provenance controls are required for UGC/media release. |
 
 **Coverage check:** 81 of 81 current Feature Register IDs are mapped exactly once. The matrix is a Project Lead recommendation pending Project Owner review; P1-001 remains IN_PROGRESS until the Project Owner accepts/amends it and the remaining P1-001 acceptance outputs (persona/role matrix, dependencies, age eligibility, operational ownership and risk/gate register) are complete.
+
+## 14. P1-001 persona, permission and release-dependency baseline — 2026-12-11
+
+**Status:** Project Lead recommendation for Project Owner review. This section defines product roles and dependency boundaries for the blueprint; it does not grant technical permissions or close CDEC-003/CDEC-012.
+
+### 14.1 Personas and operating contexts
+
+| Persona/context | Primary goals | Main destinations | Important boundaries |
+|---|---|---|---|
+| Visitor / signed-out | Understand FYNX and inspect permitted public information | Welcome, public shop/product/profile previews where enabled | No private content, messaging, purchase, posting or account data. |
+| Registered personal user | Connect, publish, discover, message and manage their account | Home, Discover, Create, Messages, Me | Server-enforced audience, block, privacy, age and account-state rules. |
+| Buyer | Find products, contact sellers and manage purchases | Discover/Marketplace, Product Details, Messages, My Orders | Can see only their own order/payment data; financial actions remain gated. |
+| Seller / shop owner | Establish a shop, publish listings and operate orders | Shopfront, Seller Centre, Messages/Orders | Can manage only shops they own or are explicitly authorized to represent. Verification labels require approved evidence. |
+| Creator | Publish social content and manage audience | Create Studio, Home, Discover, Profile | Creator status does not grant seller, moderator or admin permissions. |
+| Group member | Participate in a bounded group conversation | Messages → Groups → Group Chat/Info | Membership-scoped content; group roles do not grant community or platform authority. |
+| Community member | Discover and participate in a broader interest/business community | Messages → Communities → Community Detail | Community membership, feed and subgroup access are separate from group-chat membership. |
+| Group owner/moderator | Manage the specific group | Group Info, member controls, report queue | Permissions are scoped to that group and audited. |
+| Community owner/moderator | Manage the specific community and its discussion spaces | Community Detail, rules, moderation and linked groups | Cannot manage unrelated communities, private user accounts or financial records. |
+| Shop staff | Perform delegated shop tasks | Seller Centre, assigned orders/listings/messages | Permission is granted per shop and task; no implicit owner access or personal-account takeover. |
+| Support agent | Resolve user-submitted support cases | Support & Safety Centre / assigned case queue | Case-scoped, minimum necessary data; no general message browsing or financial execution. |
+| Content moderator | Review reports and enforce content/community rules | Moderation queue, evidence and appeal views | No wallet, payment, seller-payout or Owner Admin authority unless separately assigned and justified. |
+| Platform administrator | Operate assigned platform systems | Staff Admin and assigned operational tools | Least privilege, separation of duties, step-up for sensitive actions and immutable audit. |
+| Project Owner | Govern the platform and review high-impact operations | Private Owner Admin | Highest authority, strong authentication, step-up confirmation and audit; financial execution remains gated. |
+| Service identity | Perform a specific backend integration or scheduled task | Server-to-server only | Non-human identity, narrowly scoped credentials, rotation and audit; never treated as a user or staff role. |
+
+**Identity rule:** one person may be a buyer, creator and seller. These are capabilities/contexts, not separate accounts. The active personal or business context must be visible, and every business action must be authorized against the specific shop and assigned role. A user role is not inferred from profile text, badges or client-side state.
+
+### 14.2 Recommended first-release age position — owner and counsel gate
+
+**Project Lead recommendation:** launch the first public FYNX release as **18+ only**, unless the Project Owner explicitly chooses a minors-inclusive launch and the child-safety, age-assurance, parental-consent, moderation and legal work is completed before release. This is a conservative product-risk recommendation, not a statement that Nigerian law universally requires every social app to be 18+.
+
+Reasoning and limits:
+- Nigeria's Data Protection Act 2023 section 31 requires parent/guardian consent where a data subject is a child and consent is the lawful basis, and requires appropriate age/consent verification mechanisms. The Act uses the Child's Rights Act meaning of “child”; the Child's Rights Act defines a child as a person under 18. Applicability and state-level legal position must be confirmed by qualified Nigerian counsel for FYNX's actual launch footprint.
+- The NDPA section 31 reference to electronic services requested by a child aged 13+ does not itself establish a blanket independent-consent rule or a general minimum age for all social apps. Do not infer that 13+ is automatically sufficient.
+- Google Play requires social apps/features that include children in their target audience to implement child-safety requirements; its child-safety standards include published standards, in-app feedback/reporting, CSAM response, legal compliance and a child-safety point of contact. Apple's UGC guidance requires filtering, reporting with timely response, blocking and published contact information; App Store age ratings must accurately reflect the actual content and capabilities.
+- An 18+ product position reduces initial child-account exposure but does not remove the need for reporting, moderation, age-appropriate content controls or accurate store ratings. FYNX must not knowingly collect or retain a minor's data contrary to applicable law or policy.
+
+**Decision status:** CDEC-003 (age floor/minors) and CDEC-012 (child-safety/moderation operations) remain OPEN in the Compliance Register. The Project Owner must accept or amend the 18+ recommendation, and qualified counsel must validate the launch policy before registration/UGC release. If minors are later admitted, create an approved child-safety capability plan before enabling accounts or social features for them.
+
+**Primary research checked 2026-12-11:**
+- Nigeria Data Protection Act 2023, section 31: https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf
+- Child's Rights Act, 2003: https://www.nigeriarights.gov.ng/files/childrightact.pdf
+- Apple App Review Guidelines (UGC): https://developer.apple.com/app-store/review/guidelines/
+- Apple age-rating definitions: https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions
+- Google Play Child Endangerment / Child Safety Standards: https://support.google.com/googleplay/android-developer/answer/9878809
+
+### 14.3 Cross-domain release dependency map
+
+| Capability | Must exist first | Depends on / enables | Hard gate or sequencing rule |
+|---|---|---|---|
+| Identity and account lifecycle (ID-001–ID-004) | Registration/recovery/security policy, role model, data inventory | Every authenticated social, messaging, seller, buyer, AI and admin journey | No client-only authorization; account recovery and deletion are designed before launch. |
+| Shared media pipeline (CRT-001–CRT-004) | Identity, permission UX, upload authorization, storage lifecycle, moderation | Posts, Status, listing photos/videos, chat attachments and AI-approved media workflows | One reusable pipeline; no duplicate camera/editor systems; rights/moderation and resumable upload required. |
+| Social and Status (SOC-001–SOC-007) | Identity, media, feed/content data, privacy/audience and moderation | Home, Discover, profiles, reactions, groups and communities | Audience/block checks server-side; child-safety and UGC operations before public release. |
+| Groups and Communities (SOC-006, MSG-005) | Identity, membership model, roles, reporting and moderation | Group chats, community feeds, announcements and subgroups | Keep group and community entities/permissions distinct. |
+| Messaging (MSG-001/002/004/005/006) | Identity, conversation membership, media, notification routing, abuse controls | Direct chat, group chat, shop/order context, shared content | Persist before broadcast; enforce membership and object authorization; calling is not part of this dependency chain. |
+| Marketplace discovery/catalogue (MKT-001–006, MKT-009/010) | Identity/business profile, seller onboarding, canonical product model, media, search | Discover shelves, shopfront, product details, product-context chat, seller centre | Browse/listing can ship separately from live checkout; canonical product identity is mandatory. |
+| Cart, checkout and transaction lifecycle (MKT-007/008/012/013/016, PAY-001/002) | Approved provider flow, fee model, order/ledger state machine, inventory concurrency, seller terms, fraud and support operations | Payment, order acceptance, fulfilment, refund, dispute and settlement | GATED by DEC-017/020 and written provider/legal approval. Sandbox success is not live approval. |
+| Fulfilment and buyer protection (MKT-014/015) | Seller-configured delivery/pickup, evidence rules, order state machine, buyer receipt confirmation | Inspection timer, disputes, order completion and reviews | Proposed 24-hour window starts only after buyer-confirmed receipt; dispute pauses auto-completion; no unsupported custody promise. |
+| AI Assistant (AI-001–AI-004) | Identity, scoped tool registry, privacy notice/consent, provider review, source/citation policy, safety evaluation | Contextual writing, shopping/seller assistance, search/research and translation | User confirmation before consequential actions; private data is not sent without feature-specific authorization. AI voice remains separately gated. |
+| AI Studio (AI-005) | Media pipeline, IP rights, provider terms, safety evaluation and usage controls | Advanced creative tools | Advanced generation/editing scope remains staged; no assumption of image/video generation approval. |
+| Notifications/search (NTF-001–003, SRCH-001–003) | Identity, canonical entity IDs, permissions, deep-link registry and preference model | Cross-domain discovery and return-to-task journeys | Every result/notification rechecks access at open time; deduplicate and avoid private-content leakage. |
+| Wallet and financial records (WAL-001–006) | Legal classification, provider approval, ledger, reconciliation, fraud/risk and support | Read-only wallet information and any permitted money movement | GATED; no fabricated balance or enabled funding/transfer/payout without DEC-020 evidence. |
+| Trust, compliance and administration (SAF-001–003, CMP-001–010, ADM-001–005) | Role separation, policy, reporting, case workflow, audit and staffing | Safe public launch and ongoing operations | Moderation, child safety, support, privacy requests and incident response must be operational, not merely documented in UI. |
+| Localization, reliability and observability (GLO-001/002, REL-001, OBS-001/002) | Locale model, device/network matrix, privacy-safe telemetry and operational ownership | All product domains | Cross-cutting requirements apply from first release; no later phase may ignore them. |
+| Advertising (MKT-011) | Approved ad policy, consent/targeting controls, seller/advertiser verification, billing and review operations | Sponsored Discover/Marketplace placements | LATER / GATED under DEC-038; no ads in private chat, Groups/Communities, Orders/Shop Chats, checkout or payment confirmation. |
+| Conventional calls (MSG-003) | Realtime media service, consent/permissions, abuse handling, reliability, support and cost model | Voice/video calls | LATER / GATED under DEC-037; voice notes remain separate. |
+
+**P1-001 completion status:** this section supplies the proposed persona/role model, recommended age position and dependency map. P1-001 remains IN_PROGRESS until the Project Owner accepts/amends the release matrix and age recommendation, and the remaining ownership/operational/risk records are completed. P1-002 through P1-007 must expand the referenced contracts without changing these approved boundaries silently.
