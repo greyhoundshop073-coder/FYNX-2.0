@@ -430,26 +430,27 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 | Area | Current baseline | P1-001 action |
 |---|---|---|
 | Product identity | Connect. Discover. Trade. One connected social, communication, discovery, AI and commerce product. | Preserve this promise across all release slices and journeys. |
-| Main navigation | Home | Discover | Create | Messages | Me | Keep fixed unless a new owner decision is recorded. |
+| Main navigation | Home | Discover | Create | Messages | Me | Fixed under DEC-010; P1-003 defines routes and mechanics, not a new tab-count decision. |
 | Marketplace | First-class within Discover; contextual entry from Home product cards, product tags, shop/business profiles and notifications. Proposed Marketplace Home order: search → category shortcuts → one restrained curated/seasonal feature → featured and nearby shops → curated collections/deals/new arrivals/best sellers → compact product grid → Seller Centre shortcut. | Preserve visibility and define CORE discovery/listing journeys separately from gated checkout/payment. Use compact, consistent product cards with clear image, title, price, seller and meaningful availability/delivery cues; avoid oversized banners, duplicated search/title controls and clipped actions. Detailed screen contract belongs in P1-004. |
 | Marketplace product video | Project Owner direction (2026-12-11): a seller listing may contain product photos plus an optional short product video; that same canonical listing video should be eligible for shoppable placement in Discover and remain available in the product gallery. | Carry through MKT-001/MKT-003/MKT-010 and CRT-003 scope mapping. Keep listing identity, seller, price and stock canonical; the Discover action must open the exact listing. Define eligibility, moderation, media lifecycle, captions/accessibility, low-bandwidth behavior and stale/unlisted handling in P1-002/P1-004. No implementation or release disposition is implied here. |
 | Home and Discover separation | Home remains the personal connected feed; Discover remains exploration. Proposed Home order: app header/search → stories → AI entry → shortcuts (including Marketplace) → featured local businesses → shoppable social feed → handpicked product cards. Proposed Discover order: header/search → prominent Marketplace entry → trending topics → short-video/Reels and Live discovery → creators/people → nearby shops → curated products/collections. | Preserve separate user intent, ranking context and scroll state while reusing canonical posts/products. Home product cards and Discover shoppable product videos open the same authoritative Product Details route; back restores the exact source position. Detailed screen/state contracts belong in P1-003/P1-004. |
 | Status / Stories (SOC-005) | The Feature Register already includes Status/Stories as a planned feature; the old FYNX repository provides reference evidence for text, photo, video and voice updates; audience choices (Everyone/Friends/Only Me); 24-hour expiry; viewer list; likes/reactions; replies that open private chat; owner archive and deletion. | Preserve SOC-005; do not create a duplicate feature ID. Carry these capabilities into the release matrix without assuming all are CORE or launch-enabled. Treat the old 24-hour lifetime and media/text limits as legacy reference values, not locked FYNX 2.0 decisions. In P1-002/P1-004 specify composer, viewer sequencing/progress, audience selection, expiry/archive, owner-only viewer list, reactions/replies, media processing, accessibility/captions, upload/retry/offline and empty/error states. P1-006 must define server-side audience/block enforcement, media authorization, viewer-list privacy, retention/deletion and abuse/reporting controls. Keep Status video separate from Marketplace listing video and ordinary feed/Reels video. Detailed Status work remains subject to its roadmap task and phase sequence; no implementation is authorized here. |
-| Conventional voice/video calling | Existing `MSG-003` and `DEC-037` remain OPEN; calling is not removed by the Marketplace video requirement. | Keep conventional voice/video calls in the feature/release matrix as an explicit unresolved capability. Do not show active call controls until service, permissions, privacy, abuse handling and end-to-end tests are approved. Product-listing video is a separate media capability. |
+| Conventional voice/video calling | `MSG-003` and DEC-037 record calling as LATER / GATED. Calling is distinct from voice notes, AI voice and product/Status videos. | Keep it visible in the feature/release matrix as LATER / GATED. Do not expose active call controls until service, permissions, privacy, abuse handling, reliability, operating cost and end-to-end tests are approved. Product-listing video is a separate media capability. |
 | Seller Centre | Located inside Marketplace, not a bottom tab. | Map seller onboarding, shop management and role-specific staff journeys. |
 | Money Planner | EXCLUDED. | Retain exclusion; do not reintroduce through adjacent features. |
 | Wallet | Product capability remains in the feature plan; real-money funding, withdrawal, custody, escrow/protected-funds, transfers and payouts are gated. | Separate harmless display/history design from legally/provider-gated money movement. |
 | AI | FYNX Assistant remains part of product direction; AI Studio generation scope is not assumed. | Classify assistant tasks, data boundaries, user confirmation and provider gates. |
-| Buyer protection / fulfillment | Buyer receipt and inspection/dispute outcome is a product requirement; seller-managed local delivery and pickup are the initial model. | Resolve exact inspection duration, dispute rules, commercial fee and provider/legal constraints; no custody implementation is authorized. |
+| Buyer protection / fulfillment | Seller-arranged local delivery and seller/customer pickup are the initial product model (DEC-032). The proposed inspection window is 24 hours after buyer-confirmed receipt; seller/rider evidence does not start it and an active dispute pauses automatic completion (DEC-033). Seller-paid platform fee direction is selected without a percentage (DEC-036). Paystack is a preferred candidate only (DEC-017). | Specify exact state transitions, evidence, dispute rules, fee calculation and provider/legal constraints. Do not implement custody, escrow, delayed settlement or payout without DEC-020 approval gates. |
 | Visual direction | Premium clean mirror-glass / pearl-white direction from selected references. | Convert references into measured design tokens and accessibility-safe components in P1-004. |
 
-### P1-001 decisions to resolve (do not invent answers)
+### P1-001 decisions and confirmations still required
 
-- Launch market sequence, age eligibility, currencies and localization scope.
-- Release 1 CORE/GATED/LATER/EXCLUDED disposition for every Feature Register ID.
-- Project Owner decisions DEC-033 (inspection duration), DEC-034 (Create-flow consolidation), DEC-035 (demo persona policy), DEC-036 (marketplace fee/payer), DEC-037 (conventional calls) and DEC-038 (advertising).
-- Release dependency order across Identity, Social/Content, Messaging, Discover/Marketplace, AI, Wallet and Trust/Safety.
-- Operational ownership and user-support/moderation response expectations.
+- Nigeria is the agreed first launch market and NGN the initial currency under DEC-014. Confirm launch age eligibility, localization rollout and any later market sequence; do not reopen the agreed Nigeria-first baseline without a new Project Owner decision.
+- Assign CORE / GATED / LATER / EXCLUDED to every existing Feature Register ID, with rationale, dependencies, accountable owner, gate trigger and safe disabled behavior. This release matrix remains outstanding.
+- DEC-033 records the 24-hour inspection product direction; DEC-034 records the consolidated Create Studio flow; DEC-036 records the seller-paid platform-fee direction; DEC-037 and DEC-038 record later/gated calling and advertising. These are not unresolved/open decisions, but their detailed release and activation conditions still need specification.
+- DEC-035 remains RECOMMENDED, not approved; obtain the Project Owner's confirmation before treating the demo-persona assignment as binding.
+- Confirm release dependency order across Identity, Social/Content, Messaging, Discover/Marketplace, AI, Wallet and Trust/Safety.
+- Assign operational ownership and define user-support/moderation response expectations.
 
 **P1-001 acceptance output:** a feature-ID-complete release matrix, persona/role matrix, launch-market/currency decision record, dependency map and explicit owner-gated decisions. The task is not DONE until these are reviewed and approved by the Project Owner.
 
@@ -468,7 +469,7 @@ On 2026-12-11, the Project Owner reviewed the cross-domain recommendations prese
 **Interpretation and limits**
 - These are approved product requirements and design principles for blueprint expansion. They are not, by themselves, CORE/Release 1 decisions, technical architecture selections, legal conclusions, provider approvals or implementation authorization.
 - Preserve existing feature IDs. Expand these requirements under the existing IDs in P1-002; do not create duplicate features or a parallel feature catalogue.
-- Where an existing decision is explicitly OPEN (including DEC-034 Create flow and DEC-037 conventional calls), this agreement records the preferred product direction but does not silently change the formal decision status. Reconcile and close those decisions through the normal decision process.
+- The formal Decision Log is authoritative for decision status. DEC-034 is now AGREED and DEC-037 is LATER / GATED; this section records their product direction but does not imply that release placement, technical design, legal/provider approval or implementation is complete. Any decision still marked OPEN or PROPOSED must remain so until the Project Owner changes its status through the Decision Log.
 - Existing phase order, feature ownership, privacy/security rules and financial activation gates remain in force.
 
 ### 12.1 Identity, personal profiles and business identity
@@ -490,7 +491,7 @@ On 2026-12-11, the Project Owner reviewed the cross-domain recommendations prese
 - Keep destination-specific publishing rules: a normal post is not a product listing; Status has its own audience/expiry; a Marketplace listing has structured product, seller, price, variant, stock and listing-media data.
 - Support drafts, preview, upload progress, retry/resume and recovery without silently losing user work. Do not create separate competing camera systems or duplicate composer implementations.
 
-**Existing IDs:** CRT-001–CRT-004, SOC-004–SOC-005, MKT-003–MKT-004, BIZ-002. **Formal dependency:** DEC-034 remains OPEN until the complete old/new Create-flow reconciliation is recorded and the Project Owner closes it.
+**Existing IDs:** CRT-001–CRT-004, SOC-004–SOC-005, MKT-003–MKT-004, BIZ-002. **Decision status:** DEC-034 is AGREED. The detailed screen, data, permissions, failure and acceptance contracts remain to be completed under P1-002/P1-004.
 
 ### 12.3 Messages, groups and communities
 
@@ -500,7 +501,7 @@ On 2026-12-11, the Project Owner reviewed the cross-domain recommendations prese
 - Specify discovery, joining, invitation, membership approval, roles, moderation, mute/leave/report and member privacy separately for groups and communities.
 - Build the messaging experience around reliable conversation tasks: requests, replies/threads, reactions, edit/delete policy, forwarding, pinning, media/document sharing, voice notes, search, delivery/read state and reconnect/retry.
 - Allow canonical product, shop and order context to be shared in chat, with access checked against the viewer's current permissions and the listing/order state.
-- Treat conventional voice/video calling as a separate capability from voice notes, AI voice and product/Status videos. Keep active calling controls gated while MSG-003 / DEC-037 remain OPEN.
+- Treat conventional voice/video calling as a separate capability from voice notes, AI voice and product/Status videos. Keep active calling controls gated because MSG-003 / DEC-037 are LATER / GATED, not because the decision remains OPEN.
 
 **Existing IDs:** MSG-001–MSG-006, SOC-006, MKT-006, NTF-002–NTF-003, SAF-001–SAF-003.
 
