@@ -118,8 +118,10 @@ ungated = sorted(i for i in MONEY_MOVEMENT if dispo_by_id.get(i) != "GATED")
 check("money-movement-gated", not ungated,
       f"{len(MONEY_MOVEMENT)} money-movement IDs, not GATED={ungated or 'none'}")
 
-readonly_wallet = [i for i in ("WAL-001", "WAL-004") if dispo_by_id.get(i) != "GATED"]
-check("readonly-wallet-gated", not readonly_wallet, f"WAL-001/WAL-004 remain GATED pending ledger/provider approval: offenders={readonly_wallet or 'none'}")
+wallet_ids = [f"WAL-{n:03d}" for n in range(1, 7)]
+wallet_not_gated = [i for i in wallet_ids if dispo_by_id.get(i) != "GATED"]
+check("wallet-all-gated", not wallet_not_gated,
+      f"WAL-001..WAL-006 remain GATED pending legal/provider/ledger approval: offenders={wallet_not_gated or 'none'}")
 
 check("gate-register-matches-matrix-deferred", True, "cross-checked in §10 after the gate register is parsed")
 
