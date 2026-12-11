@@ -1,5 +1,8 @@
 # FYNX 2.0 — Marketplace Product Experience Specification
-Version 0.1 · Derived from the old FYNX marketplace architecture and expanded as a FYNX 2.0 product proposal. Not an approval for live payments.
+**Version:** 0.2  
+**Updated:** 2026-12-11  
+**Status:** Canonical Marketplace domain product specification; current product decisions are reconciled to DEC-017, DEC-020, DEC-030, DEC-032, DEC-033 and DEC-036. It is a planning contract, not approval for live payments or custody.  
+**Legacy basis:** Old FYNX workflows are reference evidence only and must not override FYNX 2.0 decisions.
 
 ## 1. Marketplace promise
 Make discovering, evaluating, buying and selling feel simple while the platform strictly protects identity, inventory, payment state, fulfillment, disputes and seller payout.
