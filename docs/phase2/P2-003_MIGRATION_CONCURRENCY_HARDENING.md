@@ -28,6 +28,10 @@ The integration test creates an isolated PostgreSQL schema, invokes `runMigratio
 - exactly two records in the isolated `schema_migrations` table;
 - the temporary schema is dropped after the assertion.
 
+## Failure and lock-release regression
+
+A second PostgreSQL integration test seeds an isolated migration table with a deliberately incorrect checksum, verifies the runner rejects the modified migration, then corrects the checksum and invokes the runner through a separate PostgreSQL pool/session. A short server-side statement timeout prevents a broken advisory-lock release from hanging CI. The second session must acquire the same lock and complete the remaining migrations. The test always drops its isolated schema.
+
 ## Acceptance
 
 This change is a backend migration-safety hardening, not a claim that P2-003 is complete. Worker throughput measurement, operational metrics, backup/restore and deployment/recovery evidence remain separate Phase 2 gates.

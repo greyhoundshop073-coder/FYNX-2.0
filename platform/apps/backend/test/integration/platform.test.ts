@@ -1,4 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { Pool } from 'pg';
 import request from 'supertest';
 import type { Test } from 'supertest';
@@ -10,7 +13,7 @@ import { buildHandlers } from '../../src/platform/outbox/handlers';
 import { OutboxDispatcher } from '../../src/platform/outbox/outbox.dispatcher';
 import { OutboxService, type OutboxRecord } from '../../src/platform/outbox/outbox.service';
 import { configureTestEnv, testDatabaseUrl } from './test-env';
-import { runMigrations } from '../../src/platform/database/migrator';
+import { DEFAULT_MIGRATIONS_DIR, runMigrations } from '../../src/platform/database/migrator';
 
 configureTestEnv();
 
@@ -252,6 +255,67 @@ describe('migration concurrency safety', () => {
       expect(Number(versions.rows[0]?.count)).toBe(2);
     } finally {
       await migrationPool.end();
+      await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    }
+  });
+  it('releases the advisory lock after checksum validation fails', async () => {
+    const schema = 'p2_migration_lock_release';
+    await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await database.query(`CREATE SCHEMA ${schema}`);
+
+    const connectionString = testDatabaseUrl();
+    const firstPool = new Pool({
+      connectionString,
+      options: `-c search_path=${schema}`,
+      max: 1,
+    });
+    const secondPool = new Pool({
+      connectionString,
+      options: `-c search_path=${schema} -c statement_timeout=3000`,
+      max: 1,
+    });
+
+    try {
+      const migrationFiles = (await readdir(DEFAULT_MIGRATIONS_DIR))
+        .filter((file) => file.endsWith('.sql'))
+        .sort();
+      const firstFile = migrationFiles[0];
+      expect(firstFile).toBeDefined();
+      const version = firstFile!.split('_')[0]!;
+      const sql = await readFile(path.join(DEFAULT_MIGRATIONS_DIR, firstFile!), 'utf8');
+      const checksum = createHash('sha256').update(sql).digest('hex');
+
+      await firstPool.query(`
+        CREATE TABLE schema_migrations (
+          version text PRIMARY KEY,
+          name text NOT NULL,
+          checksum text NOT NULL,
+          applied_at timestamptz NOT NULL DEFAULT now()
+        )
+      `);
+      await firstPool.query(
+        'INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
+        [version, firstFile, 'deliberately-tampered'],
+      );
+
+      await expect(runMigrations(firstPool)).rejects.toMatchObject({
+        code: 'MIGRATION_CHECKSUM_MISMATCH',
+      });
+
+      await firstPool.query(
+        'UPDATE schema_migrations SET checksum = $1 WHERE version = $2',
+        [checksum, version],
+      );
+
+      // A second Pool forces a different PostgreSQL session. If the first
+      // runner failed to unlock in finally, this invocation would hit the
+      // server-side statement timeout instead of acquiring the advisory lock.
+      const report = await runMigrations(secondPool);
+      expect(report.skipped).toContain(firstFile);
+      expect(report.applied).toHaveLength(migrationFiles.length - 1);
+    } finally {
+      await firstPool.end();
+      await secondPool.end();
       await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     }
   });
