@@ -1,0 +1,79 @@
+# FYNX-P2-006 — Observability and operational readiness evidence
+
+**Phase:** 2 — Core Platform Foundation  
+**Task:** FYNX-P2-006  
+**Status:** PARTIAL — privacy-safe request logging and authenticated process-local HTTP metrics implemented; distributed traces, alerts, measured SLOs and recovery evidence remain open.  
+**Implementation PR:** #33 (draft)  
+**Implementation branch:** `project-lead/p2-006-privacy-safe-telemetry`
+
+## 1. Delivered in this slice
+
+### Structured request telemetry
+- One structured completion event per HTTP request.
+- Fields: event name, validated correlation/request ID, HTTP method, route template, response status and duration.
+- Raw URL/query string, request/response body, headers, cookies, IP address and user identity are deliberately excluded.
+- Route labels use Express route templates; unmatched paths collapse to a fixed `unmatched` label.
+
+### Privacy-safe 5xx logging
+- Replaced raw exception message and stack logging with structured failure metadata.
+- Logs include request ID, status, stable error code and exception type.
+- This avoids accidentally writing database URLs, SQL values, request data or provider secrets to ordinary application logs. Detailed diagnostics must use protected systems with access controls; this slice does not create such a system.
+
+### HTTP metrics
+- Added process-local Prometheus counters and duration histograms.
+- Labels are bounded to method, route template and HTTP status; arbitrary user/request data is never used as a label.
+- Histograms expose fixed duration buckets for measurement. These are not declared SLO thresholds.
+- Metrics are in-memory and reset when the process restarts. They are not a durable time-series database and do not aggregate replicas by themselves.
+
+### Scrape endpoint protection
+- `GET /api/v1/internal/metrics` returns Prometheus text only when `METRICS_TOKEN` is configured.
+- The endpoint is disabled by default; an unset token returns not found.
+- Configured tokens must be at least 32 characters.
+- Bearer token comparison uses a constant-time comparison after length validation.
+- No token was added to any Railway environment or source file.
+
+## 2. Tests and CI evidence
+
+Regression tests cover:
+- request ID and route-template logging without raw URL/query or user data;
+- unmatched routes using a fixed label;
+- exception messages and stacks excluded from 5xx logs;
+- counter and histogram output;
+- metric label escaping and bounds for invalid method/status values;
+- metrics endpoint disabled by default and authorized only by a valid bearer token;
+- environment validation for optional metrics token length.
+
+GitHub Actions run `48764870311` validated code head `509f2eca5a3c31df61921adb028ae0a2c200777c`:
+- backend install, strict type-check, production build and unit/integration tests: **PASS**;
+- mobile shell type-check, tests and preview build: **PASS**;
+- Expo config/native project generation: **PASS**;
+- product/phase governance validation: **PASS**;
+- 59-screen preview render and connected-journey smoke checks: **PASS**;
+- live mobile-to-backend health round trip: **PASS**;
+- standalone Android APK compile, emulator launch and iOS simulator checks: pending at the time of this evidence entry.
+
+A documentation-only follow-up commit is being validated separately; no local build result is claimed.
+
+## 3. Existing foundations reused
+
+- Existing request context and request ID resolver.
+- Existing health/liveness and database readiness checks.
+- Existing NestJS logger and platform module.
+- No new paid service, vendor SDK or runtime dependency was added.
+
+## 4. Remaining P2-006 work
+
+1. Distributed traces and trace-context propagation across API and worker boundaries.
+2. Actionable alerts routed through an already-approved operational channel.
+3. Workload observation and measured SLO candidates; do not invent latency or availability targets.
+4. Backup and restore procedure, scheduled backup verification, restore drill and data-integrity evidence.
+5. Incident runbook, rollback procedure and recovery evidence.
+6. Production-safe retention, access control and redaction review for any future centralized telemetry provider.
+
+## 5. Safety boundaries
+
+- No production Railway, Neon or Cloudflare resource was modified.
+- No secret or metrics token was created, read or stored.
+- Metrics remain disabled unless an operator explicitly configures a strong token in the intended environment.
+- No production deployment or customer-data operation was performed.
+- This PR does not mark P2-006 complete.
