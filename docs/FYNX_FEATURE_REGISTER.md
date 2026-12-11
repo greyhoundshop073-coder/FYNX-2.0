@@ -124,7 +124,7 @@ The detailed screen/route catalogue and feature-to-journey behavior are in FYNX_
 | MKT-007–MKT-008, MKT-012–MKT-016, PAY-001–PAY-002 | Cart, Addresses, Fulfillment, Checkout, Payment, Orders, Delivery/Inspection, Disputes, Refunds, Payout and reconciliation (provider/legal gated) |
 | BIZ-001–BIZ-002 | Public Shopfront, Seller Onboarding, Seller Centre, Shop Settings and team roles |
 | AI-001–AI-005 | AI Assistant, History, AI Search/Compare, Seller Assistance and AI Controls |
-| WAL-001–WAL-006 | Wallet Home, History, Receipts and gated funding/withdrawal/transfer routes |
+| WAL-001–WAL-006 | All Wallet capabilities GATED in R1; no Wallet UI, balance, ledger, receipt, statement or money movement |
 | SAF-001–SAF-003, ADM-001–ADM-005 | Report/Block/Appeal, staff Admin Web routes and private Owner Admin console with owner-only authority |
 | GLO-001–GLO-002, REL-001, OBS-001–OBS-002, CMP-001–CMP-010 | Shared settings, offline/retry, accessibility, observability, compliance and operations |
 

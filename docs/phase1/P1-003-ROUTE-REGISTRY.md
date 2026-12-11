@@ -258,12 +258,12 @@ as `MSG-002` when one already exists — the product context is an attribute of 
 | `ME-006` | `/me/businesses` | My businesses | `ME-001` | auth | — | BIZ-001 |
 | `ME-007` | `/me/businesses/{businessId}/staff` | Staff and capabilities | `ME-006` | auth | owner | BIZ-001 |
 | `ME-008` | `/me/switch` | Switch identity (personal ↔ business) | overlay | auth | — | ID-004, BIZ-002 |
-| `ME-009` | `/me/wallet` | Wallet (planned, GATED; hidden in R1) | `ME-001` | GATED | — | WAL-001 |
-| `ME-010` | `/me/wallet/ledger` | Wallet ledger (GATED; hidden in R1) | `ME-009` | GATED | — | WAL-001, WAL-004 |
-| `ME-011` | `/me/wallet/receipt/{entryId}` | Wallet receipt (GATED; hidden in R1) | `ME-010` | GATED | owner | WAL-004 |
-| `ME-012` | `/me/wallet/fund` | Fund wallet | `ME-009` | GATED | — | WAL-002 |
-| `ME-013` | `/me/wallet/withdraw` | Withdraw | `ME-009` | GATED | — | WAL-003 |
-| `ME-014` | `/me/wallet/transfer` | Transfer | `ME-009` | GATED | — | WAL-006 |
+| `ME-009` | `/me/wallet` | Wallet (planned, GATED; hidden in R1) | `ME-001` | GATED | — | WAL-001, WAL-004 |
+| `ME-010` | `/me/wallet/ledger` | Wallet ledger (GATED; hidden in R1) | `ME-009` | GATED | — | WAL-001, WAL-004, WAL-006 |
+| `ME-011` | `/me/wallet/receipt/{entryId}` | Wallet receipt (GATED; hidden in R1) | `ME-010` | GATED | owner | WAL-001, WAL-004, WAL-006 |
+| `ME-012` | `/me/wallet/fund` | Fund wallet | `ME-009` | GATED | — | WAL-003, WAL-005 |
+| `ME-013` | `/me/wallet/withdraw` | Withdraw | `ME-009` | GATED | — | WAL-003, WAL-005 |
+| `ME-014` | `/me/wallet/transfer` | Transfer | `ME-009` | GATED | — | WAL-002, WAL-005 |
 | `ME-015` | `/me/ai` | AI conversation history | `ME-001` | auth | — | AI-005 |
 | `ME-016` | `/me/ai/{conversationId}` | AI conversation | `ME-015` | auth | owner | AI-001 |
 | `ME-017` | `/me/settings` | Settings root | `ME-001` | auth | — | ID-004 |
