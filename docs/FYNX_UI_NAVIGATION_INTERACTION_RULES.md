@@ -31,7 +31,7 @@ Use available window dimensions, density, font scale and safe areas rather than 
 - Keep a route matrix recording entry, destination, back behavior, state restoration, loading, overlay dismissal, theme and failure path.
 
 ## 5. Product positioning rules carried forward
-- Home Create is currently approved for exactly three entries: Post, Status and Marketplace. Do not add Groups, generic Camera/Media or Wallet/Money Planner there unless a recorded product decision changes this.
+- If a Home Create shortcut is presented, its approved destination set is limited to Post, Status and Marketplace; do not add Groups, generic Camera/Media or Wallet/Money Planner without a recorded product decision. Whether and how this shortcut remains on Home is still part of DEC-034 and must be reconciled before Phase 1 lock.
 - Status is a dedicated temporary-sharing flow: Status area → My Status/Add Status → Text/Photo/Video/Voice (voice subject to final release scope) → preview/edit → audience/privacy → share → viewer → reply/reaction; owner views/interactions use real data.
 - Chat is conversation-first; composer remains attached to the conversation, with attachments and secondary actions around it.
 - Profile is identity plus the person's own authorized content. Normal posts remain distinct from Marketplace listings. Business surfaces appear only when genuine business identity/content data exists. Do not add Reposts/Likes tabs merely because another app has them.

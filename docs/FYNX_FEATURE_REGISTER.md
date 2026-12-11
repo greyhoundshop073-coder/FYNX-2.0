@@ -172,5 +172,5 @@ A route is not a feature-completion claim. The owning feature still requires ful
 - **Compliance/Platform:** confirms jurisdiction, privacy, safety, provider, store and vendor gates; an INVESTIGATE item remains blocked until evidence/decision is recorded.
 - **Project Owner:** approves material scope changes, release placement and phase transitions.
 
-**Completion boundary:** This closes the initial legacy-to-feature-ID mapping gap, not all P0-001 acceptance. P0-001 remains **IN REVIEW / PARTIAL** until Product/UX and Architecture confirm their mappings, unresolved INVESTIGATE items have named decision owners, and the Project Owner accepts the resulting scope. Feature status in the tables above remains planning status, not implementation completion.
+**Completion boundary:** The initial legacy-to-feature-ID mapping gap was recorded as partial during Phase 0. Phase 0 subsequently closed with bounded GO under DEC-040 (2026-12-09); the remaining P0-001 mapping/decision limitations were carried into Phase 1 P1-001 for reconciliation. Do not interpret this historical P0-001 status as Phase 0 still being active, as a final Release 1 disposition, or as implementation completion. Feature status in the tables above remains planning status, not implementation completion.
 

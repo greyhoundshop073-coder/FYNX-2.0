@@ -9,7 +9,9 @@
 
 ## 1. Operating rule
 
-Phase 0 is complete only when all nine tasks below have a reviewed outcome and required evidence, all critical failures are resolved or explicitly accepted by the Project Owner where acceptance is legally and technically permissible, cross-workstream conflicts are reconciled, and the Project Owner records an explicit GO decision.
+Phase 0's normal completion standard is that all nine tasks below have a reviewed outcome and required evidence, all critical failures are resolved or explicitly accepted by the Project Owner where acceptance is legally and technically permissible, cross-workstream conflicts are reconciled, and the Project Owner records an explicit GO decision.
+
+**Bounded-transition clarification:** DEC-040 records the Project Owner's 2026-12-09 authorization of a bounded GO despite residual PARTIAL/NOT RUN evidence. This closed Phase 0 as a governance transition; it did **not** convert P0-001–P0-007 partial work into completed or passed evidence. P0-008 is separately recorded as CLOSED — CONSOLIDATED HANDOFF ACCEPTED in Section 28. Residual P0-001–P0-007 evidence and hard gates remain open, are carried into the named Phase 1 tasks, and must not be reported as PASS or implementation-ready.
 
 A document being present, a PR being open, a workflow being green, a native binary compiling, or a feature appearing in a catalogue does not independently prove the relevant product journey or technical capability is complete.
 
@@ -34,8 +36,8 @@ Unknown, untested, skipped, queued, stale or unavailable evidence must never be 
 | **FYNX-P0-005 — Backend, security and reliability POC** | Test server-side authorization, sessions/revocation, private resources, messaging persistence/idempotency, inventory contention, ledger invariants, webhook verification, outbox/worker recovery, queue behavior and failure handling. | POC PR #4 and run log; PR #3 evidence update; integration candidate POC run #291 / 48048253504 and backend run #92 / 48048253515 completed successfully on candidate SHA 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b. POC run #291's native jobs were intentionally skipped; earlier native proof is run #289. | **PARTIAL** | Reconcile the latest code/test SHA with the candidate evidence; inspect actual job logs and test scope; close or explicitly retain all open security/reliability defects; complete adversarial tests and process/database/queue failure recovery; validate webhook, idempotency and ledger invariants; keep the PR #4 description and POC_RUN_LOG aligned with current evidence. |
 | **FYNX-P0-006 — Performance and device validation** | Compare equivalent feed/media workloads, supported toolchains, representative Android/iOS builds, real-device behavior, screenshot fidelity, accessibility and layout stress. | Synthetic 300-entry feed fixture parity; Flutter widget and Expo large-text work; native Android/iOS compilation in POC run #289; Device and Screenshot Validation Standard. | **PARTIAL / DEVICE EVIDENCE OPEN** | Install and run exact candidate builds on representative physical Android and iOS devices where available. Include the Project Owner's OPPO A5 CPH2727 reference device; record actual OS/build, screen dimensions/dp, density, font scale and navigation mode. Capture unaltered screenshots and profiler evidence for frame time/jank, memory, thermal behavior, scrolling, keyboard, safe areas, media and large text. Mark unavailable coverage BLOCKED/UNTESTED. |
 | **FYNX-P0-007 — Compliance, platform and vendor discovery** | Map planned features and data flows to app-store, privacy, consumer, payment-provider, AI, messaging and vendor obligations. Inventory data and vendors; identify legal questions, owners and release gates. This is screening, not legal approval. | Architecture/Security/Compliance report PR #2; Phase 0 data/vendor compliance register PR #2; governing Compliance and Platform Rules; current provider constraints already recorded in product decisions. | **PARTIAL — SCREENING DELIVERED** | Reconcile every planned vendor/SDK and data flow; assign accountable owners and due dates to each legal/provider question; obtain qualified Nigerian counsel/accredited DPO review where applicable; determine launch jurisdiction, age policy, E2EE, DPIA/DCPMI applicability, retention/deletion, cross-border transfers and moderation operations. Keep all legal/provider-dependent capabilities gated until written approvals exist. |
-| **FYNX-P0-008 — Cross-workstream reconciliation and visual evidence** | Reconcile Product/UX, Architecture/Security/Compliance, POC and dashboard work; maintain one source of truth, exact commits, checks, screenshots, ownership and open defects. | Cross-workstream readiness/parity/evidence docs and coordination ledger PR #3; connected product/screen specification PR #18; PR #18 governance run #185 / 48125370751 passed on documentation head 35fed3e98a1fc385c5ddd419275b4762c5da8e12. | **PARTIAL** | Obtain explicit specialist handoffs/acknowledgments; map every user requirement and TASK ID to technical dependencies and evidence; resolve conflicting or stale documents; update dashboard evidence; refresh all PR descriptions and logs; verify exact-head workflow results and actual job steps; preserve visual/device gaps as open. |
-| **FYNX-P0-009 — Phase 0 exit review** | Project Lead checks every P0 task, deliverable, decision, risk, owner, dependency and exact evidence; issues a GO/HOLD recommendation to the Project Owner. Project Owner explicitly approves or rejects the phase transition. | Approved Phase 0–12 roadmap and this register. | **OPEN — MUST BE LAST** | Run the full exit audit only after P0-001–P0-008 are reviewed. Publish a concise evidence-backed exit report, list all residual risks and safe disabled features, recommend GO or HOLD, and wait for the Project Owner's explicit decision. |
+| **FYNX-P0-008 — Cross-workstream reconciliation and visual evidence** | Reconcile Product/UX, Architecture/Security/Compliance, POC and dashboard work; maintain one source of truth, exact commits, checks, screenshots, ownership and open defects. | Cross-workstream readiness/parity/evidence docs and coordination ledger PR #3; connected product/screen specification PR #18; PR #18 governance run #185 / 48125370751 passed on documentation head 35fed3e98a1fc385c5ddd419275b4762c5da8e12. | **CLOSED — CONSOLIDATED HANDOFF ACCEPTED FOR PHASE 1** | P0-008's integrated source-of-truth handoff is accepted under Section 28. P1-001–P1-007 own the remaining detailed blueprint outputs; specialist acknowledgments are not treated as approvals. Raise any contradictory specialist finding against the canonical blueprint before P1-008 approval. |
+| **FYNX-P0-009 — Phase 0 exit review** | Project Lead checks every P0 task, deliverable, decision, risk, owner, dependency and exact evidence; issues a GO/HOLD recommendation to the Project Owner. Project Owner explicitly approves or rejects the phase transition. | Approved Phase 0–12 roadmap and this register. | **CLOSED — BOUNDED GO (DEC-040)** | Exit review completed; the Project Owner explicitly authorized Phase 0 closure and Phase 1 commencement on 2026-12-09. Residual NOT RUN/PARTIAL items and hard gates are recorded in Section 28 and transferred to the named Phase 1 tasks; Phase 2 remains unauthorized. |
 
 ## 3. Canonical product and UX records already established
 
@@ -125,9 +127,11 @@ Each evidence record must include:
 
 Historical green results must remain scoped to their exact SHA. A later commit does not inherit an earlier run's success.
 
-## 7. Phase 0 exit checklist
+## 7. Phase 0 exit checklist — original unqualified-GO criteria
 
-Phase 0 cannot be recommended GO until all applicable items below are checked with evidence:
+> This is the pre-closure checklist. DEC-040 later authorized a bounded GO with explicit limitations; unchecked items remain evidence gaps and are not passes. Section 28 records the final disposition.
+
+The original unqualified-GO recommendation required all applicable items below to be checked with evidence:
 
 - [ ] P0-001 requirements and legacy evidence reconciled; no known owner requirement or feature ID orphaned.
 - [ ] P0-002 product routes, 20 visual references, working route inventory and critical user journeys reconciled; stale navigation conflict corrected.
@@ -143,7 +147,9 @@ Phase 0 cannot be recommended GO until all applicable items below are checked wi
 - [ ] Project Lead issues a dated Phase 0 exit report with GO or HOLD recommendation.
 - [ ] Project Owner explicitly approves Phase 1 commencement. No automatic transition.
 
-## 8. Known current evidence snapshot — 2026-12-08
+## 8. Historical evidence snapshot — 2026-12-08
+
+> This dated snapshot records what was known before the final exit decision. Its HOLD/IN PROGRESS wording is historical and is superseded by Section 28 and DEC-040 (2026-12-09).
 
 This snapshot is intentionally conservative and must be refreshed before the exit review.
 
@@ -155,7 +161,7 @@ This snapshot is intentionally conservative and must be refreshed before the exi
 - PR #3's integration candidate POC run #291 / 48048253504 and backend run #92 / 48048253515 completed successfully on candidate SHA 95f80c0a8e68bbb994869b1f8838ad3a1d1bda1b. Native jobs in run #291 were intentionally skipped; run #289 remains the referenced native build evidence.
 - PR #18 governance workflow run #185 / 48125370751 completed successfully on the prior documentation head 35fed3e98a1fc385c5ddd419275b4762c5da8e12. The new exit-register commit 908bc8c73b8b156b950b6077d086815b37321293 was created after that run and has not yet received its own exact-head workflow result. Do not carry run #185 forward to the new commit.
 - Physical-device installation/runtime and profiler evidence, full TASK-01–TASK-12 execution parity, legal determinations, written provider permissions and several product decisions remain outstanding.
-- The current Phase 0 status is **HOLD / IN PROGRESS**. No Phase 1 or production implementation authorization is implied.
+- At the time of this 2026-12-08 snapshot, Phase 0 was **HOLD / IN PROGRESS** and no Phase 1 or production implementation authorization had yet been recorded. This historical status was superseded by DEC-040 and Section 28.
 
 ## 9. Governing sources
 
@@ -175,11 +181,13 @@ This snapshot is intentionally conservative and must be refreshed before the exi
 - `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md` (DEC-025)
 - Product/UX PR #1, Architecture/Security/Compliance PR #2, integration PR #3 and isolated POC PR #4.
 
-**Final status: Phase 0 remains IN PROGRESS. This register makes the remaining work explicit; it does not declare the phase complete.**
+**Historical snapshot status (2026-12-08): Phase 0 was IN PROGRESS at that time. This snapshot was superseded by the final Project Owner decision in Section 28 and DEC-040 on 2026-12-09: Phase 0 is CLOSED with bounded limitations and Phase 1 is active.**
 
 ---
 
-## 10. Live repository evidence refresh — 2026-12-08 21:xx WAT
+## 10. Historical live-repository evidence refresh — 2026-12-08 21:xx WAT
+
+> This refresh is a historical snapshot. Section 28 records the final 2026-12-09 closure disposition and supersedes any earlier current-phase or P0-009 status shown below.
 
 This section supersedes stale branch/run snapshots in Section 8 where the exact source SHA or workflow run differs. Historical evidence remains in place for provenance. Statuses below are intentionally conservative: passing CI validates only the named code/tests and never substitutes for the user-visible acceptance criteria.
 
@@ -231,7 +239,7 @@ This section supersedes stale branch/run snapshots in Section 8 where the exact 
 | **P0-006 Performance/device/accessibility** | **PARTIAL / PHYSICAL DEVICE OPEN** | Equivalent 300-entry synthetic feed fixture and static/widget large-text coverage; native Android/iOS simulator build outputs on #289. | Actual install and task execution on physical OPPO A5 CPH2727 (record exact Android version/build, dimensions/dp, density, font scale, navigation mode); physical or approved iOS device where available; frame/jank, memory/thermal, scroll, media, keyboard/safe-area, screen-reader, 200% OS text, focus order, target size, contrast and exact-SHA screenshots. Owner: native mobile verification executor; Project Owner/device holder must provide access to device or supply a real handoff. |
 | **P0-007 Compliance/platform/vendor discovery** | **SCREENING DELIVERED; EXTERNAL GATES OPEN** | PR #2 report and data/vendor screening register identify actual synthetic POC data vs product-planned categories, proposed vendors and store/provider/legal control questions. | Assign accountable named person/role and target date for every COM/CMP question; qualified Nigerian counsel and appropriately accredited DPO must determine NDPA/NDPC/DCPMI/DPIA applicability, age policy, E2EE, data retention/deletion and cross-border processing. Project Owner must decide launch market/legal entity/audience. Obtain provider/store/vendor written terms/permissions and operational moderation ownership before enabling gated functions. Owners: Project Owner, qualified counsel/DPO, compliance lead, provider/store/vendor contacts. This chat cannot provide those approvals. |
 | **P0-008 Cross-workstream reconciliation/visual evidence** | **PARTIAL** | PR #3 ledger/readiness and PR #18 consolidated product/exit record exist; PR #17 preserves backend+POC provenance with exact CI; Feature Register conflict is being reconciled on PR #18. | Obtain Product/UX acknowledgment and Architecture final handoff; review PR #17 source/provenance and dependencies; resolve PR #8 review; remove or disposition duplicate/superseded PR #9/#15 evidence; reconcile dashboard/visual artifacts against real screenshots; exact-head checks must run for all new documentation commits. Owner: Project Lead, with Product/UX, Architecture, AppJet and native executor. |
-| **P0-009 Phase 0 exit review** | **OPEN — MUST BE LAST** | DEC-029 roadmap is approved; PR #18 contains the consolidated exit register; Phase 0 remains the active phase. | Do not submit GO while P0-001–P0-008 are partial/blocked. Only after all evidence/decisions/owners are resolved may the Project Lead complete the final exit audit and request explicit Project Owner approval. Owner: Project Lead; gate decision: Project Owner. |
+| **P0-009 Phase 0 exit review** | **CLOSED — BOUNDED GO (DEC-040)** | The Project Owner explicitly authorized Phase 0 closure and Phase 1 commencement on 2026-12-09; see Section 28. | Residual P0-001–P0-008 limitations were accepted only within the bounded Phase 1 transition and are assigned to Phase 1 tasks. Phase 2 remains locked pending P1-001–P1-008 review and separate Project Owner authorization. |
 
 ### 10.5 Cross-workstream action register (no ownership transfer)
 
@@ -525,6 +533,8 @@ The Expo and Flutter POC candidates now both have initial API-connected TASK-01/
 
 ## 21. P0-004 Expo identity, marketplace, media-metadata and private-access API slice — 2026-12-09
 
+> Historical progress snapshot from before the final DEC-040 exit decision. Its PARTIAL/HOLD statements describe the POC at that time; Section 28 records the later bounded Phase 0 closure and carry-forward.
+
 The existing Expo candidate branch now connects TASK-04, TASK-08, TASK-09 and TASK-11 to their current synthetic backend contracts.
 
 - **TASK-04:** register, complete and read back synthetic media metadata using the idempotency key. The UI explicitly says no file bytes or object-storage transfer occurs.
@@ -550,12 +560,14 @@ The current selective integration PR head at this checkpoint is `e974790a46b8fcb
 - Flutter parity for these newer TASK-04/08/09/11 API journeys is still outstanding.
 - Physical-device, screenshot, accessibility and performance evidence remain outstanding.
 
-P0-004 remains partial; Phase 0 remains on HOLD.
+P0-004 was partial at the time of this POC snapshot; the later DEC-040 bounded closure did not mark the task complete. Its remaining evidence is carried forward under Section 28.
 
 
 ---
 
 ## 22. Consolidated Phase 0 completion package and Phase 1 carry-forward — 2026-12-09
+
+> Pre-exit planning snapshot. The final Project Owner decision in Section 28 supersedes any earlier statement below that Phase 1 was inactive or that Phase 0 remained on HOLD.
 
 **Purpose:** Gather the remaining work into one finite completion package. This section distinguishes what Phase 0 must prove to make an informed next-phase decision from product implementation and operational capabilities that should remain explicitly open for later phases. It does not create a new phase, restart the project, or authorize Phase 1/production work.
 
@@ -639,7 +651,7 @@ Proceed in grouped work, reusing existing branches and evidence:
 4. **Close P0-005 critical gates:** verify migrations, auth/session/revocation, private-resource authorization, message persistence/idempotency, inventory/ledger and failure/retry tests. Do not expand into production realtime/payment infrastructure.
 5. **Bound P0-006:** run the available physical Android checks and record genuine limitations; do not fabricate iOS or OS accessibility results.
 6. **Finish P0-007/008 handoffs:** complete compliance screening, assign external gates, reconcile specialist owners and all PR descriptions/evidence.
-7. **Perform P0-009 exit audit:** only after the above, issue GO or HOLD. Phase 1 remains inactive until the Project Owner explicitly approves.
+7. **Perform P0-009 exit audit:** only after the above, issue GO or HOLD. At the time of this pre-exit plan, Phase 1 remained inactive; DEC-040 later authorized the bounded Phase 0 transition and activated Phase 1. See Section 28.
 
 **Current recommendation remains HOLD pending completion of the finite package above.** The purpose of this consolidation is to prevent Phase 0 from expanding into implementation of every future product capability while also preventing genuinely critical discovery, comparison or security work from being deferred without a safe decision.
 
@@ -691,6 +703,8 @@ TASK-10 remains open until an explicit POC reservation contract, transaction/loc
 
 ## 24. P0-004 Flutter parity and TASK-10 correction — 2026-12-09
 
+> Historical POC evidence snapshot; the Phase 0 HOLD wording in this section predates and is superseded by the final DEC-040 disposition in Section 28.
+
 Flutter's API client and task UI have now been extended to match Expo for:
 - TASK-04 synthetic media metadata registration/completion/read-back only.
 - TASK-08 server-authorized identity listing, personal/shop selection and owner-only setting reads.
@@ -707,7 +721,7 @@ Exact-head CI:
 
 TASK-10 correction: both mobile task cards no longer claim a 40-attempt reservation regression. No inventory reservation endpoint or corresponding test exists in the current backend. The clients show canonical stock only. Reservation, idempotency, rollback/release and concurrency semantics remain an open POC requirement.
 
-The current selective integration candidate head is `b190a54fd35b8064bb651f02990d6c62df780911` on PR #17, still draft and unmerged. Phase 0 remains HOLD.
+The selective integration candidate head recorded at this snapshot was `b190a54fd35b8064bb651f02990d6c62df780911` on PR #17, still draft and unmerged at that time. The Phase 0 HOLD status was superseded by the bounded closure recorded in Section 28.
 
 
 ---

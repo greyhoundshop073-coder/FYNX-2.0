@@ -3,7 +3,7 @@
 **Audit ID:** PHASE-AUDIT-001  
 **Prepared by:** Project Lead / Control Tower  
 **Date:** 2026-12-07  
-**Status:** PROPOSED — submitted for Project Owner review  
+**Status:** Historical investigation adopted into DEC-029 and superseded for current phase status by the canonical roadmap and DEC-040.  
 **Baseline inspected:** `main` at `1a31c6a94ba7ee3063847dd5e86cf57c1f82e337`; active POC branch at `2dfebe0972a9624388050aa0c1311dee48ede24b`; workstream PR heads checked 2026-12-07.
 
 ## 1. Why this audit was necessary
@@ -162,7 +162,7 @@ If a later phase reveals a missed requirement belonging to an earlier phase, cre
 
 ## 9. Current verified phase status — Phase 0
 
-**Current phase: FYNX-P0 — Product Discovery and Technical Validation. Status: IN_PROGRESS / HOLD FOR EXIT REVIEW.**
+**Historical phase context:** Phase 0 — Product Discovery and Technical Validation. **Current phase:** Phase 0 closed with bounded GO under DEC-040 on 2026-12-09; Phase 1 — Product Blueprint and Architecture Lock — is active, with P1-001 the current task. The canonical roadmap and decision log govern any later status change.
 
 Verified facts as of this audit:
 - DEC-025 authorizes an isolated technical POC only; no production implementation, production services, paid cloud resources, real customer data, live money or merge to `main`.

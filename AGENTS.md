@@ -53,4 +53,4 @@ Before work, identify the current Project Lead-declared phase and task from `doc
 
 Do not advance phases independently. No phase is complete until all mandatory tasks and acceptance evidence are reviewed, required checks pass on exact commits, and the Project Owner approves the gate. Failed, skipped, missing, pending or untested mandatory checks are not passes. If a later phase exposes an earlier omission, formally reopen the original phase/task.
 
-The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. Phase 0 remains the active phase under DEC-025; no production implementation is authorized until its separate phase gate and approvals are satisfied.
+The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. Under DEC-040, Phase 0 closed with a bounded GO on 2026-12-09 and Phase 1 — Product Blueprint and Architecture Lock — is active (current task P1-001). DEC-025 continues to govern the isolation/prohibitions for the Phase 0 POC; it does not make Phase 0 the active project phase. Phase 2 production implementation remains unauthorized until P1-001–P1-008 pass review and the Project Owner separately authorizes it.
