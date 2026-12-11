@@ -19,7 +19,9 @@ and what must never be built.
 
 It does not re-open settled decisions. Where a decision is genuinely unresolved, the
 feature is placed conservatively and the question is recorded in
-`P1-001-OPEN-OWNER-DECISION-REGISTER.md` rather than guessed.
+`P1-001-OPEN-DECISION-REGISTER.md` rather than guessed. The Feature Register is the
+canonical feature-ID source and P1-002-A through P1-002-G are the canonical behaviour
+specifications; earlier P1-001 detail A/B/C snapshots are superseded historical records.
 
 ---
 
