@@ -21,6 +21,7 @@ export interface OutboxDispatcherOptions {
 }
 
 function delay(ms: number, signal: AbortSignal): Promise<void> {
+  if (signal.aborted) return Promise.resolve();
   return new Promise<void>((resolve) => {
     const finish = (): void => {
       clearTimeout(timer);
@@ -29,6 +30,7 @@ function delay(ms: number, signal: AbortSignal): Promise<void> {
     };
     const timer = setTimeout(finish, ms);
     signal.addEventListener('abort', finish, { once: true });
+    if (signal.aborted) finish();
   });
 }
 

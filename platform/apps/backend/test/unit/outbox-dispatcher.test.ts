@@ -147,4 +147,28 @@ describe('outbox dispatcher', () => {
     expect(fake.claimed).toHaveLength(1);
     expect(fake.delivered).toHaveLength(1);
   });
+  it('does not wait for the poll interval when shutdown arrives during an empty claim', async () => {
+    const controller = new AbortController();
+    const outbox = {
+      async claimBatch() {
+        controller.abort();
+        return [];
+      },
+    } as unknown as OutboxService;
+    const dispatcher = new OutboxDispatcher({
+      outbox,
+      handlers: new Map(),
+      workerId: 'worker-test',
+      batchSize: 10,
+      maxAttempts: 5,
+      lockSeconds: 60,
+      pollMs: 30_000,
+      logger: quietLogger,
+    });
+
+    const startedAt = Date.now();
+    await expect(dispatcher.start(controller.signal)).resolves.toBeUndefined();
+    expect(Date.now() - startedAt).toBeLessThan(500);
+  });
+
 });
