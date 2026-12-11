@@ -49,7 +49,7 @@ Also read the exact feature register, screen/navigation specification, design sy
 - DEC-026 adopts the Professional Engineering Standard as the governing engineering baseline.
 - DEC-027 establishes this mandatory governing-document read gate.
 - Do not treat an experimental POC as production architecture approval.
-- Do not merge POC work into `main`, start production implementation, provision paid/cloud infrastructure, use production credentials or real customer data, or perform live financial operations without the required separate authorization.
+- Do not treat the historical POC as authorization for production work. Phase 2 implementation is authorized only within the Owner-approved Core Platform Foundation execution plan and DEC-045 reuse-first gate. Merging to `main`, paid provisioning, production credential/customer-data use, destructive migrations and live financial operations still require their separate approvals.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
 
 Always verify decision status and current wording in the live decision log. This section is a navigation aid, not a substitute for reading the decisions.
@@ -170,4 +170,4 @@ A phase is not DONE because a document or code change was pushed. Mandatory task
 
 If a later phase reveals a requirement missed in an earlier phase, record the original phase/task and formally reopen it. Do not hide an earlier-phase omission inside a later work item.
 
-**Current approved baseline (DEC-029 lifecycle rules; phase state per DEC-040):** The Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: ACTIVE** — Product Blueprint and Architecture Lock. **Phase 2: NOT AUTHORIZED.** DEC-025 remains on record as the historical Phase 0 technical POC authorization only; it does not authorize Phase 1 exit, Phase 2 commencement or production implementation. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
+**Current approved baseline (DEC-040–DEC-045):** The Phase 0–12 lifecycle is approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044); P1-004 and P1-005 residual gates remain tracked. **Phase 2: ACTIVE — OWNER AUTHORIZED** (DEC-044), subject to the reuse-first infrastructure gate in DEC-045 and the Phase 2 execution plan. DEC-025 is historical Phase 0 POC authorization only. No duplicate/new paid services, destructive migrations, live money movement or merge to `main` is authorized by the phase transition. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
