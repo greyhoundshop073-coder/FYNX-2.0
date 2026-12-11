@@ -12,6 +12,7 @@ export function requestTelemetryMiddleware(
 ) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const startedAt = Date.now();
+    const requestId = currentRequestId();
     res.once('finish', () => {
       const routePath = req.route?.path;
       const route =
@@ -21,7 +22,7 @@ export function requestTelemetryMiddleware(
       logger.log(
         JSON.stringify({
           event: 'http.request.completed',
-          requestId: currentRequestId(),
+          requestId,
           method: req.method,
           route,
           statusCode: res.statusCode,
