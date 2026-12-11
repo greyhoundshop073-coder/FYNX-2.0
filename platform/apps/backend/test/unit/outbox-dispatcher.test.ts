@@ -121,7 +121,7 @@ describe('outbox dispatcher', () => {
 
     await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
     expect(fake.renewed).toContain('worker-test');
-    expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test' }]);
+    expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test', leaseToken: 'lease-token-1' }]);
   });
 
   it('dead-letters a topic with no registered handler instead of retrying forever', async () => {
