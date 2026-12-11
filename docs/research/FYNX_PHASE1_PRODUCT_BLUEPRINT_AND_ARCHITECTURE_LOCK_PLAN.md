@@ -453,3 +453,169 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 **P1-001 acceptance output:** a feature-ID-complete release matrix, persona/role matrix, launch-market/currency decision record, dependency map and explicit owner-gated decisions. The task is not DONE until these are reviewed and approved by the Project Owner.
 
+
+
+---
+
+## 12. Project Owner-approved cross-domain product requirements — 2026-12-11
+
+**Phase:** 1 — Product Blueprint and Architecture Lock  
+**Task:** `FYNX-P1-001` — Final product scope and release matrix  
+**Status:** Owner-approved product direction; detailed feature contracts are inputs to P1-002, route details to P1-003 and screen/design details to P1-004.
+
+On 2026-12-11, the Project Owner reviewed the cross-domain recommendations presented by the Project Lead and approved the recommendations the Project Lead had endorsed. The following records that agreement so the accepted requirements are not lost between workstreams.
+
+**Interpretation and limits**
+- These are approved product requirements and design principles for blueprint expansion. They are not, by themselves, CORE/Release 1 decisions, technical architecture selections, legal conclusions, provider approvals or implementation authorization.
+- Preserve existing feature IDs. Expand these requirements under the existing IDs in P1-002; do not create duplicate features or a parallel feature catalogue.
+- Where an existing decision is explicitly OPEN (including DEC-034 Create flow and DEC-037 conventional calls), this agreement records the preferred product direction but does not silently change the formal decision status. Reconcile and close those decisions through the normal decision process.
+- Existing phase order, feature ownership, privacy/security rules and financial activation gates remain in force.
+
+### 12.1 Identity, personal profiles and business identity
+
+**Approved direction**
+- Use one FYNX account with a linked personal identity and, where the person owns or is authorized to represent a business, one or more linked business/shop identities. Do not force a person to maintain unrelated login accounts merely to use personal and business features.
+- Make the active identity/context clear when acting as a person versus representing a shop. Business actions must be authorized by the server against the user's current role and the specific business.
+- Keep personal profile and public shop identity distinct in presentation while linking them through an explicit ownership/authorized-staff relationship.
+- Reuse the canonical identity across profile, posts, follows/connections, Marketplace, seller tools, chat, orders, reviews and notifications. Profile sections may surface the person's permitted posts/videos and linked business/shop content without exposing private content.
+- Define consistent follow, message, visibility, verification and block/restrict rules across personal and business surfaces.
+
+**Existing IDs:** ID-001–ID-004, BIZ-001–BIZ-002, SOC-003, SAF-001–SAF-003.
+
+### 12.2 One connected Create Studio
+
+**Approved direction**
+- Provide one canonical Create Studio and shared camera/gallery/media pipeline, with clear destinations for Post, Status and Marketplace Listing.
+- Prefer choosing the destination before capture or gallery selection so the composer can request the right fields and editing tools. Allow the user to change destination before publishing, with a clear warning or preservation behavior if destination-specific content would be lost.
+- Keep destination-specific publishing rules: a normal post is not a product listing; Status has its own audience/expiry; a Marketplace listing has structured product, seller, price, variant, stock and listing-media data.
+- Support drafts, preview, upload progress, retry/resume and recovery without silently losing user work. Do not create separate competing camera systems or duplicate composer implementations.
+
+**Existing IDs:** CRT-001–CRT-004, SOC-004–SOC-005, MKT-003–MKT-004, BIZ-002. **Formal dependency:** DEC-034 remains OPEN until the complete old/new Create-flow reconciliation is recorded and the Project Owner closes it.
+
+### 12.3 Messages, groups and communities
+
+**Approved direction**
+- Keep direct conversations, small/medium groups and larger communities as related but distinct concepts.
+- A group is primarily a bounded conversation space for its members. A community is a broader public or private interest/business space that may contain announcements, feeds and one or more related discussion groups or subgroups.
+- Specify discovery, joining, invitation, membership approval, roles, moderation, mute/leave/report and member privacy separately for groups and communities.
+- Build the messaging experience around reliable conversation tasks: requests, replies/threads, reactions, edit/delete policy, forwarding, pinning, media/document sharing, voice notes, search, delivery/read state and reconnect/retry.
+- Allow canonical product, shop and order context to be shared in chat, with access checked against the viewer's current permissions and the listing/order state.
+- Treat conventional voice/video calling as a separate capability from voice notes, AI voice and product/Status videos. Keep active calling controls gated while MSG-003 / DEC-037 remain OPEN.
+
+**Existing IDs:** MSG-001–MSG-006, SOC-006, MKT-006, NTF-002–NTF-003, SAF-001–SAF-003.
+
+### 12.4 Unified Activity and Notifications Centre
+
+**Approved direction**
+- Use one Activity/Notifications Centre with filters or grouped views rather than separate notification destinations for each product area.
+- Cover relevant social, follow/connection, Status, group/community, message, Marketplace/order, wallet/security and AI task events according to enabled capabilities.
+- Prioritize security and important order/account events without allowing low-value repeated events to overwhelm the user. Deduplicate grouped activity and respect per-category preferences and quiet controls.
+- Every notification must resolve to the exact authorized destination. Deleted, private, blocked, expired or otherwise unavailable targets must fail safely and explain the outcome without leaking protected content.
+
+**Existing IDs:** NTF-001–NTF-003, MSG-002, SOC-005–SOC-007, MKT-007–MKT-008, WAL-006, SAF-003.
+
+### 12.5 Universal and natural-language search
+
+**Approved direction**
+- Provide one permission-aware search experience across people, posts, videos, groups/communities, products, shops and categories, with relevant filters and result-specific actions.
+- Support natural-language intent such as finding affordable products or shops near a stated area. AI may interpret the query and refine filters, but results must come from authorized, current FYNX records and clearly distinguish verified listing facts from inferred relevance.
+- Provide suggestions and user-controlled recent-search history, including deletion. Respect private profiles, blocked users, group membership, location consent and listing visibility; do not expose restricted records through search snippets or AI summaries.
+
+**Existing IDs:** SRCH-001–SRCH-003, MKT-001–MKT-004, SOC-001–SOC-007, AI-003–AI-004, SAF-001–SAF-003.
+
+### 12.6 Contextual FYNX Assistant and AI research
+
+**Approved direction**
+- Make the Assistant available in context—such as profile, Create, chat, product detail, Marketplace and Seller Centre—without creating duplicate assistants or confusing AI entry points.
+- Support useful research beyond FYNX when enabled: retrieve external information, summarize findings, provide source links, and distinguish external claims from FYNX's own catalogue or account data.
+- For shopping assistance, compare actual current FYNX listings and their canonical product details; do not invent products, prices, stock, sellers, reviews or availability.
+- Allow the Assistant to prepare a seller/customer message or another consequential draft, but require the user to review and explicitly confirm before sending. The AI must not silently send, purchase, transfer, change settings, publish or perform another consequential action.
+- Keep conversations and personal prompts user-scoped. Admin/product analytics should use aggregated and de-identified trends by default; do not expose individual private prompts, message contents or conversation histories to administrators as a routine analytics feature.
+- Continue the agreed language direction for English, Nigerian Pidgin, Hausa, Igbo and Yorùbá across applicable Assistant and translation journeys. Language quality, user choice and safe handling of dialect/translation uncertainty must be specified.
+- AI image/video generation and other advanced AI Studio capabilities are not automatically included by this approval; retain their existing open/gated status pending a separate scope decision.
+
+**Existing IDs:** AI-001–AI-005, CMP-006, SRCH-001–SRCH-003, MKT-002–MKT-006, BIZ-001–BIZ-002, NTF-003.
+
+### 12.7 Wallet information and financial boundaries
+
+**Approved direction**
+- Design the permitted read-only Wallet information experience around authoritative records: available/pending/failed/reversed status where legally and contractually appropriate, transaction history, detail, receipts and statements.
+- Clearly distinguish order/payment status from Wallet ledger entries. Never invent a balance or imply funds are withdrawable, held by FYNX or protected by escrow unless the underlying approved legal/provider arrangement supports that exact representation.
+- Funding, withdrawal, transfer, custody, escrow/protected funds, payout and bill payment remain disabled until the required jurisdiction-specific legal, regulatory and written provider approvals and Project Owner authorization are recorded. A read-only product design does not imply that any real-money capability is approved.
+
+**Existing IDs:** WAL-001–WAL-006, PAY-001–PAY-002, MKT-007–MKT-008, MKT-012–MKT-016, CMP-005. **Governing boundary:** DEC-020 and the Phase 7/8 roadmap gates.
+
+### 12.8 Central Privacy and Security controls
+
+**Approved direction**
+- Give users one discoverable Privacy & Security area rather than scattering important controls without a clear home.
+- Cover profile/content visibility, blocked/restricted accounts, message/contact permissions, active sessions/devices, sign-out of other sessions, available stronger authentication, recovery, consent/policy controls, data export and account deletion.
+- Use clear explanations and safe defaults. Each control must map to real server-side enforcement across every relevant entry point; a client toggle alone is not a privacy guarantee.
+- Make settings searchable where useful, while preserving a coherent canonical settings hierarchy.
+
+**Existing IDs:** ID-001–ID-004, SAF-001–SAF-003, CMP-001–CMP-003, CMP-008.
+
+### 12.9 One Support & Safety Centre
+
+**Approved direction**
+- Provide one user-facing place to reach help and safety workflows, including report submission, block/restrict guidance, support requests, report/case status where safe to disclose, and appeals where available.
+- Allow reporting from the relevant context (profile, post/video, message, group/community, shop or listing) and preserve the exact reported target and evidence under access controls.
+- Keep staff case handling, moderation queues and private Owner Admin authority separate from the user's support interface. Staff must receive only the least privilege needed for their assigned role; sensitive actions require audit and appropriate approval.
+
+**Existing IDs:** SAF-001–SAF-003, ADM-001–ADM-005, CMP-003, CMP-008.
+
+### 12.10 Seller Centre, business teams and delegated roles
+
+**Approved direction**
+- Keep Seller Centre inside Marketplace and make it a practical daily business workspace, not a separate bottom tab.
+- Organize core seller work around shop/profile management, product/listing management, inventory and order handling, with relevant customer conversations and support context.
+- Permit a business owner to invite staff and grant limited, revocable roles such as product/listing manager, order manager or customer-support staff. Do not assume every staff member can access payments, financial reports, identity/security settings or Owner Admin.
+- Apply business-scoped authorization on every API and action, record who performed material changes and provide a clear way to review/revoke staff access.
+- Keep Project Owner Owner Admin distinct from business-owner tools and delegated operational staff administration.
+
+**Existing IDs:** BIZ-001–BIZ-002, MKT-004, MKT-009, MKT-010, ADM-001–ADM-005.
+
+### 12.11 Localization, accessibility and weak-network behavior
+
+**Approved direction**
+- Treat language, accessibility and unreliable connectivity as shared platform requirements, not optional visual polish.
+- Carry English, Nigerian Pidgin, Hausa, Igbo and Yorùbá into the relevant high-value journeys, with consistent locale-aware currency/date/time formatting and a clear user language preference. Do not assume one currency or launch market until the P1-001 market decision is made.
+- Provide a Data Saver mode or equivalent user control to reduce autoplay, media quality and unnecessary background loading while preserving user choice.
+- Preserve drafts and unsent messages; make uploads resumable where technically supported; show clear queued, retrying, failed and completed states without claiming success before server confirmation.
+- Specify screen-reader labels/semantics, focus order, text scaling, contrast, touch-target reachability, reduced motion and keyboard/safe-area behavior across compact devices.
+
+**Existing IDs:** GLO-001–GLO-002, REL-001, CMP-009, CRT-001–CRT-004, MSG-001–MSG-006, NTF-001–NTF-003.
+
+### 12.12 Optional contact sync and conversation personalization
+
+**Approved direction**
+- Contact discovery/sync must be optional, purpose-specific and preceded by clear consent. Do not silently upload an address book or use contacts for unrelated recommendations, advertising or AI.
+- Retain useful chat personalization such as conversation backgrounds only where it does not reduce readability, accessibility, security or performance. Provide sensible defaults and user control.
+- Keep contact permissions and chat appearance as separate settings and data purposes.
+
+**Existing IDs:** ID-003, MSG-001–MSG-006, CMP-002, CMP-007, CMP-009.
+
+### 12.13 Legacy capabilities not approved for automatic restoration
+
+The following remain investigations or separate decisions; the 2026-12-11 agreement does not silently add them to the release scope:
+- Calendar, reminders, to-do and personal planning: investigate only if a distinct FYNX user need is demonstrated; Money Planner, budget calendars and duplicate personal task-management tools remain excluded by the existing scope guardrail.
+- Gifts: investigate purpose, recipient controls, funding model, abuse, refunds and store/provider treatment before proposing any feature.
+- Invite-friends/referrals: retain as a possible lightweight growth capability for later review; define consent, spam prevention, attribution and incentives before approval.
+- Live video: distinguish creator broadcasting from product listing video, Status video and conventional calls; keep separate until product, moderation, privacy, infrastructure and release decisions are made.
+- Advertising and sponsored placement: remain separate, reviewable and gated by DEC-038, policy, billing classification, targeting/privacy and monetization approval.
+- Advanced seller analytics, advertising automation and scheduling: remain deferred until core seller workflows and reliable measurement are established.
+- Any additional legacy feature not explicitly approved: classify ADOPT / ADAPT / REJECT / INVESTIGATE from inspected evidence; do not restore it by assumption.
+
+### 12.14 Shared visual and interaction quality
+
+All screens covered by these requirements must use the existing FYNX 2.0 clean premium mirror-glass / pearl-white visual direction: restrained translucent or metallic surfaces, calm hierarchy, readable contrast and deliberate spacing. Keep layouts compact and polished on real phone viewports; avoid heavy saturated color blocks, oversized banners/cards, duplicate headings/search bars, clipped or hidden actions, cramped controls and unnecessary decoration. Use opaque surfaces wherever transparency harms clarity, accessibility or performance. The existing design system and UI rules remain authoritative; this section does not create a second theme or prescribe unmeasured token values.
+
+### 12.15 P1-002/P1-003/P1-004 handoff checklist
+
+Carry the approved requirements into the canonical artifacts as follows:
+- **P1-002:** expand the existing feature IDs and full connected journeys, data/permission boundaries, failure states, notifications, abuse controls and test acceptance; update the Feature Register and Master Specification without duplicate IDs.
+- **P1-003:** map the canonical routes, entry points, deep links, back/return behavior and state restoration while preserving Home | Discover | Create | Messages | Me.
+- **P1-004:** specify each affected screen and interaction in the existing mirror-glass design system, including compact-device, accessibility, localization and Data Saver states.
+- **P1-006:** validate identity delegation, contact consent, AI privacy, admin aggregation, moderation/support, staff privilege and financial restrictions in the security/privacy/compliance baseline.
+- **P1-007:** trace every approved requirement to its feature ID, route/screen, API/event, data owner, control, implementation task, test and evidence.
+- Keep all release dispositions and legal/provider/market decisions open until the applicable P1-001 evidence and explicit Project Owner decisions are complete.
