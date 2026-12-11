@@ -857,7 +857,7 @@ The checkout group links those child orders. Whether one buyer payment can safel
 ### 7.6 Fees and accounting
 Display a transparent checkout breakdown: product subtotal, delivery/pickup fee, marketplace fee if approved, provider fee treatment, discounts/credits and buyer total. Store immutable fee-policy snapshots.
 
-The old repository used a configurable fee model and a historical 5% default in code. The previously discussed FYNX 5% fee is a candidate only; who pays it (seller, buyer or split), the rate, categories and refunds treatment require explicit Project Owner approval. Do not silently make the old code default the commercial policy.
+The old repository used a configurable fee model and a historical 5% default in code. FYNX 2.0's product direction is that the seller bears the platform service fee, disclosed transparently and deducted from seller proceeds only under an approved settlement model. The rate, category rules, tax, provider fee bearer and refund treatment require a separate financial model and approval. Do not silently make the old code's 5% default the commercial policy.
 
 ### 7.7 Provider and legal boundary
 The old repository used Paystack payment verification, webhook reconciliation and transfer/payout workflows. That is historical implementation evidence only.
@@ -929,14 +929,14 @@ Initial/loading; populated; empty; partial; error/retry; offline/stale; permissi
 | Buyer receipt confirmation before inspection and payout eligibility | Agreed business requirement |
 | 24-hour inspection period | FYNX 2.0 product direction after buyer-confirmed receipt; policy/legal validation before activation |
 | Paystack preferred candidate; custody/escrow/delayed settlement/split/payout | Account eligibility and written provider/legal confirmation required; no live activation assumed |
-| FYNX 5% marketplace fee and who pays | Project Owner approval required |
-| Create single-step screen vs Camera → Edit & Compose | Reconcile; proposed primary flow is Camera → Edit & Compose |
+| Marketplace fee payer and rate | Seller-paid platform fee direction selected; rate, category rules, tax, provider fee bearer and refund treatment require financial modelling and approval |
+| Create flow | One canonical Create Studio → capture/select → Edit & Compose → Feed, Status or structured Shop Listing; VIS-05 capabilities are integrated, not a duplicate composer |
 | Amina and Amara demo personas | Treat as different roles unless owner decides otherwise: Amara is signed-in buyer; Amina/Amina's Atelier is seller/creator. Keep sample identities consistent across references. |
-| Conventional voice/video calls | Release/operational decision required; do not show active controls unless implemented |
+| Conventional voice/video calls | Later/gated under DEC-037; no active controls until operational, privacy, permission and abuse controls pass |
 | LIVE mode | Disabled/Coming Soon until product and operations are approved |
 | Advertising Centre and charging model | Separate product, store-billing, provider and commercial approval |
 | Notifications | Reference supplied; refined compact-row layout and unread-state behavior still need visual acceptance |
-| Settings, Camera and Editor | Written specifications are present; confirm whether separate final images are required before visual lock |
+| Settings, Camera and Editor | Visual references are included in the 27-image Library package; supporting sub-routes still require written interaction/state contracts |
 | Cart, Checkout/Payment, Orders/Tracking, Shopfront, Groups/Communities, Search Results/Filters | Additional references supplied as VIS-15–VIS-20; behavior/state acceptance remains required |
 | Product listing form, address management, returns/refunds/disputes, advertising and Owner Admin detail screens | Supporting route specifications are required; generate separate mockups only where a dedicated visual decision is useful |
 
