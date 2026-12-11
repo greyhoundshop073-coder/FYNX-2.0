@@ -72,6 +72,6 @@ describe('API security headers', () => {
       'X-Download-Options': 'noopen',
       'X-Permitted-Cross-Domain-Policies': 'none',
     });
-    expect(next).toHaveBeenCalledOnce();
+    expect(next).toHaveBeenCalledTimes(1);
   });
 });
