@@ -1,4 +1,4 @@
--- 0004_media_assets.sql
+-- 0005_media_assets.sql
 -- PostgreSQL owns media authorization/lifecycle metadata; binary objects use
 -- one already-existing provider selected only after P2-000 verification.
 CREATE TABLE IF NOT EXISTS media_assets (
