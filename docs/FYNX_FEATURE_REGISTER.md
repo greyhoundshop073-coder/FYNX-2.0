@@ -1,5 +1,5 @@
 # FYNX 2.0 — Initial Feature Register
-Status: inventory baseline; release placement needs review. V means mentioned in old repository documentation, not runtime verified.
+Status: inventory baseline; release placement needs review. The Status column records planning maturity only; it is not a CORE/GATED/LATER/EXCLUDED release decision and does not prove implementation. P1-001 owns the separate feature-ID-complete release matrix. V means mentioned in old repository documentation, not runtime verified.
 
 | ID | Domain | Feature groups | Status |
 |---|---|---|---|
