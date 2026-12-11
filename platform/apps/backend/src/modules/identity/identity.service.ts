@@ -7,6 +7,9 @@ import { currentRequestId } from '../../platform/http/request-context';
 import { hashPassword, hashSessionToken, normalizeEmail, validatePassword, verifyPassword } from './credentials';
 
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+// Compute a process-local dummy digest once so unknown email addresses still
+// incur the same scrypt verification work as known accounts.
+const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('base64url'));
 
 export interface PublicIdentity {
   id: string;
@@ -114,7 +117,9 @@ export class IdentityService {
       [email],
     );
     const user = result.rows[0];
-    if (!user || !(await verifyPassword(passwordInput, user.password_hash))) {
+    const passwordHash = user?.password_hash ?? (await DUMMY_PASSWORD_HASH);
+    const passwordMatches = await verifyPassword(passwordInput, passwordHash);
+    if (!user || !passwordMatches) {
       throw invalidCredentials();
     }
 

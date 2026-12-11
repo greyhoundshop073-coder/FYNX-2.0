@@ -13,7 +13,7 @@
 - Opaque random bearer sessions; only SHA-256 token digests are persisted.
 - Server-side session expiry and revocation; each protected request resolves the token against PostgreSQL.
 - Registration always creates the least-privileged `member` role. The public API accepts no role, permission or account-status field, preventing self-assignment of elevated access.
-- Generic login failure response to avoid disclosing whether an email address exists.
+- Generic login failure response and a process-local dummy scrypt digest so unknown email addresses still incur password-verification work, reducing account-enumeration timing differences.
 - Sensitive identity lifecycle audit events recorded in the same transaction as the corresponding account/session write.
 - Protected `GET /api/v1/identity/me` and `POST /api/v1/identity/logout` endpoints.
 
@@ -40,6 +40,6 @@ The latest exact-head checks must re-run:
 
 PR #26 corrected the prior CI target-selection defect (iOS previously selected the CocoaPods `boost` scheme instead of FYNX) and Android platform-tools PATH. Do not treat P2-004 as accepted until all exact-head checks pass and a physical Android device confirms the native secure-storage/session lifecycle.
 
-Remaining security review includes rate-limit/abuse controls, email verification, password recovery, MFA/passkeys, device/session management, password/token leakage checks and secure account recovery before public launch.
+Remaining security review includes rate-limit/abuse controls, email verification, password recovery, MFA/passkeys, device/session management, password/token leakage checks and secure account recovery before public launch. The dummy scrypt digest narrows the login timing difference but is not a substitute for adaptive throttling or abuse detection.
 
 No production database, provider credentials, paid infrastructure or live financial feature was touched. Do not merge to `main`.
