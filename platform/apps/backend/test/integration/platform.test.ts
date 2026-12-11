@@ -279,11 +279,16 @@ describe('migration concurrency safety', () => {
       const migrationFiles = (await readdir(DEFAULT_MIGRATIONS_DIR))
         .filter((file) => file.endsWith('.sql'))
         .sort();
-      const firstFile = migrationFiles[0];
-      expect(firstFile).toBeDefined();
-      const version = firstFile!.split('_')[0]!;
-      const sql = await readFile(path.join(DEFAULT_MIGRATIONS_DIR, firstFile!), 'utf8');
-      const checksum = createHash('sha256').update(sql).digest('hex');
+      const checksums = await Promise.all(migrationFiles.map(async (file) => {
+        const sql = await readFile(path.join(DEFAULT_MIGRATIONS_DIR, file), 'utf8');
+        return {
+          file,
+          version: file.split('_')[0]!,
+          checksum: createHash('sha256').update(sql).digest('hex'),
+        };
+      }));
+      const firstMigration = checksums[0];
+      expect(firstMigration).toBeDefined();
 
       await firstPool.query(`
         CREATE TABLE schema_migrations (
@@ -293,10 +298,16 @@ describe('migration concurrency safety', () => {
           applied_at timestamptz NOT NULL DEFAULT now()
         )
       `);
-      await firstPool.query(
-        'INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
-        [version, firstFile, 'deliberately-tampered'],
-      );
+      for (const migration of checksums) {
+        await firstPool.query(
+          'INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
+          [
+            migration.version,
+            migration.file,
+            migration.file === firstMigration!.file ? 'deliberately-tampered' : migration.checksum,
+          ],
+        );
+      }
 
       await expect(runMigrations(firstPool)).rejects.toMatchObject({
         code: 'MIGRATION_CHECKSUM_MISMATCH',
@@ -304,15 +315,17 @@ describe('migration concurrency safety', () => {
 
       await firstPool.query(
         'UPDATE schema_migrations SET checksum = $1 WHERE version = $2',
-        [checksum, version],
+        [firstMigration!.checksum, firstMigration!.version],
       );
 
       // A second Pool forces a different PostgreSQL session. If the first
       // runner failed to unlock in finally, this invocation would hit the
       // server-side statement timeout instead of acquiring the advisory lock.
+      // All schema metadata is already present, so this test isolates lock
+      // release and does not depend on executing migrations out of order.
       const report = await runMigrations(secondPool);
-      expect(report.skipped).toContain(firstFile);
-      expect(report.applied).toHaveLength(migrationFiles.length - 1);
+      expect(report.skipped).toHaveLength(migrationFiles.length);
+      expect(report.applied).toHaveLength(0);
     } finally {
       await firstPool.end();
       await secondPool.end();
