@@ -1,88 +1,60 @@
-# FYNX-P2-003 — Backend modular foundation
+# FYNX-P2-003 — Backend modular foundation and migration safety
 
-Status: **IMPLEMENTED AND TESTED IN THIS WORKSPACE**
-Task: FYNX-P2-003 (GitHub Issue #22)
-Branch: `appjet`
+**Phase:** 2 — Core Platform Foundation  
+**Task:** FYNX-P2-003 — Backend modular foundation  
+**Baseline:** `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`  
+**Hardening candidate:** PR #27, branch `project-lead/p2-003-migration-safety`  
+**Status:** Backend foundation exists; migration-concurrency hardening is proposed and exact-head CI is pending.
 
-## 1. Scope of the work package
+## 1. Existing backend foundation
 
-| Requirement (execution plan, P2-003) | State |
+The current foundation uses NestJS 11 with the Express adapter, PostgreSQL as the durable source of truth, explicit module/table boundaries, transactional unit-of-work, checksum-verified SQL migrations, a PostgreSQL outbox and a separately runnable worker.
+
+| Requirement | Baseline state |
 | --- | --- |
-| NestJS 11 with the Express adapter and explicit module boundaries | Implemented, boundaries asserted by test |
-| PostgreSQL schema/migration conventions and transaction ownership | Implemented — SQL migrations, checksum-verified runner, transaction ownership and cross-process advisory-locked migration serialization |
-| Contract tests | Implemented for envelope, errors and health |
-| Worker process | Implemented (`src/worker.ts`) |
-| Idempotent job/outbox patterns | Implemented — transactional outbox, consumer dedupe |
-| Queue implementation chosen only after measured tests and a decision record | **Not chosen** — outbox table is the only mechanism; Redis is not a dependency |
-| PostgreSQL as durable source of truth; Redis supporting only | Enforced — Redis is absent from the stack |
-| No premature microservices or unapproved providers | Single modular monolith, no external provider calls |
+| NestJS 11 / Express module foundation | Implemented |
+| PostgreSQL and migration conventions | Implemented; migration runner is checksum-verified |
+| Transaction ownership and idempotent writes | Implemented and covered by integration tests |
+| Worker process and transactional outbox | Implemented |
+| Consumer deduplication and retry/dead-letter behavior | Implemented |
+| Queue/broker selection | Not decided; outbox remains PostgreSQL-backed pending workload measurement |
+| Redis | Not introduced; no measured requirement justifies it yet |
+| Backup/restore and operational observability | Separate P2-006 work; not complete |
 
-## 2. Structure
+## 2. Migration race identified
 
-```
-platform/apps/backend
-  migrations/0001_platform_outbox.sql          outbox_messages + idempotency
-  migrations/0002_outbox_consumer_dedupe.sql   processed_events (consumer dedupe)
-  src/main.ts                                  HTTP entry point
-  src/worker.ts                                worker entry point
-  src/app.factory.ts / src/app.module.ts        shared bootstrap for app and tests
-  src/modules/health, src/modules/system       first modules with controllers
-  src/platform/boundaries/module-boundaries.ts  allowed cross-module edges
-  src/platform/boundaries/table-ownership.ts    one owning module per table
-  src/platform/database/{database.service,migrator,unit-of-work}.ts
-  src/platform/outbox/{outbox.service,outbox.dispatcher,handlers,outbox.module}.ts
-  src/platform/http/{request-context,response.envelope}.ts
-  src/platform/errors/domain-error.ts
-  src/platform/env.ts                          validated configuration, no secrets in code
-  src/cli/migrate.ts                           migration CLI
-  test/unit, test/integration                  unit and real-PostgreSQL suites
-```
+The baseline migration runner read `schema_migrations` before acquiring a lock and obtained a separate database connection for each migration. If two Railway processes, or an API process and migration CLI, started together, both could observe the same migration version as missing and attempt to apply it.
 
-Design notes worth keeping:
+## 3. PR #27 implementation
 
-- A domain write and its event commit in the same PostgreSQL transaction; the outbox row is
-  the durable queue, so a crash cannot commit one without the other.
-- Delivery is at-least-once, so consumers record processed event ids (`processed_events`) and
-  a duplicate delivery is harmless rather than corrupting derived state.
-- Module boundaries and table ownership are data, not conventions: a test fails when an
-  import crosses an undeclared edge or a table is owned by two modules.
-- Every response carries a request/correlation id and a stable envelope; domain failures are
-  typed `DomainError`s mapped to codes, never string-matched.
-- Configuration is validated at boot, so a missing database URL fails fast instead of
-  surfacing as a 500 later.
+- Acquires a stable two-integer PostgreSQL session advisory lock before creating or reading `schema_migrations`.
+- Holds one checked-out client for the whole migration run.
+- Commits each SQL migration and its checksum row in one transaction.
+- Updates in-memory migration state only after commit.
+- Releases the advisory lock in a `finally` block before returning the client to the pool.
+- Does not edit any already-applied migration file and adds no dependency/provider.
 
-## 3. Executed checks
+## 4. Regression test added
 
-| Check | Command | Result |
-| --- | --- | --- |
-| Strict type check | `cd platform/apps/backend && npx tsc -p tsconfig.json --noEmit` | PASS |
-| Unit + integration | `cd platform/apps/backend && npx jest --selectProjects unit integration --runInBand` | PASS — 4 suites, 43 tests, against a real PostgreSQL instance |
+`platform/apps/backend/test/integration/platform.test.ts` creates an isolated PostgreSQL schema, runs two migration runners concurrently, and asserts:
+- two migration files are applied exactly once across both runners;
+- the competing runner observes those two files as already applied;
+- the isolated schema contains exactly two migration records;
+- the temporary schema is dropped after the assertion.
 
-Integration tests are serialised (`maxWorkers: 1`) because they assert on real transaction and
-row-lock behaviour. They are not SQLite or in-memory substitutes.
+This is a real PostgreSQL integration test, not an in-memory approximation. Exact-head execution is pending GitHub Actions for PR #27.
 
-## 4. Migration concurrency regression proof\n\n`test/integration/platform.test.ts` creates an isolated PostgreSQL schema and starts two migration runners concurrently. The acceptance assertion requires exactly two migrations to be applied once, exactly two to be observed as skipped by the other runner, and exactly two rows in `schema_migrations`. The schema is dropped after the test. This proves serialization against the real PostgreSQL service rather than a mock.\n\n## 5. Limitations
+## 5. Baseline tests and verification boundary
 
-1. The queue implementation decision (dedicated broker vs. outbox-table polling at scale) is
-   still open; no measured throughput evidence exists yet, so no choice is recorded.
-2. Redis is intentionally not introduced. The Phase 0 finding that PostgreSQL must remain the
-   durable source of truth is respected, but the "supporting infrastructure only" role has no
-   implementation because nothing yet needs it.
-3. Backup/restore, secret management and observability are P2-006 scope and are not claimed.
-4. No production database or paid infrastructure was provisioned; the integration suite runs
-   against the local PostgreSQL available in this environment.
+The earlier backend foundation evidence recorded 4 suites and 43 unit/integration tests against PostgreSQL. Those results validate the baseline before the new concurrency regression. They must not be represented as proof that the new PR #27 changes passed until its own exact-head CI completes.
 
-## 6. Next steps
+## 6. Remaining P2-003 acceptance work
 
-1. P2-004: identity, session and authorization primitives on top of the existing module
-   boundary and unit-of-work contracts.
-2. Record the queue decision with measured outbox-polling numbers before adding any broker.
-3. P2-006: health/readiness, structured privacy-safe logs, metrics and backup/restore evidence.
+1. Validate PR #27 exact-head type-check, build, unit and PostgreSQL integration tests.
+2. Validate worker lease renewal and owner-checked acknowledgements in its separate PR #28.
+3. Measure outbox polling/throughput and failure recovery before choosing any broker or Redis.
+4. Add worker operational metrics, structured privacy-safe logs, monitoring and alert thresholds under P2-006.
+5. Produce backup/restore and deployment/recovery evidence.
+6. Complete the Owner/Project Lead review of module contracts, migration strategy and production operational boundaries.
 
-## 7. CI coverage
-
-The `platform-foundation` job added in `.github/workflows/fynx-foundation.yml` runs this suite
-against a PostgreSQL 17 service container on every push that touches `platform/**`, so the
-integration tests no longer depend on a developer's local server. The job's command sequence was
-verified locally from the committed lockfiles (4 suites / 43 tests passed). The Actions run for
-commit `53303ed` is **NOT VERIFIED** here: this environment has no authenticated Actions access.
+No production database, deployment, customer data, provider credentials, paid service or live financial capability was touched. P2-003 remains PARTIAL until its complete acceptance criteria pass.
