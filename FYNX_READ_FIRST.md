@@ -49,7 +49,7 @@ Also read the exact feature register, screen/navigation specification, design sy
 - DEC-026 adopts the Professional Engineering Standard as the governing engineering baseline.
 - DEC-027 establishes this mandatory governing-document read gate.
 - Do not treat an experimental POC as production architecture approval.
-- Do not merge POC work into `main`, start production implementation, provision paid/cloud infrastructure, use production credentials or real customer data, or perform live financial operations without the required separate authorization.
+- Do not treat the historical POC as authorization for production work. Phase 2 implementation is authorized only within the Owner-approved Core Platform Foundation execution plan and DEC-045 reuse-first gate. Merging to `main`, paid provisioning, production credential/customer-data use, destructive migrations and live financial operations still require their separate approvals.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
 
 Always verify decision status and current wording in the live decision log. This section is a navigation aid, not a substitute for reading the decisions.
