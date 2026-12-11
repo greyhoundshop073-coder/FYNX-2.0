@@ -5,7 +5,7 @@ run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name
 
 on:
   push:
-    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation]
+    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle]
     paths:
       - "README.md"
       - "docs/**"
@@ -16,7 +16,7 @@ on:
       - "scripts/**"
       - "platform/**"
   pull_request:
-    branches: [main, appjet, project-lead/p2-000-001-fresh-reconciliation]
+    branches: [main, appjet, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation]
     paths:
       - "README.md"
       - "docs/**"
