@@ -21,24 +21,25 @@
 
 - This is a foundation, not production-ready account onboarding. Email verification, password reset, MFA/passkeys, device/session management UI, adaptive throttling, abuse controls and account recovery remain separate reviewed work.
 - No email/SMS provider, external identity provider or paid service was added.
-- Access tokens are returned once to the client and are not stored in plaintext. Client storage must use platform-protected secure storage before mobile login is enabled.
+- Access tokens are returned once to the client and stored in native builds through Expo SecureStore (OS-protected storage). The browser preview deliberately does not store tokens. Physical-device confirmation of the Android Keystore/iOS Keychain lifecycle remains part of P2-004 acceptance.
 - The current bearer-session design is deliberately simple and revocable. Cookie/CSRF strategy and refresh-token rotation require a separate API/client contract review.
 - Support/admin role provisioning is not exposed through registration or public endpoints; any privileged provisioning requires a separate controlled administrative workflow.
 - Rate limiting must be enforced at the edge/API gateway before public launch.
 
 ## Verification required
 
-Exact-head backend CI evidence:
-- PR head: `4afc642db346959b373f58c19934259c910f3ea9`.
-- Workflow run: `48732251981`.
-- Backend strict TypeScript typecheck: SUCCESS.
-- Backend production TypeScript build: SUCCESS.
-- Backend unit + PostgreSQL integration tests: **5 suites passed, 53 tests passed**. Coverage includes duplicate registration, successful/failed login, expiry, revocation, role escalation rejection and password/token digest storage.
-- Mobile-to-backend live health round trip: SUCCESS.
-- Governance validation and 59-screen preview: SUCCESS.
+Historical backend-only verification on early feature head `4afc642db346959b373f58c19934259c910f3ea9` (run `48732251981`) recorded strict TypeScript typecheck, production build and 5 backend unit/PostgreSQL integration suites (53 tests) passing. That run predates the mobile SecureStore integration and is not evidence for the latest combined branch.
 
-The overall workflow is not yet green: Android native build/emulator checks remain in progress, and the iOS simulator job exposed an unrelated workflow target-selection defect (the workflow selected a CocoaPods `boost` scheme instead of the FYNX app scheme). That CI correction is being handled in the separate P2-001 PR #26. Do not treat P2-004 as accepted until the full exact-head workflow and security review pass.
+The latest exact-head checks must re-run:
+- mobile and backend TypeScript checks;
+- mobile API/SecureStore unit tests;
+- backend unit and PostgreSQL integration tests;
+- Android standalone APK and emulator launch;
+- iOS application scheme build, install and launch;
+- live mobile-to-backend round trip and governance/screen preview checks.
 
-Remaining security review must also verify no token/password leakage in logs or response envelopes, plus abuse/rate-limit controls, email verification, account recovery and secure client token storage before any public launch.
+PR #26 corrected the prior CI target-selection defect (iOS previously selected the CocoaPods `boost` scheme instead of FYNX) and Android platform-tools PATH. Do not treat P2-004 as accepted until all exact-head checks pass and a physical Android device confirms the native secure-storage/session lifecycle.
+
+Remaining security review includes rate-limit/abuse controls, email verification, password recovery, MFA/passkeys, device/session management, password/token leakage checks and secure account recovery before public launch.
 
 No production database, provider credentials, paid infrastructure or live financial feature was touched. Do not merge to `main`.
