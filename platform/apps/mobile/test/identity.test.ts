@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { EXPECTED_API_VERSION } from '../src/api/health';
 import {
-  EXPECTED_API_VERSION,
   IdentityApiError,
   getCurrentIdentity,
   loginIdentity,
