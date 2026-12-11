@@ -56,19 +56,19 @@ export class OutboxDispatcher {
 
     let delivered = 0;
     let failed = 0;
-    let renewalInFlight = false;
+    let renewalInFlight: Promise<void> | null = null;
     const renewalIntervalMs = Math.max(250, Math.floor((lockSeconds * 1000) / 3));
     const heartbeat = setInterval(() => {
-      if (renewalInFlight) return;
-      renewalInFlight = true;
-      void outbox.extendLocks(workerId)
+      if (renewalInFlight !== null) return;
+      renewalInFlight = outbox
+        .extendLocks(workerId)
+        .then(() => undefined)
         .catch((error: unknown) => {
-          this.logger.error(
-            `Outbox lease renewal failed for worker ${workerId}: ${error instanceof Error ? error.message : String(error)}`,
-          );
+          const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
+          this.logger.error(`Outbox lease renewal failed for worker ${workerId} (${exceptionType})`);
         })
         .finally(() => {
-          renewalInFlight = false;
+          renewalInFlight = null;
         });
     }, renewalIntervalMs);
     heartbeat.unref?.();
@@ -104,29 +104,27 @@ export class OutboxDispatcher {
             );
           }
         } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
-          const updated = await outbox.markFailed(record.id, message, maxAttempts, workerId);
+          // Downstream error messages can contain customer data or credentials.
+          // Persist/log only the exception class and correlation-safe message id.
+          const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
+          const safeFailure = `Consumer handler failed (${exceptionType})`;
+          const updated = await outbox.markFailed(record.id, safeFailure, maxAttempts, workerId);
           if (updated === null) {
             failed += 1;
             this.logger.warn(`Outbox message ${record.id} failed after worker ${workerId} lost its lease`);
           } else {
             failed += 1;
             this.logger.warn(
-              `Outbox message ${record.id} failed (attempt ${record.attempts}/${maxAttempts}, status ${updated.status}): ${message}`,
+              `Outbox message ${record.id} failed (attempt ${record.attempts}/${maxAttempts}, status ${updated.status}, error ${exceptionType})`,
             );
           }
         }
       }
     } finally {
       clearInterval(heartbeat);
-      if (renewalInFlight) {
-        // A final best-effort renewal is harmless if every row was already acked.
-        await outbox.extendLocks(workerId).catch((error: unknown) => {
-          this.logger.error(
-            `Final outbox lease renewal failed for worker ${workerId}: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        });
-      }
+      // Wait for an already-running renewal rather than starting an overlapping
+      // update after the batch has finished.
+      if (renewalInFlight !== null) await renewalInFlight;
     }
 
     return { claimed: claimed.length, delivered, failed };
@@ -140,9 +138,8 @@ export class OutboxDispatcher {
         const report = await this.runOnce();
         if (report.claimed === 0) await delay(this.options.pollMs, signal);
       } catch (error) {
-        this.logger.error(
-          `Outbox dispatch loop error: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
+        this.logger.error(`Outbox dispatch loop failed (${exceptionType})`);
         await delay(this.options.pollMs, signal);
       }
     }

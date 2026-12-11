@@ -42,6 +42,7 @@ async function bootstrap(): Promise<void> {
 }
 
 bootstrap().catch((error: unknown) => {
-  console.error('Fatal worker error:', error instanceof Error ? error.message : String(error));
+  const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
+  console.error(`Fatal worker error (${exceptionType})`);
   process.exit(1);
 });

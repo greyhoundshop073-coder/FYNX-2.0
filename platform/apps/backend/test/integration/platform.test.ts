@@ -361,7 +361,7 @@ describe('worker delivery', () => {
     expect(await countRows('processed_events')).toBe(1);
   });
 
-  it('keeps a failing event retryable and records the cause', async () => {
+  it('keeps a failing event retryable without storing downstream error contents', async () => {
     await postEcho({ message: 'will fail' }, 'key-failure-1').expect(201);
     const dispatcher = newDispatcher(
       buildHandlers(app, {
@@ -375,7 +375,7 @@ describe('worker delivery', () => {
     const row = await database.query<{ status: string; attempts: number; last_error: string }>(
       'SELECT status, attempts, last_error FROM outbox_messages',
     );
-    expect(row.rows[0]).toMatchObject({ status: 'pending', attempts: 1, last_error: 'downstream exploded' });
+    expect(row.rows[0]).toMatchObject({ status: 'pending', attempts: 1, last_error: 'Consumer handler failed (Error)' });
 
     await database.query('UPDATE outbox_messages SET available_at = now()');
     await dispatcher.runOnce();

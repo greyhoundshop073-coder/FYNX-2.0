@@ -84,7 +84,7 @@ describe('outbox dispatcher', () => {
         [
           'system.echo.requested',
           async () => {
-            throw new Error('downstream unavailable');
+            throw new Error('email=private@example.test password=never-log-this');
           },
         ],
       ]),
@@ -98,7 +98,7 @@ describe('outbox dispatcher', () => {
 
     await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
     expect(fake.failed).toEqual([
-      { id: '00000000-0000-4000-8000-000000000001', error: 'downstream unavailable', maxAttempts: 5, workerId: 'worker-test' },
+      { id: '00000000-0000-4000-8000-000000000001', error: 'Consumer handler failed (Error)', maxAttempts: 5, workerId: 'worker-test' },
     ]);
     expect(fake.delivered).toEqual([]);
   });

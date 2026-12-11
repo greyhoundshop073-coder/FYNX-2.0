@@ -14,6 +14,8 @@ The PostgreSQL outbox used `FOR UPDATE SKIP LOCKED` and stale-lock reclamation, 
 - Generate a unique process-specific worker ID even when Railway supplies a static `WORKER_ID`.
 - Make successful and failed acknowledgements conditional on `status = 'in_flight'` and the exact `locked_by` owner.
 - Treat a stale acknowledgement as a lost lease instead of overwriting the current owner's state.
+- Persist and log only a generic error class for handler failures, not raw downstream exception messages that could contain credentials or customer data.
+- Await an in-flight lease renewal before the batch returns, avoiding overlapping renewal updates.
 - Preserve dead-letter behavior, exponential retry/backoff, `FOR UPDATE SKIP LOCKED` and consumer deduplication.
 - Return from the worker's poll delay immediately when shutdown was already requested.
 
@@ -23,6 +25,7 @@ No new queue, Redis service, package, database, provider or migration is require
 
 The test suite adds:
 - A unit test proving the dispatcher renews leases while a slow handler runs.
+- A unit test throws a sentinel email/password in a downstream error and proves only `Consumer handler failed (Error)` is stored.
 - A PostgreSQL integration test proving a renewed lease cannot be reclaimed by another worker.
 - A PostgreSQL integration test proving a different worker cannot acknowledge, fail or renew a message it does not own.
 - Existing retry, dead-letter, stale-lock reclamation and consumer-deduplication tests remain in place.
