@@ -4,7 +4,7 @@
 **Original task ownership:** FYNX-P0-001 (legacy requirements reconciliation), FYNX-P0-002 (product/UX route and journey reconciliation), FYNX-P0-008 (Project Lead integration)  
 **Current use:** Canonical Phase 1 screen, visual and interaction specification. This document supersedes the former Phase 0 working status and is the current screen-level source of truth; update this document in place rather than creating competing screen catalogues.  
 **Status:** ACTIVE — Phase 1 P1-004 working baseline; screen contracts are being completed against the 27-image visual reference compilation. It does not authorize production implementation. Phase 0 is CLOSED — BOUNDED GO; Phase 1 is ACTIVE; Phase 2 is not authorized.  
-**Baseline:** FYNX-2.0 main at 06399cd16cdbcec25925ecf36e278702ca087925, inspected 2026-12-08.  
+**Baseline:** FYNX-2.0 `main` at `81a37afc60635510ba8a71be67967b3f0fe5be5b`, inspected 2026-12-11 before this Phase 1 P1-004 branch update. The branch includes the Phase 1 screen-specification changes under review; the exact reviewed branch head is the authority for this PR.  
 **Visual authority:** The selected FYNX 2.0 generated screenshot references and the user's later corrections. Older planning documents support scope and engineering but must not override the selected visual direction.  
 **Legacy authority:** Old FYNX repository is read-only reference evidence. Every carried behavior is classified ADOPT, ADAPT, REJECT or INVESTIGATE.
 
