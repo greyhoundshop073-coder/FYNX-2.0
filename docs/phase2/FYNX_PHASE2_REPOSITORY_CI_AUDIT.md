@@ -62,7 +62,7 @@ The iOS simulator job exposed a workflow defect: it selected the first workspace
 
 ## 5. Ownership and branch protection
 
-- `.github/CODEOWNERS` is absent from the inspected `appjet` tree.
+- `.github/CODEOWNERS` is added in this PR with `* @greyhoundshop073-coder`, assigning the repository owner as final code owner for all paths. This file takes effect only after the PR is accepted into appjet.
 - The GitHub rulesets endpoint returned an empty list.
 - The connected GitHub integration received HTTP 403 when reading the classic branch-protection endpoint. Therefore classic branch protection for `main` and `appjet` is **UNVERIFIED**; do not claim either protected or unprotected from this result.
 - No repository settings, rulesets, branch protections or review requirements were changed.
