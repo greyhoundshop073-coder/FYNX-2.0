@@ -1,7 +1,7 @@
 # FYNX 2.0 — Navigation and Screen Map
 
 **Status:** Five-tab navigation agreed by the Project Owner; the canonical route registry and deep-route details are being finalized in Phase 1 under P1-003.  
-**Detailed companion:** [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md).
+**Canonical detailed companion:** [FYNX 2.0 Connected Product, Screen and Interaction Specification](FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md) — current Phase 1 P1-004 screen and visual specification. Update this file in place; historical Phase 0 screen references are evidence only.
 
 ## 1. Primary navigation — agreed
 
