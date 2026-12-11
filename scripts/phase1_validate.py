@@ -123,6 +123,22 @@ wallet_not_gated = [i for i in wallet_ids if dispo_by_id.get(i) != "GATED"]
 check("wallet-all-gated", not wallet_not_gated,
       f"WAL-001..WAL-006 remain GATED pending legal/provider/ledger approval: offenders={wallet_not_gated or 'none'}")
 
+route_text = route_registry.read_text(encoding="utf-8")
+wallet_route_status = {
+    route_id: re.search(rf"^\\| `{route_id}` \\|[^\\n]*\\| GATED \\|", route_text, re.M) is not None
+    for route_id in [f"ME-{n:03d}" for n in range(9, 15)]
+}
+check("wallet-routes-gated", all(wallet_route_status.values()),
+      f"ME-009..ME-014 are GATED in route registry: {wallet_route_status}")
+
+screen_inventory = screen_spec.read_text(encoding="utf-8")
+wallet_screen_rows = [
+    line for line in screen_inventory.splitlines()
+    if line.startswith("| S-49 | Wallet") or line.startswith("| S-50 | Wallet")
+]
+check("wallet-screens-gated", len(wallet_screen_rows) == 2 and all("GATED" in line for line in wallet_screen_rows),
+      f"S-49/S-50 Wallet screens are GATED in the inventory: {wallet_screen_rows}")
+
 check("gate-register-matches-matrix-deferred", True, "cross-checked in §10 after the gate register is parsed")
 
 planner = [r for r in rows_under_heading(matrix, r"^## 5\. Exclusion") if r and "planner" in " ".join(r).lower()]
