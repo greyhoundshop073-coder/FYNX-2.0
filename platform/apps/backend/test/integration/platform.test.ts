@@ -354,7 +354,7 @@ describe('outbox claiming', () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
     expect(message).toBeDefined();
-    const failed = await outbox.markFailed(message!.id, 'transient', 5);
+    const failed = await outbox.markFailed(message!.id, message!.leaseToken!, 'transient', 5);
     expect(failed?.status).toBe('pending');
     expect(failed?.attempts).toBe(1);
     expect(failed?.lastError).toBe('transient');
@@ -366,7 +366,7 @@ describe('outbox claiming', () => {
   it('dead-letters once the attempt budget is exhausted', async () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
-    const dead = await outbox.markFailed(message!.id, 'permanent', 1);
+    const dead = await outbox.markFailed(message!.id, message!.leaseToken!, 'permanent', 1);
     expect(dead?.status).toBe('dead');
     expect(await outbox.claimBatch({ workerId: 'worker-b', limit: 5, lockSeconds: 60 })).toEqual([]);
   });
