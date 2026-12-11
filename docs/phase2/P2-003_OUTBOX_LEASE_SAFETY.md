@@ -12,14 +12,16 @@ The PostgreSQL outbox used `FOR UPDATE SKIP LOCKED` and stale-lock reclamation, 
 
 - Renew outstanding leases for the worker process while a claimed batch is processed.
 - Generate a unique process-specific worker ID even when Railway supplies a static `WORKER_ID`.
-- Make successful and failed acknowledgements conditional on `status = 'in_flight'` and the exact `locked_by` owner.
+- Give every claim a fresh UUID lease token and make successful/failed acknowledgements conditional on `status = 'in_flight'`, the exact `locked_by` owner and that claim's token.
+- Backfill tokens for any existing in-flight rows and enforce that only in-flight rows carry a token.
 - Treat a stale acknowledgement as a lost lease instead of overwriting the current owner's state.
 - Persist and log only a generic error class for handler failures, not raw downstream exception messages that could contain credentials or customer data.
 - Await an in-flight lease renewal before the batch returns, avoiding overlapping renewal updates.
 - Preserve dead-letter behavior, exponential retry/backoff, `FOR UPDATE SKIP LOCKED` and consumer deduplication.
 - Return from the worker's poll delay immediately when shutdown was already requested.
+- Prevent a stale worker from acknowledging a message after another worker has reclaimed it, even if a worker ID is accidentally reused.
 
-No new queue, Redis service, package, database, provider or migration is required.
+A small forward-only migration adds the per-claim token; no new queue, Redis service, package, provider or external database is required.
 
 ## Regression coverage
 
@@ -28,6 +30,7 @@ The test suite adds:
 - A unit test throws a sentinel email/password in a downstream error and proves only `Consumer handler failed (Error)` is stored.
 - A PostgreSQL integration test proving a renewed lease cannot be reclaimed by another worker.
 - A PostgreSQL integration test proving a different worker cannot acknowledge, fail or renew a message it does not own.
+- A PostgreSQL integration test proving an old lease token cannot acknowledge or fail a message after reclamation by a new worker.
 - Existing retry, dead-letter, stale-lock reclamation and consumer-deduplication tests remain in place.
 
 ## Acceptance boundary

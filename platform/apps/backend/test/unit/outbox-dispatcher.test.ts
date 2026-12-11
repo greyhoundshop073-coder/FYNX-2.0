@@ -13,6 +13,7 @@ function record(overrides: Partial<OutboxRecord> = {}): OutboxRecord {
     availableAt: new Date(),
     lockedBy: 'worker-test',
     lockedAt: new Date(),
+    leaseToken: 'lease-token-1',
     lastError: null,
     createdAt: new Date(),
     deliveredAt: null,
@@ -23,16 +24,16 @@ function record(overrides: Partial<OutboxRecord> = {}): OutboxRecord {
 interface FakeOutbox {
   outbox: OutboxService;
   claimed: OutboxRecord[][];
-  delivered: { id: string; workerId: string }[];
+  delivered: { id: string; workerId: string; leaseToken: string }[];
   renewed: string[];
-  failed: { id: string; error: string; maxAttempts: number; workerId: string }[];
+  failed: { id: string; error: string; maxAttempts: number; workerId: string; leaseToken: string }[];
 }
 
 function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
   const claimed: OutboxRecord[][] = [];
-  const delivered: { id: string; workerId: string }[] = [];
+  const delivered: { id: string; workerId: string; leaseToken: string }[] = [];
   const renewed: string[] = [];
-  const failed: { id: string; error: string; maxAttempts: number; workerId: string }[] = [];
+  const failed: { id: string; error: string; maxAttempts: number; workerId: string; leaseToken: string }[] = [];
   const outbox = {
     async claimBatch() {
       const next = batches.shift() ?? [];
@@ -43,12 +44,12 @@ function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
       renewed.push(workerId);
       return 1;
     },
-    async markDelivered(id: string, workerId: string) {
-      delivered.push({ id, workerId });
+    async markDelivered(id: string, workerId: string, leaseToken: string) {
+      delivered.push({ id, workerId, leaseToken });
       return true;
     },
-    async markFailed(id: string, error: string, maxAttempts: number, workerId: string) {
-      failed.push({ id, error, maxAttempts, workerId });
+    async markFailed(id: string, error: string, maxAttempts: number, workerId: string, leaseToken: string) {
+      failed.push({ id, error, maxAttempts, workerId, leaseToken });
       return record({ id, status: 'pending' });
     },
   } as unknown as OutboxService;
@@ -72,7 +73,7 @@ describe('outbox dispatcher', () => {
     });
 
     await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
-    expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test' }]);
+    expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test', leaseToken: 'lease-token-1' }]);
     expect(fake.failed).toEqual([]);
   });
 
@@ -98,7 +99,7 @@ describe('outbox dispatcher', () => {
 
     await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
     expect(fake.failed).toEqual([
-      { id: '00000000-0000-4000-8000-000000000001', error: 'Consumer handler failed (Error)', maxAttempts: 5, workerId: 'worker-test' },
+      { id: '00000000-0000-4000-8000-000000000001', error: 'Consumer handler failed (Error)', maxAttempts: 5, workerId: 'worker-test', leaseToken: 'lease-token-1' },
     ]);
     expect(fake.delivered).toEqual([]);
   });
@@ -140,6 +141,7 @@ describe('outbox dispatcher', () => {
     expect(fake.failed).toHaveLength(1);
     expect(fake.failed[0]?.maxAttempts).toBe(1);
     expect(fake.failed[0]?.error).toContain('No handler registered for topic "unknown.topic"');
+    expect(fake.failed[0]?.leaseToken).toBe('lease-token-1');
   });
 
   it('stops after the current batch when the abort signal fires', async () => {

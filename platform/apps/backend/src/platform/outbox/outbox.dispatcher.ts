@@ -34,6 +34,7 @@ function delay(ms: number, signal: AbortSignal): Promise<void> {
     };
     const timer = setTimeout(finish, ms);
     signal.addEventListener('abort', finish, { once: true });
+    if (signal.aborted) finish();
   });
 }
 
@@ -75,13 +76,19 @@ export class OutboxDispatcher {
 
     try {
       for (const record of claimed) {
-        const handler = handlers.get(record.topic);
+        if (record.leaseToken === null) {
+        failed += 1;
+        this.logger.error(`Outbox message ${record.id} was claimed without a lease token`);
+        continue;
+      }
+      const handler = handlers.get(record.topic);
         if (handler === undefined) {
           const dead = await outbox.markFailed(
             record.id,
             `No handler registered for topic "${record.topic}"`,
             1,
             workerId,
+            record.leaseToken,
           );
           if (dead === null) {
             this.logger.warn(`Outbox message ${record.id} lost its lease before dead-letter acknowledgement`);
@@ -94,7 +101,7 @@ export class OutboxDispatcher {
 
         try {
           await handler(record);
-          const acknowledged = await outbox.markDelivered(record.id, workerId);
+          const acknowledged = await outbox.markDelivered(record.id, workerId, record.leaseToken);
           if (acknowledged) {
             delivered += 1;
           } else {
@@ -108,7 +115,7 @@ export class OutboxDispatcher {
           // Persist/log only the exception class and correlation-safe message id.
           const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
           const safeFailure = `Consumer handler failed (${exceptionType})`;
-          const updated = await outbox.markFailed(record.id, safeFailure, maxAttempts, workerId);
+          const updated = await outbox.markFailed(record.id, safeFailure, maxAttempts, workerId, record.leaseToken);
           if (updated === null) {
             failed += 1;
             this.logger.warn(`Outbox message ${record.id} failed after worker ${workerId} lost its lease`);
