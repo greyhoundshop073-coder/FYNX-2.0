@@ -36,7 +36,7 @@ export class MediaService {
   if(asset.status!=='upload_pending') throw new DomainError('CONFLICT','This upload can no longer be completed.');
   if(new Date(asset.upload_expires_at).getTime()<=Date.now()){await this.setStatus(ownerId,assetId,'expired');throw new DomainError('CONFLICT','The upload link has expired. Create a new upload.');}
   const storage=this.requireStorage(asset.storage_provider);const object=await storage.inspectObject(asset.object_key);const expected=Number(asset.declared_size_bytes);
-  const valid=object.exists&&object.contentType?.toLowerCase()===asset.content_type&&Number.isSafeInteger(object.sizeBytes)&&object.sizeBytes===expected&&object.sizeBytes>0&&object.sizeBytes<=expected&&(object.checksumSha256===undefined||SHA256.test(object.checksumSha256));
+  const valid=object.exists&&object.contentType?.toLowerCase()===asset.content_type&&typeof object.sizeBytes==='number'&&Number.isSafeInteger(object.sizeBytes)&&object.sizeBytes===expected&&object.sizeBytes>0&&object.sizeBytes<=expected&&(object.checksumSha256===undefined||SHA256.test(object.checksumSha256));
   if(!valid){await this.setStatus(ownerId,assetId,'rejected');await storage.deleteObject(asset.object_key).catch(()=>undefined);throw new DomainError('VALIDATION_FAILED','The uploaded file did not match the approved type, size or integrity requirements.');}
   await this.unitOfWork.run({module:'media'},async tx=>{
    await tx.query(`UPDATE media_assets SET status='uploaded',size_bytes=$3,checksum_sha256=$4,updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status='upload_pending'`,[assetId,ownerId,object.sizeBytes,object.checksumSha256??null]);
