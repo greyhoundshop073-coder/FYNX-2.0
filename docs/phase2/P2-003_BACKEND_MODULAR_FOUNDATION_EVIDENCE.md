@@ -23,6 +23,7 @@ Branch: `appjet`
 platform/apps/backend
   migrations/0001_platform_outbox.sql          outbox_messages + idempotency
   migrations/0002_outbox_consumer_dedupe.sql   processed_events (consumer dedupe)
+  migrations/0003_outbox_claim_lease_fencing.sql unique per-claim fencing token
   src/main.ts                                  HTTP entry point
   src/worker.ts                                worker entry point
   src/app.factory.ts / src/app.module.ts        shared bootstrap for app and tests
@@ -44,6 +45,9 @@ Design notes worth keeping:
   the durable queue, so a crash cannot commit one without the other.
 - Delivery is at-least-once, so consumers record processed event ids (`processed_events`) and
   a duplicate delivery is harmless rather than corrupting derived state.
+- Every outbox claim now receives a unique lease token. A worker may acknowledge delivery or
+  failure only while presenting the token for its exact claim; after another worker reclaims
+  the message, the old token cannot overwrite the new worker's state.
 - Module boundaries and table ownership are data, not conventions: a test fails when an
   import crosses an undeclared edge or a table is owned by two modules.
 - Every response carries a request/correlation id and a stable envelope; domain failures are
@@ -86,3 +90,28 @@ against a PostgreSQL 17 service container on every push that touches `platform/*
 integration tests no longer depend on a developer's local server. The job's command sequence was
 verified locally from the committed lockfiles (4 suites / 43 tests passed). The Actions run for
 commit `53303ed` is **NOT VERIFIED** here: this environment has no authenticated Actions access.
+
+
+## 7. Worker lease fencing — FYNX-P2-003 reliability extension
+
+A review of the original claim/acknowledgement flow found a race: worker A could exceed its
+lock duration, worker B could reclaim the message, and worker A could later mark worker B's
+claim delivered or failed because acknowledgements were matched only by message ID.
+
+The extension adds a per-claim UUID lease token:
+- each claim/reclaim generates a fresh token;
+- delivery and failure updates require the matching message ID, in-flight state and lease token;
+- stale acknowledgements affect zero rows and cannot clear or overwrite a newer claim;
+- the migration backfills tokens for any in-flight rows before enforcing the state/token
+  consistency constraint;
+- integration coverage proves an expired worker cannot acknowledge or fail a message after
+  another worker has reclaimed it.
+
+The same grouped reliability change fixes worker shutdown polling when an abort signal is
+already set: the worker no longer waits through a full polling interval before exiting.
+
+Implementation: draft PR #32, commit `f1c86a1870b8bbabbcd6814d3f997a6406160cc2`.
+GitHub Actions run `48763260091`: the combined P2-002/P2-003 backend and client foundation
+validation job completed successfully on the PR merge ref. Native Android emulator and iOS
+jobs were still pending at the time this evidence was written; no device-launch result is
+claimed here.
