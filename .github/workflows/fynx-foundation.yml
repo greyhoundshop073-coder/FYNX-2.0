@@ -5,7 +5,7 @@ run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name
 
 on:
   push:
-    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout]
+    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle, project-lead/p2-008-api-security-defaults]
     paths:
       - "README.md"
       - "docs/**"
@@ -15,8 +15,6 @@ on:
       - "FYNX_READ_FIRST.md"
       - "scripts/**"
       - "platform/**"
-  # Run the full acceptance workflow for every PR target, including dependent
-  # integration branches such as P2-004 stacked on P2-003.
   pull_request:
     paths:
       - "README.md"
@@ -698,9 +696,13 @@ jobs:
       - name: Install and launch FYNX on the emulator
         working-directory: platform/apps/mobile
         run: |
-          # Every assertion reports its own result, so a failure names the exact
-          # property that is wrong instead of aborting at the first one.
+          # Each Actions step starts a fresh shell; also resolve platform-tools
+          # explicitly so a PATH difference cannot turn a successful APK build
+          # into a false emulator failure.
           set -uo pipefail
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export PATH="$sdk/platform-tools:$PATH"
+          command -v adb >/dev/null || { echo "::error::adb is missing from Android platform-tools"; exit 1; }
           fail=0
           bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
           good() { echo "PASS  $1"; }
