@@ -41,7 +41,7 @@ Read these documents in full, from the current repository state:
 9. [Roadmap](FYNX_ROADMAP.md)
 10. [UI, Navigation and Interaction Rules](FYNX_UI_NAVIGATION_INTERACTION_RULES.md)
 
-Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. Do not assume the ten documents above replace task-specific reading.
+Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. For screen and visual work, the current canonical companion is `docs/FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md`; use it instead of historical screen-catalogue snapshots. Do not assume the ten documents above replace task-specific reading.
 
 ### Current approved-work boundary
 
