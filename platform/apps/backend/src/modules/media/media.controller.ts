@@ -1,9 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
-import type { AuthenticatedRequest } from '../identity/session-auth.guard';
-import { SessionAuthGuard } from '../identity/session-auth.guard';
+import { Body, Controller, Delete, Get, Param, Post, Req } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../../platform/auth/authenticated-request';
 import { MediaService } from './media.service';
 @Controller({path:'media',version:'1'})
-@UseGuards(SessionAuthGuard)
 export class MediaController {
  constructor(private readonly media:MediaService){}
  @Post('upload-intents')

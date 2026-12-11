@@ -65,7 +65,7 @@ These are accepted residuals, not closed work:
 
 ### FYNX-P2-005 — Media foundation
 
-- **Status:** PARTIAL — provider-neutral metadata, authenticated upload lifecycle API, MIME/size policy and fail-closed storage-provider boundary are implemented in PR #30.
+- **Status:** PARTIAL — provider-neutral metadata, authenticated upload lifecycle API, MIME/size policy and fail-closed storage-provider boundary are implemented in PR #30. Media is protected by the identity module's global guard, avoiding cross-domain module imports.
 - **Evidence:** `docs/phase2/P2-005_MEDIA_LIFECYCLE_FOUNDATION.md`.
 - **Gate:** P2-000 must verify the existing Cloudflare R2 and Neon Object Storage options and select one active store. No upload URL or media row is issued until exactly one approved provider is configured. Processing/scanning and orphan cleanup remain open.
 - **No new provider, bucket, SDK or paid resource is authorized by this work.

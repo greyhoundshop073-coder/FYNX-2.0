@@ -1,0 +1,5 @@
+import { SetMetadata } from '@nestjs/common';
+
+/** Marks a route as intentionally callable without a bearer session. */
+export const PUBLIC_ROUTE_METADATA = 'fynx:public-route';
+export const PublicRoute = () => SetMetadata(PUBLIC_ROUTE_METADATA, true);

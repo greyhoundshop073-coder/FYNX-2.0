@@ -7,7 +7,7 @@
 ## Delivered
 - PostgreSQL media metadata with owner foreign key, unique opaque object key, provider ID, purpose, media type, declared/verified size, checksum, expiry and lifecycle state.
 - Explicit `media` table ownership.
-- Authenticated upload-intent, upload-complete, download-grant and delete endpoints.
+- Authenticated upload-intent, upload-complete, download-grant and delete endpoints. Authentication is enforced by a global guard with protected-by-default routing; the media module does not import the identity module.
 - Server-generated owner-scoped object keys; clients cannot choose a bucket or object key.
 - Strict MIME allow-list for JPEG, PNG, WebP, AVIF, MP4, WebM and selected audio types. SVG, HTML, scripts, archives and unsupported types are rejected.
 - Limits: images 15 MiB, video 100 MiB, audio 25 MiB. Signed upload grants are constrained to the request's declared byte length, then actual stored content type, exact size and optional SHA-256 checksum are inspected again.
@@ -20,8 +20,8 @@ The module currently has no configured provider. Upload creation returns `SERVIC
 
 No bucket, credential, SDK, provider, vendor or paid resource is provisioned. After P2-000 verification, implement exactly one adapter behind `MediaStorageProvider`; do not activate both candidate stores.
 
-## Tests
-- Policy tests cover valid media/purpose pairs, active-content rejection, size limits and invalid sizes.
+## Authentication architecture
+The identity module registers one global bearer-session guard. Routes are protected by default; only explicit `@PublicRoute()` endpoints bypass it (identity register/login, liveness/readiness and the platform echo probe). Outbox inspection and media APIs require a valid session. The guard attaches an authenticated identity using a platform-owned request contract, so domain modules do not import one another merely to reuse authentication.\n\n## Tests\n- Policy tests cover valid media/purpose pairs, active-content rejection, size limits and invalid sizes.
 - Service tests verify fail-closed behavior and rejection before storage calls.
 - PostgreSQL integration tests verify media routes require identity authentication and no asset row is written while the provider is unconfigured.
 
