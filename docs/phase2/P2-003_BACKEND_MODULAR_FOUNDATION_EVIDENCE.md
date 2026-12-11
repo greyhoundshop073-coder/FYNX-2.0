@@ -1,8 +1,8 @@
 # FYNX-P2-003 — Backend modular foundation
 
-Status: **IMPLEMENTED AND TESTED IN THIS WORKSPACE**
+Status: **IMPLEMENTED — exact-head acceptance pending**
 Task: FYNX-P2-003 (GitHub Issue #22)
-Branch: `appjet`
+Branch: `project-lead/p2-003-outbox-lease-safety`
 
 ## 1. Scope of the work package
 
