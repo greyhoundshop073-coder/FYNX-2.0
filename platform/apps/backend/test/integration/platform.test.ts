@@ -54,7 +54,7 @@ beforeAll(async () => {
   unitOfWork = app.get(UnitOfWork);
 
   const report = await database.migrate();
-  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(2);
+  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(3);
 });
 
 afterAll(async () => {
@@ -255,7 +255,7 @@ describe('outbox claiming', () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
     expect(message).toBeDefined();
-    const failed = await outbox.markFailed(message!.id, 'transient', 5);
+    const failed = await outbox.markFailed(message!.id, message!.leaseToken!, 'transient', 5);
     expect(failed?.status).toBe('pending');
     expect(failed?.attempts).toBe(1);
     expect(failed?.lastError).toBe('transient');
@@ -267,7 +267,7 @@ describe('outbox claiming', () => {
   it('dead-letters once the attempt budget is exhausted', async () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
-    const dead = await outbox.markFailed(message!.id, 'permanent', 1);
+    const dead = await outbox.markFailed(message!.id, message!.leaseToken!, 'permanent', 1);
     expect(dead?.status).toBe('dead');
     expect(await outbox.claimBatch({ workerId: 'worker-b', limit: 5, lockSeconds: 60 })).toEqual([]);
   });
@@ -282,6 +282,22 @@ describe('outbox claiming', () => {
     expect(reclaimed).toHaveLength(1);
     expect(reclaimed[0]?.lockedBy).toBe('worker-alive');
     expect(reclaimed[0]?.attempts).toBe(2);
+    expect(reclaimed[0]?.leaseToken).toBeTruthy();
+    expect(reclaimed[0]?.leaseToken).not.toBe(first?.leaseToken);
+  });
+
+  it('rejects acknowledgements from an expired worker after another worker reclaims the lease', async () => {
+    await seed(1);
+    const [stale] = await outbox.claimBatch({ workerId: 'worker-stale', limit: 1, lockSeconds: 1 });
+    expect(stale?.leaseToken).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const [current] = await outbox.claimBatch({ workerId: 'worker-current', limit: 1, lockSeconds: 1 });
+    expect(current?.id).toBe(stale?.id);
+    expect(current?.leaseToken).not.toBe(stale?.leaseToken);
+    await expect(outbox.markDelivered(stale!.id, stale!.leaseToken!)).resolves.toBe(false);
+    await expect(outbox.markFailed(stale!.id, stale!.leaseToken!, 'late failure', 5)).resolves.toBeNull();
+    await expect(outbox.markDelivered(current!.id, current!.leaseToken!)).resolves.toBe(true);
+    await expect(outbox.findById(current!.id)).resolves.toMatchObject({status:'delivered',lockedBy:null,leaseToken:null});
   });
 });
 

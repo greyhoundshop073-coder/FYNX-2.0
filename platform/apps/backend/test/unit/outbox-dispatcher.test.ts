@@ -13,6 +13,7 @@ function record(overrides: Partial<OutboxRecord> = {}): OutboxRecord {
     availableAt: new Date(),
     lockedBy: 'worker-test',
     lockedAt: new Date(),
+    leaseToken: 'lease-token-1',
     lastError: null,
     createdAt: new Date(),
     deliveredAt: null,
@@ -37,10 +38,13 @@ function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
       claimed.push(next);
       return next;
     },
-    async markDelivered(id: string) {
+    async markDelivered(id: string, leaseToken: string) {
+      expect(leaseToken).toBe('lease-token-1');
       delivered.push(id);
+      return true;
     },
-    async markFailed(id: string, error: string, maxAttempts: number) {
+    async markFailed(id: string, leaseToken: string, error: string, maxAttempts: number) {
+      expect(leaseToken).toBe('lease-token-1');
       failed.push({ id, error, maxAttempts });
       return record({ id, status: 'pending' });
     },

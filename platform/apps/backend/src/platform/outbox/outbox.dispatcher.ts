@@ -54,19 +54,38 @@ export class OutboxDispatcher {
       if (handler === undefined) {
         // An unhandled topic is a deployment/configuration defect, not a
         // transient failure: retrying forever would hide it.
-        await outbox.markFailed(record.id, `No handler registered for topic "${record.topic}"`, 1);
+        if (record.leaseToken === null) {
+          failed += 1;
+          this.logger.error(`Outbox message ${record.id} was claimed without a lease token`);
+          continue;
+        }
+        const updated = await outbox.markFailed(record.id, record.leaseToken, `No handler registered for topic "${record.topic}"`, 1);
         failed += 1;
+        if (updated === null) this.logger.warn(`Outbox message ${record.id} lost its lease before dead-lettering`);
         this.logger.error(`Outbox message ${record.id} has no handler for topic ${record.topic}`);
+        continue;
+      }
+      if (record.leaseToken === null) {
+        failed += 1;
+        this.logger.error(`Outbox message ${record.id} was claimed without a lease token`);
         continue;
       }
       try {
         await handler(record);
-        await outbox.markDelivered(record.id);
-        delivered += 1;
+        const acknowledged = await outbox.markDelivered(record.id, record.leaseToken);
+        if (acknowledged) delivered += 1;
+        else {
+          failed += 1;
+          this.logger.warn(`Outbox message ${record.id} completed after its lease was lost; newer claim remains authoritative`);
+        }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        const updated = await outbox.markFailed(record.id, message, maxAttempts);
+        const updated = await outbox.markFailed(record.id, record.leaseToken, message, maxAttempts);
         failed += 1;
+        if (updated === null) {
+          this.logger.warn(`Outbox message ${record.id} failed after its lease was lost; newer claim remains authoritative`);
+          continue;
+        }
         this.logger.warn(
           `Outbox message ${record.id} failed (attempt ${record.attempts}/${maxAttempts}, status ${updated?.status ?? 'unknown'}): ${message}`,
         );
