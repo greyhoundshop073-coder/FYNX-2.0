@@ -1,9 +1,9 @@
 # FYNX 2.0 — Connected Product, Screen and Interaction Specification
 
-**Origin phase:** FYNX Phase 0 — Product Discovery and Technical Validation  
+**Origin phase:** FYNX Phase 0 — Product Discovery and Technical Validation; comprehensively refreshed for Phase 1 P1-004  
 **Original task ownership:** FYNX-P0-001 (legacy requirements reconciliation), FYNX-P0-002 (product/UX route and journey reconciliation), FYNX-P0-008 (Project Lead integration)  
-**Current use:** Historical Phase 0 product/UX consolidation retained as a Phase 1 input; route and screen contracts must be reconciled through P1-002/P1-003/P1-004 as applicable.  
-**Status:** Working reference, not the final route/screen lock and not production implementation authorization. Phase 0 closed under DEC-040; Phase 1 is active.  
+**Current use:** Canonical Phase 1 screen, visual and interaction specification. This document supersedes the former Phase 0 working status and is the current screen-level source of truth; update this document in place rather than creating competing screen catalogues.  
+**Status:** ACTIVE — Phase 1 P1-004 working baseline; screen contracts are being completed against the 27-image visual reference compilation. It does not authorize production implementation. Phase 0 is CLOSED — BOUNDED GO; Phase 1 is ACTIVE; Phase 2 is not authorized.  
 **Baseline:** FYNX-2.0 main at 06399cd16cdbcec25925ecf36e278702ca087925, inspected 2026-12-08.  
 **Visual authority:** The selected FYNX 2.0 generated screenshot references and the user's later corrections. Older planning documents support scope and engineering but must not override the selected visual direction.  
 **Legacy authority:** Old FYNX repository is read-only reference evidence. Every carried behavior is classified ADOPT, ADAPT, REJECT or INVESTIGATE.
@@ -953,3 +953,515 @@ No item is GREEN because it appears in this document. GREEN requires the impleme
 - Current FYNX 2.0 governance: Master Specification, Feature Register, Navigation and Screen Map, Decision Log, Design System, UI/Navigation/Interaction Rules, Marketplace Product Experience, Architecture Decisions, Security/Privacy/AI Rules, Compliance Register and Phase 0 Authorization.
 - Old FYNX read-only evidence: old repository commit ccfb41b726f2ebc722ee94f92379065c465a8073; docs/FYNX_MARKETPLACE_MASTER_ARCHITECTURE.md; backend/marketplaceCheckoutOrder.js; backend/marketplaceShipping.js; backend/marketplaceCompletion.js; backend/marketplaceInspectionExpiry.js; backend/marketplaceSettlementWorker.js; backend/marketplacePaystackWebhook.js; and the related marketplace verifier scripts.
 - Selected visual references: filenames recorded in VIS-01–VIS-20. Some source image bytes are not present in this repository; the filename and written description do not substitute for pixel-level image inspection.
+
+
+---
+
+# PHASE 1 P1-004 — CANONICAL SCREEN, VISUAL AND INTERACTION COMPLETION
+
+**Phase:** 1 — Product Blueprint and Architecture Lock  
+**Task:** FYNX-P1-004 — Complete screen specifications and design system  
+**Status:** ACTIVE — consolidated screen contract; remaining approvals and detailed acceptance evidence are tracked below  
+**Authority:** Project Owner's selected references and directions; current Master Specification, Navigation and Screen Map, Decision Log, Feature Register, Design System, UI Interaction Rules and applicable security/compliance rules  
+**Reference package:** `FYNX 2.0 Reference Images Compilation & Visual Specification(1).pdf` in the Project Owner's Library (38 pages; 27 supplied visual images documented). The companion reference compilation is source evidence, not a competing product specification.
+
+## 13. What this document controls
+
+This is the single canonical screen-level specification for FYNX 2.0. It joins the selected visual references, screen hierarchy, feature placement, user actions, connected journeys, screen states, accessibility, safety, and cross-domain navigation.
+
+- The **Master Specification** controls overall product purpose and scope.
+- The **Feature Register** controls stable feature IDs and feature inventory.
+- The **Decision Log** controls decisions and their status.
+- The **Navigation and Screen Map** controls the canonical route hierarchy and navigation contract.
+- This document controls screen composition, screen-level behaviour, reference alignment, and screen acceptance.
+- The **Design System** controls shared design tokens and reusable component rules.
+- Security, privacy, compliance and engineering governance documents remain authoritative for their domains.
+
+Do not create a second screen catalogue or copy this content into a new master document. If this screen specification is revised, update it in place, update its version/date and the references that point to it, then run the stale-reference check in section 21.
+
+### 13.1 Evidence labels
+
+Use these labels in all screen work:
+
+- **Visible in reference:** directly observable in the supplied image.
+- **Documented requirement:** explicitly recorded in current FYNX product documents or Project Owner direction.
+- **Recommended completion:** a design/interaction needed to make the journey coherent; recorded here as the proposed FYNX behaviour.
+- **Not visible / not measurable:** not inferable from the static image. Do not claim that the reference proves it.
+- **Gated:** may be specified, but must remain unavailable until its release, legal, provider, security or operational gate is satisfied.
+- **Not yet verified:** no implementation/runtime evidence exists.
+
+A visual reference is not a functional prototype. A control visible in an image is not permission to make it operational before the underlying capability is ready.
+
+## 14. Visual reference register and authority
+
+The Library reference package contains 27 visual images across its two supplied batches, documented over 38 PDF pages. The selected screen catalogue in this document contains 20 screen families (VIS-01–VIS-20). Some PDF sections combine more than one screenshot or screen family. The PDF's page numbers below are the PDF page numbers, not app route IDs.
+
+| Screen ID | Canonical screen family | Reference source | Primary navigation / entry |
+|---|---|---|---|
+| VIS-01 | Home Dashboard / personal feed | Batch 2, PDF pp. 22–23 | Home tab |
+| VIS-02 | Discover | Batch 2, PDF pp. 24–25 | Discover tab |
+| VIS-03 | Marketplace Home | Batch 1 pp. 3–4 and Batch 2 pp. 26–27 | Discover → Marketplace; Home product cards |
+| VIS-04 | Product Details | Batch 2, PDF pp. 28–29 | Product card, search, shopfront |
+| VIS-05 | Original Create composer | Batch 2, PDF pp. 30–31 | Historical capability reference; canonical Create Studio flow uses VIS-13/14 |
+| VIS-06 | Messages Inbox | Batch 2, PDF pp. 32–33; latest user-supplied Messages image is an additional current visual reference | Messages tab |
+| VIS-07 | FYNX AI Assistant | Batch 2, PDF pp. 34–35 | Home, Discover, Messages AI entry |
+| VIS-08 | Seller Centre | Batch 1 entry pp. 3–4; Batch 2 composite on p. 36 | Marketplace → Seller Centre |
+| VIS-09 | Notifications Centre | Batch 1 pp. 1–2; Batch 2 composite on p. 36 | Home header bell / push deep link |
+| VIS-10 | Me / Profile | Batch 2 composite on p. 36 | Me tab |
+| VIS-11 | Open Chat / Conversation | Existing VIS-11 reference in the connected screen catalogue; review with the latest Messages reference | Messages Inbox, product/shop/order context |
+| VIS-12 | Settings and Account Preferences | Batch 1, PDF pp. 5–6 | Me → Settings |
+| VIS-13 | Create Studio / Camera | Batch 1, PDF pp. 7–8 | Central Create tab |
+| VIS-14 | Edit & Compose | Batch 1, PDF p. 9 | Create Studio → Next |
+| VIS-15 | Cart | Batch 1, PDF pp. 10–11 | Bag/cart action, Product Details |
+| VIS-16 | Checkout and Payment | Batch 1, PDF pp. 12–13 | Cart → Checkout |
+| VIS-17 | Orders and Tracking | Batch 1, PDF pp. 14–15 | Me → Orders; Notifications; Messages order card |
+| VIS-18 | Marketplace Shopfront | Batch 1, PDF pp. 16–17 | Shop card, seller profile, product seller link |
+| VIS-19 | Groups and Communities | Batch 1, PDF pp. 18–19 | Messages → Groups/Communities; community discovery entry |
+| VIS-20 | Search Results and Filters | Batch 1, PDF pp. 20–21 | Home/Discover/Marketplace/Messages search as scoped |
+
+### 14.1 Canonical reference selection and conflict handling
+
+1. Use the latest Project Owner-supplied image as the latest visual correction for that same screen family. The Messages image supplied on 2026-12-11 is the current reference for Messages Inbox hierarchy and placement.
+2. Where Batch 1 and Batch 2 show the same screen family, preserve unique useful capabilities but use one canonical screen and one canonical route. Do not implement two competing versions.
+3. VIS-05 is a capability inventory for captions, hashtags, mentions, location, audience, product tagging and destinations. It is not a second independent publishing system. Those capabilities belong in the canonical VIS-13 → VIS-14 workflow.
+4. Where an image contains sample names, prices, counts, locations or performance figures, treat them as design fixtures only. Never ship sample values as live user/business data.
+5. The reference PDF explicitly states that exact pixel sizes, hex values, radii and some off-screen content cannot be measured from the screenshots. Do not invent them. Define responsive tokens and validate them on target devices.
+6. If an image is absent, inaccessible or ambiguous, mark the screen as written specification or unresolved; do not claim pixel-level visual approval.
+
+## 15. Shared FYNX app shell and placement rules
+
+### 15.1 Five-tab shell
+
+The fixed compact-width order is Home | Discover | Create | Messages | Me. Create is the raised central action. It is not a sixth feature menu. Marketplace is not a sixth tab.
+
+- Show the shell on tab roots.
+- It may remain on browse-level Marketplace Home, categories and search results with Discover selected.
+- Hide it on focused/deep tasks: Open Chat, AI Assistant, Notifications, Settings, Seller Centre, Product Details, Cart, Checkout, Order Details, disputes, Create Studio and Edit & Compose.
+- Every deep route has one clear back/close control and returns to the exact source route with relevant state restored.
+- Do not duplicate the tab bar inside a nested screen.
+- On larger window classes, a validated rail/drawer may replace the compact bar without changing the five logical destinations or their order.
+
+### 15.2 Global visual composition
+
+- One screen title owner. Header contains back/close, title/subtitle and contextual actions only.
+- Safe-area-aware system region; no text or controls under cutouts, status bar or home indicator.
+- Scrollable content has consistent horizontal gutters and vertical rhythm.
+- Sticky actions are used only where the task needs them; they never obscure scroll content or the keyboard.
+- Search fields, filter chips, section headers and cards align to the same content grid.
+- Product imagery and actual message/feed content take priority over decoration.
+- Premium pearl-white/light-neutral surfaces, silver borders, restrained glass effects, charcoal text and restrained state colours. Avoid heavy navy/blue-purple, dense gradients, excessive shadows and decorative clutter.
+- A screenshot's relative placement is the design reference; responsive constraints, not fixed screen percentages or absolute coordinates, govern implementation.
+- Every interactive target has accessible naming, appropriate hit area, focus/pressed/disabled/loading feedback and TalkBack/VoiceOver semantics.
+
+## 16. Detailed canonical screen contracts
+
+The following contracts define what each screen is for, what belongs on it, where its controls go, what they do, and how it connects to the rest of FYNX. They supplement the original VIS-01–VIS-20 catalogue above; they do not create duplicate feature IDs.
+
+### 16.1 VIS-01 — Home Dashboard
+
+**Purpose:** a personal, connected home feed, not the full discovery catalogue and not the Marketplace home.
+
+**Top-to-bottom composition**
+1. App header: FYNX identity, user-selected/consented location control where enabled, Notifications bell with unread state, and cart/bag shortcut only if it is the approved cart entry.
+2. Global search entry with a clear search destination and scope.
+3. Stories/Status rail, including the user's Add Status entry and followed accounts' available stories.
+4. Contextual FYNX AI entry with a short invitation, not a large obstructive banner.
+5. Compact topic/category shortcuts when they have real destinations.
+6. Featured local businesses only when relevant, available and supported by actual business data.
+7. Personal social feed: creator identity, content, timestamp, privacy/audience context, caption, media, like/comment/share/save actions and real counts.
+8. Shoppable content/product card linked to the canonical listing/product record.
+9. Compact Marketplace shelf or curated product cards with clear product image, name, price, seller, availability and View/Quick Add action.
+10. Five-tab shell with Home active.
+
+**Actions and destinations**
+- Tap story → full-screen Status viewer; Add Status → same canonical Create Studio with Status destination.
+- Tap post body/media → Post Detail; tap author → profile; like/comment/share/save update real server-backed state.
+- Tap product card → Product Details; quick add → cart confirmation and cart state, never fake success.
+- Tap Marketplace shortcut/shelf → Marketplace Home.
+- Tap bell → Notifications; tap AI entry → Assistant with relevant context and user control.
+- Search → Universal Search, retaining the query and scope.
+
+**Required states:** first-use/onboarding empty feed, loading skeleton, populated, pagination, no network/stale cached feed, failed refresh/retry, blocked/private/deleted post, muted content and permission denial for Status.
+
+**Do not:** turn Home into a second Discover; repeat Marketplace headings; show fabricated engagement or stock; let a sponsored placement masquerade as an ordinary post.
+
+### 16.2 VIS-02 — Discover
+
+**Purpose:** exploration beyond the user's existing social graph. It is the primary discovery gateway for Marketplace.
+
+**Top-to-bottom composition**
+1. Discover header and user-controlled location context where enabled.
+2. Universal search field with voice input only when supported and permissioned.
+3. Scope/category chips: All, Marketplace, Fashion, Beauty, Tech, Home/Art and other data-backed categories.
+4. Trending topics/hashtags.
+5. Short-video/Reels discovery cards, with creator attribution and a product price/link only where a canonical product is genuinely tagged.
+6. Nearby businesses/shops with location consent, evidence-backed ratings and Visit Shop.
+7. Curated collections and product picks with canonical product identity.
+8. Optional editorial/creator discovery shelves, with ranking explanation/control where applicable.
+9. Five-tab shell with Discover active.
+
+**Actions:** search opens VIS-20; topic opens scoped results; Reel opens full-screen viewer; product overlay opens VIS-04; shop card opens VIS-18; Marketplace chip opens VIS-03. Recommendation controls allow users to tune, hide or report content.
+
+**Rules:** Live content is not assumed to be active; show it only after separate release and operational approval. Do not imply nearby location if permission is denied. Ads are always labelled and never alter organic ranking invisibly.
+
+### 16.3 VIS-03 — Marketplace Home
+
+**Purpose:** a first-class shopping destination within Discover, optimized for browsing real listings and shops.
+
+**Top-to-bottom composition**
+1. Marketplace title, location selector where consented, cart icon with accurate count.
+2. Search products, shops, brands and categories; filter action opens filters.
+3. Horizontal category chips with horizontal scroll and no clipped final category.
+4. Curated Nigerian craftsmanship/collection shelf only where editorial data exists.
+5. Featured shops/artisans with location, specialty and evidence-backed rating.
+6. Trending collections.
+7. Two-column product grid with consistent image ratio, name, seller, price, rating/review count where real, availability and wishlist/add action.
+8. Five-tab shell with Discover active if this remains a browse-level route.
+
+**Actions:** search → VIS-20; filter → filter sheet/results; shop → VIS-18; product → VIS-04; cart → VIS-15; Seller Centre entry → seller workspace if authorized, or onboarding if not.
+
+**Rules:** seller products and availability come from canonical listing data. No duplicated product data in promotional cards. Seller Centre is not another consumer tab. Do not show an inactive/empty seller dashboard as though the current user owns a shop.
+
+### 16.4 VIS-04 — Product Details
+
+**Purpose:** give a buyer enough accurate information to decide, contact the seller or purchase.
+
+**Top-to-bottom composition**
+1. Back, title, share, wishlist and cart actions.
+2. Product media gallery: photos plus optional listing-native short product video; show media count and playback state.
+3. Product title, price, genuine availability/variant selection, seller/location, rating/reviews and sales facts where verified.
+4. Seller/shop trust card with Visit Shop and Message Seller.
+5. Description and specifications.
+6. Variants, size/colour/options and stock availability.
+7. Delivery/pickup choices and seller-configured coverage/fees, clearly labelled estimates.
+8. Customer reviews with verified-purchase provenance and report action.
+9. Sticky bottom actions: contextual Message Seller, quantity/variant, Add to Cart, Buy Now (only if checkout is enabled).
+
+**Actions:** product media opens viewer; tagged product video resolves to the same product; seller link opens VIS-18; Message Seller opens a product-context conversation in VIS-11; Add to Cart updates VIS-15; Buy Now follows the same checkout contract as Cart.
+
+**Rules:** price, stock, seller, variants and fulfilment are server-authoritative. A stale/unlisted item cannot be purchased. Do not fabricate reviews or badges. Do not promise protected funds unless the exact provider/legal model is approved and operational.
+
+### 16.5 VIS-05 — Original Create composer (capability reference, not a second composer)
+
+Retain its unique capabilities: photo/video/story/text mode intent, multi-media selection, caption, hashtag, mention, emoji, location, audience, comments settings, product tagging, share-to-Marketplace Feed and advanced accessibility/alt-text controls. These are mapped into VIS-13 and VIS-14. The Product Listing destination opens the structured listing flow, not a social caption form pretending to create a listing.
+
+### 16.6 VIS-06 — Messages Inbox (latest reference governs)
+
+**Purpose:** one communication hub with clearly separate private chats, Groups, Communities and order-linked shop conversations.
+
+**Top-to-bottom composition**
+1. Header: “Messages 2.0” and “Chats & Communities” subtitle; compose/new-message action and optional search shortcut.
+2. Shared search field: searches chats, groups, communities and order/shop conversations that the current user is authorized to access. Voice search is optional and permissioned; filter/settings control opens scoped search filters.
+3. Horizontally scrollable destination chips, in this order: **Chats**, **Groups**, **Communities**, **Orders / Shop Chats**. The final chip must never be clipped or inaccessible. Each chip displays a real unread count only when applicable.
+4. Contextual recent contacts/status strip with a “+ New” action. Online indicators are optional, privacy-controlled and must not reveal presence against user settings.
+5. Active destination's conversation/list rows. Each row has avatar/group/shop identity, display name, verification/business label only when verified, last-message preview, timestamp, unread count, mute/pin/delivery status as appropriate and relevant media/product thumbnail.
+6. Contextual FYNX AI Shopping Assistant card near the lower content region, not fixed over list content. It opens AI Assistant with no private chat contents sent unless the user explicitly selects/shares them.
+7. Five-tab shell with Messages active.
+
+**Destination behavior**
+- **Chats:** one-to-one conversations and any supported direct business conversation not tied to a specific order. A conversation has one canonical thread ID; product context is optional.
+- **Groups:** member-based group conversations, with member count, unread state and role-aware group management. Opens the Groups view/list, then Group Chat and Group Info.
+- **Communities:** interest/local/business communities. Community discovery, membership, posts/events and moderation are distinct from a normal group chat. A community may link to one or more group discussions, but they are not the same entity.
+- **Orders / Shop Chats:** order-linked buyer/seller conversations. Each item must show the real shop/order/product context and link to the canonical order detail. It is not an independent order database or replacement for My Orders.
+
+**New/compose behavior:** “+ New” and compose open one action sheet with New Message, New Group and Discover/Join Community where authorized. Do not create a separate duplicate composer route for each inbox chip. Creating a community is a distinct permissioned flow.
+
+**Inbox interaction rules**
+- Selecting a chip changes the list and preserves search/query and scroll state where practical.
+- Search results identify their entity type and open the correct canonical route.
+- Unread counts update only after authoritative read-state events; do not clear unread merely because a row was rendered.
+- Muted conversations remain visible with a muted indicator and do not send disallowed push notifications.
+- Sent/read checks are shown only for the current user's own outgoing messages and only when receipt settings permit.
+- Product thumbnails open the canonical product; order preview opens Order Details; a seller chat never becomes the source of truth for payment or delivery status.
+- Empty states are specific: no chats yet, no groups joined, no communities joined/discovered, no order conversations. Provide a relevant next action.
+- Search, loading, pagination, offline/stale, request/blocked, deleted account and sync-failure states must be designed.
+
+**Latest reference corrections:** the latest user-supplied image is the governing inbox arrangement. Preserve the title/subtitle, search field, four destination chips, horizontal contact strip, conversation rows, AI shopping assistant and bottom five-tab bar. Improve the image's clipped “Orders / Shop Chats” chip by making the filter rail horizontally scrollable or responsively compact. Ensure the AI card does not cover the last conversation row.
+
+### 16.7 VIS-11 — Open Chat / Conversation
+
+**Purpose:** a focused conversation surface, not a mini social feed or order-management screen.
+
+**Top-to-bottom composition**
+1. Back, participant/group/shop identity and verified status only when evidenced; contextual call/info actions.
+2. Optional shared product/order context banner above messages, linked to canonical product/order records.
+3. Date separators and chronological message timeline; clear incoming/outgoing alignment.
+4. Message actions: reply, react, copy, report, delete/edit where policy allows; attachment/media viewer; voice note playback with duration and progress.
+5. Composer anchored above keyboard/navigation insets: text field, attachment affordance, voice-note control and send action.
+6. Optional contextual product/order action shortcuts when the thread has that relationship.
+
+**Rules:** message delivery, sent, delivered, read and failed states are distinct; retries do not duplicate messages; reconnect sync is idempotent; attachments respect access controls; voice notes are distinct from conventional calls. Call icons remain disabled/hidden until DEC-037's operational gate passes. Blocking/reporting and message requests must be accessible without exposing private information.
+
+### 16.8 VIS-19 — Groups and Communities
+
+**Purpose:** support both smaller member-based group conversations and broader interest-based community spaces without collapsing them into one feature.
+
+**Communities discovery/list screen composition**
+1. Header “Communities”, accurate unread/activity badge, Create Group action where permissioned, search and notifications.
+2. Search groups/topics/communities field with filters.
+3. Segmented scopes: Discover, My Groups, Trending, Local (location-based only with consent).
+4. Pinned/active announcements and upcoming event cards with dates/time zone and View Event.
+5. My Active Groups list: thumbnail, name, member count, public/private label, latest activity and unread badge.
+6. Featured Communities for You cards: cover, name, category, member count, privacy/access label and Join/Request to Join.
+7. Explore Categories chips (Fashion, Technology, Business & Trade, Art & Craft, Local, Entertainment etc.).
+8. Messages tab remains the selected primary navigation context where this is a Messages child route.
+
+**Group vs Community entity rules**
+- A **Group** is a bounded membership space with member roles, join/invite rules, group chat and optional shared posts/files/events. It can be private, invite-only or public.
+- A **Community** is a broader topic/interest/local space with a public discovery/profile surface, guidelines, moderation, posts/announcements/events and one or more linked discussion groups. A community may have no chat group until one is created.
+- Do not create two duplicate data records for the same group/community just because both appear in discovery.
+- Membership, moderator roles, owner transfer, invite expiry, bans, report/appeal, content removal and leave/delete rules must be explicit.
+- Join and request-to-join are different states. Private communities do not expose members-only content before authorization.
+- Trending is based on explainable aggregate activity, not private message contents. Local discovery requires location consent.
+- Events require time zone, host, attendance privacy, cancellation and reminder decisions; do not imply reminders are already approved or operational.
+
+**Group Chat and Group Info routes**
+- Group chat uses VIS-11 conversation primitives with group identity, role-aware actions and member list.
+- Group Info includes description, rules, visibility, invite link controls, member roles, pinned items, media/shared links, mute/notification preferences, report and leave.
+- Member management supports invite, role change, removal, ban, appeal and audit trail according to role; prevent privilege escalation.
+- Moderation actions are server-authorized and auditable.
+
+### 16.9 Orders / Shop Chats and My Orders — linked but distinct
+
+**Orders / Shop Chats** is a Messages inbox filter containing communication threads associated with an order or seller/shop context. **My Orders** is the buyer's order-management route; **Seller Orders** is the seller's operational queue. All three read the same canonical order record and display role-appropriate information.
+
+- Order chat header/context shows order reference, shop, relevant product/variant and current server-confirmed order status.
+- Buyer actions in chat are contextual shortcuts to My Orders/Order Details: Track, confirm receipt (only when eligible), report a problem/open dispute, contact support and view product.
+- Seller actions in chat are limited to seller-authorized order actions and open Seller Orders/Order Details; no seller action can confirm receipt for the buyer.
+- A conversation message saying “shipped”, “delivered” or “refunded” does not change order state. Only authorized order workflow events do.
+- Chat cannot override the order/payment/fulfillment/dispute state machines.
+- Deleted/closed orders remain in history under retention policy; their conversation context remains appropriately accessible.
+
+### 16.10 VIS-15 — Cart
+
+- Header, item count and Continue Shopping action.
+- Group line items by seller, not one undifferentiated basket.
+- Each line shows canonical product thumbnail/title, selected variant, seller, current price, stock/availability, quantity stepper, save for later and remove.
+- Show seller-specific delivery or pickup availability, fee and estimate only from current seller configuration.
+- Promo code area validates server-side and clearly states expiry/eligibility.
+- Order summary itemizes products, per-seller delivery, discounts, marketplace fee (if approved), payment fee treatment and total.
+- Sticky Proceed to Checkout action shows authoritative current total and is disabled for unavailable/invalid items.
+- Multi-seller cart produces a parent checkout group with separate seller child orders. Seller-specific fulfillment, disputes and payout eligibility remain separate.
+
+### 16.11 VIS-16 — Checkout and Payment
+
+- Delivery address card with Change/Add; do not expose unnecessary personal data to other sellers.
+- Order items grouped by seller; delivery/pickup option and instructions are selected per seller.
+- Payment methods are only those actually supported, approved and enabled for FYNX's account and the launch market.
+- Show exact server-calculated total and transparent breakdown before authorization.
+- Terms checkbox opens the current terms/policies; consent is recorded with policy version.
+- Payment confirmation screen must distinguish initiated, pending, successful, failed, cancelled and reversed. Client redirect is never proof of payment.
+- If no approved protected-funds arrangement exists, checkout must not promise escrow, custody or delayed settlement. The gated transaction experience remains disabled or limited to a legally/provider-approved alternative.
+- Do not show a FYNX Wallet payment method as live until WAL/PAY gates pass. Do not display fake saved cards, account numbers or successful payment states.
+
+### 16.12 VIS-17 — Orders and Tracking
+
+- Header with My Orders, search and help/support.
+- Status filters: All, Awaiting Payment, Processing, Dispatched, Delivered, Cancelled, Disputed; chips must scroll and never clip.
+- Order card shows reference, date, seller, product/variant/quantity, amount and current authoritative status.
+- Timeline separates payment confirmation, seller preparation, dispatch, seller/rider delivery evidence, buyer-confirmed receipt, inspection, dispute/return/refund and completion.
+- Actions are state-dependent: Pay/Retry only when valid; Track Delivery where data exists; Contact Seller; Confirm Receipt only for the buyer and only when evidence/eligibility rules pass; Report a Problem/Open Dispute; Review after eligible completion.
+- Seller/rider delivery evidence never equals buyer confirmation.
+- Proposed FYNX default inspection policy: 24 hours after buyer-confirmed receipt, with the countdown and timezone visible. Active dispute pauses automatic completion and blocks conflicting payout/refund. See DEC-033; no timer starts from dispatch or a seller/rider delivery report.
+- Pickup uses a separate handover confirmation; it must not be represented as carrier delivery.
+- Return/refund/dispute eligibility and outcome are policy-backed and visible to both parties.
+
+### 16.13 VIS-18 — Marketplace Shopfront
+
+- Cover/brand area, back/share/more; shop identity and evidence-backed verification.
+- Shop description, location (only if owner published/consented), response indicators and genuine rating/order facts.
+- Trust summary, shop tabs (Products, Collections, Reviews, About).
+- In-shop search and category/sort filters.
+- Product grid links to canonical listings.
+- Message Seller and Follow Shop are distinct actions.
+- Delivery/returns summary links to current policy and seller-configured options; do not promise a blanket 7-day return if the actual product/policy/legal exception differs.
+- Shop owner editing and staff permissions are managed in Seller Centre, not by public shop visitors.
+
+### 16.14 VIS-08 — Seller Centre
+
+- Role-aware seller workspace nested in Marketplace; not a bottom tab.
+- Header with Seller Centre, notifications and settings.
+- Merchant identity card and store status using verified/current records only.
+- Core action tiles: Add Product, Manage Products, Manage Orders and Store Settings.
+- Order summary uses real counts for Pending, Ready to Ship, In Transit and Completed.
+- Inventory preview shows current stock/low-stock where data exists.
+- Sales overview and conversion analytics are hidden until enough reliable event data exists; no fabricated totals or percentages.
+- Customer activity preview respects staff permissions and privacy.
+- Seller-team role management is explicit; staff cannot access owner-only or financial actions without permission.
+- Advertising Centre is a separate later/gated area, not a prerequisite for listing or order operations.
+
+### 16.15 VIS-09 — Notifications Centre
+
+- Header, unread count, Mark All as Read and notification settings.
+- Filters for All, Social, Orders, Messages and Updates; seller/mentions categories may appear for relevant accounts if supported.
+- Group by Today/Yesterday/date; each row shows actor/source, concise event, timestamp, unread state and one clear contextual action.
+- Each notification deep-links to the exact authorized post, profile, chat, order, shop or security destination.
+- Mark read, mark all read, mute category and preference controls update durable state.
+- Deduplicate repeated provider/system events; never expose private data in notification previews against user settings.
+- Seller/order notifications are distinct from social activity; security alerts are prominent and cannot be silently suppressed by unrelated filters.
+
+### 16.16 VIS-10 — Me / Profile
+
+- Header with profile identity, share and Settings.
+- Profile identity card: avatar, display name, handle, bio, location only if published/consented, follow/follower/post counts from real data, Edit Profile and Share Profile.
+- Personal posts/videos/media grid with privacy respected.
+- Business/shop card appears only when a linked business identity/shop exists; Seller Centre shortcut is role-aware.
+- Orders & Tracking, Saved Products/Wishlist, Purchases/History, Wallet (enabled capabilities only), Settings & Privacy and Help & Support are clear routes.
+- Do not make a Liked tab the default unless separately approved. Saved and Liked are not interchangeable.
+- Personal profile, business profile and seller permissions are linked but distinct identities/roles.
+
+### 16.17 VIS-12 — Settings and Account Preferences
+
+Group settings by purpose: Account/Profile; Privacy & Security; Notifications; Language/Region; Appearance/Data/Accessibility; Storage/Downloads; Help/Support; About/Legal; Logout and account deletion. Each row opens a real sub-route with back restoration. Security settings include sessions/devices, password, two-step verification and recovery. Language supports approved FYNX language plan. Location and contact sync are opt-in. Destructive account actions require clear consequences, re-authentication where appropriate and a recoverable support path.
+
+### 16.18 VIS-13 — Create Studio / Camera
+
+- Full-screen capture surface with close, flash/aspect/timer/settings, front/back camera and accessible controls.
+- Modes: Photo, Video, Status/Story; LIVE remains disabled/hidden until separately approved.
+- Gallery entry, shutter/record control and Next.
+- Contextual capture tools must not overlap the viewfinder or camera permission prompt.
+- Next is disabled until valid media exists; capture interruption and permission denial have clear recovery.
+- Product Listing is a structured listing destination, not merely a video/photo mode.
+- No music/effects are enabled unless licensing, moderation and device performance gates are approved.
+
+### 16.19 VIS-14 — Edit & Compose
+
+- Preview selected media with correct aspect/crop and media count/duration.
+- Editing tools are horizontally scrollable; no clipped final tool. Tool families: trim, crop, basic adjustments, text, stickers, voiceover, speed and captions, subject to approved rights/scope.
+- Caption field, hashtag, mention, location consent, audience/privacy and comments settings.
+- Product tagging links canonical products; “Share to Marketplace Feed” uses the same product/content identity and never creates duplicate listings.
+- Destinations: FYNX Feed, Status and structured Shop Listing as allowed by selected creation intent. A listing uses required product attributes, price, variants, stock, delivery/pickup and policy fields.
+- Save Draft and Publish have explicit states; failed upload resumes safely without duplicate posts/listings.
+- AI-generated text is a draft and requires user review/confirmation before publishing.
+
+### 16.20 VIS-07 — FYNX AI Assistant
+
+- Header, AI identity, privacy/settings controls and conversation menu.
+- Contextual task cards: Discover Products, Write Content, Business Assistance, Translate Languages and Get Help.
+- Suggested prompts are optional shortcuts, not fixed fake content.
+- Chat timeline distinguishes user and assistant messages, timestamps, citations/source links for external research and clearly labelled uncertainty.
+- Product suggestions use real current listings and link to Product Details; AI cannot invent price, stock, seller verification or delivery.
+- AI can research public external sources where permitted, but must cite sources and separate findings from app-only/private data.
+- Sending messages, publishing content, changing listings, spending money or changing orders requires explicit user confirmation and authorized server action.
+- AI usage/privacy controls explain what data is sent to providers; private conversations are not exposed to admins as default individual-level content. Admin insights use aggregated/de-identified trends unless a lawful, disclosed safety process requires otherwise.
+
+## 17. Cross-screen user journeys and state ownership
+
+### 17.1 Buyer journey
+Home/Discover/Search → Marketplace → Product Details → Save/Message/Cart → Checkout (only when enabled) → Payment result → My Orders → Seller delivery/pickup evidence → buyer receipt confirmation → inspection → dispute/return or completion → eligible review.
+
+### 17.2 Seller journey
+Me/business identity → Seller onboarding/verification → Seller Centre → Add Product → listing review/publish → canonical listing appears in Marketplace/Discover/Home where eligible → buyer product chat/order → Seller Orders → prepare → seller-arranged delivery/pickup → buyer confirmation and support.
+
+### 17.3 Community journey
+Messages → Communities → Discover/Trending/Local → community detail/rules → Join/Request → community feed/announcements/events → linked discussion group where one exists → report/mute/leave.
+
+### 17.4 Message/order journey
+Product Details → Message Seller creates or opens a product-context thread. Checkout/order creation links the thread to the canonical order. Orders / Shop Chats lists the relevant thread. My Orders/Seller Orders remain authoritative for order actions and state.
+
+### 17.5 Create journey
+Create tab → Create Studio → capture/select → Edit & Compose → choose one canonical destination (Feed, Status or Shop Listing) → validate → explicit publish → durable result and deep link. Contextual shortcuts must route into the same workflow.
+
+### 17.6 Required state model
+Every applicable list/form/detail screen defines: initial/loading, populated, empty, partial, validation, submitting, success, failure/retry, offline/stale, permission denied, unauthorized/private/deleted target, disabled/gated, session expired and recoverable draft state. State must be driven by authoritative data, not screenshot fixture values.
+
+## 18. Project Owner-delegated product direction for blueprint completion
+
+On 2026-12-11 the Project Owner directed the Project Lead to research and decide product/UX details for the Nigerian-first FYNX product and to make the reference-image arrangement the basis of screen planning. The following directions are recorded for the blueprint. Legal/provider/operational activation gates remain separate and cannot be waived by a product design decision.
+
+| Decision | Blueprint direction | Boundary |
+|---|---|---|
+| Launch market / currency (DEC-014) | Nigeria first; NGN as the initial market currency; keep country/currency/locale architecture multi-market ready. | Expansion markets require their own tax, consumer, privacy, payments and localization review. |
+| Payment provider (DEC-017) | Paystack is the preferred first payment integration candidate for Nigeria, reflecting existing FYNX business engagement. | This is not a claim of approval for delayed settlement, custody, escrow, split settlement or payout. Verify FYNX account eligibility, provider terms, permitted flows and written approval before enabling any live transaction. |
+| Buyer protection (DEC-020/031) | Preserve buyer receipt and inspection before seller proceeds become eligible. | No custody/escrow or delayed-settlement implementation until legal and written provider approval. If unsupported, disable the protected transaction flow rather than silently pay sellers immediately. |
+| Inspection duration (DEC-033) | Use a proposed 24-hour inspection window after buyer-confirmed receipt, matching the latest Orders reference; active dispute pauses auto-completion. | Product policy must be checked against applicable consumer rights, product categories and refund/return law before activation. Delivery evidence alone never starts the timer. |
+| Create flow (DEC-034) | One canonical Create Studio → capture/select → Edit & Compose → Feed, Status or structured Shop Listing. VIS-05 capabilities are folded into this flow. | No duplicate composer or second camera system. LIVE and rights-dependent tools remain gated. |
+| Marketplace fee (DEC-036) | Seller-paid platform service fee, shown transparently and deducted from seller proceeds when an approved settlement model exists. | No fee rate is fixed here. Rate, categories, taxes, provider fee bearer, refunds and seller terms require a financial model and owner sign-off before charging. |
+| Conventional calls (DEC-037) | Later/gated capability; voice notes and media messaging are separate core messaging capabilities. | No active call controls until service, consent, permissions, abuse handling, reliability, privacy and operating cost are approved. |
+| Advertising (DEC-038) | Later/gated; begin with clearly labelled sponsored product/shop placements in Discover and Marketplace. No ads in private chats, Groups/Communities discussions, Orders/Shop Chats, checkout or payment confirmation. | Home placements, targeting, advertiser verification, budget charging, billing classification, user controls and campaign analytics require separate approval and policy review. |
+
+### 18.1 Payment-provider research notes
+
+Paystack's current developer documentation describes subaccounts and split payments as settlement allocation: after a payment settles, Paystack pays each party's share to their bank account. It also documents fee-bearer configuration. This is useful marketplace infrastructure, but **a split payment is not the same as holding customer funds pending inspection**. FYNX must not equate the feature with escrow or protected custody.
+
+Research sources:
+- [Paystack — Split payments](https://paystack.com/docs/v2/payments/split-payments)
+- [Paystack — Multi-split payments](https://paystack.com/docs/v2/payments/split-payments/multi-split)
+- [Paystack — Create a subaccount](https://paystack.com/docs/v2/payments/split-payments/subaccounts)
+- [FCCPC — Online marketing and e-commerce consumer confidence principles](https://fccpc.gov.ng/fccpc-online-marketing-coys-streamline-operational-principles-for-enhanced-consumer-confidence/)
+- [FCCPC — Consumer rights and responsibilities](https://fccpc.gov.ng/consumers/consumer-rights-responsibilities/rights-responsibilities/)
+
+The FCCPC material highlights clear product/term disclosures, customer service and complaint resolution, truthful advertising, timely delivery, fair returns/refunds and privacy. These are product-design inputs, not a substitute for Nigeria-specific legal advice or current counsel review.
+
+## 19. Screen-level gaps to close before P1-004 is complete
+
+The visual references do not show every route or state. The following supporting screens still require written specifications and/or separate focused visual references where layout materially affects usability:
+
+- Authentication: Welcome, Sign In, Create Account, verification, recovery, profile setup and permissions primer.
+- Post Detail, comments/replies, likes list, share sheet, Status viewer, Status audience/viewers and creator profile.
+- Public business profile and business identity switching.
+- Category results, product filters/sort sheet, shop collections/reviews/about tabs and product compare/wishlist.
+- Add/Edit Listing structured form, listing preview, moderation/review result, stock/variant management and listing lifecycle.
+- Seller onboarding/verification, Seller Orders queue, order preparation/dispatch, pickup handover, delivery evidence and Seller Support.
+- Address book, checkout validation, payment pending/failure/retry, order confirmation, order detail, inspection, return request, refund status, dispute evidence and resolution.
+- Group detail, create group, Group Info, member management, invite link, community detail, community creation, community rules, moderation queue, event detail and event attendance.
+- New Chat, message requests, attachment picker, shared media, voice-note recording/playback, message info and block/report flows.
+- AI history, attachments, source/citation view, feedback, usage/privacy controls and AI error/retry.
+- Wallet overview, transaction history/details/receipts and all gated funding/withdrawal/transfer screens.
+- Owner Admin and delegated Staff Admin screens; separate from Me and Seller Centre.
+- Support Centre, Help/Learning Centre, report case, appeal, account recovery and privacy/data request flows.
+- Ad disclosure/preferences and gated Seller Advertising Centre, only when P1-001 disposition permits them.
+
+For every supporting screen, specify whether it is a full route, modal, bottom sheet, inline state or external provider surface. Do not create a standalone route when a contextual sheet or inline state is safer and clearer.
+
+## 20. Visual and functional acceptance checklist
+
+A screen is not ready for design approval unless all applicable checks pass:
+
+1. Correct canonical screen ID, route ID, owner and entry points.
+2. Reference image and selected version recorded; conflicting references reconciled.
+3. Correct top-to-bottom hierarchy and relative placement preserved.
+4. One title/header owner; no duplicate titles or redundant search bars.
+5. Every visible control has a defined action, destination and state.
+6. No clipped filters, hidden buttons, horizontal overflow or content under fixed elements.
+7. Scroll, sticky, keyboard, safe-area, system back and close behaviour defined.
+8. Data shown is canonical, permission-checked and never fabricated.
+9. Loading, empty, populated, partial, offline, error/retry, permission-denied and disabled/gated states defined.
+10. Privacy, moderation, report/block and role permissions defined where relevant.
+11. Accessibility labels, focus order, contrast, text scaling and TalkBack/VoiceOver behaviour defined.
+12. Compact Android, standard Android, large Android/iPhone and relevant adaptive widths checked.
+13. OPPO A5 CPH2727 is included as a primary physical Android validation device; record actual OS/API, density, dp dimensions, font scale and navigation mode when measured.
+14. Visual runtime screenshots come from the exact tested commit and are compared with the selected reference.
+15. Tests cover the screen's controls and complete user journey, not just rendering.
+
+**P1-004 completion rule:** every VIS-01–VIS-20 screen and every required supporting route must have a completed screen contract or an explicitly accepted written-only treatment, route link, states, controls, dependencies, accessibility, test cases and visual evidence requirement. Open decisions and gated features remain explicit. No screen is considered implemented or runtime-verified by this planning document.
+
+## 21. Canonical document lifecycle and stale-instruction prevention
+
+The Project Owner's documentation rule is adopted for all FYNX documentation:
+
+1. One current authoritative document per subject. Update it in place when the subject is the same.
+2. A replaced document must not remain in the active reading path as if it were current.
+3. If an obsolete duplicate is no longer needed for audit/provenance, delete it in the same controlled PR that updates its inbound links and transfers any unique information.
+4. If historical evidence is legally, technically or operationally important, retain it only under an explicit `HISTORICAL / SUPERSEDED — NOT CURRENT INSTRUCTION` label and link to the current replacement.
+5. Update every inbound reference in READ_FIRST, AGENTS, Master Specification, Navigation Map, Roadmap, Feature Register, task registers and specialist handoffs.
+6. Before merge, search the whole repository for the old title, old status phrases, old IDs, old route names and broken links.
+7. Do not delete source evidence, test reports or decision rationale merely to make the repository look clean. Preserve provenance while removing conflicting instructions.
+8. Add a CI governance check where feasible to detect stale Phase 0 active wording, multiple active screen specifications, broken canonical pointers and reused IDs.
+9. PRs must state: current authoritative path, replaced/superseded paths, deleted paths, inbound links updated, repository-wide search performed and validation result.
+10. Future chats must read the current canonical path from main; old chat summaries and historical docs are not instructions.
+
+This policy is not permission to erase records required for audit. It is a rule against competing active instructions.
+
+## 22. P1-004 handoff and remaining dependencies
+
+- P1-001 owns the release matrix and formal dispositions for all Feature Register IDs.
+- P1-002 owns complete feature contracts and data/API/permission/failure details.
+- P1-003 owns the canonical route registry, deep links, back/return state and route transition matrix.
+- P1-004 owns screen-level hierarchy, visual reference reconciliation, responsive design system and visual/interaction acceptance criteria.
+- P1-005 owns architecture/data/API/event decisions.
+- P1-006 owns security, privacy, safety and compliance controls.
+- P1-007 owns requirement-to-test traceability and verification blueprint.
+- P1-008 is the Project Owner review/Phase 1 exit and separate Phase 2 authorization gate.
+
+No production code, UI implementation, live payment integration, real-money operation or Phase 2 work is authorized by this document.
