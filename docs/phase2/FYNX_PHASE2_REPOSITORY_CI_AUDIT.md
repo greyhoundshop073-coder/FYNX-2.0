@@ -56,7 +56,9 @@ On `appjet` SHA `b8388fc761b34599f588c1027c7977299dfa1320`, workflow run `485806
 - Android emulator boot: FAILED before FYNX installation/launch; this is runner/emulator infrastructure failure, not proof of an app crash.
 - iOS simulator: CANCELLED / launch unverified.
 
-A later exact PR validation on the P2-004 branch is tracked separately; do not transfer its results to `appjet` or claim all native checks passed until the exact current run is complete.
+A later exact PR validation on the P2-004 branch (head `4afc642db346959b373f58c19934259c910f3ea9`, run `48732251981`) confirmed governance, backend typecheck/build/unit+PostgreSQL integration tests, mobile-backend round trip, Expo native config and 59-screen preview all SUCCESS. Android standalone build and emulator jobs were still running at inspection.
+
+The iOS simulator job exposed a workflow defect: it selected the first workspace scheme, which was the CocoaPods dependency scheme `boost`. Xcode successfully built that dependency but no `FYNX.app` existed for the launch step. This is a CI target-selection error, not evidence that the FYNX app crashed. This PR corrects the workflow to select the explicit `FYNX` application scheme and fail clearly if it is absent. The corrected exact-head iOS build/launch run remains pending; do not report iOS native acceptance until it passes.
 
 ## 5. Ownership and branch protection
 
