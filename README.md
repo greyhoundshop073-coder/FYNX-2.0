@@ -3,7 +3,7 @@
 Fresh-start product foundation. The old FYNX repository is preserved as a reference and is not the development target.
 
 ## Planning documents
-The full initial foundation pack is being committed in this repository. It covers the master product specification, feature register, navigation/screen map, AI ecosystem, mirror-glass responsive design rules, architecture decisions, old-project audit, roadmap and decision log.
+The canonical product and governance baseline is maintained in this repository. The current screen-level source of truth is [FYNX 2.0 Connected Product, Screen and Interaction Specification](docs/FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md); update it in place rather than creating another screen catalogue.
 
 ## Mandatory contributor gate
 **Start here:** [FYNX_READ_FIRST.md](FYNX_READ_FIRST.md) is the required first reading for every chat, agent and contributor. No FYNX task begins until its governing-document reading and startup declaration are complete.
@@ -28,4 +28,4 @@ Every chat, agent and contributor must first read the root `AGENTS.md` and the f
 - A green build is necessary but not sufficient; runtime behavior and visual evidence are required.
 
 ## Status
-Foundation planning only. Product scope, navigation, mobile framework, launch market and several release boundaries remain subject to investigation and approval. Money Planner is excluded from the initial FYNX 2.0 scope; Wallet remains a distinct planned system. AI and Marketplace are core product domains.
+**Phase 0:** CLOSED — BOUNDED GO under DEC-040. **Phase 1:** ACTIVE — Product Blueprint and Architecture Lock. **Phase 2:** not authorized. FYNX's initial launch market is Nigeria with NGN as the initial currency (DEC-014). Paystack is the preferred first payment integration candidate, subject to account/provider eligibility and written approval for the exact flow (DEC-017). Money Planner is excluded; Wallet remains planned with regulated money movement gated. AI and Marketplace are core product domains.
