@@ -365,7 +365,7 @@ These are not silently decided by this planning document:
 - Five-tab navigation is DECIDED: Home | Discover | Create | Messages | Me. P1-003 validates route mechanics and screen hierarchy; it does not reopen tab count.
 - Final mobile framework and supported toolchain.
 - Final backend framework/runtime and hosting topology.
-- Initial launch-market sequence, currencies and localization scope.
+- Nigeria first / NGN initial currency is agreed under DEC-014. Age eligibility, localization rollout and any later-market sequence remain to be confirmed.
 - Final CORE/GATED/LATER/EXCLUDED disposition for each feature.
 - Search, realtime, push, media processing and AI provider choices.
 - Final design-token values, typography and motion system.
