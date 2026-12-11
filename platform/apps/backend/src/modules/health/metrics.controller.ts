@@ -29,7 +29,7 @@ export class MetricsController {
 
     response
       .status(200)
-      .type('text/plain; version=0.0.4; charset=utf-8')
+      .set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')
       .send(this.metrics.renderPrometheus());
   }
 }

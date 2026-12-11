@@ -12,10 +12,10 @@ describe('internal metrics endpoint authorization', () => {
     const metrics = new HttpMetricsService();
     metrics.recordHttpRequest('GET', '/health', 200, 12);
     const controller = new MetricsController({ env: { metricsToken: 's'.repeat(32) } } as never, metrics);
-    const response = { status: jest.fn().mockReturnThis(), type: jest.fn().mockReturnThis(), send: jest.fn() };
+    const response = { status: jest.fn().mockReturnThis(), set: jest.fn().mockReturnThis(), send: jest.fn() };
     expect(() => controller.scrape('Bearer wrong-token', response as never)).toThrow(DomainError);
     controller.scrape(`Bearer ${'s'.repeat(32)}`, response as never);
-    expect(response.type).toHaveBeenCalledWith('text/plain; version=0.0.4; charset=utf-8');
+    expect(response.set).toHaveBeenCalledWith('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
     expect(response.send).toHaveBeenCalledWith(expect.stringContaining('fynx_http_requests_total'));
   });
 });
