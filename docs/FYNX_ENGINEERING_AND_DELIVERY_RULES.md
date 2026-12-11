@@ -111,3 +111,14 @@ For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTUR
 - Preserve approved decisions and known-good behavior; change them only with evidence and a recorded decision.
 - Do not merge protected branches or make destructive infrastructure changes without explicit authorization.
 - Keep commit history focused and reports evidence-based.
+
+
+## Document lifecycle and supersession — mandatory
+- Maintain one authoritative current document for each subject. Before creating a new document, search the repository for an existing canonical document and extend it when the subject is the same.
+- When a document is revised, update the canonical file in place where practical; update its version/status/date and every inbound link in READ_FIRST, AGENTS, roadmap, Master Specification, Navigation Map, Feature Register, task registers and workstream handoffs.
+- If a document is replaced by a genuinely different canonical artifact, mark the old file `HISTORICAL / SUPERSEDED — NOT CURRENT INSTRUCTION` or delete it when it has no required audit/provenance value. Do not leave two active documents that give competing instructions.
+- Before deleting an obsolete file, transfer any unique current requirements/decisions/evidence, update all inbound links, search the repository for its path/title/IDs/old status wording, and record the deletion/replacement in the PR.
+- Preserve necessary decision rationale, evidence, test reports and legally/operationally relevant history. Historical records must be clearly non-authoritative and must point to the current replacement. Do not destroy audit evidence merely to remove clutter.
+- Every documentation PR must list canonical files updated, files superseded/deleted, inbound links updated, repository-wide stale-reference searches and validation evidence.
+- Add or extend CI governance checks for stale phase/task statuses, obsolete canonical pointers, duplicate screen/feature IDs, broken local links and multiple documents claiming current authority for the same subject.
+- After merge, update the coordination ledger/handoff so new chats are directed to the current canonical paths. A chat summary or old PR description never overrides current `main`.
