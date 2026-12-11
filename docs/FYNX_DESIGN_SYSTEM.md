@@ -38,7 +38,7 @@ No duplicate headings; correct top placement; no clipping/side drift/blank gaps;
 
 
 ## Selected FYNX 2.0 visual references
-The selected generated references and their screen-level corrections are recorded in FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md (VIS-01–VIS-14). Preserve the pearl-white/silver mirror-glass composition. Do not substitute the old FYNX navy/blue-black UI or the older generic wireframe plan.
+The selected generated references and their screen-level corrections are recorded in FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md (VIS-01–VIS-20). Preserve the pearl-white/silver mirror-glass composition. Do not substitute the old FYNX navy/blue-black UI or the older generic wireframe plan.
 
 The canonical screen specification covers VIS-01–VIS-20, including Home, Discover, Marketplace, Product Details, original Create capabilities, Messages Inbox, AI Assistant, Seller Centre, Notifications, Me/Profile, Open Chat, Settings, Create Studio/Camera, Edit & Compose, Cart, Checkout, Orders/Tracking, Shopfront, Groups/Communities and Search Results. The Library source package contains 27 visual images documented across 38 PDF pages. The latest Project Owner-supplied Messages image supersedes earlier inbox layout descriptions. Preserve the source PDF as reference evidence; this document is the single current screen-level specification.
 
