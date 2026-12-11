@@ -431,7 +431,11 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 |---|---|---|
 | Product identity | Connect. Discover. Trade. One connected social, communication, discovery, AI and commerce product. | Preserve this promise across all release slices and journeys. |
 | Main navigation | Home | Discover | Create | Messages | Me | Keep fixed unless a new owner decision is recorded. |
-| Marketplace | First-class within Discover; contextual entry from Home product cards, product tags, shop/business profiles and notifications. | Preserve visibility and define CORE discovery/listing journeys separately from gated checkout/payment. |
+| Marketplace | First-class within Discover; contextual entry from Home product cards, product tags, shop/business profiles and notifications. Proposed Marketplace Home order: search → category shortcuts → one restrained curated/seasonal feature → featured and nearby shops → curated collections/deals/new arrivals/best sellers → compact product grid → Seller Centre shortcut. | Preserve visibility and define CORE discovery/listing journeys separately from gated checkout/payment. Use compact, consistent product cards with clear image, title, price, seller and meaningful availability/delivery cues; avoid oversized banners, duplicated search/title controls and clipped actions. Detailed screen contract belongs in P1-004. |
+| Marketplace product video | Project Owner direction (2026-12-11): a seller listing may contain product photos plus an optional short product video; that same canonical listing video should be eligible for shoppable placement in Discover and remain available in the product gallery. | Carry through MKT-001/MKT-003/MKT-010 and CRT-003 scope mapping. Keep listing identity, seller, price and stock canonical; the Discover action must open the exact listing. Define eligibility, moderation, media lifecycle, captions/accessibility, low-bandwidth behavior and stale/unlisted handling in P1-002/P1-004. No implementation or release disposition is implied here. |
+| Home and Discover separation | Home remains the personal connected feed; Discover remains exploration. Proposed Home order: app header/search → stories → AI entry → shortcuts (including Marketplace) → featured local businesses → shoppable social feed → handpicked product cards. Proposed Discover order: header/search → prominent Marketplace entry → trending topics → short-video/Reels and Live discovery → creators/people → nearby shops → curated products/collections. | Preserve separate user intent, ranking context and scroll state while reusing canonical posts/products. Home product cards and Discover shoppable product videos open the same authoritative Product Details route; back restores the exact source position. Detailed screen/state contracts belong in P1-003/P1-004. |
+| Status / Stories (SOC-005) | The Feature Register already includes Status/Stories as a planned feature; the old FYNX repository provides reference evidence for text, photo, video and voice updates; audience choices (Everyone/Friends/Only Me); 24-hour expiry; viewer list; likes/reactions; replies that open private chat; owner archive and deletion. | Preserve SOC-005; do not create a duplicate feature ID. Carry these capabilities into the release matrix without assuming all are CORE or launch-enabled. Treat the old 24-hour lifetime and media/text limits as legacy reference values, not locked FYNX 2.0 decisions. In P1-002/P1-004 specify composer, viewer sequencing/progress, audience selection, expiry/archive, owner-only viewer list, reactions/replies, media processing, accessibility/captions, upload/retry/offline and empty/error states. P1-006 must define server-side audience/block enforcement, media authorization, viewer-list privacy, retention/deletion and abuse/reporting controls. Keep Status video separate from Marketplace listing video and ordinary feed/Reels video. Detailed Status work remains subject to its roadmap task and phase sequence; no implementation is authorized here. |
+| Conventional voice/video calling | Existing `MSG-003` and `DEC-037` remain OPEN; calling is not removed by the Marketplace video requirement. | Keep conventional voice/video calls in the feature/release matrix as an explicit unresolved capability. Do not show active call controls until service, permissions, privacy, abuse handling and end-to-end tests are approved. Product-listing video is a separate media capability. |
 | Seller Centre | Located inside Marketplace, not a bottom tab. | Map seller onboarding, shop management and role-specific staff journeys. |
 | Money Planner | EXCLUDED. | Retain exclusion; do not reintroduce through adjacent features. |
 | Wallet | Product capability remains in the feature plan; real-money funding, withdrawal, custody, escrow/protected-funds, transfers and payouts are gated. | Separate harmless display/history design from legally/provider-gated money movement. |
@@ -449,3 +453,325 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 **P1-001 acceptance output:** a feature-ID-complete release matrix, persona/role matrix, launch-market/currency decision record, dependency map and explicit owner-gated decisions. The task is not DONE until these are reviewed and approved by the Project Owner.
 
+
+
+---
+
+## 12. Project Owner-approved cross-domain product requirements — 2026-12-11
+
+**Phase:** 1 — Product Blueprint and Architecture Lock  
+**Task:** `FYNX-P1-001` — Final product scope and release matrix  
+**Status:** Owner-approved product direction; detailed feature contracts are inputs to P1-002, route details to P1-003 and screen/design details to P1-004.
+
+On 2026-12-11, the Project Owner reviewed the cross-domain recommendations presented by the Project Lead and approved the recommendations the Project Lead had endorsed. The following records that agreement so the accepted requirements are not lost between workstreams.
+
+**Interpretation and limits**
+- These are approved product requirements and design principles for blueprint expansion. They are not, by themselves, CORE/Release 1 decisions, technical architecture selections, legal conclusions, provider approvals or implementation authorization.
+- Preserve existing feature IDs. Expand these requirements under the existing IDs in P1-002; do not create duplicate features or a parallel feature catalogue.
+- Where an existing decision is explicitly OPEN (including DEC-034 Create flow and DEC-037 conventional calls), this agreement records the preferred product direction but does not silently change the formal decision status. Reconcile and close those decisions through the normal decision process.
+- Existing phase order, feature ownership, privacy/security rules and financial activation gates remain in force.
+
+### 12.1 Identity, personal profiles and business identity
+
+**Approved direction**
+- Use one FYNX account with a linked personal identity and, where the person owns or is authorized to represent a business, one or more linked business/shop identities. Do not force a person to maintain unrelated login accounts merely to use personal and business features.
+- Make the active identity/context clear when acting as a person versus representing a shop. Business actions must be authorized by the server against the user's current role and the specific business.
+- Keep personal profile and public shop identity distinct in presentation while linking them through an explicit ownership/authorized-staff relationship.
+- Reuse the canonical identity across profile, posts, follows/connections, Marketplace, seller tools, chat, orders, reviews and notifications. Profile sections may surface the person's permitted posts/videos and linked business/shop content without exposing private content.
+- Define consistent follow, message, visibility, verification and block/restrict rules across personal and business surfaces.
+
+**Existing IDs:** ID-001–ID-004, BIZ-001–BIZ-002, SOC-003, SAF-001–SAF-003.
+
+### 12.2 One connected Create Studio
+
+**Approved direction**
+- Provide one canonical Create Studio and shared camera/gallery/media pipeline, with clear destinations for Post, Status and Marketplace Listing.
+- Prefer choosing the destination before capture or gallery selection so the composer can request the right fields and editing tools. Allow the user to change destination before publishing, with a clear warning or preservation behavior if destination-specific content would be lost.
+- Keep destination-specific publishing rules: a normal post is not a product listing; Status has its own audience/expiry; a Marketplace listing has structured product, seller, price, variant, stock and listing-media data.
+- Support drafts, preview, upload progress, retry/resume and recovery without silently losing user work. Do not create separate competing camera systems or duplicate composer implementations.
+
+**Existing IDs:** CRT-001–CRT-004, SOC-004–SOC-005, MKT-003–MKT-004, BIZ-002. **Formal dependency:** DEC-034 remains OPEN until the complete old/new Create-flow reconciliation is recorded and the Project Owner closes it.
+
+### 12.3 Messages, groups and communities
+
+**Approved direction**
+- Keep direct conversations, small/medium groups and larger communities as related but distinct concepts.
+- A group is primarily a bounded conversation space for its members. A community is a broader public or private interest/business space that may contain announcements, feeds and one or more related discussion groups or subgroups.
+- Specify discovery, joining, invitation, membership approval, roles, moderation, mute/leave/report and member privacy separately for groups and communities.
+- Build the messaging experience around reliable conversation tasks: requests, replies/threads, reactions, edit/delete policy, forwarding, pinning, media/document sharing, voice notes, search, delivery/read state and reconnect/retry.
+- Allow canonical product, shop and order context to be shared in chat, with access checked against the viewer's current permissions and the listing/order state.
+- Treat conventional voice/video calling as a separate capability from voice notes, AI voice and product/Status videos. Keep active calling controls gated while MSG-003 / DEC-037 remain OPEN.
+
+**Existing IDs:** MSG-001–MSG-006, SOC-006, MKT-006, NTF-002–NTF-003, SAF-001–SAF-003.
+
+### 12.4 Unified Activity and Notifications Centre
+
+**Approved direction**
+- Use one Activity/Notifications Centre with filters or grouped views rather than separate notification destinations for each product area.
+- Cover relevant social, follow/connection, Status, group/community, message, Marketplace/order, wallet/security and AI task events according to enabled capabilities.
+- Prioritize security and important order/account events without allowing low-value repeated events to overwhelm the user. Deduplicate grouped activity and respect per-category preferences and quiet controls.
+- Every notification must resolve to the exact authorized destination. Deleted, private, blocked, expired or otherwise unavailable targets must fail safely and explain the outcome without leaking protected content.
+
+**Existing IDs:** NTF-001–NTF-003, MSG-002, SOC-005–SOC-007, MKT-007–MKT-008, WAL-006, SAF-003.
+
+### 12.5 Universal and natural-language search
+
+**Approved direction**
+- Provide one permission-aware search experience across people, posts, videos, groups/communities, products, shops and categories, with relevant filters and result-specific actions.
+- Support natural-language intent such as finding affordable products or shops near a stated area. AI may interpret the query and refine filters, but results must come from authorized, current FYNX records and clearly distinguish verified listing facts from inferred relevance.
+- Provide suggestions and user-controlled recent-search history, including deletion. Respect private profiles, blocked users, group membership, location consent and listing visibility; do not expose restricted records through search snippets or AI summaries.
+
+**Existing IDs:** SRCH-001–SRCH-003, MKT-001–MKT-004, SOC-001–SOC-007, AI-003–AI-004, SAF-001–SAF-003.
+
+### 12.6 Contextual FYNX Assistant and AI research
+
+**Approved direction**
+- Make the Assistant available in context—such as profile, Create, chat, product detail, Marketplace and Seller Centre—without creating duplicate assistants or confusing AI entry points.
+- Support useful research beyond FYNX when enabled: retrieve external information, summarize findings, provide source links, and distinguish external claims from FYNX's own catalogue or account data.
+- For shopping assistance, compare actual current FYNX listings and their canonical product details; do not invent products, prices, stock, sellers, reviews or availability.
+- Allow the Assistant to prepare a seller/customer message or another consequential draft, but require the user to review and explicitly confirm before sending. The AI must not silently send, purchase, transfer, change settings, publish or perform another consequential action.
+- Keep conversations and personal prompts user-scoped. Admin/product analytics should use aggregated and de-identified trends by default; do not expose individual private prompts, message contents or conversation histories to administrators as a routine analytics feature.
+- Continue the agreed language direction for English, Nigerian Pidgin, Hausa, Igbo and Yorùbá across applicable Assistant and translation journeys. Language quality, user choice and safe handling of dialect/translation uncertainty must be specified.
+- AI image/video generation and other advanced AI Studio capabilities are not automatically included by this approval; retain their existing open/gated status pending a separate scope decision.
+
+**Existing IDs:** AI-001–AI-005, CMP-006, SRCH-001–SRCH-003, MKT-002–MKT-006, BIZ-001–BIZ-002, NTF-003.
+
+### 12.7 Wallet information and financial boundaries
+
+**Approved direction**
+- Design the permitted read-only Wallet information experience around authoritative records: available/pending/failed/reversed status where legally and contractually appropriate, transaction history, detail, receipts and statements.
+- Clearly distinguish order/payment status from Wallet ledger entries. Never invent a balance or imply funds are withdrawable, held by FYNX or protected by escrow unless the underlying approved legal/provider arrangement supports that exact representation.
+- Funding, withdrawal, transfer, custody, escrow/protected funds, payout and bill payment remain disabled until the required jurisdiction-specific legal, regulatory and written provider approvals and Project Owner authorization are recorded. A read-only product design does not imply that any real-money capability is approved.
+
+**Existing IDs:** WAL-001–WAL-006, PAY-001–PAY-002, MKT-007–MKT-008, MKT-012–MKT-016, CMP-005. **Governing boundary:** DEC-020 and the Phase 7/8 roadmap gates.
+
+### 12.8 Central Privacy and Security controls
+
+**Approved direction**
+- Give users one discoverable Privacy & Security area rather than scattering important controls without a clear home.
+- Cover profile/content visibility, blocked/restricted accounts, message/contact permissions, active sessions/devices, sign-out of other sessions, available stronger authentication, recovery, consent/policy controls, data export and account deletion.
+- Use clear explanations and safe defaults. Each control must map to real server-side enforcement across every relevant entry point; a client toggle alone is not a privacy guarantee.
+- Make settings searchable where useful, while preserving a coherent canonical settings hierarchy.
+
+**Existing IDs:** ID-001–ID-004, SAF-001–SAF-003, CMP-001–CMP-003, CMP-008.
+
+### 12.9 One Support & Safety Centre
+
+**Approved direction**
+- Provide one user-facing place to reach help and safety workflows, including report submission, block/restrict guidance, support requests, report/case status where safe to disclose, and appeals where available.
+- Allow reporting from the relevant context (profile, post/video, message, group/community, shop or listing) and preserve the exact reported target and evidence under access controls.
+- Keep staff case handling, moderation queues and private Owner Admin authority separate from the user's support interface. Staff must receive only the least privilege needed for their assigned role; sensitive actions require audit and appropriate approval.
+
+**Existing IDs:** SAF-001–SAF-003, ADM-001–ADM-005, CMP-003, CMP-008.
+
+### 12.10 Seller Centre, business teams and delegated roles
+
+**Approved direction**
+- Keep Seller Centre inside Marketplace and make it a practical daily business workspace, not a separate bottom tab.
+- Organize core seller work around shop/profile management, product/listing management, inventory and order handling, with relevant customer conversations and support context.
+- Permit a business owner to invite staff and grant limited, revocable roles such as product/listing manager, order manager or customer-support staff. Do not assume every staff member can access payments, financial reports, identity/security settings or Owner Admin.
+- Apply business-scoped authorization on every API and action, record who performed material changes and provide a clear way to review/revoke staff access.
+- Keep Project Owner Owner Admin distinct from business-owner tools and delegated operational staff administration.
+
+**Existing IDs:** BIZ-001–BIZ-002, MKT-004, MKT-009, MKT-010, ADM-001–ADM-005.
+
+### 12.11 Localization, accessibility and weak-network behavior
+
+**Approved direction**
+- Treat language, accessibility and unreliable connectivity as shared platform requirements, not optional visual polish.
+- Carry English, Nigerian Pidgin, Hausa, Igbo and Yorùbá into the relevant high-value journeys, with consistent locale-aware currency/date/time formatting and a clear user language preference. Do not assume one currency or launch market until the P1-001 market decision is made.
+- Provide a Data Saver mode or equivalent user control to reduce autoplay, media quality and unnecessary background loading while preserving user choice.
+- Preserve drafts and unsent messages; make uploads resumable where technically supported; show clear queued, retrying, failed and completed states without claiming success before server confirmation.
+- Specify screen-reader labels/semantics, focus order, text scaling, contrast, touch-target reachability, reduced motion and keyboard/safe-area behavior across compact devices.
+
+**Existing IDs:** GLO-001–GLO-002, REL-001, CMP-009, CRT-001–CRT-004, MSG-001–MSG-006, NTF-001–NTF-003.
+
+### 12.12 Optional contact sync and conversation personalization
+
+**Approved direction**
+- Contact discovery/sync must be optional, purpose-specific and preceded by clear consent. Do not silently upload an address book or use contacts for unrelated recommendations, advertising or AI.
+- Retain useful chat personalization such as conversation backgrounds only where it does not reduce readability, accessibility, security or performance. Provide sensible defaults and user control.
+- Keep contact permissions and chat appearance as separate settings and data purposes.
+
+**Existing IDs:** ID-003, MSG-001–MSG-006, CMP-002, CMP-007, CMP-009.
+
+### 12.13 Legacy capabilities not approved for automatic restoration
+
+The following remain investigations or separate decisions; the 2026-12-11 agreement does not silently add them to the release scope:
+- Calendar, reminders, to-do and personal planning: investigate only if a distinct FYNX user need is demonstrated; Money Planner, budget calendars and duplicate personal task-management tools remain excluded by the existing scope guardrail.
+- Gifts: investigate purpose, recipient controls, funding model, abuse, refunds and store/provider treatment before proposing any feature.
+- Invite-friends/referrals: retain as a possible lightweight growth capability for later review; define consent, spam prevention, attribution and incentives before approval.
+- Live video: distinguish creator broadcasting from product listing video, Status video and conventional calls; keep separate until product, moderation, privacy, infrastructure and release decisions are made.
+- Advertising and sponsored placement: remain separate, reviewable and gated by DEC-038, policy, billing classification, targeting/privacy and monetization approval.
+- Advanced seller analytics, advertising automation and scheduling: remain deferred until core seller workflows and reliable measurement are established.
+- Any additional legacy feature not explicitly approved: classify ADOPT / ADAPT / REJECT / INVESTIGATE from inspected evidence; do not restore it by assumption.
+
+### 12.14 Shared visual and interaction quality
+
+All screens covered by these requirements must use the existing FYNX 2.0 clean premium mirror-glass / pearl-white visual direction: restrained translucent or metallic surfaces, calm hierarchy, readable contrast and deliberate spacing. Keep layouts compact and polished on real phone viewports; avoid heavy saturated color blocks, oversized banners/cards, duplicate headings/search bars, clipped or hidden actions, cramped controls and unnecessary decoration. Use opaque surfaces wherever transparency harms clarity, accessibility or performance. The existing design system and UI rules remain authoritative; this section does not create a second theme or prescribe unmeasured token values.
+
+### 12.15 P1-002/P1-003/P1-004 handoff checklist
+
+Carry the approved requirements into the canonical artifacts as follows:
+- **P1-002:** expand the existing feature IDs and full connected journeys, data/permission boundaries, failure states, notifications, abuse controls and test acceptance; update the Feature Register and Master Specification without duplicate IDs.
+- **P1-003:** map the canonical routes, entry points, deep links, back/return behavior and state restoration while preserving Home | Discover | Create | Messages | Me.
+- **P1-004:** specify each affected screen and interaction in the existing mirror-glass design system, including compact-device, accessibility, localization and Data Saver states.
+- **P1-006:** validate identity delegation, contact consent, AI privacy, admin aggregation, moderation/support, staff privilege and financial restrictions in the security/privacy/compliance baseline.
+- **P1-007:** trace every approved requirement to its feature ID, route/screen, API/event, data owner, control, implementation task, test and evidence.
+- Keep all release dispositions and legal/provider/market decisions open until the applicable P1-001 evidence and explicit Project Owner decisions are complete.
+
+### 12.16 Trust, order, discovery and operational quality
+
+The following seven capabilities are approved product-planning directions. They extend existing feature areas and must be specified through the existing Feature Register IDs; they do not create duplicate modules or authorize implementation.
+
+#### A. Trust, seller reputation and buyer confidence
+- Distinguish identity/business verification from seller performance or reputation. A verification indicator must state what was actually checked; it must not imply a guarantee of product quality or transaction safety.
+- Define useful, abuse-resistant seller context such as completed-order history, review quality and response behavior, subject to privacy, minimum-sample and anti-manipulation rules.
+- Give buyers clear access to relevant return, complaint and dispute information before committing to an order, where those policies and processes are actually supported.
+- Allow sellers to respond to reviews under a transparent policy; detect and investigate fake, coerced, retaliatory or manipulated reviews without silently suppressing legitimate criticism.
+- Never invent a seller score, verification status, completed-order count or buyer-protection promise.
+
+**Existing IDs:** MKT-004, MKT-009–MKT-016, BIZ-001–BIZ-002, SAF-001–SAF-003, CMP-003.
+
+#### B. Connected order tracking and lifecycle
+- Define one canonical order lifecycle shared by buyer and seller views, with permitted states such as received, confirmed, preparing, dispatched, ready for pickup, delivered/collected, completed, cancelled, disputed and refunded as applicable to the actual fulfilment model.
+- Define who may cause each transition, required evidence, timestamps, immutable history/audit needs, correction paths and invalid-transition handling.
+- Link order state to relevant Activity/Notifications and contextual buyer/seller conversations without duplicating or contradicting the authoritative order record.
+- Handle delivery, pickup, partial fulfilment, failed delivery, cancellation, dispute and refund as explicit variants rather than assuming every order follows one linear path.
+- Do not claim live carrier tracking or guaranteed delivery unless an approved provider integration supplies that data.
+
+**Existing IDs:** MKT-007–MKT-008, MKT-012–MKT-016, NTF-001–NTF-003, MSG-001–MSG-006, SAF-001–SAF-003.
+
+#### C. User-controlled recommendations
+- Give users understandable controls to express interests, request more/less of a topic or item, mark content not relevant, adjust recommendation preferences and reset relevant personalization where appropriate.
+- Explain recommendation reasons in plain language where practical, distinguishing followed accounts, stated interests, contextual relevance, popularity and paid placement.
+- Respect blocks, privacy settings, age/market restrictions, content eligibility, consent and Data Saver preferences throughout recommendation generation.
+- Label sponsored or paid placement clearly and keep it distinguishable from organic recommendations; advertising remains subject to DEC-038 and all applicable policy, privacy, billing and owner-approval gates.
+- Specify safeguards against repetitive, manipulative or engagement-only ranking and provide a meaningful non-personalized or less-personalized experience where feasible.
+
+**Existing IDs:** SOC-001–SOC-007, SRCH-001–SRCH-003, MKT-001–MKT-004, CMP-002, CMP-007–CMP-009; advertising boundary DEC-038.
+
+#### D. Account protection and recovery
+- Specify suspicious sign-in and important account-change alerts, session/device review and revocation, secure recovery and step-up verification for sensitive actions where supported.
+- Define risk-based controls for changes to credentials, recovery channels, business ownership/staff access and other high-impact settings, with accessible fallback and recovery paths.
+- Warn clearly before irreversible or high-impact actions such as account deletion, explaining consequences, waiting periods and recovery limits where applicable.
+- Make security events auditable and user-visible without exposing sensitive detection signals that would help attackers bypass controls.
+- Apply controls server-side across sessions, APIs and connected devices; a client-only warning is not account protection.
+
+**Existing IDs:** ID-001–ID-004, SAF-001–SAF-003, CMP-001–CMP-003, CMP-008.
+
+#### E. FYNX Help and Learning Centre
+- Provide one searchable Help and Learning Centre covering account setup/protection, safe buying and selling, shop setup, listings, inventory, orders, messaging, AI, privacy, reporting and support.
+- Surface relevant help contextually from the screen or task where a user may need it, while retaining one canonical help destination and avoiding repetitive intrusive prompts.
+- Keep instructions aligned with actual released functionality, market/provider limitations and current policies; clearly label unavailable or planned features.
+- Include accessible, localized content and a route to human support or reporting where that service is available. Do not promise response times or support channels that have not been staffed and approved.
+
+**Existing IDs:** SAF-001–SAF-003, CMP-003, CMP-009, NTF-001–NTF-003; coordinate with the support and moderation work in P1-002/P1-006.
+
+#### F. Product and media quality safeguards
+- Define validation for required product fields, price/variant/stock consistency, category fit, image/video format and size, duplicate or misleading listings, stale availability and prohibited/restricted content.
+- Detect upload failures, incomplete processing and unsupported media explicitly; do not publish a listing or media asset as available until the authoritative processing and moderation states permit it.
+- AI may suggest corrections, category choices, clearer descriptions or possible policy issues, but the seller must review and confirm material listing changes. AI suggestions must not silently alter price, stock, claims or policy outcomes.
+- Provide correction and appeal paths for legitimate sellers, and retain auditable moderation outcomes with least-privilege access.
+- Distinguish automated flags from confirmed violations and avoid presenting probabilistic detection as certainty.
+
+**Existing IDs:** MKT-001–MKT-006, MKT-009–MKT-011, CRT-001–CRT-004, AI-001–AI-005, SAF-001–SAF-003, CMP-003.
+
+#### G. Consistent failure, retry and recovery experience
+- Define consistent, truthful states for message sending (queued/sending/sent/delivered/read where supported/failed), content publishing, listing creation, media upload and order/payment actions.
+- A post, message, listing or payment must not be shown as successful solely because an animation completed or a client request was attempted; success requires authoritative server/provider confirmation appropriate to that action.
+- Preserve drafts and unsent messages across navigation, app closure and recoverable failures. Use idempotency and duplicate-action protection for retries and consequential requests.
+- Support resumable uploads where technically supported, with clear queued, retrying, paused, failed and completed states and user control over retry/cancel.
+- Make offline, timeout, conflict, stale-state and partial-failure behavior explicit, including what has and has not been saved or submitted. Never imply a payment succeeded when provider confirmation is absent or ambiguous.
+- Apply these principles consistently rather than inventing separate status semantics in each feature.
+
+**Existing IDs:** REL-001, CRT-001–CRT-004, MSG-001–MSG-006, MKT-003–MKT-016, PAY-001–PAY-002, WAL-001–WAL-006, NTF-001–NTF-003, CMP-009.
+
+### 12.17 Handoff for the seven additional capabilities
+
+- **P1-002:** expand the existing feature specifications for seller trust/reviews, canonical order states, recommendation controls, account security/recovery, help content, listing/media validation and action-state/retry contracts. Reuse the existing feature IDs above.
+- **P1-003:** define routes and deep links for seller reputation, order detail/tracking, recommendation preferences, security/session management and Help Centre; preserve safe return state and authorization checks.
+- **P1-004:** design buyer/seller order timelines, trust disclosures, recommendation controls, security/recovery flows, contextual help and consistent queued/sending/failed/retry feedback in the approved mirror-glass system.
+- **P1-006:** threat-model reputation manipulation, review abuse, account takeover, staff privileges, moderation decisions, recommendation privacy and AI-assisted listing validation; define retention, appeals and audit requirements.
+- **P1-007:** trace each requirement to feature ID, route/screen, API/event, data owner, policy/control, implementation task, test and evidence.
+- All seven remain product-planning requirements. Their release disposition, technical design and any legal/provider dependencies remain subject to P1-001 evidence and the applicable owner/approval gates.
+
+
+### 12.18 Final cross-domain trust, policy and operational gap checks
+
+The following eight areas were checked against the existing Feature Register, Master Specification, Navigation and Screen Map, Security/Privacy/AI Rules and Compliance Rules. They are **not eight new standalone features**: the requirements below deepen existing feature IDs and must be traced through P1-002, P1-003, P1-006 and P1-007. Existing legal, policy, release and provider gates remain authoritative.
+
+#### A. Age assurance and child safety
+- Define the minimum-age and age-assurance approach for each launch market and feature, based on qualified legal/policy review; do not assume one global age rule or collect identity documents without a justified, approved need.
+- Specify age-appropriate defaults, access restrictions and safeguards for messaging, public discovery, user-generated content, recommendations, AI interactions, marketplace access and any future live features.
+- Define grooming, exploitation, sexual-content, self-harm and other child-safety reporting/escalation pathways, evidence preservation, trained reviewer access and urgent handling responsibilities.
+- Prevent adults from bypassing age-related restrictions through alternate accounts or business profiles; define proportionate detection, enforcement, appeal and false-positive correction.
+- Minimize children's data, restrict profiling/targeted advertising as required, and define retention/deletion and guardian involvement only where legally appropriate.
+- **Existing IDs:** CMP-003, CMP-001–CMP-002, SAF-001–SAF-003, ID-001–ID-004, SOC-001–SOC-007, MSG-001–MSG-006, AI-001–AI-005, MKT-001–MKT-016.
+
+#### B. Fraud, scams and marketplace abuse
+- Threat-model buyer and seller scams including fake shops/identities, counterfeit or misrepresented goods, off-platform payment pressure, phishing, impersonation, review manipulation, account takeover, refund abuse, delivery/pickup disputes and collusion.
+- Define risk signals, user warnings, reporting routes, investigation queues, proportionate restrictions and appeal/recovery paths; distinguish a risk signal from a confirmed violation.
+- Protect sensitive actions with server-side authorization, rate limits, step-up checks where appropriate, idempotency and auditable state transitions.
+- Make payment instructions explicit and consistent with the approved provider flow; warn users against unofficial payment destinations and never imply FYNX protection for off-platform transactions.
+- Define incident patterns and aggregate abuse metrics without exposing private user conversations to routine admin analytics.
+- **Existing IDs:** SAF-001–SAF-003, CMP-003–CMP-005, MKT-004, MKT-007–MKT-016, ID-001–ID-003, PAY-001–PAY-002, WAL-001–WAL-006, NTF-001–NTF-003.
+
+#### C. Buyer/seller policies and transaction clarity
+- Specify buyer and seller terms, listing rules, prohibited/restricted goods, eligibility, fees, fulfilment, delivery/pickup, cancellations, returns, refunds, complaints and dispute handling for each approved market.
+- Present material terms, total price/fees, seller identity and relevant fulfilment/return information before the buyer commits; avoid hidden charges and ambiguous responsibility.
+- Define evidence requirements, timelines, decision authority, communication, escalation and appeal for complaints and disputes; do not invent response deadlines or guarantee outcomes before operational approval.
+- Keep order, payment-provider status, refund status and any Wallet ledger record distinct and reconciled; no user-facing state may overstate what the provider or fulfilment evidence confirms.
+- Require policy versioning, acceptance records, effective dates and controlled policy updates; obtain qualified legal review before launch in each market.
+- **Existing IDs:** MKT-007–MKT-016, PAY-001–PAY-002, WAL-001–WAL-006, CMP-001, CMP-004–CMP-005, SAF-001–SAF-003. **Governing gates:** DEC-020 and relevant payment/provider approvals.
+
+#### D. Business verification and staff accountability
+- Define what business verification proves, which evidence is required, who reviews it, expiry/reverification rules and how corrections or appeals work; do not equate verification with a guarantee of seller conduct.
+- Define business ownership and authorized-representative changes, including secure transfer, dispute handling and protection against unauthorized takeover.
+- Specify staff invitations, role grants, scope, expiry/revocation and approval for sensitive actions; apply least privilege to products, orders, customer support, financial visibility and account administration.
+- Attribute material actions to the individual staff identity and business context; keep tamper-evident audit history and alert owners to sensitive changes.
+- Prevent delegated business staff from acquiring Project Owner privileges or unrestricted access to unrelated businesses, private user data or regulated financial controls.
+- **Existing IDs:** ID-001–ID-004, BIZ-001–BIZ-002, MKT-004, MKT-009–MKT-010, ADM-001–ADM-005, CMP-004, CMP-007–CMP-008.
+
+#### E. Copyright, intellectual property and content ownership
+- Define user rights and responsibilities for uploaded photos, videos, audio, text, product images, logos and other media, including the limited licence FYNX needs to host, process, display and distribute content for the selected feature.
+- Specify music/audio licensing boundaries for posts, Status, listing videos, creator content and any future live or AI-generated media; do not assume a track is licensed merely because it is available on a device or another platform.
+- Provide accessible copyright/IP complaint and counter-notice processes where legally required, repeat-infringer handling, evidence retention and proportionate appeal.
+- Define provenance and usage rights for platform assets, fonts, icons, stock media, generated assets and third-party SDK materials; retain licence records and attribution obligations.
+- Ensure content removal, account deletion and retention exceptions respect legal holds and documented rights obligations without retaining data indefinitely by default.
+- **Existing IDs:** CMP-010, CMP-002, CMP-007, CMP-003, CRT-001–CRT-004, SOC-001–SOC-007, MKT-001–MKT-006, AI-001–AI-005.
+
+#### F. User data rights, consent and lifecycle control
+- Create a data inventory linking each data category to purpose, lawful basis/consent where applicable, source, recipients/processors, storage region, retention period and deletion owner.
+- Define user journeys for access, correction, export, deletion, consent withdrawal and privacy complaints, including identity verification, status updates, exceptions and completion evidence.
+- Specify what happens to related data across posts, messages, media, orders, reviews, business records, AI conversations, analytics, backups and third-party processors when an account is closed or a request is made.
+- Distinguish deletion, deactivation, archival and legally required retention; explain limits to users before confirmation and avoid promising immediate erasure where backups or lawful retention apply.
+- Require purpose limitation and data minimization for contacts, location, device signals, AI prompts, recommendation profiles and analytics; prohibit secondary use without a valid documented basis.
+- **Existing IDs:** CMP-001–CMP-002, CMP-007–CMP-008, ID-001–ID-004, AI-001–AI-005, SRCH-001–SRCH-003, SAF-001–SAF-003.
+
+#### G. Support, moderation and operational readiness
+- Define support ownership, staffed hours, escalation paths, severity levels and realistic service expectations before publishing support promises; distinguish automated acknowledgements from human review.
+- Specify operational queues and runbooks for account recovery, fraud, child safety, content reports, marketplace complaints, payment reconciliation, privacy requests, security incidents and appeals.
+- Define incident response roles, evidence handling, communications, regulator/provider notification assessment, service restoration and post-incident review.
+- Establish operational monitoring and alerts for failed payments/webhooks, stuck orders, media-processing failures, message delivery problems, abusive activity and data export/deletion backlogs.
+- Define safe degraded-mode behavior and user communication when support, moderation, payment providers or other critical dependencies are unavailable.
+- **Existing IDs:** SAF-001–SAF-003, ADM-001–ADM-005, CMP-003, CMP-005, CMP-008, OBS-001–OBS-002, PAY-001–PAY-002, MKT-007–MKT-016, REL-001.
+
+#### H. AI boundaries, accountability and user control
+- Specify allowed AI capabilities, prohibited actions, data access scopes, model/provider boundaries, retention settings and evaluation requirements for each AI feature; AI must not gain broad access merely because the user is signed in.
+- Require user review and explicit confirmation before AI sends messages, publishes content, changes listings/settings, places orders or performs any consequential action.
+- Clearly label generated or AI-assisted content where appropriate, distinguish suggestions from verified facts and provide source links for external research; do not fabricate FYNX listings, prices, stock, reviews, policies or transaction states.
+- Keep private prompts and conversations confidential from routine admin access; default product analytics to aggregated/de-identified trends with tightly controlled, audited exceptional access.
+- Define prompt-injection and untrusted-content defenses, tool allowlists, authorization checks at execution time, rate/cost controls, abuse monitoring, fallback behavior and user reporting/correction.
+- Preserve user choice over AI use and language, and define safe behavior when confidence, translation quality or external source reliability is insufficient.
+- **Existing IDs:** AI-001–AI-005, CMP-006, CMP-007–CMP-008, SRCH-001–SRCH-003, ID-001–ID-004, SAF-001–SAF-003.
+
+### 12.19 Handoff and closure criteria for the eight checks
+
+- **P1-001:** identify market-dependent requirements, accountable decision owners, evidence gates and any CORE/GATED/LATER/EXCLUDED implications. Do not infer launch-market legal conclusions or release dispositions from this checklist.
+- **P1-002:** expand the existing IDs with complete user/staff journeys, roles, data, policy rules, states, escalation, recovery and acceptance criteria.
+- **P1-003:** define canonical entry points and safe routes for age-related controls, reports/appeals, business verification/staff management, data requests, support cases and AI controls; preserve authorization and return state.
+- **P1-006:** complete threat models, data/consent maps, child-safety and moderation procedures, IP/licensing controls, business/staff privilege matrix, incident runbooks and AI governance; record qualified legal/provider review evidence where required.
+- **P1-007:** trace every requirement to its existing feature ID, route/screen, API/event, data owner, policy/control, implementation task, test and evidence.
+- Treat each area as **specified only when** its owner, applicable markets, user/staff journey, authority, data handling, failure/appeal path and measurable acceptance evidence are explicit. Unresolved items must remain visible in the decision log with an owner and required evidence.
+- This checklist does not create new feature IDs, approve a launch market, establish legal compliance, authorize financial functionality, settle DEC-020/DEC-034/DEC-036/DEC-037/DEC-038, or authorize Phase 2 implementation.
