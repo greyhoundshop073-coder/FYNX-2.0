@@ -346,7 +346,7 @@ jobs:
           if repositories < 0:
               raise SystemExit(f"Missing pluginManagement repositories block in {path}")
           insertion = repositories + len("repositories {")
-          source = source[:insertion] + "\\n        gradlePluginPortal()" + source[insertion:]
+          source = source[:insertion] + "\n        gradlePluginPortal()" + source[insertion:]
           path.write_text(source, encoding="utf-8")
           PY
           fi
