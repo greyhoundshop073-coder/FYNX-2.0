@@ -1,7 +1,7 @@
 # FYNX 2.0 — Phase 1 Deliverable Index
 
 **Phase:** Phase 1 — Product Blueprint and Architecture Lock
-**Status:** ACTIVE (Phase 2 NOT authorized)
+**Status:** CLOSED — OWNER ACCEPTED WITH CARRY-FORWARD GATES (DEC-042–DEC-046); Phase 2 ACTIVE — OWNER AUTHORIZED (DEC-044)
 **Primary executor:** AppJet
 **Project Lead:** ChatGPT
 **Project Owner:** FYNX Owner
@@ -23,14 +23,10 @@ scope, this directory records the reconciliation and the discrepancy explicitly.
 | Item | Recorded state | Source of authority |
 |---|---|---|
 | Phase 0 | CLOSED | Project Owner / Project Lead assignment (see §5, gap G-01) |
-| Phase 1 | ACTIVE | Project Owner / Project Lead assignment |
-| Phase 2 | NOT AUTHORIZED | Project Owner / Project Lead assignment |
+| Phase 1 | CLOSED — accepted with carry-forward gates | DEC-042–DEC-044; P1-001 scope amendment DEC-046 |
+| Phase 2 | ACTIVE — owner authorized | DEC-044; scope remains bounded by DEC-020/DEC-045 and task acceptance gates |
 
-The phase decision is recorded here as instructed by the Project Owner. It is **not**
-recorded as a new `DEC-nnn` entry in `docs/FYNX_DECISION_LOG.md`, because that log is
-owned by the Project Lead and AppJet does not author decision-log entries on the
-Project Owner's behalf. The required decision-log update is tracked as open item
-**G-01** in `P1-001-OPEN-DECISION-REGISTER.md`.
+Phase state is governed by the canonical Decision Log. DEC-044 records the bounded Phase 1 acceptance and Phase 2 authorization; DEC-046 records the 2026-12-11 Release 1 scope and age recommendation approval.
 
 ---
 
@@ -109,16 +105,16 @@ Project Owner's behalf. The required decision-log update is tracked as open item
 
 | Task | Title | Status |
 |---|---|---|
-| P1-001 | Final product scope and Release 1 matrix | DONE — awaiting Project Lead review |
+| P1-001 | Final product scope and Release 1 matrix | DONE — Project Owner approved 81-ID matrix and 18+ initial-release recommendation under DEC-046 (2026-12-11) |
 | P1-002 | Feature-by-feature buildable specifications | DONE — all 81 IDs specified |
 | P1-003 | Final route and navigation contract | DONE — 143 routes, 38 acceptance tests specified |
 | P1-004 | Complete screen specifications and design system | **PARTIAL** — design system + all 59 screen specifications complete; five tab surfaces have 10 exact-viewport screenshots and all 59 screens now have a searchable browser wireframe preview plus 59 Playwright PNG captures (browser job run 48482402643; artifact 16371170761). Browser smoke checks cover connected Marketplace/Profile journeys and gated seller orders. Native/runtime acceptance, OPPO A5 measurement and screen-reader pass remain open; device testing is Owner-owned. See [`P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`](P1-004-E-RENDERED-PREVIEW-EVIDENCE.md). |
 | P1-005 | Architecture decisions and technical contracts | **PARTIAL** — 14 ADRs, ERD, API/event contracts, module dependency map and a complete evidence-led recommendation for all 14 ADRs are present. The proposed baseline favours the tested NestJS + PostgreSQL + Redis POC; mobile framework selection and media, recovery, secrets and production observability evidence remain gated. Latest backend POC run [48094234390](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48094234390) passed both jobs but does not approve an ADR. See [`P1-005-D`](P1-005-D-PHASE0-EVIDENCE-AND-MODULE-MAP.md) and [`P1-005-E`](P1-005-E-ARCHITECTURE-DECISION-RECOMMENDATION.md). |
 | P1-006 | Security, privacy, safety and compliance | DONE — 16 threats, retention, 12-ID gate register |
 | P1-007 | Full traceability and test blueprint | **DONE** — 81/81 feature rows, 16 threat groups and 38 route-acceptance tests are mapped with owners, pass conditions and truthful execution states. The 29 BLOCKED feature groups and 38 NOT RUN route tests are carried into Phase 2; they are not missing Phase 1 blueprint work. Zero product/runtime assertions are claimed as executed. See [`P1-007-C-TRACEABILITY-CLOSURE.md`](P1-007-C-TRACEABILITY-CLOSURE.md). |
-| P1-008 | Project Owner blueprint review pack | DONE — awaiting Project Lead review and Project Owner decision |
+| P1-008 | Project Owner blueprint review pack | DONE — Project Owner accepted Phase 1 with P1-004/P1-005 carry-forward gates and authorized Phase 2 under DEC-044 |
 
-**Phase 1 documentation is substantially complete: six tasks are DONE and two are PARTIAL (P1-004 and P1-005). Phase 1 is not yet accepted, and Phase 2 is not authorised.** No production application code or product runtime test exists. Five primary tab surfaces have 10 smoke-tested screenshots, and a new searchable browser wireframe preview now covers all 59 written screen contracts. This is specification-derived visual coverage, not a 59-screen native implementation. OPPO A5 hardware and manual screen-reader checks remain Owner-owned. P1-004 is partial only for native/runtime and accessibility/device acceptance; P1-005 is partial for the technical evidence and decision gates listed in P1-005-E.
+**Phase 1 is CLOSED — accepted with carry-forward gates.** P1-001, P1-002, P1-003, P1-006 and P1-007 are complete as blueprint deliverables; P1-004 and P1-005 remain PARTIAL for the explicitly accepted visual/native/device/accessibility and architecture-evidence residuals. P1-008 records the Project Owner's bounded acceptance and Phase 2 authorization under DEC-044. DEC-046 records the 81-ID release matrix and 18+ recommendation. No production application code or product runtime test exists. Five primary tab surfaces have 10 smoke-tested screenshots, and a new searchable browser wireframe preview now covers all 59 written screen contracts. This is specification-derived visual coverage, not a 59-screen native implementation. OPPO A5 hardware and manual screen-reader checks remain Owner-owned. P1-004 is partial only for native/runtime and accessibility/device acceptance; P1-005 is partial for the technical evidence and decision gates listed in P1-005-E.
 
 Two vocabularies are used and must not be confused:
 

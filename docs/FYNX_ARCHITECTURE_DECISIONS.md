@@ -4,8 +4,8 @@ Status: Owner-approved Phase 2 starting baseline (DEC-041 and DEC-043); technica
 ## Repository boundary
 Preserve old `greyhoundshop073-coder/FYNX` as reference. Do not build FYNX 2.0 inside it. New private repository: `greyhoundshop073-coder/FYNX-2.0`.
 
-## Mobile stack
-Blueprints disagree: React Native + Expo versus Flutter; old app is Kotlin/Jetpack Compose. Run a proof of concept with equivalent navigation, safe-area, font-scale, keyboard, responsive, media, chat/realtime, accessibility, UI/screenshot tests, build reliability and maintenance criteria. Do not choose based on popularity alone.
+## Mobile stack — selected direction (DEC-041)
+Expo + React Native + TypeScript is the Owner-selected FYNX 2.0 mobile direction. Flutter is not the production direction. The old Kotlin/Jetpack Compose app remains read-only reference material. Phase 2 acceptance still requires reproducible native builds, rendering/accessibility checks and Android/iOS runtime validation.
 
 ## Backend
 Owner-approved Phase 2 starting baseline: NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as durable source of truth; Redis for justified queue/cache/ephemeral or derived workloads; modular monolith plus separately deployed worker(s), not premature microservices. Do not claim Fastify/Drizzle was validated. Modules: identity/access, profiles/social, feed/content/media, messaging, marketplace/orders, wallet/ledger/payments, AI, notifications, trust/safety and admin/audit.
@@ -13,8 +13,8 @@ Owner-approved Phase 2 starting baseline: NestJS 11.1.6 with the tested default 
 ## Infrastructure responsibilities
 - GitHub: source, review and CI.
 - Railway: API and worker hosting/deployment.
-- Neon: PostgreSQL.
-- Cloudflare R2: object/media storage.
+- Neon: existing managed PostgreSQL service.
+- Cloudflare R2 or Neon Object Storage: select one suitable active object/media store; do not run both as duplicate active providers.
 These are distinct roles.
 
 ## Reliability/security
@@ -31,7 +31,7 @@ PostgreSQL authoritative for durable state. Wallet uses append-only double-entry
 PR checks: formatting, lint, type checks, unit/integration/security/build. UI/E2E and screenshot checks protect critical journeys. Artifacts must identify exact commits. Green compilation alone is not completion; real-device smoke tests are required.
 
 ## Open decisions
-Mobile/backend framework, launch market/currency, payment provider/compliance, realtime and push providers, AI provider/data terms, deployment environments and secret ownership.
+Launch market/currency, payment provider/compliance, realtime/push/AI provider activation and data terms, deployment environments and secret ownership.
 
 
 ## Owner-approved Phase 2 starting baseline — 2026-12-10 (DEC-043)
@@ -44,3 +44,21 @@ The Project Owner approved the following starting architecture for Phase 2:
 - Topology: modular monolith with separately deployed worker process(es); avoid premature microservices.
 
 This is the approved Phase 2 starting baseline, not a claim of completed technical validation. P1-005 remains PARTIAL and its remaining evidence gaps are Phase 2 gates. Verify native dependency compatibility, Android/iOS reproducible builds, API/contract tests, media lifecycle, migration/backup/restore, secrets, metrics/traces/alerts, security and performance before declaring the foundation complete. Existing legal, privacy, provider, store and financial restrictions remain unchanged.
+
+## Reuse-first infrastructure and existing FYNX capability — DEC-045
+
+The Owner's 2026-12-10 clarification constrains this architecture. The stack above defines logical application responsibilities; it does **not** authorize duplicating providers, creating new paid resources or replacing usable old FYNX infrastructure.
+
+### Existing capabilities and mandatory disposition
+
+- **Hosting:** Reuse the existing Railway projects/services where suitability, health and capacity are verified. Do not add another hosting provider or operate Render as a second live backend by default.
+- **Database:** Existing Neon-managed PostgreSQL projects/branches must be mapped safely to existing Railway environments. PostgreSQL is the engine; Neon is the managed service, not a second database provider to buy.
+- **Media:** Existing Neon Object Storage and Cloudflare R2 are alternative object-store providers. Select one active provider after verifying current use, data, region and billing. Do not operate both as duplicate active stores or create another bucket.
+- **AI:** Reuse the existing Gemini integration unless a documented capability, resilience or cost case justifies a different provider and the Owner approves it.
+- **Push notifications:** Reuse the existing Firebase FCM integration; do not add a second push provider for the same delivery role.
+- **Jobs/worker:** Old FYNX already has PostgreSQL-backed background jobs. Reuse/adapt and benchmark before adding Redis or another queue. A separate worker process may use existing Railway capacity; it does not imply a new paid host.
+- **Backend framework:** Assess the approved NestJS-with-Express direction as an adaptation path. Preserve sound old Node/Express modules, data contracts and working behavior where appropriate; do not perform a wholesale rewrite merely to change framework.
+- **Redis:** Optional only. Add it only when measurements show an unmet ephemeral/derived workload and the Owner approves any new cost.
+
+No new paid service, duplicate provider, database, bucket, Redis instance or hosting platform may be created or activated without evidence of a genuine gap, reuse/adaptation alternatives, expected cost and explicit Project Owner approval. Never place credentials or secret values in GitHub or reports. See the Phase 2 existing-resource inventory for point-in-time evidence and unresolved checks.
+

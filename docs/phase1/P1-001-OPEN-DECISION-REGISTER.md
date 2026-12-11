@@ -103,7 +103,10 @@ Recorded so no future contributor treats them as open:
 
 ---
 
-## G. Decisions requiring Project Owner input before Phase 2
+13. Release 1 scope matrix: **81/81 Feature Register IDs approved** under DEC-046 (2026-12-11): 63 CORE, 14 GATED, 3 LATER and one split CORE/LATER (AI-005).
+14. Initial public-release age recommendation: **18+ only** approved under DEC-046 (2026-12-11), subject to applicable Nigerian law, current Apple/Google policies, qualified legal review and server-side age-assurance acceptance. This does not close the legal/store gate.
+
+## G. Open decisions and carry-forward gates
 
 Ordered by blocking impact. Everything else can proceed under documented assumption.
 

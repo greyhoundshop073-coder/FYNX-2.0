@@ -1,5 +1,5 @@
 # FYNX 2.0 — Initial Feature Register
-Status: inventory baseline — **81 feature IDs**. Release placement is **no longer pending**: it is decided in `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md` (62 CORE / 12 GATED / 7 LATER of the 81; Money Planner is EXCLUDED and carries no feature ID). The per-row `Status` column below records the **original inventory** state (Proposed / Open / gated) and is retained unchanged for traceability — it is **not** the release disposition. V means mentioned in old repository documentation, not runtime verified.
+Status: **81 feature IDs**. Release placement is approved under **DEC-046 (2026-12-11)** and recorded in `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md`: **63 CORE, 14 GATED, 3 LATER and one split CORE/LATER feature (AI-005)**. All 81 IDs are mapped exactly once. Money Planner remains EXCLUDED under DEC-004 and carries no Feature Register ID. The per-row `Status` column below records the **original inventory** state (Proposed / Open / gated) and is retained unchanged for traceability — it is **not** the release disposition. V means mentioned in old repository documentation, not runtime verified.
 
 | ID | Domain | Feature groups | Status |
 |---|---|---|---|
