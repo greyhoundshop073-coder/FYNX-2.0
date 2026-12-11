@@ -13,8 +13,8 @@ The supporting investigation, conflict analysis, feature crosswalk and current s
 
 | Phase | Name | Current status | Gate outcome |
 |---|---|---|---|
-| 0 | Product Discovery and Technical Validation | IN_PROGRESS — ACTIVE | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
-| 1 | Product Blueprint and Architecture Lock | NOT_STARTED | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
+| 0 | Product Discovery and Technical Validation | CLOSED — BOUNDED GO (2026-12-09; DEC-040) | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
+| 1 | Product Blueprint and Architecture Lock | IN_PROGRESS — ACTIVE (DEC-040; current task P1-001) | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
 | 2 | Core Platform Foundation | NOT_STARTED | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
 | 3 | Identity, Social and Content Creation | NOT_STARTED | Complete account/profile/social/feed/post/Status/group and creation journeys. |
 | 4 | Messaging, Realtime and Notifications | NOT_STARTED | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
@@ -380,4 +380,4 @@ A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped
 - Phase Structure Audit: `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`
 - Mandatory contributor startup: `FYNX_READ_FIRST.md`
 
-**Status: APPROVED — Project Owner approval received 2026-12-07. Phase 0 remains the only active phase; this approval does not close Phase 0 or authorize Phase 1/production implementation.**
+**Governance approval:** Project Owner approval received 2026-12-07 under DEC-029. **Current phase status:** Phase 0 closed with bounded GO and Phase 1 active under DEC-040 (2026-12-09). Phase 2 production implementation remains inactive until P1-001–P1-008 are reviewed and the Project Owner separately authorizes it.

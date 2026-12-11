@@ -6,7 +6,7 @@
 
 Use the approved phase and task IDs in `docs/FYNX_ROADMAP.md`. The supporting research and feature crosswalk are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`.
 
-DEC-029 and the Phase 0–12 structure are approved by the Project Owner. Phase 0 remains active under DEC-025; this approval does not close Phase 0, authorize Phase 1 or authorize production implementation.
+DEC-029 and the Phase 0–12 structure are approved by the Project Owner. DEC-040 records that Phase 0 closed with a bounded GO on 2026-12-09 and Phase 1 — Product Blueprint and Architecture Lock — is active (current task P1-001). DEC-025 remains the isolated Phase 0 POC authorization boundary; it does not keep Phase 0 active. Phase 1 is planning/blueprint work only, and Phase 2 production implementation requires completion of P1-001–P1-008 and separate explicit Project Owner authorization.
 
 ## Feature acceptance — mandatory for every feature
 

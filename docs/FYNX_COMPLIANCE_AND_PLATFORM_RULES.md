@@ -1,7 +1,8 @@
 # FYNX 2.0 — Compliance, Store Policies and External Platform Rules Register
 
-**Version:** 0.1  
+**Version:** 0.2  
 **Created:** 2026-12-06  
+**Updated:** 2026-12-11 — compliance decision questions now use CDEC- identifiers, distinct from CMP Feature Register IDs.  
 **Status:** Governing design register; legal/provider review required before launch  
 **Owner:** FYNX product and engineering leadership
 
@@ -409,20 +410,22 @@ A failed or unknown gate means the affected capability stays disabled or the rel
 
 ## 20. Initial compliance decisions and unresolved questions
 
+The identifiers below use the **CDEC-** prefix for compliance decision questions. They are not Feature Register IDs. The **CMP-001–CMP-010** identifiers remain reserved for the compliance-related product features in `docs/FYNX_FEATURE_REGISTER.md`; do not reuse them for decision questions.
+
 | ID | Question / decision | Current status | Rule |
 |---|---|---|---|
-| CMP-001 | Launch countries and storefronts | OPEN | No country assumed; country-by-country approval |
-| CMP-002 | Developer/legal entity and app-store account owner | OPEN | Confirm before store setup |
-| CMP-003 | FYNX age floor and whether minors are allowed | OPEN | Child safety gates before social launch |
-| CMP-004 | Nigeria NDPC registration/DPO/DPIA applicability | REVIEW REQUIRED | Counsel/certified DPO determination |
-| CMP-005 | Payment provider and marketplace business model approval | OPEN | Written provider approval before integration/live funds |
-| CMP-006 | Wallet legal classification and provider structure | OPEN | No live stored value/withdrawal until cleared |
-| CMP-007 | Apple/Google billing SKU map | OPEN | Classify every digital and physical purchase |
-| CMP-008 | AI provider, data region, retention and training settings | OPEN | Provider due diligence before integration |
-| CMP-009 | Music, stock media and creator licensing | OPEN | No unlicensed music catalogue |
-| CMP-010 | Advertising and sponsored ranking rules | OPEN | Label and policy engine before ads |
-| CMP-011 | Data residency/cross-border architecture | OPEN | Vendor and country transfer review |
-| CMP-012 | Child-safety and moderation operations | OPEN | Staffing and escalation before UGC release |
+| CDEC-001 | Launch countries and storefronts | OPEN | No country assumed; country-by-country approval |
+| CDEC-002 | Developer/legal entity and app-store account owner | OPEN | Confirm before store setup |
+| CDEC-003 | FYNX age floor and whether minors are allowed | OPEN | Child safety gates before social launch |
+| CDEC-004 | Nigeria NDPC registration/DPO/DPIA applicability | REVIEW REQUIRED | Counsel/certified DPO determination |
+| CDEC-005 | Payment provider and marketplace business model approval | OPEN | Written provider approval before integration/live funds |
+| CDEC-006 | Wallet legal classification and provider structure | OPEN | No live stored value/withdrawal until cleared |
+| CDEC-007 | Apple/Google billing SKU map | OPEN | Classify every digital and physical purchase |
+| CDEC-008 | AI provider, data region, retention and training settings | OPEN | Provider due diligence before integration |
+| CDEC-009 | Music, stock media and creator licensing | OPEN | No unlicensed music catalogue |
+| CDEC-010 | Advertising and sponsored ranking rules | OPEN | Label and policy engine before ads |
+| CDEC-011 | Data residency/cross-border architecture | OPEN | Vendor and country transfer review |
+| CDEC-012 | Child-safety and moderation operations | OPEN | Staffing and escalation before UGC release |
 
 ## 21. Official source register checked on 2026-12-06
 

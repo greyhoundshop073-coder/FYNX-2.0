@@ -5,7 +5,7 @@
 **Date:** 2026-12-06  
 **Authority:** Project Lead / Control Tower  
 **Related proposals:** PR #1, PR #2, PR #3  
-**Authorization scope:** Isolated technical experiments only; not production implementation.
+**Authorization scope:** Historical Phase 0 isolated technical experiments only; not production implementation or an active Phase 1 work authorization.
 
 ## 1. Decision
 
@@ -140,4 +140,4 @@ This decision does not authorize:
 
 The POC owner must deliver a complete technical report and a clean handoff to the Project Lead. The Project Lead will review actual diffs, exact commit evidence, test results, defects and cross-workstream compatibility. Only then may the Project Lead record a recommended/approved production architecture in canonical documents.
 
-**Current status:** POC AUTHORIZED TO START. Production implementation remains NOT AUTHORIZED by this decision.
+**Original authorization status:** POC AUTHORIZED TO START under DEC-025. Phase 0 was subsequently closed with bounded GO under DEC-040 on 2026-12-09; this document remains the historical isolation and safety boundary for that POC and does not authorize new Phase 1/production work. Phase 1 is active; Phase 2 production implementation remains NOT AUTHORIZED.

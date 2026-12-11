@@ -1,8 +1,9 @@
 # FYNX 2.0 — Connected Product, Screen and Interaction Specification
 
-**Phase:** FYNX Phase 0 — Product Discovery and Technical Validation  
-**Task ownership:** FYNX-P0-001 (legacy requirements reconciliation), FYNX-P0-002 (product/UX route and journey reconciliation), FYNX-P0-008 (Project Lead integration)  
-**Status:** Working consolidation for review; not Phase 0 closure, not Phase 1 approval and not production implementation authorization.  
+**Origin phase:** FYNX Phase 0 — Product Discovery and Technical Validation  
+**Original task ownership:** FYNX-P0-001 (legacy requirements reconciliation), FYNX-P0-002 (product/UX route and journey reconciliation), FYNX-P0-008 (Project Lead integration)  
+**Current use:** Historical Phase 0 product/UX consolidation retained as a Phase 1 input; route and screen contracts must be reconciled through P1-002/P1-003/P1-004 as applicable.  
+**Status:** Working reference, not the final route/screen lock and not production implementation authorization. Phase 0 closed under DEC-040; Phase 1 is active.  
 **Baseline:** FYNX-2.0 main at 06399cd16cdbcec25925ecf36e278702ca087925, inspected 2026-12-08.  
 **Visual authority:** The selected FYNX 2.0 generated screenshot references and the user's later corrections. Older planning documents support scope and engineering but must not override the selected visual direction.  
 **Legacy authority:** Old FYNX repository is read-only reference evidence. Every carried behavior is classified ADOPT, ADAPT, REJECT or INVESTIGATE.
@@ -103,7 +104,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 
 **Top-to-bottom composition**
 1. System status bar.
-2. Header row: FYNX 2.0 brand, Lagos/NG location pill, notification bell and shopping bag/cart icon.
+2. Header row: FYNX 2.0 brand, user-selected/consented area or region pill where location is enabled, notification bell and shopping bag/cart icon. Do not hardcode Lagos or assume location permission.
 3. Full-width search field with microphone and filter affordances.
 4. Stories row.
 5. FYNX AI Assistant card with Ask AI entry.
@@ -140,7 +141,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 1. Header and universal search.
 2. Prominent Marketplace entry/pill.
 3. Trending topics and discoverable interests.
-4. Short-video/Reels and Live discovery surfaces.
+4. Short-video/Reels discovery. Live discovery is shown only if live broadcasting/viewing is separately approved, moderated and operational; otherwise it is omitted.
 5. Creator/people discovery.
 6. Nearby shops/businesses.
 7. Curated products/collections.
@@ -169,7 +170,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 1. Marketplace header and search.
 2. Category chips.
 3. Curated/seasonal banner.
-4. Featured and verified shops.
+4. Featured shops; show a verified status only when the shop has passed the actual documented verification process, with the verification scope made clear.
 5. Nearby shops.
 6. Curated collections/deals/new arrivals/best sellers.
 7. Product grid with consistent image ratio and compact product information.
@@ -198,12 +199,12 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 **Top-to-bottom composition**
 1. Back action, concise title/identity and share/save/report actions.
 2. Product image/video gallery.
-3. Product title, price in NGN, condition, availability and trustworthy rating summary.
+3. Product title, price in the selected market's configured currency, condition, availability and trustworthy rating summary. Do not hardcode NGN before the launch-market/currency decision (DEC-014).
 4. Variant/option selector with stock-aware availability.
 5. Seller/shop identity card and Message Seller action.
 6. Description, structured specifications and category-specific attributes.
 7. Delivery/pickup options, seller coverage and fee/estimate.
-8. Returns, cancellation and buyer-protection summary.
+8. Returns, cancellation and buyer-protection information, limited to policies and protections actually approved and operational; do not imply custody/escrow or guaranteed outcomes.
 9. Reviews and verified-purchase indicators.
 10. Sticky bottom purchase actions: Add to Cart and Buy Now where checkout is enabled; Ask Seller remains a distinct secondary action.
 
@@ -213,7 +214,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 - Save → Wishlist.
 - Message Seller → Open Chat with canonical product context.
 - Variant selector → updates selected variant, price/stock and availability.
-- Delivery/pickup selector → authoritative shipping options.
+- Delivery/pickup selector → seller-configured delivery or pickup options, service area and applicable fee; this does not imply a carrier API or FYNX-operated delivery fleet.
 - Add to Cart → cart mutation only; it does not create a paid order.
 - Buy Now → checkout flow, only when transactions are enabled.
 - Reviews → review list and eligible review entry.
@@ -238,7 +239,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 
 **Required preservation**
 - Preserve useful creator functions: caption, hashtags, mentions, location, audience, product tagging and destination selection.
-- Product Listing must expose structured fields: product title, Naira price, stock quantity, SKU where applicable, category, condition, variants/options, description, delivery/pickup and listing media.
+- Product Listing must expose structured fields: product title, price in the selected market's configured currency, stock quantity, SKU where applicable, category, condition, variants/options, description, delivery/pickup and listing media. Do not hardcode Naira/NGN before the launch-market/currency decision (DEC-014).
 - Draft save, upload progress, retry and unsaved-change protection are mandatory.
 
 **Consolidation recommendation**
@@ -343,7 +344,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 - Message → exact conversation.
 - Collection/product update → relevant collection/product.
 - Follow → profile and Follow Back.
-- Reminder → the relevant reminder target.
+- Reminder → the relevant reminder target only if a separate reminder capability is approved and included in the release; reminders are not assumed to be in scope.
 - Security update → Security Settings.
 
 **Corrections**
@@ -361,7 +362,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 1. Profile header with identity, handle and edit/share actions.
 2. Profile statistics and bio.
 3. Personal/business shop card with Seller Centre entry when the account has seller access.
-4. Content tabs: Posts, Videos, Saved and Liked.
+4. Content tabs: Posts, Videos and Saved. Do not add a Liked tab unless it is explicitly approved in P1-001; the UI rules prohibit adding Reposts/Likes tabs by imitation alone.
 5. Personal shortcuts for Orders/Purchases, Saved items, history, Wallet and Settings/Privacy/Help as approved.
 6. Five-tab navigation with Me active.
 
@@ -369,7 +370,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 - Edit → Edit Profile.
 - Share → public profile share link.
 - Shop card → Public Shopfront or Seller Centre depending on owner context.
-- Posts/Videos/Saved/Liked → correct scoped collections.
+- Posts/Videos/Saved → correct scoped collections. A Liked-content collection remains an open product decision and is not a default profile tab.
 - Orders/Purchases → buyer order history.
 - Wallet → Wallet home, subject to release gating.
 - Settings → Settings.
@@ -437,7 +438,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 **Top-to-bottom composition**
 1. Full-screen camera workspace; close X left, compact Flash/Aspect/Timer/Settings control group centred, camera flip right.
 2. Live viewfinder with focus/exposure reticle and accessible exposure control.
-3. Right-side creative tool rail: Speed/Timer, Layout, Filters/Beauty, Audio/Music and Lighting/Tone, with no duplicated timer action.
+3. Right-side creative tool rail: Speed/Timer, Layout, Filters and Lighting/Tone, with no duplicated timer action. Beauty/advanced effects and Audio/Music remain hidden or disabled until their scope, licensing, moderation and platform-policy requirements are approved.
 4. Bottom frosted capture dock: PHOTO, VIDEO, STORY and disabled/Coming Soon LIVE modes; Gallery left, shutter centre, Next right.
 5. Safe-area/home-indicator clearance; no main bottom navigation.
 
@@ -465,7 +466,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 **Top-to-bottom composition**
 1. Back, Edit & Compose title, Undo/Redo and Save Draft. One clear forward/publish action only.
 2. Media preview with duration, cover selector and expand control.
-3. Horizontally scrollable editor tool strip: Trim, Crop, Filters, Effects, Text, Stickers, Music, Voiceover, Speed and Captions.
+3. Horizontally scrollable editor tool strip: Trim, Crop, Filters, Text, Stickers, Voiceover, Speed and Captions. Advanced Effects and Music remain gated until their scope, rights/licensing, moderation and platform-policy requirements are approved.
 4. Audio mixer with playback, waveform/trim and separate original/music volume controls when licensed audio is available.
 5. Caption composer, hashtag/mention/location chips and Tag Product.
 6. Audience and comments controls.
@@ -496,7 +497,7 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 
 **Actions:** Quantity/variant changes revalidate stock and totals server-side; remove has undo/recovery; save-for-later does not reserve stock; seller/product links open canonical Shopfront/Product Details; Continue opens Checkout preserving seller child-order grouping.
 
-**Rules:** Cart is not an order or payment. Show unavailable items and exact separate delivery charges. Use authoritative NGN prices/stock. Do not copy sample people, shops, products, prices or quantities from the image.
+**Rules:** Cart is not an order or payment. Show unavailable items and exact separate delivery charges. Use authoritative listing prices/stock and the selected market's configured currency; do not hardcode NGN before DEC-014 is resolved. Do not copy sample people, shops, products, prices or quantities from the image.
 
 ### VIS-16 — Checkout and Payment
 **Reference:** additional Checkout and Payment screen supplied by the Project Owner on 2026-12-08.  
@@ -693,7 +694,7 @@ The following are functional routes, sheets or focused workspaces required to co
 122. Edit Profile.
 123. Public Profile.
 124. Personal/Business Profile Mode and Role View.
-125. My Posts/Videos/Saved/Liked.
+125. My Posts/Videos/Saved; a Liked-content route remains unapproved and must not be exposed unless P1-001 records that decision.
 126. My Orders/Purchases.
 127. Saved Addresses and Buyer Preferences.
 128. Wallet Home.
@@ -861,7 +862,7 @@ The old repository used a configurable fee model and a historical 5% default in 
 ### 7.7 Provider and legal boundary
 The old repository used Paystack payment verification, webhook reconciliation and transfer/payout workflows. That is historical implementation evidence only.
 
-The current FYNX 2.0 rules remain controlling: no live escrow/custody, protected-funds holding, seller payout or Wallet money movement until the exact Nigerian legal model and Paystack's written approval for FYNX's marketplace/custody/settlement/refund/split/payout arrangement are confirmed. General pre-approval to accept payments is not proof that delayed marketplace settlement or custody is approved.
+The current FYNX 2.0 rules remain controlling: no live escrow/custody, protected-funds holding, seller payout or Wallet money movement until the legal model for the selected launch market and the selected payment provider's written approval for FYNX's marketplace/custody/settlement/refund/split/payout arrangement are confirmed. DEC-014 and DEC-017 remain open; Nigeria and Paystack are not assumed to be the launch market/provider. General pre-approval to accept payments is not proof that delayed marketplace settlement or custody is approved.
 
 Until approval:
 - Marketplace browsing, seller listings and non-financial seller operations can be designed and validated.
@@ -927,7 +928,7 @@ Initial/loading; populated; empty; partial; error/retry; offline/stale; permissi
 | Seller-managed local delivery; no launch carrier API | Legacy behavior to adopt/adapt |
 | Buyer receipt confirmation before inspection and payout eligibility | Agreed business requirement |
 | 48-hour inspection period | Legacy default; Project Owner confirmation required |
-| Paystack custody/escrow/delayed settlement/split/payout | Provider/legal confirmation required |
+| Selected provider custody/escrow/delayed settlement/split/payout | Provider/legal confirmation required; provider selection and launch-market legal model remain open |
 | FYNX 5% marketplace fee and who pays | Project Owner approval required |
 | Create single-step screen vs Camera → Edit & Compose | Reconcile; proposed primary flow is Camera → Edit & Compose |
 | Amina and Amara demo personas | Treat as different roles unless owner decides otherwise: Amara is signed-in buyer; Amina/Amina's Atelier is seller/creator. Keep sample identities consistent across references. |
@@ -943,7 +944,7 @@ Initial/loading; populated; empty; partial; error/retry; offline/stale; permissi
 
 This is Phase 0 product/legacy/UX reconciliation. It does not authorize production app implementation or live payments.
 
-Phase 0 must finish evidence-based route and journey reconciliation, legacy behavior classification, technical POC review and external dependency identification. Track all nine Phase 0 tasks and their evidence in the [Phase 0 Master Deliverable and Exit Register](research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md). Phase 1 then expands every feature and route into the final approved blueprint, closes product decisions, assigns owners and acceptance criteria, and obtains Project Owner approval before production foundation work.
+Phase 0 closed under DEC-040 on 2026-12-09 with bounded limitations recorded in the [Phase 0 Master Deliverable and Exit Register](research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md). Phase 1 is now active: P1-001 resolves the release matrix and owner-gated product decisions; P1-002 expands feature contracts; P1-003 finalizes routes and navigation; P1-004 completes screen/design specifications; P1-005–P1-007 complete architecture, security/compliance and traceability. This historical screen/route consolidation is an input, not the final approved blueprint. Phase 2 production foundation work remains unauthorized until P1-008 and separate Project Owner authorization.
 
 No item is GREEN because it appears in this document. GREEN requires the implementation, real journey, backend behavior, security, tests, CI and device evidence required by the governing engineering rules.
 

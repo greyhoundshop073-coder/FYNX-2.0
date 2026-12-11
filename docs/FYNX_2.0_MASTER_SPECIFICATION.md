@@ -1,5 +1,5 @@
 # FYNX 2.0 — Master Product Specification
-Version 0.2 · Phase 0 connected-product consolidation · Approval required before implementation.
+Version 0.3 · Updated 2026-12-11 · Canonical product scope baseline carried into Phase 1 blueprint expansion · Phase 1 detailed specification/release decisions in progress · Phase 2 implementation not authorized.
 
 ## Product purpose
 FYNX is a connected platform where people connect socially, communicate privately, discover people/content/products, create and publish, buy and sell through a trusted marketplace, use a secure wallet and access useful AI assistance.
