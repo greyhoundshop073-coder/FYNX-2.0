@@ -416,7 +416,7 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 ---
 
-**Planning status:** Active Phase 1 execution guide under DEC-040. P1-001 is IN_PROGRESS. Phase 0 is closed; Phase 2 production implementation remains unauthorized until P1-001–P1-008 pass and the Project Owner grants separate authorization.
+**Planning status:** Active Phase 1 execution guide under DEC-040. P1-001 is IN_REVIEW. Phase 0 is closed; Phase 2 production implementation remains unauthorized until P1-001–P1-008 pass and the Project Owner grants separate authorization.
 
 
 ---
@@ -873,7 +873,7 @@ The following eight areas were checked against the existing Feature Register, Ma
 | CMP-009 | Accessibility | WCAG/platform accessibility targets, audits and assistive-technology regression | **CORE** | Accessibility targets and assistive-technology regression are release requirements. |
 | CMP-010 | IP & licensing | Copyright complaints, counter-notices, media/music licences and asset provenance | **CORE** | Copyright/IP complaints, music/media licensing and asset provenance controls are required for UGC/media release. |
 
-**Coverage check:** 81 of 81 current Feature Register IDs are mapped exactly once. The matrix is a Project Lead recommendation pending Project Owner review; P1-001 remains IN_PROGRESS until the Project Owner accepts/amends it and the remaining P1-001 acceptance outputs (persona/role matrix, dependencies, age eligibility, operational ownership and risk/gate register) are complete.
+**Coverage check:** 81 of 81 current Feature Register IDs are mapped exactly once. The matrix is a Project Lead recommendation pending Project Owner review. All supporting P1-001 artifacts (persona/role matrix, Nigeria/NGN baseline, age recommendation, dependency map, operational ownership and risk/gate register) are complete; P1-001 is IN_REVIEW pending the Project Owner's acceptance or amendment.
 
 ## 14. P1-001 persona, permission and release-dependency baseline — 2026-12-11
 
@@ -941,7 +941,7 @@ Reasoning and limits:
 | Advertising (MKT-011) | Approved ad policy, consent/targeting controls, seller/advertiser verification, billing and review operations | Sponsored Discover/Marketplace placements | LATER / GATED under DEC-038; no ads in private chat, Groups/Communities, Orders/Shop Chats, checkout or payment confirmation. |
 | Conventional calls (MSG-003) | Realtime media service, consent/permissions, abuse handling, reliability, support and cost model | Voice/video calls | LATER / GATED under DEC-037; voice notes remain separate. |
 
-**P1-001 completion status:** this section supplies the proposed persona/role model, recommended age position and dependency map. P1-001 remains IN_PROGRESS until the Project Owner accepts/amends the release matrix and age recommendation, and the remaining ownership/operational/risk records are completed. P1-002 through P1-007 must expand the referenced contracts without changing these approved boundaries silently.
+**P1-001 completion status:** this section supplies the proposed persona/role model, recommended age position and dependency map. The operational ownership and risk records are now complete in Section 15. P1-001 is IN_REVIEW pending the Project Owner's acceptance or amendment of the release matrix, age recommendation and proposed operating-risk assumptions. P1-002 through P1-007 must expand the referenced contracts without changing these approved boundaries silently.
 
 ## 15. P1-001 operational ownership and release-risk register — 2026-12-11
 
