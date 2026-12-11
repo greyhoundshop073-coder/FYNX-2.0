@@ -324,34 +324,43 @@ jobs:
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
 
-      - name: Ensure Gradle can resolve React Native's Foojay toolchain plugin
+      - name: Use the supported JDK 17 toolchain
+        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
+        # defaults to JDK 25; pin the supported runtime instead of depending on
+        # Foojay's extra settings-plugin download during every native build.
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Disable unnecessary Foojay auto-provisioning for the pinned JDK
         working-directory: platform/apps/mobile
         shell: bash
         run: |
           set -euo pipefail
           plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
           test -f "$plugin_settings"
-          if ! grep -q 'gradlePluginPortal()' "$plugin_settings"; then
-            python3 - "$plugin_settings" <<'PY'
+          python3 - "$plugin_settings" <<'PY'
           from pathlib import Path
+          import re
           import sys
 
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          marker = "pluginManagement {"
-          start = source.find(marker)
-          if start < 0:
-              raise SystemExit(f"Missing pluginManagement block in {path}")
-          repositories = source.find("repositories {", start)
-          if repositories < 0:
-              raise SystemExit(f"Missing pluginManagement repositories block in {path}")
-          insertion = repositories + len("repositories {")
-          source = source[:insertion] + "\n        gradlePluginPortal()" + source[insertion:]
-          path.write_text(source, encoding="utf-8")
+          source, removed = re.subn(
+              r'(?m)^\s*id\("org\.gradle\.toolchains\.foojay-resolver-convention"\)\.version\("1\.0\.0"\)\s*\n',
+              "",
+              source,
+              count=1,
+          )
+          if removed:
+              source = re.sub(r'(?ms)^plugins\s*\{\s*\}\s*\n?', "", source, count=1)
+              path.write_text(source, encoding="utf-8")
+          if "foojay-resolver-convention" in source:
+              raise SystemExit("Foojay resolver declaration remains; refusing an unverified build setup.")
+          print("Using the pinned JDK 17; no toolchain download plugin is required.")
           PY
-          fi
-          grep -q 'gradlePluginPortal()' "$plugin_settings"
-          echo "Gradle Plugin Portal enabled for React Native's Foojay resolver."
+          java -version
 
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
@@ -481,34 +490,43 @@ jobs:
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
 
-      - name: Ensure Gradle can resolve React Native's Foojay toolchain plugin
+      - name: Use the supported JDK 17 toolchain
+        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
+        # defaults to JDK 25; pin the supported runtime instead of depending on
+        # Foojay's extra settings-plugin download during every native build.
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Disable unnecessary Foojay auto-provisioning for the pinned JDK
         working-directory: platform/apps/mobile
         shell: bash
         run: |
           set -euo pipefail
           plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
           test -f "$plugin_settings"
-          if ! grep -q 'gradlePluginPortal()' "$plugin_settings"; then
-            python3 - "$plugin_settings" <<'PY'
+          python3 - "$plugin_settings" <<'PY'
           from pathlib import Path
+          import re
           import sys
 
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          marker = "pluginManagement {"
-          start = source.find(marker)
-          if start < 0:
-              raise SystemExit(f"Missing pluginManagement block in {path}")
-          repositories = source.find("repositories {", start)
-          if repositories < 0:
-              raise SystemExit(f"Missing pluginManagement repositories block in {path}")
-          insertion = repositories + len("repositories {")
-          source = source[:insertion] + "\\n        gradlePluginPortal()" + source[insertion:]
-          path.write_text(source, encoding="utf-8")
+          source, removed = re.subn(
+              r'(?m)^\s*id\("org\.gradle\.toolchains\.foojay-resolver-convention"\)\.version\("1\.0\.0"\)\s*\n',
+              "",
+              source,
+              count=1,
+          )
+          if removed:
+              source = re.sub(r'(?ms)^plugins\s*\{\s*\}\s*\n?', "", source, count=1)
+              path.write_text(source, encoding="utf-8")
+          if "foojay-resolver-convention" in source:
+              raise SystemExit("Foojay resolver declaration remains; refusing an unverified build setup.")
+          print("Using the pinned JDK 17; no toolchain download plugin is required.")
           PY
-          fi
-          grep -q 'gradlePluginPortal()' "$plugin_settings"
-          echo "Gradle Plugin Portal enabled for React Native's Foojay resolver."
+          java -version
 
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
