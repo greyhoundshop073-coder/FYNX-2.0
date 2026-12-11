@@ -64,7 +64,7 @@ Phase 0 findings are inputs, not automatic approvals. POC code is evidence and r
 
 ### FYNX-P1-001 — Final product scope and release matrix
 
-**Status:** IN_PROGRESS — initial scope baseline and unresolved owner decisions are being reconciled against the Feature Register and DEC-040. No CORE/GATED/LATER/EXCLUDED release disposition is treated as final until the Project Owner reviews the matrix.
+**Status:** COMPLETE — OWNER APPROVED (DEC-046, 2026-12-11). The 81-ID release matrix is final and owner-approved. Market/currency, fees, inspection duration, provider selection and other unresolved questions remain in their own decision-register entries; approval of the matrix does not silently decide them.
 
 **Purpose:** turn the complete product inventory into an explicit release plan without losing agreed features.
 
@@ -303,6 +303,8 @@ Create a traceability chain:
 
 ### FYNX-P1-008 — Project Owner blueprint review and Phase 2 authorization
 
+**Status:** COMPLETE — OWNER APPROVED. Phase 1 is closed with explicit P1-004/P1-005 carry-forward gates; Phase 2 Core Platform Foundation is authorized under DEC-044. The residual gates remain active in Phase 2 and before affected release acceptance.
+
 **Purpose:** formally approve the blueprint and decide whether the project is ready to begin implementation.
 
 **Review pack**
@@ -416,7 +418,7 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 ---
 
-**Planning status:** Active Phase 1 execution guide under DEC-040. P1-001 is IN_PROGRESS. Phase 0 is closed; Phase 2 production implementation remains unauthorized until P1-001–P1-008 pass and the Project Owner grants separate authorization.
+**Planning status:** Phase 1 CLOSED — OWNER ACCEPTED WITH CARRY-FORWARD GATES (DEC-040–DEC-046). P1-001 is COMPLETE — OWNER APPROVED. P1-004/P1-005 residual evidence gates remain active in Phase 2. Phase 2 Core Platform Foundation is ACTIVE — OWNER AUTHORIZED under DEC-044. This does not authorize paid provisioning, live payment integration or regulated money movement.
 
 
 ---
