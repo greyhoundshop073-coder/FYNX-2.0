@@ -84,332 +84,308 @@ sandbox tests remain NOT RUN while the gate is closed.
 
 ---
 
-## WAL-002 — Wallet funding (deposit)
+## WAL-002 — Internal transfers, limits and risk controls
 
-**Disposition:** **GATED** · **Gate owner:** Project Owner + Security + legal counsel
+**Disposition:** **GATED** · **Gate owner:** Project Owner + Security + qualified legal counsel
 
-**Gate statement.** Funding a wallet means **accepting customer deposits**, which is a regulated activity in
-most jurisdictions and specifically the question the Project Owner has left open (CMP-005, OD-21). Requires:
-a written legal determination on deposit-taking in the launch market, an approved provider supporting
-collection with reconciliation, a KYC/identity decision (CMP-003), and a refund/withdrawal path that is also
-approved — because accepting money you cannot return is worse than not accepting it. Evidence: legal opinion,
-provider approval, KYC policy, and sandbox end-to-end funding + reversal.
+**Gate statement.** Internal transfers move value between customer or business accounts and require an approved
+legal model, verified identity, transaction monitoring, risk limits, fraud controls and a provider/ledger design.
+No internal transfer is enabled in R1 (DEC-020, DEC-046).
 
-**1. Problem and value.** Value when enabled: a buyer funds once and pays quickly; a seller receives to a
-wallet.
+**1. Problem and value.** Future value: safely move value between verified personal or business Wallet accounts
+without leaving FYNX, after all approvals.
 
-**2. Personas and permissions.** PM, CR, BY (buyer wallets); BO for business wallets. Identity verification
-required above a threshold set by policy (CMP-003).
+**2. Personas and permissions.** Verified PM/CR accounts and BO accounts with an explicit BIZ-002 transfer
+permission. Staff roles cannot initiate transfers.
 
-**3. Entry points and placement.** Wallet → "Add money" (rendered only when enabled); checkout shortfall.
+**3. Entry points and placement.** Planned route ME-014 under Me → Wallet → Transfer. The route and all
+entry points remain hidden in R1.
 
-**4. Primary journey.** Choose amount → choose method → provider authorisation → webhook confirms →
-ledger credit appears with a reference → receipt available.
+**4. Primary journey (after gate opens).** Resolve recipient → confirm the recipient identity → enter amount
+and optional note → server checks tier limits and risk signals → step-up authentication → atomic ledger transfer
+→ both parties receive a reference and receipt.
 
-**5. Alternate and connected journeys.** Authorisation abandoned; provider confirms late; provider confirms
-twice; amount mismatch between request and provider record; funding then a chargeback; funding blocked
-pending identity verification.
+**5. Alternate and connected journeys.** Recipient unavailable/blocked; limit exceeded; risk hold; duplicate
+request; reversed transfer; business recipient requires a different permission.
 
-**6. Sections, controls and actions.** Amount entry with currency-locked display, method selection, provider
-redirect/sheet, pending state, confirmation with reference, receipt link, limits display.
+**6. Sections, controls and actions.** Future recipient resolver, amount/currency, limits and fees summary,
+confirmation, step-up authentication and transfer reference. No transfer control is rendered in R1.
 
-**7. States.** Standard eight; plus *pending confirmation*, *reversed*, *failed at provider*,
-*verification required*.
+**7. States.** R1 state is GATED and hidden. Future states include pending review, held, completed, failed,
+reversed and recipient unavailable.
 
-**8. Client state vs server authority.** The provider is authoritative for whether money moved. FYNX credits
-**only** on a verified provider event (MKT-016), never on a client claim of success or a redirect return.
+**8. Client state vs server authority.** The server performs debit and credit atomically in one balanced
+transaction. The client never reports completion before the ledger transaction commits.
 
-**9. API contracts (proposed, gated).**
-`POST /v1/wallet/funding-intents` (Idempotency-Key) → `{amount, currency, method}` →
-`201 {intentId, providerRef, nextAction}`
-`GET /v1/wallet/funding-intents/{id}` → `200 {state, credited, ledgerEntryId?}`
+**9. API contracts (proposed, not active).** Future `POST /v1/wallet/transfers` (Idempotency-Key) and
+`GET /v1/wallet/transfers/{id}` remain server-disabled in R1.
 
-**10. Data entities.** `FundingIntent` (id, walletId, amount, currency, method, providerRef, state,
-idempotencyKey), `LedgerEntry` (credit), `ProviderEvent` (MKT-016).
+**10. Data entities.** Transfer, LedgerTransaction, LedgerEntry, TransferLimit and RiskDecision are
+design entities only until the gate opens.
 
-**11. Auth, authorization, privacy, consent.** Only the wallet owner funds it. Card data never touches FYNX.
-Consent for stored payment methods is explicit and revocable. Identity data follows CMP-002/CMP-003.
+**11. Auth, authorization, privacy, consent.** Step-up authentication, recipient confirmation and BIZ-002
+capability checks are mandatory. Notes are private user data and reportable under SAF-002.
 
-**12. Notifications, deep links, analytics, audit, moderation.** Funding success/failure notifications.
-Audit: `funding.intent.created`, `funding.credited`, `funding.reversed`. Analytics: funding success rate by
-method. Moderation: velocity and card-testing detection (SAF-003).
+**12. Notifications, deep links, analytics, audit, moderation.** Both parties are notified only after a
+committed transfer. Risk holds and reversals are audited. Wallet deep links remain unavailable in R1.
 
-**13. Idempotency, concurrency, abuse, recovery.** An intent is idempotent by key; crediting is idempotent by
-provider event id, so a duplicate webhook cannot double-credit. Abuse: card testing, self-funding loops,
-refund abuse. Recovery: an intent with unknown provider state must resolve by querying the provider, never by
-guessing.
+**13. Idempotency, concurrency, abuse, recovery.** Idempotency key and transaction ID prevent duplicate
+debits. Concurrency tests must prove all-or-nothing transfer. Risk rules cover velocity, mule accounts,
+scams and new-device activity.
 
-**14. Dependencies and providers.** PAY-001, MKT-016, WAL-004, CMP-003, CMP-005, SAF-003, OD-21.
+**14. Dependencies and providers.** WAL-001, WAL-004, WAL-005, ID-003, BIZ-002, CMP-003, CMP-005, SAF-003.
 
-**15. Disposition.** GATED.
+**15. Disposition.** **GATED** — specified for a future approved release; no R1 Wallet UI or transfer capability.
 
-**16. Acceptance criteria (when enabled).** AC-WAL002a: credit occurs only after a verified provider event.
-AC-WAL002b: a duplicate webhook never double-credits. AC-WAL002c: a redirect return alone never credits.
-AC-WAL002d: funding is impossible while the gate is closed, by API as well as UI. AC-WAL002e: every credit has
-a provider reference and a receipt.
+**16. Acceptance criteria.** AC-WAL002a: no R1 transfer route or UI. AC-WAL002b: server rejects transfer
+requests while gated. AC-WAL002c: after approval, transfer is atomic and idempotent. AC-WAL002d: recipient
+identity and tier limits are checked server-side.
 
-**17. Test evidence.** Provider sandbox: success, abandon, late confirm, duplicate, reversal. Integration:
-webhook → ledger. Security: forged success callback rejected. Status: **NOT RUN**, gate closed.
+**17. Test evidence.** R1 tests assert the transfer capability is unavailable. Atomicity, concurrency,
+recipient-confirmation and risk-limit tests remain NOT RUN while the gate is closed.
 
 ---
 
-## WAL-003 — Wallet withdrawal and payout
+## WAL-003 — External funding/payouts, disputes and reconciliation
 
-**Disposition:** **GATED** · **Gate owner:** Project Owner + Security + legal counsel
+**Disposition:** **GATED** · **Gate owner:** Project Owner + Security + qualified legal counsel
 
-**Gate statement.** Withdrawal is a **money transmission** capability: it requires an approved payout provider
-(PAY-002), verified beneficiary identity (CMP-003), sanctions/AML screening appropriate to the market, a
-fraud-hold policy, and the legal determination from CMP-005. Evidence: provider approval, identity
-verification flow proven, fraud-hold policy in writing, sandbox payout and reversal.
+**Gate statement.** External funding and payout move customer money through a provider and require a written
+legal determination, provider approval for the exact marketplace model, KYC/identity policy, sanctions/AML
+controls, dispute handling and auditable reconciliation. No external funding or payout is enabled in R1.
 
-**1. Problem and value.** Value when enabled: a seller converts balance into money at their bank or mobile
-money account.
+**1. Problem and value.** Future value: safely fund an approved Wallet and pay out an approved available
+balance to a verified beneficiary, with a complete dispute and reconciliation trail.
 
-**2. Personas and permissions.** Wallet owner only, with verified identity; business wallets require the
-payout role (BIZ-002).
+**2. Personas and permissions.** Verified PM/CR Wallet owners; BO business Wallets only with explicit
+payout permissions under BIZ-002. Staff cannot initiate or approve customer payouts.
 
-**3. Entry points and placement.** Wallet → "Withdraw" (only when enabled); Seller Centre earnings.
+**3. Entry points and placement.** Planned routes ME-012 (fund) and ME-013 (withdraw/payout), plus
+Seller Centre earnings only after provider/legal approval. All remain hidden in R1.
 
-**4. Primary journey.** Choose amount ≤ available → choose or add a beneficiary → confirm with a second factor
-→ pending → provider pays out → ledger debit and receipt.
+**4. Primary journey (after gate opens).** Create a funding or payout intent → provider authorises the
+transaction → signed webhook confirms the provider result → ledger records the event → reconciliation
+matches provider and FYNX references → receipt/status is available.
 
-**5. Alternate and connected journeys.** Insufficient available balance (pending vs available distinction);
-beneficiary rejected by provider; payout reversed; fraud hold applied; identity verification required
-mid-flow; limit exceeded.
+**5. Alternate and connected journeys.** Abandoned authorisation; late/duplicate webhook; amount mismatch;
+provider reversal; payout rejection; beneficiary verification; dispute or reconciliation exception.
 
-**6. Sections, controls and actions.** Amount entry bounded by available, beneficiary management, fee display
-(from MKT-012 policy), confirmation step, pending/failed state, receipt.
+**6. Sections, controls and actions.** Future amount, provider method, verified beneficiary, fee/limit
+disclosure, confirmation, pending/completed/failed state and reference. No Wallet controls are rendered in R1.
 
-**7. States.** Standard eight; plus *awaiting verification*, *on hold*, *pending provider*, *paid*, *reversed*.
+**7. States.** R1 state is GATED and hidden. Future states include pending provider, completed, failed,
+reversed, disputed, held for review and reconciliation exception.
 
-**8. Client state vs server authority.** Server holds the available balance and reserves it at request time
-so the same funds cannot be withdrawn twice. The provider is authoritative for payout completion.
+**8. Client state vs server authority.** Provider-signed events establish provider outcomes. FYNX records
+only verified events; a client redirect or success message never credits or pays out money.
 
-**9. API contracts (proposed, gated).**
-`POST /v1/wallet/withdrawals` (Idempotency-Key) → `{amount, beneficiaryId}` →
-`201 {withdrawalId, state}` | `409 insufficient_available` | `403 verification_required`
-`GET /v1/wallet/withdrawals/{id}` → `200 {state, providerRef, feeLines[], completedAt?}`
+**9. API contracts (proposed, not active).** Future funding-intent, withdrawal, provider-webhook,
+dispute and reconciliation endpoints remain disabled in R1.
 
-**10. Data entities.** `Beneficiary` (id, walletId, type, maskedAccountRef, verifiedAt),
-`Withdrawal` (id, walletId, amount, feeLines[], beneficiaryId, state, providerRef, idempotencyKey),
-`LedgerEntry` (debit + fee entries).
+**10. Data entities.** FundingIntent, PayoutIntent, Beneficiary, ProviderEvent, DisputeCase,
+ReconciliationRun and LedgerEntry are design entities only.
 
-**11. Auth, authorization, privacy, consent.** Step-up authentication required. Beneficiary data is masked in
-all reads and never logged. Adding a beneficiary is a sensitive action with its own confirmation and cooling
-period.
+**11. Auth, authorization, privacy, consent.** Beneficiary details are masked. Step-up authentication,
+identity verification and scoped business permissions are mandatory after approval.
 
-**12. Notifications, deep links, analytics, audit, moderation.** Notifications on request, hold, completion
-and reversal. Audit: every withdrawal state change with actor. Analytics: payout latency, failure reasons.
+**12. Notifications, deep links, analytics, audit, moderation.** Provider result, dispute and reconciliation
+events are audited. Wallet notifications and deep links remain disabled in R1.
 
-**13. Idempotency, concurrency, abuse, recovery.** Idempotent by key; the amount is **reserved** atomically so
-concurrent requests cannot exceed available balance. Abuse: account takeover payout is the primary threat —
-new beneficiary + immediate withdrawal triggers a hold and notification to the account owner. Recovery: an
-ambiguous provider result is resolved by query, never by retry-with-a-new-id.
+**13. Idempotency, concurrency, abuse, recovery.** Provider event IDs and idempotency keys prevent duplicate
+credits/debits. Ambiguous provider outcomes are resolved by provider query and reconciliation, never by
+guessing or retrying with a new transaction ID.
 
-**14. Dependencies and providers.** PAY-002, WAL-002, WAL-004, CMP-003, CMP-005, SAF-003, ID-002, OD-21.
+**14. Dependencies and providers.** PAY-001, PAY-002, WAL-004, WAL-005, CMP-003, CMP-005, SAF-003, ID-003.
 
-**15. Disposition.** GATED.
+**15. Disposition.** **GATED** — external funding, payouts, disputes and reconciliation remain unavailable
+until every legal/provider/owner gate is satisfied.
 
-**16. Acceptance criteria (when enabled).** AC-WAL003a: concurrent withdrawals cannot exceed available
-balance. AC-WAL003b: a payout requires verified identity and step-up auth. AC-WAL003c: a new beneficiary
-triggers a hold and an owner notification. AC-WAL003d: beneficiary data is masked everywhere. AC-WAL003e:
-withdrawal is impossible while the gate is closed, by API as well as UI.
+**16. Acceptance criteria.** AC-WAL003a: no R1 funding/payout route or UI. AC-WAL003b: APIs reject all
+requests while gated. AC-WAL003c: provider events are authenticated and idempotent after approval.
+AC-WAL003d: every transaction reconciles to provider references.
 
-**17. Test evidence.** Concurrency test on real PostgreSQL (double-spend). Provider sandbox payout/reversal.
-Security: account-takeover scenario. Status: **NOT RUN**, gate closed.
+**17. Test evidence.** R1 tests assert funding and payout capabilities are unavailable. Provider sandbox,
+webhook, dispute, reversal and reconciliation tests remain NOT RUN while the gate is closed.
 
 ---
 
-## WAL-004 — Ledger, receipts and transaction history
+## WAL-004 — Wallet onboarding, balance, currency, transaction detail, receipts and statements
 
-**Disposition:** **GATED** under DEC-046. Wallet ledger, wallet receipts and wallet
-transaction history are not active in R1.
+**Disposition:** **GATED** under DEC-046. No Wallet onboarding, balance or ledger surface is user-enabled in R1.
 
-**1. Problem and value.** Future value: immutable, auditable financial records for a
-legally and provider-approved Wallet. Marketplace order receipts are a separate commerce
-record and may be provided by the Marketplace feature without creating a Wallet ledger.
+**1. Problem and value.** Future value: present an accurate, understandable Wallet profile and authoritative
+financial information after the legal, provider, ledger-integrity and Project Owner gates open.
 
-**2. Personas and permissions.** When enabled, a user sees only their own wallet entries
-and receipts; a seller sees only approved business-wallet records under BIZ-002. Finance
-and support access is privileged, scoped and audited.
+**2. Personas and permissions.** When enabled, PM/CR users access only their own Wallet. BO users access
+a business Wallet only under explicit BIZ-002 capabilities. Privileged reads are audited.
 
-**3. Entry points and placement.** Wallet activity, wallet statements and wallet receipts
-remain hidden in R1. Marketplace order details use the order receipt contract, not this
-Wallet feature.
+**3. Entry points and placement.** Planned Wallet home ME-009, transaction detail ME-010 and receipt ME-011.
+All routes and entry points remain hidden in R1.
 
-**4. Primary journey (after gate opens).** User opens an approved wallet receipt → sees
-the transaction, amount, currency and ledger reference → can download or share it through
-an authenticated, unguessable link.
+**4. Primary journey (after gate opens).** Complete approved onboarding → confirm currency and account
+ownership → view authoritative balance → open a transaction → view/download its receipt or statement.
 
-**5. Alternate and connected journeys.** Corrections are compensating entries, never edits.
-Reversals link original and compensating records. These flows remain design-only until the
-Wallet gate opens.
+**5. Alternate and connected journeys.** Identity verification required; unsupported currency; no activity;
+pending/reversed transaction; statement export pending or expired.
 
-**6. Sections, controls and actions.** Future wallet ledger list, wallet receipt detail,
-filters and statement export. None is user-enabled in R1.
+**6. Sections, controls and actions.** Future onboarding, currency, available/pending balance, transaction
+detail, receipt and statement controls. No such Wallet UI or zero-balance placeholder is rendered in R1.
 
-**7. States.** R1 state is GATED and hidden. Future states include loading, empty, success,
-reversed and corrected; none may be simulated by a client-side wallet record.
+**7. States.** R1 state is GATED and hidden. Future states include onboarding required, verification pending,
+active, empty activity, pending transaction, reversed and statement generating.
 
-**8. Client state vs server authority.** Ledger entries are immutable and server-owned.
-The client renders approved records and never recomputes a total presented as financial fact.
+**8. Client state vs server authority.** Balance and transaction state are server-authoritative and derived
+from the approved ledger. The client never calculates or fabricates a financial balance.
 
-**9. API contracts (proposed, not active).** Future `GET /v1/ledger/entries`,
-`GET /v1/receipts/{id}` and privileged correction contracts remain disabled until
-legal/provider approval and a validated ledger model exist.
+**9. API contracts (proposed, not active).** Future `GET /v1/wallet`, `GET /v1/wallet/entries`,
+`GET /v1/wallet/receipts/{id}` and `GET /v1/wallet/statements` remain disabled in R1.
 
-**10. Data entities.** LedgerEntry, LedgerTransaction, WalletReceipt and ReceiptLine are
-design entities only. Marketplace OrderReceipt remains separate and is not a Wallet ledger.
+**10. Data entities.** WalletProfile, WalletAccount, LedgerEntry, WalletReceipt and WalletStatement
+are design entities only until the relevant gates open.
 
-**11. Auth, authorization, privacy, consent.** When enabled, wallet records are scoped to
-the owner and authenticated. Privileged corrections are audited. No public receipt URL.
+**11. Auth, authorization, privacy, consent.** Wallet data is private financial information, scoped to
+the owner and business capabilities. No public receipt links or staff-wide balance access.
 
-**12. Notifications, deep links, analytics, audit, moderation.** Wallet receipt notifications,
-wallet ledger deep links and statement analytics remain disabled in R1. Marketplace order
-notifications and receipts remain under Marketplace contracts.
+**12. Notifications, deep links, analytics, audit, moderation.** Wallet deep links and notifications remain
+disabled in R1. Privileged Wallet reads are audited after approval.
 
-**13. Idempotency, concurrency, abuse, recovery.** Future ledger transactions must balance,
-be append-only and replayable. No Wallet transaction is created or reconciled in R1.
+**13. Idempotency, concurrency, abuse, recovery.** Balance snapshots must reconcile to immutable ledger
+entries; statement generation is idempotent and export links expire. No financial data is simulated in R1.
 
-**14. Dependencies and providers.** WAL-001, MKT-012 (separate order receipt), PAY-002
-(gated), CMP-002 and ADM-003.
+**14. Dependencies and providers.** WAL-001, WAL-006, ID-003, BIZ-002, CMP-002, CMP-003, CMP-009, PAY-002.
 
-**15. Disposition.** **GATED** — full future specification, not enabled in R1.
+**15. Disposition.** **GATED** — all onboarding, balance, currency, transaction, receipt and statement
+capabilities are hidden in R1.
 
-**16. Acceptance criteria.** AC-WAL004a: no Wallet ledger or Wallet receipt is exposed in
-R1. AC-WAL004b: Marketplace order receipts remain separate and do not create wallet entries.
-AC-WAL004c: no Wallet statement export or ledger correction is callable in R1. AC-WAL004d:
-future records must be immutable and authenticated before the gate can open.
+**16. Acceptance criteria.** AC-WAL004a: no R1 Wallet entry point or screen. AC-WAL004b: all Wallet APIs
+are server-disabled. AC-WAL004c: no balance, currency, transaction detail, receipt or statement is shown.
+AC-WAL004d: Marketplace order receipts remain separate from Wallet receipts.
 
-**17. Test evidence.** R1 tests assert Wallet ledger, receipt, statement and correction
-routes are unavailable. Double-entry balancing, immutable ledger, receipt privacy and
-replay tests remain NOT RUN while the gate is closed.
+**17. Test evidence.** R1 tests assert ME-009..011 and Wallet APIs are unavailable. Balance reconciliation,
+authorization, receipt privacy and statement export tests remain NOT RUN while the gate is closed.
 
 ---
 
-## WAL-005 — Peer-to-peer and business wallet transfers
+## WAL-005 — Deposits/funding, withdrawals/payouts, internal transfers, bill payments, limits and fees
 
-**Disposition:** **GATED** · **Gate owner:** Project Owner + Security + legal counsel
+**Disposition:** **GATED** · **Gate owner:** Project Owner + Security + qualified legal counsel
 
-**Gate statement.** Transfers are the clearest form of money transmission and the highest fraud/AML exposure
-in the product. Requires everything in WAL-002/003 plus an AML programme, sanctions screening, transaction
-monitoring and a legal determination (CMP-005, CMP-003). Evidence: written programme, provider approval,
-monitoring thresholds defined, sandbox transfer and reversal.
+**Gate statement.** This feature groups the Wallet's money-movement actions and commercial terms:
+deposits/funding, withdrawals/payouts, internal transfers and supported bill payments, with limits and fees.
+Every action requires the applicable provider, legal, AML/KYC, fraud and Project Owner approvals. No such
+action is enabled in R1.
 
-**1. Problem and value.** Value when enabled: paying a seller or another user directly inside the app.
+**1. Problem and value.** Future value: one controlled action layer for approved Wallet money movement,
+with transparent fees, limits and eligibility.
 
-**2. Personas and permissions.** Verified users and businesses with the transfer permission. Limits by
-verification tier.
+**2. Personas and permissions.** Verified PM/CR and BO users with the relevant Wallet capability.
+Business staff cannot move money unless a specifically scoped capability is approved.
 
-**3. Entry points and placement.** Wallet → "Send"; a chat thread action; a shop payment request.
+**3. Entry points and placement.** Planned actions under ME-012 (fund), ME-013 (withdraw/payout) and
+ME-014 (transfer); supported bill payments may appear only after provider approval. All are hidden in R1.
 
-**4. Primary journey.** Choose recipient (handle or QR) → confirm identity → amount → step-up auth →
-transfer executes → both parties see entries and receipts.
+**4. Primary journey (after gate opens).** Select an approved action → server checks wallet eligibility,
+limits, fees, identity and risk → confirm → provider/ledger executes → status and receipt are recorded.
 
-**5. Alternate and connected journeys.** Recipient not found; recipient blocked; limit exceeded; fraud hold;
-reversal request; recipient is a business with a different permission model.
+**5. Alternate and connected journeys.** Limit exceeded; unsupported biller; insufficient available balance;
+fee changed; provider unavailable; risk hold; reversal; dispute.
 
-**6. Sections, controls and actions.** Recipient resolution with a confirmation of *who* (display name,
-avatar, verified badge — never just a handle), amount, note (rate-limited), confirm, receipt.
+**6. Sections, controls and actions.** Future action selector, amount, beneficiary/biller, fee and limit
+disclosure, confirmation and status. No action control is rendered in R1.
 
-**7. States.** Standard eight; plus *held for review*, *reversed*, *recipient unavailable*.
+**7. States.** R1 state is GATED and hidden. Future states include eligible, unavailable, pending, completed,
+failed, held, reversed and disputed.
 
-**8. Client state vs server authority.** Server moves funds atomically between two ledgers within one
-balanced transaction. The client never displays a transfer as complete before the ledger transaction commits.
+**8. Client state vs server authority.** The server enforces limits, fees, eligibility and transaction state.
+The client cannot override fees or claim a transaction completed.
 
-**9. API contracts (proposed, gated).**
-`POST /v1/transfers` (Idempotency-Key) → `{recipientRef, amount, note?}` →
-`201 {transfer{id, state, ledgerTransactionId}}` | `409 limit_exceeded` | `403 verification_required`
-`GET /v1/transfers/{id}` → `200 {transfer}`
+**9. API contracts (proposed, not active).** Future action-intent and transaction-status endpoints remain
+disabled in R1; each action requires an idempotency key and server-side capability check.
 
-**10. Data entities.** `Transfer` (id, fromWalletId, toWalletId, amount, state, idempotencyKey, note?),
-`LedgerTransaction` (two or more balanced entries).
+**10. Data entities.** WalletActionIntent, FeeSchedule, LimitProfile, Biller, ProviderEvent and LedgerEntry
+are design entities only.
 
-**11. Auth, authorization, privacy, consent.** Step-up authentication; recipient confirmation is a distinct
-step to defeat misdirection and impersonation. Note content is user data (CMP-002) and is reportable (SAF-002).
+**11. Auth, authorization, privacy, consent.** Step-up authentication for sensitive actions; beneficiary and
+biller details are protected; business actions follow BIZ-002.
 
-**12. Notifications, deep links, analytics, audit, moderation.** Both parties notified. Deep link
-`/transfers/{id}`. Audit: every transfer with actor and device. Analytics: transfer volume, hold rate.
-Moderation: scam-pattern signals, mule-account detection (SAF-003).
+**12. Notifications, deep links, analytics, audit, moderation.** Action status, risk hold and reversal events
+are audited. No Wallet action notification or deep link is active in R1.
 
-**13. Idempotency, concurrency, abuse, recovery.** Atomic debit+credit in one transaction — a partial transfer
-must be impossible (constraint + test). Idempotent by key. Abuse: mule networks, scam recipients, velocity,
-new-device holds. Recovery: an interrupted transfer resolves to fully-applied or not-applied.
+**13. Idempotency, concurrency, abuse, recovery.** Idempotency keys, atomic balance reservation, velocity
+limits, biller verification and reversal/reconciliation controls are mandatory after approval.
 
-**14. Dependencies and providers.** WAL-002, WAL-003, WAL-004, PAY-002, CMP-003, CMP-005, SAF-003, SAF-001.
+**14. Dependencies and providers.** WAL-002, WAL-003, WAL-004, WAL-006, PAY-001, PAY-002, CMP-003,
+CMP-005, SAF-003.
 
-**15. Disposition.** GATED.
+**15. Disposition.** **GATED** — no deposit, withdrawal, transfer, bill payment, fee or limit action is
+user-enabled in R1.
 
-**16. Acceptance criteria (when enabled).** AC-WAL005a: a transfer either fully applies or not at all.
-AC-WAL005b: the recipient identity is confirmed before the amount step. AC-WAL005c: limits are enforced
-server-side by tier. AC-WAL005d: transfers are impossible while the gate is closed, by API as well as UI.
+**16. Acceptance criteria.** AC-WAL005a: all R1 action endpoints reject requests while gated. AC-WAL005b:
+fees and limits are server-derived after approval. AC-WAL005c: every action is idempotent and auditable.
+AC-WAL005d: no Wallet action is shown in R1.
 
-**17. Test evidence.** Concurrency: simultaneous transfers from one wallet. Integration: forced failure
-mid-transaction leaves no partial state. Security: impersonation/misdirection scenario. Status: **NOT RUN**,
-gate closed.
+**17. Test evidence.** R1 tests assert all money-movement actions are unavailable. Limit, fee, biller,
+concurrency, idempotency and reversal tests remain NOT RUN while the gate is closed.
 
 ---
 
-## WAL-006 — Statements, reconciliation and export
+## WAL-006 — Payment status, reversals, failed/pending states, reconciliation, fraud checks, disputes and support cases
 
-**Disposition:** **GATED** (the export capability is gated with the money movement it describes; the schema is
-CORE-adjacent and specified here)
+**Disposition:** **GATED** under DEC-046. Wallet payment status and exception handling are not user-enabled in R1.
 
-**Gate statement.** A statement is only meaningful when there is money movement. It becomes available with
-WAL-002/003/005 and requires a reconciliation process agreed with finance (PAY-002) plus a data-retention and
-export format decision (CMP-002, CMP-009). Evidence: reconciliation procedure, export format specification,
-retention period approved.
+**1. Problem and value.** Future value: give users and support staff accurate status and safe resolution for
+Wallet transactions, including provider failures, reversals, disputes and fraud holds.
 
-**1. Problem and value.** Value when enabled: a seller or business can reconcile FYNX activity against their
-own books; finance can prove the platform's totals.
+**2. Personas and permissions.** Wallet owner sees only their own status and case updates. Support and finance
+roles receive narrowly scoped, audited access; no staff role can move customer funds.
 
-**2. Personas and permissions.** Wallet owner for their own statement; business roles for business
-statements; finance for platform-level reconciliation.
+**3. Entry points and placement.** Future status appears in Wallet transaction detail ME-010/receipt ME-011.
+Support cases use the general support/report routes only after the Wallet capability is approved. No Wallet
+entry or status screen is shown in R1.
 
-**3. Entry points and placement.** Wallet → Statements; Seller Centre → Earnings → Export; admin
-reconciliation (ADM-003).
+**4. Primary journey (after gate opens).** A provider or ledger event updates transaction state → server
+validates and reconciles it → user sees the status and any required next step → a dispute/support case is
+created where appropriate.
 
-**4. Primary journey.** Choose period → preview totals → export → receive a file with every entry, its
-reference and running balance → totals match the wallet.
+**5. Alternate and connected journeys.** Pending provider result; failed transaction; reversal; suspected fraud;
+dispute opened; evidence requested; reconciliation mismatch; support escalation.
 
-**5. Alternate and connected journeys.** A period with no activity produces an empty statement, not an error;
-a corrected entry appears with its compensating pair; a large export is generated asynchronously and
-delivered as a link.
+**6. Sections, controls and actions.** Future transaction status, reversal reference, dispute state, support
+case link and safe next-step guidance. No Wallet-specific status or dispute controls are rendered in R1.
 
-**6. Sections, controls and actions.** Period selector, totals summary, line-item table, export format
-choice, download/expiry.
+**7. States.** R1 state is GATED and hidden. Future states include pending, failed, reversed, disputed,
+held for review, reconciliation exception and resolved.
 
-**7. States.** Standard eight; plus *generating* (async), *expired link*, *empty period*.
+**8. Client state vs server authority.** Provider-signed events and the server ledger are authoritative.
+Client-side callbacks cannot mark payment complete, reverse a transaction or resolve a dispute.
 
-**8. Client state vs server authority.** Totals are computed server-side from the ledger and must reconcile to
-the wallet balance; the client never sums an exported file and presents it as authoritative.
+**9. API contracts (proposed, not active).** Future payment-status, reversal, dispute and reconciliation
+contracts remain disabled in R1; all state transitions are server-controlled and audited.
 
-**9. API contracts (proposed, gated).**
-`POST /v1/statements` → `{from, to, format}` → `202 {statementId, state}`
-`GET /v1/statements/{id}` → `200 {state, downloadUrl?, expiresAt, totals}`
+**10. Data entities.** WalletPaymentStatus, Reversal, FraudDecision, DisputeCase, SupportCase and
+ReconciliationException are design entities only.
 
-**10. Data entities.** `Statement` (id, walletId, from, to, format, state, totals, generatedAt, expiresAt),
-`StatementLine` (statementId, ledgerEntryId, description, amount, balanceAfter).
+**11. Auth, authorization, privacy, consent.** Financial status is owner-scoped. Fraud and dispute evidence
+is restricted to authorised reviewers and retained under CMP-002.
 
-**11. Auth, authorization, privacy, consent.** Download links are short-lived, authenticated and scoped to one
-statement. Statements contain personal financial data and follow CMP-002 retention.
+**12. Notifications, deep links, analytics, audit, moderation.** Pending, failed, reversed and dispute
+notifications are sent only after the gate opens. Every state transition and privileged read is audited.
 
-**12. Notifications, deep links, analytics, audit, moderation.** Notification when a statement is ready.
-Audit: `statement.generated`, `statement.downloaded`. Analytics: export usage.
+**13. Idempotency, concurrency, abuse, recovery.** Provider event deduplication, reconciliation replay,
+fraud velocity controls and compensating entries prevent duplicate or unauthorised changes.
 
-**13. Idempotency, concurrency, abuse, recovery.** Generation is idempotent per (wallet, period, format) within
-a window; a failed generation retries without duplicating a notification. Abuse: bulk export rate limits.
+**14. Dependencies and providers.** WAL-003, WAL-004, WAL-005, PAY-002, CMP-002, CMP-003, CMP-005,
+SAF-001, SAF-003, ADM-003.
 
-**14. Dependencies and providers.** WAL-004, WAL-002, WAL-003, WAL-005, PAY-002, CMP-002, CMP-009, ADM-003.
+**15. Disposition.** **GATED** — payment status, reversals, reconciliation, fraud, disputes and Wallet
+support cases remain unavailable in R1.
 
-**15. Disposition.** GATED.
+**16. Acceptance criteria.** AC-WAL006a: no Wallet status or dispute screen is exposed in R1. AC-WAL006b:
+client events cannot change payment state. AC-WAL006c: provider events are deduplicated and reconciled
+after approval. AC-WAL006d: privileged evidence access is scoped and audited.
 
-**16. Acceptance criteria (when enabled).** AC-WAL006a: statement totals reconcile exactly to the wallet
-balance for the period. AC-WAL006b: download links expire and are authenticated. AC-WAL006c: an empty period
-produces an empty statement, not an error.
-
-**17. Test evidence.** Unit: totals reconciliation. Integration: async generation and expiry. Status:
-**NOT RUN**, gate closed.
+**17. Test evidence.** R1 tests assert Wallet status and dispute capabilities are unavailable. Provider
+event, reversal, fraud, dispute, reconciliation and support-case tests remain NOT RUN while the gate is closed.
 
 ---
 
