@@ -54,7 +54,7 @@ beforeAll(async () => {
   unitOfWork = app.get(UnitOfWork);
 
   const report = await database.migrate();
-  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(2);
+  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(3);
 });
 
 afterAll(async () => {
@@ -62,7 +62,106 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await database.query('TRUNCATE outbox_messages, idempotency_keys, processed_events');
+  await database.query('TRUNCATE identity_audit_events, identity_sessions, identity_users, outbox_messages, idempotency_keys, processed_events');
+});
+
+
+describe('identity and server-side sessions', () => {
+  const credentials = { email: 'member@example.test', password: 'correct horse battery' };
+
+  it('registers a least-privilege member and never returns the password hash', async () => {
+    const response = await request(http)
+      .post('/api/v1/identity/register')
+      .send({ ...credentials, role: 'admin', permissions: ['*'] })
+      .expect(201);
+
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.body.data.user).toMatchObject({
+      email: 'member@example.test',
+      role: 'member',
+    });
+    expect(response.body.data.user.id).toBeTruthy();
+    expect(response.body.data.accessToken).toMatch(/^[A-Za-z0-9_-]{40,64}$/);
+    expect(response.body.data).not.toHaveProperty('passwordHash');
+
+    const stored = await database.query<{ password_hash: string; token_hash: string }>(
+      `SELECT u.password_hash, s.token_hash
+         FROM identity_users u
+         JOIN identity_sessions s ON s.user_id = u.id
+        WHERE u.email_normalized = $1`,
+      [credentials.email],
+    );
+    expect(stored.rows).toHaveLength(1);
+    expect(stored.rows[0]?.password_hash).not.toBe(credentials.password);
+    expect(stored.rows[0]?.password_hash).toMatch(/^scrypt\$/);
+    expect(stored.rows[0]?.token_hash).not.toBe(response.body.data.accessToken);
+    expect(await countRows('identity_audit_events')).toBe(1);
+  });
+
+  it('rejects duplicate registration without creating a second identity', async () => {
+    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
+    const duplicate = await request(http)
+      .post('/api/v1/identity/register')
+      .send({ email: credentials.email.toUpperCase(), password: credentials.password })
+      .expect(409);
+    expect(duplicate.body.error.code).toBe('CONFLICT');
+    expect(await countRows('identity_users')).toBe(1);
+    expect(await countRows('identity_sessions')).toBe(1);
+  });
+
+  it('logs in, reads the authenticated identity, then revokes that session on logout', async () => {
+    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
+    const login = await request(http).post('/api/v1/identity/login').send(credentials).expect(201);
+    expect(login.headers['cache-control']).toBe('no-store');
+    const token = login.body.data.accessToken as string;
+    expect(token).toMatch(/^[A-Za-z0-9_-]{40,64}$/);
+
+    const me = await request(http)
+      .get('/api/v1/identity/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(me.headers['cache-control']).toBe('no-store');
+    expect(me.body.data.user.email).toBe(credentials.email);
+    expect(me.body.data.user.role).toBe('member');
+
+    await request(http)
+      .post('/api/v1/identity/logout')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(201);
+
+    const rejected = await request(http)
+      .get('/api/v1/identity/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(401);
+    expect(rejected.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('returns one generic authentication failure for unknown accounts and wrong passwords', async () => {
+    const unknown = await request(http)
+      .post('/api/v1/identity/login')
+      .send({ email: 'unknown@example.test', password: credentials.password })
+      .expect(401);
+    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
+    const wrong = await request(http)
+      .post('/api/v1/identity/login')
+      .send({ email: credentials.email, password: 'wrong password here' })
+      .expect(401);
+    expect(unknown.body.error.message).toBe(wrong.body.error.message);
+  });
+
+  it('rejects expired sessions even when their token digest exists', async () => {
+    const registered = await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
+    const token = registered.body.data.accessToken as string;
+    const { hashSessionToken } = await import('../../src/modules/identity/credentials');
+    await database.query(
+      'UPDATE identity_sessions SET created_at = now() - interval \'2 minutes\', expires_at = now() - interval \'1 minute\' WHERE token_hash = $1',
+      [hashSessionToken(token)],
+    );
+    await request(http)
+      .get('/api/v1/identity/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(401);
+  });
 });
 
 describe('health contract', () => {

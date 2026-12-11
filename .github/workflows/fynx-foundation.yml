@@ -324,6 +324,35 @@ jobs:
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
 
+      - name: Ensure Gradle can resolve React Native's Foojay toolchain plugin
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$plugin_settings"
+          if ! grep -q 'gradlePluginPortal()' "$plugin_settings"; then
+            python3 - "$plugin_settings" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          marker = "pluginManagement {"
+          start = source.find(marker)
+          if start < 0:
+              raise SystemExit(f"Missing pluginManagement block in {path}")
+          repositories = source.find("repositories {", start)
+          if repositories < 0:
+              raise SystemExit(f"Missing pluginManagement repositories block in {path}")
+          insertion = repositories + len("repositories {")
+          source = source[:insertion] + "\n        gradlePluginPortal()" + source[insertion:]
+          path.write_text(source, encoding="utf-8")
+          PY
+          fi
+          grep -q 'gradlePluginPortal()' "$plugin_settings"
+          echo "Gradle Plugin Portal enabled for React Native's Foojay resolver."
+
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
         run: npx expo prebuild --platform android --no-install --clean
@@ -452,6 +481,35 @@ jobs:
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
 
+      - name: Ensure Gradle can resolve React Native's Foojay toolchain plugin
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$plugin_settings"
+          if ! grep -q 'gradlePluginPortal()' "$plugin_settings"; then
+            python3 - "$plugin_settings" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          marker = "pluginManagement {"
+          start = source.find(marker)
+          if start < 0:
+              raise SystemExit(f"Missing pluginManagement block in {path}")
+          repositories = source.find("repositories {", start)
+          if repositories < 0:
+              raise SystemExit(f"Missing pluginManagement repositories block in {path}")
+          insertion = repositories + len("repositories {")
+          source = source[:insertion] + "\n        gradlePluginPortal()" + source[insertion:]
+          path.write_text(source, encoding="utf-8")
+          PY
+          fi
+          grep -q 'gradlePluginPortal()' "$plugin_settings"
+          echo "Gradle Plugin Portal enabled for React Native's Foojay resolver."
+
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
         run: npx expo prebuild --platform android --no-install --clean
@@ -468,17 +526,26 @@ jobs:
           image="system-images;android-34;google_apis;x86_64"
 
           "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
+          adb_bin="$sdk/platform-tools/adb"
+          if [ ! -x "$adb_bin" ]; then
+            echo "::error::Android platform-tools installed without an executable adb at $adb_bin"
+            find "$sdk" -type f -name adb -print 2>/dev/null | head -10
+            exit 1
+          fi
+          # GitHub Actions gives each step a fresh shell. Persist platform-tools
+          # for the later install/launch step, and use the resolved binary here.
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
+          "$adb_bin" wait-for-device
 
           for attempt in $(seq 1 120); do
-            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
-              adb shell input keyevent 82 > /dev/null 2>&1 || true
+              "$adb_bin" shell input keyevent 82 > /dev/null 2>&1 || true
               exit 0
             fi
             sleep 5
@@ -603,8 +670,11 @@ jobs:
         run: |
           set -o pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
+          # CocoaPods adds many dependency schemes (for example "boost").
+          # Building the first listed scheme can succeed while producing no FYNX.app.
+          # Select the actual application scheme explicitly and fail if it is absent.
           scheme=$(xcodebuild -list -workspace "$workspace" -json \
-            | python3 -c "import json,sys; print(json.load(sys.stdin)['workspace']['schemes'][0])")
+            | python3 -c "import json,sys; schemes=json.load(sys.stdin)['workspace']['schemes']; assert 'FYNX' in schemes, f'FYNX app scheme missing; found: {schemes}'; print('FYNX')")
           echo "workspace=$workspace scheme=$scheme"
           if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
