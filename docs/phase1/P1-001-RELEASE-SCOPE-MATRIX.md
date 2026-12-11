@@ -258,7 +258,7 @@ an unfinished feature.
 ## 9. What this document does not decide
 
 - The launch market and currency (recommendation in
-  `P1-001-MARKET-AND-CURRENCY-DECISION-RECORD.md`; decision is the Project Owner's).
+  `P1-001-MARKET-AND-CURRENCY-DECISION.md`; decision is the Project Owner's).
 - Fee policy, escrow model or provider selection for the gated cluster.
 - Final language rollout order within R1.
 - Workstream ownership assignment for each feature (accountable *role* is recorded;
@@ -267,16 +267,7 @@ an unfinished feature.
 
 ---
 
-## 10. Review request
+## 10. Approval and change control
 
-Project Lead is asked to confirm:
+**Owner approval recorded:** The 81-ID matrix and 18+ initial public-release recommendation were approved on 2026-12-11 under DEC-046. P1-001 is complete. Subsequent changes require a new Project Owner decision-log amendment. Legal, provider, store and operational gates remain separate and are not waived by this matrix.
 
-1. The 63 CORE / 14 GATED / 3 LATER / one split CORE-LATER (AI-005), and specifically that **R1 ships with commerce
-   disabled** (§4.2).
-2. That no register ID should move between CORE and LATER before P1-002 begins, since
-   P1-002's volume depends on this matrix.
-3. Resolution of gaps G-01 to G-05 in `docs/phase1/README.md` §5, particularly the
-   missing canonical Phase 1 plan document (G-02).
-
-Project Owner decisions required are listed in
-`P1-001-OPEN-OWNER-DECISION-REGISTER.md`; none block P1-002 from proceeding.
