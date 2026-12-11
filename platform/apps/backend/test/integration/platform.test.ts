@@ -75,6 +75,7 @@ describe('identity and server-side sessions', () => {
       .send({ ...credentials, role: 'admin', permissions: ['*'] })
       .expect(201);
 
+    expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body.data.user).toMatchObject({
       email: 'member@example.test',
       role: 'member',
@@ -111,6 +112,7 @@ describe('identity and server-side sessions', () => {
   it('logs in, reads the authenticated identity, then revokes that session on logout', async () => {
     await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
     const login = await request(http).post('/api/v1/identity/login').send(credentials).expect(201);
+    expect(login.headers['cache-control']).toBe('no-store');
     const token = login.body.data.accessToken as string;
     expect(token).toMatch(/^[A-Za-z0-9_-]{40,64}$/);
 
@@ -118,6 +120,7 @@ describe('identity and server-side sessions', () => {
       .get('/api/v1/identity/me')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
+    expect(me.headers['cache-control']).toBe('no-store');
     expect(me.body.data.user.email).toBe(credentials.email);
     expect(me.body.data.user.role).toBe('member');
 
