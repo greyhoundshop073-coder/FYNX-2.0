@@ -55,6 +55,7 @@ jobs:
               "docs/FYNX_FEATURE_REGISTER.md",
               "docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md",
               "docs/FYNX_DESIGN_SYSTEM.md",
+              "docs/FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md",
               "docs/FYNX_ARCHITECTURE_DECISIONS.md",
               "docs/FYNX_DECISION_LOG.md",
               "docs/FYNX_ROADMAP.md",
@@ -123,6 +124,32 @@ jobs:
                   failures.append("Legacy roadmap/acceptance document must point to the canonical roadmap.")
               if "DEC-029" not in contents["docs/FYNX_DECISION_LOG.md"]:
                   failures.append("Decision log is missing the proposed phase-governance DEC-029.")
+
+              # The screen specification is a single canonical Phase 1 document.
+              screen_spec = contents["docs/FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md"]
+              if "Canonical Phase 1 screen, visual and interaction specification" not in screen_spec:
+                  failures.append("Screen specification does not identify itself as the canonical current document.")
+              if "VIS-01–VIS-20" not in screen_spec or "Document lifecycle and supersession" not in screen_spec:
+                  failures.append("Canonical screen specification is missing its complete visual index or document lifecycle policy.")
+              for name in [
+                  "docs/FYNX_2.0_MASTER_SPECIFICATION.md",
+                  "docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md",
+                  "docs/FYNX_DESIGN_SYSTEM.md",
+                  "FYNX_READ_FIRST.md",
+              ]:
+                  if "FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md" not in contents[name]:
+                      failures.append(f"Canonical screen-spec pointer is missing from {name}.")
+
+              # Keep the Nigeria-first market decision and gated provider boundary visible.
+              decision_log = contents["docs/FYNX_DECISION_LOG.md"]
+              for required_text in [
+                  "Nigeria first; NGN initial currency",
+                  "Paystack is the preferred first Nigeria payment integration candidate",
+                  "24 hours after buyer-confirmed receipt",
+                  "Later / gated product direction",
+              ]:
+                  if required_text not in decision_log:
+                      failures.append(f"Decision log is missing current Phase 1 direction: {required_text}")
 
           if failures:
               print("FYNX foundation/phase-governance validation failed:")
