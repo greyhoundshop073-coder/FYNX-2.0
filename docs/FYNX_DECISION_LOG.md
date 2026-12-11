@@ -17,7 +17,7 @@
 | DEC-013 | Infrastructure | Railway API/workers; Neon PostgreSQL; R2 media; GitHub source/CI | Proposed |
 | DEC-014 | Launch market | Nigeria first; NGN initial currency; architecture remains multi-market ready | Agreed — 2026-12-11 Project Owner direction |
 | DEC-015 | AI Studio | Photo editing, image/video generation and creative scope | Open |
-| DEC-016 | Calls | Voice/video call release placement | Open |
+| DEC-016 | Calls | Legacy duplicate call-release question; use DEC-037 as the single canonical conventional-calls decision | Superseded by DEC-037 |
 | DEC-017 | Payment provider | Paystack is the preferred first Nigeria payment integration candidate, subject to FYNX account eligibility, current provider terms and written approval for the exact marketplace flow. Split settlement is not escrow or protected custody. | Preferred candidate — live payment/settlement gated |
 | DEC-018 | Compliance baseline | Adopt a living compliance register covering app stores, payment providers, privacy/regulation, AI, APIs/SDKs, IP, marketplace, safety and operations | Agreed |
 | DEC-019 | Store billing | Separate digital in-app purchases from physical Marketplace payments; classify every SKU by storefront | Agreed |
@@ -41,7 +41,7 @@
 | DEC-035 | Demo personas | Treat Amara Nwachukwu as the signed-in buyer and Amina Bello/Amina's Atelier as the seller/creator unless the Project Owner chooses a different fixture model; they need not be the same person. | Recommended |
 | DEC-036 | Marketplace fee | Seller-paid platform service fee, disclosed before seller activation and deducted from seller proceeds under an approved settlement model. No percentage is fixed; rate, category rules, tax, provider fee bearer and refund treatment require a separate financial model and approval. | Product direction selected; commercial rate/activation gated |
 | DEC-037 | Conventional calls | Later/gated capability. Voice notes and media messages remain distinct core messaging capabilities. Do not expose active call controls until service, consent, permissions, abuse handling, reliability, privacy and operating cost are approved. | Later / gated product direction |
-| DEC-038 | Marketplace advertising | Advertising Centre, targeting, budget charging, billing classification and campaign analytics require separate commercial, store-policy and provider approval; do not treat them as core checkout prerequisites. | Open |
+| DEC-038 | Marketplace advertising | Later/gated; initial planned sponsored product/shop placements are clearly labelled in Discover and Marketplace. No ads in private chats, Groups/Communities discussions, Orders/Shop Chats, checkout or payment confirmation. Home placements and campaign charging/targeting require separate approval. | Later / gated product direction |
 
 
 | DEC-039 | Owner Admin | Add a private Owner Admin console for the Project Owner, distinct from Me/Profile, Seller Centre and delegated staff Admin. It has platform-wide oversight and owner-level authority with least-privilege staff roles, strong authentication, step-up confirmation and audit logs; financial actions remain legally/provider gated. | Agreed |
