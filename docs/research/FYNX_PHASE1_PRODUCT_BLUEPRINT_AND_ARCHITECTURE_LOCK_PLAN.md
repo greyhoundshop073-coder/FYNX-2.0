@@ -64,7 +64,7 @@ Phase 0 findings are inputs, not automatic approvals. POC code is evidence and r
 
 ### FYNX-P1-001 — Final product scope and release matrix
 
-**Status:** IN_REVIEW — all P1-001 preparation deliverables are recorded: the 81-ID release matrix (81/81 IDs exactly once), persona/role model, launch-market/currency baseline, age recommendation, dependency map, role-based operational ownership and initial risk register. Release dispositions and the 18+ age recommendation remain proposals pending the Project Owner's explicit acceptance or amendment.
+**Status:** ACCEPTED — Project Owner approved the proposed 81-ID release matrix and 18+ initial public-release recommendation on 2026-12-11. The matrix is the Phase 1 planning baseline; age eligibility remains subject to applicable law, platform rules and qualified legal review.
 
 **Purpose:** turn the complete product inventory into an explicit release plan without losing agreed features.
 
@@ -416,7 +416,7 @@ Any scope, navigation, visual, architecture, data, security or compliance change
 
 ---
 
-**Planning status:** Active Phase 1 execution guide under DEC-040. P1-001 is IN_REVIEW. Phase 0 is closed; Phase 2 production implementation remains unauthorized until P1-001–P1-008 pass and the Project Owner grants separate authorization.
+**Planning status:** Active Phase 1 execution guide under DEC-040. P1-001 is COMPLETE; P1-002 through P1-007 are the remaining grouped blueprint deliverables. Phase 0 is closed; Phase 2 production implementation remains unauthorized until P1-001–P1-008 pass and the Project Owner grants separate authorization.
 
 
 ---
@@ -779,7 +779,7 @@ The following eight areas were checked against the existing Feature Register, Ma
 
 ## 13. Project Lead recommended Release 1 disposition — for Project Owner review
 
-**Status: PROPOSED, NOT APPROVED.** This recommendation is prepared to make release scope concrete and prevent developers from guessing. Coverage check: all 81 current Feature Register IDs are mapped exactly once. The proposed distribution is 63 CORE, 14 GATED, 3 LATER and 1 split CORE/LATER row (AI-005). No item is marked EXCLUDED without a separate Project Owner decision; Money Planner remains excluded under DEC-004. It is not an implementation authorization, provider approval, legal conclusion or substitute for the Project Owner's P1-001 gate. The Feature Register remains the canonical feature-ID inventory; this table is the release-disposition view and must be updated in place when approved.
+**Status: APPROVED BY PROJECT OWNER — 2026-12-11.** This is the accepted Release 1 planning baseline; later changes require an explicit Decision Log amendment. Coverage check: all 81 current Feature Register IDs are mapped exactly once. The proposed distribution is 63 CORE, 14 GATED, 3 LATER and 1 split CORE/LATER row (AI-005). No item is marked EXCLUDED without a separate Project Owner decision; Money Planner remains excluded under DEC-004. It is not an implementation authorization, provider approval, legal conclusion or substitute for the Project Owner's P1-001 gate. The Feature Register remains the canonical feature-ID inventory; this table is the release-disposition view and must be updated in place when approved.
 
 **Disposition meanings**
 - **CORE:** required for a coherent first public product release, subject to its own complete requirements, security, QA and operational gates.
@@ -873,7 +873,7 @@ The following eight areas were checked against the existing Feature Register, Ma
 | CMP-009 | Accessibility | WCAG/platform accessibility targets, audits and assistive-technology regression | **CORE** | Accessibility targets and assistive-technology regression are release requirements. |
 | CMP-010 | IP & licensing | Copyright complaints, counter-notices, media/music licences and asset provenance | **CORE** | Copyright/IP complaints, music/media licensing and asset provenance controls are required for UGC/media release. |
 
-**Coverage check:** 81 of 81 current Feature Register IDs are mapped exactly once. The matrix is a Project Lead recommendation pending Project Owner review. All supporting P1-001 artifacts (persona/role matrix, Nigeria/NGN baseline, age recommendation, dependency map, operational ownership and risk/gate register) are complete; P1-001 is IN_REVIEW pending the Project Owner's acceptance or amendment.
+**Coverage check:** 81 of 81 current Feature Register IDs are mapped exactly once. The matrix was accepted by the Project Owner on 2026-12-11 and is the current Phase 1 release-planning baseline. All supporting P1-001 artifacts (persona/role matrix, Nigeria/NGN baseline, age recommendation, dependency map, operational ownership and risk/gate register) are complete; P1-001 is IN_REVIEW pending the Project Owner's acceptance or amendment.
 
 ## 14. P1-001 persona, permission and release-dependency baseline — 2026-12-11
 
@@ -941,7 +941,7 @@ Reasoning and limits:
 | Advertising (MKT-011) | Approved ad policy, consent/targeting controls, seller/advertiser verification, billing and review operations | Sponsored Discover/Marketplace placements | LATER / GATED under DEC-038; no ads in private chat, Groups/Communities, Orders/Shop Chats, checkout or payment confirmation. |
 | Conventional calls (MSG-003) | Realtime media service, consent/permissions, abuse handling, reliability, support and cost model | Voice/video calls | LATER / GATED under DEC-037; voice notes remain separate. |
 
-**P1-001 completion status:** this section supplies the proposed persona/role model, recommended age position and dependency map. The operational ownership and risk records are now complete in Section 15. P1-001 is IN_REVIEW pending the Project Owner's acceptance or amendment of the release matrix, age recommendation and proposed operating-risk assumptions. P1-002 through P1-007 must expand the referenced contracts without changing these approved boundaries silently.
+**P1-001 completion status:** this section supplies the proposed persona/role model, recommended age position and dependency map. The operational ownership and risk records are now complete in Section 15. P1-001 is COMPLETE following Project Owner acceptance of the release matrix and 18+ recommendation on 2026-12-11. P1-002 through P1-007 must expand the referenced contracts without changing these approved boundaries silently.
 
 ## 15. P1-001 operational ownership and release-risk register — 2026-12-11
 

@@ -1,5 +1,5 @@
 # FYNX 2.0 — Master Product Specification
-Version 0.4 · Updated 2026-12-11 · Owner-approved cross-domain product direction recorded for Phase 1 expansion · P1-001 release matrix IN_REVIEW · Phase 2 implementation not authorized.
+Version 0.5 · Updated 2026-12-11 · P1-001 release matrix and 18+ initial age recommendation accepted by Project Owner (DEC-042) · Phase 1 blueprint expansion continues · Phase 2 implementation not authorized.
 
 ## Product purpose
 FYNX is a connected platform where people connect socially, communicate privately, discover people/content/products, create and publish, buy and sell through a trusted marketplace, use a secure wallet and access useful AI assistance.
@@ -35,7 +35,7 @@ The Project Owner approved the following product directions for Phase 1 blueprin
 - **Optional contact and appearance features:** contact sync is opt-in, purpose-specific and consent-based. Chat backgrounds remain user-controlled and must not harm readability, accessibility or performance.
 - **Media distinctions:** optional seller listing video is canonical product media that may appear in Discover and the product gallery. It is distinct from Status video, ordinary creator/Reels video and conventional voice/video calls.
 
-Detailed requirements and handoffs are in [the Phase 1 Product Blueprint and Architecture Lock Plan](research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md), especially Sections 12–15. P1-002 through P1-007 must expand these requirements into feature, route, screen, architecture, security and test contracts without creating duplicate modules or IDs. The 81-ID release matrix remains IN_REVIEW until Project Owner acceptance.
+Detailed requirements and handoffs are in [the Phase 1 Product Blueprint and Architecture Lock Plan](research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md), especially Sections 12–15. P1-002 through P1-007 must expand these requirements into feature, route, screen, architecture, security and test contracts without creating duplicate modules or IDs. The 81-ID release matrix was accepted by the Project Owner on 2026-12-11 under DEC-042 and is the current Phase 1 planning baseline.
 
 - **Identity:** registration, sign-in, recovery, sessions, personal/business profiles, privacy, verification, security and deletion.
 - **Social:** feed, posts, photos/video, comments, reactions, follows, shares, saves, stories, groups and discovery.

@@ -1,5 +1,5 @@
 # FYNX 2.0 — Initial Feature Register
-Status: canonical feature-ID inventory. The Status column records planning maturity only; it is not a CORE/GATED/LATER/EXCLUDED release decision and does not prove implementation. The P1-001 release matrix in `docs/research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md` covers all 81 IDs exactly once (63 CORE, 14 GATED, 3 LATER, 1 split CORE/LATER) and is IN_REVIEW pending Project Owner acceptance. V means mentioned in old repository documentation, not runtime verified.
+Status: canonical feature-ID inventory. The Status column records planning maturity only; it is not a CORE/GATED/LATER/EXCLUDED release decision and does not prove implementation. The P1-001 release matrix in `docs/research/FYNX_PHASE1_PRODUCT_BLUEPRINT_AND_ARCHITECTURE_LOCK_PLAN.md` covers all 81 IDs exactly once (63 CORE, 14 GATED, 3 LATER, 1 split CORE/LATER) and was accepted by the Project Owner on 2026-12-11 under DEC-042. V means mentioned in old repository documentation, not runtime verified.
 
 | ID | Domain | Feature groups | Status |
 |---|---|---|---|
