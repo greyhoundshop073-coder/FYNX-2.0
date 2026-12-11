@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { EnvService } from './platform/env';
@@ -29,7 +30,7 @@ async function bootstrap(): Promise<void> {
   const dispatcher = new OutboxDispatcher({
     outbox,
     handlers: buildHandlers(app),
-    workerId: env.workerId,
+    workerId: `${env.workerId}-${randomUUID()}`,
     batchSize: env.outboxBatchSize,
     maxAttempts: env.outboxMaxAttempts,
     lockSeconds: env.outboxLockSeconds,

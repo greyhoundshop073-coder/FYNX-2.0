@@ -12,6 +12,7 @@ export interface DispatchReport {
 export interface OutboxDispatcherOptions {
   outbox: OutboxService;
   handlers: ReadonlyMap<string, OutboxHandler>;
+  /** Unique per running process; never reuse a static worker id across replicas. */
   workerId: string;
   batchSize: number;
   maxAttempts: number;
@@ -22,6 +23,10 @@ export interface OutboxDispatcherOptions {
 
 function delay(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise<void>((resolve) => {
+    if (signal.aborted) {
+      resolve();
+      return;
+    }
     const finish = (): void => {
       clearTimeout(timer);
       signal.removeEventListener('abort', finish);
@@ -33,8 +38,9 @@ function delay(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * Worker loop. Delivery is at-least-once by design; handlers must therefore be
- * idempotent (see the processed_events consumer in handlers/index.ts).
+ * Worker loop. Delivery remains at-least-once, so handlers must be idempotent.
+ * The batch lease is extended while handlers run; final acknowledgements are
+ * conditional on the same process still owning the message.
  */
 export class OutboxDispatcher {
   private readonly logger: Pick<Logger, 'log' | 'warn' | 'error'>;
@@ -46,30 +52,80 @@ export class OutboxDispatcher {
   async runOnce(): Promise<DispatchReport> {
     const { outbox, handlers, workerId, batchSize, maxAttempts, lockSeconds } = this.options;
     const claimed = await outbox.claimBatch({ workerId, limit: batchSize, lockSeconds });
+    if (claimed.length === 0) return { claimed: 0, delivered: 0, failed: 0 };
+
     let delivered = 0;
     let failed = 0;
+    let renewalInFlight = false;
+    const renewalIntervalMs = Math.max(250, Math.floor((lockSeconds * 1000) / 3));
+    const heartbeat = setInterval(() => {
+      if (renewalInFlight) return;
+      renewalInFlight = true;
+      void outbox.extendLocks(workerId)
+        .catch((error: unknown) => {
+          this.logger.error(
+            `Outbox lease renewal failed for worker ${workerId}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        })
+        .finally(() => {
+          renewalInFlight = false;
+        });
+    }, renewalIntervalMs);
+    heartbeat.unref?.();
 
-    for (const record of claimed) {
-      const handler = handlers.get(record.topic);
-      if (handler === undefined) {
-        // An unhandled topic is a deployment/configuration defect, not a
-        // transient failure: retrying forever would hide it.
-        await outbox.markFailed(record.id, `No handler registered for topic "${record.topic}"`, 1);
-        failed += 1;
-        this.logger.error(`Outbox message ${record.id} has no handler for topic ${record.topic}`);
-        continue;
+    try {
+      for (const record of claimed) {
+        const handler = handlers.get(record.topic);
+        if (handler === undefined) {
+          const dead = await outbox.markFailed(
+            record.id,
+            `No handler registered for topic "${record.topic}"`,
+            1,
+            workerId,
+          );
+          if (dead === null) {
+            this.logger.warn(`Outbox message ${record.id} lost its lease before dead-letter acknowledgement`);
+          } else {
+            failed += 1;
+            this.logger.error(`Outbox message ${record.id} has no handler for topic ${record.topic}`);
+          }
+          continue;
+        }
+
+        try {
+          await handler(record);
+          const acknowledged = await outbox.markDelivered(record.id, workerId);
+          if (acknowledged) {
+            delivered += 1;
+          } else {
+            failed += 1;
+            this.logger.warn(
+              `Outbox message ${record.id} completed after worker ${workerId} lost its lease; retry relies on consumer deduplication`,
+            );
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          const updated = await outbox.markFailed(record.id, message, maxAttempts, workerId);
+          if (updated === null) {
+            failed += 1;
+            this.logger.warn(`Outbox message ${record.id} failed after worker ${workerId} lost its lease`);
+          } else {
+            failed += 1;
+            this.logger.warn(
+              `Outbox message ${record.id} failed (attempt ${record.attempts}/${maxAttempts}, status ${updated.status}): ${message}`,
+            );
+          }
+        }
       }
-      try {
-        await handler(record);
-        await outbox.markDelivered(record.id);
-        delivered += 1;
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        const updated = await outbox.markFailed(record.id, message, maxAttempts);
-        failed += 1;
-        this.logger.warn(
-          `Outbox message ${record.id} failed (attempt ${record.attempts}/${maxAttempts}, status ${updated?.status ?? 'unknown'}): ${message}`,
-        );
+    } finally {
+      clearInterval(heartbeat);
+      if (renewalInFlight) {
+        // A final best-effort renewal is harmless if every row was already acked.
+        await outbox.extendLocks(workerId).catch((error: unknown) => {
+          this.logger.error(
+            `Final outbox lease renewal failed for worker ${workerId}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        });
       }
     }
 

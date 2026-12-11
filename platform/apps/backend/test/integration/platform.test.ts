@@ -255,7 +255,7 @@ describe('outbox claiming', () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
     expect(message).toBeDefined();
-    const failed = await outbox.markFailed(message!.id, 'transient', 5);
+    const failed = await outbox.markFailed(message!.id, 'transient', 5, 'worker-a');
     expect(failed?.status).toBe('pending');
     expect(failed?.attempts).toBe(1);
     expect(failed?.lastError).toBe('transient');
@@ -267,7 +267,7 @@ describe('outbox claiming', () => {
   it('dead-letters once the attempt budget is exhausted', async () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
-    const dead = await outbox.markFailed(message!.id, 'permanent', 1);
+    const dead = await outbox.markFailed(message!.id, 'permanent', 1, 'worker-a');
     expect(dead?.status).toBe('dead');
     expect(await outbox.claimBatch({ workerId: 'worker-b', limit: 5, lockSeconds: 60 })).toEqual([]);
   });
@@ -282,6 +282,53 @@ describe('outbox claiming', () => {
     expect(reclaimed).toHaveLength(1);
     expect(reclaimed[0]?.lockedBy).toBe('worker-alive');
     expect(reclaimed[0]?.attempts).toBe(2);
+  });
+});
+
+describe('outbox worker lease ownership', () => {
+  it('renews a long-running lease and prevents a second worker reclaiming it', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'slow handler' },
+        idempotencyKey: 'lease-renewal',
+      });
+    });
+
+    const [claimed] = await outbox.claimBatch({ workerId: 'worker-lease-a', limit: 1, lockSeconds: 1 });
+    expect(claimed).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+
+    expect(await outbox.extendLocks('worker-lease-a')).toBe(1);
+    await expect(
+      outbox.claimBatch({ workerId: 'worker-lease-b', limit: 1, lockSeconds: 1 }),
+    ).resolves.toEqual([]);
+    await expect(outbox.markDelivered(claimed!.id, 'worker-lease-a')).resolves.toBe(true);
+    await expect(outbox.markDelivered(claimed!.id, 'worker-lease-b')).resolves.toBe(false);
+  });
+
+  it('rejects a different worker attempting to acknowledge or fail a message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'owner check' },
+        idempotencyKey: 'lease-owner-check',
+      });
+    });
+
+    const [claimed] = await outbox.claimBatch({ workerId: 'worker-owner-a', limit: 1, lockSeconds: 60 });
+    expect(claimed).toBeDefined();
+
+    await expect(outbox.markDelivered(claimed!.id, 'worker-owner-b')).resolves.toBe(false);
+    await expect(outbox.markFailed(claimed!.id, 'wrong owner', 1, 'worker-owner-b')).resolves.toBeNull();
+    expect(await outbox.extendLocks('worker-owner-b')).toBe(0);
+
+    const current = await outbox.findById(claimed!.id);
+    expect(current).toMatchObject({ status: 'in_flight', lockedBy: 'worker-owner-a' });
+    await expect(outbox.markFailed(claimed!.id, 'owned failure', 5, 'worker-owner-a')).resolves.toMatchObject({
+      status: 'pending',
+      lockedBy: null,
+    });
   });
 });
 

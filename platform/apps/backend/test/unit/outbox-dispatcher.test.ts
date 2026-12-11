@@ -23,29 +23,36 @@ function record(overrides: Partial<OutboxRecord> = {}): OutboxRecord {
 interface FakeOutbox {
   outbox: OutboxService;
   claimed: OutboxRecord[][];
-  delivered: string[];
-  failed: { id: string; error: string; maxAttempts: number }[];
+  delivered: { id: string; workerId: string }[];
+  renewed: string[];
+  failed: { id: string; error: string; maxAttempts: number; workerId: string }[];
 }
 
 function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
   const claimed: OutboxRecord[][] = [];
-  const delivered: string[] = [];
-  const failed: { id: string; error: string; maxAttempts: number }[] = [];
+  const delivered: { id: string; workerId: string }[] = [];
+  const renewed: string[] = [];
+  const failed: { id: string; error: string; maxAttempts: number; workerId: string }[] = [];
   const outbox = {
     async claimBatch() {
       const next = batches.shift() ?? [];
       claimed.push(next);
       return next;
     },
-    async markDelivered(id: string) {
-      delivered.push(id);
+    async extendLocks(workerId: string) {
+      renewed.push(workerId);
+      return 1;
     },
-    async markFailed(id: string, error: string, maxAttempts: number) {
-      failed.push({ id, error, maxAttempts });
+    async markDelivered(id: string, workerId: string) {
+      delivered.push({ id, workerId });
+      return true;
+    },
+    async markFailed(id: string, error: string, maxAttempts: number, workerId: string) {
+      failed.push({ id, error, maxAttempts, workerId });
       return record({ id, status: 'pending' });
     },
   } as unknown as OutboxService;
-  return { outbox, claimed, delivered, failed };
+  return { outbox, claimed, delivered, failed, renewed };
 }
 
 const quietLogger = { log: () => undefined, warn: () => undefined, error: () => undefined };
@@ -65,7 +72,7 @@ describe('outbox dispatcher', () => {
     });
 
     await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
-    expect(fake.delivered).toEqual(['00000000-0000-4000-8000-000000000001']);
+    expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test' }]);
     expect(fake.failed).toEqual([]);
   });
 
@@ -91,9 +98,29 @@ describe('outbox dispatcher', () => {
 
     await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
     expect(fake.failed).toEqual([
-      { id: '00000000-0000-4000-8000-000000000001', error: 'downstream unavailable', maxAttempts: 5 },
+      { id: '00000000-0000-4000-8000-000000000001', error: 'downstream unavailable', maxAttempts: 5, workerId: 'worker-test' },
     ]);
     expect(fake.delivered).toEqual([]);
+  });
+
+  it('renews the batch lease while a slow handler is running', async () => {
+    const fake = fakeOutbox([[record()]]);
+    const dispatcher = new OutboxDispatcher({
+      outbox: fake.outbox,
+      handlers: new Map([
+        ['system.echo.requested', async () => new Promise<void>((resolve) => setTimeout(resolve, 450))],
+      ]),
+      workerId: 'worker-test',
+      batchSize: 10,
+      maxAttempts: 5,
+      lockSeconds: 1,
+      pollMs: 10,
+      logger: quietLogger,
+    });
+
+    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
+    expect(fake.renewed).toContain('worker-test');
+    expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test' }]);
   });
 
   it('dead-letters a topic with no registered handler instead of retrying forever', async () => {

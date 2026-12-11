@@ -137,17 +137,36 @@ export class OutboxService {
     return result.rows.map(toRecord);
   }
 
-  async markDelivered(id: string): Promise<void> {
-    await this.database.query(
+  /**
+   * Extend every active lease owned by this process. Worker IDs are unique per
+   * process instance, so a different replica cannot renew another worker's rows.
+   */
+  async extendLocks(workerId: string): Promise<number> {
+    const result = await this.database.query(
+      `UPDATE outbox_messages
+          SET locked_at = now()
+        WHERE status = 'in_flight'
+          AND locked_by = $1`,
+      [workerId],
+    );
+    return result.rowCount ?? 0;
+  }
+
+  /** Acknowledgements are accepted only while this exact worker owns the lease. */
+  async markDelivered(id: string, workerId: string): Promise<boolean> {
+    const result = await this.database.query(
       `UPDATE outbox_messages
           SET status = 'delivered',
               delivered_at = now(),
               locked_by = NULL,
               locked_at = NULL,
               last_error = NULL
-        WHERE id = $1`,
-      [id],
+        WHERE id = $1
+          AND status = 'in_flight'
+          AND locked_by = $2`,
+      [id, workerId],
     );
+    return result.rowCount === 1;
   }
 
   /**
@@ -155,7 +174,12 @@ export class OutboxService {
    * message becomes dead instead of looping forever: dead messages are visible
    * operator work, not a silent drop.
    */
-  async markFailed(id: string, error: string, maxAttempts: number): Promise<OutboxRecord | null> {
+  async markFailed(
+    id: string,
+    error: string,
+    maxAttempts: number,
+    workerId: string,
+  ): Promise<OutboxRecord | null> {
     const result = await this.database.query<OutboxRow>(
       `UPDATE outbox_messages
           SET status = CASE WHEN attempts >= $2 THEN 'dead' ELSE 'pending' END,
@@ -167,8 +191,10 @@ export class OutboxService {
                 ELSE now() + make_interval(secs => LEAST(power(2, attempts)::int, 60))
               END
         WHERE id = $1
+          AND status = 'in_flight'
+          AND locked_by = $4
         RETURNING ${SELECT_COLUMNS}`,
-      [id, maxAttempts, error.slice(0, 2000)],
+      [id, maxAttempts, error.slice(0, 2000), workerId],
     );
     const row = result.rows[0];
     return row === undefined ? null : toRecord(row);
