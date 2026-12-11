@@ -84,7 +84,7 @@ Keep separate state machines for order, payment/provider, protected funds/custod
 
 Core invariants: no payout during active dispute/conflicting refund; no successful refund and payout for same order; no duplicate payment/refund/payout; mobile callbacks are not authoritative; verify provider signature/reference/amount/currency/order ownership; reconcile delayed/out-of-order events idempotently; use transactional state changes; never trust client totals or identities; expire/release inventory reservations safely; seller cannot manufacture buyer receipt; scope evidence and explicit admin roles; audit every financial transition.
 
-Protected-funds or escrow must not launch until legal counsel and the selected licensed provider confirm the custody, settlement, refund and payout structure for the launch jurisdiction. Old Paystack references are historical architecture evidence only, not a final provider decision.
+Paystack is the preferred first Nigeria payment-integration candidate under DEC-017, subject to FYNX account eligibility, current provider terms and written approval for the exact marketplace flow. A provider's general payment acceptance or split-settlement capability is not escrow or protected custody. Protected-funds/escrow, delayed settlement, custody, seller payout and Wallet money movement must not launch until qualified legal review and written provider approval confirm the exact custody, settlement, refund and payout structure for Nigeria under DEC-020.
 
 ## 6. Pricing and fee transparency
 Checkout displays product subtotal, delivery/pickup cost, marketplace fee (if any), payment fee treatment, discount/credit and final total. Server calculates amounts and snapshots the applied fee policy when payment commits. Provider fee, platform fee and seller net proceeds remain distinct.
@@ -103,7 +103,7 @@ Campaigns may promote canonical products, businesses or posts. Campaigns need se
 - AI cannot alter price, stock, payment, order or payout state without explicit confirmation and server authorization.
 
 ## 10. Navigation and visual hierarchy
-Marketplace needs a first-class, easy-to-find entry. Dedicated bottom tab versus Discover sub-destination remains open. Do not bury Marketplace behind multiple menus. Seller Centre is a role-aware secondary workspace, not another consumer bottom tab.
+Marketplace needs a first-class, easy-to-find entry. Marketplace is a prominent first-class destination inside Discover and is also reachable from Home product cards, product tags and shop/business profiles; it is not a sixth bottom tab under DEC-030. Do not bury Marketplace behind multiple menus. Seller Centre is a role-aware workspace inside Marketplace, not another consumer bottom tab.
 
 Mirror-glass visual language is restrained: product photos remain clear, text contrast stays high, filter chips/cards align to a grid, and surfaces do not compete with product information. One screen title only; no repeated Marketplace heading in nested sections. Primary action position remains consistent.
 
@@ -142,7 +142,7 @@ The old FYNX repository's Marketplace architecture and backend implement the fol
 4. Seller prepares and dispatches the item or completes pickup handover.
 5. Seller/local rider may record dispatch and delivery evidence. The seller/rider cannot confirm receipt for the buyer.
 6. Buyer independently confirms receipt. Only then does the inspection window begin.
-7. Old FYNX used a 48-hour inspection window. If no active dispute exists when it expires, the order can complete and payout becomes eligible. The exact 48-hour duration is a Project Owner decision for FYNX 2.0.
+7. FYNX 2.0's proposed default inspection window is 24 hours after buyer-confirmed receipt under DEC-033. Seller/rider delivery evidence does not start the timer. An active dispute pauses automatic completion and conflicting payout/refund. The 24-hour policy requires category-aware consumer-policy/legal validation before activation; do not display it as a guaranteed legal right until that review is complete.
 8. If the buyer reports a problem, the order and protected funds are disputed/frozen. Automatic completion and payout are blocked.
 9. Authorized resolution results in exactly one valid outcome: refund or seller release/payout eligibility. Refund and payout are mutually exclusive and idempotent.
 10. Payout is only reported successful after provider transfer verification/webhook and ledger reconciliation.
@@ -163,4 +163,4 @@ A single cart can group products from several sellers, but the backend creates s
 The old repository's Paystack integration is historical evidence only. The current DEC-020 rule controls: no live custody/escrow, protected-funds holding, delayed settlement, split settlement, seller payout or Wallet money movement until legal review and written provider approval for FYNX's exact marketplace model. Paystack's general payment acceptance approval does not establish those permissions.
 
 ### Commercial fee
-The old repository contained a configurable fee with a historical 5% default. Treat the previously discussed FYNX 5% as a candidate, not a locked commercial policy. The fee payer, percentage, category exceptions, refund behavior and provider-fee treatment require Project Owner approval.
+The selected product direction under DEC-036 is a seller-paid FYNX platform service fee, disclosed before seller activation and deducted from seller proceeds under an approved settlement model. No percentage is selected. The old repository's historical 5% default is not a current candidate or approved rate and must not appear in UI, code, sample calculations or seller terms. The exact rate, category exceptions, tax treatment, provider-fee bearer, refund/chargeback treatment and settlement calculation require a separate financial model and Project Owner approval.
