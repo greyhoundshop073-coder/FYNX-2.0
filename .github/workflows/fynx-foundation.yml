@@ -375,7 +375,7 @@ jobs:
               resolutionStrategy {
                   eachPlugin {
                       if (requested.id.id == "org.jetbrains.kotlin.jvm") {
-                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
                       }
                   }
               }
@@ -408,7 +408,7 @@ jobs:
               resolutionStrategy {
                   eachPlugin {
                       if (requested.id.id == "org.jetbrains.kotlin.jvm") {
-                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
                       }
                   }
               }
@@ -417,7 +417,7 @@ jobs:
 
           if "foojay-resolver-convention" in source:
               raise SystemExit("Unexpected Foojay resolver declaration remains.")
-          if "org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}" not in source:
+          if 'useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)' not in source:
               raise SystemExit("Kotlin plugin direct-module resolution rule was not installed.")
           path.write_text(source, encoding="utf-8")
           print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
@@ -602,7 +602,7 @@ jobs:
               resolutionStrategy {
                   eachPlugin {
                       if (requested.id.id == "org.jetbrains.kotlin.jvm") {
-                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
                       }
                   }
               }
@@ -635,7 +635,7 @@ jobs:
               resolutionStrategy {
                   eachPlugin {
                       if (requested.id.id == "org.jetbrains.kotlin.jvm") {
-                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}")
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
                       }
                   }
               }
@@ -644,7 +644,7 @@ jobs:
 
           if "foojay-resolver-convention" in source:
               raise SystemExit("Unexpected Foojay resolver declaration remains.")
-          if "org.jetbrains.kotlin:kotlin-gradle-plugin:\${requested.version}" not in source:
+          if 'useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)' not in source:
               raise SystemExit("Kotlin plugin direct-module resolution rule was not installed.")
           path.write_text(source, encoding="utf-8")
           print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
