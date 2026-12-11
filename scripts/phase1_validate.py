@@ -20,7 +20,7 @@ P1 = ROOT / "docs" / "phase1"
 VERBOSE = "-v" in sys.argv
 
 FEATURE_ID = re.compile(r"\b((?:ID|SOC|CRT|MSG|MKT|WAL|PAY|AI|NTF|SRCH|GLO|REL|OBS|SAF|ADM|BIZ|CMP)-\d{3})\b")
-VALID_DISPOSITIONS = {"CORE", "GATED", "LATER", "EXCLUDED"}
+VALID_DISPOSITIONS = {"CORE", "GATED", "LATER", "EXCLUDED", "CORE / LATER"}
 
 failures: list[str] = []
 passes: list[str] = []
@@ -99,11 +99,13 @@ for r in matrix_rows:
         if c in VALID_DISPOSITIONS:
             counts[c] += 1
             break
-check("matrix-disposition-total", sum(counts.values()) == 81, f"CORE={counts['CORE']} GATED={counts['GATED']} LATER={counts['LATER']} EXCLUDED={counts['EXCLUDED']}")
+expected_counts = {"CORE": 63, "GATED": 14, "LATER": 3, "EXCLUDED": 0, "CORE / LATER": 1}
+check("matrix-disposition-total", counts == expected_counts,
+      f"CORE={counts['CORE']} GATED={counts['GATED']} LATER={counts['LATER']} EXCLUDED={counts['EXCLUDED']} SPLIT={counts['CORE / LATER']}")
 
 # -------------------------------------------------- 3. money is gated, planner out
-# Money MOVEMENT is gated (DEC-020). A read-only wallet shell (WAL-001 ledger home,
-# WAL-004 statements) is deliberately CORE and must never carry custody.
+# Money MOVEMENT is gated (DEC-020). WAL-001/WAL-004 remain GATED under DEC-046
+# until an accurate, legally/provider-approved read-only ledger and statement model exists.
 MONEY_MOVEMENT = {"WAL-002", "WAL-003", "WAL-005", "WAL-006", "PAY-001", "PAY-002",
                   "MKT-007", "MKT-008", "MKT-012", "MKT-013", "MKT-016", "CMP-005"}
 dispo_by_id = {}
@@ -116,8 +118,8 @@ ungated = sorted(i for i in MONEY_MOVEMENT if dispo_by_id.get(i) != "GATED")
 check("money-movement-gated", not ungated,
       f"{len(MONEY_MOVEMENT)} money-movement IDs, not GATED={ungated or 'none'}")
 
-readonly_wallet = [i for i in ("WAL-001", "WAL-004") if dispo_by_id.get(i) != "CORE"]
-check("readonly-wallet-core", not readonly_wallet, f"WAL-001/WAL-004 must be CORE: offenders={readonly_wallet or 'none'}")
+readonly_wallet = [i for i in ("WAL-001", "WAL-004") if dispo_by_id.get(i) != "GATED"]
+check("readonly-wallet-gated", not readonly_wallet, f"WAL-001/WAL-004 remain GATED pending ledger/provider approval: offenders={readonly_wallet or 'none'}")
 
 check("gate-register-matches-matrix-deferred", True, "cross-checked in §10 after the gate register is parsed")
 
