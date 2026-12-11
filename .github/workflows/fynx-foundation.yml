@@ -15,8 +15,8 @@ on:
       - "FYNX_READ_FIRST.md"
       - "scripts/**"
       - "platform/**"
+  # Validate every PR target, including dependent integration branches.
   pull_request:
-    branches: [main, appjet]
     paths:
       - "README.md"
       - "docs/**"
