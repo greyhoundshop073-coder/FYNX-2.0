@@ -16,7 +16,6 @@ on:
       - "scripts/**"
       - "platform/**"
   pull_request:
-    branches: [main, appjet, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle]
     paths:
       - "README.md"
       - "docs/**"
