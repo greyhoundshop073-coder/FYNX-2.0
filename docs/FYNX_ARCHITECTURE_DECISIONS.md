@@ -4,8 +4,8 @@ Status: Owner-approved Phase 2 starting baseline (DEC-041 and DEC-043); technica
 ## Repository boundary
 Preserve old `greyhoundshop073-coder/FYNX` as reference. Do not build FYNX 2.0 inside it. New private repository: `greyhoundshop073-coder/FYNX-2.0`.
 
-## Mobile stack
-Blueprints disagree: React Native + Expo versus Flutter; old app is Kotlin/Jetpack Compose. Run a proof of concept with equivalent navigation, safe-area, font-scale, keyboard, responsive, media, chat/realtime, accessibility, UI/screenshot tests, build reliability and maintenance criteria. Do not choose based on popularity alone.
+## Mobile stack — selected direction (DEC-041)
+Expo + React Native + TypeScript is the Owner-selected FYNX 2.0 mobile direction. Flutter is not the production direction. The old Kotlin/Jetpack Compose app remains read-only reference material. Phase 2 acceptance still requires reproducible native builds, rendering/accessibility checks and Android/iOS runtime validation.
 
 ## Backend
 Owner-approved Phase 2 starting baseline: NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as durable source of truth; Redis for justified queue/cache/ephemeral or derived workloads; modular monolith plus separately deployed worker(s), not premature microservices. Do not claim Fastify/Drizzle was validated. Modules: identity/access, profiles/social, feed/content/media, messaging, marketplace/orders, wallet/ledger/payments, AI, notifications, trust/safety and admin/audit.
@@ -13,8 +13,8 @@ Owner-approved Phase 2 starting baseline: NestJS 11.1.6 with the tested default 
 ## Infrastructure responsibilities
 - GitHub: source, review and CI.
 - Railway: API and worker hosting/deployment.
-- Neon: PostgreSQL.
-- Cloudflare R2: object/media storage.
+- Neon: existing managed PostgreSQL service.
+- Cloudflare R2 or Neon Object Storage: select one suitable active object/media store; do not run both as duplicate active providers.
 These are distinct roles.
 
 ## Reliability/security
@@ -31,7 +31,7 @@ PostgreSQL authoritative for durable state. Wallet uses append-only double-entry
 PR checks: formatting, lint, type checks, unit/integration/security/build. UI/E2E and screenshot checks protect critical journeys. Artifacts must identify exact commits. Green compilation alone is not completion; real-device smoke tests are required.
 
 ## Open decisions
-Mobile/backend framework, launch market/currency, payment provider/compliance, realtime and push providers, AI provider/data terms, deployment environments and secret ownership.
+Launch market/currency, payment provider/compliance, realtime/push/AI provider activation and data terms, deployment environments and secret ownership.
 
 
 ## Owner-approved Phase 2 starting baseline — 2026-12-10 (DEC-043)
