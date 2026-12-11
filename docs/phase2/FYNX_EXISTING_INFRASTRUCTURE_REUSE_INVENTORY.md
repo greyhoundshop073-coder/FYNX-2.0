@@ -3,7 +3,7 @@
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-000 — Existing-resource audit and reuse gate  
 **Status:** PARTIAL — repository and connected Railway/Neon inventory inspected; Cloudflare account/billing and provider-value mapping remain unverified  
-**Inspection date:** 2026-12-10  
+**Inspection date:** 2026-12-11  
 **Policy:** DEC-045 — reuse first; no duplicate paid services or provisioning without explicit Project Owner approval
 
 ## 1. Executive result
@@ -126,3 +126,34 @@ Live read-only account inspection on 2026-12-10:
 - Neon project/branch/compute/object-storage/bucket inventory for the existing FYNX projects.
 
 Account inspection is a point-in-time snapshot; billing and service state can change.
+
+
+## 7. Follow-up Neon Object Storage verification (2026-12-11)
+
+A further read-only check confirmed the existing Neon Object Storage state without creating
+or changing any resources:
+
+| Neon project / branch | Region | Storage enabled | Bucket state | Objects observed |
+|---|---|---|---|---:|
+| `patient-lab-43403708` / `production` | `aws-us-east-2` | Yes | Private `fynx-media` | 0 |
+| `patient-lab-43403708` / `fynx-testing` | `aws-us-east-2` | Yes | Private `fynx-media` | 7 (about 8.58 MB) |
+| `patient-lab-43403708` / `fynx-dev-backend-20261122` | `aws-us-east-2` | Yes | Private `fynx-media` | 0 |
+| `spring-mode-34864088` / `fynx-dev` | `aws-us-east-2` | Yes | No bucket listed | 0 |
+
+The seven testing objects were grouped under the `media/` prefix. Object names and contents
+were not copied into this inventory. This does not establish that the objects are disposable
+or test-only; preserve them until their owner and purpose are verified.
+
+The primary Neon project is in `aws-us-east-2`, a region supported by Neon Object Storage.
+The existing private buckets are therefore technically usable by the backend when the exact
+Railway-to-Neon branch mapping and credential scope are verified. Their existence does not
+prove that the new FYNX 2.0 backend is using them.
+
+**Provider selection remains OPEN.** Cloudflare R2 bucket existence, location, contents, usage
+and billing have not been verified. The Railway media-provider selector value was not
+retrieved. Do not select Neon or R2 as the active provider, create another bucket, copy objects,
+or change a production setting until the existing active provider and its data are identified.
+
+This follow-up used read-only Neon project, branch, storage and bucket/object-list operations.
+No storage credentials, connection strings, object names, or object bytes were retrieved.
+No Neon, Railway, or Cloudflare resource was modified.
