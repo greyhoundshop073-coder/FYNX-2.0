@@ -171,3 +171,15 @@ If a later phase reveals a missed requirement belonging to an earlier phase, cre
 The cross-phase foundation workflow must be labelled `FYNX GOVERNANCE — ALL PHASES`. Phase-specific GitHub Actions workflows must include their phase number in the visible run name. Dashboard records must include phase, task IDs, exact branch/commit, evidence and status. The Dashboard owner controls the shared manifest; other workstreams send verified updates rather than overwriting other entries.
 
 DEC-029 and the Phase 0–12 roadmap are approved. DEC-040 records that Phase 0 closed with a bounded GO on 2026-12-09 and Phase 1 — Product Blueprint and Architecture Lock — is active (current task P1-001). DEC-025 remains the isolated POC authorization boundary; it does not keep Phase 0 active. Phase 1 is planning/blueprint work only. Phase 2 production implementation requires completion of P1-001–P1-008 and separate explicit Project Owner authorization.
+
+
+## 9. Document lifecycle and supersession
+The repository must not accumulate competing instructions as documents evolve.
+
+1. Search for the current source of truth before creating a new document. Prefer updating the existing canonical document in place.
+2. Keep exactly one active authoritative document per subject (master scope, feature inventory, route map, decision log, design system, screen specification, architecture baseline, security/compliance rules).
+3. When content is moved or a document is replaced, update all references and contributor entry points in the same PR.
+4. Delete obsolete duplicates when they have no required audit value. If the old document is needed for provenance, label it prominently `HISTORICAL / SUPERSEDED — NOT CURRENT INSTRUCTION`, explain the replacement path and remove it from active reading/task lists.
+5. Preserve decision rationale, evidence and test history; do not erase records needed to explain why a choice was made.
+6. PRs must report old paths removed/superseded, new canonical path, inbound links updated, stale-text/ID/link searches and results.
+7. Future chats must read the current version from `main`. They must not follow stale file names, historical snapshots or old PR bodies as instructions.
