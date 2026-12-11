@@ -151,7 +151,7 @@ describe('identity and server-side sessions', () => {
     const token = registered.body.data.accessToken as string;
     const { hashSessionToken } = await import('../../src/modules/identity/credentials');
     await database.query(
-      'UPDATE identity_sessions SET expires_at = now() - interval \'1 minute\' WHERE token_hash = $1',
+      'UPDATE identity_sessions SET created_at = now() - interval \'2 minutes\', expires_at = now() - interval \'1 minute\' WHERE token_hash = $1',
       [hashSessionToken(token)],
     );
     await request(http)
