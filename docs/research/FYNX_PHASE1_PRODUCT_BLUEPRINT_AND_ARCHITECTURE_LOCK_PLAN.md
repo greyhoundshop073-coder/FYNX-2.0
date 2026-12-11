@@ -64,7 +64,7 @@ Phase 0 findings are inputs, not automatic approvals. POC code is evidence and r
 
 ### FYNX-P1-001 — Final product scope and release matrix
 
-**Status:** IN_PROGRESS — initial scope baseline and unresolved owner decisions are being reconciled against the Feature Register and DEC-040. No CORE/GATED/LATER/EXCLUDED release disposition is treated as final until the Project Owner reviews the matrix.
+**Status:** IN_REVIEW — all P1-001 preparation deliverables are recorded: the 81-ID release matrix (81/81 IDs exactly once), persona/role model, launch-market/currency baseline, age recommendation, dependency map, role-based operational ownership and initial risk register. Release dispositions and the 18+ age recommendation remain proposals pending the Project Owner's explicit acceptance or amendment.
 
 **Purpose:** turn the complete product inventory into an explicit release plan without losing agreed features.
 
@@ -779,7 +779,7 @@ The following eight areas were checked against the existing Feature Register, Ma
 
 ## 13. Project Lead recommended Release 1 disposition — for Project Owner review
 
-**Status: PROPOSED, NOT APPROVED.** This recommendation is prepared to make release scope concrete and prevent developers from guessing. It is not an implementation authorization, provider approval, legal conclusion or substitute for the Project Owner's P1-001 gate. The Feature Register remains the canonical feature-ID inventory; this table is the release-disposition view and must be updated in place when approved.
+**Status: PROPOSED, NOT APPROVED.** This recommendation is prepared to make release scope concrete and prevent developers from guessing. Coverage check: all 81 current Feature Register IDs are mapped exactly once. The proposed distribution is 63 CORE, 14 GATED, 3 LATER and 1 split CORE/LATER row (AI-005). No item is marked EXCLUDED without a separate Project Owner decision; Money Planner remains excluded under DEC-004. It is not an implementation authorization, provider approval, legal conclusion or substitute for the Project Owner's P1-001 gate. The Feature Register remains the canonical feature-ID inventory; this table is the release-disposition view and must be updated in place when approved.
 
 **Disposition meanings**
 - **CORE:** required for a coherent first public product release, subject to its own complete requirements, security, QA and operational gates.
@@ -989,4 +989,4 @@ Reasoning and limits:
 
 ### 15.3 P1-001 remaining acceptance items
 
-The proposed 81-feature release matrix, persona/role matrix, age recommendation, dependency map and role-based operational ownership/risk baseline are now recorded. P1-001 still requires Project Owner review and acceptance/amendment; it is not marked DONE by document creation. The Project Lead must reconcile the final decision statuses and any owner changes in the canonical Decision Log, Master Specification, Feature Register and roadmap before P1-001 can close.
+The P1-001 preparation work is complete and ready for Project Owner review. Coverage was checked against the current Feature Register: all 81 feature IDs appear exactly once in the matrix, with 63 CORE, 14 GATED, 3 LATER and 1 explicitly split CORE/LATER disposition (AI-005). The persona/role model, Nigeria/NGN baseline, 18+ recommendation, cross-domain dependency map, role-based operational ownership and 15-risk register are also recorded. P1-001 is therefore IN_REVIEW, not DONE: the Project Owner must accept or amend the release dispositions and age recommendation and confirm the proposed operating-risk assumptions. No legal/provider approval, live financial activation or Phase 2 implementation is implied. Once the Project Owner responds, reconcile only the changed decisions in the Decision Log, Master Specification, Feature Register and roadmap, then close P1-001 and start P1-002.
