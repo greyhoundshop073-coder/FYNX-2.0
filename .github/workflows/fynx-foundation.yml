@@ -324,6 +324,33 @@ jobs:
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
 
+      - name: Ensure Gradle can resolve React Native's Foojay toolchain plugin
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$plugin_settings"
+          if ! grep -q 'gradlePluginPortal()' "$plugin_settings"; then
+            python3 - "$plugin_settings" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          start = source.find("pluginManagement {")
+          if start < 0:
+              raise SystemExit(f"Missing pluginManagement block in {path}")
+          repositories = source.find("repositories {", start)
+          if repositories < 0:
+              raise SystemExit(f"Missing pluginManagement repositories block in {path}")
+          insertion = repositories + len("repositories {")
+          source = source[:insertion] + "\n        gradlePluginPortal()" + source[insertion:]
+          path.write_text(source, encoding="utf-8")
+          PY
+          fi
+          grep -q 'gradlePluginPortal()' "$plugin_settings"
+          echo "Gradle Plugin Portal enabled for React Native's Foojay resolver."
+
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
         run: npx expo prebuild --platform android --no-install --clean
@@ -451,6 +478,33 @@ jobs:
       - name: Install the client shell
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
+
+      - name: Ensure Gradle can resolve React Native's Foojay toolchain plugin
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$plugin_settings"
+          if ! grep -q 'gradlePluginPortal()' "$plugin_settings"; then
+            python3 - "$plugin_settings" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          start = source.find("pluginManagement {")
+          if start < 0:
+              raise SystemExit(f"Missing pluginManagement block in {path}")
+          repositories = source.find("repositories {", start)
+          if repositories < 0:
+              raise SystemExit(f"Missing pluginManagement repositories block in {path}")
+          insertion = repositories + len("repositories {")
+          source = source[:insertion] + "\n        gradlePluginPortal()" + source[insertion:]
+          path.write_text(source, encoding="utf-8")
+          PY
+          fi
+          grep -q 'gradlePluginPortal()' "$plugin_settings"
+          echo "Gradle Plugin Portal enabled for React Native's Foojay resolver."
 
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
