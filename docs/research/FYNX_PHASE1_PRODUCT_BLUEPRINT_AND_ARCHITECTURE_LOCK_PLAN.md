@@ -942,3 +942,51 @@ Reasoning and limits:
 | Conventional calls (MSG-003) | Realtime media service, consent/permissions, abuse handling, reliability, support and cost model | Voice/video calls | LATER / GATED under DEC-037; voice notes remain separate. |
 
 **P1-001 completion status:** this section supplies the proposed persona/role model, recommended age position and dependency map. P1-001 remains IN_PROGRESS until the Project Owner accepts/amends the release matrix and age recommendation, and the remaining ownership/operational/risk records are completed. P1-002 through P1-007 must expand the referenced contracts without changing these approved boundaries silently.
+
+## 15. P1-001 operational ownership and release-risk register — 2026-12-11
+
+**Status:** Initial role-based ownership and risk baseline for Project Owner review. Named individuals, response-time targets and service-level objectives must be assigned from the actual team and operating budget; none are invented here.
+
+### 15.1 Accountability model
+
+| Work / decision | Accountable role | Responsible contributors | Required evidence / boundary |
+|---|---|---|---|
+| Product scope, release disposition and phase gates | Project Owner | Project Lead, Product/UX | Written decision in the Decision Log; P1-001/P1-008 approval. |
+| Cross-document consistency, task IDs and handoffs | Project Lead | All workstream leads | Canonical docs updated in place; ownership ledger; exact PR/commit/CI evidence. |
+| User journeys, product rules and screen acceptance | Product/UX Lead | Design, research, Project Lead | Feature/route/screen contracts; approved reference mapping; usability/accessibility evidence. |
+| Mobile architecture and client implementation | Mobile Lead | Mobile engineers, Design, QA | Supported toolchain, typed route/state contracts, device and runtime evidence. |
+| Backend architecture, APIs, data integrity and integrations | Backend Lead | Backend engineers, Database/Platform | API/event contracts, ERD, migrations, authorization and concurrency tests. |
+| Security, privacy and threat management | Security/Privacy Lead | Backend, Mobile, Compliance | Threat model, data-flow inventory, permission matrix, remediation and security test evidence. |
+| Legal/regulatory applicability and provider permissions | Compliance/Legal Owner | Qualified Nigerian counsel, provider contacts, Project Owner | Written advice/approval for exact product flow; register with jurisdiction and review date. No engineering assumption substitutes. |
+| Payments, fee model and reconciliation | Finance/Payments Owner | Backend, Compliance, provider | Approved fee schedule, provider flow, ledger/reconciliation model, refund/dispute rules and written provider approval. |
+| UGC, child safety and moderation operations | Trust & Safety Owner | Moderators, Support, Compliance | Published policies, reporting/appeals process, escalation coverage, child-safety contact and staffing readiness. |
+| Buyer/seller support and complaints | Support Operations Owner | Marketplace Operations, Trust & Safety | Case categories, evidence handling, escalation, response commitments and closure reporting. |
+| Quality, accessibility and release verification | QA Lead | Mobile, Backend, Design, Security | Traceability matrix, test plans/results, device matrix, defect disposition and exact-head CI. |
+| Hosting, observability, backup and incident recovery | Platform/SRE Owner | Backend, Security, Support | Environments, alerts, backup/restore evidence, incident and rollback runbooks. |
+| AI behavior, provider governance and evaluations | AI Product/Engineering Owner | Security, Compliance, Product/UX | Model/provider register, prompt/tool permissions, source policy, evaluations, privacy and confirmation rules. |
+
+### 15.2 Initial risk and gate register
+
+| Risk ID | Risk / failure mode | Initial level | Owner role | Required mitigation / release gate |
+|---|---|---|---|---|
+| RSK-001 | Underage accounts or child-safety incidents in social, messaging, UGC or AI features | Critical | Trust & Safety + Compliance | Resolve CDEC-003/CDEC-012; age assurance, child-safety policy, reporting/escalation and counsel review before social release. Recommended 18+ initial position remains a proposal. |
+| RSK-002 | Payment-provider flow does not support the intended marketplace settlement or protected-funds promise | Critical | Compliance + Finance/Payments | Written approval for exact flow; keep custody, delayed settlement, payout and wallet movement disabled under DEC-020 until proven lawful and provider-approved. |
+| RSK-003 | Buyer/seller disputes, delivery evidence or receipt state incorrectly triggers completion/release | Critical | Marketplace Product + Backend + Support | Canonical order state machine, seller evidence vs buyer receipt separation, 24-hour proposed inspection start, dispute freeze, adversarial tests; no financial release without gate. |
+| RSK-004 | Seller impersonation, fake verification, prohibited goods or fraudulent listings | High | Marketplace Operations + Trust & Safety | Evidence-backed seller verification, restricted-product taxonomy, listing review/report/takedown and audit. |
+| RSK-005 | Inventory oversell or inconsistent stock during concurrent checkout | High | Backend + QA | Database constraints, reservation/expiry semantics, idempotency and concurrent integration tests before checkout activation. |
+| RSK-006 | Private messages, contacts, location or identity evidence exposed to AI, staff or analytics | Critical | Security/Privacy + AI Owner | Data-flow map, purpose/consent, scoped tool registry, staff access audit, aggregation/de-identification and deletion controls. |
+| RSK-007 | Prompt/tool injection or AI performs an unapproved consequential action | High | AI Owner + Security | Read/prepare/execute capability separation, server authorization, explicit user confirmation, adversarial evaluation and audit. |
+| RSK-008 | Copyright/music/media rights infringement or non-consensual/unsafe media | High | Trust & Safety + Compliance + Product | Rights/provenance register, moderation, takedown/appeal workflow, licensed assets only and media safety controls. |
+| RSK-009 | UGC harassment, scams, spam, impersonation or inadequate moderation response | High | Trust & Safety + Support | In-app report/block, queue ownership, severity triage, appeals, staffing and escalation before public release. |
+| RSK-010 | Weak-network conditions cause lost drafts, duplicate sends/orders or failed uploads | High | Mobile + Backend + QA | Idempotency, resumable uploads, local draft recovery, retry/backoff and representative low-bandwidth tests. |
+| RSK-011 | Unauthorized staff/owner actions or cross-shop data access | Critical | Security + Backend + Platform Admin Owner | Role matrix, shop-scoped authorization, step-up authentication, separation of duties and immutable audit tests. |
+| RSK-012 | Accessibility, localization or device layout prevents users from completing critical tasks | High | Product/UX + Mobile + QA | WCAG/platform accessibility target, Hausa/Igbo/Yorùbá/Pidgin translation plan, font scaling, screen-reader and representative-device testing. |
+| RSK-013 | Vendor/SDK policy, data-transfer or service outage creates legal/security/availability exposure | High | Compliance + Platform/SRE | Vendor/SDK register, contract/DPA review, subprocessor/region review, exit plan, timeouts and degraded-mode behavior. |
+| RSK-014 | Incident, data loss or account compromise cannot be detected or recovered | Critical | Platform/SRE + Security | Privacy-safe observability, incident ownership, tested backup/restore, account recovery, containment and rollback runbooks. |
+| RSK-015 | Advertising or monetization harms trust or violates consent/store/provider rules | High | Product + Compliance + Finance | Keep ads LATER/GATED under DEC-038; no prohibited placements; approve targeting, disclosures, advertiser checks and billing before activation. |
+
+**Risk scale:** Critical = must be mitigated and verified before the affected capability or release can proceed; High = owner-approved mitigation and test evidence required before affected capability release; Medium/Low must be recorded with owner and review trigger. This is a qualitative initial screen, not a quantified risk assessment. Security, privacy, legal and financial critical risks cannot be waived by a schedule decision.
+
+### 15.3 P1-001 remaining acceptance items
+
+The proposed 81-feature release matrix, persona/role matrix, age recommendation, dependency map and role-based operational ownership/risk baseline are now recorded. P1-001 still requires Project Owner review and acceptance/amendment; it is not marked DONE by document creation. The Project Lead must reconcile the final decision statuses and any owner changes in the canonical Decision Log, Master Specification, Feature Register and roadmap before P1-001 can close.
