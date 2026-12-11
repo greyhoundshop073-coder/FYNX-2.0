@@ -3,8 +3,9 @@
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-004  
 **Implementation branch:** `project-lead/p2-004-identity-after-p2-003`  
-**Starting base:** `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`  
-**Status:** IMPLEMENTED IN BRANCH — CI AND SECURITY REVIEW PENDING
+**Starting base:** canonical P2-003 worker/lease foundation (PR #28), stacked on the P2-000/P2-001 governance baseline (PR #26).  
+**Status:** IMPLEMENTED IN BRANCH — exact-head CI and security review pending  
+**Exact-head evidence:** Current commit and workflow status are tracked in draft PR #35; this document deliberately avoids pinning a SHA/run number that changes during a dependency restack.
 
 ## Scope delivered
 
