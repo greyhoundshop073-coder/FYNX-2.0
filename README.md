@@ -3,7 +3,7 @@
 Fresh-start product foundation. The old FYNX repository is preserved as a reference and is not the development target.
 
 ## Planning documents
-The canonical product and governance baseline is maintained in this repository. The current screen-level source of truth is [FYNX 2.0 Connected Product, Screen and Interaction Specification](docs/FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md); update it in place rather than creating another screen catalogue.
+Use the [Canonical Documentation Index](docs/FYNX_DOCUMENTATION_INDEX.md) to find the one current source of truth for each subject and follow the document update/removal rules. The canonical product and governance baseline is maintained in this repository. The current screen-level source of truth is [FYNX 2.0 Connected Product, Screen and Interaction Specification](docs/FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md); update it in place rather than creating another screen catalogue.
 
 ## Mandatory contributor gate
 **Start here:** [FYNX_READ_FIRST.md](FYNX_READ_FIRST.md) is the required first reading for every chat, agent and contributor. No FYNX task begins until its governing-document reading and startup declaration are complete.
