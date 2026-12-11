@@ -54,7 +54,7 @@ beforeAll(async () => {
   unitOfWork = app.get(UnitOfWork);
 
   const report = await database.migrate();
-  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(3);
+  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(4);
 });
 
 afterAll(async () => {
@@ -62,7 +62,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await database.query('TRUNCATE identity_audit_events, identity_sessions, identity_users, outbox_messages, idempotency_keys, processed_events');
+  await database.query('TRUNCATE media_assets, identity_audit_events, identity_sessions, identity_users, outbox_messages, idempotency_keys, processed_events');
 });
 
 
@@ -445,5 +445,32 @@ describe('worker delivery', () => {
     );
     expect(row.rows[0]?.status).toBe('dead');
     expect(row.rows[0]?.last_error).toContain('No handler registered');
+  });
+});
+
+describe('media foundation security', () => {
+  it('requires identity authentication on media routes', async () => {
+    await request(http)
+      .post('/api/v1/media/upload-intents')
+      .send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 })
+      .expect(401);
+  });
+
+  it('keeps uploads disabled until an existing provider is verified', async () => {
+    const credentials = { email: 'media-owner@example.test', password: 'correct horse battery' };
+    const registration = await request(http)
+      .post('/api/v1/identity/register')
+      .send(credentials)
+      .expect(201);
+    const token = registration.body.data.accessToken as string;
+
+    const response = await request(http)
+      .post('/api/v1/media/upload-intents')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 })
+      .expect(503);
+
+    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(await countRows('media_assets')).toBe(0);
   });
 });
