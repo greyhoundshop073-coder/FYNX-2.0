@@ -619,3 +619,80 @@ Carry the approved requirements into the canonical artifacts as follows:
 - **P1-006:** validate identity delegation, contact consent, AI privacy, admin aggregation, moderation/support, staff privilege and financial restrictions in the security/privacy/compliance baseline.
 - **P1-007:** trace every approved requirement to its feature ID, route/screen, API/event, data owner, control, implementation task, test and evidence.
 - Keep all release dispositions and legal/provider/market decisions open until the applicable P1-001 evidence and explicit Project Owner decisions are complete.
+
+### 12.16 Trust, order, discovery and operational quality
+
+The following seven capabilities are approved product-planning directions. They extend existing feature areas and must be specified through the existing Feature Register IDs; they do not create duplicate modules or authorize implementation.
+
+#### A. Trust, seller reputation and buyer confidence
+- Distinguish identity/business verification from seller performance or reputation. A verification indicator must state what was actually checked; it must not imply a guarantee of product quality or transaction safety.
+- Define useful, abuse-resistant seller context such as completed-order history, review quality and response behavior, subject to privacy, minimum-sample and anti-manipulation rules.
+- Give buyers clear access to relevant return, complaint and dispute information before committing to an order, where those policies and processes are actually supported.
+- Allow sellers to respond to reviews under a transparent policy; detect and investigate fake, coerced, retaliatory or manipulated reviews without silently suppressing legitimate criticism.
+- Never invent a seller score, verification status, completed-order count or buyer-protection promise.
+
+**Existing IDs:** MKT-004, MKT-009–MKT-016, BIZ-001–BIZ-002, SAF-001–SAF-003, CMP-003.
+
+#### B. Connected order tracking and lifecycle
+- Define one canonical order lifecycle shared by buyer and seller views, with permitted states such as received, confirmed, preparing, dispatched, ready for pickup, delivered/collected, completed, cancelled, disputed and refunded as applicable to the actual fulfilment model.
+- Define who may cause each transition, required evidence, timestamps, immutable history/audit needs, correction paths and invalid-transition handling.
+- Link order state to relevant Activity/Notifications and contextual buyer/seller conversations without duplicating or contradicting the authoritative order record.
+- Handle delivery, pickup, partial fulfilment, failed delivery, cancellation, dispute and refund as explicit variants rather than assuming every order follows one linear path.
+- Do not claim live carrier tracking or guaranteed delivery unless an approved provider integration supplies that data.
+
+**Existing IDs:** MKT-007–MKT-008, MKT-012–MKT-016, NTF-001–NTF-003, MSG-001–MSG-006, SAF-001–SAF-003.
+
+#### C. User-controlled recommendations
+- Give users understandable controls to express interests, request more/less of a topic or item, mark content not relevant, adjust recommendation preferences and reset relevant personalization where appropriate.
+- Explain recommendation reasons in plain language where practical, distinguishing followed accounts, stated interests, contextual relevance, popularity and paid placement.
+- Respect blocks, privacy settings, age/market restrictions, content eligibility, consent and Data Saver preferences throughout recommendation generation.
+- Label sponsored or paid placement clearly and keep it distinguishable from organic recommendations; advertising remains subject to DEC-038 and all applicable policy, privacy, billing and owner-approval gates.
+- Specify safeguards against repetitive, manipulative or engagement-only ranking and provide a meaningful non-personalized or less-personalized experience where feasible.
+
+**Existing IDs:** SOC-001–SOC-007, SRCH-001–SRCH-003, MKT-001–MKT-004, CMP-002, CMP-007–CMP-009; advertising boundary DEC-038.
+
+#### D. Account protection and recovery
+- Specify suspicious sign-in and important account-change alerts, session/device review and revocation, secure recovery and step-up verification for sensitive actions where supported.
+- Define risk-based controls for changes to credentials, recovery channels, business ownership/staff access and other high-impact settings, with accessible fallback and recovery paths.
+- Warn clearly before irreversible or high-impact actions such as account deletion, explaining consequences, waiting periods and recovery limits where applicable.
+- Make security events auditable and user-visible without exposing sensitive detection signals that would help attackers bypass controls.
+- Apply controls server-side across sessions, APIs and connected devices; a client-only warning is not account protection.
+
+**Existing IDs:** ID-001–ID-004, SAF-001–SAF-003, CMP-001–CMP-003, CMP-008.
+
+#### E. FYNX Help and Learning Centre
+- Provide one searchable Help and Learning Centre covering account setup/protection, safe buying and selling, shop setup, listings, inventory, orders, messaging, AI, privacy, reporting and support.
+- Surface relevant help contextually from the screen or task where a user may need it, while retaining one canonical help destination and avoiding repetitive intrusive prompts.
+- Keep instructions aligned with actual released functionality, market/provider limitations and current policies; clearly label unavailable or planned features.
+- Include accessible, localized content and a route to human support or reporting where that service is available. Do not promise response times or support channels that have not been staffed and approved.
+
+**Existing IDs:** SAF-001–SAF-003, CMP-003, CMP-009, NTF-001–NTF-003; coordinate with the support and moderation work in P1-002/P1-006.
+
+#### F. Product and media quality safeguards
+- Define validation for required product fields, price/variant/stock consistency, category fit, image/video format and size, duplicate or misleading listings, stale availability and prohibited/restricted content.
+- Detect upload failures, incomplete processing and unsupported media explicitly; do not publish a listing or media asset as available until the authoritative processing and moderation states permit it.
+- AI may suggest corrections, category choices, clearer descriptions or possible policy issues, but the seller must review and confirm material listing changes. AI suggestions must not silently alter price, stock, claims or policy outcomes.
+- Provide correction and appeal paths for legitimate sellers, and retain auditable moderation outcomes with least-privilege access.
+- Distinguish automated flags from confirmed violations and avoid presenting probabilistic detection as certainty.
+
+**Existing IDs:** MKT-001–MKT-006, MKT-009–MKT-011, CRT-001–CRT-004, AI-001–AI-005, SAF-001–SAF-003, CMP-003.
+
+#### G. Consistent failure, retry and recovery experience
+- Define consistent, truthful states for message sending (queued/sending/sent/delivered/read where supported/failed), content publishing, listing creation, media upload and order/payment actions.
+- A post, message, listing or payment must not be shown as successful solely because an animation completed or a client request was attempted; success requires authoritative server/provider confirmation appropriate to that action.
+- Preserve drafts and unsent messages across navigation, app closure and recoverable failures. Use idempotency and duplicate-action protection for retries and consequential requests.
+- Support resumable uploads where technically supported, with clear queued, retrying, paused, failed and completed states and user control over retry/cancel.
+- Make offline, timeout, conflict, stale-state and partial-failure behavior explicit, including what has and has not been saved or submitted. Never imply a payment succeeded when provider confirmation is absent or ambiguous.
+- Apply these principles consistently rather than inventing separate status semantics in each feature.
+
+**Existing IDs:** REL-001, CRT-001–CRT-004, MSG-001–MSG-006, MKT-003–MKT-016, PAY-001–PAY-002, WAL-001–WAL-006, NTF-001–NTF-003, CMP-009.
+
+### 12.17 Handoff for the seven additional capabilities
+
+- **P1-002:** expand the existing feature specifications for seller trust/reviews, canonical order states, recommendation controls, account security/recovery, help content, listing/media validation and action-state/retry contracts. Reuse the existing feature IDs above.
+- **P1-003:** define routes and deep links for seller reputation, order detail/tracking, recommendation preferences, security/session management and Help Centre; preserve safe return state and authorization checks.
+- **P1-004:** design buyer/seller order timelines, trust disclosures, recommendation controls, security/recovery flows, contextual help and consistent queued/sending/failed/retry feedback in the approved mirror-glass system.
+- **P1-006:** threat-model reputation manipulation, review abuse, account takeover, staff privileges, moderation decisions, recommendation privacy and AI-assisted listing validation; define retention, appeals and audit requirements.
+- **P1-007:** trace each requirement to feature ID, route/screen, API/event, data owner, policy/control, implementation task, test and evidence.
+- All seven remain product-planning requirements. Their release disposition, technical design and any legal/provider dependencies remain subject to P1-001 evidence and the applicable owner/approval gates.
+
