@@ -4,91 +4,83 @@
 **Scope:** WAL-001..006 (6), PAY-001..002 (2), AI-001..005 (5) = **13 Feature Register IDs**
 **Template:** `P1-002-TEMPLATE-AND-CONVENTIONS.md`
 
-**The single most important statement in this file.** FYNX **never holds customer money in R1**. Wallet
-balance, funding, withdrawal, transfers and payouts are all GATED. What ships in R1 is the **ledger-shaped
-skeleton**: a balance view that can only ever display zero, an append-only double-entry ledger, and receipt
-records. This is deliberate. Building a balance that can be funded before the custody question is settled is
-how a marketplace accidentally becomes an unlicensed deposit-taker. The Project Owner's "Wallet remains in the
-product plan, but regulated funding, withdrawal, custody, escrow, transfers and payouts remain gated" is
-implemented literally, not softened.
+**The single most important statement in this file.** FYNX **never holds customer money in R1**.
+Under DEC-046, **all six Wallet features (WAL-001..006) and both payment-provider features
+(PAY-001..002) are GATED** for the initial public release. No Wallet screen, balance, ledger, receipt,
+statement, funding, transfer, withdrawal or payout capability is user-enabled at launch. The specifications
+and future dependency design remain in the product plan, but a zero-balance placeholder or "ledger-shaped
+skeleton" must not be exposed as a live Wallet. Marketplace order receipts and order history are separate
+commerce records; they must not be represented as Wallet ledger entries. This preserves the Project Owner's
+direction that Wallet remains planned while regulated financial activity remains gated.
 
 ---
 
 ## WAL-001 — Wallet balance and activity surface
 
-**Disposition:** CORE (surface and read model; the balance is structurally zero in R1)
+**Disposition:** **GATED** under DEC-046. No user-facing Wallet surface ships in R1.
 
-**1. Problem and value.** Value in R1: the user learns that FYNX has a wallet concept, sees a truthful zero
-balance, and can read the ledger that will back it later. Value when gated features enable: one place to see
-money in, money out and what is available.
+**1. Problem and value.** Future value: a unified place for a user or business to view wallet
+balances and activity after all legal, provider, ledger-integrity and Project Owner go-live
+gates are satisfied. There is no Wallet UI or wallet balance in the initial public release.
 
-**2. Personas and permissions.** PM and CR see their own wallet. BO/BY see the business wallet when the
-business context is active (BIZ-002). No user sees another user's balance. Staff never see balances outside
-an audited support case.
+**2. Personas and permissions.** When enabled in a later approved release, PM/CR may access
+their own wallet; BO/BY may access a business wallet only under BIZ-002 role rules. Staff
+never see balances outside a privileged, audited support case.
 
-**3. Entry points and placement.** `Me → Wallet`. Not a bottom tab (five-tab rule). Reachable from a receipt
-(WAL-004) and from an order's payment section when enabled.
+**3. Entry points and placement.** Planned placement is `Me → Wallet`, not a bottom tab.
+The route and entry point remain server-disabled and hidden in R1. No placeholder tile may
+imply that a live account or balance exists.
 
-**4. Primary journey.** User opens Wallet → sees available balance, pending balance, currency, and a short
-activity list → taps an entry to open the ledger item or receipt → sees an explanation of what is currently
-unavailable and why.
+**4. Primary journey (after gate opens).** User opens Wallet → server returns the wallet
+capability and authoritative balance → user views activity and any separately gated actions.
+This journey is design-only until the gate opens.
 
-**5. Alternate and connected journeys.** Empty state (the R1 default) explaining that payments are not
-enabled yet with a route to the help/policy page; a business wallet switch; a gated action attempted from
-Wallet is not offered at all rather than offered-and-refused.
+**5. Alternate and connected journeys.** Funding, withdrawal, transfer, payout, custody and
+escrow remain separate gated capabilities. Marketplace order history is not a Wallet journey.
 
-**6. Sections, controls and actions.** Balance card (available, pending, currency code, as-of timestamp),
-activity list (newest first, grouped by month, with running explanation), "What is not available yet" panel
-listing funding/withdrawal/transfer as not enabled, receipts link. No "Add money" or "Withdraw" button is
-rendered while gated — a disabled button is still an advertisement of a capability that does not exist, so
-R1 renders an explanatory panel instead (OD-20).
+**6. Sections, controls and actions.** Future design may include available/pending balance,
+currency, activity and a ledger detail. None of these controls or screens is rendered in R1.
+No "Add money", "Withdraw", "Transfer" or zero-balance placeholder is shown.
 
-**7. States.** *Loading:* skeleton for balance and list, never a "0" that later becomes a real number —
-the R1 zero must be labelled as such. *Empty:* explanatory, not a dead end. *Success:* balance and list.
-*Validation:* n/a. *Failure:* a balance that cannot be computed must show "unavailable" rather than `0`,
-because a wrong zero is a trust failure. *Offline:* last-known balance with an explicit stale marker and
-timestamp. *Retry:* manual refresh. *Disabled:* the whole wallet is feature-flagged; when off, the entry point
-is hidden rather than broken.
+**7. States.** R1 state is GATED: route hidden and API capability false. Loading, empty,
+success, offline and retry states are implemented only after approval; they must never be
+simulated by a client-side fake balance.
 
-**8. Client state vs server authority.** The server computes balance from the ledger. The client never sums
-transactions to derive a balance — that is a display of a server value, and any client-side arithmetic is
-forbidden because it will eventually disagree with the ledger.
+**8. Client state vs server authority.** When enabled, the server computes balances from
+the authoritative ledger. The client never sums transactions to derive a financial balance.
 
-**9. API contracts (proposed).**
-`GET /v1/wallet` → `200 {walletId, currency, available, pending, asOf, capabilities{fund:false, withdraw:false,
-transfer:false, payout:false}, reasonUnavailable}` 
-`GET /v1/wallet/entries?cursor=` → `200 {items[{id, type, direction, amount, currency, balanceAfter, at,
-reference}], nextCursor}`
+**9. API contracts (proposed, not active).** Future `GET /v1/wallet` and
+`GET /v1/wallet/entries` contracts remain disabled and must not return a usable wallet
+capability in R1.
 
-**10. Data entities.** `Wallet` (id, ownerType[user|business], ownerId, currency, createdAt),
-`LedgerAccount` (walletId, accountType[available|pending]), `LedgerEntry` (id, transactionId, accountId,
-direction, amount, currency, balanceAfter, at, referenceType, referenceId). Balance is **derived** from
-entries, with a materialised snapshot for performance; the snapshot is rebuildable from entries (testable).
+**10. Data entities.** Wallet, ledger account and ledger entry are design entities only.
+No user-facing wallet record or live ledger is activated before the relevant approvals.
 
-**11. Auth, authorization, privacy, consent.** A user can read only their own wallet; business wallets follow
-BIZ-002 role rules. Every read of another user's wallet is a privileged, audited support action. Currency is
-fixed per wallet at creation (GLO-001).
+**11. Auth, authorization, privacy, consent.** When enabled, users read only their own
+wallet; business wallets follow BIZ-002 role rules. Privileged reads are audited.
 
-**12. Notifications, deep links, analytics, audit, moderation.** Notification on ledger entry creation
-(when gated features exist). Deep link `/wallet` and `/wallet/entries/{id}`. Analytics: wallet view rate.
-Audit: every privileged read. No moderation surface.
+**12. Notifications, deep links, analytics, audit, moderation.** Wallet notifications,
+`/wallet` deep links and wallet-view analytics remain disabled in R1. Privileged reads
+must be audited when the capability is approved.
 
-**13. Idempotency, concurrency, abuse, recovery.** Balance reads are consistent snapshots; a ledger entry is
-written exactly once per transaction id. Abuse: none in R1 (no money moves). Recovery: the snapshot can be
-rebuilt from entries and any mismatch is alerted (OBS-002), never silently repaired.
+**13. Idempotency, concurrency, abuse, recovery.** Future ledger writes require immutable
+double-entry records, idempotency by transaction ID, consistent snapshots and replay tests.
+No money movement is permitted in R1.
 
-**14. Dependencies and providers.** WAL-004, PAY-001 (gated), GLO-001, BIZ-002, CMP-005, CMP-002.
+**14. Dependencies and providers.** WAL-004, PAY-001 (gated), GLO-001, BIZ-002, CMP-005,
+CMP-002 and the legal/provider/ledger gates recorded in DEC-020.
 
-**15. Disposition.** CORE (read-only surface + zero balance + ledger skeleton).
+**15. Disposition.** **GATED** — fully specified for future delivery; hidden and server-disabled
+in the initial public release.
 
-**16. Acceptance criteria.** AC-WAL001a: in R1 the balance is exactly zero for every user and is labelled as
-not yet funded. AC-WAL001b: no funding, withdrawal, transfer or payout control is rendered while gated.
-AC-WAL001c: a user cannot read another user's wallet by id manipulation. AC-WAL001d: an unavailable balance
-never renders as `0`. AC-WAL001e: the derived balance equals the sum of ledger entries in a rebuild test.
+**16. Acceptance criteria.** AC-WAL001a: no Wallet route or entry point is visible in R1.
+AC-WAL001b: server capability for every WAL-001 action is false. AC-WAL001c: no zero-balance
+placeholder or simulated wallet record is shown. AC-WAL001d: marketplace order history is
+not exposed as a Wallet ledger. AC-WAL001e: no money-moving endpoint is callable by a user.
 
-**17. Test evidence.** Unit: balance derivation, snapshot rebuild. Integration: authorization on wallet read
-by id. E2E: `Me → Wallet` shows zero, labelled, with the unavailable panel and no money-moving control.
-Status: **NOT RUN**.
+**17. Test evidence.** R1 tests assert the route is hidden and Wallet capabilities remain
+server-disabled. Ledger derivation, snapshot rebuild, wallet authorization and provider
+sandbox tests remain NOT RUN while the gate is closed.
 
 ---
 
@@ -230,61 +222,68 @@ Security: account-takeover scenario. Status: **NOT RUN**, gate closed.
 
 ## WAL-004 — Ledger, receipts and transaction history
 
-**Disposition:** CORE
+**Disposition:** **GATED** under DEC-046. Wallet ledger, wallet receipts and wallet
+transaction history are not active in R1.
 
-**1. Problem and value.** The ledger is the trust artifact of the whole financial model: it is what makes a
-later wallet auditable instead of hopeful. Value in R1: every order and fee that exists is represented
-truthfully and is reconstructable.
+**1. Problem and value.** Future value: immutable, auditable financial records for a
+legally and provider-approved Wallet. Marketplace order receipts are a separate commerce
+record and may be provided by the Marketplace feature without creating a Wallet ledger.
 
-**2. Personas and permissions.** User sees their own entries and receipts; seller sees their own earnings
-entries; finance/support see all with audit; nobody may edit an entry.
+**2. Personas and permissions.** When enabled, a user sees only their own wallet entries
+and receipts; a seller sees only approved business-wallet records under BIZ-002. Finance
+and support access is privileged, scoped and audited.
 
-**3. Entry points and placement.** Wallet activity list; receipt from an order; Seller Centre earnings;
-statement export.
+**3. Entry points and placement.** Wallet activity, wallet statements and wallet receipts
+remain hidden in R1. Marketplace order details use the order receipt contract, not this
+Wallet feature.
 
-**4. Primary journey.** User opens a receipt → sees what was charged, when, for what, and its ledger
-reference → can share or download it.
+**4. Primary journey (after gate opens).** User opens an approved wallet receipt → sees
+the transaction, amount, currency and ledger reference → can download or share it through
+an authenticated, unguessable link.
 
-**5. Alternate and connected journeys.** Correcting a mistaken entry by posting a compensating entry (never
-by editing); a reversed transaction shows both entries linked; a fee change does not alter past receipts.
+**5. Alternate and connected journeys.** Corrections are compensating entries, never edits.
+Reversals link original and compensating records. These flows remain design-only until the
+Wallet gate opens.
 
-**6. Sections, controls and actions.** Receipt view (merchant identity, items, fees, total, reference,
-timestamp), entry list with filters (type, date), running balance after each entry, export.
+**6. Sections, controls and actions.** Future wallet ledger list, wallet receipt detail,
+filters and statement export. None is user-enabled in R1.
 
-**7. States.** Standard eight; plus *reversed* and *corrected* (with a link to the compensating entry).
+**7. States.** R1 state is GATED and hidden. Future states include loading, empty, success,
+reversed and corrected; none may be simulated by a client-side wallet record.
 
-**8. Client state vs server authority.** Entries are immutable and server-owned. The client renders them and
-never recomputes a total that is presented as financial fact.
+**8. Client state vs server authority.** Ledger entries are immutable and server-owned.
+The client renders approved records and never recomputes a total presented as financial fact.
 
-**9. API contracts (proposed).**
-`GET /v1/ledger/entries?type=&from=&to=&cursor=` → `200 {items[], nextCursor}`
-`GET /v1/receipts/{id}` → `200 {receipt{merchant, items[], feeLines[], total, currency, reference, at}}`
-`POST /v1/admin/ledger/corrections` (privileged) → `{entryId, reason}` → `201 {compensatingEntry}`
+**9. API contracts (proposed, not active).** Future `GET /v1/ledger/entries`,
+`GET /v1/receipts/{id}` and privileged correction contracts remain disabled until
+legal/provider approval and a validated ledger model exist.
 
-**10. Data entities.** `LedgerEntry` (append-only), `LedgerTransaction` (groups entries; double-entry balanced),
-`Receipt` (id, orderId?, transactionId, rendered snapshot), `ReceiptLine`.
+**10. Data entities.** LedgerEntry, LedgerTransaction, WalletReceipt and ReceiptLine are
+design entities only. Marketplace OrderReceipt remains separate and is not a Wallet ledger.
 
-**11. Auth, authorization, privacy, consent.** A user can read only their own entries and receipts; a receipt
-link is unguessable and authenticated, never a public URL. Corrections are privileged and audited.
+**11. Auth, authorization, privacy, consent.** When enabled, wallet records are scoped to
+the owner and authenticated. Privileged corrections are audited. No public receipt URL.
 
-**12. Notifications, deep links, analytics, audit, moderation.** Notification on new receipt. Deep link
-`/receipts/{id}`. Audit: `ledger.correction.created`. Analytics: receipt access rate.
+**12. Notifications, deep links, analytics, audit, moderation.** Wallet receipt notifications,
+wallet ledger deep links and statement analytics remain disabled in R1. Marketplace order
+notifications and receipts remain under Marketplace contracts.
 
-**13. Idempotency, concurrency, abuse, recovery.** Every ledger transaction must balance to zero across its
-entries — enforced by a database constraint and a test, not by convention. Entries are append-only at the
-database level (no UPDATE/DELETE grant for the application role). Recovery: replay from entries must
-reproduce every balance.
+**13. Idempotency, concurrency, abuse, recovery.** Future ledger transactions must balance,
+be append-only and replayable. No Wallet transaction is created or reconciled in R1.
 
-**14. Dependencies and providers.** WAL-001, MKT-012, MKT-007 (gated), PAY-002 (gated), CMP-002, ADM-003.
+**14. Dependencies and providers.** WAL-001, MKT-012 (separate order receipt), PAY-002
+(gated), CMP-002 and ADM-003.
 
-**15. Disposition.** CORE (schema, invariants, receipt rendering for whatever exists in R1).
+**15. Disposition.** **GATED** — full future specification, not enabled in R1.
 
-**16. Acceptance criteria.** AC-WAL004a: every ledger transaction balances to zero. AC-WAL004b: entries cannot
-be updated or deleted by the application role. AC-WAL004c: a receipt is not publicly reachable. AC-WAL004d:
-a correction is a new linked entry, never an edit. AC-WAL004e: replaying entries reproduces every balance.
+**16. Acceptance criteria.** AC-WAL004a: no Wallet ledger or Wallet receipt is exposed in
+R1. AC-WAL004b: Marketplace order receipts remain separate and do not create wallet entries.
+AC-WAL004c: no Wallet statement export or ledger correction is callable in R1. AC-WAL004d:
+future records must be immutable and authenticated before the gate can open.
 
-**17. Test evidence.** Unit: double-entry balance property test. Integration: UPDATE/DELETE rejected by
-database privileges. Replay: rebuild balances. Status: **NOT RUN**.
+**17. Test evidence.** R1 tests assert Wallet ledger, receipt, statement and correction
+routes are unavailable. Double-entry balancing, immutable ledger, receipt privacy and
+replay tests remain NOT RUN while the gate is closed.
 
 ---
 
