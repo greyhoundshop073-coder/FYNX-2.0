@@ -823,9 +823,9 @@ Core invariants:
 - Every financial transition is auditable and recoverable.
 
 ### 7.3 Inspection period
-The old FYNX implementation starts a 48-hour inspection period after the buyer confirms receipt. If the period expires without an active dispute, the order may auto-complete and become eligible for release. An active dispute blocks auto-completion.
+The old FYNX implementation used a 48-hour inspection period after buyer-confirmed receipt. For FYNX 2.0, the Project Lead's Phase 1 product direction is a 24-hour default, matching the latest Orders/Tracking visual reference and recorded in DEC-033. An active dispute blocks auto-completion.
 
-**The 48-hour period is legacy behavior to preserve as the initial proposal, but its exact duration and policy require Project Owner confirmation in Phase 1.** The timer must not start merely because the seller marks an order shipped or a rider reports delivery. If the buyer has not confirmed receipt, the system must not infer that the goods arrived or start the buyer inspection timer.
+**FYNX 2.0 product direction: 24 hours after buyer-confirmed receipt.** The previous 48-hour period is historical old-app behaviour, not the current FYNX 2.0 default. The 24-hour policy still requires category-aware consumer-policy/legal validation before live activation. The timer must not start merely because the seller marks an order shipped or a rider reports delivery. If the buyer has not confirmed receipt, the system must not infer that the goods arrived or start the buyer inspection timer.
 
 ### 7.4 Seller-managed local delivery
 FYNX does not own a delivery company for the initial model and does not require a carrier API.
@@ -862,7 +862,7 @@ The old repository used a configurable fee model and a historical 5% default in 
 ### 7.7 Provider and legal boundary
 The old repository used Paystack payment verification, webhook reconciliation and transfer/payout workflows. That is historical implementation evidence only.
 
-The current FYNX 2.0 rules remain controlling: no live escrow/custody, protected-funds holding, seller payout or Wallet money movement until the legal model for the selected launch market and the selected payment provider's written approval for FYNX's marketplace/custody/settlement/refund/split/payout arrangement are confirmed. DEC-014 and DEC-017 remain open; Nigeria and Paystack are not assumed to be the launch market/provider. General pre-approval to accept payments is not proof that delayed marketplace settlement or custody is approved.
+The current FYNX 2.0 direction is Nigeria-first with NGN initial currency (DEC-014), and Paystack is the preferred first payment integration candidate (DEC-017). These product choices do not authorize live checkout, split settlement, custody, escrow, delayed settlement, refunds or seller payout. FYNX must obtain account eligibility confirmation and written provider/legal approval for the exact marketplace/custody/settlement/refund/split/payout arrangement. General approval to accept payments is not proof that delayed marketplace settlement or custody is approved.
 
 Until approval:
 - Marketplace browsing, seller listings and non-financial seller operations can be designed and validated.
@@ -927,8 +927,8 @@ Initial/loading; populated; empty; partial; error/retry; offline/stale; permissi
 | Product/price/stock identity across surfaces | Required canonical data rule |
 | Seller-managed local delivery; no launch carrier API | Legacy behavior to adopt/adapt |
 | Buyer receipt confirmation before inspection and payout eligibility | Agreed business requirement |
-| 48-hour inspection period | Legacy default; Project Owner confirmation required |
-| Selected provider custody/escrow/delayed settlement/split/payout | Provider/legal confirmation required; provider selection and launch-market legal model remain open |
+| 24-hour inspection period | FYNX 2.0 product direction after buyer-confirmed receipt; policy/legal validation before activation |
+| Paystack preferred candidate; custody/escrow/delayed settlement/split/payout | Account eligibility and written provider/legal confirmation required; no live activation assumed |
 | FYNX 5% marketplace fee and who pays | Project Owner approval required |
 | Create single-step screen vs Camera → Edit & Compose | Reconcile; proposed primary flow is Camera → Edit & Compose |
 | Amina and Amara demo personas | Treat as different roles unless owner decides otherwise: Amara is signed-in buyer; Amina/Amina's Atelier is seller/creator. Keep sample identities consistent across references. |
