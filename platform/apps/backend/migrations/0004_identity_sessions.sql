@@ -1,4 +1,4 @@
--- 0003_identity_sessions.sql
+-- 0004_identity_sessions.sql
 -- FYNX-P2-004: minimal account identity and opaque, revocable server-side sessions.
 -- Passwords are never stored in plaintext. Session bearer values are never stored;
 -- only SHA-256 digests are persisted. PostgreSQL remains the source of truth.
