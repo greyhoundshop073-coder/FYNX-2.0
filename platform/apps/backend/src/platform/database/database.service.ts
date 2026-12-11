@@ -1,8 +1,10 @@
-import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from 'pg';
 import { EnvService } from '../env';
 import { DomainError } from '../errors/domain-error';
+import { currentRequestId } from '../http/request-context';
+import { DatabaseTelemetry } from '../observability/database-telemetry';
 import { runMigrations, type MigrationReport } from './migrator';
 
 /**
@@ -29,19 +31,19 @@ export interface DatabaseHealth {
 const transactionScope = new AsyncLocalStorage<{ depth: number }>();
 const MODULE_NAME_PATTERN = /^[a-z][a-z0-9_]{1,40}$/;
 
-function createTxContext(module: string, client: PoolClient): TxContext {
-  return {
-    module,
-    client,
-    query: <R extends QueryResultRow = QueryResultRow>(text: string, values?: unknown[]) =>
-      client.query<R>(text, values),
-  };
+type DatabaseQuery = <R extends QueryResultRow = QueryResultRow>(
+  text: string,
+  values?: unknown[],
+) => Promise<QueryResult<R>>;
+
+function createTxContext(module: string, client: PoolClient, query: DatabaseQuery): TxContext {
+  return { module, client, query };
 }
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
-  private readonly logger = new Logger(DatabaseService.name);
   private readonly pool: Pool;
+  private readonly telemetry = new DatabaseTelemetry();
 
   constructor(private readonly envService: EnvService) {
     const env = this.envService.env;
@@ -53,7 +55,7 @@ export class DatabaseService implements OnModuleDestroy {
       connectionTimeoutMillis: 5_000,
     });
     this.pool.on('error', (error: Error) => {
-      this.logger.error(`Idle PostgreSQL client error: ${error.message}`);
+      this.telemetry.recordFailure(currentRequestId(), 'platform', 'POOL', 0, error);
     });
   }
 
@@ -62,7 +64,7 @@ export class DatabaseService implements OnModuleDestroy {
     text: string,
     values?: unknown[],
   ): Promise<QueryResult<R>> {
-    return this.pool.query<R>(text, values);
+    return this.executeQuery<R>(text, 'platform', () => this.pool.query<R>(text, values));
   }
 
   /**
@@ -87,33 +89,64 @@ export class DatabaseService implements OnModuleDestroy {
     }
 
     const client = await this.pool.connect();
+    const query: DatabaseQuery = <R extends QueryResultRow = QueryResultRow>(
+      text: string,
+      values?: unknown[],
+    ) => this.executeQuery<R>(text, module, () => client.query<R>(text, values));
     try {
-      await client.query('BEGIN');
-      await client.query('SELECT set_config($1, $2, true)', ['fynx.module', module]);
-      const result = await transactionScope.run({ depth: 1 }, () => fn(createTxContext(module, client)));
-      await client.query('COMMIT');
+      await query('BEGIN');
+      await query('SELECT set_config($1, $2, true)', ['fynx.module', module]);
+      const result = await transactionScope.run(
+        { depth: 1 },
+        () => fn(createTxContext(module, client, query)),
+      );
+      await query('COMMIT');
       return result;
     } catch (error) {
-      try {
-        await client.query('ROLLBACK');
-      } catch (rollbackError) {
-        this.logger.error(
-          `Rollback failed for module ${module}: ${
-            rollbackError instanceof Error ? rollbackError.message : String(rollbackError)
-          }`,
-        );
-      }
+      // The wrapper emits a safe failure event without recording exception text.
+      await query('ROLLBACK').catch(() => undefined);
       throw error;
     } finally {
       client.release();
     }
   }
 
+  private async executeQuery<R extends QueryResultRow = QueryResultRow>(
+    sql: string,
+    module: string,
+    execute: () => Promise<QueryResult<R>>,
+  ): Promise<QueryResult<R>> {
+    const startedAt = Date.now();
+    try {
+      const result = await execute();
+      this.telemetry.recordSuccess(
+        currentRequestId(),
+        module,
+        result.command,
+        Math.max(0, Date.now() - startedAt),
+      );
+      return result;
+    } catch (error) {
+      this.telemetry.recordFailure(
+        currentRequestId(),
+        module,
+        sql,
+        Math.max(0, Date.now() - startedAt),
+        error,
+      );
+      throw error;
+    }
+  }
+
   async healthCheck(): Promise<DatabaseHealth> {
     const startedAt = Date.now();
     try {
-      const result = await this.pool.query<{ server_version: string }>(
+      const result = await this.executeQuery<{ server_version: string }>(
         "SELECT current_setting('server_version') AS server_version",
+        'platform',
+        () => this.pool.query<{ server_version: string }>(
+          "SELECT current_setting('server_version') AS server_version",
+        ),
       );
       return {
         ok: true,
@@ -124,7 +157,7 @@ export class DatabaseService implements OnModuleDestroy {
       return {
         ok: false,
         latencyMs: Date.now() - startedAt,
-        error: error instanceof Error ? error.message : String(error),
+        error: 'PostgreSQL readiness check failed.',
       };
     }
   }
