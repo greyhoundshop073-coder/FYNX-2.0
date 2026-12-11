@@ -1436,7 +1436,7 @@ A screen is not ready for design approval unless all applicable checks pass:
 
 **P1-004 completion rule:** every VIS-01–VIS-20 screen and every required supporting route must have a completed screen contract or an explicitly accepted written-only treatment, route link, states, controls, dependencies, accessibility, test cases and visual evidence requirement. Open decisions and gated features remain explicit. No screen is considered implemented or runtime-verified by this planning document.
 
-## 21. Canonical document lifecycle and stale-instruction prevention
+## 21. Document lifecycle and supersession — stale-instruction prevention
 
 The Project Owner's documentation rule is adopted for all FYNX documentation:
 
