@@ -696,3 +696,82 @@ The following seven capabilities are approved product-planning directions. They 
 - **P1-007:** trace each requirement to feature ID, route/screen, API/event, data owner, policy/control, implementation task, test and evidence.
 - All seven remain product-planning requirements. Their release disposition, technical design and any legal/provider dependencies remain subject to P1-001 evidence and the applicable owner/approval gates.
 
+
+### 12.18 Final cross-domain trust, policy and operational gap checks
+
+The following eight areas were checked against the existing Feature Register, Master Specification, Navigation and Screen Map, Security/Privacy/AI Rules and Compliance Rules. They are **not eight new standalone features**: the requirements below deepen existing feature IDs and must be traced through P1-002, P1-003, P1-006 and P1-007. Existing legal, policy, release and provider gates remain authoritative.
+
+#### A. Age assurance and child safety
+- Define the minimum-age and age-assurance approach for each launch market and feature, based on qualified legal/policy review; do not assume one global age rule or collect identity documents without a justified, approved need.
+- Specify age-appropriate defaults, access restrictions and safeguards for messaging, public discovery, user-generated content, recommendations, AI interactions, marketplace access and any future live features.
+- Define grooming, exploitation, sexual-content, self-harm and other child-safety reporting/escalation pathways, evidence preservation, trained reviewer access and urgent handling responsibilities.
+- Prevent adults from bypassing age-related restrictions through alternate accounts or business profiles; define proportionate detection, enforcement, appeal and false-positive correction.
+- Minimize children's data, restrict profiling/targeted advertising as required, and define retention/deletion and guardian involvement only where legally appropriate.
+- **Existing IDs:** CMP-003, CMP-001–CMP-002, SAF-001–SAF-003, ID-001–ID-004, SOC-001–SOC-007, MSG-001–MSG-006, AI-001–AI-005, MKT-001–MKT-016.
+
+#### B. Fraud, scams and marketplace abuse
+- Threat-model buyer and seller scams including fake shops/identities, counterfeit or misrepresented goods, off-platform payment pressure, phishing, impersonation, review manipulation, account takeover, refund abuse, delivery/pickup disputes and collusion.
+- Define risk signals, user warnings, reporting routes, investigation queues, proportionate restrictions and appeal/recovery paths; distinguish a risk signal from a confirmed violation.
+- Protect sensitive actions with server-side authorization, rate limits, step-up checks where appropriate, idempotency and auditable state transitions.
+- Make payment instructions explicit and consistent with the approved provider flow; warn users against unofficial payment destinations and never imply FYNX protection for off-platform transactions.
+- Define incident patterns and aggregate abuse metrics without exposing private user conversations to routine admin analytics.
+- **Existing IDs:** SAF-001–SAF-003, CMP-003–CMP-005, MKT-004, MKT-007–MKT-016, ID-001–ID-003, PAY-001–PAY-002, WAL-001–WAL-006, NTF-001–NTF-003.
+
+#### C. Buyer/seller policies and transaction clarity
+- Specify buyer and seller terms, listing rules, prohibited/restricted goods, eligibility, fees, fulfilment, delivery/pickup, cancellations, returns, refunds, complaints and dispute handling for each approved market.
+- Present material terms, total price/fees, seller identity and relevant fulfilment/return information before the buyer commits; avoid hidden charges and ambiguous responsibility.
+- Define evidence requirements, timelines, decision authority, communication, escalation and appeal for complaints and disputes; do not invent response deadlines or guarantee outcomes before operational approval.
+- Keep order, payment-provider status, refund status and any Wallet ledger record distinct and reconciled; no user-facing state may overstate what the provider or fulfilment evidence confirms.
+- Require policy versioning, acceptance records, effective dates and controlled policy updates; obtain qualified legal review before launch in each market.
+- **Existing IDs:** MKT-007–MKT-016, PAY-001–PAY-002, WAL-001–WAL-006, CMP-001, CMP-004–CMP-005, SAF-001–SAF-003. **Governing gates:** DEC-020 and relevant payment/provider approvals.
+
+#### D. Business verification and staff accountability
+- Define what business verification proves, which evidence is required, who reviews it, expiry/reverification rules and how corrections or appeals work; do not equate verification with a guarantee of seller conduct.
+- Define business ownership and authorized-representative changes, including secure transfer, dispute handling and protection against unauthorized takeover.
+- Specify staff invitations, role grants, scope, expiry/revocation and approval for sensitive actions; apply least privilege to products, orders, customer support, financial visibility and account administration.
+- Attribute material actions to the individual staff identity and business context; keep tamper-evident audit history and alert owners to sensitive changes.
+- Prevent delegated business staff from acquiring Project Owner privileges or unrestricted access to unrelated businesses, private user data or regulated financial controls.
+- **Existing IDs:** ID-001–ID-004, BIZ-001–BIZ-002, MKT-004, MKT-009–MKT-010, ADM-001–ADM-005, CMP-004, CMP-007–CMP-008.
+
+#### E. Copyright, intellectual property and content ownership
+- Define user rights and responsibilities for uploaded photos, videos, audio, text, product images, logos and other media, including the limited licence FYNX needs to host, process, display and distribute content for the selected feature.
+- Specify music/audio licensing boundaries for posts, Status, listing videos, creator content and any future live or AI-generated media; do not assume a track is licensed merely because it is available on a device or another platform.
+- Provide accessible copyright/IP complaint and counter-notice processes where legally required, repeat-infringer handling, evidence retention and proportionate appeal.
+- Define provenance and usage rights for platform assets, fonts, icons, stock media, generated assets and third-party SDK materials; retain licence records and attribution obligations.
+- Ensure content removal, account deletion and retention exceptions respect legal holds and documented rights obligations without retaining data indefinitely by default.
+- **Existing IDs:** CMP-010, CMP-002, CMP-007, CMP-003, CRT-001–CRT-004, SOC-001–SOC-007, MKT-001–MKT-006, AI-001–AI-005.
+
+#### F. User data rights, consent and lifecycle control
+- Create a data inventory linking each data category to purpose, lawful basis/consent where applicable, source, recipients/processors, storage region, retention period and deletion owner.
+- Define user journeys for access, correction, export, deletion, consent withdrawal and privacy complaints, including identity verification, status updates, exceptions and completion evidence.
+- Specify what happens to related data across posts, messages, media, orders, reviews, business records, AI conversations, analytics, backups and third-party processors when an account is closed or a request is made.
+- Distinguish deletion, deactivation, archival and legally required retention; explain limits to users before confirmation and avoid promising immediate erasure where backups or lawful retention apply.
+- Require purpose limitation and data minimization for contacts, location, device signals, AI prompts, recommendation profiles and analytics; prohibit secondary use without a valid documented basis.
+- **Existing IDs:** CMP-001–CMP-002, CMP-007–CMP-008, ID-001–ID-004, AI-001–AI-005, SRCH-001–SRCH-003, SAF-001–SAF-003.
+
+#### G. Support, moderation and operational readiness
+- Define support ownership, staffed hours, escalation paths, severity levels and realistic service expectations before publishing support promises; distinguish automated acknowledgements from human review.
+- Specify operational queues and runbooks for account recovery, fraud, child safety, content reports, marketplace complaints, payment reconciliation, privacy requests, security incidents and appeals.
+- Define incident response roles, evidence handling, communications, regulator/provider notification assessment, service restoration and post-incident review.
+- Establish operational monitoring and alerts for failed payments/webhooks, stuck orders, media-processing failures, message delivery problems, abusive activity and data export/deletion backlogs.
+- Define safe degraded-mode behavior and user communication when support, moderation, payment providers or other critical dependencies are unavailable.
+- **Existing IDs:** SAF-001–SAF-003, ADM-001–ADM-005, CMP-003, CMP-005, CMP-008, OBS-001–OBS-002, PAY-001–PAY-002, MKT-007–MKT-016, REL-001.
+
+#### H. AI boundaries, accountability and user control
+- Specify allowed AI capabilities, prohibited actions, data access scopes, model/provider boundaries, retention settings and evaluation requirements for each AI feature; AI must not gain broad access merely because the user is signed in.
+- Require user review and explicit confirmation before AI sends messages, publishes content, changes listings/settings, places orders or performs any consequential action.
+- Clearly label generated or AI-assisted content where appropriate, distinguish suggestions from verified facts and provide source links for external research; do not fabricate FYNX listings, prices, stock, reviews, policies or transaction states.
+- Keep private prompts and conversations confidential from routine admin access; default product analytics to aggregated/de-identified trends with tightly controlled, audited exceptional access.
+- Define prompt-injection and untrusted-content defenses, tool allowlists, authorization checks at execution time, rate/cost controls, abuse monitoring, fallback behavior and user reporting/correction.
+- Preserve user choice over AI use and language, and define safe behavior when confidence, translation quality or external source reliability is insufficient.
+- **Existing IDs:** AI-001–AI-005, CMP-006, CMP-007–CMP-008, SRCH-001–SRCH-003, ID-001–ID-004, SAF-001–SAF-003.
+
+### 12.19 Handoff and closure criteria for the eight checks
+
+- **P1-001:** identify market-dependent requirements, accountable decision owners, evidence gates and any CORE/GATED/LATER/EXCLUDED implications. Do not infer launch-market legal conclusions or release dispositions from this checklist.
+- **P1-002:** expand the existing IDs with complete user/staff journeys, roles, data, policy rules, states, escalation, recovery and acceptance criteria.
+- **P1-003:** define canonical entry points and safe routes for age-related controls, reports/appeals, business verification/staff management, data requests, support cases and AI controls; preserve authorization and return state.
+- **P1-006:** complete threat models, data/consent maps, child-safety and moderation procedures, IP/licensing controls, business/staff privilege matrix, incident runbooks and AI governance; record qualified legal/provider review evidence where required.
+- **P1-007:** trace every requirement to its existing feature ID, route/screen, API/event, data owner, policy/control, implementation task, test and evidence.
+- Treat each area as **specified only when** its owner, applicable markets, user/staff journey, authority, data handling, failure/appeal path and measurable acceptance evidence are explicit. Unresolved items must remain visible in the decision log with an owner and required evidence.
+- This checklist does not create new feature IDs, approve a launch market, establish legal compliance, authorize financial functionality, settle DEC-020/DEC-034/DEC-036/DEC-037/DEC-038, or authorize Phase 2 implementation.
