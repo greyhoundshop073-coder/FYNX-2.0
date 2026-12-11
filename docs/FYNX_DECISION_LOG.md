@@ -15,10 +15,10 @@
 | DEC-011 | Mobile framework | Proof of concept required | Open |
 | DEC-012 | Backend | Modular monolith provisional | Proposed |
 | DEC-013 | Infrastructure | Railway API/workers; Neon PostgreSQL; R2 media; GitHub source/CI | Proposed |
-| DEC-014 | Launch market | Nigeria-first versus multi-market sequence | Open |
+| DEC-014 | Launch market | Nigeria first; NGN initial currency; architecture remains multi-market ready | Agreed — 2026-12-11 Project Owner direction |
 | DEC-015 | AI Studio | Photo editing, image/video generation and creative scope | Open |
 | DEC-016 | Calls | Voice/video call release placement | Open |
-| DEC-017 | Checkout | Checkout/escrow/payment release scope depends on providers/compliance | Open |
+| DEC-017 | Payment provider | Paystack is the preferred first Nigeria payment integration candidate, subject to FYNX account eligibility, current provider terms and written approval for the exact marketplace flow. Split settlement is not escrow or protected custody. | Preferred candidate — live payment/settlement gated |
 | DEC-018 | Compliance baseline | Adopt a living compliance register covering app stores, payment providers, privacy/regulation, AI, APIs/SDKs, IP, marketplace, safety and operations | Agreed |
 | DEC-019 | Store billing | Separate digital in-app purchases from physical Marketplace payments; classify every SKU by storefront | Agreed |
 | DEC-020 | Regulated funds | No live Wallet, custody/escrow, transfer or payout until jurisdiction-specific legal review and written provider approval | Agreed |
@@ -36,11 +36,11 @@
 | DEC-030 | Marketplace placement | Marketplace is a first-class destination within Discover and is also reachable from Home product cards and shop/profile links; it is not a sixth bottom tab. Seller Centre remains inside Marketplace. | Agreed |
 | DEC-031 | Buyer-protection outcome | Seller proceeds must not be released before buyer receipt and the required inspection/completion conditions. Active disputes freeze automatic completion and conflicting payout/refund. Live implementation remains gated by DEC-020. | Agreed |
 | DEC-032 | Initial fulfillment model | Seller-arranged local delivery and seller/customer pickup are the initial product model. FYNX does not require an owned delivery company or carrier API for launch. Seller/rider delivery evidence is distinct from buyer receipt confirmation. | Agreed |
-| DEC-033 | Inspection duration | Old FYNX starts a 48-hour inspection window only after buyer-confirmed receipt; auto-completion is blocked by an active dispute. Preserve as the initial proposal, but confirm exact duration and policy before blueprint lock. | Requires Project Owner approval |
-| DEC-034 | Create flow consolidation | Selected references include both the original single-step Create composer and the newer Create Studio → Edit & Compose flow. Reconcile unique capabilities and approve one canonical creation flow before implementation. | Open |
+| DEC-033 | Inspection duration | Proposed FYNX default is 24 hours after buyer-confirmed receipt, matching the latest Orders/Tracking reference. Seller/rider delivery evidence does not start the timer; active dispute pauses auto-completion. | Product direction selected for blueprint; legal/policy validation before activation |
+| DEC-034 | Create flow consolidation | One canonical flow: Create Studio → capture/select → Edit & Compose → Feed, Status or structured Shop Listing. Preserve unique VIS-05 composer capabilities inside this flow; no duplicate composer or camera. | Agreed product direction — 2026-12-11 delegation |
 | DEC-035 | Demo personas | Treat Amara Nwachukwu as the signed-in buyer and Amina Bello/Amina's Atelier as the seller/creator unless the Project Owner chooses a different fixture model; they need not be the same person. | Recommended |
-| DEC-036 | Marketplace fee | Historical old code used a configurable fee and a 5% default. The previously discussed 5% fee is a candidate; payer, rate, categories, refunds and fee treatment require explicit approval. | Open |
-| DEC-037 | Conventional calls | Voice/video icons appear in the Open Chat reference, but feature release/operational placement remains open. Do not expose active controls until the call service, permissions, privacy and tests are ready. | Open |
+| DEC-036 | Marketplace fee | Seller-paid platform service fee, disclosed before seller activation and deducted from seller proceeds under an approved settlement model. No percentage is fixed; rate, category rules, tax, provider fee bearer and refund treatment require a separate financial model and approval. | Product direction selected; commercial rate/activation gated |
+| DEC-037 | Conventional calls | Later/gated capability. Voice notes and media messages remain distinct core messaging capabilities. Do not expose active call controls until service, consent, permissions, abuse handling, reliability, privacy and operating cost are approved. | Later / gated product direction |
 | DEC-038 | Marketplace advertising | Advertising Centre, targeting, budget charging, billing classification and campaign analytics require separate commercial, store-policy and provider approval; do not treat them as core checkout prerequisites. | Open |
 
 
