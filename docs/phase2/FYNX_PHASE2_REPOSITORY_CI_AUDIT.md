@@ -1,0 +1,97 @@
+# FYNX 2.0 — Phase 2 Repository and CI Foundation Audit
+
+**Phase:** 2 — Core Platform Foundation  
+**Task:** FYNX-P2-001 — Repository, CI/CD and supply-chain foundation  
+**Status:** PARTIAL — application build/test CI exists; classic branch-protection evidence, CODEOWNERS, dependency/security scanning and artifact provenance remain open  
+**Inspection date:** 2026-12-11  
+**Inspected integration branch:** `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`  
+**Fresh work branch:** `project-lead/p2-000-001-fresh-reconciliation`
+
+## 1. Repository and application foundation
+
+The current repository is no longer documentation-only. It contains:
+- Expo + React Native + TypeScript application foundation in `platform/apps/mobile`.
+- NestJS 11 backend using the Express adapter and PostgreSQL in `platform/apps/backend`.
+- Backend migrations, worker entry point, unit/integration tests and package lockfile.
+- Mobile navigation/screen foundation, package lockfile and preview tooling.
+- Governing product/architecture documents and the 59-screen browser preview.
+
+The root `server.mjs` remains a documentation/preview server, not the FYNX API. The actual backend entry point is under `platform/apps/backend`; do not deploy the documentation server as a duplicate API.
+
+## 2. Existing workflow and current coverage
+
+Workflow: `.github/workflows/fynx-foundation.yml`.
+
+The workflow currently includes:
+- Required governance-document and phase/feature/route traceability validation.
+- Phase 1 blueprint validation and 59-screen browser rendering/smoke checks with screenshot artifacts.
+- Backend `npm ci`, strict TypeScript typecheck, production build and unit/PostgreSQL integration tests against a PostgreSQL 17 service.
+- Mobile dependency installation, TypeScript typecheck, unit tests and preview build.
+- Expo config resolution and native Android project generation.
+- Standalone Android release APK compilation and artifact upload.
+- Android emulator install/launch smoke test.
+- iOS simulator build/install/launch validation.
+- Live mobile-client-to-backend health round trip against PostgreSQL.
+
+The workflow is materially stronger than the earlier documentation-only baseline. A green CI run still does not prove physical-device acceptance, screen-reader acceptance, production secrets/configuration, operational recovery or full product behavior.
+
+## 3. Immutable action references
+
+The inspected workflow uses immutable commit-SHA references for its GitHub Actions:
+- `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1)
+- `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (v7.2.0)
+- `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2)
+
+Keep immutable pins. Review and verify upstream commit/tag correspondence whenever upgrading an action; do not revert to floating major-version tags.
+
+## 4. Exact workflow evidence and known limitations
+
+On `appjet` SHA `b8388fc761b34599f588c1027c7977299dfa1320`, workflow run `48580678154` reported:
+- Governance validation: SUCCESS.
+- Backend and mobile tests: SUCCESS.
+- Live mobile-to-backend round trip: SUCCESS.
+- 59-screen preview/rendering: SUCCESS.
+- Expo Android native project generation: SUCCESS.
+- Standalone Android APK build: SUCCESS.
+- Android emulator boot: FAILED before FYNX installation/launch; this is runner/emulator infrastructure failure, not proof of an app crash.
+- iOS simulator: CANCELLED / launch unverified.
+
+A later exact PR validation on the P2-004 branch is tracked separately; do not transfer its results to `appjet` or claim all native checks passed until the exact current run is complete.
+
+## 5. Ownership and branch protection
+
+- `.github/CODEOWNERS` is absent from the inspected `appjet` tree.
+- The GitHub rulesets endpoint returned an empty list.
+- The connected GitHub integration received HTTP 403 when reading the classic branch-protection endpoint. Therefore classic branch protection for `main` and `appjet` is **UNVERIFIED**; do not claim either protected or unprotected from this result.
+- No repository settings, rulesets, branch protections or review requirements were changed.
+
+**Open requirement:** confirm classic branch protection for `main` and `appjet` in GitHub Settings, including required checks, review requirements, force-push/deletion restrictions and administrator bypass. Confirm actual GitHub identities/team ownership before creating CODEOWNERS.
+
+## 6. Supply-chain and security gaps
+
+The workflow currently does not yet provide all of the following:
+- Dependency vulnerability scanning across the actual backend/mobile lockfiles.
+- Secret scanning and push protection verification.
+- License-policy checks and an SBOM for release artifacts.
+- Artifact provenance/attestation tied to the exact source SHA.
+- Explicit formatting/lint gates where not already enforced by package scripts.
+- Dependency update policy and reproducible build metadata.
+
+Do not claim these checks pass until implemented and run on an exact commit. Do not add empty placeholder jobs.
+
+## 7. Safety and non-actions
+
+- No branch protection, ruleset or repository setting was changed.
+- No Railway, Neon or Cloudflare resource was created, modified or deleted.
+- No production database, secret, deployment or old FYNX source was changed.
+- No new paid service/provider was introduced.
+- No live payment, custody/escrow or customer-fund operation was performed.
+
+## 8. Remaining P2-001 acceptance items
+
+1. Owner verifies classic branch protection and required checks for `main` and `appjet`.
+2. Confirm CODEOWNERS identities/team ownership and add ownership rules.
+3. Add dependency/security/license/SBOM/secret-scanning controls for the actual manifests.
+4. Add artifact provenance and exact-SHA build metadata.
+5. Retain governance, browser-preview, backend, mobile, native and live round-trip checks.
+6. Keep P2-001 **PARTIAL** until the applicable repository settings and supply-chain controls have verifiable evidence.

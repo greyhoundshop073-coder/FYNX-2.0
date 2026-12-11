@@ -388,3 +388,10 @@ A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped
 
 
 > OWNER GATE AMENDMENT — 2026-12-10 (DEC-042–DEC-044). The Project Owner has approved the Phase 1 visual baseline and architecture baseline, accepted Phase 1 with the explicit P1-004/P1-005 residual gates listed in the P1-008 review pack, and authorized Phase 2 — Core Platform Foundation. Phase 1 is therefore CLOSED — ACCEPTED WITH CARRY-FORWARD GATES; Phase 2 is ACTIVE — OWNER AUTHORIZED. The Phase 2 starting architecture is Expo + React Native + TypeScript; NestJS 11.1.6/default Express adapter; PostgreSQL durable source of truth; Redis for justified queue/cache/ephemeral workloads; modular monolith plus worker(s). This does not claim all comparative POC evidence is complete and does not waive engineering/security acceptance gates or any legal/provider/store restrictions. No live money movement is authorized. Phase 2 production foundation work may proceed on appjet/owned feature branches; main remains protected from this authorization.
+
+## Owner gate amendment — reuse-first infrastructure (DEC-045, 2026-12-10)
+
+Phase 2 is Owner-authorized, but the architecture approval is not permission to duplicate existing services or provision new paid infrastructure. FYNX-P2-000 is a mandatory read-only audit/reuse gate. Its inventory records existing Railway, Neon/PostgreSQL, Cloudflare, Gemini and Firebase FCM capabilities; the database endpoint mapping, Cloudflare R2 bucket/usage/billing and active media-provider selection remain unresolved. Preserve existing resources and staged configuration. Do not migrate, delete, deploy or provision until the relevant mapping and approvals are complete.
+
+FYNX-P2-001 remains PARTIAL: the repository now has real Expo mobile and NestJS backend foundations with application CI, but CODEOWNERS, classic branch-protection confirmation, dependency/security/SBOM scanning and artifact provenance remain open. P2-002 and P2-003 implementation evidence is recorded in their task evidence documents; exact-head acceptance and Phase 1 carry-forward gates remain mandatory.
+

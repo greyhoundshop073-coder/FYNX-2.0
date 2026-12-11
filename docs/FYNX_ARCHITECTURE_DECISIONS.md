@@ -44,3 +44,21 @@ The Project Owner approved the following starting architecture for Phase 2:
 - Topology: modular monolith with separately deployed worker process(es); avoid premature microservices.
 
 This is the approved Phase 2 starting baseline, not a claim of completed technical validation. P1-005 remains PARTIAL and its remaining evidence gaps are Phase 2 gates. Verify native dependency compatibility, Android/iOS reproducible builds, API/contract tests, media lifecycle, migration/backup/restore, secrets, metrics/traces/alerts, security and performance before declaring the foundation complete. Existing legal, privacy, provider, store and financial restrictions remain unchanged.
+
+## Reuse-first infrastructure and existing FYNX capability — DEC-045
+
+The Owner's 2026-12-10 clarification constrains this architecture. The stack above defines logical application responsibilities; it does **not** authorize duplicating providers, creating new paid resources or replacing usable old FYNX infrastructure.
+
+### Existing capabilities and mandatory disposition
+
+- **Hosting:** Reuse the existing Railway projects/services where suitability, health and capacity are verified. Do not add another hosting provider or operate Render as a second live backend by default.
+- **Database:** Existing Neon-managed PostgreSQL projects/branches must be mapped safely to existing Railway environments. PostgreSQL is the engine; Neon is the managed service, not a second database provider to buy.
+- **Media:** Existing Neon Object Storage and Cloudflare R2 are alternative object-store providers. Select one active provider after verifying current use, data, region and billing. Do not operate both as duplicate active stores or create another bucket.
+- **AI:** Reuse the existing Gemini integration unless a documented capability, resilience or cost case justifies a different provider and the Owner approves it.
+- **Push notifications:** Reuse the existing Firebase FCM integration; do not add a second push provider for the same delivery role.
+- **Jobs/worker:** Old FYNX already has PostgreSQL-backed background jobs. Reuse/adapt and benchmark before adding Redis or another queue. A separate worker process may use existing Railway capacity; it does not imply a new paid host.
+- **Backend framework:** Assess the approved NestJS-with-Express direction as an adaptation path. Preserve sound old Node/Express modules, data contracts and working behavior where appropriate; do not perform a wholesale rewrite merely to change framework.
+- **Redis:** Optional only. Add it only when measurements show an unmet ephemeral/derived workload and the Owner approves any new cost.
+
+No new paid service, duplicate provider, database, bucket, Redis instance or hosting platform may be created or activated without evidence of a genuine gap, reuse/adaptation alternatives, expected cost and explicit Project Owner approval. Never place credentials or secret values in GitHub or reports. See the Phase 2 existing-resource inventory for point-in-time evidence and unresolved checks.
+
