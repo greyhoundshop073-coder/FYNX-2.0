@@ -8,7 +8,7 @@ const secureStore = vi.hoisted(() => ({
 
 vi.mock('expo-secure-store', () => secureStore);
 
-import { identityTokenStore } from '../src/security/identity-token-store';
+import { identityTokenStore } from '../src/security/identity-token-store.native';
 
 describe('OS-protected identity token storage', () => {
   beforeEach(() => vi.clearAllMocks());
