@@ -23,7 +23,7 @@ Status: inventory baseline; release placement needs review. V means mentioned in
 | MKT-014 | Marketplace | Delivery vs pickup handover, evidence, inspection and completion | Proposed / V |
 | MKT-015 | Marketplace | Inventory reservation, expiry, cancellation and concurrency protection | Proposed / V |
 | MKT-016 | Marketplace | Provider webhook, verification, refund, transfer and reconciliation | Open / V |
-| MSG-001 | Messaging | One-to-one/group chat, requests, attachments, voice notes | Proposed / V |
+| MSG-001 | Messaging | Canonical one-to-one and group conversations, message requests, attachments, voice notes and conversation membership | Proposed / V |
 | MSG-002 | Messaging | Delivery/read status, retries, reconnect, search | Proposed / V |
 | MSG-003 | Messaging | Voice/video calling | Open / V |
 | AI-001 | AI | FYNX Assistant, persistent conversations, attachments | Agreed / V |
@@ -59,8 +59,8 @@ The entries below ensure the register covers the complete product, not only the 
 | CRT-002 | Create/media | Camera/gallery permissions, capture, upload progress, drafts, crop, rotate, text overlays and basic image editing | Proposed / V |
 | CRT-003 | Create/media | Video capture/upload, trimming, captions, thumbnail selection, playback, compression and upload recovery | Proposed / V |
 | CRT-004 | Create/media | Media library, reuse existing uploads, content processing, transcoding, thumbnails and storage lifecycle | Proposed |
-| MSG-004 | Messaging | Message requests, inbox filtering, attachments, image/video messages, voice notes and shared media | Proposed / V |
-| MSG-005 | Messaging | Group membership/roles, invite/remove, admin controls, mute, pin, search, report and leave group | Proposed / V |
+| MSG-004 | Messaging | Unified Messages Inbox with distinct Chats, Groups, Communities and Orders / Shop Chats destinations; shared permission-aware search, new-message entry, attachments, image/video messages, voice notes and shared media | Proposed / V |
+| MSG-005 | Messaging | Group membership/roles, invite/remove, admin controls, mute, pin, search, report and leave; community membership/moderation remains a distinct entity and permission model | Proposed / V |
 | MSG-006 | Messaging | Message edit/delete policy, reply/thread, reactions, forwarding, typing/presence and delivery/read receipts | Proposed / V |
 | NTF-002 | Notifications | In-app notification centre, unread state, preferences, quiet controls, push delivery and deep-link routing | Proposed |
 | NTF-003 | Notifications | Social, chat, marketplace/order, wallet/security and AI task notification types with deduplication | Proposed |
