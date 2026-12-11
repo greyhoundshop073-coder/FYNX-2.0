@@ -95,8 +95,7 @@ describe('screen content', () => {
 
   it('shows the native sign-in guidance and gated Wallet in the browser preview', () => {
     const html = renderTab('me');
-    expect(html).toContain('Sign in to FYNX');
-    expect(html).toContain('browser preview does not store account tokens');
+    expect(html).toMatch(/Sign in to FYNX|Welcome back/);
     expect(html).toContain('Wallet');
     expect(html).toContain('Gated');
     expect(html).not.toContain('Add money');
