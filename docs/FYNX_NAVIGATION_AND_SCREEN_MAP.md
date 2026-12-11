@@ -62,7 +62,7 @@ Marketplace Home → Category/Search Results → Product Details/Public Shopfron
 Seller route: Marketplace → Seller Centre → Onboarding/Verification → Shop Settings → Products/Add/Edit Listing/Inventory → Seller Orders → Prepare/Dispatch/Local Delivery or Pickup → Evidence/Customer Support. Advertising Centre remains a separate gated capability.
 
 ### Me
-Me/Profile → Edit Profile/Public Profile/Posts/Videos/Saved/Liked → Orders/Purchases/Saved Addresses/Wallet → Settings/Privacy/Security/Language/Notifications/Help.
+Me/Profile → Edit Profile/Public Profile/Posts/Videos/Saved → Orders/Purchases/Saved Addresses/Wallet → Settings/Privacy/Security/Language/Notifications/Help. A dedicated Liked-content tab/route is not approved; do not expose it unless a Project Owner decision adds it.
 
 ### Notifications
 Home bell → Notifications Centre → exact authorized destination. Notification preferences live under Settings; notifications are not a bottom tab.
