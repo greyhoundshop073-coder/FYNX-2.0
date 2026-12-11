@@ -509,17 +509,13 @@ jobs:
 
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          source, removed = re.subn(
-              r'(?m)^\s*id\("org\.gradle\.toolchains\.foojay-resolver-convention"\)\.version\("1\.0\.0"\)\s*\n',
-              "",
-              source,
-              count=1,
-          )
-          if removed:
-              source = re.sub(r'(?ms)^plugins\s*\{\s*\}\s*\n?', "", source, count=1)
-              path.write_text(source, encoding="utf-8")
+          pattern = re.compile(r'(?m)^.*foojay-resolver-convention.*(?:\r?\n|$)')
+          source, removed = pattern.subn("", source)
+          if not removed:
+              raise SystemExit(f"Expected Foojay declaration was not found in {path}")
           if "foojay-resolver-convention" in source:
               raise SystemExit("Foojay resolver declaration remains; refusing an unverified build setup.")
+          path.write_text(source, encoding="utf-8")
           print("Using the pinned JDK 17; no toolchain download plugin is required.")
           PY
           java -version
