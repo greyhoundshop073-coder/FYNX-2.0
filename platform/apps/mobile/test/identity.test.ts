@@ -118,7 +118,7 @@ describe('identity API client', () => {
       status: 200,
       text: () => new Promise<string>((_resolve, reject) => {
         const signal = init?.signal;
-        if (signal === undefined) {
+        if (signal === undefined || signal === null) {
           reject(new Error('The request abort signal was not supplied.'));
           return;
         }
