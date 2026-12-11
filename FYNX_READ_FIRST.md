@@ -28,6 +28,8 @@ If you cannot access a required document, stop the affected work. State exactly 
 
 ## 2. Governing documents every FYNX contributor must read
 
+First consult the [Canonical Documentation Index](docs/FYNX_DOCUMENTATION_INDEX.md). It identifies the one current source of truth for each subject and explains how obsolete documents are removed or marked historical. The index is a navigation aid; it does not replace reading the current documents listed below.
+
 Read these documents in full, from the current repository state:
 
 1. [Root contributor instructions — AGENTS.md](../AGENTS.md)
