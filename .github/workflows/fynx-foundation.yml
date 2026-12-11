@@ -15,8 +15,9 @@ on:
       - "FYNX_READ_FIRST.md"
       - "scripts/**"
       - "platform/**"
+  # Run the full acceptance workflow for every PR target, including dependent
+  # integration branches such as P2-004 stacked on P2-003.
   pull_request:
-    branches: [main, appjet]
     paths:
       - "README.md"
       - "docs/**"
