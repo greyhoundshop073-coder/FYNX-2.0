@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { maxFontSizeMultiplier, radius, space } from '@fynx/design-tokens';
 import { Card } from '../components/Card';
 import { ScreenState } from '../components/ScreenState';
+import { NotificationsScreen } from './NotificationsScreen';
 import { Screen } from '../shell/Screen';
 import { useNotificationUnreadCount } from '../hooks/useNotificationUnreadCount';
 import { useTheme } from '../theme/ThemeProvider';
@@ -9,18 +11,19 @@ import { useTheme } from '../theme/ThemeProvider';
 export interface HomeScreenProps {
   /** Contextual Marketplace entry point; resolves to `/discover/marketplace`. */
   readonly onOpenMarketplace: () => void;
-  readonly onOpenNotifications: () => void;
+  readonly onOpenAccount: () => void;
 }
 
-export function HomeScreen({ onOpenMarketplace, onOpenNotifications }: HomeScreenProps) {
+export function HomeScreen({ onOpenMarketplace, onOpenAccount }: HomeScreenProps) {
   const { colors } = useTheme();
+  const [notificationsVisible, setNotificationsVisible] = useState(false);
   const unread = useNotificationUnreadCount();
   const count = unread.count;
   const headerAction = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={count !== null && count > 0 ? 'Notifications, ' + count + ' unread' : 'Notifications'}
-      onPress={onOpenNotifications}
+      onPress={() => setNotificationsVisible(true)}
       style={({ pressed }) => [styles.notificationButton, { borderColor: colors.hairline, opacity: pressed ? 0.7 : 1 }]}
     >
       <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.bell, { color: colors.textPrimary }]}>🔔</Text>
@@ -33,19 +36,34 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications }: HomeScree
   );
 
   return (
-    <Screen title="Home" subtitle="Connect. Discover. Trade." headerAction={headerAction}>
-      <ScreenState
-        kind="empty"
-        title="Your feed starts here"
-        description="Posts from the people and shops you follow will appear here. Nothing is shown until real accounts and posts exist."
-      />
-      <Card
-        title="Marketplace"
-        description="Marketplace is a destination inside Discover. This is a contextual entry point from Home."
-        actionLabel="Open Marketplace"
-        onAction={onOpenMarketplace}
-      />
-    </Screen>
+    <>
+      <Screen title="Home" subtitle="Connect. Discover. Trade." headerAction={headerAction}>
+        <ScreenState
+          kind="empty"
+          title="Your feed starts here"
+          description="Posts from the people and shops you follow will appear here. Nothing is shown until real accounts and posts exist."
+        />
+        <Card
+          title="Marketplace"
+          description="Marketplace is a destination inside Discover. This is a contextual entry point from Home."
+          actionLabel="Open Marketplace"
+          onAction={onOpenMarketplace}
+        />
+      </Screen>
+      <Modal
+        visible={notificationsVisible}
+        animationType="slide"
+        onRequestClose={() => setNotificationsVisible(false)}
+      >
+        <NotificationsScreen
+          onBack={() => setNotificationsVisible(false)}
+          onOpenAccount={() => {
+            setNotificationsVisible(false);
+            onOpenAccount();
+          }}
+        />
+      </Modal>
+    </>
   );
 }
 

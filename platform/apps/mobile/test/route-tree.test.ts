@@ -50,11 +50,6 @@ describe('the shipped Expo Router tree', () => {
     expect(routeFiles.some((file) => /^marketplace/.test(file))).toBe(false);
   });
 
-  it('keeps Notifications outside the five-tab bar as a stack destination', () => {
-    expect(tabFiles).not.toContain('notifications');
-    expect(existsSync(join(appRoot, 'notifications', 'index.tsx'))).toBe(true);
-  });
-
   it('keeps Seller Centre nested inside Marketplace', () => {
     expect(
       existsSync(join(appRoot, 'discover', 'marketplace', 'seller-centre', 'index.tsx')),

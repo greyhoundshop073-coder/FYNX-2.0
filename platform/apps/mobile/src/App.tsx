@@ -10,7 +10,6 @@ import { MarketplaceScreen } from './screens/MarketplaceScreen';
 import { MeScreen } from './screens/MeScreen';
 import { MessagesScreen } from './screens/MessagesScreen';
 import { SellerCentreScreen } from './screens/SellerCentreScreen';
-import { NotificationsScreen } from './screens/NotificationsScreen';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import {
   activeRoute,
@@ -20,7 +19,7 @@ import {
   navigateToDeepLink,
   type NavState,
 } from './navigation/navigator';
-import { isTabRoute, type RouteId } from './navigation/paths';
+import type { RouteId } from './navigation/paths';
 
 interface RouteContentProps {
   readonly route: RouteId;
@@ -35,7 +34,7 @@ interface RouteContentProps {
 function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
   switch (route) {
     case 'home':
-      return <HomeScreen onOpenMarketplace={() => onNavigate('marketplace')} onOpenNotifications={() => onNavigate('notifications')} />;
+      return <HomeScreen onOpenMarketplace={() => onNavigate('marketplace')} onOpenAccount={() => onNavigate('me')} />;
     case 'discover':
       return <DiscoverScreen onOpenMarketplace={() => onNavigate('marketplace')} />;
     case 'create':
@@ -43,7 +42,7 @@ function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
     case 'messages':
       return <MessagesScreen />;
     case 'me':
-      return <MeScreen onOpenNotifications={() => onNavigate('notifications')} />;
+      return <MeScreen />;
     case 'marketplace':
       return (
         <MarketplaceScreen
@@ -55,8 +54,6 @@ function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
       return (
         <SellerCentreScreen onBack={onBack} onOpenMarketplace={() => onNavigate('marketplace')} />
       );
-    case 'notifications':
-      return <NotificationsScreen onBack={onBack} onOpenAccount={() => onNavigate('me')} />;
   }
 }
 
@@ -75,7 +72,7 @@ export function AppShell({ state, onSelectTab, onNavigate, onBack }: AppShellPro
       <View style={styles.content}>
         <RouteContent route={activeRoute(state)} onNavigate={onNavigate} onBack={onBack} />
       </View>
-      {isTabRoute(activeRoute(state)) ? <TabBar active={state.tab} onSelect={onSelectTab} /> : null}
+      <TabBar active={state.tab} onSelect={onSelectTab} />
     </View>
   );
 }

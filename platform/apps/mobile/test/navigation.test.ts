@@ -41,7 +41,6 @@ describe('route registry', () => {
     expect(paths.create).toBe('/create');
     expect(paths.messages).toBe('/messages');
     expect(paths.me).toBe('/me');
-    expect(paths.notifications).toBe('/notifications');
     expect(paths.marketplace).toBe('/discover/marketplace');
     expect(paths.sellerCentre).toBe('/discover/marketplace/seller-centre');
   });
@@ -51,8 +50,6 @@ describe('route registry', () => {
     expect(ancestorsOf('sellerCentre')).toEqual(['marketplace']);
     expect(tabAncestorOf('marketplace')).toBe('discover');
     expect(tabAncestorOf('sellerCentre')).toBe('discover');
-    expect(ancestorsOf('notifications')).toEqual([]);
-    expect(tabAncestorOf('notifications')).toBe('home');
   });
 
   it('has a real Expo Router file for every registered route', () => {
@@ -132,20 +129,6 @@ describe('navigation model', () => {
     expect((back as NavState).stack).toEqual(['marketplace']);
   });
 
-  it('opens Notifications from the current tab and returns to that exact tab', () => {
-    const fromMe = navigate(navigate(initialNavState, 'me'), 'notifications');
-    expect(fromMe.tab).toBe('me');
-    expect(fromMe.stack).toEqual(['notifications']);
-    expect(activeRoute(fromMe)).toBe('notifications');
-    expect(goBack(fromMe)).toEqual({ tab: 'me', stack: [], origin: 'me' });
-  });
-
-  it('keeps the previous stack destination underneath Notifications', () => {
-    const fromMarketplace = navigate(navigate(initialNavState, 'marketplace'), 'notifications');
-    expect(fromMarketplace.stack).toEqual(['marketplace', 'notifications']);
-    expect(activeRoute(goBack(fromMarketplace) as NavState)).toBe('marketplace');
-  });
-
   it('reports when Back has no in-app destination instead of trapping the user', () => {
     expect(canGoBack(initialNavState)).toBe(false);
     expect(goBack(initialNavState)).toBeNull();
@@ -159,7 +142,6 @@ describe('navigation model', () => {
     expect(state?.stack).toEqual(['marketplace', 'sellerCentre']);
 
     expect(navigateToDeepLink(initialNavState, 'fynx://unknown')).toBeNull();
-    expect(navigateToDeepLink(initialNavState, 'fynx://notifications')?.stack).toEqual(['notifications']);
     expect(hrefFor('marketplace')).toBe('/discover/marketplace');
   });
 });
