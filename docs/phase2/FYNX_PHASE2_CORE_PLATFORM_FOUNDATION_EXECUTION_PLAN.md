@@ -23,6 +23,8 @@ The Phase 0 comparative mobile POC remains PARTIAL. The architecture baseline is
 
 ## 2. Phase 1 carry-forward gates
 
+The task-by-task Phase 0/Phase 1 history, accepted boundaries, residual evidence and current CI snapshots are maintained in `FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md`. Read and update that matrix alongside this execution plan; it is the cross-phase traceability companion, not a replacement for specialist evidence documents.
+
 These are accepted residuals, not closed work:
 - P1-004 visual/native: the supplied reference PDF contains 18 embedded screenshots although its cover states 27; the extracted images are not yet repository-hosted. Reconcile the source package, map each reference to canonical screens, and retain the Owner-approved pearl-white/mirror-glass layout and positioning. The browser wireframes are not pixel-perfect native proof.
 - P1-004 accessibility/device: native rendering, screen-reader acceptance and the Owner's OPPO A5 CPH2727 physical validation remain outstanding. The Owner performs physical testing; do not claim it passed.

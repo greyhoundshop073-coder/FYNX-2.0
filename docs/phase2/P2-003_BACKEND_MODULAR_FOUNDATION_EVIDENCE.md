@@ -93,3 +93,18 @@ historical workspace evidence, not a substitute for CI. The latest exact-head Ac
 are maintained in draft PR #28; this document does not claim a current CI pass. Do not accept
 P2-003 until every mandatory check on the latest PR #28 head is green. The work remains
 at-least-once delivery, not exactly-once.
+
+
+## 7. Migration concurrency safety — carried forward from PR #27
+
+The distinct PostgreSQL migration-race hardening from PR #27 is incorporated into this canonical P2-003 branch rather than maintained as a competing backend implementation.
+
+- One session-scoped PostgreSQL advisory lock is acquired before `schema_migrations` is created or read.
+- One checked-out PostgreSQL client holds the lock through metadata verification and every migration transaction.
+- A migration and its checksum record commit atomically; the in-memory applied-version map advances only after commit.
+- The lock is released in `finally`. If unlock itself fails, the pooled client is discarded instead of returning a potentially locked session to the pool.
+- An isolated real-PostgreSQL concurrency test runs two migration runners at once and verifies each manifest migration is applied exactly once.
+- A second real-PostgreSQL regression test proves the lock is released after a checksum mismatch so a separate pool/session can proceed.
+- Test expectations derive from the SQL migration manifest, so adding the outbox lease-fencing migration does not leave a brittle two-migration count.
+
+**Verification boundary:** this combined branch requires fresh exact-head CI. Earlier PR #27 migration tests and PR #28 outbox tests are not a pass for this new combined SHA. Backup/restore, sustained-load/throughput benchmarking, worker alerts and full operational recovery remain separate P2-003/P2-006 gates.
