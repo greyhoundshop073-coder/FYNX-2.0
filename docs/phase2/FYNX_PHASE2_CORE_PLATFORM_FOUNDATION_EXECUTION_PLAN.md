@@ -126,3 +126,7 @@ No new paid provider/resource may be provisioned or activated without a document
 - **Evidence:** `FYNX_PHASE2_REPOSITORY_CI_AUDIT.md`.
 - **Next:** verify repository protection/ownership and add supply-chain controls against the actual mobile/backend manifests. Do not add empty placeholder checks or report unrun scans as green.
 
+
+### P2-003 queue benchmark reconciliation — 2026-12-12
+
+Phase 0 already has a 250-job / 8-worker no-op comparison: PostgreSQL+pg-boss measured 15.61–15.62 jobs/s (p95 14.757–14.770 s), while Redis+BullMQ measured 1,488.10–1,497.01 jobs/s (p95 4 ms). The original artifact explicitly excludes durability, retry, outage-recovery and production-capacity conclusions. P2-003 now adds a separate 250-event / 8-worker / batch-8 benchmark against the actual PostgreSQL transactional outbox and dispatcher, with exact-delivery assertions and p50/p95 batch latency. Exact-head run 49022095748 is pending. Redis/BullMQ remains deferred; no new broker or paid service is approved by this measurement.

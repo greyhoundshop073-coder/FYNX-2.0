@@ -575,7 +575,7 @@ describe('outbox throughput smoke benchmark', () => {
           const dispatcher = new OutboxDispatcher({
             outbox,
             handlers,
-            workerId: `benchmark-${prefix}-${workerIndex}` ,
+            workerId: `benchmark-${prefix}-${workerIndex}`,
             batchSize,
             maxAttempts: 3,
             lockSeconds: 60,
