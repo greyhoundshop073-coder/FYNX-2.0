@@ -13,6 +13,7 @@ import { Screen } from '../shell/Screen';
 import { useHealthCheck } from '../hooks/useHealthCheck';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { useTheme } from '../theme/ThemeProvider';
+import { emitNotificationsChanged } from '../state/notification-events';
 
 export interface MeScreenProps {
   readonly apiBaseUrl?: string;
@@ -51,6 +52,7 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
       } else {
         await identity.signIn(normalizedEmail, password);
       }
+      emitNotificationsChanged();
       setPassword('');
     } catch (error) {
       setFormMessage(
@@ -100,7 +102,7 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
             accessibilityRole="button"
             accessibilityState={{ disabled: identity.busy }}
             disabled={identity.busy}
-            onPress={() => { void identity.signOut(); }}
+            onPress={() => { void identity.signOut().then(emitNotificationsChanged); }}
             style={({ pressed }) => [
               styles.secondaryAction,
               {

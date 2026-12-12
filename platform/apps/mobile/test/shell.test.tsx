@@ -115,6 +115,14 @@ describe('screen content', () => {
     expect(html).toContain('Open Marketplace');
   });
 
+  it('provides a real Me entry point to the notification centre', () => {
+    const html = renderToStaticMarkup(
+      <MeScreen autoCheckHealth={false} apiBaseUrl="http://localhost:3000/api/v1" onOpenNotifications={noop} />,
+    );
+    expect(html).toContain('Notifications');
+    expect(html).toContain('Open Notifications');
+  });
+
   it('shows the gated Wallet instead of an action that would fail', () => {
     const html = renderTab('me');
     expect(html).toContain('Wallet');
