@@ -71,3 +71,20 @@ privileged role provisioning, and purpose-bound/audited support/admin access. Un
 those contracts are approved and implemented, no operator-facing diagnostics endpoint
 may be added. This change is a containment correction, not administrative acceptance
 or security certification.
+
+
+## Exact-head CI evidence — 2026-12-12
+
+Source head: `d4eabe318df9211971a5eb5178d18b3d9b1b2ce6`  
+Workflow: [49021924932](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021924932)
+
+Completed checks on this exact source head:
+
+- Backend validation job `150785449435`: **16 Jest suites / 119 tests passed**, including system-controller least-privilege regressions, media-service tests, notification policy, API security, request/database telemetry and metrics tests.
+- Standalone Android APK job `150785449488`: Gradle build succeeded in 14m 13s; manifest declares `.MainActivity`, no Expo development launcher is included, JS bundle is embedded, expected FYNX strings are present, and `apksigner` verified the APK signature. Artifact: [Android preview APK](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021924932/artifacts/16638280239). This is a CI debug-signed internal preview, not a production/release-signed APK.
+- Android emulator job `150785449422`: emulator booted; APK installed; `com.fynx.app` launcher started; FYNX process remained running and was the resumed activity; logcat showed no Expo dev launcher and no fatal exception. Emulator evidence: [launch logcat/screenshot artifact](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021924932/artifacts/16637811379).
+- Live mobile API/backend health round trip, product/phase governance, screen preview rendering and native project generation also completed successfully in this workflow.
+
+**Not yet claimed:** the iOS simulator job was still building at the time of this evidence update, so iOS installation/launch is NOT VERIFIED on this source head. The overall workflow is not complete until that job finishes.
+
+These CI results validate the Android build and emulator workflow on the P2-008 source head. They do not validate the later P2-002 navigation changes on PR #68, which require their own exact-head run. P2-008 remains PARTIAL: trusted proxy configuration, production CORS domains, adaptive cross-replica throttling, secret ownership, privacy retention/deletion, privileged sessions and step-up authentication remain open. This is not security certification or go-live approval.
