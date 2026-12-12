@@ -108,22 +108,33 @@ describe('MediaService provider and lifecycle gates',()=>{
   expect(fakeService.txQuery.mock.calls[0]?.[1]).toContain('cloudflare-r2');
   expect(fakeService.txQuery.mock.calls[0]?.[1]).toContain('a'.repeat(64));
  });
- it('rejects a non-HTTPS signed grant without creating database metadata',async()=>{
-  const storage={...fake,createUploadGrant:async()=>({
+ it('rejects a non-HTTPS signed grant and marks the persisted intent failed',async()=>{
+  const deleteObject=jest.fn(async(_key:string):Promise<void>=>undefined);
+  const storage={...fake,deleteObject,createUploadGrant:async()=>({
    url:'http://storage.example.test/upload',headers:{},expiresAt:new Date(Date.now()+60_000).toISOString(),
   })};
-  const fakeService=make(storage);
-  await expect(fakeService.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
-  expect(fakeService.run).not.toHaveBeenCalled();
+  const fixture=make(storage);
+  await expect(fixture.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
+  const insertValues=fixture.txQuery.mock.calls[0]?.[1] as unknown[];
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
+  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('SET status=$3');
+  expect(fixture.txQuery.mock.calls[1]?.[1]).toEqual([insertValues[0],OWNER,'failed','upload_pending']);
+  expect(deleteObject).toHaveBeenCalledWith(insertValues[3]);
  });
- it('rejects header-injection values in a signed grant',async()=>{
-  const storage={...fake,createUploadGrant:async()=>({
-   url:'https://storage.example.test/upload',headers:{'x-test':'safe\r\nAuthorization: Bearer secret'},
+ it('rejects header-injection values and marks the persisted intent failed',async()=>{
+  const deleteObject=jest.fn(async(_key:string):Promise<void>=>undefined);
+  const storage={...fake,deleteObject,createUploadGrant:async()=>({
+   url:'https://storage.example.test/upload',
+   headers:Object.fromEntries([['x-test','safe'+String.fromCharCode(13,10)+'Authorization: Bearer secret']]),
    expiresAt:new Date(Date.now()+60_000).toISOString(),
   })};
-  const fakeService=make(storage);
-  await expect(fakeService.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
-  expect(fakeService.run).not.toHaveBeenCalled();
+  const fixture=make(storage);
+  await expect(fixture.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
+  const insertValues=fixture.txQuery.mock.calls[0]?.[1] as unknown[];
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
+  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('SET status=$3');
+  expect(fixture.txQuery.mock.calls[1]?.[1]).toEqual([insertValues[0],OWNER,'failed','upload_pending']);
+  expect(deleteObject).toHaveBeenCalledWith(insertValues[3]);
  });
  it('completes only when the stored SHA-256 digest matches the upload intent',async()=>{
   const fixture=make(fake);
