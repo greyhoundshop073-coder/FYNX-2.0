@@ -237,3 +237,18 @@ A grouped P2-001 implementation is under review on `project-lead/p2-001-license-
 - Uploads the actual standalone Android APK and iOS simulator app archive as SHA-named workflow artifacts, in addition to the existing screenshot/log evidence.
 
 **Verification boundary:** exact-head CI is required. This attests CI-produced artifacts; it does not constitute an independent security audit, source-code signing for production release, license counsel approval, native OS dependency vulnerability scanning, or GitHub server-side secret-scanning/push-protection activation. Branch protection remains unverified because the connected integration returns 403 for the classic protection endpoint. CODEOWNERS currently names only the repository owner; team/reviewer enforcement still requires Owner confirmation.
+
+
+### PR #58 — exact-head supply-chain and native provenance verification — 2026-12-12
+
+Source branch head: `558303c6177d491b5ec8a12c87550ce8450e6201`. Pull-request workflow [48983844896](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48983844896) passed all ten jobs, including dependency audit/SBOM, repository-history secret scan, governance, API health, backend/client validation, 59-screen preview, Android standalone APK compilation, Android emulator install/launch and iOS simulator build/install/launch.
+
+Build-provenance attestations signed through Sigstore/Rekor:
+- SBOMs and license report: [80276900](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80276900)
+- Android arm64/armeabi standalone preview APK: [80280360](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80280360)
+- Android x86_64 emulator APK: [80279366](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80279366)
+- iOS simulator app archive: [80278348](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80278348)
+
+The supply-chain report contains 1,099 package entries: 1,084 policy-allowed, 15 review-required, zero blocked. Review-required entries are `caniuse-lite@1.0.30001832` (CC-BY-4.0, backend and mobile), `lightningcss@1.33.0` plus 11 optional platform packages (MPL-2.0, mobile), and `node-forge@1.4.4` (BSD-3-Clause OR GPL-2.0, mobile). These remain owner/legal review items, not automated failures or approvals.
+
+**Still open:** Gradle/CocoaPods native dependency vulnerability/license scanning; GitHub server-side secret-scanning/push-protection and branch-protection configuration; CODEOWNERS independent reviewer enforcement; physical OPPO A5 and iOS hardware validation. The exact-head workflow pass does not close those external gates or constitute independent security certification.
