@@ -109,4 +109,8 @@ A Phase 2 operations, backup/restore and incident-response runbook is added in d
 
 A CI-only script, `scripts/verify-postgres-backup-restore.sh`, is added to the existing backend validation job. It uses the job's disposable PostgreSQL 17 service and a matching PostgreSQL client container, creates two temporary databases, writes only fixed synthetic rows, creates a custom-format logical dump, restores into a second database, and verifies row values, an index and a CHECK constraint. The script requires an explicit synthetic-test flag, refuses non-loopback hosts, and removes both temporary databases and the dump file on exit.
 
-Exact-head workflow evidence is pending. Even after the CI job passes, this proves only logical dump/restore mechanics on an ephemeral database. It does not verify Neon Instant Restore, a production backup schedule, actual FYNX 2.0 branch mapping, media object recovery, incident response, or approved RPO/RTO. P2-006 remains PARTIAL.
+Exact-head workflow evidence is pending. Even after the CI job passes, this proves only logical dump/restore mechanics on an ephemeral database. It does not verify Neon Instant Restore, a production backup schedule, actual FYNX 2.0 branch mapping, media object recovery, incident response, or approved RPO/RTO. P2-006 remains PARTIAL. 
+
+### Initial exact-head attempt and harness correction — 2026-12-12
+
+Run [49021545388](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021545388) passed the backend typecheck/build and all 18 suites / 132 tests, then failed in the new synthetic restore step because `pg_restore` treated the literal `-` argument as a filename instead of reading stdin. The script now omits the filename for both archive listing and restore and passes an explicit PostgreSQL user to readiness checks. No production/Neon/Railway data was involved. Corrected exact-head CI is pending; no restore pass is claimed.

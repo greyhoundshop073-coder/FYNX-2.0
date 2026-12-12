@@ -144,6 +144,11 @@ A Phase 2 recovery drill is **NOT RUN**. The following checklist must be complet
 - [ ] Measure actual recovery time and data loss; obtain Owner approval for RTO/RPO.
 - [ ] Record exact evidence, failures and corrective actions.
 
+
+### Initial synthetic CI attempt — harness correction
+
+The first exact-head CI attempt (run `49021545388`) reached the new backup/restore step after all 18 backend suites / 132 tests passed, then failed because `pg_restore` interpreted the literal `-` argument as a filename rather than reading the archive from standard input. The harness now omits the filename so `pg_restore` consumes the piped custom archive, and `pg_isready` is given an explicit PostgreSQL user to avoid root-role probe noise. This was a test-script defect; no database or application data was changed. The corrected exact-head run is pending.
+
 ## 10. Current operational readiness status
 
 | Gate | Status |

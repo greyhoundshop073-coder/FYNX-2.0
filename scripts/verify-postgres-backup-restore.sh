@@ -22,6 +22,7 @@ esac
 client() {
   docker run --rm --interactive --network host \
     --env PGPASSWORD="$PGPASSWORD" \
+    --env PGUSER="$PGUSER" \
     "$POSTGRES_CLIENT_IMAGE" "$@"
 }
 
@@ -38,7 +39,7 @@ trap cleanup EXIT
 
 ready=0
 for attempt in $(seq 1 30); do
-  if client pg_isready --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" >/dev/null 2>&1; then
+  if client pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" >/dev/null 2>&1; then
     ready=1
     break
   fi
@@ -65,11 +66,11 @@ SQL
 client pg_dump --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" \
   --format=custom --no-owner --no-acl "$source_db" > "$backup_file"
 test -s "$backup_file"
-client pg_restore --list - < "$backup_file" >/dev/null
+client pg_restore --list < "$backup_file" >/dev/null
 
 client createdb --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" "$restored_db"
 client pg_restore --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" \
-  --dbname "$restored_db" --no-owner --no-acl --exit-on-error - < "$backup_file"
+  --dbname "$restored_db" --no-owner --no-acl --exit-on-error < "$backup_file"
 
 actual_count="$(client psql --host "$PGHOST" --port "$PGPORT" --username "$PGUSER" \
   --dbname "$restored_db" --no-align --tuples-only \

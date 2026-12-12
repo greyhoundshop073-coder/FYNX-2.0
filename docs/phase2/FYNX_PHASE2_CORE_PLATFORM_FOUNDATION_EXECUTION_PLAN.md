@@ -260,3 +260,7 @@ Draft PR branch `project-lead/p2-006-operations-runbook` adds a Phase 2 operatio
 ### P2-006 synthetic PostgreSQL backup/restore mechanics — 2026-12-12
 
 Added `scripts/verify-postgres-backup-restore.sh` to the existing disposable PostgreSQL 17 CI job. The script uses an explicit synthetic-test flag and loopback-only host guard, creates separate temporary source/restore databases, dumps only fixed synthetic rows, restores them with `pg_restore`, verifies the restored rows/index/CHECK constraint and cleans up on exit. Exact-head CI is pending. This is a mechanics test only; Neon point-in-time recovery, scheduled backups, object-store recovery, RPO/RTO and incident drills remain NOT VERIFIED. P2-006 remains PARTIAL.
+
+### P2-006 synthetic restore harness correction — 2026-12-12
+
+The first exact-head CI attempt passed backend tests (18 suites / 132 tests) but exposed a script defect: `pg_restore` treated a literal `-` as a filename. The script now reads the custom archive from standard input by omitting the filename argument and supplies an explicit PostgreSQL user to readiness checks. Corrected exact-head CI is pending; no synthetic restore pass is claimed.
