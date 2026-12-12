@@ -296,7 +296,7 @@ export function NotificationPreferencesScreen({ onBack, apiBaseUrl }: Notificati
 
           <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
             <Text accessibilityRole="header" style={[styles.panelTitle, { color: colors.textPrimary }]}>Quiet hours</Text>
-            <Text style={[styles.description, { color: colors.textSecondary }]}>Set a local time window for notification delivery. Your selected time zone is stored with the schedule.</Text>
+            <Text style={[styles.description, { color: colors.textSecondary }]}>Save your preferred local time window for future push delivery. It is not enforced until push delivery and scheduling are enabled.</Text>
             <View style={styles.quietToggle}>
               <Text style={[styles.categoryTitle, { color: colors.textPrimary }]}>Enable quiet hours</Text>
               <Switch

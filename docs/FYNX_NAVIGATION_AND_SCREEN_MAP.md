@@ -87,3 +87,6 @@ Owner Admin routes cover dashboard, users, sellers, Marketplace/listings, orders
 
 
 **Phase 2 implementation note — 2026-12-12:** GLO-001 is implemented as a transient native overlay opened by the Home header bell and Me → Notifications in draft PR #55. It is not a bottom tab and not a navigable route, matching P1-003. The initial UI is backed by authenticated notification list/read/read-all APIs and server-owned unread counts. Exact-head CI, physical-device rendering, offline cache, complete target routing and push delivery remain open; see `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.
+
+
+**ME-021 implementation note — 2026-12-12:** Draft PR adds the native `/me/settings/notifications` subroute and an in-context preferences panel from GLO-001. It does not add a sixth tab. Server-owned category locks are respected; in-app preferences and quiet-hours schedule are persisted. Push remains disabled while FCM is unconfigured. Offline pre-disable, quiet-hours enforcement, device-token/OS permission lifecycle and physical/accessibility acceptance remain open.

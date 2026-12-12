@@ -251,3 +251,8 @@ NTF-003 deep linking and FCM lifecycle remain open.
 ### P2-007 native notification-centre overlay — 2026-12-12
 
 Draft PR #55 (`project-lead/p2-007-native-notification-centre`, source HEAD `d00c50d75bde845df7724d2c93dc3beee7079f56`) adds the initial native GLO-001 overlay from Home and Me, authenticated API integration through the existing secure token store, server unread-count badge, grouped list, refresh, cursor pagination, read/read-all and explicit signed-out/empty/error states. It is an overlay, not a route, in accordance with P1-003. Exact-head CI run `48980629512` was pending when recorded; this is not an acceptance pass. NTF-003 complete target authorization/deep links, offline cache, Firebase device-token/FCM delivery, quiet-hours scheduling and physical-device/accessibility evidence remain open. See `P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.
+
+
+### P2-007 / NTF-002 native preference UI — 2026-12-12
+
+Draft implementation on `project-lead/p2-007-native-notification-preferences` adds the approved ME-021 route `/me/settings/notifications`, a preference panel inside GLO-001, authenticated GET/PATCH API calls, server-owned category locks, in-app toggles with rollback on save failure, quiet-hours schedule/time-zone fields and reset-to-defaults. Push controls remain unavailable while the FCM provider reports disabled; no device token or OS push permission is requested. Exact-head CI is pending. Offline pre-disable, active quiet-hours enforcement, FCM/device-token lifecycle, per-conversation mute and physical/accessibility acceptance remain open.

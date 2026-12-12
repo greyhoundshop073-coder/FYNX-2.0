@@ -6,6 +6,8 @@ import type { TabKey } from '@fynx/design-tokens';
 import { AppShell } from '../src/App';
 import { initialNavState, navigate, type NavState } from '../src/navigation/navigator';
 import { MeScreen } from '../src/screens/MeScreen';
+import { NotificationsScreen } from '../src/screens/NotificationsScreen';
+import { NotificationPreferencesScreen } from '../src/screens/NotificationPreferencesScreen';
 
 const noop = () => {
   /* intentional no-op for static rendering */
@@ -47,6 +49,14 @@ describe('five-tab shell', () => {
     expect(selectedTabLabels(renderTab('discover'))).toEqual(['Discover']);
   });
 
+  it('shows a notification preferences link from the notification centre', () => {
+    const html = renderToStaticMarkup(
+      <NotificationsScreen onBack={noop} onOpenAccount={noop} apiBaseUrl="http://localhost:3000/api/v1" />,
+    );
+    expect(html).toContain('Notification preferences');
+    expect(html).toContain('Notifications');
+  });
+
   it('keeps Discover selected while Marketplace is open, because Marketplace is not a tab', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
     expect(selectedTabLabels(html)).toEqual(['Discover']);
@@ -60,6 +70,15 @@ describe('navigation destinations render their own screen', () => {
     expect(html).toContain('No listings yet');
     expect(html).toContain('aria-label="Back to Discover"');
     expect(html).toContain('Open Seller Centre');
+  });
+
+  it('renders ME-021 notification preferences as a Me subroute, not a sixth tab', () => {
+    const html = renderState(navigate(initialNavState, 'notificationPreferences'));
+    expect(html).toContain('Notification preferences');
+    expect(html).toContain('Loading preferences');
+    expect(html).toContain('aria-label="Back to previous screen"');
+    expect(selectedTabLabels(html)).toEqual(['Me']);
+    expect(countOccurrences(html, /role="tab"/g)).toBe(5);
   });
 
   it('nests Seller Centre inside Marketplace with Back pointing at Marketplace', () => {
@@ -106,6 +125,12 @@ describe('screen content', () => {
     const html = renderTab('discover');
     expect(html).toContain('Marketplace');
     expect(html).toContain('Open Marketplace');
+  });
+
+  it('provides a Me entry point to notification preferences', () => {
+    const html = renderTab('me');
+    expect(html).toContain('Notification preferences');
+    expect(html).toContain('Manage preferences');
   });
 
   it('provides a real Me entry point to the notification centre', () => {

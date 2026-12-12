@@ -763,3 +763,8 @@ before this producer is accepted.
 ## Phase 2 NTF-001 native GLO-001 overlay implementation note — 2026-12-12
 
 Draft PR #55 adds the initial native notification-centre overlay opened from Home's bell and Me → Notifications. It consumes the authenticated P2-007 list/read/read-all APIs using the existing secure identity token store; the server remains authoritative for unread count and read state. The initial screen groups by Today / This week / Earlier and supports refresh, cursor loading, mark-read and mark-all-read. This is implementation evidence, not a replacement of the original acceptance criteria or the historical Phase 1 test status. Exact-head CI is pending; NTF-003 complete target routing, offline cache/stale behavior, Firebase/APNs/FCM delivery, device-token lifecycle, quiet-hours scheduling and physical-device/accessibility acceptance remain open. See `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.
+
+
+## NTF-002 native preference controls — 2026-12-12
+
+Draft PR adds the approved ME-021 settings route and a notification-preferences panel reachable from the notification centre. It uses the existing authenticated GET/PATCH preferences API; category state and locked categories remain server-owned. In-app switches roll back on failed saves; quiet-hours schedule and IANA time zone are saved only on explicit confirmation; reset restores in-app defaults and withdraws push consent. Push controls remain unavailable while the server provider is disabled; no OS permission or device token is requested. This is not full NTF-002 acceptance: offline controls are not pre-disabled, quiet-hours delivery suppression is not implemented, and FCM/device-token/OS permission lifecycle remains blocked. See P2-007 evidence.
