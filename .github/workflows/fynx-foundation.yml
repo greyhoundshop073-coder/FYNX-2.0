@@ -781,7 +781,20 @@ jobs:
           # GitHub Actions gives each step a fresh shell. Persist platform-tools
           # for the later install/launch step, and use the resolved binary here.
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          # Keep avdmanager and the emulator on the same explicit AVD home.
+          # Some hosted runner images export SDK-home variables that cause
+          # avdmanager to write outside the emulator's default discovery path.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
+          if [ ! -f "$ANDROID_AVD_HOME/fynx.ini" ]; then
+            echo "::error::avdmanager did not create fynx.ini in $ANDROID_AVD_HOME"
+            "$tools/avdmanager" list avd || true
+            find "$HOME/.android" -maxdepth 4 -type f -name 'fynx.ini' -print 2>/dev/null || true
+            exit 1
+          fi
+          "$tools/avdmanager" list avd
+          test -d "$ANDROID_AVD_HOME/fynx.avd"
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &

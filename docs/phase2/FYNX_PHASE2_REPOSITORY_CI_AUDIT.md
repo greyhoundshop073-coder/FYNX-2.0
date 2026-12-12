@@ -175,3 +175,22 @@ pinned to `ubuntu-24.04` while retaining Playwright's Chromium installation and 
 full screenshot/connected-journey assertions. The next exact-head run must prove that
 pinned job passes and uploads the screenshots. No preview assertion has been skipped
 or weakened.
+
+
+### 9.4 Android emulator AVD-home root-cause correction — 2026-12-12
+
+PR #40 head `437780a6347f2a8d4fe3f7cec09855a51a7d8cdd`, workflow run
+[48944589849](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48944589849),
+passed Gitleaks, both npm audits/SBOMs, backend/mobile foundation tests, API health
+round trip, 59-screen render, Expo Android generation, standalone release APK compile
+and iOS simulator build/install/launch. The Android emulator job failed before app
+installation. Its diagnostic log states that the emulator could not find AVD `fynx`
+and that `$HOME/.android/avd/fynx.ini` did not exist, even though the prior
+`avdmanager create avd` command returned success.
+
+The boot step now sets `ANDROID_AVD_HOME` explicitly to `$HOME/.android/avd`
+for both AVD creation and emulator discovery, verifies `fynx.ini` and
+`fynx.avd` exist, and prints the AVD list before launching. This is a fail-fast
+CI environment correction; it does not bypass emulator startup or app assertions.
+A new exact-head run must prove emulator boot, install, launch, process/activity,
+logcat and screenshot checks. Android runtime remains NOT VERIFIED until then.
