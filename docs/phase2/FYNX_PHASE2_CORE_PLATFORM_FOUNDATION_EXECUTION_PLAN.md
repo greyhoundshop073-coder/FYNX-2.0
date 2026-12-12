@@ -264,3 +264,11 @@ Added `scripts/verify-postgres-backup-restore.sh` to the existing disposable Pos
 ### P2-006 synthetic restore harness correction — 2026-12-12
 
 The first exact-head CI attempt passed backend tests (18 suites / 132 tests) but exposed a script defect: `pg_restore` treated a literal `-` as a filename. The script now reads the custom archive from standard input by omitting the filename argument and supplies an explicit PostgreSQL user to readiness checks. Corrected exact-head CI is pending; no synthetic restore pass is claimed.
+
+
+### P2-006 synthetic PostgreSQL restore mechanics — verified CI result, 2026-12-12
+
+- Source SHA: `50c84035805f76cd7f7b0817b8f6481f0003d219`.
+- Exact workflow: [49021741975](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975), backend validation job [150784850772](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975): **18 suites / 132 tests PASS**, including the explicit synthetic dump/restore PASS with two rows, markers, index and CHECK constraint restored.
+- Scope: ephemeral PostgreSQL 17 GitHub Actions service only, fixed synthetic data; temp databases and dump deleted at exit.
+- **Not verified:** Neon PITR, backup scheduling/retention, actual DB mapping, media object restore, production RPO/RTO and incident/recovery drills. P2-006 stays PARTIAL.

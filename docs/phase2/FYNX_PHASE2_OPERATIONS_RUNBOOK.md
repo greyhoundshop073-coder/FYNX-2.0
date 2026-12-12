@@ -182,3 +182,15 @@ The first exact-head CI attempt (run `49021545388`) reached the new backup/resto
 The workflow now runs `scripts/verify-postgres-backup-restore.sh` against its disposable PostgreSQL 17 service. The script refuses to run unless the explicit synthetic-test flag is set and the target host is loopback. It creates two temporary databases, inserts two fixed synthetic markers plus an index and CHECK constraint, creates a custom-format `pg_dump`, restores it into a second database with `pg_restore`, verifies the restored rows/markers/index/constraint, and drops both temporary databases on exit.
 
 This is a **logical dump/restore mechanics test only**. It does not prove a scheduled backup exists, a Neon point-in-time branch restore works, the actual FYNX 2.0 database mapping is correct, media object bytes are recoverable, or any RPO/RTO is met. Those remain NOT VERIFIED and require separate Owner-approved isolated drills.
+
+### Synthetic PostgreSQL dump/restore CI verification — PASS (2026-12-12)
+
+Exact source SHA: `50c84035805f76cd7f7b0817b8f6481f0003d219`. Workflow [49021741975](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975), backend validation job [150784850772](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975), completed successfully. The log records:
+
+```
+Test Suites: 18 passed, 18 total
+Tests:       132 passed, 132 total
+PASS synthetic PostgreSQL logical backup/restore: 2 rows, exact markers, index and CHECK constraint restored.
+```
+
+This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` / `pg_restore` mechanics. It does **not** verify Neon point-in-time recovery, an actual scheduled backup, FYNX 2.0's eventual live DB mapping, object-store/media recovery, production RPO/RTO, restore isolation, or an incident drill. Those remain NOT VERIFIED and P2-006 remains PARTIAL. The full workflow still has native Android and iOS jobs in progress; this focused backend/restore PASS must not be mistaken for a full workflow pass.

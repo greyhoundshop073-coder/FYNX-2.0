@@ -200,3 +200,8 @@ A new read-only inventory pass confirms the existing Neon `fynx-testing` branch 
 ### P2-006 operations and recovery carry-forward — 2026-12-12
 
 A dedicated Phase 2 operations runbook is documented in draft PR branch `project-lead/p2-006-operations-runbook`. It records application rollback, database recovery, object-store recovery prerequisites, worker/outbox recovery and incident response. Status remains DOCUMENTED / NOT VERIFIED: actual FYNX 2.0 Railway-to-Neon mapping, Neon restore-history window, backup schedule, RPO/RTO, media provider and object backup, recovery drills, incident contacts and measured alerting remain open. Do not treat the runbook as a completed restore test or production readiness approval.
+
+
+### P2-006 synthetic restore mechanics update — 2026-12-12
+
+Workflow [49021741975](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975), exact P2-006 source SHA `50c84035805f76cd7f7b0817b8f6481f0003d219`, backend validation job passed **18 suites / 132 tests** and printed: `PASS synthetic PostgreSQL logical backup/restore: 2 rows, exact markers, index and CHECK constraint restored.` This is limited to a disposable CI PostgreSQL 17 service. It does not test Neon PITR, a real scheduled backup, object-store recovery, production DB branch mapping, RPO/RTO or incident drills. P2-006 remains PARTIAL and live recovery remains NOT VERIFIED.

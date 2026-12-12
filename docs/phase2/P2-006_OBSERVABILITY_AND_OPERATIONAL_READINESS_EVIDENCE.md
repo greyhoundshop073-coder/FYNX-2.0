@@ -114,3 +114,16 @@ Exact-head workflow evidence is pending. Even after the CI job passes, this prov
 ### Initial exact-head attempt and harness correction — 2026-12-12
 
 Run [49021545388](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021545388) passed the backend typecheck/build and all 18 suites / 132 tests, then failed in the new synthetic restore step because `pg_restore` treated the literal `-` argument as a filename instead of reading stdin. The script now omits the filename for both archive listing and restore and passes an explicit PostgreSQL user to readiness checks. No production/Neon/Railway data was involved. Corrected exact-head CI is pending; no restore pass is claimed.
+
+
+### Synthetic PostgreSQL dump/restore CI verification — PASS (2026-12-12)
+
+Exact source SHA: `50c84035805f76cd7f7b0817b8f6481f0003d219`. Workflow [49021741975](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975), backend validation job [150784850772](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975), completed successfully. The log records:
+
+```
+Test Suites: 18 passed, 18 total
+Tests:       132 passed, 132 total
+PASS synthetic PostgreSQL logical backup/restore: 2 rows, exact markers, index and CHECK constraint restored.
+```
+
+This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` / `pg_restore` mechanics. It does **not** verify Neon point-in-time recovery, an actual scheduled backup, FYNX 2.0's eventual live DB mapping, object-store/media recovery, production RPO/RTO, restore isolation, or an incident drill. Those remain NOT VERIFIED and P2-006 remains PARTIAL. The full workflow still has native Android and iOS jobs in progress; this focused backend/restore PASS must not be mistaken for a full workflow pass.
