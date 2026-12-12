@@ -107,7 +107,7 @@ describe('MediaService provider and lifecycle gates',()=>{
   fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
   fixture.txQuery.mockResolvedValue({rows:[{status:'uploaded'}],rowCount:1} as never);
   await expect(fixture.service.completeUploadIntent(OWNER,assetId)).resolves.toMatchObject({assetId,status:'uploaded'});
-  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("status='upload_pending' RETURNING status");
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("AND status='upload_pending'");
  });
  it.each([
   ['missing provider checksum',undefined],
@@ -133,7 +133,7 @@ describe('MediaService provider and lifecycle gates',()=>{
   fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
   fixture.txQuery.mockResolvedValue({rows:[],rowCount:0} as never);
   await expect(fixture.service.completeUploadIntent(OWNER,assetId)).rejects.toMatchObject({code:'CONFLICT'});
-  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("status='upload_pending' RETURNING status");
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("AND status='upload_pending'");
  });
 
 
