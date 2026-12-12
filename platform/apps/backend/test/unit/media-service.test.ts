@@ -1,5 +1,8 @@
 import {describe,expect,it,jest} from '@jest/globals';
 import {MediaService} from '../../src/modules/media/media.service';
+import {MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC} from '../../src/platform/events/platform-events';
+import type {OutboxRecord} from '../../src/platform/outbox/outbox.service';
+import type {MediaContentInspector} from '../../src/modules/media/media-content-inspector';
 import type {MediaStorageProvider} from '../../src/modules/media/media-storage.provider';
 const OWNER='00000000-0000-4000-8000-000000000001';
 const input={purpose:'feed_post',contentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)};
@@ -10,13 +13,18 @@ const fake:MediaStorageProvider={
  createDownloadGrant:async()=>({url:'https://storage.example.test/download',expiresAt:new Date(Date.now()+60_000).toISOString()}),
  deleteObject:async()=>undefined,
 };
-function make(storage:MediaStorageProvider|null){
+const fakeInspector:MediaContentInspector={
+ inspect:jest.fn(async()=>({decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)})),
+};
+function make(storage:MediaStorageProvider|null,inspector:MediaContentInspector|null=fakeInspector){
  const txQuery=jest.fn(async(_sql:string,_values?:unknown[])=>({rows:[],rowCount:1}));
  const query=jest.fn(async(_sql:string,_values?:unknown[])=>({rows:[],rowCount:0}));
- const run=jest.fn(async(_options:{module:string},work:(tx:{query:typeof txQuery})=>Promise<{response:unknown}>)=>{
-  const result=await work({query:txQuery});return {response:result.response,replayed:false};
+ const events:Array<{topic:string;payload:Record<string,unknown>;idempotencyKey:string;headers?:Record<string,string>}>= [];
+ const withTransaction=jest.fn(async(_module:string,work:(tx:{query:typeof txQuery})=>Promise<unknown>)=>work({query:txQuery}));
+ const run=jest.fn(async(_options:{module:string},work:(tx:{query:typeof txQuery})=>Promise<{response:unknown;events?:Array<{topic:string;payload:Record<string,unknown>;idempotencyKey:string;headers?:Record<string,string}>}>)=>{
+  const result=await work({query:txQuery});events.push(...(result.events??[]));return {response:result.response,replayed:false};
  });
- return {service:new MediaService({query} as never,{run} as never,storage),query,txQuery,run};
+ return {service:new MediaService({query,withTransaction} as never,{run} as never,storage,inspector),query,txQuery,withTransaction,run,events};
 }
 describe('MediaService provider and lifecycle gates',()=>{
  it('fails closed before database writes while no provider is verified',async()=>{
@@ -165,4 +173,80 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fixture.service.deleteAsset(OWNER,'00000000-0000-4000-8000-000000000099')).rejects.toMatchObject({code:'NOT_FOUND'});
   expect(deleteObject).not.toHaveBeenCalled();
  });
+ it('fails closed before issuing an upload grant when the trusted inspector is unconfigured',async()=>{
+  const createUploadGrant=jest.fn(fake.createUploadGrant);
+  const fixture=make({...fake,createUploadGrant},null);
+  await expect(fixture.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
+  expect(createUploadGrant).not.toHaveBeenCalled();
+  expect(fixture.run).not.toHaveBeenCalled();
+ });
+ it('commits the uploaded transition and inspection request in one unit of work',async()=>{
+  const fixture=make(fake);
+  const assetId='00000000-0000-4000-8000-000000000099';
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:null,checksum_sha256:null,status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  fixture.txQuery.mockResolvedValue({rows:[{status:'uploaded'}],rowCount:1} as never);
+  await expect(fixture.service.completeUploadIntent(OWNER,assetId)).resolves.toMatchObject({assetId,status:'uploaded'});
+  expect(fixture.events).toEqual([expect.objectContaining({
+   topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,
+   payload:{assetId},
+   idempotencyKey:'media-inspection:'+assetId+':v1',
+  })]);
+ });
+ it('moves uploaded media through processing to ready only after clean byte inspection',async()=>{
+  const fixture=make(fake);
+  const assetId='00000000-0000-4000-8000-000000000099';
+  fixture.txQuery
+   .mockResolvedValueOnce({rows:[{id:assetId,owner_user_id:OWNER,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:1000,checksum_sha256:'a'.repeat(64),status:'uploaded',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never)
+   .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never)
+   .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
+  const event={id:'00000000-0000-4000-8000-000000000088',topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,payload:{assetId}} as OutboxRecord;
+  await expect(fixture.service.consumeInspectionEvent(event)).resolves.toBeUndefined();
+  expect(fixture.withTransaction).toHaveBeenCalledTimes(3);
+  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('status=$2');
+  expect(fixture.txQuery.mock.calls[1]?.[1]).toEqual([assetId,'uploaded','processing']);
+  expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing','ready']);
+  expect(fakeInspector.inspect).toHaveBeenCalledWith(expect.objectContaining({
+   objectKey:'media/'+OWNER+'/'+assetId,
+   declaredContentType:'image/jpeg',
+   declaredSizeBytes:1000,
+   expectedChecksumSha256:'a'.repeat(64),
+  }));
+ });
+ it('rejects content whose inspected type or digest does not match and deletes the stored object',async()=>{
+  const deleteObject=jest.fn(async()=>undefined);
+  const inspector:MediaContentInspector={inspect:async()=>({decision:'clean',detectedContentType:'image/png',sizeBytes:1000,checksumSha256:'a'.repeat(64)})};
+  const fixture=make({...fake,deleteObject},inspector);
+  const assetId='00000000-0000-4000-8000-000000000099';
+  fixture.txQuery
+   .mockResolvedValueOnce({rows:[{id:assetId,owner_user_id:OWNER,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:1000,checksum_sha256:'a'.repeat(64),status:'uploaded',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never)
+   .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never)
+   .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
+  const event={id:'00000000-0000-4000-8000-000000000088',topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,payload:{assetId}} as OutboxRecord;
+  await fixture.service.consumeInspectionEvent(event);
+  expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing','rejected']);
+  expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
+ });
+ it('leaves a failed inspection retryable in processing and completes on redelivery',async()=>{
+  const inspect=jest.fn()
+   .mockRejectedValueOnce(new Error('scanner temporarily unavailable'))
+   .mockResolvedValueOnce({decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)});
+  const inspector:MediaContentInspector={inspect};
+  const fixture=make(fake,inspector);
+  const assetId='00000000-0000-4000-8000-000000000099';
+  const uploaded={id:assetId,owner_user_id:OWNER,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:1000,checksum_sha256:'a'.repeat(64),status:'uploaded',upload_expires_at:new Date(Date.now()+60_000).toISOString()};
+  const event={id:'00000000-0000-4000-8000-000000000088',topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,payload:{assetId}} as OutboxRecord;
+  fixture.txQuery
+   .mockResolvedValueOnce({rows:[uploaded],rowCount:1} as never)
+   .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
+  await expect(fixture.service.consumeInspectionEvent(event)).rejects.toThrow('scanner temporarily unavailable');
+  const processing={...uploaded,status:'processing'};
+  fixture.txQuery
+   .mockResolvedValueOnce({rows:[processing],rowCount:1} as never)
+   .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
+  await expect(fixture.service.consumeInspectionEvent(event)).resolves.toBeUndefined();
+  expect(inspect).toHaveBeenCalledTimes(2);
+  expect(fixture.txQuery.mock.calls[1]?.[1]).toEqual([assetId,'uploaded','processing']);
+  expect(fixture.txQuery.mock.calls[3]?.[1]).toEqual([assetId,'processing','ready']);
+ });
+
 });

@@ -195,3 +195,8 @@ blanket-converted to PASS.
 ### P2-005 media access/deletion carry-forward — 2026-12-12
 
 Draft PR branch `project-lead/p2-005-media-access-deletion-tests` adds regression tests for owner-scoped signed download grants, ready-state gating, HTTPS/expiry checks, deletion transitions, provider-failure retry, idempotency and cross-owner denial. This is fake-provider contract evidence only. The actual provider/bucket, real synthetic byte upload, content inspection/scanning, uploaded-to-processing-to-ready/rejected worker, object-store download/delete and retention/orphan cleanup remain NOT RUN/BLOCKED pending approved provider and processor verification. The existing seven test objects are preserved.
+
+
+### P2-005 media inspection handoff — 2026-12-12
+
+A follow-on media-processing branch defines a fail-closed trusted-inspector port and a durable inspection-request outbox handoff. The uploaded-state update and outbox event are atomic. Worker redelivery retries transient failures in processing; clean verdict + detected MIME + exact length + SHA-256 are required for ready; rejected/mismatched content is marked rejected and deleted with retryable cleanup. No scanner or object-store adapter is configured and both module providers remain null. Fake-inspector tests prove the contract only. Real bytes, scanning, retention and orphan cleanup are NOT RUN/BLOCKED; P2-005 remains PARTIAL.

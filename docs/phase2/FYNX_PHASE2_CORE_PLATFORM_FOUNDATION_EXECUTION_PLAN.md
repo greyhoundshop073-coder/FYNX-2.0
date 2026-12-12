@@ -251,3 +251,8 @@ NTF-003 deep linking and FCM lifecycle remain open.
 ### P2-005 signed-access/deletion regression coverage — 2026-12-12
 
 Draft PR branch `project-lead/p2-005-media-access-deletion-tests` adds tests for signed download grants, owner isolation, ready-state gating, grant URL/expiry validation, deletion state transitions, provider failure retry and idempotency. Fake-provider tests do not close real object-store acceptance. The uploaded-to-processing-to-ready/rejected pipeline and provider selection remain open; no media downloads are enabled while the provider is unverified.
+
+
+### P2-005 durable inspection handoff — 2026-12-12
+
+Follow-on draft PR introduces the server-side content-inspection port, emits the media inspection request through the same transaction as the uploaded-state transition, and registers the durable worker consumer. The processor contract checks a clean verdict, actual detected content type, exact byte length and SHA-256 before the state can reach ready. Transient scanner errors remain retryable; rejected or mismatched content is deleted with retryable cleanup. Default storage and inspector providers remain null, so uploads stay disabled. No real scanner, provider, object bytes, retention scheduler or orphan cleanup is claimed. See the P2-005 media evidence update and the corresponding draft PR for exact-head tests.

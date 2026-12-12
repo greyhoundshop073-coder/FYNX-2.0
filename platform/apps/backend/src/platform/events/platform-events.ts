@@ -23,6 +23,7 @@ export type NotificationTargetType =
   (typeof NOTIFICATION_RECORD_DEFINITIONS)[NotificationRecordType]['targetType'];
 
 export const NOTIFICATION_RECORD_REQUESTED_TOPIC = 'notifications.record.requested';
+export const MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC = 'media.asset.inspection_requested';
 
 export interface NotificationRecordRequestedPayload {
   readonly recipientUserId: string;
@@ -36,6 +37,7 @@ export interface NotificationRecordRequestedPayload {
 export interface PlatformEventPayloadMap {
   'identity.user.registered': { readonly userId: string; readonly emailVerified: boolean };
   'media.asset.ready': { readonly assetId: string; readonly ownerUserId: string; readonly mediaKind: 'image' | 'video' | 'audio' };
+  'media.asset.inspection_requested': { readonly assetId: string };
   'notifications.delivery.requested': { readonly userId: string; readonly notificationId: string; readonly category: string };
   'notifications.record.requested': NotificationRecordRequestedPayload;
   'system.echo.requested': { readonly message: string };

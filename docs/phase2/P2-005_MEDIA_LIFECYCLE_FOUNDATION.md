@@ -52,3 +52,12 @@ This closes the previous optional-checksum acceptance gap at the provider contra
 ## Signed access and deletion regression coverage — 2026-12-12
 
 Draft PR branch `project-lead/p2-005-media-access-deletion-tests` extends the media-service unit suite with provider-contract tests for owner-scoped signed download grants, ready-state gating, HTTPS/expiry validation, delete-pending behavior, storage-delete failure/retry, idempotent deletion and cross-owner denial. These tests use a fake provider and do not prove a real object-store integration. The service intentionally has no uploaded-to-processing-to-ready transition yet; downloads remain blocked until an approved scanner/processor is selected and integrated. The media provider remains disabled pending Owner verification of Neon Object Storage versus Cloudflare R2. Exact-head CI is pending.
+
+
+## Trusted inspection boundary and durable processing handoff — 2026-12-12
+
+The media lifecycle now defines a dedicated server-side content-inspector port. Upload-intent creation requires both an approved private object-store adapter and a configured trusted inspector; the production module currently injects neither and therefore remains fail-closed. A valid metadata/checksum completion moves an asset to uploaded and appends the media inspection request to the PostgreSQL outbox in the same transaction.
+
+The worker now consumes that event. It uses a compare-and-set uploaded → processing transition, invokes the inspector against the exact selected storage object, and permits processing → ready only when the inspector returns a clean verdict plus matching detected content type, exact size and SHA-256. Rejected or mismatched content is marked rejected and the object is deleted; cleanup failure is retried by outbox redelivery. Transient inspection errors leave the item in processing so the durable worker can retry. Download grants remain ready-only.
+
+This is a contract and orchestration foundation, not a malware scanner or provider implementation. There is no configured inspector, real bucket, object-byte test, MIME-sniffing/scanning library or retention/orphan-cleanup job. The module still returns SERVICE_UNAVAILABLE for upload until P2-000 selects/verifies an existing private store and an approved scanner/processor is implemented. Unit tests use a fake inspector only to test the state machine. P2-005 remains PARTIAL/BLOCKED.
