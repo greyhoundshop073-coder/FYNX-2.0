@@ -224,3 +224,31 @@ unverified by the connected API; CODEOWNERS owner identity/approval remains to b
 confirmed; native toolchain scanning, licence-policy enforcement, cryptographic
 artifact provenance/attestation and GitHub server-side secret scanning/push protection
 remain open. P2-001 remains PARTIAL.
+
+
+## 10. License policy and artifact provenance — 2026-12-12
+
+A grouped P2-001 implementation is under review on `project-lead/p2-001-license-and-artifact-attestation`.
+
+- Adds a dependency-license policy audit for both committed npm lockfiles. It verifies every package license, uses exact name/version overrides only when upstream package metadata omits the field, and permits `UNLICENSED` only for the exact private first-party `@fynx/design-tokens` package after reading its manifest.
+- Known review-required licenses remain explicit and visible: `CC-BY-4.0` (attribution), `MPL-2.0` (file-level copyleft) and `(BSD-3-Clause OR GPL-2.0)` (dual-license selection). The audit does not silently approve these; owner/legal disposition remains open. Unknown, blocked or un-sourced missing licenses fail CI.
+- The three current missing npm metadata entries are resolved only by exact-version source overrides for busboy 1.6.0, exit 0.1.2 and streamsearch 1.1.0; their upstream license files are MIT. The overrides include the upstream evidence URL.
+- Adds immutable-pinned `actions/attest@v4.2.2` provenance for the exact-head CycloneDX/license audit artifacts, standalone Android preview APK and archived iOS simulator application. The repository is public, so GitHub artifact attestations are available without an Enterprise-only private-repository entitlement.
+- Uploads the actual standalone Android APK and iOS simulator app archive as SHA-named workflow artifacts, in addition to the existing screenshot/log evidence.
+
+**Verification boundary:** exact-head CI is required. This attests CI-produced artifacts; it does not constitute an independent security audit, source-code signing for production release, license counsel approval, native OS dependency vulnerability scanning, or GitHub server-side secret-scanning/push-protection activation. Branch protection remains unverified because the connected integration returns 403 for the classic protection endpoint. CODEOWNERS currently names only the repository owner; team/reviewer enforcement still requires Owner confirmation.
+
+
+### PR #58 — exact-head supply-chain and native provenance verification — 2026-12-12
+
+Source branch head: `558303c6177d491b5ec8a12c87550ce8450e6201`. Pull-request workflow [48983844896](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48983844896) passed all ten jobs, including dependency audit/SBOM, repository-history secret scan, governance, API health, backend/client validation, 59-screen preview, Android standalone APK compilation, Android emulator install/launch and iOS simulator build/install/launch.
+
+Build-provenance attestations signed through Sigstore/Rekor:
+- SBOMs and license report: [80276900](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80276900)
+- Android arm64/armeabi standalone preview APK: [80280360](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80280360)
+- Android x86_64 emulator APK: [80279366](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80279366)
+- iOS simulator app archive: [80278348](https://github.com/greyhoundshop073-coder/FYNX-2.0/attestations/80278348)
+
+The supply-chain report contains 1,099 package entries: 1,084 policy-allowed, 15 review-required, zero blocked. Review-required entries are `caniuse-lite@1.0.30001832` (CC-BY-4.0, backend and mobile), `lightningcss@1.33.0` plus 11 optional platform packages (MPL-2.0, mobile), and `node-forge@1.4.4` (BSD-3-Clause OR GPL-2.0, mobile). These remain owner/legal review items, not automated failures or approvals.
+
+**Still open:** Gradle/CocoaPods native dependency vulnerability/license scanning; GitHub server-side secret-scanning/push-protection and branch-protection configuration; CODEOWNERS independent reviewer enforcement; physical OPPO A5 and iOS hardware validation. The exact-head workflow pass does not close those external gates or constitute independent security certification.

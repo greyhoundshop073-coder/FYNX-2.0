@@ -190,3 +190,8 @@ integration tests pass. It does not prove all product-domain producers, native U
 NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
 P1-007 feature/route inventory remains unchanged; no full feature or phase status is
 blanket-converted to PASS.
+
+
+### P2-001 supply-chain carry-forward — 2026-12-12
+
+PR #58 source SHA `558303c6177d491b5ec8a12c87550ce8450e6201` passed all ten jobs in run [48983844896](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48983844896), including SBOM/license audit, secret-history scan, Android APK/emulator and iOS simulator, with Sigstore/Rekor attestations 80276900, 80280360, 80279366 and 80278348. The audit reports 15 review-required package entries (CC-BY-4.0, MPL-2.0, BSD-3-Clause OR GPL-2.0); owner/legal disposition remains open. Native Gradle/CocoaPods scanning, GitHub server-side secret-scanning/push protection, branch protection and independent CODEOWNERS enforcement remain open. Physical OPPO A5 acceptance remains separate.

@@ -246,3 +246,8 @@ preferences locked and push still disabled. A real PostgreSQL integration regres
 covers event payload, atomic persistence outcome, recipient record and duplicate
 consumption. Exact-head CI is required before acceptance. Native notification UI,
 NTF-003 deep linking and FCM lifecycle remain open.
+
+
+### P2-001 exact-head provenance result — 2026-12-12
+
+PR #58 source SHA `558303c6177d491b5ec8a12c87550ce8450e6201` passed all ten jobs in run [48983844896](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48983844896). Signed attestations cover the backend/mobile CycloneDX SBOMs and license report (80276900), Android release APK (80280360), Android emulator APK (80279366) and iOS simulator archive (80278348). License audit: 1,099 entries, 1,084 allowed, 15 review-required, zero blocked. Owner/legal disposition for CC-BY-4.0, MPL-2.0 and node-forge dual licensing remains open. Native Gradle/CocoaPods scanning, GitHub server-side security settings and independent CODEOWNERS enforcement remain open.
