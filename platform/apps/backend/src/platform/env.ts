@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { SUPPORTED_FEATURE_FLAGS, type FeatureFlag } from './feature-flags/feature-flag.constants';
 
 export type NodeEnv = 'development' | 'test' | 'production';
 
@@ -24,6 +25,7 @@ export interface AppEnv {
   readonly identityRateLimitSecret: string;
   /** Optional bearer token; metrics endpoint stays disabled until configured. */
   readonly metricsToken: string | null;
+  readonly enabledFeatureFlags: readonly FeatureFlag[];
 }
 
 export class EnvError extends Error {
@@ -118,6 +120,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     issues.push('METRICS_TOKEN must contain at least 32 characters when configured');
   }
 
+  const requestedFlags = (source.FYNX_FEATURE_FLAGS ?? '').split(',').map((value) => value.trim()).filter(Boolean);
+  const supportedFlags = new Set<string>(SUPPORTED_FEATURE_FLAGS);
+  const unknownFlags = requestedFlags.filter((flag) => !supportedFlags.has(flag));
+  for (const flag of unknownFlags) issues.push(`FYNX_FEATURE_FLAGS contains unsupported flag "${flag}".`);
+  const enabledFeatureFlags = [...new Set(requestedFlags.filter((flag): flag is FeatureFlag => supportedFlags.has(flag)))];
+
   if (issues.length > 0) throw new EnvError(issues);
 
   return Object.freeze({
@@ -134,6 +142,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     workerId: (source.WORKER_ID ?? `worker-${process.pid}`).trim() || `worker-${process.pid}`,
     identityRateLimitSecret,
     metricsToken: metricsToken || null,
+    enabledFeatureFlags: Object.freeze(enabledFeatureFlags),
   });
 }
 
