@@ -884,3 +884,8 @@ The plan's acceptance requires navigation to stay usable at compact widths. Rule
 38 route-level UI/E2E acceptance cases (`RT-01`…`RT-38`, E2E) are enumerated in
 `P1-007-B-TEST-BLUEPRINT.md` §4 and cross-referenced in `P1-007-A-TRACEABILITY-MATRIX.md`.
 All are **specified, not executed**.
+
+
+## Phase 2 GLO-001 overlay implementation note — 2026-12-12
+
+Draft PR #55 implements the initial notification centre as a transient overlay opened from Home and Me. No route ID or path was added; the five-tab structure and the rule “Overlays are not routes” remain intact. This is a first UI/API integration slice only. It does not pass the 38 route-acceptance cases or the NTF-003 notification deep-link acceptance set. Exact-head CI is pending; complete route authorization, auth-interrupted continuation, deleted/unauthorized/gated target outcomes, cold/warm push taps and physical native/back behavior remain NOT RUN / PARTIAL. See `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.

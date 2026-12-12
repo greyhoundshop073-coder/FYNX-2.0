@@ -70,7 +70,7 @@ The six NTF-002 integration cases are assertions in `platform/apps/backend/test/
 - Exact-head backend, migration, worker and full CI results remain pending; no test is claimed passed solely because assertions were committed.
 
 ### Remaining NTF acceptance
-- NTF-001 native notification-centre screen, badge refresh/resume/offline states and full native UX remain for the product-domain phase.
+- The initial native GLO-001 notification-centre overlay and Home/Me entry points are now implemented in draft PR #55; exact-head mobile/native CI is still pending. Offline cache, full resume reconciliation, complete target routing and physical-device acceptance remain open.
 - NTF-003 route registry/deep-link resolution, authentication-interrupted continuation, target authorization/missing/gated fallbacks, cold/warm push taps and back-stack restoration remain open.
 - Device-token register/refresh/revoke, push dispatch, retry/backoff, invalid-token cleanup and provider delivery receipts remain blocked pending verification of the existing Firebase project/configuration/permissions, Android and APNs credentials and environment separation. The provider remains disabled; no push success is represented.
 - Quiet-hours scheduling, push permission lifecycle, analytics/event governance and universal-search integration remain open.
@@ -91,3 +91,23 @@ the event-receipt and semantic dedupe assertions. The security category stays lo
 push remains disabled pending verification of existing Firebase FCM setup/permissions.
 This advances the actual producer integration for NTF-001/NTF-002, but does not close
 the notification-centre UX, NTF-003 deep links or device-token/FCM delivery gates.
+
+
+## Native GLO-001 notification-centre overlay — 2026-12-12
+
+**Phase/task:** FYNX PHASE 2 | FYNX-P2-007 / NTF-001, GLO-001  
+**Draft PR:** #55 — `project-lead/p2-007-native-notification-centre`  
+**Source HEAD at evidence update:** `d00c50d75bde845df7724d2c93dc3beee7079f56`  
+**Exact-head workflow:** run `48980629512` was queued/pending at the time this evidence was written; no CI pass is claimed here.
+
+Delivered in the current source batch:
+- Adds the native GLO-001 notification-centre overlay from the Home header bell and Me → Notifications. It remains an overlay and is not added to the canonical route registry or five-tab model.
+- Uses the existing SecureStore-backed identity token adapter and authenticated P2-007 list/read/read-all API. Browser preview does not persist or invent an identity token.
+- Renders server-owned unread counts, Today / This week / Earlier groups, loading/signed-out/empty/error states, pull-to-refresh, cursor pagination, mark-read and mark-all-read.
+- Refreshes the Home unread badge when the overlay opens, after notification reads, after identity changes and when the app returns to the foreground.
+- Notification text is mapped from fixed server-owned event types. No private message body, personal data, access token or financial detail is included in notification copy.
+- Account-target sign-in notifications return to Me. Other future target families show a safe unavailable notice until their authorized route contracts are implemented.
+
+Tests added/updated: authenticated notification API envelope/token/204 contract tests; malformed response and safe-error tests; notification state-change subscription test; Home/Me shell and overlay entry-point assertions. Navigation tests continue to assert the five-tab and canonical route registry; no new route ID was introduced.
+
+**Acceptance status: PARTIAL — implementation submitted, not accepted.** The earlier PR #55 run exposed TypeScript errors in newly added fetch mocks; the mocks were corrected. A later route-contract review removed the initially proposed `/notifications` route and implemented GLO-001 as the required transient overlay. Only the latest exact-head workflow can certify the current source. NTF-003 authorization/deep-link resolution, deleted/unauthorized target outcomes, persistent offline cache, device-token lifecycle, Firebase FCM activation/delivery, quiet-hours scheduling, OS push permissions and physical-device/accessibility checks remain open.

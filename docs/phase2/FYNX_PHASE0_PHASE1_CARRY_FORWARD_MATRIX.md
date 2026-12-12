@@ -190,3 +190,8 @@ integration tests pass. It does not prove all product-domain producers, native U
 NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
 P1-007 feature/route inventory remains unchanged; no full feature or phase status is
 blanket-converted to PASS.
+
+
+### P2-007 / NTF-001 GLO-001 native overlay carry-forward — 2026-12-12
+
+Draft PR #55 (`project-lead/p2-007-native-notification-centre`, source HEAD `d00c50d75bde845df7724d2c93dc3beee7079f56`) now implements the initial GLO-001 native overlay from the Home bell and Me entry point, using the existing authenticated notification API and secure token store. It preserves the canonical five tabs and does not add a route. It adds server unread count, grouped notification records, refresh, cursor loading and read/read-all interactions. Exact-head workflow `48980629512` was pending; do not count the UI as accepted until that run completes successfully and the evidence is refreshed to its final SHA. This advances NTF-001 implementation but does not close the full NTF-001 acceptance set or P1-007. Offline cache/stale state, complete app-resume and background behavior, all notification target routing, NTF-003 authorization/auth-continuation/deleted-target handling, device tokens, Firebase/APNs/FCM, quiet-hours scheduling and physical device/accessibility remain PARTIAL / NOT RUN / BLOCKED as applicable. Phase 0 and Phase 1 remain closed with their accepted carry-forward gates; no phase gate is changed by this PR.
