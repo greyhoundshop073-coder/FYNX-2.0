@@ -25,8 +25,23 @@ export function auditLockfile(lock, lockfilePath, policy, rootDir) {
   const blocked = [];
 
   for (const [packagePath, metadata] of packages) {
-    const name = packageNameFromLockPath(packagePath);
+    const name = typeof metadata.name === 'string' ? metadata.name : packageNameFromLockPath(packagePath);
     const version = typeof metadata.version === 'string' ? metadata.version : 'unknown';
+
+    if (metadata.link === true) {
+      const targetPath = typeof metadata.resolved === 'string' ? metadata.resolved : '';
+      const target = lock.packages?.[targetPath];
+      const internalTarget = target && policy.internalPackages.find((entry) =>
+        entry.name === target.name && entry.version === target.version && entry.license === target.license,
+      );
+      const targetDirectory = targetPath === '' ? null : resolve(dirname(resolve(rootDir, lockfilePath)), targetPath);
+      if (internalTarget === undefined || targetDirectory !== dirname(resolve(rootDir, internalTarget.manifest))) {
+        blocked.push({ lockfile: lockfilePath, name, version, license: null, reason: 'Workspace link does not resolve to an approved private first-party package.' });
+      } else {
+        allowed.push({ lockfile: lockfilePath, name: internalTarget.name, version: internalTarget.version, license: internalTarget.license, internal: true, workspaceLink: true, reason: internalTarget.reason });
+      }
+      continue;
+    }
     let license = typeof metadata.license === 'string' ? metadata.license : null;
     let override = null;
 
@@ -37,16 +52,16 @@ export function auditLockfile(lock, lockfilePath, policy, rootDir) {
 
     if (license === 'UNLICENSED') {
       const internal = policy.internalPackages.find((entry) =>
-        entry.name === name && entry.license === license,
+        entry.name === name && entry.version === version && entry.license === license,
       );
-      if (internal === undefined || metadata.link !== true || typeof metadata.resolved !== 'string') {
-        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'UNLICENSED is permitted only for an explicitly linked private first-party package.' });
+      if (internal === undefined) {
+        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'UNLICENSED is permitted only for an explicitly private first-party package.' });
         continue;
       }
       const manifestPath = resolve(rootDir, internal.manifest);
-      const linkedPackagePath = resolve(dirname(resolve(rootDir, lockfilePath)), metadata.resolved);
-      if (linkedPackagePath !== dirname(manifestPath)) {
-        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Workspace link does not resolve to the approved first-party package directory.' });
+      const packageDirectory = resolve(dirname(resolve(rootDir, lockfilePath)), packagePath);
+      if (packageDirectory !== dirname(manifestPath)) {
+        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Workspace package path does not resolve to the approved first-party package directory.' });
         continue;
       }
       let manifest;

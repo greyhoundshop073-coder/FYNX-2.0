@@ -51,9 +51,10 @@ test('allows UNLICENSED only for the exact private first-party manifest', () => 
       name: '@fynx/design-tokens', version: '0.1.0', private: true, license: 'UNLICENSED',
     }));
     const report = auditLockfile({
-      packages: { '': {}, 'node_modules/@fynx/design-tokens': { link: true, resolved: '../packages/design-tokens', license: 'UNLICENSED' } },
+      packages: { '': {}, '../packages/design-tokens': { name: '@fynx/design-tokens', version: '0.1.0', license: 'UNLICENSED' },
+      'node_modules/@fynx/design-tokens': { link: true, resolved: '../packages/design-tokens' } },
     }, 'test/package-lock.json', policy, root);
-    assert.equal(report.allowed.length, 1);
+    assert.equal(report.allowed.length, 2);
     assert.equal(report.blocked.length, 0);
   } finally {
     rmSync(root, { recursive: true, force: true });
