@@ -467,17 +467,22 @@ jobs:
           tools="$sdk/cmdline-tools/latest/bin"
           image="system-images;android-34;google_apis;x86_64"
 
-          "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
+          timeout 300s "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
           # sdkmanager can install platform-tools outside the runner's default PATH.
           # Export the exact SDK path for this and every subsequent step.
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           export PATH="$sdk/platform-tools:$PATH"
           test -x "$sdk/platform-tools/adb"
-          echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
+          echo no | timeout 60s "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
+          if ! timeout 120s adb wait-for-device; then
+            echo "::error::adb did not detect the Android emulator within 120 seconds"
+            tail -80 "$RUNNER_TEMP/emulator.log" || true
+            adb devices -l || true
+            exit 1
+          fi
 
           for attempt in $(seq 1 120); do
             booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
