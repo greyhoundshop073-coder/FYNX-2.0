@@ -157,3 +157,27 @@ or change a production setting until the existing active provider and its data a
 This follow-up used read-only Neon project, branch, storage and bucket/object-list operations.
 No storage credentials, connection strings, object names, or object bytes were retrieved.
 No Neon, Railway, or Cloudflare resource was modified.
+
+
+## 8. Follow-up provider verification — 2026-12-12
+
+Read-only inspection was repeated against the existing connected accounts; no variable values, credentials, object bytes, deployments or infrastructure settings were changed.
+
+### Railway isolated testing
+- Project: `FYNX-Isolated-Testing` (`807bb8e2-00f4-4f2c-98cb-e393993f510a`), environment `testing`, service `fynx-backend-testing`.
+- The service still deploys the older repository `greyhoundshop073-coder/FYNX`, branch `integration/fynx-single-apk-20261013`; latest deployment remains FAILED (2026-12-05) and seven staged configuration changes remain. Do not deploy FYNX 2.0 to this service or accept/clear its staged changes.
+- The OAuth connector exposed variable names only. Relevant names include `FYNX_MEDIA_STORAGE_PROVIDER`, `FYNX_NEON_S3_ENDPOINT`, `FYNX_NEON_S3_REGION`, `FYNX_NEON_S3_ACCESS_KEY_ID`, `FYNX_NEON_S3_SECRET_ACCESS_KEY`, `FYNX_NEON_STORAGE_BUCKET` and `GEMINI_API_KEY`. No `FYNX_R2_*` or Firebase service-account variable names were present on this testing service. The selector value and credentials were not readable; do not infer the active runtime provider from names alone.
+
+### Neon Object Storage
+- Existing project `patient-lab-43403708`, branch `fynx-testing` (`br-floral-shape-b5mbajl5`) remains READY in `aws-us-east-2`.
+- Object storage is enabled; bucket `fynx-media` exists with private access.
+- Seven pre-existing objects remain in the bucket (approximately 8.3 MB). Only object metadata/count was inspected; no keys or bytes were exported in this update. Their purpose/owner is not proven, so they are not to be overwritten or used for synthetic end-to-end tests.
+
+### Old FYNX adapter and FCM evidence
+- Read-only old-repository inspection confirms `backend/mediaStorage.js` supports `neon` and `r2` through the S3-compatible SDK; its default provider is `postgres`. The old Neon media deployment record states that the existing testing branch was selected as Neon in that separate runtime. This is reuse evidence, not proof that the current Railway test service's selector value or FYNX 2.0 runtime is Neon.
+- Old `backend/notificationPush.js` implements Firebase FCM HTTP v1 and defaults its project identifier to `fynx-f0868`, but server credentials require `FIREBASE_SERVICE_ACCOUNT_JSON` or the pair `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY`. Those variable names were not present in the inspected Railway production or testing service inventories. Firebase project ownership, app registrations, service-account source and APNs credentials remain unverified.
+
+### Decision boundary
+- **Media:** Neon Object Storage is a credible existing reuse candidate; Cloudflare R2 remains unverified. The active selector value, credential scope, CORS, encryption, retention/lifecycle and bucket ownership still need account-owner verification. Keep P2-005 fail-closed; do not wire or activate a provider against the populated bucket.
+- **Push:** existing FCM code is reusable reference only. No server credential evidence exists in the inspected Railway services; keep FCM and device-token registration disabled until the project owner verifies the existing Firebase project, credentials, Android app and APNs configuration.
+- No Railway, Neon, Cloudflare or Firebase resource was modified. No production environment or customer data was accessed or changed.
