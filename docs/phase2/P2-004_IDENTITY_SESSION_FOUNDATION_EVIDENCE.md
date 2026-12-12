@@ -145,3 +145,11 @@ A dedicated identity session lifecycle integration test verifies the session-sco
 outbox idempotency key, the exact privacy-minimized event payload, the notifications
 consumer, and exactly one stored recipient-owned security notification after repeated
 consumption. No push notification is claimed or enabled.
+
+## Exact-head identity/mobile regression update — 2026-12-12
+
+PR #61 source head bc2a4cac55c620a579eec6b030afb1aefae588dc, run [48984987799](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984987799), passed all ten jobs. It validates the shared 401 invalidation path for identity and notification APIs, secure token-store clear success/failure, and mounted session consumer behavior. Its branch is stacked on the approved notification preferences/native centre chain.
+
+PR #60 source head 019bf2eea0baddacb707f6f038b87bd48b12fb15, run [48984369940](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984369940), passed all ten jobs, including PostgreSQL registration throttling across two independent application instances. This is keyed-email defence-in-depth; do not infer trusted IP/device throttling.
+
+P2-004 remains PARTIAL: email verification, password/account recovery, MFA/passkeys, trusted privileged roles and step-up sessions, device/session-management UI, physical secure-storage validation and independent security review remain open. Production secret readiness is not proven by test fixtures.

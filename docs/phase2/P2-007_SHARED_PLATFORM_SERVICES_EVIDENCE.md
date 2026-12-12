@@ -91,3 +91,9 @@ the event-receipt and semantic dedupe assertions. The security category stays lo
 push remains disabled pending verification of existing Firebase FCM setup/permissions.
 This advances the actual producer integration for NTF-001/NTF-002, but does not close
 the notification-centre UX, NTF-003 deep links or device-token/FCM delivery gates.
+
+## Exact-head notification integration verification — 2026-12-12
+
+PR #59 source head 5990b6e341c1d8b7a0ea43bd761762bc9e6b4a8c, run [48984471641](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984471641), passed all ten jobs. Its ancestry includes the native notification-centre work (#55), recipient-owned in-app records and sign-in producer (#52/#54), then adds ME-021 notification preferences: server contract, category controls, locked mandatory categories, save rollback and explicit quiet-hours settings. PR #61 descendant run [48984987799](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984987799) also passed all ten jobs and validates shared 401 session invalidation for notification requests.
+
+These passes confirm automated integration tests and native CI launch, not every NTF acceptance case. Quiet-hours schedules are persisted/displayed but are not enforced by a scheduler. FCM and device-token registration remain disabled; no Firebase server credential, Android app identity, APNs configuration or project-owner permissions have been verified. NTF-003 target deep links/back-stack, cold/warm push taps, offline/resume badge behavior, device token lifecycle, invalid-token cleanup and delivery receipts remain NOT RUN/BLOCKED. P2-007 remains PARTIAL.

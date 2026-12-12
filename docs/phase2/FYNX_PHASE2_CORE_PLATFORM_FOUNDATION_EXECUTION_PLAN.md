@@ -246,3 +246,21 @@ preferences locked and push still disabled. A real PostgreSQL integration regres
 covers event payload, atomic persistence outcome, recipient record and duplicate
 consumption. Exact-head CI is required before acceptance. Native notification UI,
 NTF-003 deep linking and FCM lifecycle remain open.
+
+### Exact-head verification and remaining acceptance — 2026-12-12
+
+The current draft implementation branches PR #56–#63 have each completed all ten required workflow jobs successfully on their exact source heads. Consolidated evidence, source SHAs, run IDs and current PARTIAL/BLOCKED dispositions are in FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md. Earlier paragraphs in this plan that say these exact-head jobs are pending are historical snapshots; this section records the later verification state.
+
+| Task | Verified implementation/automation | Current status and remaining gate |
+|---|---|---|
+| P2-000 | PR #57, exact head 8f49670cef9f8a4f53b411fc8df54f0081ce36b0, run 48981880272 — all 10 jobs passed. | PARTIAL/BLOCKED: no safe DB branch mapping, active media provider/bucket owner/billing verification or Firebase ownership/config credentials. |
+| P2-001 | PR #58, exact head f1db94fc03cf9d4dadcd9a7277425be090abc3c3, run 48986054953 — all 10 jobs passed; license audit, SBOM and attestations. | PARTIAL: 15 license entries require Owner/legal disposition; GitHub branch/review/secret scanning settings and native toolchain scanning remain unverified. |
+| P2-002 | Included in exact-head descendant workflows #56–#63: Android emulator install/launch, iOS simulator build/install/launch, 59 preview render. | PARTIAL: OPPO A5 physical, assistive technology/dynamic text, original visual-reference audit and 38 route-acceptance cases remain open. |
+| P2-003 | Live mobile/backend/PostgreSQL health and backend integration validation passed in exact-head workflows #56–#63. | PARTIAL: migration rollback, backups/restores, sustained-load baselines, distributed alerting and recovery evidence remain open. |
+| P2-004 | PR #60 registration limiter (run 48984369940) and PR #61 session invalidation (run 48984987799), each all 10 jobs passed. | PARTIAL: verified email, recovery, MFA/passkeys, privileged step-up sessions and device/session management remain open. |
+| P2-005 | PR #63 signed access/deletion tests (run 48985797373), all 10 jobs passed using fake provider. | PARTIAL/BLOCKED: real provider/object bytes/content scanner/worker processing and retention/cleanup remain disabled or NOT RUN. |
+| P2-006 | PR #56 observability (run 48982317239) and PR #62 runbook (run 48985418299), all 10 jobs passed for each. | PARTIAL: runbook only; no actual backup/restore/incident drill, centralized metrics/trace/alerts or measured SLOs. |
+| P2-007 | PR #59 notification centre/preferences descendant (run 48984471641), all 10 jobs passed. | PARTIAL: no quiet-hours scheduler, device-token/FCM delivery or full deep-link/offline/resume acceptance. |
+| P2-008 | PR #60 cross-instance registration limiter (run 48984369940), all 10 jobs passed. | PARTIAL: edge trust, production configuration/secret verification, privacy retention/deletion and privileged access remain open. |
+
+All PRs remain drafts. These successful runs do not represent an integrated appjet acceptance or phase exit. Rerun full checks on the exact consolidated integration SHA after any approved integration change. Do not merge to main, activate providers, use production credentials/data or enable live financial capabilities under DEC-044.

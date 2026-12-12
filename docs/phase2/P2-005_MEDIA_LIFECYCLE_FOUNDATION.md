@@ -47,3 +47,9 @@ The upload intent now requires a normalized 64-character SHA-256 hex digest. The
 Migration `0007_media_expected_checksum.sql` introduces the expected digest without rewriting applied migration `0006`. It backfills previously verified digests where available and expires legacy pending intents that cannot satisfy the new check. The database now prevents new `upload_pending` rows without an expected digest.
 
 This closes the previous optional-checksum acceptance gap at the provider contract boundary. It does not prove that an object-store adapter exists or that a provider has been selected. The module remains fail-closed; content sniffing/scanning, transformation, thumbnails, worker retries, retention/orphan cleanup and real bucket integration remain open. Exact-head CI and PostgreSQL migration tests are pending on this branch.
+
+## Exact-head signed-access/deletion regression update — 2026-12-12
+
+PR #63 source head a6845b97c4607d9d3c5fce6db012d7706c8bf6f4, run [48985797373](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48985797373), passed all ten workflow jobs. The media unit suite uses a fake provider to verify ready-state signed downloads, owner isolation, HTTPS/expiry checks, delete-pending/deleted transitions, provider failure/retry and idempotency.
+
+**Acceptance remains PARTIAL/BLOCKED.** No provider is selected or activated. The Neon test bucket contains seven pre-existing objects and was not used for synthetic tests. No actual object bytes were uploaded/downloaded/deleted. Metadata checksum agreement proves integrity against the supplied digest, not MIME sniffing, malware scanning or content safety. A valid completion remains uploaded; there is no approved content processor or worker transition to processing / ready / rejected, so signed downloads remain unavailable. Real adapter, private bucket policy, scanner/processor, retry/cancel worker, retention and orphan cleanup remain NOT RUN.

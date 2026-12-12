@@ -224,3 +224,11 @@ unverified by the connected API; CODEOWNERS owner identity/approval remains to b
 confirmed; native toolchain scanning, licence-policy enforcement, cryptographic
 artifact provenance/attestation and GitHub server-side secret scanning/push protection
 remain open. P2-001 remains PARTIAL.
+
+## Exact-head supply-chain verification — 2026-12-12
+
+PR #58, source head f1db94fc03cf9d4dadcd9a7277425be090abc3c3, workflow [48986054953](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48986054953), passed all ten required jobs on the exact source head. The license/SBOM/provenance job reported 1,099 lockfile entries: 1,084 allowed, 15 review-required and zero blocked. CycloneDX artifacts and license reports were attested; Android release/emulator and iOS simulator artifacts were included in the attestation path. This is reproducible CI provenance, not an independent security certification.
+
+The 15 review-required entries remain subject to Owner/legal disposition: CC-BY-4.0 attribution for caniuse-lite, MPL-2.0 obligations for lightningcss/platform variants, and the chosen BSD-3-Clause versus GPL-2.0 option for node-forge. CI does not infer distribution inclusion or grant legal approval.
+
+Repository-admin gates remain NOT VERIFIED: classic branch protection/rulesets and required reviews/status checks, independent CODEOWNERS enforcement, GitHub server-side secret scanning and push protection. The connected API could not read branch-protection settings (403); the repository owner must verify them in GitHub settings. Native Gradle/CocoaPods and Xcode toolchain vulnerability scans also remain open. P2-001 stays PARTIAL.
