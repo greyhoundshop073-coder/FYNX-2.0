@@ -37,7 +37,7 @@ Re-read relevant governing documents when resuming after a break or when they ch
 
 - The Project Lead / Control Tower owns canonical scope, shared contracts, integration and acceptance.
 - No chat edits another workstream's files or changes shared contracts without coordination.
-- No production work outside approved decisions. DEC-025 authorizes only isolated Phase 0 experiments under its stated boundaries.
+- No work outside approved decisions. DEC-025 authorized only isolated Phase 0 experiments under its stated boundaries. DEC-044 separately authorizes Phase 2 — Core Platform Foundation on the `appjet` integration branch and owned feature branches only, under `docs/phase2/FYNX_PHASE2_CORE_PLATFORM_FOUNDATION_EXECUTION_PLAN.md`. This is not authorization to deploy to production, provision paid services, use production credentials or real customer data, move real money, or merge to `main`.
 - Old FYNX repository is read-only reference material.
 - Trace features end to end; no fake or disconnected controls.
 - Apply security, privacy, compliance, accessibility, reliability, compatibility and test requirements from the governing documents.
@@ -54,4 +54,4 @@ Before work, identify the current Project Lead-declared phase and task from `doc
 
 Do not advance phases independently. No phase is complete until all mandatory tasks and acceptance evidence are reviewed, required checks pass on exact commits, and the Project Owner approves the gate. Failed, skipped, missing, pending or untested mandatory checks are not passes. If a later phase exposes an earlier omission, formally reopen the original phase/task.
 
-The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: ACTIVE** — Product Blueprint and Architecture Lock. **Phase 2: NOT AUTHORIZED.** DEC-025 remains the historical Phase 0 technical POC authorization only; no production implementation is authorized until its separate phase gate and approvals are satisfied.
+The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044). **Phase 2: ACTIVE — OWNER AUTHORIZED 2026-12-10** (DEC-044), limited to the Core Platform Foundation and the `appjet` integration/owned feature branches under the Phase 2 execution plan. Phase 2 is not complete until its acceptance evidence is reviewed. No merge to `main`, production deployment, paid provisioning, use of real customer data/production credentials, or live financial operation is authorized by DEC-044.

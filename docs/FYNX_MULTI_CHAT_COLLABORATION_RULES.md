@@ -139,9 +139,9 @@ At the end of a session, the Project Lead records current HEAD, completed tasks,
 ## 11. Copy-and-paste opening instruction for every new FYNX chat
 
 You are a specialist working on FYNX 2.0. Your assigned task is the only scope you own; do not create a competing project plan or modify another workstream's files/contracts without coordination. Before work, read:
-- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/main/docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md
-- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/main/docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md
-- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/main/docs/FYNX_2.0_MASTER_SPECIFICATION.md
+- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/appjet/docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md
+- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/appjet/docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md
+- https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/appjet/docs/FYNX_2.0_MASTER_SPECIFICATION.md
 - the relevant feature, design, architecture, security and compliance documents named in your assignment.
 
 Use Think mode when available. Investigate the current repository state; do not rely on stale chat history. Finish the complete assigned scope end to end, including related journeys, backend/data/security behavior, failure states, tests and evidence. Do not leave fake controls, disconnected code, undocumented gaps or scattered partial work. Respect file ownership and shared contracts. Record decisions and discoveries in the proper canonical documents. Do not claim unverified success. If blocked, finish safe independent work and provide a precise handoff using section 7. The Project Lead / Control Tower chat owns cross-workstream coordination and acceptance.
@@ -170,4 +170,4 @@ If a later phase reveals a missed requirement belonging to an earlier phase, cre
 
 The cross-phase foundation workflow must be labelled `FYNX GOVERNANCE — ALL PHASES`. Phase-specific GitHub Actions workflows must include their phase number in the visible run name. Dashboard records must include phase, task IDs, exact branch/commit, evidence and status. The Dashboard owner controls the shared manifest; other workstreams send verified updates rather than overwriting other entries.
 
-DEC-029 and the Phase 0–12 roadmap are approved. All current work remains Phase 0 under DEC-025 until its exit gate is satisfied and the Project Owner explicitly approves Phase 1. Roadmap approval does not authorize production implementation.
+DEC-029 and the Phase 0–12 roadmap are approved. Under DEC-040, Phase 0 is CLOSED. Under DEC-042–DEC-044, Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES and **Phase 2 — Core Platform Foundation is ACTIVE — OWNER AUTHORIZED (2026-12-10)**. Phase 2 work is restricted to the approved Phase 2 execution plan on `appjet` and explicitly owned feature branches; do not merge to `main`. DEC-025 remains historical Phase 0 POC authorization, not the Phase 2 authority. DEC-044 does not authorize production deployment, paid resource provisioning, production credentials, real customer data, live financial operations or exceptions to legal/provider/store gates.

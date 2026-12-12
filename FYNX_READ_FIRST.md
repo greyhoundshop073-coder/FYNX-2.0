@@ -45,11 +45,12 @@ Also read the exact feature register, screen/navigation specification, design sy
 
 ### Current approved-work boundary
 
-- DEC-025 authorizes an isolated Phase 0 technical proof of concept only, under the exact limits in `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`.
-- DEC-026 adopts the Professional Engineering Standard as the governing engineering baseline.
-- DEC-027 establishes this mandatory governing-document read gate.
-- Do not treat an experimental POC as production architecture approval.
-- Do not merge POC work into `main`, start production implementation, provision paid/cloud infrastructure, use production credentials or real customer data, or perform live financial operations without the required separate authorization.
+- DEC-025 authorized an isolated Phase 0 technical proof of concept only, under the exact limits in `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`; it remains historical and does not itself authorize implementation.
+- DEC-040 closed Phase 0 with a bounded GO. DEC-042 approved the Phase 1 product/visual blueprint with recorded carry-forward gaps. DEC-043 approved the Phase 1 architecture baseline with explicit residual engineering gates.
+- DEC-044 records the Project Owner's explicit authorization on 2026-12-10 for **Phase 2 — Core Platform Foundation**. Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES; Phase 2 is ACTIVE — OWNER AUTHORIZED.
+- Phase 2 work is limited to the work packages and acceptance criteria in `docs/phase2/FYNX_PHASE2_CORE_PLATFORM_FOUNDATION_EXECUTION_PLAN.md`, on the `appjet` integration branch and explicitly owned feature branches. This authorization does not permit merging to `main`.
+- DEC-044 does not authorize production deployment, paid/cloud provisioning outside an approved budget, production credentials, real customer data, live payments, wallet funding/withdrawal/transfer, custody/escrow, seller payouts, or any legal/provider/store exception. DEC-020 and the current compliance register remain controlling.
+- Do not treat an experimental POC or the selected architecture baseline as proof that Phase 2 acceptance gates have passed.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
 
 Always verify decision status and current wording in the live decision log. This section is a navigation aid, not a substitute for reading the decisions.
@@ -135,7 +136,7 @@ Copy this at the top of every new FYNX specialist-chat assignment:
 
 **MANDATORY — READ FIRST BEFORE DOING ANY WORK**
 
-You are working on FYNX 2.0. Do not research, plan, edit, code, review or run implementation commands yet. First open the current GitHub repository and read [FYNX READ FIRST — Mandatory Chat and Contributor Startup Protocol](https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/main/FYNX_READ_FIRST.md), root `AGENTS.md`, and every governing and task-specific document it requires. Read the current contents in full; do not rely on chat summaries or memory. Inspect the current branch and HEAD, then post the completed FYNX STARTUP CHECK declaration. If any required document is inaccessible, stop and report the exact blocker. Only after completing this gate may you begin the assigned work. Follow the approved task boundary and coordinate shared contracts through the Project Lead.
+You are working on FYNX 2.0. Do not research, plan, edit, code, review or run implementation commands yet. First open the current GitHub repository and read [FYNX READ FIRST — Mandatory Chat and Contributor Startup Protocol](https://github.com/greyhoundshop073-coder/FYNX-2.0/blob/appjet/FYNX_READ_FIRST.md), root `AGENTS.md`, and every governing and task-specific document it requires. Read the current contents in full; do not rely on chat summaries or memory. Inspect the current branch and HEAD, then post the completed FYNX STARTUP CHECK declaration. If any required document is inaccessible, stop and report the exact blocker. Only after completing this gate may you begin the assigned work. Follow the approved task boundary and coordinate shared contracts through the Project Lead.
 
 ## 8. Enforcement and exceptions
 
