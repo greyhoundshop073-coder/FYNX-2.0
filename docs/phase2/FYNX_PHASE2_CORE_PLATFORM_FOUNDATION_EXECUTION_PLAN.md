@@ -163,3 +163,17 @@ forwarded client-IP trust remain disabled until the Railway TLS/proxy boundary i
 verified; no IP-derived limiter trusts unverified forwarded headers. Adaptive
 cross-replica auth throttling, privacy retention/deletion and exact production web
 origins remain open. Exact-head CI is pending; P2-008 remains PARTIAL.
+
+
+### P2-007 shared platform services — 2026-12-12
+
+PR #48 adds typed API envelope contracts, validated cursor pagination, versioned
+platform event types, default-off feature flags and a notification provider boundary.
+The notification adapter is deliberately disabled until the existing Firebase FCM
+project/configuration and ownership are verified; it returns an explicit disabled
+result rather than fake delivery success. No FCM SDK, new provider, analytics store,
+search service or remote-config vendor is added. Product flags are opt-in and
+allow-listed; wallet/payment/custody capabilities are not supported by this flag
+registry. Search, deep-link integration, consent-aware analytics, per-user/remote
+configuration and durable notification delivery remain follow-up acceptance work.
+Exact-head CI is pending; P2-007 remains PARTIAL.

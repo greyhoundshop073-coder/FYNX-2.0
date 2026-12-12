@@ -66,6 +66,13 @@ describe('environment contract', () => {
     expect(env.metricsToken).toBe('m'.repeat(32));
   });
 
+  it('keeps future product flags disabled by default and validates explicit allow-list flags', () => {
+    expect(loadEnv({ DATABASE_URL: VALID_URL }).enabledFeatureFlags).toEqual([]);
+    expect(loadEnv({ DATABASE_URL: VALID_URL, FYNX_FEATURE_FLAGS: 'marketplace,notifications,marketplace' }).enabledFeatureFlags)
+      .toEqual(['marketplace', 'notifications']);
+    expect(() => loadEnv({ DATABASE_URL: VALID_URL, FYNX_FEATURE_FLAGS: 'wallet,unknown' })).toThrow(/unsupported flag/);
+  });
+
   it('is immutable so configuration cannot drift mid-request', () => {
     const env = loadEnv({ DATABASE_URL: VALID_URL, PORT: '8080' });
     expect(Object.isFrozen(env)).toBe(true);
