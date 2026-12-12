@@ -1,141 +1,142 @@
 # FYNX-P2-003 — Backend modular foundation
 
-Status: **IMPLEMENTED — exact-head acceptance pending**
-Task: FYNX-P2-003 (GitHub Issue #22)
-Branch: `project-lead/p2-003-outbox-lease-safety`
+Status: **IMPLEMENTED — exact-head backend validation PASS; full PR workflow still in progress**
 
-## 1. Scope of the work package
+Task: FYNX-P2-003 (GitHub Issue #22)  
+Branch: `project-lead/p2-003-outbox-lease-safety`  
+Source head: `57fe32e47cc1ba203c2d9c9467c19255453a781f`
 
-| Requirement (execution plan, P2-003) | State |
-| --- | --- |
-| NestJS 11 with the Express adapter and explicit module boundaries | Implemented, boundaries asserted by test |
-| PostgreSQL schema/migration conventions and transaction ownership | Implemented — SQL migrations, runner, unit-of-work |
+## 1. Scope and acceptance
+
+| Requirement | Result |
+|---|---|
+| NestJS 11 with Express adapter and explicit module boundaries | Implemented; boundaries asserted by tests |
+| PostgreSQL schema/migration conventions and transaction ownership | Implemented; SQL migrations, runner and unit-of-work |
 | Contract tests | Implemented for envelope, errors and health |
 | Worker process | Implemented (`src/worker.ts`) |
-| Idempotent job/outbox patterns | Implemented — transactional outbox, consumer dedupe |
-| Queue implementation chosen only after measured tests and a decision record | **Deferred pending current-outbox measurement** — Phase 0 pg-boss vs. BullMQ smoke data exists (250 no-op jobs / 8 workers), but it is not a capacity/durability decision. This branch now measures the actual custom outbox; exact-head CI is pending. |
-| PostgreSQL as durable source of truth; Redis supporting only | Enforced — Redis is absent from the stack |
-| No premature microservices or unapproved providers | Single modular monolith, no external provider calls |
+| Idempotent job/outbox patterns | Implemented; transactional outbox and consumer dedupe |
+| Durable queue decision | **DEC-047 recorded:** PostgreSQL transactional outbox is the Phase 2 durable queue; Redis/BullMQ remains deferred |
+| PostgreSQL as durable source of truth | Enforced; Redis is absent from the stack |
+| No premature microservices or unapproved providers | Single modular monolith; no external provider calls |
 
 ## 2. Structure
 
 ```
 platform/apps/backend
-  migrations/0001_platform_outbox.sql          outbox_messages + idempotency
-  migrations/0002_outbox_consumer_dedupe.sql   processed_events (consumer dedupe)
+  migrations/0001_platform_outbox.sql             outbox_messages + idempotency
+  migrations/0002_outbox_consumer_dedupe.sql      processed_events (consumer dedupe)
   migrations/0003_outbox_claim_lease_fencing.sql  per-claim UUID fencing token
-  src/main.ts                                  HTTP entry point
-  src/worker.ts                                worker entry point
-  src/app.factory.ts / src/app.module.ts        shared bootstrap for app and tests
-  src/modules/health, src/modules/system       first modules with controllers
-  src/platform/boundaries/module-boundaries.ts  allowed cross-module edges
-  src/platform/boundaries/table-ownership.ts    one owning module per table
-  src/platform/database/{database.service,migrator,unit-of-work}.ts
-  src/platform/outbox/{outbox.service,outbox.dispatcher,handlers,outbox.module}.ts
-  src/platform/http/{request-context,response.envelope}.ts
+  src/main.ts                                     HTTP entry point
+  src/worker.ts                                   worker entry point
+  src/app.factory.ts / src/app.module.ts          shared bootstrap for app and tests
+  src/modules/health, src/modules/system          first modules with controllers
+  src/platform/boundaries/module-boundaries.ts    allowed cross-module edges
+  src/platform/boundaries/table-ownership.ts      one owning module per table
+  src/platform/database/                          database service, migrator, unit-of-work
+  src/platform/outbox/                            outbox service, dispatcher, handlers, module
+  src/platform/http/                               request context and response envelope
   src/platform/errors/domain-error.ts
-  src/platform/env.ts                          validated configuration, no secrets in code
-  src/cli/migrate.ts                           migration CLI
-  test/unit, test/integration                  unit and real-PostgreSQL suites
+  src/platform/env.ts                             validated configuration
+  src/cli/migrate.ts                              migration CLI
+  test/unit, test/integration                     unit and real-PostgreSQL suites
 ```
 
-Design notes worth keeping:
+## 3. Design and reliability properties
 
-- A domain write and its event commit in the same PostgreSQL transaction; the outbox row is
-  the durable queue, so a crash cannot commit one without the other.
-- Delivery is at-least-once, so consumers record processed event ids (`processed_events`) and
-  a duplicate delivery is harmless rather than corrupting derived state.
-- Lease renewal, success acknowledgement and failure acknowledgement match the exact message ID,
-  worker ID and per-claim token; a stale worker cannot renew or overwrite a reclaimed claim.
-- A worker heartbeat extends only the exact claims held by its batch, so a slow earlier handler
-  does not allow later messages in that same batch to expire unnoticed.
-- Module boundaries and table ownership are data, not conventions: a test fails when an
-  import crosses an undeclared edge or a table is owned by two modules.
-- Every response carries a request/correlation id and a stable envelope; domain failures are
-  typed `DomainError`s mapped to codes, never string-matched.
-- Configuration is validated at boot, so a missing database URL fails fast instead of
-  surfacing as a 500 later.
+- A domain write and its event commit in the same PostgreSQL transaction. The outbox row is the durable queue, so a crash cannot commit one without the other.
+- Delivery is **at-least-once**, not exactly-once. Consumers record processed event IDs in `processed_events`; duplicate delivery is harmless rather than corrupting derived state.
+- Lease renewal, success acknowledgement and failure acknowledgement match the exact message ID, worker ID and per-claim token. A stale worker cannot renew or overwrite a reclaimed claim.
+- Worker heartbeats extend only the exact claims held by their batch.
+- Module boundaries and table ownership are enforced by tests.
+- Every response carries a request/correlation ID and stable envelope; domain failures use typed `DomainError` codes.
+- Configuration is validated at boot; missing database configuration fails fast.
 
-## 3. Executed checks
+## 4. Exact-head checks
 
-| Check | Command | Result |
-| --- | --- | --- |
-| Strict type check | `cd platform/apps/backend && npx tsc -p tsconfig.json --noEmit` | PASS |
-| Unit + integration | `cd platform/apps/backend && npx jest --selectProjects unit integration --runInBand` | Previous exact-head PR #28 backend job PASS — 4 suites / 50 tests against PostgreSQL 17 (SHA `8693a3acc5c56901ca5448fe7006a47aad5fb6cf`); new benchmark test requires fresh exact-head CI. |
+| Check | Result |
+|---|---|
+| Strict TypeScript check | PASS in backend validation job |
+| Unit + integration | **4 suites / 51 tests PASS** against PostgreSQL 17 |
+| Mobile shell contract/type tests in the same validation job | **5 files / 77 tests PASS; 1 test skipped** |
+| Current PostgreSQL outbox throughput smoke | **PASS** — 250 claimed, 250 delivered, 0 failed, all attempts exactly 1 |
+| Product/phase governance | PASS in the same workflow |
+| Live mobile API/backend health round trip | PASS in the same workflow |
 
-Integration tests are serialised (`maxWorkers: 1`) because they assert on real transaction and
-row-lock behaviour. They are not SQLite or in-memory substitutes.
+Exact workflow: [49022772012](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49022772012)  
+Exact backend validation job: `150788106423`  
+Source SHA: `57fe32e47cc1ba203c2d9c9467c19255453a781f`
 
-## 4. Limitations
+### Current outbox measurement
 
-1. The queue implementation decision (dedicated broker vs. outbox-table polling at scale) is
-   still open. Phase 0 did record a 250-job / 8-worker no-op comparison (pg-boss 15.61–15.62 jobs/s; BullMQ 1,488.10–1,497.01 jobs/s), but those runs explicitly disclaim durability, retry, outage-recovery and production-capacity conclusions. The custom transactional outbox in this branch had not yet been benchmarked; a current-outbox smoke benchmark is now added and awaits exact-head CI. No production queue choice is inferred.
-2. Redis is intentionally not introduced. The Phase 0 finding that PostgreSQL must remain the
-   durable source of truth is respected, but the "supporting infrastructure only" role has no
-   implementation because nothing yet needs it.
-3. Backup/restore, secret management and observability are P2-006 scope and are not claimed.
-4. No production database or paid infrastructure was provisioned; the integration suite runs
-   against the local PostgreSQL available in this environment.
+The integration benchmark uses the actual `OutboxService` and `OutboxDispatcher` against the CI PostgreSQL 17 service. It inserts 250 synthetic `benchmark.outbox` events, dispatches them with eight concurrent workers and batch size 8, and deletes them in `finally`.
 
-## 5. Next steps
+```text
+FYNX_OUTBOX_BENCHMARK {
+  "workload": "synthetic PostgreSQL outbox claim + acknowledgement (no-op handler)",
+  "jobs": 250,
+  "workers": 8,
+  "batchSize": 8,
+  "elapsedMs": 77.98,
+  "throughputJobsPerSecond": 3206.07,
+  "claimLatencyMs": { "p50": 9.39, "p95": 27.35 },
+  "acknowledgementLatencyMs": { "p50": 7.35, "p95": 11.15 },
+  "claimBatches": 32,
+  "emptyClaimPolls": 8,
+  "acknowledgementBatches": 32,
+  "claimed": 250,
+  "delivered": 250,
+  "failed": 0,
+  "statuses": { "delivered": 250 },
+  "rowsWithUnexpectedAttempts": 0
+}
+```
 
-1. P2-004: identity, session and authorization primitives on top of the existing module
-   boundary and unit-of-work contracts.
-2. Record the queue decision with measured outbox-polling numbers before adding any broker.
-3. P2-006: health/readiness, structured privacy-safe logs, metrics and backup/restore evidence.
+This is a bounded hosted-CI smoke measurement, not a production capacity test, SLO, sustained-load/soak, slow-consumer, failure/retry, outage-recovery or Neon I/O benchmark.
 
-## 6. CI coverage
+## 5. Queue comparison and Phase 2 decision — DEC-047
 
-The `platform-foundation` job in `.github/workflows/fynx-foundation.yml` runs this suite against a
-PostgreSQL 17 service container on every push that touches `platform/**`; integration tests do not
-depend on a developer's local server. Previous exact-head PR #28 backend run [48929356877](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48929356877), attempt 3, passed 4 suites / 50 tests on SHA `8693a3acc5c56901ca5448fe7006a47aad5fb6cf`. The current benchmark commit requires fresh exact-head CI; no pass is claimed for the new benchmark yet. Do not accept
-P2-003 until every mandatory check on the latest PR #28 head is green. The work remains
-at-least-once delivery, not exactly-once.
+### Historical Phase 0 comparison
 
-
-## 7. Migration concurrency safety — carried forward from PR #27
-
-The distinct PostgreSQL migration-race hardening from PR #27 is incorporated into this canonical P2-003 branch rather than maintained as a competing backend implementation.
-
-- One session-scoped PostgreSQL advisory lock is acquired before `schema_migrations` is created or read.
-- One checked-out PostgreSQL client holds the lock through metadata verification and every migration transaction.
-- A migration and its checksum record commit atomically; the in-memory applied-version map advances only after commit.
-- The lock is released in `finally`. If unlock itself fails, the pooled client is discarded instead of returning a potentially locked session to the pool.
-- An isolated real-PostgreSQL concurrency test runs two migration runners at once and verifies each manifest migration is applied exactly once.
-- A second real-PostgreSQL regression test proves the lock is released after a checksum mismatch so a separate pool/session can proceed.
-- Test expectations derive from the SQL migration manifest, so adding the outbox lease-fencing migration does not leave a brittle two-migration count.
-
-**Verification boundary:** this combined branch requires fresh exact-head CI. Earlier PR #27 migration tests and PR #28 outbox tests are not a pass for this new combined SHA. Backup/restore, sustained-load/throughput benchmarking, worker alerts and full operational recovery remain separate P2-003/P2-006 gates.
-
-## 8. Queue benchmark evidence reconciliation — 2026-12-12
-
-### Existing Phase 0 comparison (historical smoke benchmark)
-
-The Phase 0 master register Section 14 records two exact-head benchmark artifacts, each with 250 synthetic no-op jobs and concurrency 8:
+The Phase 0 master register Section 14 records two 250-job / 8-worker synthetic no-op comparisons:
 
 | Adapter | Run #289 | Run #291 |
 |---|---:|---:|
 | PostgreSQL + pg-boss | 15.61 jobs/s; p95 14,770 ms | 15.62 jobs/s; p95 14,757 ms |
 | Redis + BullMQ | 1,488.10 jobs/s; p95 4 ms | 1,497.01 jobs/s; p95 4 ms |
 
-Those runs explicitly state that the workload is a synthetic no-op smoke comparison, not a durability, retry, outage-recovery or production-capacity test. The pg-boss implementation used eight polling workers with a 500 ms minimum polling interval; BullMQ used worker concurrency 8. The roughly 95.7× observed throughput difference is a signal for further investigation, not a neutral product/database benchmark and not, by itself, authorization to provision Redis.
+The historical comparison used different queue implementations and polling/worker semantics. It explicitly does not prove durability, retry, outage recovery or production capacity. It is not directly comparable to the current custom outbox benchmark.
 
-### Current P2-003 outbox benchmark
+### Recorded technical decision
 
-Added an integration benchmark to `test/integration/platform.test.ts` using the actual `OutboxService` and `OutboxDispatcher` against the CI PostgreSQL 17 service. It inserts 250 synthetic `benchmark.outbox` events, dispatches them with eight concurrent workers and batch size 8, records elapsed time, jobs/second and batch p50/p95, and asserts that all 250 rows are delivered once with one attempt and no pending/in-flight/dead rows. Synthetic rows are deleted in `finally`.
+**For the Phase 2 foundation, retain PostgreSQL transactional outbox as the durable event queue. Do not add or provision Redis/BullMQ now.**
 
-Exact-head workflow [49022095748](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49022095748) is pending on source SHA `637c6649b23d2e885d278a46451c2d5ce9eedc52`. The `FYNX_OUTBOX_BENCHMARK` log line will be the source of measured results. No throughput result is claimed until the test passes.
+Rationale:
+- The current outbox implementation completed the exact-delivery smoke workload at 3,206.07 jobs/s on the hosted CI runner, with measured claim and acknowledgement latency and zero unexpected attempts.
+- The P2 benchmark is not representative enough to claim production capacity, but it provides no evidence that the current Phase 2 outbox needs a separate broker.
+- Keeping the durable queue in PostgreSQL preserves transaction atomicity and avoids another service, credential set, operational failure mode and cost.
+- This is consistent with DEC-045: Redis is optional and requires a measured gap plus explicit Owner cost approval.
 
-### Decision boundary
+Reopen this decision only when representative payloads and handler service times, sustained load, retry/dead-letter behaviour, outage recovery, operational cost and an agreed capacity target demonstrate an unmet need. Any new paid Redis resource still requires explicit Project Owner approval. This decision does not prohibit a future Redis/BullMQ use for a distinct justified ephemeral/derived workload.
 
-The current code uses PostgreSQL transactional outbox as the durable event source and worker queue. Redis/BullMQ remains unprovisioned and deferred. The P0 benchmark does not establish that the current outbox is inadequate; the new P2 benchmark measures only its no-op claim/ack path. A production queue decision still needs representative payload/service time, sustained load, retry and outage-recovery tests, operational cost and Owner approval before any new paid service. No exactly-once delivery guarantee is claimed; consumers remain idempotent.
+## 6. Limitations and non-claims
 
-## Current PostgreSQL outbox throughput smoke measurement — 2026-12-12
+1. The 250-event benchmark uses a no-op handler and one hosted CI environment. It is not a throughput SLO or production capacity certification.
+2. No sustained load/soak, slow consumer, forced worker crash, retry storm, PostgreSQL outage or Neon network/IO benchmark is claimed by this measurement.
+3. Redis/BullMQ is intentionally not introduced; no Redis dependency, instance or paid service was added.
+4. Backup/restore, secret management, alerting and full observability remain P2-006 responsibilities.
+5. No production database or paid infrastructure was provisioned. Integration tests use disposable PostgreSQL 17.
+6. At-least-once delivery plus consumer deduplication is the guarantee; exactly-once delivery is not claimed.
 
-The integration suite now measures the **actual P2-003 custom PostgreSQL outbox claim and acknowledgement path**. It seeds 250 synthetic rows in the disposable PostgreSQL integration database and runs eight concurrent workers with a batch size of eight. Each worker executes the real `claimBatch` query (including `FOR UPDATE SKIP LOCKED` and fresh lease tokens) and exact-worker/token `markDelivered` acknowledgement with a no-op handler. It records elapsed time, rows/second, claim p50/p95 and acknowledgement p50/p95, then verifies all rows are delivered exactly once, with one attempt and no remaining pending/in-flight state. It deletes its synthetic rows in `finally`.
+## 7. Migration concurrency safety — carried forward from PR #27
 
-This is a bounded hosted-CI smoke measurement, not a production capacity test, SLO, sustained-load/soak, slow-consumer, failure/retry, outage-recovery or Neon I/O benchmark. It does not replace the historical Phase 0 pg-boss/BullMQ comparison; that comparison used a different implementation and is not like-for-like. Do not add Redis based on either smoke test alone. PostgreSQL remains durable source of truth; a queue decision remains deferred until measured workload, durability, retry, recovery and operational-cost evidence is sufficient.
+- One session-scoped PostgreSQL advisory lock is acquired before `schema_migrations` is created or read.
+- One checked-out PostgreSQL client holds the lock through metadata verification and each migration transaction.
+- A migration and its checksum record commit atomically; the in-memory applied-version map advances only after commit.
+- The lock is released in `finally`. If unlock fails, the pooled client is discarded rather than returned with a potentially held session lock.
+- A real-PostgreSQL concurrency test runs two migration runners together and verifies each manifest migration is applied exactly once.
+- A checksum-mismatch regression test proves the lock is released so a separate pool/session can proceed.
+- Test expectations derive from the SQL migration manifest rather than a brittle fixed migration count.
 
-The Jest `testTimeout` was moved from the integration project to the root configuration to remove the "unknown option" warning seen in CI; integration serialisation remains enabled.
+## 8. Full PR acceptance boundary
 
-**Verification:** fresh exact-head CI is required. No current-outbox benchmark result is claimed until the updated backend integration suite runs successfully on this exact branch head.
+The backend validation job passed on the exact source SHA. The overall PR workflow is still in progress: Android emulator/APK and iOS simulator jobs must complete on this head before the full PR is accepted. Do not reuse earlier runs as proof for this SHA. The work remains draft and unmerged; do not merge to `appjet` or `main` without the Project Owner's separate release decision.
