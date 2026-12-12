@@ -55,6 +55,11 @@ function stackChain(route: StackRouteId): readonly RouteId[] {
  * underneath Seller Centre and Back can never land on a parentless screen.
  */
 export function navigate(state: NavState, route: RouteId): NavState {
+  if (route === 'notifications') {
+    if (activeRoute(state) === 'notifications') return state;
+    const origin = state.stack.length === 0 ? state.tab : state.origin;
+    return { tab: state.tab, stack: [...state.stack, 'notifications'], origin };
+  }
   if (isTabRoute(route)) {
     return { tab: route, stack: [], origin: route };
   }

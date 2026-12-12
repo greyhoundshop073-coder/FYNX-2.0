@@ -12,7 +12,7 @@ import { routes, type TabKey } from '@fynx/design-tokens';
  *   contextual entry points), never a sixth tab
  * - Seller Centre is a stack destination *inside* Marketplace
  */
-export const stackRoutes = ['marketplace', 'sellerCentre'] as const;
+export const stackRoutes = ['marketplace', 'sellerCentre', 'notifications'] as const;
 export type StackRouteId = (typeof stackRoutes)[number];
 export type RouteId = TabKey | StackRouteId;
 
@@ -35,6 +35,7 @@ export interface DeepLink {
 export const parentOf: Readonly<Record<StackRouteId, RouteId>> = Object.freeze({
   marketplace: 'discover',
   sellerCentre: 'marketplace',
+  notifications: 'home',
 });
 
 export function isTabRoute(route: RouteId): route is TabKey {

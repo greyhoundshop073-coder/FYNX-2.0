@@ -17,11 +17,12 @@ import { useTheme } from '../theme/ThemeProvider';
 export interface MeScreenProps {
   readonly apiBaseUrl?: string;
   readonly autoCheckHealth?: boolean;
+  readonly onOpenNotifications?: () => void;
 }
 
 type FormMode = 'sign-in' | 'create-account';
 
-export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps = {}) {
+export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotifications }: MeScreenProps = {}) {
   const { colors } = useTheme();
   const [mode, setMode] = useState<FormMode>('sign-in');
   const [email, setEmail] = useState('');
@@ -258,8 +259,13 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
         badge="Gated"
       />
       <Card
+        title="Notifications"
+        description="Review account activity and manage notification preferences."
+        {...(onOpenNotifications === undefined ? {} : { actionLabel: 'Open Notifications', onAction: onOpenNotifications })}
+      />
+      <Card
         title="Settings"
-        description="Account security, privacy, notifications, language (English, Hausa, Igbo, Yoruba) and appearance."
+        description="Account security, privacy, language (English, Hausa, Igbo, Yoruba) and appearance."
       />
       <ConnectionCard state={health.state} baseUrl={health.baseUrl} onRetry={health.retry} />
       <View style={[styles.footer, { borderColor: colors.hairline }]}>

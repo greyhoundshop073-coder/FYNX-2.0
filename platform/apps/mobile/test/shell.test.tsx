@@ -47,6 +47,13 @@ describe('five-tab shell', () => {
     expect(selectedTabLabels(renderTab('discover'))).toEqual(['Discover']);
   });
 
+  it('hides the five-tab bar on the Notifications destination', () => {
+    const html = renderState(navigate(navigate(initialNavState, 'me'), 'notifications'));
+    expect(html).toContain('Notifications');
+    expect(countOccurrences(html, /role="tab"/g)).toBe(0);
+    expect(html).toContain('aria-label="Back to previous screen"');
+  });
+
   it('keeps Discover selected while Marketplace is open, because Marketplace is not a tab', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
     expect(selectedTabLabels(html)).toEqual(['Discover']);
@@ -99,6 +106,7 @@ describe('screen content', () => {
     expect(html).toContain('Your feed starts here');
     expect(html).toContain('Open Marketplace');
     expect(html).toContain('Connect. Discover. Trade.');
+    expect(html).toContain('aria-label="Notifications"');
   });
 
   it('keeps Marketplace prominent in Discover', () => {
