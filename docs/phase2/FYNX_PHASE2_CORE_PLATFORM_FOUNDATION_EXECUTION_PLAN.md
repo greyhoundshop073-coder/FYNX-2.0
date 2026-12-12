@@ -151,3 +151,15 @@ either contract. Metrics remain disabled when the token is absent and require a
 32-character token when configured. Distributed traces, durable metrics, alert
 delivery, measured SLOs, backup/restore and incident drills remain open. Exact-head
 CI is pending; P2-006 remains PARTIAL.
+
+
+### P2-008 API security defaults restack — 2026-12-12
+
+PR #47 carries exact-origin, credential-free CORS and conservative HTTP security/cache
+headers onto the current P2-006/P2-005/P2-004/P2-003 integration chain. It preserves
+the single request-context and completion-telemetry middleware. Production browser
+origins remain disabled unless explicit HTTPS origins are configured. HSTS and
+forwarded client-IP trust remain disabled until the Railway TLS/proxy boundary is
+verified; no IP-derived limiter trusts unverified forwarded headers. Adaptive
+cross-replica auth throttling, privacy retention/deletion and exact production web
+origins remain open. Exact-head CI is pending; P2-008 remains PARTIAL.
