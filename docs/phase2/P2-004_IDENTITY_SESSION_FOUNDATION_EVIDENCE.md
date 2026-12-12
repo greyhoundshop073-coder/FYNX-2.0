@@ -116,3 +116,20 @@ A dedicated PostgreSQL integration suite, `platform/apps/backend/test/integratio
 - missing, malformed and expired bearer sessions are rejected.
 
 This is new acceptance coverage, not yet a pass. The integration job must execute the test against the exact PR head and its real PostgreSQL 17 service. It complements the existing login-throttling tests and mobile API/SecureStore tests; it does not claim email verification, recovery, MFA/passkeys, privileged sessions, physical-device acceptance or public-launch abuse controls are complete.
+
+
+## Rebased exact-head CI result — 2026-12-12
+
+Before the P2-001/P2-002 integration restack, the dedicated identity lifecycle tests
+were executed on source head `bdc757014d681affd318bc3a7e6d360a8f0e0e0a` in workflow
+[48975511355](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48975511355).
+The backend validation job passed: 18 test suites and 132 tests passed, including
+`identity-session-lifecycle.test.ts`.
+
+That workflow was not fully green: the Android emulator job failed during x86_64 APK
+Gradle dependency resolution because `org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.0`
+could not be resolved. It failed before emulator boot/install/launch; this is not
+evidence of an application runtime crash. The standalone APK compile and iOS simulator
+jobs were still in progress at the last check. This branch has now been restacked on
+the P2-001/P2-002-integrated PR #52 head, so all tests/native jobs must rerun on the
+new exact source SHA before acceptance.

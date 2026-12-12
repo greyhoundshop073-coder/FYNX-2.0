@@ -35,6 +35,110 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  secret-scan:
+    name: Scan repository history for exposed secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out full repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Scan committed history with Gitleaks
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: /repo
+        run: |
+          report_path="$RUNNER_TEMP/gitleaks-report.json"
+          trap 'rm -f "$report_path"' EXIT
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/repo:ro" \
+            --volume "$RUNNER_TEMP:/out" \
+            --workdir /repo \
+            --env GIT_CONFIG_COUNT \
+            --env GIT_CONFIG_KEY_0 \
+            --env GIT_CONFIG_VALUE_0 \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
+            git --config=/repo/.gitleaks.toml --redact=100 --report-format=json --report-path=/out/gitleaks-report.json --exit-code=0 .
+          node - "$report_path" <<'NODE'
+          const fs = require('node:fs');
+          const findings = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (!Array.isArray(findings)) throw new Error('Unexpected Gitleaks report shape');
+          for (const finding of findings) {
+            console.log(JSON.stringify({
+              rule: finding.RuleID ?? 'unknown',
+              file: finding.File ?? 'unknown',
+              line: finding.StartLine ?? null,
+              commit: finding.Commit ?? 'unknown',
+              fingerprint: finding.Fingerprint ?? 'unknown',
+            }));
+          }
+          if (findings.length > 0) {
+            console.error(`Gitleaks found ${findings.length} potential secret(s); secret values are intentionally not printed.`);
+            process.exitCode = 1;
+          } else {
+            console.log('Gitleaks found no potential secrets.');
+          }
+          NODE
+
+  supply-chain:
+    name: Audit dependencies and generate CycloneDX SBOMs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Audit backend dependency lockfile
+        working-directory: platform/apps/backend
+        run: npm audit --package-lock-only --audit-level=moderate
+
+      - name: Audit mobile dependency lockfile
+        working-directory: platform/apps/mobile
+        run: npm audit --package-lock-only --audit-level=moderate
+
+      - name: Prepare SBOM artifact directory
+        run: mkdir -p artifacts/supply-chain
+
+      - name: Generate backend CycloneDX SBOM
+        working-directory: platform/apps/backend
+        run: npm sbom --package-lock-only --sbom-format=cyclonedx --sbom-type=application > "$GITHUB_WORKSPACE/artifacts/supply-chain/backend.cdx.json"
+
+      - name: Generate mobile CycloneDX SBOM
+        working-directory: platform/apps/mobile
+        run: npm sbom --package-lock-only --sbom-format=cyclonedx --sbom-type=application > "$GITHUB_WORKSPACE/artifacts/supply-chain/mobile.cdx.json"
+
+      - name: Validate generated SBOM documents
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const path of [
+            'artifacts/supply-chain/backend.cdx.json',
+            'artifacts/supply-chain/mobile.cdx.json',
+          ]) {
+            const bom = JSON.parse(fs.readFileSync(path, 'utf8'));
+            if (bom.bomFormat !== 'CycloneDX' || !bom.specVersion || !Array.isArray(bom.components)) {
+              throw new Error(`Invalid CycloneDX SBOM: ${path}`);
+            }
+            console.log(`Validated ${path}: ${bom.components.length} components, spec ${bom.specVersion}`);
+          }
+          NODE
+
+      - name: Upload dependency SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-phase2-supply-chain-sbom-${{ github.sha }}
+          path: artifacts/supply-chain/*.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
   foundation-integrity:
     name: Validate product and phase governance
     runs-on: ubuntu-latest
@@ -162,7 +266,10 @@ jobs:
 
   preview-rendering:
     name: Render all 59 P1-004 screen previews
-    runs-on: ubuntu-latest
+    # Pin the screenshot runner to Ubuntu 24.04. On Ubuntu 26.04, Playwright's
+    # --with-deps attempted to refresh a Microsoft apt source returning HTTP 403,
+    # so Chromium never installed and the preview/artifact steps could not run.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -674,13 +781,42 @@ jobs:
           # GitHub Actions gives each step a fresh shell. Persist platform-tools
           # for the later install/launch step, and use the resolved binary here.
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          # Keep avdmanager and the emulator on the same explicit AVD home.
+          # Some hosted runner images export SDK-home variables that cause
+          # avdmanager to write outside the emulator's default discovery path.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
+          if [ ! -f "$ANDROID_AVD_HOME/fynx.ini" ]; then
+            echo "::error::avdmanager did not create fynx.ini in $ANDROID_AVD_HOME"
+            "$tools/avdmanager" list avd || true
+            find "$HOME/.android" -maxdepth 4 -type f -name 'fynx.ini' -print 2>/dev/null || true
+            exit 1
+          fi
+          "$tools/avdmanager" list avd
+          test -d "$ANDROID_AVD_HOME/fynx.avd"
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          "$adb_bin" wait-for-device
+          emulator_pid=$!
+
+          # adb wait-for-device has no built-in timeout. Bound it explicitly so
+          # a dead/unreachable emulator cannot hold the entire workflow open for
+          # the job-level 60-minute timeout without showing the emulator log.
+          if ! timeout 120s "$adb_bin" wait-for-device; then
+            echo "::error::Android emulator did not register with adb within 120 seconds"
+            tail -80 "$RUNNER_TEMP/emulator.log" || true
+            kill "$emulator_pid" 2>/dev/null || true
+            exit 1
+          fi
 
           for attempt in $(seq 1 120); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "::error::The Android emulator process exited before boot completed"
+              tail -80 "$RUNNER_TEMP/emulator.log" || true
+              exit 1
+            fi
+
             booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
@@ -689,8 +825,9 @@ jobs:
             fi
             sleep 5
           done
-          echo "::error::The emulator did not finish booting"
-          tail -50 "$RUNNER_TEMP/emulator.log"
+          echo "::error::The emulator did not finish booting within 600 seconds"
+          tail -80 "$RUNNER_TEMP/emulator.log"
+          kill "$emulator_pid" 2>/dev/null || true
           exit 1
 
       - name: Install and launch FYNX on the emulator
