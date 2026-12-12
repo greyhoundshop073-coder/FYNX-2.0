@@ -246,3 +246,8 @@ preferences locked and push still disabled. A real PostgreSQL integration regres
 covers event payload, atomic persistence outcome, recipient record and duplicate
 consumption. Exact-head CI is required before acceptance. Native notification UI,
 NTF-003 deep linking and FCM lifecycle remain open.
+
+
+### P2-008 registration rate-limit implementation — 2026-12-12
+
+The login limiter already exists in P2-004. Draft PR branch `project-lead/p2-008-registration-rate-limit` adds a separate atomic PostgreSQL/HMAC registration throttle (5 attempts per normalized email per 60 minutes; 30-minute cooldown), bounded cleanup and a 429 error contract. Two independent Nest application instances share the PostgreSQL state in the integration test. Exact-head CI is pending. Trusted-edge IP/device/adaptive abuse controls remain blocked until the Railway proxy/TLS boundary is verified; no forwarded-IP trust is enabled.

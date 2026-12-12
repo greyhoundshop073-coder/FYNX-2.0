@@ -190,3 +190,8 @@ integration tests pass. It does not prove all product-domain producers, native U
 NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
 P1-007 feature/route inventory remains unchanged; no full feature or phase status is
 blanket-converted to PASS.
+
+
+### P2-008 registration throttling carry-forward — 2026-12-12
+
+P2-004 already supplies PostgreSQL-backed HMAC login-failure throttling (8 failed attempts / 15 minutes; 2-minute cooldown). Draft PR branch `project-lead/p2-008-registration-rate-limit` adds atomic cross-instance registration throttling (5 attempts / 60 minutes; 30-minute cooldown) and a stable 429 error code. The test uses two independent Nest application instances against the same PostgreSQL test database. This closes the per-identifier registration/login baseline only; trusted-edge IP/device controls, adaptive abuse detection, proxy/TLS trust, account recovery, email verification and operational monitoring remain open.

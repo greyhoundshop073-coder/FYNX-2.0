@@ -145,3 +145,8 @@ A dedicated identity session lifecycle integration test verifies the session-sco
 outbox idempotency key, the exact privacy-minimized event payload, the notifications
 consumer, and exactly one stored recipient-owned security notification after repeated
 consumption. No push notification is claimed or enabled.
+
+
+## Registration throttling carry-forward — 2026-12-12
+
+The existing P2-004 login limiter remains PostgreSQL-backed and HMAC-keyed (8 failed attempts / 15 minutes; 2-minute cooldown). Draft PR branch `project-lead/p2-008-registration-rate-limit` adds a separate atomic registration limiter (5 attempts / 60 minutes; 30-minute cooldown) using the same stable server-side HMAC secret and bounded expiry cleanup. The integration test uses two independent Nest application instances against the same PostgreSQL database to verify cross-instance behavior. This does not close trusted-edge IP/device/adaptive abuse controls, email verification, recovery, MFA/passkeys, device/session management UI or public-launch security review. Exact-head CI is pending.

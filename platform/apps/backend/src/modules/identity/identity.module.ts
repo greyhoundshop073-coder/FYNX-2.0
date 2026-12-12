@@ -5,11 +5,12 @@ import { IdentityController } from './identity.controller';
 import { IdentityService } from './identity.service';
 import { SessionAuthGuard } from './session-auth.guard';
 import { IdentityLoginAttemptLimiter } from './identity-login-attempt-limiter';
+import { IdentityRegistrationAttemptLimiter } from './identity-registration-attempt-limiter';
 
 @Module({
   imports: [PlatformModule],
   controllers: [IdentityController],
-  providers: [IdentityService, IdentityLoginAttemptLimiter, { provide: APP_GUARD, useClass: SessionAuthGuard }],
+  providers: [IdentityService, IdentityLoginAttemptLimiter, IdentityRegistrationAttemptLimiter, { provide: APP_GUARD, useClass: SessionAuthGuard }],
   exports: [IdentityService],
 })
 export class IdentityModule {}
