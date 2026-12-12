@@ -9,6 +9,7 @@ import {
   type IdentityApiOptions,
   type IdentityUser,
 } from '../api/identity';
+import { identitySessionEvents } from '../security/identity-session-events';
 import { identityTokenStore } from '../security/identity-token-store';
 
 export type IdentitySessionState =
@@ -56,6 +57,17 @@ export function useIdentitySession(options: UseIdentitySessionOptions = {}): Ide
     };
   }, []);
 
+  useEffect(() => identitySessionEvents.subscribe((event) => {
+    if (!mounted.current) return;
+    setBusy(false);
+    setState({
+      phase: 'signed-out',
+      message: event.tokenCleared
+        ? 'Your saved sign-in has expired. Please sign in again.'
+        : 'Your saved sign-in is no longer valid, but FYNX could not remove it from secure device storage. Please retry sign out.',
+    });
+  }), []);
+
   const retryRestore = useCallback(async () => {
     if (!native) {
       setState({ phase: 'unsupported' });
@@ -72,9 +84,13 @@ export function useIdentitySession(options: UseIdentitySessionOptions = {}): Ide
       if (mounted.current) setState({ phase: 'signed-in', user });
     } catch (error) {
       if (error instanceof IdentityApiError && error.status === 401) {
-        await identityTokenStore.clear().catch(() => undefined);
         if (mounted.current) {
-          setState({ phase: 'signed-out', message: 'Your saved sign-in has expired. Please sign in again.' });
+          setState({
+            phase: 'signed-out',
+            message: error.sessionCleared === false
+              ? 'Your saved sign-in is no longer valid, but FYNX could not remove it from secure device storage. Please retry sign out.'
+              : 'Your saved sign-in has expired. Please sign in again.',
+          });
         }
         return;
       }
@@ -133,20 +149,25 @@ export function useIdentitySession(options: UseIdentitySessionOptions = {}): Ide
     if (!native || state.phase !== 'signed-in') return;
     setBusy(true);
     let serverRevoked = false;
+    let serverSessionAlreadyInvalid = false;
     try {
       const token = await identityTokenStore.read();
       if (token !== null) {
         try {
           serverRevoked = await logoutIdentity(token, apiOptions);
-        } catch {
-          serverRevoked = false;
+        } catch (error) {
+          if (error instanceof IdentityApiError && error.status === 401) {
+            serverSessionAlreadyInvalid = true;
+          }
         }
       }
       await identityTokenStore.clear();
       if (mounted.current) {
         setState({
           phase: 'signed-out',
-          ...(serverRevoked ? {} : {
+          ...(serverRevoked ? {} : serverSessionAlreadyInvalid ? {
+            message: 'Your server session was already expired or revoked. You are signed out on this device.',
+          } : {
             message: 'Signed out on this device. Server-side revocation could not be confirmed while offline.',
           }),
         });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { NotificationPreferencesScreen } from './NotificationPreferencesScreen';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
-import { listNotifications, markAllNotificationsRead, markNotificationsRead, type NotificationRecord } from '../api/notifications';
+import { listNotifications, markAllNotificationsRead, markNotificationsRead, NotificationApiError, type NotificationRecord } from '../api/notifications';
 import { ScreenState } from '../components/ScreenState';
 import { emitNotificationsChanged } from '../state/notification-events';
 import { identityTokenStore } from '../security/identity-token-store';
@@ -89,8 +89,16 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
       setPhase('ready');
       setError(null);
     } catch (cause) {
-      setPhase((current) => current === 'ready' ? 'ready' : 'error');
-      setError(cause instanceof Error ? cause.message : 'FYNX could not load notifications. Try again.');
+      if (cause instanceof NotificationApiError && cause.status === 401) {
+        setPhase('signed-out');
+        setItems([]);
+        setUnreadCount(0);
+        setNextCursor(null);
+        setError(cause.message);
+      } else {
+        setPhase((current) => current === 'ready' ? 'ready' : 'error');
+        setError(cause instanceof Error ? cause.message : 'FYNX could not load notifications. Try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -121,6 +129,12 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
       emitNotificationsChanged();
       await load();
     } catch (cause) {
+      if (cause instanceof NotificationApiError && cause.status === 401) {
+        setPhase('signed-out');
+        setItems([]);
+        setUnreadCount(0);
+        setNextCursor(null);
+      }
       setNotice(cause instanceof Error ? cause.message : 'FYNX could not update this notification.');
     } finally {
       setBusy(false);
@@ -141,6 +155,12 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
       emitNotificationsChanged();
       await load();
     } catch (cause) {
+      if (cause instanceof NotificationApiError && cause.status === 401) {
+        setPhase('signed-out');
+        setItems([]);
+        setUnreadCount(0);
+        setNextCursor(null);
+      }
       setNotice(cause instanceof Error ? cause.message : 'FYNX could not mark notifications as read.');
     } finally {
       setBusy(false);

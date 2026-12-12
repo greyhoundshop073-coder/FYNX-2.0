@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
+import { NotificationApiError } from '../api/notifications';
 import {
   getNotificationPreferences,
   updateNotificationPreferences,
@@ -106,8 +107,14 @@ export function NotificationPreferencesScreen({ onBack, apiBaseUrl }: Notificati
       setQuietDraft(draftFrom(next));
       setPhase('ready');
     } catch (cause) {
-      setPhase((current) => current === 'ready' ? 'ready' : 'error');
-      setError(cause instanceof Error ? cause.message : 'FYNX could not load notification preferences.');
+      if (cause instanceof NotificationApiError && cause.status === 401) {
+        setPhase('signed-out');
+        setSnapshot(null);
+        setError(cause.message);
+      } else {
+        setPhase((current) => current === 'ready' ? 'ready' : 'error');
+        setError(cause instanceof Error ? cause.message : 'FYNX could not load notification preferences.');
+      }
     } finally {
       setLoading(false);
     }
@@ -149,8 +156,14 @@ export function NotificationPreferencesScreen({ onBack, apiBaseUrl }: Notificati
       if (patch.quietHours !== undefined) setQuietDraft(draftFrom(next));
       setSuccess('Your notification preferences are saved.');
     } catch (cause) {
-      setSnapshot(before);
-      setError(cause instanceof Error ? cause.message : 'FYNX could not save this change. Your previous setting was restored.');
+      if (cause instanceof NotificationApiError && cause.status === 401) {
+        setPhase('signed-out');
+        setSnapshot(null);
+        setError(cause.message);
+      } else {
+        setSnapshot(before);
+        setError(cause instanceof Error ? cause.message : 'FYNX could not save this change. Your previous setting was restored.');
+      }
     } finally {
       setSaving(false);
     }

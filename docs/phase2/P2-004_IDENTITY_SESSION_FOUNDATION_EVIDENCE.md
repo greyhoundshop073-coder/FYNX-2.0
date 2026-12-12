@@ -145,3 +145,8 @@ A dedicated identity session lifecycle integration test verifies the session-sco
 outbox idempotency key, the exact privacy-minimized event payload, the notifications
 consumer, and exactly one stored recipient-owned security notification after repeated
 consumption. No push notification is claimed or enabled.
+
+
+## Active-session 401 propagation — 2026-12-12
+
+Draft PR branch `project-lead/p2-004-mobile-session-invalidation` adds a shared unauthorized-session invalidation event. Any authenticated identity or notification API request receiving HTTP 401 clears the OS-protected token store and broadcasts the invalidation to mounted `useIdentitySession` consumers; the hook moves to signed-out state. Notification centre and preferences surfaces also switch to a signed-out state rather than retaining stale account data. Sign-out distinguishes an already expired/revoked server session from a network failure. Tests verify 401 invalidation in both protected API clients and event delivery, including the token-store-clear failure case. Exact-head CI is pending.

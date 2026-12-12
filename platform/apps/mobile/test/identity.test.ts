@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+const invalidateIdentitySessionMock = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../src/security/identity-session', () => ({ invalidateIdentitySession: invalidateIdentitySessionMock }));
+import { invalidateIdentitySession } from '../src/security/identity-session';
 import { EXPECTED_API_VERSION } from '../src/api/health';
 import {
   IdentityApiError,
@@ -102,6 +105,18 @@ describe('identity API client', () => {
       status: 401,
       message: 'The email address or password is incorrect, or the saved session has expired.',
     });
+  });
+
+  it('clears and broadcasts an expired protected session when /identity/me returns 401', async () => {
+    invalidateIdentitySessionMock.mockClear();
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response({
+      error: { code: 'UNAUTHENTICATED', message: 'expired' },
+    }, 401));
+    await expect(getCurrentIdentity(grant.accessToken, {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+    })).rejects.toMatchObject({ status: 401, sessionCleared: true });
+    expect(invalidateIdentitySession).toHaveBeenCalledOnce();
   });
 
   it('rejects a response without a valid opaque bearer token or user object', async () => {
