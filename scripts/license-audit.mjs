@@ -37,13 +37,18 @@ export function auditLockfile(lock, lockfilePath, policy, rootDir) {
 
     if (license === 'UNLICENSED') {
       const internal = policy.internalPackages.find((entry) =>
-        entry.name === name && entry.version === version && entry.license === license,
+        entry.name === name && entry.license === license,
       );
-      if (internal === undefined) {
-        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'UNLICENSED is permitted only for an explicitly private first-party package.' });
+      if (internal === undefined || metadata.link !== true || typeof metadata.resolved !== 'string') {
+        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'UNLICENSED is permitted only for an explicitly linked private first-party package.' });
         continue;
       }
       const manifestPath = resolve(rootDir, internal.manifest);
+      const linkedPackagePath = resolve(dirname(resolve(rootDir, lockfilePath)), metadata.resolved);
+      if (linkedPackagePath !== dirname(manifestPath)) {
+        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Workspace link does not resolve to the approved first-party package directory.' });
+        continue;
+      }
       let manifest;
       try {
         manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
@@ -51,11 +56,11 @@ export function auditLockfile(lock, lockfilePath, policy, rootDir) {
         blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Internal package manifest could not be read.' });
         continue;
       }
-      if (manifest.name !== name || manifest.version !== version || manifest.private !== true || manifest.license !== 'UNLICENSED') {
+      if (manifest.name !== name || manifest.version !== internal.version || manifest.private !== true || manifest.license !== 'UNLICENSED') {
         blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Internal package manifest does not confirm the private first-party exception.' });
         continue;
       }
-      allowed.push({ lockfile: lockfilePath, name, version, license, internal: true, reason: internal.reason });
+      allowed.push({ lockfile: lockfilePath, name, version: manifest.version, license, internal: true, reason: internal.reason });
       continue;
     }
 
