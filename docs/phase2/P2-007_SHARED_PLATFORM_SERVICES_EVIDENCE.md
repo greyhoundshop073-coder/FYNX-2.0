@@ -117,3 +117,8 @@ Tests added/updated: authenticated notification API envelope/token/204 contract 
 Draft PR branch `project-lead/p2-007-native-notification-preferences` adds the native ME-021 route `/me/settings/notifications` and a preferences panel reachable from GLO-001. It consumes the existing authenticated GET/PATCH notification-preferences API and server-owned category locks. In-app category switches use optimistic updates and restore the previous server snapshot on failure. Required security, account and financial categories remain locked. Quiet-hours local time/time-zone preferences can be saved and reset. Push consent and push-category controls are shown only if the server reports an available provider; the current disabled provider is clearly reported and no OS permission or device token is requested. API contract tests cover GET, PATCH, secure bearer headers, malformed envelopes and invalid tokens. Exact-head CI is pending.
 
 **Acceptance remains PARTIAL:** offline connectivity is not pre-detected (failed saves revert safely but controls are not disabled before the request); quiet-hours scheduling is stored but not enforced until a scheduler exists; FCM/device tokens/OS permission remain disabled; per-conversation mute controls are MSG-002; accessibility and physical device acceptance remain open.
+
+
+### Authenticated notification session expiry — 2026-12-12
+
+Draft PR #61 adds shared 401 invalidation for the notification centre and ME-021 preferences API: clear the OS-protected token, broadcast to mounted identity-session state, and gate the screen rather than keeping stale account data. Exact-head CI is pending.

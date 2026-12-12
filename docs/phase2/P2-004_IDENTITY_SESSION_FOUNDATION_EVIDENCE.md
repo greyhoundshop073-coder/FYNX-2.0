@@ -150,3 +150,8 @@ consumption. No push notification is claimed or enabled.
 ## Active-session 401 propagation — 2026-12-12
 
 Draft PR branch `project-lead/p2-004-mobile-session-invalidation` adds a shared unauthorized-session invalidation event. Any authenticated identity or notification API request receiving HTTP 401 clears the OS-protected token store and broadcasts the invalidation to mounted `useIdentitySession` consumers; the hook moves to signed-out state. Notification centre and preferences surfaces also switch to a signed-out state rather than retaining stale account data. Sign-out distinguishes an already expired/revoked server session from a network failure. Tests verify 401 invalidation in both protected API clients and event delivery, including the token-store-clear failure case. Exact-head CI is pending.
+
+
+### PR #61 — mobile session invalidation on protected API 401 — 2026-12-12
+
+Draft branch `project-lead/p2-004-mobile-session-invalidation` clears the native secure token after a protected identity or notification API returns 401, broadcasts a session invalidation event to mounted `useIdentitySession` consumers, and moves notification centre/preferences surfaces into a signed-out state. A failed secure-store deletion is surfaced to the hook instead of being silently reported as success. Sign-out now distinguishes a server session that is already expired/revoked from a network failure. Automated tests cover identity/notification 401 handling and token-store-clear success/failure. Exact-head CI is pending.
