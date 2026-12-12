@@ -9,6 +9,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { MarketplaceScreen } from './screens/MarketplaceScreen';
 import { MeScreen } from './screens/MeScreen';
 import { MessagesScreen } from './screens/MessagesScreen';
+import { NotificationPreferencesScreen } from './screens/NotificationPreferencesScreen';
 import { SellerCentreScreen } from './screens/SellerCentreScreen';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import {
@@ -42,7 +43,9 @@ function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
     case 'messages':
       return <MessagesScreen />;
     case 'me':
-      return <MeScreen />;
+      return <MeScreen onOpenNotificationPreferences={() => onNavigate('notificationPreferences')} />;
+    case 'notificationPreferences':
+      return <NotificationPreferencesScreen onBack={onBack} />;
     case 'marketplace':
       return (
         <MarketplaceScreen
