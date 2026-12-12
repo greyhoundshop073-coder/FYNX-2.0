@@ -219,3 +219,17 @@ run 48955171518, both completed all jobs successfully. These results do not cert
 new combined source SHA. Run the full workflow after this restack; preserve P2-001 and
 P2-002 as PARTIAL until their remaining repository settings, licence/provenance and
 physical/accessibility/reference carry-forward gates have evidence.
+
+
+### P2-004 identity session lifecycle acceptance tests — 2026-12-12
+
+The dedicated PostgreSQL integration suite covers member-only registration despite
+attempted role/permission injection, password and session-token digest storage,
+protected identity reads, independent sessions, per-session logout/revocation and
+missing/malformed/expired token denial. The previous source head
+`bdc757014d681affd318bc3a7e6d360a8f0e0e0a` passed 18 backend suites / 132 tests in
+run 48975511355, including the new suite, but its full workflow was not green because
+the x86_64 Android Gradle/Kotlin plugin resolution step failed before emulator boot.
+A new full workflow is required after this branch is restacked on the P2-001/P2-002
+integrated PR #52 head. P2-004 remains PARTIAL until the exact-head full verification
+and remaining privileged-session/account recovery gates are resolved.

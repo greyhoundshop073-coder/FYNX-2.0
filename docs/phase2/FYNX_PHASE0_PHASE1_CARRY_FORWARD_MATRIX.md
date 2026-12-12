@@ -162,3 +162,18 @@ screen-reader and dynamic text-size/accessibility checks, the 38 P1-003 route
 acceptance cases, original 18/27 visual-reference reconciliation and full human/native
 reference comparison. A simulator screenshot or 59-screen browser preview is not a
 replacement for those checks.
+
+
+### P2-004 identity session regression evidence — 2026-12-12
+
+The PostgreSQL integration suite
+`platform/apps/backend/test/integration/identity-session-lifecycle.test.ts`
+covers member-only registration (including attempted self-admin/permission injection),
+password/session digest storage, valid protected identity access, two independent
+sessions, per-session logout revocation, and missing/malformed/expired token denial.
+On prior source head `bdc757014d681affd318bc3a7e6d360a8f0e0e0a`, run
+[48975511355](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48975511355)
+passed 18 backend suites / 132 tests. The entire workflow was not green: the Android
+x86_64 APK compile failed while resolving Kotlin Gradle plugin 2.2.0, before emulator
+boot. The branch has been restacked on the updated P2-007 base containing P2-001/P2-002
+changes; rerun all exact-head checks before marking the identity tests accepted.
