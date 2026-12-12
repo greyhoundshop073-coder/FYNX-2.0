@@ -16,13 +16,14 @@
 ## Deliberate boundaries
 
 - No second push provider, queue, analytics service, search vendor, remote-config product or paid resource.
-- Authenticated preference API stores per-user categories and IANA timezone quiet-hours schedules. Security/account/financial categories are locked. Push grants/opt-ins return SERVICE_UNAVAILABLE while FCM is unverified; withdrawal is auditable and clears stored push choices.\n- No notification record/event producer, device-token registration, FCM delivery, quiet-hours scheduler or delivery worker is implemented.
+- Authenticated preference API stores per-user categories and IANA timezone quiet-hours schedules. Security/account/financial categories are locked. Push grants/opt-ins return SERVICE_UNAVAILABLE while FCM is unverified; withdrawal is auditable and clears stored push choices.
+- No notification record/event producer, device-token registration, FCM delivery, quiet-hours scheduler or delivery worker is implemented.
 - No product feature is enabled by the feature flag registry merely by being listed.
 - Wallet, custody, payments, transfers and payouts remain outside this flag registry and Phase 2 implementation.
 
 ## Tests and acceptance
 
-Unit tests cover API contracts, cursor bounds, default-off flags, typed events, disabled push dispatch and strict preference policy. Integration tests cover auth, per-user state, locked categories, timezone validation, fail-closed push opt-in and consent withdrawal. Exact-head CI and migration execution are pending.
+Unit tests cover API contracts, cursor bounds, default-off flags, typed events, disabled push dispatch and strict preference policy. Six PostgreSQL integration scenarios cover unauthenticated access, per-user defaults/persistence, locked categories, timezone validation, fail-closed push opt-in and consent withdrawal. Exact-head CI and migration execution are pending.
 
 ## Remaining P2-007 acceptance
 
@@ -41,3 +42,8 @@ No production infrastructure, Firebase configuration, customer data or payment p
 A notifications domain module exposes authenticated GET/PATCH preference routes. Migration `0008_notification_preferences.sql` persists per-user category choices, IANA-time-zone quiet-hours schedules and append-only push-consent grant/withdrawal events. Security, account and financial notifications cannot be muted. Push grant/opt-in is blocked while the existing FCM provider is unverified; withdrawal is recorded and disables all stored push-enabled category choices.
 
 This does not yet create in-app notification records, filter at event creation, schedule quiet hours, register device tokens, deliver via FCM, process invalid tokens or create delivery receipts. P2-007 and NTF-001/002/003 remain PARTIAL. Exact-head CI and migration execution evidence are pending.
+
+
+## Evidence integrity note — 2026-12-12
+
+The six NTF-002 integration cases are assertions in `platform/apps/backend/test/integration/platform.test.ts`; they are not yet counted as passing until the final commit's workflow is green. Migration `0008_notification_preferences.sql` is committed but must be verified by the integration migration job. This evidence remains PARTIAL pending exact-head CI.
