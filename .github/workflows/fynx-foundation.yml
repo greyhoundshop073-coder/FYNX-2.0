@@ -35,6 +35,62 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  supply-chain:
+    name: Audit dependencies and generate CycloneDX SBOMs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Audit backend dependency lockfile
+        working-directory: platform/apps/backend
+        run: npm audit --package-lock-only --audit-level=moderate
+
+      - name: Audit mobile dependency lockfile
+        working-directory: platform/apps/mobile
+        run: npm audit --package-lock-only --audit-level=moderate
+
+      - name: Prepare SBOM artifact directory
+        run: mkdir -p artifacts/supply-chain
+
+      - name: Generate backend CycloneDX SBOM
+        working-directory: platform/apps/backend
+        run: npm sbom --package-lock-only --sbom-format=cyclonedx --sbom-type=application > "$GITHUB_WORKSPACE/artifacts/supply-chain/backend.cdx.json"
+
+      - name: Generate mobile CycloneDX SBOM
+        working-directory: platform/apps/mobile
+        run: npm sbom --package-lock-only --sbom-format=cyclonedx --sbom-type=application > "$GITHUB_WORKSPACE/artifacts/supply-chain/mobile.cdx.json"
+
+      - name: Validate generated SBOM documents
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const path of [
+            'artifacts/supply-chain/backend.cdx.json',
+            'artifacts/supply-chain/mobile.cdx.json',
+          ]) {
+            const bom = JSON.parse(fs.readFileSync(path, 'utf8'));
+            if (bom.bomFormat !== 'CycloneDX' || !bom.specVersion || !Array.isArray(bom.components)) {
+              throw new Error(`Invalid CycloneDX SBOM: ${path}`);
+            }
+            console.log(`Validated ${path}: ${bom.components.length} components, spec ${bom.specVersion}`);
+          }
+          NODE
+
+      - name: Upload dependency SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-phase2-supply-chain-sbom-${{ github.sha }}
+          path: artifacts/supply-chain/*.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
   foundation-integrity:
     name: Validate product and phase governance
     runs-on: ubuntu-latest
