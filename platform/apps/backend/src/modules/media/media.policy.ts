@@ -1,11 +1,12 @@
 export type MediaPurpose='avatar'|'profile_cover'|'feed_post'|'message_attachment'|'marketplace_listing'|'business_profile'|'support_attachment';
 export type MediaKind='image'|'video'|'audio';
-export interface MediaUploadRequest { readonly purpose:unknown; readonly contentType:unknown; readonly sizeBytes:unknown; }
+export interface MediaUploadRequest { readonly purpose:unknown; readonly contentType:unknown; readonly sizeBytes:unknown; readonly checksumSha256:unknown; }
 export interface ValidatedMediaUpload {
  readonly purpose:MediaPurpose; readonly mediaKind:MediaKind; readonly contentType:string;
- readonly declaredSizeBytes:number; readonly maximumSizeBytes:number;
+ readonly declaredSizeBytes:number; readonly maximumSizeBytes:number; readonly checksumSha256:string;
 }
 export const MEDIA_SIZE_LIMITS=Object.freeze({image:15*1024*1024,video:100*1024*1024,audio:25*1024*1024});
+const SHA256=/^[0-9a-f]{64}$/i;
 const MIME_TO_KIND:Readonly<Record<string,MediaKind>>=Object.freeze({
  'image/jpeg':'image','image/png':'image','image/webp':'image','image/avif':'image',
  'video/mp4':'video','video/webm':'video',
@@ -32,5 +33,8 @@ export function validateMediaUpload(input:MediaUploadRequest):ValidatedMediaUplo
   throw new MediaPolicyError('The file size must be a positive whole number of bytes.');
  const maximumSizeBytes=MEDIA_SIZE_LIMITS[mediaKind];
  if(input.sizeBytes>maximumSizeBytes) throw new MediaPolicyError(`This ${mediaKind} file exceeds the allowed ${Math.floor(maximumSizeBytes/1048576)} MB limit.`);
- return {purpose,mediaKind,contentType,declaredSizeBytes:input.sizeBytes,maximumSizeBytes};
+ if(typeof input.checksumSha256!=='string'||!SHA256.test(input.checksumSha256))
+  throw new MediaPolicyError('A valid SHA-256 checksum is required for media upload integrity.');
+ const checksumSha256=input.checksumSha256.toLowerCase();
+ return {purpose,mediaKind,contentType,declaredSizeBytes:input.sizeBytes,maximumSizeBytes,checksumSha256};
 }

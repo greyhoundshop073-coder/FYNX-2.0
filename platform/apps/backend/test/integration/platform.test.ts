@@ -642,13 +642,27 @@ describe('media foundation security', () => {
     const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
     await database.query('DELETE FROM identity_users WHERE id = $1', [registration.body.data.user.id]);
   });
+  it('requires a SHA-256 digest before checking whether media storage is enabled', async () => {
+    const email = `media-integrity-${randomUUID()}@example.test`;
+    const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
+    const token = registration.body.data.accessToken as string;
+    const userId = registration.body.data.user.id as string;
+    try {
+      const response = await request(http).post('/api/v1/media/upload-intents')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 })
+        .expect(422);
+      expect(response.body.error.code).toBe('VALIDATION_FAILED');
+      expect(await countRows('media_assets')).toBe(0);
+    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
+  });
   it('keeps uploads disabled until one existing provider is verified', async () => {
     const email = `media-owner-${randomUUID()}@example.test`;
     const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
     const token = registration.body.data.accessToken as string;
     const userId = registration.body.data.user.id as string;
     try {
-      const response = await request(http).post('/api/v1/media/upload-intents').set('Authorization', `Bearer ${token}`).send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(503);
+      const response = await request(http).post('/api/v1/media/upload-intents').set('Authorization', `Bearer ${token}`).send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000, checksumSha256: 'a'.repeat(64) }).expect(503);
       expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
       expect(await countRows('media_assets')).toBe(0);
     } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }

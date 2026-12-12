@@ -63,6 +63,7 @@ These are accepted residuals, not closed work:
 ### FYNX-P2-005 — Media foundation
 - Implement authorized upload, validation, storage, processing, retry/cancel and deletion lifecycle.
 - Verify object-store policy, signed upload/download authorization and failure recovery.
+- Bind each upload intent to a required SHA-256 digest and reject provider objects without an independently verified matching digest.
 - Keep provider credentials server-side.
 
 ### FYNX-P2-006 — Observability and operational readiness
@@ -139,6 +140,10 @@ Identity session migration `0004_identity_sessions.sql` and login-throttle migra
 (register/login, health and the P2-003 echo probe) bypass it. Media storage remains
 fail-closed until P2-000 verifies exactly one suitable existing provider. PR #44 exact-head
 CI and database integration tests are pending; P2-005 remains PARTIAL.
+
+### P2-005 upload integrity hardening — 2026-12-12
+
+A follow-on media-integrity change requires a normalized client SHA-256 digest at upload-intent creation, binds it into the provider grant, and requires a matching provider-reported digest before an asset can enter `uploaded`. Migration `0007_media_expected_checksum.sql` introduces the expectation column and expires legacy pending intents that lack a digest. The previous optional-checksum path is no longer acceptable. The change does not choose or activate R2/Neon storage; the module remains fail-closed. Exact-head CI and PostgreSQL migration integration evidence remain pending.
 
 
 ### P2-006 observability restack — 2026-12-12

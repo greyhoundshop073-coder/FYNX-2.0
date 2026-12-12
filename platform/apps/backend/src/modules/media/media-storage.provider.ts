@@ -3,7 +3,7 @@ export interface MediaUploadGrant { readonly url:string; readonly headers:Readon
 export interface StoredMediaObject { readonly exists:boolean; readonly contentType?:string; readonly sizeBytes?:number; readonly checksumSha256?:string; }
 export interface MediaStorageProvider {
  readonly providerId:MediaStorageProviderId;
- createUploadGrant(input:{readonly objectKey:string;readonly contentType:string;readonly maximumSizeBytes:number;readonly expiresInSeconds:number}):Promise<MediaUploadGrant>;
+ createUploadGrant(input:{readonly objectKey:string;readonly contentType:string;readonly maximumSizeBytes:number;readonly checksumSha256:string;readonly expiresInSeconds:number}):Promise<MediaUploadGrant>;
  inspectObject(objectKey:string):Promise<StoredMediaObject>;
  createDownloadGrant(input:{readonly objectKey:string;readonly expiresInSeconds:number}):Promise<{readonly url:string;readonly expiresAt:string}>;
  deleteObject(objectKey:string):Promise<void>;
