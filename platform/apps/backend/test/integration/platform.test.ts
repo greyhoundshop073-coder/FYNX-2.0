@@ -565,3 +565,10 @@ describe('media foundation security', () => {
     expect(await countRows('media_assets')).toBe(0);
   });
 });
+
+
+describe('internal metrics safety', () => {
+  it('keeps the metrics endpoint disabled when METRICS_TOKEN is not configured', async () => {
+    await request(http).get('/api/v1/internal/metrics').expect(404);
+  });
+});

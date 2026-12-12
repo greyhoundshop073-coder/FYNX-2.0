@@ -21,6 +21,8 @@ export interface AppEnv {
   readonly outboxMaxAttempts: number;
   readonly outboxLockSeconds: number;
   readonly workerId: string;
+  /** Optional bearer token; metrics endpoint stays disabled until configured. */
+  readonly metricsToken: string | null;
 }
 
 export class EnvError extends Error {
@@ -90,6 +92,11 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     { min: 1, max: 50, fallback: 5 },
     issues,
   );
+  const metricsToken = (source.METRICS_TOKEN ?? '').trim();
+  if (metricsToken !== '' && metricsToken.length < 32) {
+    issues.push('METRICS_TOKEN must contain at least 32 characters when configured');
+  }
+
   const outboxLockSeconds = readInteger(
     'OUTBOX_LOCK_SECONDS',
     source.OUTBOX_LOCK_SECONDS,
@@ -111,6 +118,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     outboxMaxAttempts,
     outboxLockSeconds,
     workerId: (source.WORKER_ID ?? `worker-${process.pid}`).trim() || `worker-${process.pid}`,
+    metricsToken: metricsToken || null,
   });
 }
 

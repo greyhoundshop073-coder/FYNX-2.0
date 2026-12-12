@@ -112,9 +112,17 @@ export class ErrorEnvelopeFilter implements ExceptionFilter {
     const { status, code, message, details } = normalise(exception);
 
     if (status >= 500) {
+      // Exception messages and stacks may contain connection strings, SQL values,
+      // request data or provider details. Keep production logs structured and
+      // privacy-safe; use the request id to correlate with protected diagnostics.
       this.logger.error(
-        `[${requestId}] ${code}: ${exception instanceof Error ? exception.message : String(exception)}`,
-        exception instanceof Error ? exception.stack : undefined,
+        JSON.stringify({
+          event: 'http.request.failed',
+          requestId,
+          status,
+          code,
+          exceptionType: exception instanceof Error ? exception.name : typeof exception,
+        }),
       );
     }
 
