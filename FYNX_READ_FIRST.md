@@ -41,15 +41,18 @@ Read these documents in full, from the current repository state:
 9. [Roadmap](docs/FYNX_ROADMAP.md)
 10. [UI, Navigation and Interaction Rules](docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md)
 
-Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. Do not assume the ten documents above replace task-specific reading.
+11. [Phase 0/1 Carry-forward Matrix — mandatory for Phase 2 work](docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md)
+
+Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. Do not assume the governing list replaces task-specific reading.
 
 ### Current approved-work boundary
 
-- DEC-025 authorizes an isolated Phase 0 technical proof of concept only, under the exact limits in `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`.
-- DEC-026 adopts the Professional Engineering Standard as the governing engineering baseline.
-- DEC-027 establishes this mandatory governing-document read gate.
-- Do not treat an experimental POC as production architecture approval.
-- Do not treat the historical POC as authorization for production work. Phase 2 implementation is authorized only within the Owner-approved Core Platform Foundation execution plan and DEC-045 reuse-first gate. Merging to `main`, paid provisioning, production credential/customer-data use, destructive migrations and live financial operations still require their separate approvals.
+- DEC-025 authorized the isolated Phase 0 technical proof of concept only, under `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`. Phase 0 is now CLOSED under DEC-040; DEC-025 is historical POC authority, not current implementation authorization.
+- DEC-026 adopts the Professional Engineering Standard; DEC-027 establishes this mandatory document-read gate.
+- Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES under DEC-042–DEC-044.
+- Phase 2 — Core Platform Foundation is ACTIVE and Owner-authorized under DEC-044, subject to DEC-045 reuse-first controls and the current Phase 2 execution plan. Use the Phase 0/1 Carry-forward Matrix to preserve earlier requirements and limitations.
+- The Owner-approved starting baseline is Expo + React Native + TypeScript (DEC-041), NestJS 11.1.6 with the tested Express adapter and PostgreSQL (DEC-043), and existing infrastructure reuse (DEC-045). Approval of the baseline does not claim all POC or production acceptance tests passed.
+- Merging to `main`, paid provisioning, production credential/customer-data use, destructive migrations and live financial operations still require their separate approvals.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
 
 Always verify decision status and current wording in the live decision log. This section is a navigation aid, not a substitute for reading the decisions.

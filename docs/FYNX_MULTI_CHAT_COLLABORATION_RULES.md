@@ -170,4 +170,10 @@ If a later phase reveals a missed requirement belonging to an earlier phase, cre
 
 The cross-phase foundation workflow must be labelled `FYNX GOVERNANCE — ALL PHASES`. Phase-specific GitHub Actions workflows must include their phase number in the visible run name. Dashboard records must include phase, task IDs, exact branch/commit, evidence and status. The Dashboard owner controls the shared manifest; other workstreams send verified updates rather than overwriting other entries.
 
-DEC-029 and the Phase 0–12 roadmap are approved. All current work remains Phase 0 under DEC-025 until its exit gate is satisfied and the Project Owner explicitly approves Phase 1. Roadmap approval does not authorize production implementation.
+DEC-029 and the Phase 0–12 roadmap remain part of the project decision history. The current phase authority is:
+
+- **Phase 0 — CLOSED** under DEC-040, with the bounded limitations recorded in the exit register.
+- **Phase 1 — CLOSED / ACCEPTED WITH CARRY-FORWARD GATES** under DEC-042–DEC-044.
+- **Phase 2 — ACTIVE / OWNER AUTHORIZED** under DEC-044, subject to the reuse-first and no-duplicate-provider controls in DEC-045.
+
+DEC-025 remains the authority for the historical isolated Phase 0 POC; it does not restrict or replace the later DEC-044 authorization. Every Phase 2 contributor must read `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md` and the current Phase 2 execution plan. Phase authorization does not authorize a merge to `main`, production customer-data use, unapproved paid provisioning, destructive infrastructure changes or live financial operations.

@@ -843,12 +843,9 @@ holds. Wallet routes are hidden from R1 navigation. A route existing is not a cl
 | Edge cases (§10) | DONE |
 | Route acceptance tests (§11) | DONE — 38 tests specified, **NOT RUN** (no implementation exists) |
 | Nav-map correction (§12) | RECORDED as G-05, not edited |
-| Implementation | **NOT STARTED** — Phase 2 is not authorized |
+| Implementation | **IN PROGRESS in Phase 2 under DEC-044** — see P2-002 evidence; full RT-case acceptance remains individually traceable and must not be inferred from previews |
 
-**Honest statement of what this is.** This is a navigation contract with no implementation behind it. Every
-acceptance test above is `NOT RUN` because there is no application to run it against. The value of the document
-is that Phase 2 engineers can build against it without inventing route structure, and P1-007 can trace every
-requirement to a named route.
+**Honest statement of what this is.** This document is the Phase 1 navigation contract. Phase 2 implementation is now authorized and a mobile shell exists, but navigation source, a browser preview or a successful build does not prove every route contract. The 38 RT cases remain NOT RUN in this route-registry baseline; Phase 2 must link each later executed case to its stable RT ID, exact source SHA, test run and evidence before changing its status. Use `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md` for the current carry-forward boundary.
 
 ---
 
@@ -880,7 +877,7 @@ The plan's acceptance requires navigation to stay usable at compact widths. Rule
 - ≥ 600 dp: navigation rail replaces the bottom bar; content max-width constrained so lists do not stretch.
 - Long translations (Hausa, Igbo, Yoruba) must be tested at 1.3× text scale; a tab label that wraps is a defect, not a compromise.
 
-**Verification status:** specified, **NOT RUN** — no rendered navigation exists (Phase 2 not authorised).
+**Verification status:** a 59-screen browser preview and configured journey assertions have later CI evidence recorded in P1-004-H. This is browser-preview evidence only, not compact-width native navigation acceptance. The 320–359dp, 360–599dp and ≥600dp layouts, system/predictive/gesture back, state restoration, native text scaling and Hausa/Igbo/Yoruba label behavior remain NOT RUN; P2-002 owns native verification.
 
 ## Appendix C — Route-level acceptance cases
 
