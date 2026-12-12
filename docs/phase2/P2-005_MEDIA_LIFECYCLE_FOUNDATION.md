@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-005 — Media foundation  
-**Status:** PARTIAL — media metadata, authorization, lifecycle API and fail-closed provider contract are implemented in this P2-005 restack PR; current identity integration and compare-and-set state transitions are included in the reconciled PR.
+**Status:** PARTIAL — media metadata, authorization, lifecycle API and fail-closed provider contract are implemented in this P2-005 restack PR; identity login throttling, global protected-by-default session guard and media compare-and-set transitions are integrated on the current P2-004 base. Migration 0006 follows P2-004 migrations 0004 and 0005.
 
 ## Delivered
 - PostgreSQL media metadata with owner foreign key, unique opaque object key, provider ID, purpose, media type, declared/verified size, checksum, expiry and lifecycle state.
