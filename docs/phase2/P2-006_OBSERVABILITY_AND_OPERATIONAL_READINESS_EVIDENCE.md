@@ -99,3 +99,21 @@ Exact-head CI for this combined commit is required. Earlier PR #29 and PR #33 wo
 ### Restacked dependency line — 2026-12-12
 
 This PR is restacked on P2-005 PR #44, which itself is based on the current P2-004 identity branch. The environment schema and tests preserve both `IDENTITY_RATE_LIMIT_SECRET` and optional `METRICS_TOKEN`. The current exact-head CI is the only acceptance evidence for this integrated chain; earlier PR #33 results are historical only.
+
+
+## 8. Disposable PostgreSQL backup/restore drill — 2026-12-12
+
+The Phase 2 foundation workflow now runs
+`scripts/verify-disposable-postgres-backup-restore.sh` against the CI-only PostgreSQL
+17 service after backend migrations and integration tests. The script is restricted to
+GitHub Actions, loopback hosts and the fixed `fynx_test` source/`fynx_backup_restore`
+target. It writes a synthetic marker, creates a custom-format `pg_dump`, restores into
+a fresh disposable database, then verifies the marker, migration history and the core
+outbox/identity/media/notification tables. It drops the restored database and deletes
+the temporary archive on exit.
+
+This is automated backup/restore verification on synthetic CI data, not a live Neon
+backup/PITR test, retention audit, cross-region copy, RPO/RTO measurement or production
+restore drill. P2-006 remains PARTIAL pending exact-head CI evidence and separate
+verification of provider-managed backup/recovery, retention and incident gates.
+See `docs/operations/FYNX_POSTGRES_BACKUP_RESTORE_RUNBOOK.md`.

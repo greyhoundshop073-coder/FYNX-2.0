@@ -246,3 +246,16 @@ preferences locked and push still disabled. A real PostgreSQL integration regres
 covers event payload, atomic persistence outcome, recipient record and duplicate
 consumption. Exact-head CI is required before acceptance. Native notification UI,
 NTF-003 deep linking and FCM lifecycle remain open.
+
+
+### P2-006 disposable PostgreSQL backup/restore verification — 2026-12-12
+
+The foundation CI job now runs a restricted PostgreSQL 17 backup/restore verifier
+against the synthetic `fynx_test` database. It creates a custom-format archive,
+restores to disposable `fynx_backup_restore`, validates a run marker, migration
+history and the Phase 2 platform/identity/media/notification tables, then removes the
+restored database and archive. The script refuses non-GitHub-Actions execution,
+non-loopback hosts and non-disposable database names. This is CI restore evidence only;
+Neon backup/PITR/retention configuration, separate backup custody, production restore
+drill, measured RPO/RTO and incident response remain open. See
+`docs/operations/FYNX_POSTGRES_BACKUP_RESTORE_RUNBOOK.md`. P2-006 remains PARTIAL.

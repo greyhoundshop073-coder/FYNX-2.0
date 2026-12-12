@@ -190,3 +190,17 @@ integration tests pass. It does not prove all product-domain producers, native U
 NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
 P1-007 feature/route inventory remains unchanged; no full feature or phase status is
 blanket-converted to PASS.
+
+
+### P2-006 backup/restore CI verification — 2026-12-12
+
+A disposable PostgreSQL 17 backup/restore verifier is added to the Phase 2 foundation
+workflow. It runs only in GitHub Actions and only accepts loopback source database
+`fynx_test` and target `fynx_backup_restore`; production URLs and real customer data
+are rejected. The test inserts a synthetic marker, creates a custom-format dump,
+restores, verifies the marker/core schema/migration history, then drops the disposable
+restore DB and removes the archive. This closes the implementation of an automated CI
+restore verifier once its exact-head workflow step passes. It does not close
+provider-managed backup/PITR/retention, separate backup custody, actual production
+restore, RPO/RTO, object-store recovery or incident-runbook execution. Existing
+Phase 0/1 and Phase 2 status vocabulary remains unchanged.

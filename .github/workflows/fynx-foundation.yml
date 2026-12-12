@@ -339,6 +339,12 @@ jobs:
           npm run build
           npm test
 
+      - name: Verify disposable PostgreSQL backup and restore (P2-006)
+        env:
+          SOURCE_DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx_test
+          RESTORE_DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx_backup_restore
+        run: bash scripts/verify-disposable-postgres-backup-restore.sh
+
       - name: Install, typecheck and test the client shell
         working-directory: platform/apps/mobile
         run: |
