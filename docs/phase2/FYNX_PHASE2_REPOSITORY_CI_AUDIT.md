@@ -275,3 +275,19 @@ A fresh parse of both committed npm lockfiles confirmed the exact 15 review-requ
 4. Confirm the final Android/iOS third-party notices contain the notices and license texts required by the selected distribution scope.
 
 No dependency was removed, upgraded, reclassified as allowed, or added to the policy allowlist by this review. The report remains 1,099 packages / 1,084 allowed / 15 review-required / 0 blocked; the 15 items remain open pending Owner/legal disposition.
+
+## 13. Exact-head CI verification — 2026-12-12
+
+Source head: `46f15d42d78ccb1f99f7adbbe2fd46464f6987aa`  
+Workflow: [49022349126](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49022349126)
+
+Completed checks on this exact head:
+
+- License audit job `150786739626`: **7/7 audit-script tests passed**; 1,099 lockfile package entries; 1,084 allowed; 15 review-required; 0 blocked. The backend and mobile lockfiles each reported **0 vulnerabilities at moderate severity or above**.
+- CycloneDX SBOM generation and validation passed. Artifact `16637037574` contains the SBOMs and `license-audit.json`. The downloaded JSON report was inspected and confirms the new `dependencyFlags` metadata on every result, including `dev`, `optional`, `devOptional` and `inBundle` values.
+- Gitleaks secret scan job `150786739690`: passed with no potential secrets detected.
+- Backend validation, product/phase governance, live mobile API/backend health round trip, all 59 screen previews and Expo project generation passed.
+- Standalone Android APK job `150786739698`: passed; artifact `16638180469`.
+- Android emulator job `150786739656`: passed installation and launch checks; emulator evidence artifact `16637489424`.
+
+**Still pending:** the iOS simulator job was still building at this update. The overall workflow remains in progress; do not call P2-001 fully accepted until iOS and all remaining required checks complete. The 15 third-party licence items remain OWNER/LEGAL REVIEW REQUIRED; the clean vulnerability and secret scans do not approve those licences or constitute legal sign-off.
