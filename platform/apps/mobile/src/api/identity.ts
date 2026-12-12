@@ -1,3 +1,4 @@
+import { invalidateIdentitySession } from '../security/identity-session';
 import {
   EXPECTED_API_VERSION,
   readErrorEnvelope,
@@ -32,6 +33,7 @@ export class IdentityApiError extends Error {
     readonly code: string,
     readonly status: number,
     message: string,
+    readonly sessionCleared?: boolean,
   ) {
     super(message);
     this.name = 'IdentityApiError';
@@ -129,10 +131,14 @@ async function requestIdentity<T>(
 
   if (!response.ok) {
     const error = readErrorEnvelope(responseBody);
+    const sessionCleared = response.status === 401 && token !== undefined
+      ? await invalidateIdentitySession()
+      : undefined;
     throw new IdentityApiError(
       error.code ?? 'HTTP_ERROR',
       response.status,
       safeErrorMessage(error.code, response.status),
+      sessionCleared,
     );
   }
 

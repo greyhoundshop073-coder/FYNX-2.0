@@ -1,3 +1,4 @@
+import { invalidateIdentitySession } from '../security/identity-session';
 import {
   EXPECTED_API_VERSION,
   readErrorEnvelope,
@@ -195,6 +196,7 @@ async function request<T>(
 
   if (!response.ok) {
     const error = readErrorEnvelope(responseBody);
+    if (response.status === 401) await invalidateIdentitySession();
     throw new NotificationApiError(error.code ?? 'HTTP_ERROR', response.status, safeMessage(error.code, response.status));
   }
   const unwrapped = unwrapSuccessEnvelope(responseBody);

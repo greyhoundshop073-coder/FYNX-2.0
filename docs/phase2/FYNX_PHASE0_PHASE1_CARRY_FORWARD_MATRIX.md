@@ -200,3 +200,8 @@ Draft PR #55 (`project-lead/p2-007-native-notification-centre`, source HEAD `d00
 ### P2-007 / NTF-002 preference UI carry-forward — 2026-12-12
 
 Native ME-021 preferences route and GLO-001 preferences panel are implemented in draft PR branch `project-lead/p2-007-native-notification-preferences`. The UI consumes the existing authenticated preferences API, keeps security/account/financial categories locked, persists in-app category settings, stores quiet-hours schedule/time zone, and keeps push controls disabled when FCM is unavailable. Exact-head CI is pending. NTF-002 remains PARTIAL because offline toggles are not pre-disabled, quiet-hours scheduling is not enforced by a worker, FCM/device-token/OS permission lifecycle is blocked on provider verification, and accessibility/physical-device tests remain open. MSG-002 per-conversation mute is a separate carry-forward.
+
+
+### P2-004 mobile active-session expiry — 2026-12-12
+
+Draft PR branch `project-lead/p2-004-mobile-session-invalidation` closes the gap where a token could remain in secure storage after a protected API returned 401. The shared invalidation path clears the token, broadcasts to mounted identity-session state, and gates notification screens; cleanup failure is surfaced rather than hidden. Exact-head CI is pending.

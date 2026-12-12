@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+const invalidateIdentitySessionMock = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../src/security/identity-session', () => ({ invalidateIdentitySession: invalidateIdentitySessionMock }));
+import { invalidateIdentitySession } from '../src/security/identity-session';
 import { EXPECTED_API_VERSION } from '../src/api/health';
 import {
   listNotifications,
@@ -62,12 +65,14 @@ describe('notification API client', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it('maps unauthorized and network failures to safe user-facing messages', async () => {
+  it('invalidates the saved session on 401 and maps the error to a safe user-facing message', async () => {
+    invalidateIdentitySessionMock.mockClear();
     const unauthorized = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response({ error: { code: 'UNAUTHENTICATED', message: 'secret details' } }, 401));
     await expect(listNotifications(token, {}, { fetchImpl: unauthorized as typeof fetch })).rejects.toMatchObject({
       status: 401,
       message: 'Your FYNX sign-in has expired. Sign in again to view notifications.',
     });
+    expect(invalidateIdentitySession).toHaveBeenCalledOnce();
     const offline = vi.fn(async () => { throw new Error('network down'); });
     await expect(listNotifications(token, {}, { fetchImpl: offline as typeof fetch })).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
   });
