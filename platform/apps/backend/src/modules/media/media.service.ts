@@ -7,7 +7,7 @@ import { DomainError } from '../../platform/errors/domain-error';
 import { MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import { validateMediaUpload, type MediaUploadRequest } from './media.policy';
-import { MEDIA_STORAGE_PROVIDER, type MediaStorageProvider, type MediaStorageProviderId } from './media-storage.provider';
+import { MEDIA_STORAGE_PROVIDER, type MediaStorageProvider, type MediaStorageProviderId, type MediaUploadGrant } from './media-storage.provider';
 import { MEDIA_CONTENT_INSPECTOR, type MediaContentInspector } from './media-content-inspector';
 
 interface MediaAssetRow extends QueryResultRow {
@@ -79,7 +79,7 @@ export class MediaService {
       return { response: undefined };
     });
 
-    let grant;
+    let grant: MediaUploadGrant;
     try {
       grant = await storage.createUploadGrant({
         objectKey,
@@ -93,8 +93,9 @@ export class MediaService {
       throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider could not create an upload grant.');
     }
 
-    const headers = Object.entries(grant.headers);
-    const safeHeaders = headers.length <= 20 && headers.every(([key, value]) =>
+    const headersAreObject = grant.headers !== null && typeof grant.headers === 'object' && !Array.isArray(grant.headers);
+    const headers = headersAreObject ? Object.entries(grant.headers) : [];
+    const safeHeaders = headersAreObject && headers.length <= 20 && headers.every(([key, value]) =>
       /^[a-z0-9-]{1,80}$/i.test(key) && typeof value === 'string' &&
       value.length <= 1024 && !/[\\r\\n]/.test(value));
     if (!https(grant.url) || !validExpiry(grant.expiresAt) || !safeHeaders) {

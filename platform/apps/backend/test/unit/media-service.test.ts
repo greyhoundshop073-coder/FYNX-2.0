@@ -58,16 +58,16 @@ describe('MediaService provider and lifecycle gates',()=>{
   expect(fakeService.query).not.toHaveBeenCalled();expect(fakeService.run).not.toHaveBeenCalled();
  });
  it('does not request an upload grant unless the owner-scoped intent has been committed',async()=>{
-  const fixture=make(fake);
+  let prepared!:ReturnType<typeof make>;
   const createUploadGrant=jest.fn(async()=> {
-    expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
+    expect(prepared.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
     return {
       url:'https://storage.example.test/upload',headers:{'content-type':'image/jpeg'},
       expiresAt:new Date(Date.now()+60_000).toISOString(),
     };
   });
   const storage={...fake,createUploadGrant};
-  const prepared=make(storage);
+  prepared=make(storage);
   await expect(prepared.service.createUploadIntent(OWNER,input)).resolves.toMatchObject({uploadUrl:'https://storage.example.test/upload'});
   expect(prepared.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
   expect(prepared.txQuery.mock.calls[1]?.[0]).toContain('SET upload_expires_at=$3');
