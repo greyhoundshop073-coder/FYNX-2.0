@@ -18,6 +18,7 @@ export type PlatformOwnedTable = (typeof PLATFORM_OWNED_TABLES)[number];
 export const TABLE_OWNERSHIP: Readonly<Record<string, readonly string[]>> = Object.freeze({
   platform: PLATFORM_OWNED_TABLES,
   identity: ['identity_users', 'identity_sessions', 'identity_audit_events', 'identity_login_attempts'],
+  media: ['media_assets'],
 });
 
 const ALL_OWNED_TABLES: ReadonlySet<string> = new Set(Object.values(TABLE_OWNERSHIP).flat());

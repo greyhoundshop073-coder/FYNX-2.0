@@ -108,3 +108,12 @@ P2-002/P2-003 implementation is present and selected automated/native-build evid
 5. The Project Lead recommends GO/HOLD/NO-GO. Only the Project Owner approves a phase gate or external/business exception.
 
 **Current disposition:** Phase 0 CLOSED; Phase 1 CLOSED WITH CARRY-FORWARD GATES; Phase 2 ACTIVE. The residual evidence above remains open until individually verified and linked.
+
+
+### 6.1 P2-005 evidence update — 2026-12-12
+Media authorization/lifecycle is consolidated on the latest P2-004 identity base. Migration
+numbering is unique (identity limiter v0005; media metadata v0006). Global auth uses a
+platform-owned authenticated-request contract and explicit public-route opt-outs. Provider
+choice remains NOT VERIFIED: R2 and Neon S3 variable names exist on the legacy production
+service but the read-only account redacts the provider-selector value. No adapter is
+activated; upload-intent remains fail-closed. See P2-005_MEDIA_LIFECYCLE_FOUNDATION.md.
