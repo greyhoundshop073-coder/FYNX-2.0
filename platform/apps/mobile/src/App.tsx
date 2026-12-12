@@ -12,7 +12,6 @@ import { MessagesScreen } from './screens/MessagesScreen';
 import { SellerCentreScreen } from './screens/SellerCentreScreen';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import {
-  activeRoute,
   goBack,
   initialNavState,
   navigate,

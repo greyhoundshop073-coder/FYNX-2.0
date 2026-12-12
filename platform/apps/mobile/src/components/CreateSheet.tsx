@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
   },
   closeText: {
     fontSize: typography.caption.fontSize,

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { tabs } from '@fynx/design-tokens';
 import { activeRoute, goBack, initialNavState, navigate } from '../src/navigation/navigator';
@@ -10,7 +10,7 @@ function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) return listFiles(full);
-    return [relative(appRoot, full).replaceAll('\\\\', '/')];
+    return [relative(appRoot, full).split(sep).join('/')];
   });
 }
 
@@ -48,31 +48,31 @@ describe('the shipped Expo Router tree', () => {
     expect(existsSync(join(discoverRoot, 'index.tsx'))).toBe(true);
     expect(existsSync(join(discoverRoot, 'marketplace', 'index.tsx'))).toBe(true);
     expect(existsSync(join(appRoot, 'discover'))).toBe(false);
+    expect(routeFiles.some((file) => file.startsWith('discover/'))).toBe(false);
   });
 
   it('keeps Seller Centre nested inside Marketplace, not in a root or tab route', () => {
     expect(
       existsSync(join(appRoot, '(tabs)', 'discover', 'marketplace', 'seller-centre', 'index.tsx')),
     ).toBe(true);
-    expect(routeFiles.some((file) => /^discover\\//u.test(file))).toBe(false);
+    expect(routeFiles.some((file) => file.startsWith('seller-centre/'))).toBe(false);
   });
 
   it('presents Create as a transparent modal sheet above the tab navigator', () => {
     const rootLayout = readFileSync(join(appRoot, '_layout.tsx'), 'utf8');
-    expect(rootLayout).toMatch(/<Stack/u);
-    expect(rootLayout).toMatch(/Stack\.Screen name="\(tabs\)"/u);
-    expect(rootLayout).toMatch(/Stack\.Screen[\s\S]*name="create"/u);
+    expect(rootLayout).toContain('Stack.Screen name="(tabs)"');
+    expect(rootLayout).toContain('name="create"');
     expect(rootLayout).toContain("presentation: 'transparentModal'");
     const createRoute = readFileSync(join(appRoot, 'create.tsx'), 'utf8');
     expect(createRoute).toContain('CreateSheet');
   });
 
-  it('mounts the tab bar from the shared five-action tokens while routing only four stack tabs', () => {
+  it('mounts the tab bar from shared five-action tokens while routing only four stack tabs', () => {
     const tabsLayout = readFileSync(join(appRoot, '(tabs)', '_layout.tsx'), 'utf8');
     expect(tabsLayout).toContain('tabs.filter');
     expect(tabsLayout).toContain("tab !== 'create'");
     expect(tabsLayout).toContain('tabFromPath(pathname)');
-    expect(tabsLayout).toMatch(/from '@fynx\\/design-tokens'/u);
+    expect(tabsLayout).toContain("from '@fynx/design-tokens'");
   });
 });
 
