@@ -21,9 +21,12 @@ const fakeInspector:MediaContentInspector={
 function make(storage:MediaStorageProvider|null,inspector:MediaContentInspector|null=fakeInspector){
  const txQuery=jest.fn(async(_sql:string,_values?:unknown[])=>({rows:[],rowCount:1}));
  const query=jest.fn(async(_sql:string,_values?:unknown[])=>({rows:[],rowCount:0}));
- const events:Array<{topic:string;payload:Record<string,unknown>;idempotencyKey:string;headers?:Record<string,string>}>= [];
+ type TestOutboxEvent={topic:string;payload:Record<string,unknown>;idempotencyKey:string;headers?:Record<string,string>};
+ type TestWorkResult={response:unknown;events?:TestOutboxEvent[]};
+ type TestWork=(tx:{query:typeof txQuery})=>Promise<TestWorkResult>;
+ const events:TestOutboxEvent[]=[];
  const withTransaction=jest.fn(async(_module:string,work:(tx:{query:typeof txQuery})=>Promise<unknown>)=>work({query:txQuery}));
- const run=jest.fn(async(_options:{module:string},work:(tx:{query:typeof txQuery})=>Promise<{response:unknown;events?:Array<{topic:string;payload:Record<string,unknown>;idempotencyKey:string;headers?:Record<string,string}>}>)=>{
+ const run=jest.fn(async(_options:{module:string},work:TestWork)=>{
   const result=await work({query:txQuery});events.push(...(result.events??[]));return {response:result.response,replayed:false};
  });
  return {service:new MediaService({query,withTransaction} as never,{run} as never,storage,inspector),query,txQuery,withTransaction,run,events};
