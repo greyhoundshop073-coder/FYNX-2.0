@@ -424,6 +424,34 @@ jobs:
           PY
           java -version
 
+      - name: Align React Native Gradle catalog to Expo Kotlin 2.2.10
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          catalog="node_modules/@react-native/gradle-plugin/gradle/libs.versions.toml"
+          test -f "$catalog"
+          python3 - "$catalog" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          updated, count = re.subn(
+              r'(?m)^kotlin\s*=\s*"2\.2\.0"\s*$',
+              'kotlin = "2.2.10"',
+              source,
+          )
+          if count != 1:
+              raise SystemExit(
+                  f"Expected one React Native Kotlin 2.2.0 catalog entry, found {count}"
+              )
+          path.write_text(updated)
+          if 'kotlin = "2.2.10"' not in path.read_text():
+              raise SystemExit("React Native Kotlin catalog patch did not persist")
+          print("Patched React Native Gradle catalog Kotlin 2.2.0 -> Expo-selected 2.2.10")
+          PY
+
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
         run: npx expo prebuild --platform android --no-install --clean
@@ -651,6 +679,34 @@ jobs:
           print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
           PY
           java -version
+
+      - name: Align React Native Gradle catalog to Expo Kotlin 2.2.10
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          catalog="node_modules/@react-native/gradle-plugin/gradle/libs.versions.toml"
+          test -f "$catalog"
+          python3 - "$catalog" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          updated, count = re.subn(
+              r'(?m)^kotlin\s*=\s*"2\.2\.0"\s*$',
+              'kotlin = "2.2.10"',
+              source,
+          )
+          if count != 1:
+              raise SystemExit(
+                  f"Expected one React Native Kotlin 2.2.0 catalog entry, found {count}"
+              )
+          path.write_text(updated)
+          if 'kotlin = "2.2.10"' not in path.read_text():
+              raise SystemExit("React Native Kotlin catalog patch did not persist")
+          print("Patched React Native Gradle catalog Kotlin 2.2.0 -> Expo-selected 2.2.10")
+          PY
 
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
