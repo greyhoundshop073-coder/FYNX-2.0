@@ -560,8 +560,8 @@ describe('outbox throughput smoke benchmark', () => {
 
     await database.query(
       `INSERT INTO outbox_messages (topic, payload, headers, idempotency_key)
-       SELECT $1, jsonb_build_object('sequence', sequence), '{}'::jsonb, $2 || '-' || sequence::text
-         FROM generate_series(1, $3::int) AS sequence`,
+       SELECT $1, jsonb_build_object('sequence', generated.sequence), '{}'::jsonb, $2 || '-' || generated.sequence::text
+         FROM generate_series(1, $3::int) AS generated(sequence)`,
       [topic, prefix, jobCount],
     );
 
@@ -585,11 +585,12 @@ describe('outbox throughput smoke benchmark', () => {
           while (true) {
             const batchStarted = performance.now();
             const report = await dispatcher.runOnce();
-            batchLatenciesMs.push(performance.now() - batchStarted);
+            const batchElapsedMs = performance.now() - batchStarted;
+            if (report.claimed === 0) break;
+            batchLatenciesMs.push(batchElapsedMs);
             claimed += report.claimed;
             delivered += report.delivered;
             failed += report.failed;
-            if (report.claimed === 0) break;
           }
         }),
       );
