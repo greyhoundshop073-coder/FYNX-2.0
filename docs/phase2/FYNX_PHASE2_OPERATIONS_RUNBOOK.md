@@ -154,7 +154,7 @@ The first exact-head CI attempt (run `49021545388`) reached the new backup/resto
 | Gate | Status |
 |---|---|
 | Runbook document | DOCUMENTED |
-| Railway FYNX 2.0 service mapping | NOT VERIFIED |
+| Railway FYNX 2.0 service mapping | PARTIALLY OBSERVED — inspected Production and populated Testing services still deploy legacy `greyhoundshop073-coder/FYNX` at `/backend`; no FYNX-2.0 service found. |
 | Railway application rollback drill | NOT RUN |
 | Neon project/branch mapping for FYNX 2.0 | NOT VERIFIED |
 | Neon restore-history/plan configuration | PARTIALLY OBSERVED — six hours on the existing project; canonical FYNX 2.0 mapping/retention target NOT VERIFIED |
@@ -201,3 +201,15 @@ This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` /
 The connected Neon account was inspected without retrieving a connection string, running SQL, reading table contents, or changing any resource. The existing project has a default `production` branch and a non-default `fynx-testing` branch whose parent is `production`; `fynx-testing` is itself the parent of `live-recovery-20261101`. A backend test branch descends from that recovery branch. The project history-retention metadata is `21600` seconds (six hours). The `fynx-testing` branch contains seven pre-existing media objects, but their data purpose is not established.
 
 **Safety decision:** no live restore or synthetic data write was attempted. The branch is production-derived and potentially contains real/sensitive data, so it is not a safe synthetic restore target. The FYNX 2.0 Railway service's canonical database mapping is still not verified. A future live Neon PITR drill requires an Owner-approved, isolated synthetic-only project/branch, confirmed retention window, and explicit approval for the branch/compute operation. The observed six-hour history window is recorded as metadata only; it is not accepted as a production backup policy or RPO.
+
+
+## Read-only Railway source mapping — 2026-12-12
+
+The connected Railway account was inspected without reading variable values, changing settings, deploying, or committing staged changes:
+
+- Project `FYNX-Production`, environment `production`, service `fynx-backend-production`: source is the legacy repository `greyhoundshop073-coder/FYNX`, root directory `/backend`.
+- One `FYNX-Isolated-Testing` project, environment `testing`, service `fynx-backend-testing`: source is also the legacy repository `greyhoundshop073-coder/FYNX`, root directory `/backend`. Railway reports seven staged changes on this service; they were not inspected, applied or committed.
+- A second project also named `FYNX-Isolated-Testing` has a `testing` environment but no services.
+- No service in these inspected projects is sourced from `greyhoundshop073-coder/FYNX-2.0`.
+
+**Safety decision:** do not change or redeploy the legacy Production or Testing services as part of P2. No variable values were retrieved. The empty isolated project may be a candidate for a future FYNX 2.0 environment, but creating a service/database or enabling compute is provisioning and is not authorized under the current no-paid-resource restriction. P2-006 cannot claim a live FYNX 2.0 operational environment until the Project Owner approves a clean isolated target and its resource/cost boundary.

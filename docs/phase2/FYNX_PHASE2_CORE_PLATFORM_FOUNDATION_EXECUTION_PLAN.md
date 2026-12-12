@@ -277,3 +277,8 @@ The first exact-head CI attempt passed backend tests (18 suites / 132 tests) but
 ### P2-006 read-only Neon lineage and retention check — 2026-12-12
 
 The connected Neon metadata shows the existing `fynx-testing` branch is descended from the default `production` branch and has seven pre-existing media objects of unknown purpose; the project's history-retention metadata is six hours. No SQL/data contents were inspected and no resource was changed. This branch is not a safe synthetic restore target. The canonical FYNX 2.0 Railway-to-Neon mapping and an Owner-approved synthetic-only restore target remain open; no live PITR or RPO claim is made.
+
+
+### P2-006 read-only Railway source mapping — 2026-12-12
+
+The connected Railway account's `FYNX-Production` and populated `FYNX-Isolated-Testing` services both still source the legacy `greyhoundshop073-coder/FYNX` repository at `/backend`; the second isolated-testing project is empty. No FYNX-2.0 service exists in the inspected projects. The populated testing service has seven staged changes, left untouched. No variable values were read and no deploy or resource mutation was performed. A clean FYNX 2.0 isolated deployment requires explicit Owner approval for the target and cost/resource boundary; P2-006 remains PARTIAL.

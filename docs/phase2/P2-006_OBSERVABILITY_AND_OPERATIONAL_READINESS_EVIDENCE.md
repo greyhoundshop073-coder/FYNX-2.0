@@ -134,3 +134,10 @@ This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` /
 Read-only Neon metadata shows the existing `fynx-testing` branch is a child of the default `production` branch and is itself the parent of `live-recovery-20261101`; the project history-retention setting is six hours. The branch contains seven pre-existing media objects with unknown purpose. No connection string was retrieved, no SQL or table contents were read, and no branch/database/resource was modified.
 
 Because this is production-derived and not proven synthetic-only, it was not used for a live restore drill. The six-hour metadata is not accepted as FYNX 2.0 backup policy or an adequate RPO. The canonical FYNX 2.0 Railway-to-Neon mapping, plan, retention target and live PITR remain NOT VERIFIED; a separate Owner-approved synthetic-only restore target is required. P2-006 remains PARTIAL.
+
+
+## Railway deployment boundary — 2026-12-12
+
+Read-only Railway metadata confirms the existing `FYNX-Production` service and the populated `FYNX-Isolated-Testing` service both deploy the legacy `greyhoundshop073-coder/FYNX` repository from `/backend`. A second isolated-testing project is empty. No service sourced from `FYNX-2.0` was found. The populated testing service has seven staged changes; these were not inspected or committed. Variable values were not retrieved and no deployments or service changes were made.
+
+The current production/testing resources are therefore not a verified FYNX 2.0 deployment target. Creating a new service/database or enabling compute would provision cloud resources and is blocked by the current authorization. P2-006 remains PARTIAL until an Owner-approved, clean FYNX 2.0 isolated target and cost boundary exist.
