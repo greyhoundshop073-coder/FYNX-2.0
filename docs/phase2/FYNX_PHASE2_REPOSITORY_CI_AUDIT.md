@@ -224,3 +224,16 @@ unverified by the connected API; CODEOWNERS owner identity/approval remains to b
 confirmed; native toolchain scanning, licence-policy enforcement, cryptographic
 artifact provenance/attestation and GitHub server-side secret scanning/push protection
 remain open. P2-001 remains PARTIAL.
+
+
+## 10. License policy and artifact provenance — 2026-12-12
+
+A grouped P2-001 implementation is under review on `project-lead/p2-001-license-and-artifact-attestation`.
+
+- Adds a dependency-license policy audit for both committed npm lockfiles. It verifies every package license, uses exact name/version overrides only when upstream package metadata omits the field, and permits `UNLICENSED` only for the exact private first-party `@fynx/design-tokens` package after reading its manifest.
+- Known review-required licenses remain explicit and visible: `CC-BY-4.0` (attribution), `MPL-2.0` (file-level copyleft) and `(BSD-3-Clause OR GPL-2.0)` (dual-license selection). The audit does not silently approve these; owner/legal disposition remains open. Unknown, blocked or un-sourced missing licenses fail CI.
+- The three current missing npm metadata entries are resolved only by exact-version source overrides for busboy 1.6.0, exit 0.1.2 and streamsearch 1.1.0; their upstream license files are MIT. The overrides include the upstream evidence URL.
+- Adds immutable-pinned `actions/attest@v4.2.2` provenance for the exact-head CycloneDX/license audit artifacts, standalone Android preview APK and archived iOS simulator application. The repository is public, so GitHub artifact attestations are available without an Enterprise-only private-repository entitlement.
+- Uploads the actual standalone Android APK and iOS simulator app archive as SHA-named workflow artifacts, in addition to the existing screenshot/log evidence.
+
+**Verification boundary:** exact-head CI is required. This attests CI-produced artifacts; it does not constitute an independent security audit, source-code signing for production release, license counsel approval, native OS dependency vulnerability scanning, or GitHub server-side secret-scanning/push-protection activation. Branch protection remains unverified because the connected integration returns 403 for the classic protection endpoint. CODEOWNERS currently names only the repository owner; team/reviewer enforcement still requires Owner confirmation.

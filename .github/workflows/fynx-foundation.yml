@@ -85,6 +85,11 @@ jobs:
 
   supply-chain:
     name: Audit dependencies and generate CycloneDX SBOMs
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -103,6 +108,11 @@ jobs:
       - name: Audit mobile dependency lockfile
         working-directory: platform/apps/mobile
         run: npm audit --package-lock-only --audit-level=moderate
+
+      - name: Test and audit third-party license policy
+        run: |
+          node --test scripts/license-audit.test.mjs
+          node scripts/license-audit.mjs
 
       - name: Prepare SBOM artifact directory
         run: mkdir -p artifacts/supply-chain
@@ -131,11 +141,16 @@ jobs:
           }
           NODE
 
-      - name: Upload dependency SBOMs
+      - name: Attest exact-SHA SBOM and license audit artifacts
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: artifacts/supply-chain/*.json
+
+      - name: Upload dependency SBOMs and license audit report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fynx-phase2-supply-chain-sbom-${{ github.sha }}
-          path: artifacts/supply-chain/*.cdx.json
+          path: artifacts/supply-chain/*.json
           if-no-files-found: error
           retention-days: 30
 
@@ -408,6 +423,11 @@ jobs:
     # embeds assets/index.android.bundle, and the prebuild template signs release
     # with the debug keystore, which makes the artifact directly installable.
     name: Compile the standalone Android preview APK
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -764,6 +784,19 @@ jobs:
         working-directory: platform/apps/mobile/android
         run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=x86_64 assembleRelease
 
+      - name: Attest standalone Android preview APK
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
+
+      - name: Upload standalone Android preview APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-android-preview-apk-${{ github.sha }}
+          path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Create and boot an Android emulator
         run: |
           set -euo pipefail
@@ -916,6 +949,11 @@ jobs:
     # EAS account and no production credential, so this runs entirely on the
     # public runner's Xcode toolchain.
     name: Build and launch the iOS app on a simulator
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -976,6 +1014,27 @@ jobs:
             > "$RUNNER_TEMP/ios-app-path.txt"
           echo "resolved product: $(cat "$RUNNER_TEMP/ios-app-path.txt")"
           find build -name '*.app' -type d 2>/dev/null | head -5
+
+      - name: Archive the iOS simulator application
+        working-directory: platform/apps/mobile/ios
+        run: |
+          app=$(cat "$RUNNER_TEMP/ios-app-path.txt")
+          test -d "$app"
+          tar -czf "$RUNNER_TEMP/fynx-ios-simulator-app.tar.gz" -C "$(dirname "$app")" "$(basename "$app")"
+          ls -lh "$RUNNER_TEMP/fynx-ios-simulator-app.tar.gz"
+
+      - name: Attest iOS simulator application archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/fynx-ios-simulator-app.tar.gz
+
+      - name: Upload iOS simulator application archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-ios-simulator-app-${{ github.sha }}
+          path: ${{ runner.temp }}/fynx-ios-simulator-app.tar.gz
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Install and launch FYNX on the simulator
         working-directory: platform/apps/mobile/ios

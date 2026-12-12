@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "allowedSpdx": [
+    "MIT",
+    "ISC",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BlueOak-1.0.0",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    "Python-2.0"
+  ],
+  "allowedExpressions": [
+    "(MIT OR CC0-1.0)",
+    "(MIT OR Apache-2.0)"
+  ],
+  "reviewRequired": {
+    "CC-BY-4.0": "Attribution obligations apply to bundled compatibility data; confirm required notices are included in distribution.",
+    "MPL-2.0": "Weak copyleft applies at the file level; review source/notice obligations before release.",
+    "(BSD-3-Clause OR GPL-2.0)": "Dual-license expression includes GPL-2.0; record the selected BSD-3-Clause alternative and verify distribution notices."
+  },
+  "metadataOverrides": {
+    "busboy@1.6.0": {
+      "license": "MIT",
+      "evidence": "https://github.com/mscdex/busboy/blob/master/LICENSE",
+      "reason": "Upstream package uses legacy licenses metadata; the source LICENSE file is MIT."
+    },
+    "exit@0.1.2": {
+      "license": "MIT",
+      "evidence": "https://github.com/cowboy/node-exit/blob/master/LICENSE-MIT",
+      "reason": "Upstream package uses legacy licenses metadata; LICENSE-MIT is MIT."
+    },
+    "streamsearch@1.1.0": {
+      "license": "MIT",
+      "evidence": "https://github.com/mscdex/streamsearch/blob/master/LICENSE",
+      "reason": "Upstream package uses legacy licenses metadata; the source LICENSE file is MIT."
+    }
+  },
+  "internalPackages": [
+    {
+      "name": "@fynx/design-tokens",
+      "version": "0.1.0",
+      "license": "UNLICENSED",
+      "manifest": "platform/packages/design-tokens/package.json",
+      "reason": "Private first-party design-token package; not published independently."
+    }
+  ],
+  "lockfiles": [
+    "platform/apps/backend/package-lock.json",
+    "platform/apps/mobile/package-lock.json"
+  ]
+}
