@@ -182,3 +182,8 @@ allow-listed; wallet/payment/custody capabilities are not supported by this flag
 registry. Search, deep-link integration, consent-aware analytics, per-user/remote
 configuration and durable notification delivery remain follow-up acceptance work.
 Exact-head CI is pending; P2-007 remains PARTIAL.
+
+
+### P2-007 notification preference foundation — 2026-12-12
+
+A notifications domain module exposes authenticated GET/PATCH preference routes. Migration `0008_notification_preferences.sql` stores per-user category choices, local quiet-hours schedules with validated IANA time zones and append-only push-consent events. Mandatory security/account/financial categories are protected server-side. Push grant/opt-in stays fail-closed while the existing Firebase FCM project/configuration is unverified; withdrawal is auditable and clears push choices. No device-token registration, FCM dispatch, in-app event producer, event-time preference filter or quiet-hours scheduler is claimed. Exact-head tests and migration CI remain pending.

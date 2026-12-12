@@ -108,3 +108,8 @@ P2-002/P2-003 implementation is present and selected automated/native-build evid
 5. The Project Lead recommends GO/HOLD/NO-GO. Only the Project Owner approves a phase gate or external/business exception.
 
 **Current disposition:** Phase 0 CLOSED; Phase 1 CLOSED WITH CARRY-FORWARD GATES; Phase 2 ACTIVE. The residual evidence above remains open until individually verified and linked.
+
+
+### P2-007 / NTF-002 carry-forward update — 2026-12-12
+
+The Phase 2 notification branch adds authenticated per-user preferences, IANA-time-zone quiet-hours persistence, mandatory in-app security/account/financial categories and auditable push-consent withdrawal. Push grant/opt-in is blocked until the existing Firebase FCM provider is verified. This partially advances P1-002-F NTF-002, not a full acceptance pass: NTF-001 notification records/unread/read state, event-time preference filtering, device token registration, FCM delivery, quiet-hours scheduling and NTF-003 notification deep-link routing remain NOT RUN/BLOCKED. Exact-head CI and migration execution remain pending. Phase 0/1 closure decisions are unchanged.

@@ -670,6 +670,88 @@ describe('media foundation security', () => {
 });
 
 
+
+describe('notification preferences and consent foundation', () => {
+  it('protects preference reads and writes with an identity session', async () => {
+    await request(http).get('/api/v1/notification-preferences').expect(401);
+    await request(http).patch('/api/v1/notification-preferences')
+      .send({ updates: [{ category: 'messages', inApp: false }] }).expect(401);
+  });
+  it('returns safe defaults and persists user preferences and local quiet hours', async () => {
+    const registration = await request(http).post('/api/v1/identity/register')
+      .send({ email: `notify-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
+    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
+    try {
+      const defaults = await request(http).get('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`).expect(200);
+      expect(defaults.body.data.preferences).toHaveLength(8);
+      expect(defaults.body.data.preferences.find((x: { category: string }) => x.category === 'messages')).toMatchObject({ inApp: true, push: false });
+      expect(defaults.body.data.preferences.find((x: { category: string }) => x.category === 'security')).toMatchObject({ inApp: true, push: false, locked: true });
+      expect(defaults.body.data.pushAvailable).toBe(false);
+      const saved = await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
+        .send({ updates: [{ category: 'messages', inApp: false }], quietHours: { enabled: true, startLocal: '22:00', endLocal: '07:00', timeZone: 'Africa/Lagos' } }).expect(200);
+      expect(saved.body.data.preferences.find((x: { category: string }) => x.category === 'messages')).toMatchObject({ inApp: false, push: false });
+      expect(saved.body.data.quietHours).toEqual({ enabled: true, startLocal: '22:00', endLocal: '07:00', timeZone: 'Africa/Lagos' });
+      const row = await database.query<{ in_app_enabled: boolean; push_enabled: boolean }>(
+        'SELECT in_app_enabled, push_enabled FROM notification_preferences WHERE user_id = $1 AND category = $2', [userId, 'messages']);
+      expect(row.rows[0]).toEqual({ in_app_enabled: false, push_enabled: false });
+    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
+  });
+  it('blocks attempts to mute security, account or financial categories', async () => {
+    const registration = await request(http).post('/api/v1/identity/register')
+      .send({ email: `notify-lock-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
+    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
+    try {
+      for (const category of ['security', 'account', 'financial']) {
+        const result = await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
+          .send({ updates: [{ category, inApp: false }] }).expect(403);
+        expect(result.body.error.code).toBe('FORBIDDEN');
+      }
+    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
+  });
+  it('does not grant push consent or enable push when the existing FCM provider is unconfigured', async () => {
+    const registration = await request(http).post('/api/v1/identity/register')
+      .send({ email: `notify-disabled-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
+    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
+    try {
+      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
+        .send({ pushConsent: { action: 'grant', policyVersion: 'push-delivery-consent-v1' } }).expect(503);
+      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
+        .send({ updates: [{ category: 'messages', push: true }] }).expect(503);
+      expect((await database.query('SELECT 1 FROM notification_push_consent_events WHERE user_id = $1', [userId])).rowCount).toBe(0);
+    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
+  });
+  it('records consent withdrawal and disables previously stored push choices', async () => {
+    const registration = await request(http).post('/api/v1/identity/register')
+      .send({ email: `notify-withdraw-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
+    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
+    try {
+      await database.query(`INSERT INTO notification_preferences(user_id, category, in_app_enabled, push_enabled)
+        VALUES ($1,'messages',true,true),($1,'social',true,true)`, [userId]);
+      const result = await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
+        .send({ pushConsent: { action: 'withdraw' } }).expect(200);
+      expect(result.body.data.pushConsentGranted).toBe(false);
+      const rows = await database.query<{ push_enabled: boolean }>('SELECT push_enabled FROM notification_preferences WHERE user_id = $1', [userId]);
+      expect(rows.rows).toHaveLength(2);
+      expect(rows.rows.every((row) => !row.push_enabled)).toBe(true);
+      const events = await database.query<{ action: string; policy_version: string | null }>(
+        'SELECT action, policy_version FROM notification_push_consent_events WHERE user_id = $1', [userId]);
+      expect(events.rows).toEqual([{ action: 'withdraw', policy_version: null }]);
+    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
+  });
+  it('rejects invalid time zones and caller-supplied user ownership', async () => {
+    const registration = await request(http).post('/api/v1/identity/register')
+      .send({ email: `notify-invalid-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
+    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
+    try {
+      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
+        .send({ quietHours: { enabled: true, startLocal: '22:00', endLocal: '07:00', timeZone: 'Unknown/Zone' } }).expect(422);
+      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
+        .send({ userId: 'another-user', updates: [{ category: 'messages', inApp: false }] }).expect(422);
+      expect((await database.query('SELECT 1 FROM notification_quiet_hours')).rowCount).toBe(0);
+    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
+  });
+});
+
 describe('internal metrics safety', () => {
   it('keeps the metrics endpoint disabled when METRICS_TOKEN is not configured', async () => {
     await request(http).get('/api/v1/internal/metrics').expect(404);
