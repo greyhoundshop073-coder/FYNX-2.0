@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-001 — Repository, CI/CD and supply-chain foundation  
-**Status:** PARTIAL — application build/test CI exists; classic branch-protection evidence, CODEOWNERS, dependency/security scanning and artifact provenance remain open  
+**Status:** PARTIAL — PR #40/#41 validation passed Gitleaks history scan, backend/mobile npm audits and CycloneDX SBOMs; GitHub settings, licence policy, native toolchain scanning and artifact provenance remain open  
 **Inspection date:** 2026-12-11  
 **Inspected integration branch:** `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`  
 **Fresh work branch:** `project-lead/p2-000-001-fresh-reconciliation`
@@ -73,7 +73,7 @@ The iOS simulator job exposed a workflow defect: it selected the first workspace
 
 The workflow currently does not yet provide all of the following:
 - Dependency vulnerability scanning across the actual backend/mobile lockfiles.
-- Secret scanning and push protection verification.
+- Gitleaks history scanning is wired. The first scan reported six matches across 1,245 commits; all six were traced to historical Git commit IDs in the Phase 0 exit register or the descriptive phrase “production key custody” in the Phase 1 E-01 architecture row. Exact path/line-pattern allowlists are now in `.gitleaks.toml`; GitHub server-side secret scanning and push protection remain unverified.
 - License-policy checks and an SBOM for release artifacts.
 - Artifact provenance/attestation tied to the exact source SHA.
 - Explicit formatting/lint gates where not already enforced by package scripts.
@@ -93,7 +93,134 @@ Do not claim these checks pass until implemented and run on an exact commit. Do 
 
 1. Owner verifies classic branch protection and required checks for `main` and `appjet`; the connected API cannot verify classic protection.
 2. Review/accept the new CODEOWNERS owner identity and confirm any additional team ownership.
-3. Add dependency/security/license/SBOM/secret-scanning controls for the actual manifests.
+3. Retain exact-head Gitleaks rescans with narrow documentation-only allowlists; add native toolchain scanning and licence-policy checks; verify GitHub server-side secret scanning and push protection.
 4. Add artifact provenance and exact-SHA build metadata.
 5. Retain governance, browser-preview, backend, mobile, native and live round-trip checks.
 6. Keep P2-001 **PARTIAL** until repository settings and supply-chain controls have verifiable evidence.
+
+
+## 9. Automated dependency audit, secret scan and SBOM evidence
+
+The Phase 2 foundation workflow now includes a dedicated supply-chain job that:
+
+- audits the backend and mobile lockfiles independently with `npm audit --package-lock-only --audit-level=moderate`;
+- scans the checked-out Git history with a digest-pinned Gitleaks v8.30.1 container, with full history fetched and findings redacted in command output;
+- generates CycloneDX application SBOMs from each committed lockfile using the Node 22/npm toolchain already used by the project;
+- validates both SBOM JSON documents and uploads them as a SHA-named GitHub Actions artifact.
+
+This job adds no runtime dependency, external monitoring vendor, paid provider or infrastructure resource. It uses the existing immutable checkout/setup-node/upload-artifact action pins. The audit includes development dependencies represented in each lockfile; a moderate-or-higher advisory fails the job and must be investigated rather than suppressed.
+
+**Evidence boundary:** Gitleaks scans Git history reachable from the checked-out PR merge ref; it is not GitHub's server-side secret-scanning or push-protection feature and does not prove that all repository refs or inaccessible historical objects were scanned. npm audit covers npm lockfiles only; native Android/iOS toolchains and operating-system images are not included. SBOM upload is not cryptographic provenance or an attestation. Licence-policy enforcement, GitHub secret-scanning/push-protection settings and repository branch-protection verification remain open. P2-001 remains PARTIAL until the remaining controls and Owner-controlled repository settings have evidence.
+
+
+### 9.1 Exact-head result and secret-finding triage
+
+PR #40 head `b93228d9b604a08cb084c31fa0ff9c9c059cddc3` was tested in workflow run
+[48939669749](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48939669749).
+The backend/mobile npm audit and CycloneDX SBOM job passed. The Gitleaks history scan
+failed: **6 potential findings across 1,245 commits**. The initial scan intentionally
+emitted only the aggregate count, not secret values or finding metadata.
+
+The scanner step is being adjusted to write its raw report only to ephemeral runner
+storage, delete it on completion, and print only rule ID, file, line, commit and
+fingerprint. Secret values and raw reports must never be placed in workflow logs or
+artifacts. All six matches were traced to four documented Git commit object IDs and two matches on the descriptive E-01 phrase “production key custody”; the inspected lines contain no credential values. `.gitleaks.toml` now has two narrow allowlists: one restricted to the known commit-reference bullet lines in the Phase 0 exit register, and one restricted to the exact E-01 descriptive row in the Phase 1 architecture ADR. No broad baseline, generic key rule disablement or repository-wide hash exception was added. The second exact-head run (48940135491) passed npm audit/SBOM but still reported four historical commit-ID matches because the allowlist pattern did not account for Markdown backticks. The regex now matches only the exact backtick-wrapped commit-reference bullets, and both allowlists are restricted to the `generic-api-key` rule via `targetRules`. The exact-head rescan must pass before the secret-scan gate can be considered green. P2-001 remains PARTIAL.
+
+
+### 9.2 Native build and Android emulator boot investigation — 2026-12-12
+
+Latest exact-head PR validations show that the safe-area change and the supply-chain
+controls are progressing independently of the Android emulator startup issue:
+
+- PR #41 head `de407016e68ec7adc3f6d5252881c05de624239c`, run
+  [48940031094](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940031094):
+  governance, P2-002/P2-003 backend/mobile tests, live API health round trip, 59-screen
+  preview, Expo Android project generation, standalone Android APK compile and iOS
+  simulator build/install/launch all passed. The Android emulator job remains inside
+  `Create and boot an Android emulator`; installation/launch has not run.
+- PR #40 head `468da178c04e970560b6cf71c34690b1e5581172`, run
+  [48940420443](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940420443):
+  dependency audits, CycloneDX SBOM, Gitleaks, governance, backend/mobile foundation,
+  API round trip, 59-screen preview, Expo config, standalone Android APK compile and iOS
+  simulator launch all passed. Android emulator boot remains the only currently
+  uncompleted native job in that run.
+- The emulator step called `adb wait-for-device` without a timeout before entering its
+  explicit 600-second boot-completion loop. Because that ADB wait can block indefinitely
+  when the emulator process fails to register, the configured boot loop and diagnostic
+  tail were never reached. This is a CI observability/timeout defect; it is not evidence
+  that the FYNX APK crashed.
+
+**Correction in this PR:** the boot step now bounds ADB registration to 120 seconds,
+checks that the emulator process remains alive while waiting for `sys.boot_completed`,
+and prints the emulator log before failing. The existing ten-minute boot-completion
+budget remains explicit. The fix does not weaken the install/launch assertions or turn
+a missing emulator into a pass. A fresh exact-head workflow must complete the install,
+launch, running-process, resumed-activity, logcat and screenshot checks before Android
+emulator runtime acceptance can be called PASS.
+
+
+### 9.3 Stable screenshot-rendering runner — 2026-12-12
+
+The 59-screen job failed in PR #31's earlier validation run `48931820886` during
+Playwright's `install --with-deps chromium` step. The Ubuntu 26.04 runner attempted
+to update `packages.microsoft.com/ubuntu/26.04/prod` and received HTTP 403, causing
+apt to abort before Chromium installation; the actual screen-rendering and screenshot
+upload steps were therefore skipped. This was a runner package-source failure, not a
+FYNX UI/test assertion.
+
+The later run `48944329858` on PR #40's head `d63119d303852ad77e02d27a65b2a9fb81b3f2d6`
+did complete the 59-screen render successfully on the then-current runner. To remove
+reliance on that intermittent Ubuntu 26.04 apt-source condition, the preview job is now
+pinned to `ubuntu-24.04` while retaining Playwright's Chromium installation and the
+full screenshot/connected-journey assertions. The next exact-head run must prove that
+pinned job passes and uploads the screenshots. No preview assertion has been skipped
+or weakened.
+
+
+### 9.4 Android emulator AVD-home root-cause correction — 2026-12-12
+
+PR #40 head `437780a6347f2a8d4fe3f7cec09855a51a7d8cdd`, workflow run
+[48944589849](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48944589849),
+passed Gitleaks, both npm audits/SBOMs, backend/mobile foundation tests, API health
+round trip, 59-screen render, Expo Android generation, standalone release APK compile
+and iOS simulator build/install/launch. The Android emulator job failed before app
+installation. Its diagnostic log states that the emulator could not find AVD `fynx`
+and that `$HOME/.android/avd/fynx.ini` did not exist, even though the prior
+`avdmanager create avd` command returned success.
+
+The boot step now sets `ANDROID_AVD_HOME` explicitly to `$HOME/.android/avd`
+for both AVD creation and emulator discovery, verifies `fynx.ini` and
+`fynx.avd` exist, and prints the AVD list before launching. This is a fail-fast
+CI environment correction; it does not bypass emulator startup or app assertions.
+A new exact-head run must prove emulator boot, install, launch, process/activity,
+logcat and screenshot checks. Android runtime remains NOT VERIFIED until then.
+
+
+## 9.5 Exact PR #40 / #41 validation results — 2026-12-12
+
+**PR #40 P2-001 source head** `ab13807283ea87c6509ccd513bdbadeca69486cb`, workflow
+run [48952650585](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48952650585):
+all ten jobs completed successfully. This includes full-history Gitleaks, backend and
+mobile npm audit, CycloneDX SBOM validation/upload, governance, backend/mobile
+typecheck/build/tests, 59-screen render, live mobile/API health round trip, Expo Android
+project generation, standalone APK compilation, Android emulator install/launch and
+iOS simulator build/install/launch.
+
+**PR #41 P2-002 source head** `0f41ec15215f6d0a33ca06ab9e8cf090c9090cd7`, workflow
+run [48955171518](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48955171518):
+all ten jobs completed successfully on the PR validation merge commit, including the
+P2-001 supply-chain jobs inherited from its PR #40 base and the safe-area change. This
+combined validation passed Android emulator install/launch and iOS simulator
+build/install/launch. The separately inspected iOS screenshot artifact from run
+48940031094 (artifact 16602838912) showed the Home heading below the status area and
+Dynamic Island after the shared header correction.
+
+These successful PR validation runs apply only to those PR source heads. A fresh
+workflow run is mandatory after these changes are integrated into the current
+P2-007/P2-008 chain.
+
+**Still open:** classic branch-protection settings for `main` and `appjet` remain
+unverified by the connected API; CODEOWNERS owner identity/approval remains to be
+confirmed; native toolchain scanning, licence-policy enforcement, cryptographic
+artifact provenance/attestation and GitHub server-side secret scanning/push protection
+remain open. P2-001 remains PARTIAL.

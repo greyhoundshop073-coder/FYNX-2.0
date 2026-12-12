@@ -130,3 +130,35 @@ been removed pending that contract; the synthetic echo probe is test-runtime-onl
 The outbox service remains internal and durable. The implementation and regression
 tests are recorded in the P2-008 hardening PR. Privileged-session implementation,
 provisioning and full privileged-access audit remain open, not passed.
+
+
+### P2-001/P2-002 chain evidence update — 2026-12-12
+
+**PR #40 — P2-001 supply-chain source head** `ab13807283ea87c6509ccd513bdbadeca69486cb`,
+run [48952650585](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48952650585):
+all ten jobs passed. Gitleaks, backend/mobile npm audits, CycloneDX SBOMs, backend and
+mobile foundation validation, governance, 59-screen preview, live API health
+round trip, Expo Android generation, standalone APK compilation, Android emulator
+install/launch and iOS simulator build/install/launch were successful.
+
+**PR #41 — P2-002 safe-area source head** `0f41ec15215f6d0a33ca06ab9e8cf090c9090cd7`,
+run [48955171518](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48955171518):
+all ten jobs passed on its PR validation merge commit, including the P2-001 jobs inherited
+from its PR #40 base and the safe-area implementation/regression tests. iOS screenshot
+artifact 16602838912 (run 48940031094) was inspected and confirmed the Home header below
+the status area/Dynamic Island.
+
+**Current status:** The isolated PR #40/#41 chain has working supply-chain CI and the
+safe-area correction. These changes are being carried into the current P2-007/P2-008
+integration branch; that new combined source SHA must pass a fresh full workflow before
+P2-001/P2-002 can be accepted. Both tasks remain PARTIAL.
+
+**Remaining P2-001 gates:** GitHub classic branch protection, CODEOWNERS owner
+confirmation, server-side secret scanning/push protection, native toolchain scanning,
+licence policy and artifact provenance/attestation.
+
+**Remaining P2-002/P1 carry-forward gates:** physical OPPO A5 CPH2727 validation,
+screen-reader and dynamic text-size/accessibility checks, the 38 P1-003 route
+acceptance cases, original 18/27 visual-reference reconciliation and full human/native
+reference comparison. A simulator screenshot or 59-screen browser preview is not a
+replacement for those checks.

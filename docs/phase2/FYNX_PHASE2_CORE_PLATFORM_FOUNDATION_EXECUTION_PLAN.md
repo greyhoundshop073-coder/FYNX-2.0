@@ -202,3 +202,20 @@ session, step-up and audit contract required by the P1-001 role matrix. The synt
 echo endpoint is restricted to `NODE_ENV=test`. The transactional outbox/worker is
 unchanged. Exact-head CI for the correction must pass before this item is marked
 verified; P2-004/P2-008 remain PARTIAL for privileged session and abuse-control gates.
+
+
+### P2-001/P2-002 implementation and validation carry-forward — 2026-12-12
+
+The P2-001 supply-chain changes from PR #40 and P2-002 shared native safe-area changes
+from PR #41 are being integrated into the current P2-007/P2-008 dependency line:
+- full-history Gitleaks with narrow documentation-only allowlists;
+- separate backend/mobile npm audits and CycloneDX SBOM validation/upload;
+- Android CI AVD/ADB timeout and discovery diagnostics;
+- shared `ScreenHeader` top inset via `react-native-safe-area-context`, with a nonzero-inset regression test.
+
+Historical PR validation runs: #40 source head `ab13807283ea87c6509ccd513bdbadeca69486cb`,
+run 48952650585, and #41 source head `0f41ec15215f6d0a33ca06ab9e8cf090c9090cd7`,
+run 48955171518, both completed all jobs successfully. These results do not certify the
+new combined source SHA. Run the full workflow after this restack; preserve P2-001 and
+P2-002 as PARTIAL until their remaining repository settings, licence/provenance and
+physical/accessibility/reference carry-forward gates have evidence.
