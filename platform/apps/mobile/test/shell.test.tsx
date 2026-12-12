@@ -7,7 +7,6 @@ import { AppShell } from '../src/App';
 import { initialNavState, navigate, type NavState } from '../src/navigation/navigator';
 import { MeScreen } from '../src/screens/MeScreen';
 import { NotificationsScreen } from '../src/screens/NotificationsScreen';
-import { NotificationPreferencesScreen } from '../src/screens/NotificationPreferencesScreen';
 
 const noop = () => {
   /* intentional no-op for static rendering */

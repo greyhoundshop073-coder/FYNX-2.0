@@ -224,9 +224,9 @@ export function NotificationPreferencesScreen({ onBack, apiBaseUrl }: Notificati
   );
 
   return (
-    <Screen title="Notification preferences" subtitle="Choose what reaches you and how" onBack={onBack} backLabel="previous screen" refreshControl={refreshControl}>
+    <Screen title="Notifications" subtitle="Manage your notification preferences" onBack={onBack} backLabel="previous screen" refreshControl={refreshControl}>
       {error ? <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>{error}</Text> : null}
-      {success ? <Text accessibilityRole="status" style={[styles.message, { color: colors.success }]}>{success}</Text> : null}
+      {success ? <Text style={[styles.message, { color: colors.success }]}>{success}</Text> : null}
       {phase === 'signed-out' ? (
         <ScreenState kind="gated" title="Sign in to manage preferences" description="Notification settings belong to your FYNX account." />
       ) : phase === 'loading' && snapshot === null ? (
@@ -265,7 +265,7 @@ export function NotificationPreferencesScreen({ onBack, apiBaseUrl }: Notificati
             <Text accessibilityRole="header" style={[styles.panelTitle, { color: colors.textPrimary }]}>Push notifications</Text>
             {snapshot.pushAvailable ? (
               <>
-                <Text style={[styles.description, { color: colors.textSecondary }]}>Push delivery is available. You must give explicit consent before enabling categories.</Text>
+                <Text style={[styles.description, { color: colors.textSecondary }]}>The push provider is available. Explicit consent is required before enabling categories; device permission may also be required.</Text>
                 {!snapshot.pushConsentGranted ? (
                   <Pressable accessibilityRole="button" disabled={saving} onPress={() => { void grantPushConsent(); }} style={[styles.action, { borderColor: colors.hairline, opacity: saving ? 0.5 : 1 }]}>
                     <Text style={[styles.actionText, { color: colors.textPrimary }]}>Enable push notifications</Text>
@@ -276,7 +276,7 @@ export function NotificationPreferencesScreen({ onBack, apiBaseUrl }: Notificati
                   </Pressable>
                 )}
                 {snapshot.preferences.map((preference) => (
-                  <View key={preference.category + '-push'} style={styles.pushRow}>
+                  <View key={preference.category + '-push'} style={[styles.pushRow, { borderTopColor: colors.hairline }]}>
                     <Text style={[styles.categoryTitle, { color: colors.textPrimary }]}>{CATEGORY_LABELS[preference.category]}</Text>
                     <Switch
                       accessibilityLabel={CATEGORY_LABELS[preference.category] + ' push notifications'}
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   switchLabel: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
   action: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, paddingHorizontal: space.md },
   actionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
-  pushRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#DADDE1' },
+  pushRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth },
   quietToggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
   timeFields: { flexDirection: 'row', gap: space.sm },
   timeField: { flex: 1, gap: space.xxs },

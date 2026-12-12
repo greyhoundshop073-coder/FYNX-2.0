@@ -1366,3 +1366,8 @@ disabled with the reason, not a fake success path.
 
 Compact (320–599 dp), standard (600–899 dp) and large (≥ 900 dp) layouts are specified per screen.
 Browser wireframe verification: **PASS** — all 59 screen contracts have a searchable browser wireframe and a Chromium phone-frame screenshot. Native responsive verification status: **NOT RUN** — no native app or emulator profile was exercised and no physical device test was performed, including on the named OPPO A5 CPH2727. No device dimensions are hardcoded anywhere in this specification.
+
+
+## Phase 2 implementation status update — 2026-12-12
+
+The original statement that no screen had been implemented is a Phase 1 specification-baseline record. Since that baseline, the native S-42 Notification settings / ME-021 screen has an initial implementation in draft PR #59 (`project-lead/p2-007-native-notification-preferences`). It consumes the existing authenticated preferences API, preserves server-locked categories and stores quiet-hours preferences. Exact-head CI is pending; this is not device, accessibility or full notification-delivery acceptance. The 59-screen browser catalogue remains a specification wireframe, not a claim that all 59 native screens are implemented.
