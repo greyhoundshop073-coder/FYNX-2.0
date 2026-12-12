@@ -98,3 +98,8 @@ The exact latest PR head `95618ed2879cc4afc5dc17edf84a16e6ec18cde0` passed [run 
 The preview now has six dedicated reference-oriented structures (Home, Discover, Marketplace, Product Details, Create capture and Create edit/publish). These use neutral empty placeholders and preserve honest disabled/unavailable states. They are not pixel-perfect reproductions, production screens or evidence of live data.
 
 The primary comparison audit records material discrepancies that remain: image/media geometry, exact section positioning, typography/surface details and some navigation proportions require human design review against the source images. The supplied PDF says 27 references but embeds only 18 screenshots; the 18 binary assets are extracted in the current review workspace but are not hosted in GitHub, and nine are absent from the supplied PDF. P1-004 remains PARTIAL until the complete reference source package is available, repository asset access is established, the visual corrections are reviewed/accepted, and the separate native/accessibility/device gates are addressed at the correct phase.
+
+
+## Native S-42 implementation note — 2026-12-12
+
+The S-42 Notification settings / ME-021 route now has an initial native implementation in draft PR #59, using the authenticated P2-007 GET/PATCH preferences API. It includes server-locked categories, in-app category controls, quiet-hours preference storage, explicit push-provider-unavailable messaging and reset-to-defaults. The 59-screen browser wireframe catalogue remains specification-level evidence. Exact-head CI is pending; offline pre-disable, active quiet-hours enforcement, FCM/device-token/OS permission lifecycle, physical-device rendering, accessibility and full visual fidelity remain open.

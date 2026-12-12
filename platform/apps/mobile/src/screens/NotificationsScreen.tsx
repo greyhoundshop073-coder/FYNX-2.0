@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { NotificationPreferencesScreen } from './NotificationPreferencesScreen';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { listNotifications, markAllNotificationsRead, markNotificationsRead, type NotificationRecord } from '../api/notifications';
 import { ScreenState } from '../components/ScreenState';
@@ -59,6 +60,7 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [preferencesVisible, setPreferencesVisible] = useState(false);
 
   const load = useCallback(async (cursor?: string, append = false) => {
     if (!append) setLoading(true);
@@ -158,8 +160,15 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
     <RefreshControl refreshing={refreshing} onRefresh={() => { void refresh(); }} tintColor={colors.accent} />
   );
 
+  if (preferencesVisible) {
+    return <NotificationPreferencesScreen onBack={() => setPreferencesVisible(false)} apiBaseUrl={apiBaseUrl} />;
+  }
+
   return (
     <Screen title="Notifications" subtitle={unreadCount > 0 ? String(unreadCount) + ' unread' : 'Your account activity'} onBack={onBack} backLabel="previous screen" refreshControl={refreshControl}>
+      <Pressable accessibilityRole="button" onPress={() => setPreferencesVisible(true)} style={[styles.preferencesLink, { borderColor: colors.hairline }]}>
+        <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.markAllText, { color: colors.textPrimary }]}>Notification preferences</Text>
+      </Pressable>
       {notice ? <Text accessibilityRole="alert" style={[styles.notice, { color: colors.warning }]}>{notice}</Text> : null}
       {error && items.length > 0 ? <Text accessibilityRole="alert" style={[styles.notice, { color: colors.warning }]}>{error}</Text> : null}
       {phase === 'signed-out' ? (
@@ -225,6 +234,7 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
 
 const styles = StyleSheet.create({
   notice: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
+  preferencesLink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   count: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
   markAll: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md },

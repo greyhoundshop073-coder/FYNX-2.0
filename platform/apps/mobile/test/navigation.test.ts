@@ -43,6 +43,7 @@ describe('route registry', () => {
     expect(paths.me).toBe('/me');
     expect(paths.marketplace).toBe('/discover/marketplace');
     expect(paths.sellerCentre).toBe('/discover/marketplace/seller-centre');
+    expect(paths.notificationPreferences).toBe('/me/settings/notifications');
   });
 
   it('keeps Marketplace inside Discover and Seller Centre inside Marketplace', () => {
@@ -50,6 +51,8 @@ describe('route registry', () => {
     expect(ancestorsOf('sellerCentre')).toEqual(['marketplace']);
     expect(tabAncestorOf('marketplace')).toBe('discover');
     expect(tabAncestorOf('sellerCentre')).toBe('discover');
+    expect(ancestorsOf('notificationPreferences')).toEqual([]);
+    expect(tabAncestorOf('notificationPreferences')).toBe('me');
   });
 
   it('has a real Expo Router file for every registered route', () => {
@@ -91,6 +94,8 @@ describe('deep links', () => {
     expect(routeFromPath('/')).toBe('home');
     expect(routeFromPath('/discover/marketplace/')).toBe('marketplace');
     expect(deepLinkFor('sellerCentre')).toBe('fynx://discover/marketplace/seller-centre');
+    expect(routeFromPath('/me/settings/notifications')).toBe('notificationPreferences');
+    expect(deepLinkFor('notificationPreferences')).toBe('fynx://me/settings/notifications');
     expect(tabFromPath('/discover/marketplace')).toBeNull();
     expect(tabFromPath('/me')).toBe('me');
   });
@@ -129,6 +134,13 @@ describe('navigation model', () => {
     expect((back as NavState).stack).toEqual(['marketplace']);
   });
 
+  it('opens notification preferences as a Me subroute and returns to Me on Back', () => {
+    const state = navigate(navigate(initialNavState, 'me'), 'notificationPreferences');
+    expect(state.tab).toBe('me');
+    expect(state.stack).toEqual(['notificationPreferences']);
+    expect(goBack(state)).toEqual({ tab: 'me', stack: [], origin: 'me' });
+  });
+
   it('reports when Back has no in-app destination instead of trapping the user', () => {
     expect(canGoBack(initialNavState)).toBe(false);
     expect(goBack(initialNavState)).toBeNull();
@@ -140,6 +152,9 @@ describe('navigation model', () => {
   it('applies deep links through the same rules and rejects unknown ones', () => {
     const state = navigateToDeepLink(initialNavState, 'fynx://discover/marketplace/seller-centre');
     expect(state?.stack).toEqual(['marketplace', 'sellerCentre']);
+    const preferences = navigateToDeepLink(initialNavState, 'fynx://me/settings/notifications');
+    expect(preferences?.tab).toBe('me');
+    expect(preferences?.stack).toEqual(['notificationPreferences']);
 
     expect(navigateToDeepLink(initialNavState, 'fynx://unknown')).toBeNull();
     expect(hrefFor('marketplace')).toBe('/discover/marketplace');

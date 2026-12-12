@@ -20,6 +20,49 @@ export interface NotificationPage {
   readonly nextCursor: string | null;
 }
 
+export const notificationCategories = [
+  'messages', 'social', 'marketplace', 'orders', 'security', 'account', 'financial', 'product_updates',
+] as const;
+export type NotificationCategory = (typeof notificationCategories)[number];
+
+export interface NotificationPreference {
+  readonly category: NotificationCategory;
+  readonly inApp: boolean;
+  readonly push: boolean;
+  readonly locked: boolean;
+  readonly lockReason: string | null;
+  readonly updatedAt: string | null;
+}
+
+export interface NotificationPreferencesSnapshot {
+  readonly preferences: readonly NotificationPreference[];
+  readonly quietHours: {
+    readonly enabled: boolean;
+    readonly startLocal: string | null;
+    readonly endLocal: string | null;
+    readonly timeZone: string | null;
+  };
+  readonly pushAvailable: boolean;
+  readonly pushConsentGranted: boolean;
+  readonly pushUnavailableReason: string | null;
+}
+
+export interface NotificationPreferenceUpdate {
+  readonly category: NotificationCategory;
+  readonly inApp?: boolean;
+  readonly push?: boolean;
+}
+
+export type NotificationQuietHoursPatch =
+  | { readonly enabled: false }
+  | { readonly enabled: true; readonly startLocal: string; readonly endLocal: string; readonly timeZone: string };
+
+export interface NotificationPreferencesPatch {
+  readonly updates: readonly NotificationPreferenceUpdate[];
+  readonly quietHours?: NotificationQuietHoursPatch;
+  readonly pushConsent?: { readonly action: 'grant'; readonly policyVersion: 'push-delivery-consent-v1' } | { readonly action: 'withdraw' };
+}
+
 export interface NotificationApiOptions {
   readonly baseUrl?: string;
   readonly fetchImpl?: typeof fetch;
@@ -59,6 +102,35 @@ function isNotificationRecord(value: unknown): value is NotificationRecord {
     (record.readAt === null || isIsoDate(record.readAt));
 }
 
+function isNotificationPreference(value: unknown): value is NotificationPreference {
+  const preference = asRecord(value);
+  return preference !== null &&
+    notificationCategories.includes(preference.category as NotificationCategory) &&
+    typeof preference.inApp === 'boolean' &&
+    typeof preference.push === 'boolean' &&
+    typeof preference.locked === 'boolean' &&
+    (preference.lockReason === null || typeof preference.lockReason === 'string') &&
+    (preference.updatedAt === null || isIsoDate(preference.updatedAt));
+}
+
+function isNotificationPreferencesSnapshot(value: unknown): value is NotificationPreferencesSnapshot {
+  const snapshot = asRecord(value);
+  const quietHours = snapshot === null ? null : asRecord(snapshot.quietHours);
+  return snapshot !== null &&
+    Array.isArray(snapshot.preferences) &&
+    snapshot.preferences.length === notificationCategories.length &&
+    snapshot.preferences.every(isNotificationPreference) &&
+    new Set(snapshot.preferences.map((item) => (item as NotificationPreference).category)).size === notificationCategories.length &&
+    quietHours !== null &&
+    typeof quietHours.enabled === 'boolean' &&
+    (quietHours.startLocal === null || typeof quietHours.startLocal === 'string') &&
+    (quietHours.endLocal === null || typeof quietHours.endLocal === 'string') &&
+    (quietHours.timeZone === null || typeof quietHours.timeZone === 'string') &&
+    typeof snapshot.pushAvailable === 'boolean' &&
+    typeof snapshot.pushConsentGranted === 'boolean' &&
+    (snapshot.pushUnavailableReason === null || typeof snapshot.pushUnavailableReason === 'string');
+}
+
 function isNotificationPage(value: unknown): value is NotificationPage {
   const page = asRecord(value);
   return page !== null &&
@@ -77,9 +149,9 @@ function safeMessage(code: string | null, status: number): string {
 async function request<T>(
   options: NotificationApiOptions,
   path: string,
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PATCH',
   token: string,
-  body?: Record<string, unknown>,
+  body?: object,
   validate?: (value: unknown) => value is T,
 ): Promise<T> {
   if (!TOKEN_PATTERN.test(token)) {
@@ -166,4 +238,19 @@ export async function markAllNotificationsRead(
   options: NotificationApiOptions = {},
 ): Promise<void> {
   await request(options, '/notifications/read-all', 'POST', token, {});
+}
+
+export async function getNotificationPreferences(
+  token: string,
+  options: NotificationApiOptions = {},
+): Promise<NotificationPreferencesSnapshot> {
+  return request(options, '/notification-preferences', 'GET', token, undefined, isNotificationPreferencesSnapshot);
+}
+
+export async function updateNotificationPreferences(
+  token: string,
+  patch: NotificationPreferencesPatch,
+  options: NotificationApiOptions = {},
+): Promise<NotificationPreferencesSnapshot> {
+  return request(options, '/notification-preferences', 'PATCH', token, patch, isNotificationPreferencesSnapshot);
 }

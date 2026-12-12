@@ -889,3 +889,8 @@ All are **specified, not executed**.
 ## Phase 2 GLO-001 overlay implementation note — 2026-12-12
 
 Draft PR #55 implements the initial notification centre as a transient overlay opened from Home and Me. No route ID or path was added; the five-tab structure and the rule “Overlays are not routes” remain intact. This is a first UI/API integration slice only. It does not pass the 38 route-acceptance cases or the NTF-003 notification deep-link acceptance set. Exact-head CI is pending; complete route authorization, auth-interrupted continuation, deleted/unauthorized/gated target outcomes, cold/warm push taps and physical native/back behavior remain NOT RUN / PARTIAL. See `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.
+
+
+## ME-021 notification preferences implementation note — 2026-12-12
+
+Draft PR adds the existing ME-021 path `/me/settings/notifications` as a Me subroute. It is not a new tab. The route can be opened from Me settings; GLO-001 also provides an in-context preferences panel so the user can return to the notification centre without losing its state. Exact-head CI is pending. This does not close the full route-acceptance suite or the offline, quiet-hours enforcement, FCM/device-token, OS permission and accessibility gates.

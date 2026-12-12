@@ -50,6 +50,11 @@ describe('the shipped Expo Router tree', () => {
     expect(routeFiles.some((file) => /^marketplace/.test(file))).toBe(false);
   });
 
+  it('keeps Notification preferences as the approved Me settings subroute', () => {
+    expect(existsSync(join(appRoot, 'me', 'settings', 'notifications', 'index.tsx'))).toBe(true);
+    expect(tabFiles).not.toContain('notificationPreferences');
+  });
+
   it('keeps Seller Centre nested inside Marketplace', () => {
     expect(
       existsSync(join(appRoot, 'discover', 'marketplace', 'seller-centre', 'index.tsx')),

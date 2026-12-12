@@ -174,3 +174,10 @@ A route is not a feature-completion claim. The owning feature still requires ful
 
 **Completion boundary:** This closes the initial legacy-to-feature-ID mapping gap, not all P0-001 acceptance. P0-001 remains **IN REVIEW / PARTIAL** until Product/UX and Architecture confirm their mappings, unresolved INVESTIGATE items have named decision owners, and the Project Owner accepts the resulting scope. Feature status in the tables above remains planning status, not implementation completion.
 
+
+
+## Notification foundation implementation status — 2026-12-12
+
+- **NTF-001 / GLO-001:** initial native notification-centre overlay, Home bell, Me entry point, unread badge, grouped list, refresh, cursor pagination and read/read-all interactions are in draft PR #55. It is an overlay, not a route. Complete target routing/deep-link authorization and offline cache remain open.
+- **NTF-002 / ME-021:** native preference route and in-context preferences panel, in-app category toggles, locked categories, quiet-hours preference storage and push-provider-unavailable state are in draft PR branch `project-lead/p2-007-native-notification-preferences`. Exact-head CI pending. Quiet-hours enforcement, offline pre-disable, FCM/device tokens/OS permission and legal/consent review remain open.
+- **NTF-003:** target resolution, cold/warm push tap handling, auth continuation, deleted/unauthorized target outcomes and all product target families remain NOT RUN / PARTIAL.

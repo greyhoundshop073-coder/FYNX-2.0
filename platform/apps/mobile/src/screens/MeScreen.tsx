@@ -20,11 +20,12 @@ import { NotificationsScreen } from './NotificationsScreen';
 export interface MeScreenProps {
   readonly apiBaseUrl?: string;
   readonly autoCheckHealth?: boolean;
+  readonly onOpenNotificationPreferences?: () => void;
 }
 
 type FormMode = 'sign-in' | 'create-account';
 
-export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps = {}) {
+export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificationPreferences }: MeScreenProps = {}) {
   const { colors } = useTheme();
   const [mode, setMode] = useState<FormMode>('sign-in');
   const [email, setEmail] = useState('');
@@ -267,6 +268,11 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
         description="Review account activity and manage notification preferences."
         actionLabel="Open Notifications"
         onAction={() => setNotificationsVisible(true)}
+      />
+      <Card
+        title="Notification preferences"
+        description="Choose which in-app categories can notify you and set quiet hours."
+        {...(onOpenNotificationPreferences === undefined ? {} : { actionLabel: 'Manage preferences', onAction: onOpenNotificationPreferences })}
       />
       <Card
         title="Settings"
