@@ -246,3 +246,8 @@ preferences locked and push still disabled. A real PostgreSQL integration regres
 covers event payload, atomic persistence outcome, recipient record and duplicate
 consumption. Exact-head CI is required before acceptance. Native notification UI,
 NTF-003 deep linking and FCM lifecycle remain open.
+
+
+### P2-005 signed-access/deletion regression coverage — 2026-12-12
+
+Draft PR branch `project-lead/p2-005-media-access-deletion-tests` adds tests for signed download grants, owner isolation, ready-state gating, grant URL/expiry validation, deletion state transitions, provider failure retry and idempotency. Fake-provider tests do not close real object-store acceptance. The uploaded-to-processing-to-ready/rejected pipeline and provider selection remain open; no media downloads are enabled while the provider is unverified.

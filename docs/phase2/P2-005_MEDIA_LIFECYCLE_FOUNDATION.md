@@ -47,3 +47,8 @@ The upload intent now requires a normalized 64-character SHA-256 hex digest. The
 Migration `0007_media_expected_checksum.sql` introduces the expected digest without rewriting applied migration `0006`. It backfills previously verified digests where available and expires legacy pending intents that cannot satisfy the new check. The database now prevents new `upload_pending` rows without an expected digest.
 
 This closes the previous optional-checksum acceptance gap at the provider contract boundary. It does not prove that an object-store adapter exists or that a provider has been selected. The module remains fail-closed; content sniffing/scanning, transformation, thumbnails, worker retries, retention/orphan cleanup and real bucket integration remain open. Exact-head CI and PostgreSQL migration tests are pending on this branch.
+
+
+## Signed access and deletion regression coverage — 2026-12-12
+
+Draft PR branch `project-lead/p2-005-media-access-deletion-tests` extends the media-service unit suite with provider-contract tests for owner-scoped signed download grants, ready-state gating, HTTPS/expiry validation, delete-pending behavior, storage-delete failure/retry, idempotent deletion and cross-owner denial. These tests use a fake provider and do not prove a real object-store integration. The service intentionally has no uploaded-to-processing-to-ready transition yet; downloads remain blocked until an approved scanner/processor is selected and integrated. The media provider remains disabled pending Owner verification of Neon Object Storage versus Cloudflare R2. Exact-head CI is pending.

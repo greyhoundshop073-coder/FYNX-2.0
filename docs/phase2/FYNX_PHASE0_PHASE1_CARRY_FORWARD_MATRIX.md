@@ -190,3 +190,8 @@ integration tests pass. It does not prove all product-domain producers, native U
 NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
 P1-007 feature/route inventory remains unchanged; no full feature or phase status is
 blanket-converted to PASS.
+
+
+### P2-005 media access/deletion carry-forward — 2026-12-12
+
+Draft PR branch `project-lead/p2-005-media-access-deletion-tests` adds regression tests for owner-scoped signed download grants, ready-state gating, HTTPS/expiry checks, deletion transitions, provider-failure retry, idempotency and cross-owner denial. This is fake-provider contract evidence only. The actual provider/bucket, real synthetic byte upload, content inspection/scanning, uploaded-to-processing-to-ready/rejected worker, object-store download/delete and retention/orphan cleanup remain NOT RUN/BLOCKED pending approved provider and processor verification. The existing seven test objects are preserved.

@@ -102,4 +102,67 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fixture.service.completeUploadIntent(OWNER,assetId)).rejects.toMatchObject({code:'CONFLICT'});
   expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("status='upload_pending' RETURNING status");
  });
+
+
+ it('creates a short-lived signed download grant only for an owner-scoped ready asset',async()=>{
+  const createDownloadGrant=jest.fn(fake.createDownloadGrant);
+  const fixture=make({...fake,createDownloadGrant});
+  const assetId='00000000-0000-4000-8000-000000000099';
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'ready',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  await expect(fixture.service.createDownloadGrant(OWNER,assetId)).resolves.toMatchObject({url:'https://storage.example.test/download'});
+  expect(createDownloadGrant).toHaveBeenCalledWith({objectKey:'media/'+OWNER+'/'+assetId,expiresInSeconds:300});
+  expect(fixture.query.mock.calls[0]?.[0]).toContain('owner_user_id=$2');
+ });
+ it('refuses signed downloads until processing has marked the asset ready',async()=>{
+  const createDownloadGrant=jest.fn(fake.createDownloadGrant);
+  const fixture=make({...fake,createDownloadGrant});
+  fixture.query.mockResolvedValue({rows:[{id:'00000000-0000-4000-8000-000000000099',storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/00000000-0000-4000-8000-000000000099',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'uploaded',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  await expect(fixture.service.createDownloadGrant(OWNER,'00000000-0000-4000-8000-000000000099')).rejects.toMatchObject({code:'CONFLICT'});
+  expect(createDownloadGrant).not.toHaveBeenCalled();
+ });
+ it('does not reveal or sign an asset owned by another user',async()=>{
+  const createDownloadGrant=jest.fn(fake.createDownloadGrant);
+  const fixture=make({...fake,createDownloadGrant});
+  fixture.query.mockResolvedValue({rows:[],rowCount:0} as never);
+  await expect(fixture.service.createDownloadGrant(OWNER,'00000000-0000-4000-8000-000000000099')).rejects.toMatchObject({code:'NOT_FOUND'});
+  expect(createDownloadGrant).not.toHaveBeenCalled();
+ });
+ it('rejects an unsafe or expired signed download grant',async()=>{
+  const fixture=make({...fake,createDownloadGrant:async()=>({url:'http://storage.example.test/download',expiresAt:new Date(Date.now()+60_000).toISOString()})});
+  fixture.query.mockResolvedValue({rows:[{id:'00000000-0000-4000-8000-000000000099',storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/00000000-0000-4000-8000-000000000099',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'ready',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  await expect(fixture.service.createDownloadGrant(OWNER,'00000000-0000-4000-8000-000000000099')).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
+ });
+ it('deletes storage before marking an owner-scoped asset deleted and is idempotent',async()=>{
+  const deleteObject=jest.fn(async()=>undefined);
+  const fixture=make({...fake,deleteObject});
+  const assetId='00000000-0000-4000-8000-000000000099';
+  const objectKey='media/'+OWNER+'/'+assetId;
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:objectKey,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'ready',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  fixture.txQuery.mockResolvedValue({rows:[{id:assetId}],rowCount:1} as never);
+  await expect(fixture.service.deleteAsset(OWNER,assetId)).resolves.toMatchObject({assetId,status:'deleted'});
+  expect(deleteObject).toHaveBeenCalledWith(objectKey);
+  expect(fixture.txQuery).toHaveBeenCalledTimes(2);
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('status=$4');
+  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain("status='delete_pending'");
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:objectKey,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'deleted',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  await expect(fixture.service.deleteAsset(OWNER,assetId)).resolves.toMatchObject({assetId,status:'deleted'});
+  expect(deleteObject).toHaveBeenCalledTimes(1);
+ });
+ it('keeps deletion pending and retryable when the object store delete fails',async()=>{
+  const deleteObject=jest.fn(async()=>{throw new Error('provider unavailable');});
+  const fixture=make({...fake,deleteObject});
+  const assetId='00000000-0000-4000-8000-000000000099';
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'ready',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  fixture.txQuery.mockResolvedValue({rows:[{id:assetId}],rowCount:1} as never);
+  await expect(fixture.service.deleteAsset(OWNER,assetId)).rejects.toThrow('provider unavailable');
+  expect(fixture.txQuery).toHaveBeenCalledTimes(1);
+  expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
+ });
+ it('does not delete storage for an asset owned by another user',async()=>{
+  const deleteObject=jest.fn(async()=>undefined);
+  const fixture=make({...fake,deleteObject});
+  fixture.query.mockResolvedValue({rows:[],rowCount:0} as never);
+  await expect(fixture.service.deleteAsset(OWNER,'00000000-0000-4000-8000-000000000099')).rejects.toMatchObject({code:'NOT_FOUND'});
+  expect(deleteObject).not.toHaveBeenCalled();
+ });
 });
