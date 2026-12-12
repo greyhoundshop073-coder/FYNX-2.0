@@ -1,4 +1,5 @@
 import {describe,expect,it,jest} from '@jest/globals';
+import {Readable} from 'node:stream';
 import {MediaService} from '../../src/modules/media/media.service';
 import {MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC} from '../../src/platform/events/platform-events';
 import type {OutboxRecord} from '../../src/platform/outbox/outbox.service';
@@ -10,6 +11,7 @@ const fake:MediaStorageProvider={
  providerId:'cloudflare-r2',
  createUploadGrant:async()=>({url:'https://storage.example.test/upload',headers:{'content-type':'image/jpeg'},expiresAt:new Date(Date.now()+60_000).toISOString()}),
  inspectObject:async()=>({exists:true,contentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)}),
+ openObjectStream:async()=>Readable.from([Buffer.from('synthetic fixture bytes')]),
  createDownloadGrant:async()=>({url:'https://storage.example.test/download',expiresAt:new Date(Date.now()+60_000).toISOString()}),
  deleteObject:async()=>undefined,
 };
@@ -206,6 +208,8 @@ describe('MediaService provider and lifecycle gates',()=>{
   expect(fixture.txQuery.mock.calls[1]?.[1]).toEqual([assetId,'uploaded','processing']);
   expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing','ready']);
   expect(fakeInspector.inspect).toHaveBeenCalledWith(expect.objectContaining({
+   providerId:'cloudflare-r2',
+   openObjectStream:expect.any(Function),
    objectKey:'media/'+OWNER+'/'+assetId,
    declaredContentType:'image/jpeg',
    declaredSizeBytes:1000,

@@ -61,3 +61,9 @@ The media lifecycle now defines a dedicated server-side content-inspector port. 
 The worker now consumes that event. It uses a compare-and-set uploaded → processing transition, invokes the inspector against the exact selected storage object, and permits processing → ready only when the inspector returns a clean verdict plus matching detected content type, exact size and SHA-256. Rejected or mismatched content is marked rejected and the object is deleted; cleanup failure is retried by outbox redelivery. Transient inspection errors leave the item in processing so the durable worker can retry. Download grants remain ready-only.
 
 This is a contract and orchestration foundation, not a malware scanner or provider implementation. There is no configured inspector, real bucket, object-byte test, MIME-sniffing/scanning library or retention/orphan-cleanup job. The module still returns SERVICE_UNAVAILABLE for upload until P2-000 selects/verifies an existing private store and an approved scanner/processor is implemented. Unit tests use a fake inspector only to test the state machine. P2-005 remains PARTIAL/BLOCKED.
+
+
+
+### Private streaming inspection contract
+
+The provider port exposes a server-only object stream and the inspector receives an open-stream callback, provider identifier, asset policy and expected checksum. The inspector contract must consume the stream to sniff bytes, compute SHA-256/length and apply the approved malware/active-content policy; provider HEAD metadata by itself is not a clean verdict. No concrete stream adapter or scanner is configured in this PR. Module defaults remain null and upload stays disabled.

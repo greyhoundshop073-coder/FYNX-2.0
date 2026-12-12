@@ -1,15 +1,17 @@
-import type { MediaStorageProvider, MediaStorageProviderId } from './media-storage.provider';
+import type { Readable } from 'node:stream';
+import type { MediaStorageProviderId } from './media-storage.provider';
 
 /**
  * Server-side trust boundary for inspecting private object bytes.
- * Implementations must read the object from the selected private store, sniff
- * its real content type, enforce size/checksum and run the approved malware/
- * active-content policy before returning decision='clean'. No client value
- * alone is sufficient to mark an asset ready.
+ * Implementations must consume openObjectStream to sniff the actual content
+ * type, compute size/SHA-256 and run the approved malware/active-content policy
+ * before returning decision='clean'. Metadata or client claims alone cannot
+ * mark an asset ready. The stream is private and is never sent to the client.
  */
 export interface MediaContentInspectionInput {
-  readonly storage: MediaStorageProvider;
+  readonly providerId: MediaStorageProviderId;
   readonly objectKey: string;
+  readonly openObjectStream: () => Promise<Readable>;
   readonly purpose: string;
   readonly mediaKind: 'image' | 'video' | 'audio';
   readonly declaredContentType: string;

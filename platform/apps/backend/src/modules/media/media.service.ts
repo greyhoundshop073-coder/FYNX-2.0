@@ -181,7 +181,7 @@ export class MediaService {
 
     if (asset.status === 'uploaded') {
       const claimed = await this.transitionStatus(asset.id, 'uploaded', 'processing');
-      if (!claimed) asset = await this.findById(assetId);
+      asset = claimed ? { ...asset, status: 'processing' } : await this.findById(assetId);
     }
     if (asset.status !== 'processing') {
       if (asset.status === 'ready' || asset.status === 'delete_pending' || asset.status === 'deleted') return;
@@ -189,7 +189,8 @@ export class MediaService {
     }
 
     const result = await inspector.inspect({
-      storage,
+      providerId: storage.providerId,
+      openObjectStream: () => storage.openObjectStream(asset.object_key),
       objectKey: asset.object_key,
       purpose: asset.purpose,
       mediaKind: asset.media_kind,
@@ -198,11 +199,13 @@ export class MediaService {
       expectedChecksumSha256: asset.expected_checksum_sha256 ?? '',
     });
     const approved = result.decision === 'clean' &&
+      typeof result.detectedContentType === 'string' &&
       result.detectedContentType.toLowerCase() === asset.content_type.toLowerCase() &&
       result.sizeBytes === Number(asset.declared_size_bytes) &&
       Number.isSafeInteger(result.sizeBytes) &&
-      result.checksumSha256.toLowerCase() === (asset.expected_checksum_sha256 ?? '').toLowerCase() &&
-      SHA256.test(result.checksumSha256);
+      typeof result.checksumSha256 === 'string' &&
+      SHA256.test(result.checksumSha256) &&
+      result.checksumSha256.toLowerCase() === (asset.expected_checksum_sha256 ?? '').toLowerCase();
 
     if (!approved) {
       const rejected = await this.transitionStatus(asset.id, 'processing', 'rejected');
