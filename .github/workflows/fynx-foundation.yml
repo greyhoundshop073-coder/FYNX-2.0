@@ -634,9 +634,29 @@ jobs:
         run: |
           set -o pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
-          scheme=$(xcodebuild -list -workspace "$workspace" -json \
-            | python3 -c "import json,sys; print(json.load(sys.stdin)['workspace']['schemes'][0])")
-          echo "workspace=$workspace scheme=$scheme"
+          project=$(ls -d ./*.xcodeproj | head -1)
+          # Do not select schemes[0]: CocoaPods exposes dependency schemes
+          # (for example boost) ahead of the actual FYNX application scheme.
+          xcodebuild -list -workspace "$workspace" -json > "$RUNNER_TEMP/xcode-schemes.json"
+          scheme=$(python3 - "$RUNNER_TEMP/xcode-schemes.json" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          schemes = data.get("workspace", {}).get("schemes", [])
+          print(next((name for name in schemes if name.casefold() == "fynx"), ""))
+          PY
+          )
+          if [ -z "$scheme" ]; then
+            echo "::error::FYNX app scheme is missing from $workspace"
+            echo "--- workspace schemes ---"
+            python3 - "$RUNNER_TEMP/xcode-schemes.json" <<'PY'
+          import json, sys
+          print("\n".join(json.load(open(sys.argv[1])).get("workspace", {}).get("schemes", [])))
+          PY
+            echo "--- project targets ---"
+            xcodebuild -list -project "$project" || true
+            exit 1
+          fi
+          echo "workspace=$workspace project=$project app_scheme=$scheme"
           if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
               -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
@@ -653,10 +673,20 @@ jobs:
           # at a stale product from an earlier build instead of the one just made.
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
             -sdk iphonesimulator -derivedDataPath build -showBuildSettings 2>/dev/null \
-            | awk -F' = ' '/^ *TARGET_BUILD_DIR /{d=$2} /^ *FULL_PRODUCT_NAME /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
+            | awk -F' = ' '/^[[:space:]]*TARGET_BUILD_DIR = /{d=$2} /^[[:space:]]*FULL_PRODUCT_NAME = /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
             > "$RUNNER_TEMP/ios-app-path.txt"
-          echo "resolved product: $(cat "$RUNNER_TEMP/ios-app-path.txt")"
-          find build -name '*.app' -type d 2>/dev/null | head -5
+          app=$(cat "$RUNNER_TEMP/ios-app-path.txt")
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            app=$(find build/Build/Products -maxdepth 3 -type d -name '*.app' -print -quit 2>/dev/null || true)
+          fi
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            echo "::error::FYNX scheme built but no simulator .app product was found"
+            echo "--- app build products ---"
+            find build/Build/Products -maxdepth 5 -type d -name '*.app' -print 2>/dev/null || true
+            exit 1
+          fi
+          printf '%s\n' "$app" > "$RUNNER_TEMP/ios-app-path.txt"
+          echo "resolved FYNX app: $app"
 
       - name: Install and launch FYNX on the simulator
         working-directory: platform/apps/mobile/ios
