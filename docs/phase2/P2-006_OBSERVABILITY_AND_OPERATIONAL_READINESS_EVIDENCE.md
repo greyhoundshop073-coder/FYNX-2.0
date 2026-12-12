@@ -99,3 +99,12 @@ Exact-head CI for this combined commit is required. Earlier PR #29 and PR #33 wo
 ### Restacked dependency line — 2026-12-12
 
 This PR is restacked on P2-005 PR #44, which itself is based on the current P2-004 identity branch. The environment schema and tests preserve both `IDENTITY_RATE_LIMIT_SECRET` and optional `METRICS_TOKEN`. The current exact-head CI is the only acceptance evidence for this integrated chain; earlier PR #33 results are historical only.
+
+
+## Worker/outbox observability integration — 2026-12-12
+
+Draft implementation branch: `project-lead/p2-006-worker-observability`, stacked on the current P2-007/P2-004 dependency head `631af7ac482a4fac619573205d06c6f0b5fd012a`.
+
+The outbox dispatcher emits one JSON `outbox.batch.completed` summary for each non-empty batch. It records claimed, delivered, failed, retried, dead-lettered, lease-lost and lease-renewal-failure counts plus batch duration and a process-unique worker ID. The summary intentionally excludes message IDs, topics, recipients, payloads, raw errors and credentials. Separate structured error events record only the exception class for lease-renewal and dispatch-loop failures. The report is process-local and emitted to the existing worker log stream; it is not a durable metrics backend, distributed trace or alerting system.
+
+Regression coverage verifies summary counts, stale-lease accounting and that private payload/error strings never appear in the summary. Exact-head CI is required before acceptance. Distributed tracing, centralized aggregation, alerting, SLO measurement, backup/restore and incident drills remain open.

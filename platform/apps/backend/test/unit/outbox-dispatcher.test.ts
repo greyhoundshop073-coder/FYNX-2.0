@@ -50,7 +50,7 @@ function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
     },
     async markFailed(id: string, error: string, maxAttempts: number, workerId: string, leaseToken: string) {
       failed.push({ id, error, maxAttempts, workerId, leaseToken });
-      return record({ id, status: 'pending' });
+      return record({ id, status: maxAttempts === 1 ? 'dead' : 'pending' });
     },
   } as unknown as OutboxService;
   return { outbox, claimed, delivered, failed, renewed };
@@ -72,7 +72,7 @@ describe('outbox dispatcher', () => {
       logger: quietLogger,
     });
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 1, failed: 0, retried: 0, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
     expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test', leaseToken: 'lease-token-1' }]);
     expect(fake.failed).toEqual([]);
   });
@@ -97,7 +97,7 @@ describe('outbox dispatcher', () => {
       logger: quietLogger,
     });
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 0, failed: 1, retried: 1, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
     expect(fake.failed).toEqual([
       { id: '00000000-0000-4000-8000-000000000001', error: 'Consumer handler failed (Error)', maxAttempts: 5, workerId: 'worker-test', leaseToken: 'lease-token-1' },
     ]);
@@ -119,7 +119,7 @@ describe('outbox dispatcher', () => {
       logger: quietLogger,
     });
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 1, failed: 0, retried: 0, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
     expect(fake.renewed[0]).toMatchObject({
       workerId: 'worker-test',
       leases: [{ id: '00000000-0000-4000-8000-000000000001', leaseToken: 'lease-token-1' }],
@@ -145,6 +145,63 @@ describe('outbox dispatcher', () => {
     expect(fake.failed[0]?.maxAttempts).toBe(1);
     expect(fake.failed[0]?.error).toContain('No handler registered for topic "unknown.topic"');
     expect(fake.failed[0]?.leaseToken).toBe('lease-token-1');
+  });
+
+
+  it('emits one structured batch summary with counts only, never handler payload or raw error', async () => {
+    const fake = fakeOutbox([[record({ payload: { message: 'private body' } })]]);
+    const logMessages: string[] = [];
+    const dispatcher = new OutboxDispatcher({
+      outbox: fake.outbox,
+      handlers: new Map([['system.echo.requested', async () => { throw new Error('private@example.test secret-token'); }]]),
+      workerId: 'worker-observability',
+      batchSize: 10,
+      maxAttempts: 5,
+      lockSeconds: 60,
+      pollMs: 10,
+      logger: { log: (message?: unknown) => { logMessages.push(String(message)); }, warn: () => undefined, error: () => undefined },
+    });
+
+    await dispatcher.runOnce();
+    const summary = logMessages.find((message) => message.includes('outbox.batch.completed'));
+    expect(summary).toBeDefined();
+    expect(JSON.parse(summary ?? '{}')).toMatchObject({
+      event: 'outbox.batch.completed',
+      workerId: 'worker-observability',
+      claimed: 1,
+      delivered: 0,
+      failed: 1,
+      retried: 1,
+      deadLettered: 0,
+      leaseLost: 0,
+      leaseRenewalFailures: 0,
+    });
+    expect(summary).not.toContain('private body');
+    expect(summary).not.toContain('private@example.test');
+    expect(summary).not.toContain('secret-token');
+  });
+
+  it('counts a stale acknowledgement as lease loss rather than delivery', async () => {
+    const fake = fakeOutbox([[record()]]);
+    const staleOutbox = {
+      ...fake.outbox,
+      async markDelivered() { return false; },
+    } as unknown as OutboxService;
+    const dispatcher = new OutboxDispatcher({
+      outbox: staleOutbox,
+      handlers: new Map([['system.echo.requested', async () => undefined]]),
+      workerId: 'worker-stale',
+      batchSize: 10,
+      maxAttempts: 5,
+      lockSeconds: 60,
+      pollMs: 10,
+      logger: quietLogger,
+    });
+
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({
+      claimed: 1, delivered: 0, failed: 1, leaseLost: 1,
+      retried: 0, deadLettered: 0, leaseRenewalFailures: 0,
+    });
   });
 
   it('stops after the current batch when the abort signal fires', async () => {

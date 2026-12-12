@@ -246,3 +246,8 @@ preferences locked and push still disabled. A real PostgreSQL integration regres
 covers event payload, atomic persistence outcome, recipient record and duplicate
 consumption. Exact-head CI is required before acceptance. Native notification UI,
 NTF-003 deep linking and FCM lifecycle remain open.
+
+
+### P2-006 worker/outbox observability slice — 2026-12-12
+
+A grouped worker-observability change is under review on `project-lead/p2-006-worker-observability`, based on P2-007/P2-004 source head `631af7ac482a4fac619573205d06c6f0b5fd012a`. Each non-empty outbox batch emits a structured, low-cardinality summary with claim/delivery/failure/retry/dead-letter/lease-loss counts and duration. The summary excludes event IDs, payloads, recipients and raw errors. Focused tests cover safe summaries and stale lease accounting. Exact-head CI is pending; this does not close distributed tracing, durable metrics, alerting, SLO, backup/restore or incident response acceptance.
