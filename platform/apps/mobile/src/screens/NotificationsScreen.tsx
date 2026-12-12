@@ -116,18 +116,19 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
 
   const sections = useMemo(() => groupNotifications(items), [items]);
 
-  const markRead = useCallback(async (id: string) => {
+  const markRead = useCallback(async (id: string): Promise<boolean> => {
     setBusy(true);
     setNotice(null);
     try {
       const token = await identityTokenStore.read();
       if (token === null) {
         setPhase('signed-out');
-        return;
+        return false;
       }
       await markNotificationsRead(token, [id], { ...(apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl }) });
       emitNotificationsChanged();
       await load();
+      return true;
     } catch (cause) {
       if (cause instanceof NotificationApiError && cause.status === 401) {
         setPhase('signed-out');
@@ -136,6 +137,7 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
         setNextCursor(null);
       }
       setNotice(cause instanceof Error ? cause.message : 'FYNX could not update this notification.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -168,7 +170,8 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
   }, [apiBaseUrl, load, unreadCount]);
 
   const openItem = useCallback(async (item: NotificationRecord) => {
-    await markRead(item.id);
+    const marked = await markRead(item.id);
+    if (!marked) return;
     if (item.target.type === 'account') {
       onOpenAccount();
     } else {

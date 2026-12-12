@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
-import { NotificationApiError } from '../api/notifications';
 import {
+  NotificationApiError,
   getNotificationPreferences,
   updateNotificationPreferences,
   type NotificationCategory,
