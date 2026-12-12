@@ -23,7 +23,7 @@
 
 ## Remaining P2-008 acceptance
 1. Configure the trusted Railway proxy boundary and client IP semantics before enabling IP-derived abuse controls or HSTS.
-2. Add adaptive registration/login throttling that works across API replicas, using existing approved infrastructure and no new paid queue/store.
+2. The existing P2-004 PostgreSQL/HMAC login-failure limiter is implemented; add/verify registration attempt throttling and retain trusted-edge IP/device abuse controls as a separate gate.
 3. Complete secret/configuration validation and secret-safe operational handling.
 4. Add privacy retention/deletion policy, data access review, audit retention and admin least-privilege controls.
 5. Add dependency, secret, license and SBOM checks through P2-001 and complete a focused security threat-model review.
@@ -40,7 +40,7 @@ This is not a full security certification or production go-live approval.
 - HSTS and forwarded-IP trust remain disabled until the Railway TLS/proxy boundary is verified. No rate-limit policy derived from untrusted `X-Forwarded-For` is enabled.
 - Exact-origin CORS preflight integration tests are combined with media authentication/provider fail-closed and observability tests.
 - The Jest matcher uses `toHaveBeenCalledTimes(1)`, compatible with the repository Jest version.
-- Adaptive cross-replica registration/login throttling, privacy retention/deletion and external legal/store determinations remain open. This is not security certification or go-live approval.
+- Per-identifier login throttling was already implemented in P2-004. This PR adds atomic PostgreSQL-backed per-email registration throttling; both use HMAC pseudonyms and shared database state. They do not replace trusted-edge IP/device controls, adaptive risk scoring, privacy retention/deletion or external legal/store determinations. This is not security certification or go-live approval.
 
 
 ## Current integration chain — 2026-12-12
@@ -71,3 +71,10 @@ privileged role provisioning, and purpose-bound/audited support/admin access. Un
 those contracts are approved and implemented, no operator-facing diagnostics endpoint
 may be added. This change is a containment correction, not administrative acceptance
 or security certification.
+
+
+## Registration abuse throttling — 2026-12-12
+
+Draft PR branch `project-lead/p2-008-registration-rate-limit` adds a separate PostgreSQL registration-attempt bucket: five registration attempts per normalized email in a 60-minute window trigger a 30-minute cooldown. An atomic `INSERT ... ON CONFLICT ... RETURNING` operation makes the decision safe across independent API instances; a sixth concurrent request is denied. Only a keyed HMAC digest is persisted, using the existing stable `IDENTITY_RATE_LIMIT_SECRET`; no raw email or source IP is stored. Expired rows are pruned in bounded batches. The existing login limiter remains eight failed attempts in 15 minutes with a two-minute cooldown. Integration coverage exercises two independent Nest application instances against the same PostgreSQL test database, including concurrency, cooldown and reset.
+
+**Remaining P2-008 boundary:** this is per-identifier defense-in-depth, not IP/device/adaptive abuse detection. Do not trust forwarded IP headers or enable HSTS until the Railway proxy/TLS boundary is verified. Registration by many distinct addresses still requires trusted-edge controls and monitoring. Exact-head CI is pending.
