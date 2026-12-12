@@ -135,7 +135,7 @@ describe('navigation model', () => {
   });
 
   it('opens notification preferences as a Me subroute and returns to Me on Back', () => {
-    const state = navigate(initialNavState, 'notificationPreferences');
+    const state = navigate(navigate(initialNavState, 'me'), 'notificationPreferences');
     expect(state.tab).toBe('me');
     expect(state.stack).toEqual(['notificationPreferences']);
     expect(goBack(state)).toEqual({ tab: 'me', stack: [], origin: 'me' });
