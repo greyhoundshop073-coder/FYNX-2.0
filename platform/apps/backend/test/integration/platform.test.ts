@@ -555,6 +555,7 @@ describe('outbox throughput smoke benchmark', () => {
     const prefix = `p2-003-${randomUUID()}`;
     const claimLatenciesMs: number[] = [];
     const acknowledgementLatenciesMs: number[] = [];
+    let emptyClaimPolls = 0;
     let claimed = 0;
     let delivered = 0;
 
@@ -573,8 +574,12 @@ describe('outbox throughput smoke benchmark', () => {
           while (true) {
             const claimStarted = performance.now();
             const batch = await outbox.claimBatch({ workerId, limit: batchSize, lockSeconds: 60 });
-            claimLatenciesMs.push(performance.now() - claimStarted);
-            if (batch.length === 0) break;
+            const claimElapsedMs = performance.now() - claimStarted;
+            if (batch.length === 0) {
+              emptyClaimPolls += 1;
+              break;
+            }
+            claimLatenciesMs.push(claimElapsedMs);
 
             const acknowledgementStarted = performance.now();
             const results = await Promise.all(
@@ -623,6 +628,7 @@ describe('outbox throughput smoke benchmark', () => {
           p95: Number(percentile(acknowledgementLatenciesMs, 0.95).toFixed(2)),
         },
         claimBatches: claimLatenciesMs.length,
+        emptyClaimPolls,
         acknowledgementBatches: acknowledgementLatenciesMs.length,
         claimed,
         delivered,
