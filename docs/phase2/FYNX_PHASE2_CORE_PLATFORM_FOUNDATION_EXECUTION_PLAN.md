@@ -155,7 +155,7 @@ merges the identity rate-limit secret and optional metrics token without droppin
 either contract. Metrics remain disabled when the token is absent and require a
 32-character token when configured. Distributed traces, durable metrics, alert
 delivery, measured SLOs, backup/restore and incident drills remain open. Exact-head
-CI is pending; P2-006 remains PARTIAL.
+The exact-head synthetic PostgreSQL backend job `150784850772` in run `49021741975` passed (18 suites / 132 tests plus logical dump/restore round-trip); the overall workflow was later cancelled while unrelated jobs ran. Live Neon PITR and operational recovery remain NOT VERIFIED; P2-006 remains PARTIAL.
 
 
 ### P2-008 API security defaults restack — 2026-12-12
@@ -259,7 +259,7 @@ Draft PR branch `project-lead/p2-006-operations-runbook` adds a Phase 2 operatio
 
 ### P2-006 synthetic PostgreSQL backup/restore mechanics — 2026-12-12
 
-Added `scripts/verify-postgres-backup-restore.sh` to the existing disposable PostgreSQL 17 CI job. The script uses an explicit synthetic-test flag and loopback-only host guard, creates separate temporary source/restore databases, dumps only fixed synthetic rows, restores them with `pg_restore`, verifies the restored rows/index/CHECK constraint and cleans up on exit. Exact-head CI is pending. This is a mechanics test only; Neon point-in-time recovery, scheduled backups, object-store recovery, RPO/RTO and incident drills remain NOT VERIFIED. P2-006 remains PARTIAL.
+Added `scripts/verify-postgres-backup-restore.sh` to the existing disposable PostgreSQL 17 CI job. The script uses an explicit synthetic-test flag and loopback-only host guard, creates separate temporary source/restore databases, dumps only fixed synthetic rows, restores them with `pg_restore`, verifies the restored rows/index/CHECK constraint and cleans up on exit. Exact-head backend job `150784850772` in run `49021741975` passed on source SHA `50c84035805f76cd7f7b0817b8f6481f0003d219`; 18 suites / 132 tests and the synthetic round-trip passed. The overall workflow was later cancelled while unrelated jobs were running. This is a mechanics test only; Neon point-in-time recovery, scheduled backups, object-store recovery, RPO/RTO and incident drills remain NOT VERIFIED. P2-006 remains PARTIAL.
 
 ### P2-006 synthetic restore harness correction — 2026-12-12
 
@@ -272,3 +272,8 @@ The first exact-head CI attempt passed backend tests (18 suites / 132 tests) but
 - Exact workflow: [49021741975](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975), backend validation job [150784850772](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021741975): **18 suites / 132 tests PASS**, including the explicit synthetic dump/restore PASS with two rows, markers, index and CHECK constraint restored.
 - Scope: ephemeral PostgreSQL 17 GitHub Actions service only, fixed synthetic data; temp databases and dump deleted at exit.
 - **Not verified:** Neon PITR, backup scheduling/retention, actual DB mapping, media object restore, production RPO/RTO and incident/recovery drills. P2-006 stays PARTIAL.
+
+
+### P2-006 read-only Neon lineage and retention check — 2026-12-12
+
+The connected Neon metadata shows the existing `fynx-testing` branch is descended from the default `production` branch and has seven pre-existing media objects of unknown purpose; the project's history-retention metadata is six hours. No SQL/data contents were inspected and no resource was changed. This branch is not a safe synthetic restore target. The canonical FYNX 2.0 Railway-to-Neon mapping and an Owner-approved synthetic-only restore target remain open; no live PITR or RPO claim is made.

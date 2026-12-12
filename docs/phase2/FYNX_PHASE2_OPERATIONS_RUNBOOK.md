@@ -25,13 +25,13 @@ The following are intentionally **NOT SET** until the Project Owner approves the
 |---|---|---|
 | Recovery Point Objective (RPO) | NOT APPROVED | Maximum acceptable data loss for identity, social, messaging, marketplace and media metadata |
 | Recovery Time Objective (RTO) | NOT APPROVED | Maximum acceptable service interruption by critical service |
-| Neon restore-history window | NOT VERIFIED | Actual Neon plan, enabled Instant Restore setting and available history window for the canonical project |
+| Neon restore-history window | PARTIALLY OBSERVED | Existing Neon project metadata reports 21,600 seconds (6 hours); the canonical FYNX 2.0 Railway-to-Neon mapping, plan and restore policy remain unverified. |
 | Database backup schedule/export | NOT VERIFIED | Owner-approved schedule, storage destination, encryption, retention and last successful restore test |
 | Active media object store | NOT SELECTED | Confirm whether existing Neon Object Storage or Cloudflare R2 is active; identify bucket, owner, region, contents and billing |
 | Media object backup/retention | NOT VERIFIED | Selected provider's current lifecycle/retention/replication configuration and tested object recovery |
 | Incident contacts/escalation | NOT COMPLETE | Named technical owner, Project Owner, provider contacts and legal/privacy escalation route |
 
-Neon documents branching and point-in-time restore, but the available restore window and whether Instant Restore is enabled are plan/configuration dependent. Do not assume a particular retention period or that a restore has been tested. See [Neon storage and restore overview](https://neon.com/storage) and [Neon branching workflows](https://neon.com/branching).
+Neon documents branching and point-in-time restore, but plan/configuration determine the available window. Read-only metadata inspection of the existing FYNX project shows a six-hour history window; this is not yet proven to be the FYNX 2.0 service's canonical project, and no restore has been tested. See [Neon storage and restore overview](https://neon.com/storage) and [Neon branching workflows](https://neon.com/branching).
 
 ## 3. Railway application rollback — isolated FYNX 2.0 environment only
 
@@ -49,7 +49,7 @@ Reference: [Railway deployment rollback and redeploy actions](https://docs.railw
 
 ## 4. Neon PostgreSQL recovery — branch first, never destructive rewind by default
 
-The current inventory identifies existing Neon projects and branches, but has not yet established which branch the FYNX 2.0 isolated service uses. The populated `fynx-testing` branch contains seven pre-existing media objects; do not reset, truncate, overwrite or use it for synthetic media tests.
+The existing Neon project has a default `production` branch and a non-default `fynx-testing` child branch (created 2026-10-14). The `fynx-testing` branch is itself a parent of `live-recovery-20261101`; another backend test branch descends from that recovery branch. Project metadata reports a 21,600-second (six-hour) history window. The `fynx-testing` branch also contains seven pre-existing media objects. Because this lineage is production-derived and the objects' purpose is unknown, treat it as potentially real/sensitive data: do not inspect contents, reset, truncate, overwrite, restore, or use it for synthetic tests. The exact Railway-to-Neon mapping for FYNX 2.0 remains unverified.
 
 When an approved recovery is needed:
 
@@ -135,7 +135,7 @@ These classifications are operational labels, not a customer-facing SLA.
 A Phase 2 recovery drill is **NOT RUN**. The following checklist must be completed in an isolated environment with synthetic data after service/branch mapping and Owner approval.
 
 - [ ] Verify FYNX 2.0 Railway isolated service and Neon branch mapping without exposing connection strings.
-- [ ] Confirm the exact-head CI synthetic PostgreSQL dump/restore mechanics check passes (this does not replace Neon recovery).\n- [ ] Record the actual Neon plan and restore-history window.
+- [ ] Confirm the exact-head CI synthetic PostgreSQL dump/restore mechanics check passes (this does not replace Neon recovery).\n- [ ] Confirm whether the observed six-hour history window applies to the canonical FYNX 2.0 branch and obtain an Owner-approved retention target before any restore drill.
 - [ ] Create a synthetic test record and confirm point-in-time branch creation/recovery.
 - [ ] Validate migrations, foreign keys, idempotency and outbox behavior on the recovery branch.
 - [ ] Verify application rollback against a known-good FYNX 2.0 test deployment.
@@ -157,7 +157,7 @@ The first exact-head CI attempt (run `49021545388`) reached the new backup/resto
 | Railway FYNX 2.0 service mapping | NOT VERIFIED |
 | Railway application rollback drill | NOT RUN |
 | Neon project/branch mapping for FYNX 2.0 | NOT VERIFIED |
-| Neon restore-history/plan configuration | NOT VERIFIED |
+| Neon restore-history/plan configuration | PARTIALLY OBSERVED — six hours on the existing project; canonical FYNX 2.0 mapping/retention target NOT VERIFIED |
 | Synthetic PostgreSQL logical dump/restore mechanics (CI) | PASS — run `49021741975`, backend job `150784850772`, source SHA `50c84035805f76cd7f7b0817b8f6481f0003d219`; two rows, exact markers, index and CHECK constraint restored. |\n| Neon point-in-time recovery drill | NOT RUN |
 | RPO/RTO | NOT APPROVED |
 | Active media provider and bucket | OWNER VERIFICATION REQUIRED |
@@ -193,4 +193,11 @@ Tests:       132 passed, 132 total
 PASS synthetic PostgreSQL logical backup/restore: 2 rows, exact markers, index and CHECK constraint restored.
 ```
 
-This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` / `pg_restore` mechanics. It does **not** verify Neon point-in-time recovery, an actual scheduled backup, FYNX 2.0's eventual live DB mapping, object-store/media recovery, production RPO/RTO, restore isolation, or an incident drill. Those remain NOT VERIFIED and P2-006 remains PARTIAL. The full workflow still has native Android and iOS jobs in progress; this focused backend/restore PASS must not be mistaken for a full workflow pass.
+This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` / `pg_restore` mechanics. It does **not** verify Neon point-in-time recovery, an actual scheduled backup, FYNX 2.0's eventual live DB mapping, object-store/media recovery, production RPO/RTO, restore isolation, or an incident drill. Those remain NOT VERIFIED and P2-006 remains PARTIAL. The overall workflow was later cancelled while unrelated native jobs were running; this focused backend/restore PASS must not be mistaken for a full workflow pass.
+
+
+## Read-only Neon metadata review — 2026-12-12
+
+The connected Neon account was inspected without retrieving a connection string, running SQL, reading table contents, or changing any resource. The existing project has a default `production` branch and a non-default `fynx-testing` branch whose parent is `production`; `fynx-testing` is itself the parent of `live-recovery-20261101`. A backend test branch descends from that recovery branch. The project history-retention metadata is `21600` seconds (six hours). The `fynx-testing` branch contains seven pre-existing media objects, but their data purpose is not established.
+
+**Safety decision:** no live restore or synthetic data write was attempted. The branch is production-derived and potentially contains real/sensitive data, so it is not a safe synthetic restore target. The FYNX 2.0 Railway service's canonical database mapping is still not verified. A future live Neon PITR drill requires an Owner-approved, isolated synthetic-only project/branch, confirmed retention window, and explicit approval for the branch/compute operation. The observed six-hour history window is recorded as metadata only; it is not accepted as a production backup policy or RPO.

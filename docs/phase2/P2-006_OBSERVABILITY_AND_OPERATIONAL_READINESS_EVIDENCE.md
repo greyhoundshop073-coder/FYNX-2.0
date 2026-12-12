@@ -109,11 +109,11 @@ A Phase 2 operations, backup/restore and incident-response runbook is added in d
 
 A CI-only script, `scripts/verify-postgres-backup-restore.sh`, is added to the existing backend validation job. It uses the job's disposable PostgreSQL 17 service and a matching PostgreSQL client container, creates two temporary databases, writes only fixed synthetic rows, creates a custom-format logical dump, restores into a second database, and verifies row values, an index and a CHECK constraint. The script requires an explicit synthetic-test flag, refuses non-loopback hosts, and removes both temporary databases and the dump file on exit.
 
-Exact-head workflow evidence is pending. Even after the CI job passes, this proves only logical dump/restore mechanics on an ephemeral database. It does not verify Neon Instant Restore, a production backup schedule, actual FYNX 2.0 branch mapping, media object recovery, incident response, or approved RPO/RTO. P2-006 remains PARTIAL. 
+The corrected exact-head backend job `150784850772` in workflow `49021741975` passed on source SHA `50c84035805f76cd7f7b0817b8f6481f0003d219` (18 suites / 132 tests and the synthetic logical dump/restore round-trip). The overall workflow was later cancelled while unrelated jobs were running. This proves only logical dump/restore mechanics on an ephemeral database. It does not verify Neon Instant Restore, a production backup schedule, actual FYNX 2.0 branch mapping, media object recovery, incident response, or approved RPO/RTO. P2-006 remains PARTIAL. 
 
 ### Initial exact-head attempt and harness correction — 2026-12-12
 
-Run [49021545388](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021545388) passed the backend typecheck/build and all 18 suites / 132 tests, then failed in the new synthetic restore step because `pg_restore` treated the literal `-` argument as a filename instead of reading stdin. The script now omits the filename for both archive listing and restore and passes an explicit PostgreSQL user to readiness checks. No production/Neon/Railway data was involved. Corrected exact-head CI is pending; no restore pass is claimed.
+Run [49021545388](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49021545388) passed the backend typecheck/build and all 18 suites / 132 tests, then failed in the new synthetic restore step because `pg_restore` treated the literal `-` argument as a filename instead of reading stdin. The script now omits the filename for both archive listing and restore and passes an explicit PostgreSQL user to readiness checks. No production/Neon/Railway data was involved. Corrected exact-head backend job passed in workflow `49021741975` / job `150784850772`; no live Neon restore pass is claimed.
 
 
 ### Synthetic PostgreSQL dump/restore CI verification — PASS (2026-12-12)
@@ -126,4 +126,11 @@ Tests:       132 passed, 132 total
 PASS synthetic PostgreSQL logical backup/restore: 2 rows, exact markers, index and CHECK constraint restored.
 ```
 
-This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` / `pg_restore` mechanics. It does **not** verify Neon point-in-time recovery, an actual scheduled backup, FYNX 2.0's eventual live DB mapping, object-store/media recovery, production RPO/RTO, restore isolation, or an incident drill. Those remain NOT VERIFIED and P2-006 remains PARTIAL. The full workflow still has native Android and iOS jobs in progress; this focused backend/restore PASS must not be mistaken for a full workflow pass.
+This verifies only the disposable PostgreSQL 17 CI service's logical `pg_dump` / `pg_restore` mechanics. It does **not** verify Neon point-in-time recovery, an actual scheduled backup, FYNX 2.0's eventual live DB mapping, object-store/media recovery, production RPO/RTO, restore isolation, or an incident drill. Those remain NOT VERIFIED and P2-006 remains PARTIAL. The overall workflow was later cancelled while unrelated native jobs were running; this focused backend/restore PASS must not be mistaken for a full workflow pass.
+
+
+## Live Neon recovery boundary — 2026-12-12
+
+Read-only Neon metadata shows the existing `fynx-testing` branch is a child of the default `production` branch and is itself the parent of `live-recovery-20261101`; the project history-retention setting is six hours. The branch contains seven pre-existing media objects with unknown purpose. No connection string was retrieved, no SQL or table contents were read, and no branch/database/resource was modified.
+
+Because this is production-derived and not proven synthetic-only, it was not used for a live restore drill. The six-hour metadata is not accepted as FYNX 2.0 backup policy or an adequate RPO. The canonical FYNX 2.0 Railway-to-Neon mapping, plan, retention target and live PITR remain NOT VERIFIED; a separate Owner-approved synthetic-only restore target is required. P2-006 remains PARTIAL.
