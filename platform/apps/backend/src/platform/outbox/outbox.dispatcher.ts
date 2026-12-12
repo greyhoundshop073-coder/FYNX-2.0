@@ -82,11 +82,23 @@ export class OutboxDispatcher {
       if (renewalInFlight !== null) return;
       renewalInFlight = outbox
         .extendLocks(workerId, claimed)
-        .then(() => undefined)
+        .then((renewedCount) => {
+          const missed = Math.max(0, claimed.length - renewedCount);
+          if (missed > 0) {
+            leaseRenewalFailures += missed;
+            this.logger.warn(JSON.stringify({
+              event: 'outbox.lease.renewal_partial', workerId,
+              requested: claimed.length, renewed: renewedCount, missed,
+            }));
+          }
+        })
         .catch((error: unknown) => {
-          leaseRenewalFailures += 1;
+          leaseRenewalFailures += claimed.length;
           const exceptionType = error instanceof Error ? error.constructor.name : 'UnknownError';
-          this.logger.error(JSON.stringify({ event: 'outbox.lease.renewal_failed', workerId, exceptionType }));
+          this.logger.error(JSON.stringify({
+            event: 'outbox.lease.renewal_failed', workerId,
+            requested: claimed.length, exceptionType,
+          }));
         })
         .finally(() => {
           renewalInFlight = null;

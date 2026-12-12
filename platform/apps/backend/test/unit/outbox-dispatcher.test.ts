@@ -42,7 +42,7 @@ function fakeOutbox(batches: OutboxRecord[][]): FakeOutbox {
     },
     async extendLocks(workerId: string, leases: readonly Pick<OutboxRecord, 'id' | 'leaseToken'>[]) {
       renewed.push({ workerId, leases: [...leases] });
-      return 1;
+      return leases.length;
     },
     async markDelivered(id: string, workerId: string, leaseToken: string) {
       delivered.push({ id, workerId, leaseToken });
@@ -125,6 +125,37 @@ describe('outbox dispatcher', () => {
       leases: [{ id: '00000000-0000-4000-8000-000000000001', leaseToken: 'lease-token-1' }],
     });
     expect(fake.delivered).toEqual([{ id: '00000000-0000-4000-8000-000000000001', workerId: 'worker-test', leaseToken: 'lease-token-1' }]);
+  });
+
+
+  it('counts a partial lease renewal as a missed lease without exposing message details', async () => {
+    const fake = fakeOutbox([[record()]]);
+    const warnings: string[] = [];
+    const partialOutbox = {
+      ...fake.outbox,
+      async extendLocks() { return 0; },
+    } as unknown as OutboxService;
+    const dispatcher = new OutboxDispatcher({
+      outbox: partialOutbox,
+      handlers: new Map([['system.echo.requested', async () => {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }]]),
+      workerId: 'worker-partial-renewal',
+      batchSize: 10,
+      maxAttempts: 5,
+      lockSeconds: 1,
+      pollMs: 10,
+      logger: { log: () => undefined, warn: (message?: unknown) => { warnings.push(String(message)); }, error: () => undefined },
+    });
+
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({
+      claimed: 1, delivered: 1, failed: 0, leaseRenewalFailures: 1,
+    });
+    const event = warnings.find((message) => message.includes('outbox.lease.renewal_partial'));
+    expect(event).toBeDefined();
+    expect(JSON.parse(event ?? '{}')).toMatchObject({ requested: 1, renewed: 0, missed: 1 });
+    expect(event).not.toContain('lease-token-1');
+    expect(event).not.toContain('private');
   });
 
   it('dead-letters a topic with no registered handler instead of retrying forever', async () => {

@@ -113,3 +113,8 @@ Regression coverage verifies summary counts, stale-lease accounting and that pri
 ## First exact-head CI correction — 2026-12-12
 
 The first workflow for PR #56, run `48981694511`, passed the dispatcher unit suite but the PostgreSQL integration suite failed six assertions in `test/integration/platform.test.ts`. The implementation had expanded `DispatchReport` with safe retry/dead-letter/lease counters and duration; six integration assertions still compared against the old three-field object shape. No worker delivery, lease, migration or database behavior failed. The integration assertions now match the expanded report and assert the relevant counts. This is a test-contract correction, not a passing result; the new exact-head workflow must pass before acceptance.
+
+
+### Lease-renewal count correction — 2026-12-12
+
+Code review found that the first worker-observability slice treated any resolved `extendLocks` call as successful even though the service returns the number of rows renewed. The dispatcher now counts partial/zero-row renewals as missed leases, emits only requested/renewed/missed counts, and counts a rejected renewal for every affected lease. A focused slow-handler test verifies the partial-renewal event contains no message ID, lease token or payload. This correction is included in the replacement exact-head CI run; no acceptance is claimed until it passes.
