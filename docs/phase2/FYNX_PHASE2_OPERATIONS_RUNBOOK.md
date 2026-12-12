@@ -1,0 +1,173 @@
+# FYNX 2.0 — Phase 2 Operations, Backup, Restore and Incident Runbook
+
+**Phase:** 2 — Core Platform Foundation  
+**Tasks:** P2-000 / P2-006 / P2-008  
+**Status:** DOCUMENTED — NOT VERIFIED BY A RESTORE OR INCIDENT DRILL  
+**Owner:** Project Owner approves recovery, production cutover, RPO/RTO and incident communications. Project Lead maintains the technical procedure and evidence.
+
+## 1. Scope and hard safety boundary
+
+This runbook describes how FYNX 2.0 should be recovered once its isolated Railway service and Neon branch mapping are explicitly verified.
+
+- The existing Railway production service currently belongs to the older FYNX repository. It is **not** a FYNX 2.0 recovery target and must not be deployed to, rolled back, reconfigured or used for testing.
+- The FYNX 2.0 repository integration branch is `appjet`; draft PR branches are not production deployments.
+- No production customer data, live payments, wallet custody, escrow, transfers or payouts may be used in Phase 2 recovery tests.
+- Do not create, delete, restore, rewind, promote, overwrite or change Railway, Neon, Cloudflare or Firebase resources without the relevant Owner approval.
+- Never paste database URLs, API keys, service-account JSON, private keys, signed URLs or customer data into GitHub, CI logs or incident reports.
+
+**Precondition:** Before executing any environment action, record and independently verify the Railway project, environment, service ID, source repository/branch, root directory, deployment commit, and the exact Neon project/branch used by that service. Current inventory does not yet prove the Railway-to-Neon connection mapping.
+
+## 2. Recovery objectives and prerequisites
+
+The following are intentionally **NOT SET** until the Project Owner approves them:
+
+| Control | Current status | Evidence needed |
+|---|---|---|
+| Recovery Point Objective (RPO) | NOT APPROVED | Maximum acceptable data loss for identity, social, messaging, marketplace and media metadata |
+| Recovery Time Objective (RTO) | NOT APPROVED | Maximum acceptable service interruption by critical service |
+| Neon restore-history window | NOT VERIFIED | Actual Neon plan, enabled Instant Restore setting and available history window for the canonical project |
+| Database backup schedule/export | NOT VERIFIED | Owner-approved schedule, storage destination, encryption, retention and last successful restore test |
+| Active media object store | NOT SELECTED | Confirm whether existing Neon Object Storage or Cloudflare R2 is active; identify bucket, owner, region, contents and billing |
+| Media object backup/retention | NOT VERIFIED | Selected provider's current lifecycle/retention/replication configuration and tested object recovery |
+| Incident contacts/escalation | NOT COMPLETE | Named technical owner, Project Owner, provider contacts and legal/privacy escalation route |
+
+Neon documents branching and point-in-time restore, but the available restore window and whether Instant Restore is enabled are plan/configuration dependent. Do not assume a particular retention period or that a restore has been tested. See [Neon storage and restore overview](https://neon.com/storage) and [Neon branching workflows](https://neon.com/branching).
+
+## 3. Railway application rollback — isolated FYNX 2.0 environment only
+
+Use only after the exact isolated FYNX 2.0 service mapping is verified and the Project Owner authorizes the action.
+
+1. Record the incident start time, affected service/environment, current deployment ID, source commit SHA, latest successful deployment ID and current configuration revision.
+2. Confirm that the target service is the isolated FYNX 2.0 service. Stop if the source is the old `greyhoundshop073-coder/FYNX` repository or the production service.
+3. Open the target Railway service's Deployments history and identify the last known-good deployment. Confirm its source commit and environment configuration.
+4. Use Railway's deployment rollback action only after approval. Railway documents that rollback restores the previous successful deployment, including the image and custom variables, subject to deployment retention for the account plan.
+5. Do not assume rollback reverses database migrations, object-store writes, queue side effects or external provider operations.
+6. Verify health/readiness, API version, database connectivity, identity registration/login/session validation, worker/outbox state, media fail-closed behavior and notification provider state.
+7. Capture the deployment ID, commit SHA, health evidence and any migration compatibility issue. Keep the failed deployment and logs available for investigation.
+
+Reference: [Railway deployment rollback and redeploy actions](https://docs.railway.com/deployments/deployment-actions).
+
+## 4. Neon PostgreSQL recovery — branch first, never destructive rewind by default
+
+The current inventory identifies existing Neon projects and branches, but has not yet established which branch the FYNX 2.0 isolated service uses. The populated `fynx-testing` branch contains seven pre-existing media objects; do not reset, truncate, overwrite or use it for synthetic media tests.
+
+When an approved recovery is needed:
+
+1. Pause writes to the affected FYNX 2.0 API and stop the matching worker process using the verified isolated environment. Do not delete outbox rows or identity/session data.
+2. Record the target project ID, branch ID, recovery timestamp, migration version, affected deployment SHA and incident scope.
+3. Verify that the requested timestamp is within the actual restore-history window for the canonical Neon project.
+4. Prefer creating an isolated recovery branch at the approved timestamp. Do not rewind the root/production branch as an initial diagnostic action.
+5. Validate the restored branch before cutover:
+   - schema/migration ledger and expected migration version;
+   - row counts and foreign-key integrity for identity, sessions, media metadata, outbox and idempotency records;
+   - stale/in-flight outbox lease state and idempotent replay behavior;
+   - media metadata against the selected object-store inventory;
+   - authentication and protected-route smoke tests;
+   - privacy-safe telemetry and health/readiness.
+6. Keep the original branch unchanged while the restored branch is reviewed.
+7. A connection-string switch or branch promotion requires explicit Owner approval. Update only the verified isolated FYNX 2.0 Railway service, never the older production service.
+8. Restart the API and worker in a controlled order, verify health and critical journeys, and record the exact new database branch and deployment.
+9. Keep the incident branch and evidence until the Owner accepts recovery and the retention decision is recorded.
+
+A Neon database restore does not prove that external object-store bytes, FCM delivery state, third-party provider state or client-side files have been restored. Those are separate recovery domains.
+
+## 5. Media object recovery — blocked until provider selection
+
+P2-005 deliberately fails closed. The active provider is not yet verified: both Neon Object Storage and Cloudflare R2 are existing candidates, and the Railway provider selector value is unavailable through the connected OAuth view.
+
+Until the Owner confirms the active provider and bucket:
+
+- Do not issue real upload/download grants.
+- Do not create a new bucket or copy the seven existing Neon test objects.
+- Do not change lifecycle, CORS, encryption, retention, object-lock or access policies.
+- Do not assume database point-in-time restore restores object bytes.
+
+After provider selection, the media recovery plan must identify the exact bucket, jurisdiction/region, ownership, credential scope, encryption, lifecycle/retention, object inventory, integrity metadata, orphan-cleanup behavior and a tested restore method.
+
+If Cloudflare R2 is selected, inspect existing lifecycle rules before changes. R2 lifecycle rules can expire objects, and replacing the bucket lifecycle configuration can remove rules omitted from the replacement request. Treat lifecycle changes as potentially destructive. See [R2 object lifecycles](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) and [R2 lifecycle API replacement warning](https://developers.cloudflare.com/api/r2/buckets/lifecycle/methods/replace/).
+
+## 6. Worker, outbox and notification recovery
+
+- Stop only the worker process belonging to the verified isolated FYNX 2.0 environment.
+- Preserve pending, in-flight, failed and dead-letter outbox rows. Do not truncate or manually mark messages delivered.
+- Record worker ID, lease/claim state, queue counts, last successful batch and relevant safe error codes.
+- Resume using the existing lease-token fencing, retry and idempotency rules. A stale worker must not acknowledge or overwrite a newer claim.
+- Reconcile external side effects before replaying a message. Provider dispatch must be idempotent; do not claim a push was sent when FCM is disabled or unconfigured.
+- FCM device-token registration and delivery remain disabled pending verification of Firebase project ownership, service-account credentials, Android application identity and APNs configuration.
+
+## 7. Incident response procedure
+
+### Detect and classify
+
+- **Critical:** suspected credential compromise, unauthorized access, data corruption/loss, cross-user data exposure, or complete outage of an essential service.
+- **High:** repeated authentication abuse, major API/worker degradation, failed migration, media-integrity incident or sustained delivery failure.
+- **Moderate:** isolated non-critical feature failure without evidence of data exposure or integrity loss.
+
+These classifications are operational labels, not a customer-facing SLA.
+
+### Contain and preserve evidence
+
+1. Record time, reporter, affected service, deployment SHA, request IDs and observed symptoms.
+2. Preserve relevant Railway deployment/build/runtime logs and GitHub workflow evidence. Keep telemetry privacy-safe; do not copy tokens, request bodies, raw URLs or customer content into the incident record.
+3. If credentials may be compromised, ask the credential owner to revoke/rotate them in the provider console and update the verified isolated service through the approved secret-management path. Do not rotate unknown production secrets from this runbook.
+4. If a worker is producing unsafe side effects, pause the verified worker; preserve the outbox and database state.
+5. If a provider is unsafe or unconfigured, keep the provider boundary disabled. Do not switch to a second provider as an emergency shortcut.
+6. For suspected personal-data exposure, preserve evidence and escalate immediately to the Project Owner and qualified legal/privacy counsel for applicable notification decisions.
+
+### Recover and close
+
+1. Choose application rollback, isolated database recovery, provider containment or forward fix based on the failure domain.
+2. Verify the critical acceptance checks in Sections 3–6.
+3. Record impact, root cause, timeline, containment, data-integrity result, customer/privacy implications, exact recovery SHA/deployment/branch and follow-up tasks.
+4. The Project Owner accepts the incident closure and any customer/legal communications.
+
+## 8. Database migration and schema rollback policy
+
+- Applied migrations are immutable; do not edit historical migration files.
+- Prefer forward-fix migrations for additive or compatible changes.
+- Do not roll application code back across a schema change unless backward compatibility is demonstrated by tests.
+- For destructive or data-transforming migrations, require a tested recovery branch/backup and explicit Owner approval before execution.
+- A Railway application rollback does not roll back Neon data.
+- No destructive migration or production cutover is authorized by this runbook.
+
+## 9. Recovery drill checklist
+
+A Phase 2 recovery drill is **NOT RUN**. The following checklist must be completed in an isolated environment with synthetic data after service/branch mapping and Owner approval.
+
+- [ ] Verify FYNX 2.0 Railway isolated service and Neon branch mapping without exposing connection strings.
+- [ ] Record the actual Neon plan and restore-history window.
+- [ ] Create a synthetic test record and confirm point-in-time branch creation/recovery.
+- [ ] Validate migrations, foreign keys, idempotency and outbox behavior on the recovery branch.
+- [ ] Verify application rollback against a known-good FYNX 2.0 test deployment.
+- [ ] Verify object-store recovery only after provider selection and with a synthetic object in an approved isolated bucket.
+- [ ] Verify worker restart and idempotent replay without duplicate side effects.
+- [ ] Measure actual recovery time and data loss; obtain Owner approval for RTO/RPO.
+- [ ] Record exact evidence, failures and corrective actions.
+
+## 10. Current operational readiness status
+
+| Gate | Status |
+|---|---|
+| Runbook document | DOCUMENTED |
+| Railway FYNX 2.0 service mapping | NOT VERIFIED |
+| Railway application rollback drill | NOT RUN |
+| Neon project/branch mapping for FYNX 2.0 | NOT VERIFIED |
+| Neon restore-history/plan configuration | NOT VERIFIED |
+| Neon point-in-time recovery drill | NOT RUN |
+| RPO/RTO | NOT APPROVED |
+| Active media provider and bucket | OWNER VERIFICATION REQUIRED |
+| Media object backup/restore | NOT IMPLEMENTED / NOT VERIFIED |
+| FCM service-account/device-token lifecycle | DISABLED / NOT VERIFIED |
+| Worker/outbox recovery drill | NOT RUN |
+| Incident contacts and escalation ownership | NOT COMPLETE |
+| Monitoring/alerting and measured SLOs | PARTIAL / NOT VERIFIED |
+
+**This runbook is documentation, not evidence that backups exist, that a restore succeeds, that an RPO/RTO is met, or that FYNX 2.0 is production-ready.** Phase 2 operational acceptance remains partial until the external mappings are confirmed and isolated recovery drills are completed.
+
+## 11. References
+
+- Railway — [Deployment rollback and redeploy actions](https://docs.railway.com/deployments/deployment-actions)
+- Neon — [Storage, branching and restore overview](https://neon.com/storage)
+- Neon — [Branching workflows](https://neon.com/branching)
+- Cloudflare — [R2 object lifecycle rules](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
+- Cloudflare — [R2 lifecycle API replacement behavior](https://developers.cloudflare.com/api/r2/buckets/lifecycle/methods/replace/)
