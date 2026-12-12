@@ -3,7 +3,7 @@ import {Readable} from 'node:stream';
 import {MediaService} from '../../src/modules/media/media.service';
 import {MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC} from '../../src/platform/events/platform-events';
 import type {OutboxRecord} from '../../src/platform/outbox/outbox.service';
-import type {MediaContentInspector} from '../../src/modules/media/media-content-inspector';
+import type {MediaContentInspectionInput,MediaContentInspectionResult,MediaContentInspector} from '../../src/modules/media/media-content-inspector';
 import type {MediaStorageProvider} from '../../src/modules/media/media-storage.provider';
 const OWNER='00000000-0000-4000-8000-000000000001';
 const input={purpose:'feed_post',contentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)};
@@ -16,8 +16,28 @@ const fake:MediaStorageProvider={
  deleteObject:async()=>undefined,
 };
 const fakeInspector:MediaContentInspector={
- inspect:jest.fn(async()=>({decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)})),
+ inspect:jest.fn(async(_input:MediaContentInspectionInput):Promise<MediaContentInspectionResult>=>({decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)})),
 };
+
+function inspectionEvent(assetId:string):OutboxRecord {
+ return {
+  id:'00000000-0000-4000-8000-000000000088',
+  topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,
+  payload:{assetId},
+  headers:{},
+  idempotencyKey:'media-inspection:'+assetId+':v1',
+  status:'pending',
+  attempts:0,
+  availableAt:new Date(),
+  lockedBy:null,
+  lockedAt:null,
+  leaseToken:null,
+  lastError:null,
+  createdAt:new Date(),
+  deliveredAt:null,
+ };
+}
+
 function make(storage:MediaStorageProvider|null,inspector:MediaContentInspector|null=fakeInspector){
  const txQuery=jest.fn(async(_sql:string,_values?:unknown[])=>({rows:[],rowCount:1}));
  const query=jest.fn(async(_sql:string,_values?:unknown[])=>({rows:[],rowCount:0}));
@@ -204,7 +224,7 @@ describe('MediaService provider and lifecycle gates',()=>{
    .mockResolvedValueOnce({rows:[{id:assetId,owner_user_id:OWNER,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:1000,checksum_sha256:'a'.repeat(64),status:'uploaded',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never)
    .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never)
    .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
-  const event={id:'00000000-0000-4000-8000-000000000088',topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,payload:{assetId}} as OutboxRecord;
+  const event=inspectionEvent(assetId);
   await expect(fixture.service.consumeInspectionEvent(event)).resolves.toBeUndefined();
   expect(fixture.withTransaction).toHaveBeenCalledTimes(3);
   expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('status=$2');
@@ -234,9 +254,10 @@ describe('MediaService provider and lifecycle gates',()=>{
   expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
  });
  it('leaves a failed inspection retryable in processing and completes on redelivery',async()=>{
-  const inspect=jest.fn()
-   .mockRejectedValueOnce(new Error('scanner temporarily unavailable'))
-   .mockResolvedValueOnce({decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)});
+  const inspect=jest.fn(async(_input:MediaContentInspectionInput):Promise<MediaContentInspectionResult>=>({
+   decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64),
+  }));
+  inspect.mockRejectedValueOnce(new Error('scanner temporarily unavailable'));
   const inspector:MediaContentInspector={inspect};
   const fixture=make(fake,inspector);
   const assetId='00000000-0000-4000-8000-000000000099';
