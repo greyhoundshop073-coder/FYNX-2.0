@@ -66,7 +66,7 @@ A documentation-only follow-up commit is being validated separately; no local bu
 1. Distributed traces and trace-context propagation across API and worker boundaries.
 2. Actionable alerts routed through an already-approved operational channel.
 3. Workload observation and measured SLO candidates; do not invent latency or availability targets.
-4. Backup and restore procedure, scheduled backup verification, restore drill and data-integrity evidence.
+4. Scheduled backup verification, Neon point-in-time recovery, object-store recovery, RPO/RTO and production restore evidence. A CI-only synthetic PostgreSQL logical dump/restore mechanics check is being added separately and does not close these live recovery gates.
 5. Incident runbook, rollback procedure and recovery evidence.
 6. Production-safe retention, access control and redaction review for any future centralized telemetry provider.
 
@@ -104,3 +104,9 @@ This PR is restacked on P2-005 PR #44, which itself is based on the current P2-0
 ## Operations runbook — 2026-12-12
 
 A Phase 2 operations, backup/restore and incident-response runbook is added in draft PR branch `project-lead/p2-006-operations-runbook`. It documents the safe Railway rollback boundary, Neon branch-first recovery, object-store recovery prerequisites, outbox/worker recovery, incident containment and a recovery-drill checklist. Status is DOCUMENTED / NOT VERIFIED: no restore drill, incident drill, backup schedule, RPO/RTO or object-store recovery has been proven. The old FYNX Railway production service remains explicitly excluded. See `FYNX_PHASE2_OPERATIONS_RUNBOOK.md`.
+
+## 8. Synthetic PostgreSQL backup/restore mechanics — 2026-12-12
+
+A CI-only script, `scripts/verify-postgres-backup-restore.sh`, is added to the existing backend validation job. It uses the job's disposable PostgreSQL 17 service and a matching PostgreSQL client container, creates two temporary databases, writes only fixed synthetic rows, creates a custom-format logical dump, restores into a second database, and verifies row values, an index and a CHECK constraint. The script requires an explicit synthetic-test flag, refuses non-loopback hosts, and removes both temporary databases and the dump file on exit.
+
+Exact-head workflow evidence is pending. Even after the CI job passes, this proves only logical dump/restore mechanics on an ephemeral database. It does not verify Neon Instant Restore, a production backup schedule, actual FYNX 2.0 branch mapping, media object recovery, incident response, or approved RPO/RTO. P2-006 remains PARTIAL.

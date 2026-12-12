@@ -339,6 +339,15 @@ jobs:
           npm run build
           npm test
 
+      - name: Verify synthetic PostgreSQL backup and restore
+        run: bash scripts/verify-postgres-backup-restore.sh
+        env:
+          FYNX_P2_006_SYNTHETIC_RESTORE: "1"
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: fynx
+          PGPASSWORD: fynx
+          POSTGRES_CLIENT_IMAGE: postgres:17
       - name: Install, typecheck and test the client shell
         working-directory: platform/apps/mobile
         run: |

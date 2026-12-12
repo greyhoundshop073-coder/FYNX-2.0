@@ -256,3 +256,7 @@ The existing Neon `fynx-testing` branch has enabled object storage and a private
 ### P2-006 operational runbook — 2026-12-12
 
 Draft PR branch `project-lead/p2-006-operations-runbook` adds a Phase 2 operations/backup/restore/incident-response runbook. It documents Railway rollback, Neon branch-first recovery, media object-store recovery prerequisites, outbox/worker recovery and an isolated drill checklist. This is documentation only: no backup schedule, Neon restore window, RPO/RTO, object-store restore or incident drill is verified. FYNX 2.0 Railway service/Neon branch mapping and active media provider remain external verification gates. The older FYNX production service is explicitly excluded.
+
+### P2-006 synthetic PostgreSQL backup/restore mechanics — 2026-12-12
+
+Added `scripts/verify-postgres-backup-restore.sh` to the existing disposable PostgreSQL 17 CI job. The script uses an explicit synthetic-test flag and loopback-only host guard, creates separate temporary source/restore databases, dumps only fixed synthetic rows, restores them with `pg_restore`, verifies the restored rows/index/CHECK constraint and cleans up on exit. Exact-head CI is pending. This is a mechanics test only; Neon point-in-time recovery, scheduled backups, object-store recovery, RPO/RTO and incident drills remain NOT VERIFIED. P2-006 remains PARTIAL.

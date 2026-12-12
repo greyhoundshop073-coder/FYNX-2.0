@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Core Platform Foundation  
 **Tasks:** P2-000 / P2-006 / P2-008  
-**Status:** DOCUMENTED — NOT VERIFIED BY A RESTORE OR INCIDENT DRILL  
+**Status:** DOCUMENTED + SYNTHETIC CI RESTORE CHECK ADDED — NOT VERIFIED BY A LIVE NEON RESTORE OR INCIDENT DRILL  
 **Owner:** Project Owner approves recovery, production cutover, RPO/RTO and incident communications. Project Lead maintains the technical procedure and evidence.
 
 ## 1. Scope and hard safety boundary
@@ -135,7 +135,7 @@ These classifications are operational labels, not a customer-facing SLA.
 A Phase 2 recovery drill is **NOT RUN**. The following checklist must be completed in an isolated environment with synthetic data after service/branch mapping and Owner approval.
 
 - [ ] Verify FYNX 2.0 Railway isolated service and Neon branch mapping without exposing connection strings.
-- [ ] Record the actual Neon plan and restore-history window.
+- [ ] Confirm the exact-head CI synthetic PostgreSQL dump/restore mechanics check passes (this does not replace Neon recovery).\n- [ ] Record the actual Neon plan and restore-history window.
 - [ ] Create a synthetic test record and confirm point-in-time branch creation/recovery.
 - [ ] Validate migrations, foreign keys, idempotency and outbox behavior on the recovery branch.
 - [ ] Verify application rollback against a known-good FYNX 2.0 test deployment.
@@ -153,7 +153,7 @@ A Phase 2 recovery drill is **NOT RUN**. The following checklist must be complet
 | Railway application rollback drill | NOT RUN |
 | Neon project/branch mapping for FYNX 2.0 | NOT VERIFIED |
 | Neon restore-history/plan configuration | NOT VERIFIED |
-| Neon point-in-time recovery drill | NOT RUN |
+| Synthetic PostgreSQL logical dump/restore mechanics (CI) | PENDING exact-head workflow |\n| Neon point-in-time recovery drill | NOT RUN |
 | RPO/RTO | NOT APPROVED |
 | Active media provider and bucket | OWNER VERIFICATION REQUIRED |
 | Media object backup/restore | NOT IMPLEMENTED / NOT VERIFIED |
@@ -171,3 +171,9 @@ A Phase 2 recovery drill is **NOT RUN**. The following checklist must be complet
 - Neon — [Branching workflows](https://neon.com/branching)
 - Cloudflare — [R2 object lifecycle rules](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
 - Cloudflare — [R2 lifecycle API replacement behavior](https://developers.cloudflare.com/api/r2/buckets/lifecycle/methods/replace/)
+
+### CI-only synthetic PostgreSQL backup/restore mechanics
+
+The workflow now runs `scripts/verify-postgres-backup-restore.sh` against its disposable PostgreSQL 17 service. The script refuses to run unless the explicit synthetic-test flag is set and the target host is loopback. It creates two temporary databases, inserts two fixed synthetic markers plus an index and CHECK constraint, creates a custom-format `pg_dump`, restores it into a second database with `pg_restore`, verifies the restored rows/markers/index/constraint, and drops both temporary databases on exit.
+
+This is a **logical dump/restore mechanics test only**. It does not prove a scheduled backup exists, a Neon point-in-time branch restore works, the actual FYNX 2.0 database mapping is correct, media object bytes are recoverable, or any RPO/RTO is met. Those remain NOT VERIFIED and require separate Owner-approved isolated drills.
