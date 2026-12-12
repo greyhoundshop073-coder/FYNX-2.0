@@ -18,6 +18,15 @@ export function classifyLicense(license, policy) {
   return { status: 'blocked', reason: 'License is not in the approved or review-required policy.' };
 }
 
+function dependencyFlags(metadata) {
+  return {
+    dev: metadata.dev === true,
+    optional: metadata.optional === true,
+    devOptional: metadata.devOptional === true,
+    inBundle: metadata.inBundle === true,
+  };
+}
+
 export function auditLockfile(lock, lockfilePath, policy, rootDir) {
   const packages = Object.entries(lock.packages ?? {}).filter(([packagePath]) => packagePath !== '');
   const allowed = [];
@@ -27,6 +36,7 @@ export function auditLockfile(lock, lockfilePath, policy, rootDir) {
   for (const [packagePath, metadata] of packages) {
     const name = typeof metadata.name === 'string' ? metadata.name : packageNameFromLockPath(packagePath);
     const version = typeof metadata.version === 'string' ? metadata.version : 'unknown';
+    const flags = dependencyFlags(metadata);
 
     if (metadata.link === true) {
       const targetPath = typeof metadata.resolved === 'string' ? metadata.resolved : '';
@@ -36,9 +46,9 @@ export function auditLockfile(lock, lockfilePath, policy, rootDir) {
       );
       const targetDirectory = targetPath === '' ? null : resolve(dirname(resolve(rootDir, lockfilePath)), targetPath);
       if (internalTarget === undefined || targetDirectory !== dirname(resolve(rootDir, internalTarget.manifest))) {
-        blocked.push({ lockfile: lockfilePath, name, version, license: null, reason: 'Workspace link does not resolve to an approved private first-party package.' });
+        blocked.push({ lockfile: lockfilePath, name, version, license: null, dependencyFlags: flags, reason: 'Workspace link does not resolve to an approved private first-party package.' });
       } else {
-        allowed.push({ lockfile: lockfilePath, name: internalTarget.name, version: internalTarget.version, license: internalTarget.license, internal: true, workspaceLink: true, reason: internalTarget.reason });
+        allowed.push({ lockfile: lockfilePath, name: internalTarget.name, version: internalTarget.version, license: internalTarget.license, dependencyFlags: flags, internal: true, workspaceLink: true, reason: internalTarget.reason });
       }
       continue;
     }
@@ -55,49 +65,49 @@ export function auditLockfile(lock, lockfilePath, policy, rootDir) {
         entry.name === name && entry.version === version && entry.license === license,
       );
       if (internal === undefined) {
-        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'UNLICENSED is permitted only for an explicitly private first-party package.' });
+        blocked.push({ lockfile: lockfilePath, name, version, license, dependencyFlags: flags, reason: 'UNLICENSED is permitted only for an explicitly private first-party package.' });
         continue;
       }
       const manifestPath = resolve(rootDir, internal.manifest);
       const packageDirectory = resolve(dirname(resolve(rootDir, lockfilePath)), packagePath);
       if (packageDirectory !== dirname(manifestPath)) {
-        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Workspace package path does not resolve to the approved first-party package directory.' });
+        blocked.push({ lockfile: lockfilePath, name, version, license, dependencyFlags: flags, reason: 'Workspace package path does not resolve to the approved first-party package directory.' });
         continue;
       }
       let manifest;
       try {
         manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
       } catch {
-        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Internal package manifest could not be read.' });
+        blocked.push({ lockfile: lockfilePath, name, version, license, dependencyFlags: flags, reason: 'Internal package manifest could not be read.' });
         continue;
       }
       if (manifest.name !== name || manifest.version !== internal.version || manifest.private !== true || manifest.license !== 'UNLICENSED') {
-        blocked.push({ lockfile: lockfilePath, name, version, license, reason: 'Internal package manifest does not confirm the private first-party exception.' });
+        blocked.push({ lockfile: lockfilePath, name, version, license, dependencyFlags: flags, reason: 'Internal package manifest does not confirm the private first-party exception.' });
         continue;
       }
-      allowed.push({ lockfile: lockfilePath, name, version: manifest.version, license, internal: true, reason: internal.reason });
+      allowed.push({ lockfile: lockfilePath, name, version: manifest.version, license, dependencyFlags: flags, internal: true, reason: internal.reason });
       continue;
     }
 
     if (license === null) {
-      blocked.push({ lockfile: lockfilePath, name, version, license: null, reason: 'License metadata is missing and no version-specific source override exists.' });
+      blocked.push({ lockfile: lockfilePath, name, version, license: null, dependencyFlags: flags, reason: 'License metadata is missing and no version-specific source override exists.' });
       continue;
     }
 
     const classification = classifyLicense(license, policy);
     if (classification.status === 'allowed') {
       allowed.push({
-        lockfile: lockfilePath, name, version, license,
+        lockfile: lockfilePath, name, version, license, dependencyFlags: flags,
         ...(override === null ? {} : { metadataOverride: override }),
       });
     } else if (classification.status === 'review') {
       review.push({
-        lockfile: lockfilePath, name, version, license,
+        lockfile: lockfilePath, name, version, license, dependencyFlags: flags,
         reason: classification.reason,
         ...(override === null ? {} : { metadataOverride: override }),
       });
     } else {
-      blocked.push({ lockfile: lockfilePath, name, version, license, reason: classification.reason });
+      blocked.push({ lockfile: lockfilePath, name, version, license, dependencyFlags: flags, reason: classification.reason });
     }
   }
 

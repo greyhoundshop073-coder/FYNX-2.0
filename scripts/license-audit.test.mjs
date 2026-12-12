@@ -65,3 +65,36 @@ test('derives scoped and nested package names from lockfile paths', () => {
   assert.equal(packageNameFromLockPath('node_modules/@scope/name'), '@scope/name');
   assert.equal(packageNameFromLockPath('node_modules/a/node_modules/@scope/name'), '@scope/name');
 });
+
+test('preserves npm lockfile dev and optional flags for license review', () => {
+  const report = auditLockfile({
+    packages: {
+      '': {},
+      'node_modules/review-package': {
+        version: '1.0.0',
+        license: 'MPL-2.0',
+        dev: true,
+        optional: true,
+        devOptional: false,
+        inBundle: true,
+      },
+      'node_modules/required-package': {
+        version: '2.0.0',
+        license: 'MIT',
+      },
+    },
+  }, 'test/package-lock.json', policy, '/tmp');
+
+  assert.deepEqual(report.reviewRequired[0]?.dependencyFlags, {
+    dev: true,
+    optional: true,
+    devOptional: false,
+    inBundle: true,
+  });
+  assert.deepEqual(report.allowed[0]?.dependencyFlags, {
+    dev: false,
+    optional: false,
+    devOptional: false,
+    inBundle: false,
+  });
+});

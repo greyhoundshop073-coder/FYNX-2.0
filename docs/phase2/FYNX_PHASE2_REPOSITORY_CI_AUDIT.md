@@ -252,3 +252,26 @@ Build-provenance attestations signed through Sigstore/Rekor:
 The supply-chain report contains 1,099 package entries: 1,084 policy-allowed, 15 review-required, zero blocked. Review-required entries are `caniuse-lite@1.0.30001832` (CC-BY-4.0, backend and mobile), `lightningcss@1.33.0` plus 11 optional platform packages (MPL-2.0, mobile), and `node-forge@1.4.4` (BSD-3-Clause OR GPL-2.0, mobile). These remain owner/legal review items, not automated failures or approvals.
 
 **Still open:** Gradle/CocoaPods native dependency vulnerability/license scanning; GitHub server-side secret-scanning/push-protection and branch-protection configuration; CODEOWNERS independent reviewer enforcement; physical OPPO A5 and iOS hardware validation. The exact-head workflow pass does not close those external gates or constitute independent security certification.
+
+## 12. License review dependency paths and install flags — 2026-12-12
+
+A fresh parse of both committed npm lockfiles confirmed the exact 15 review-required entries and their dependency paths. The audit script now preserves the npm lockfile's `dev`, `optional`, `devOptional` and `inBundle` flags in every allowed/review/blocked report item, so legal review does not have to infer scope from package names. A regression test covers both true and default-false flags.
+
+| Lockfile | Package(s) | License | Lockfile flags | Dependency path |
+|---|---|---|---|---|
+| `platform/apps/backend/package-lock.json` | `caniuse-lite@1.0.30001832` | CC-BY-4.0 | `dev=true`, `optional=false` | `browserslist@4.29.6` |
+| `platform/apps/mobile/package-lock.json` | `caniuse-lite@1.0.30001832` | CC-BY-4.0 | `dev=false`, `optional=false` | `browserslist@4.29.6` |
+| `platform/apps/mobile/package-lock.json` | `lightningcss@1.33.0` | MPL-2.0 | `dev=false`, `optional=false` | `@expo/metro-config@58.0.26` (also a Vite peer dependency) |
+| `platform/apps/mobile/package-lock.json` | `lightningcss-android-arm64`, `lightningcss-darwin-arm64`, `lightningcss-darwin-x64`, `lightningcss-freebsd-x64`, `lightningcss-linux-arm-gnueabihf`, `lightningcss-linux-arm64-gnu`, `lightningcss-linux-arm64-musl`, `lightningcss-linux-x64-gnu`, `lightningcss-linux-x64-musl`, `lightningcss-win32-arm64-msvc`, `lightningcss-win32-x64-msvc` — all `1.33.0` | MPL-2.0 | `dev=false`, `optional=true` for all 11 platform packages | Optional dependencies of `lightningcss@1.33.0` |
+| `platform/apps/mobile/package-lock.json` | `node-forge@1.4.4` | `(BSD-3-Clause OR GPL-2.0)` | `dev=false`, `optional=false` | `@expo/code-signing-certificates@0.0.7` and `@expo/cli@58.1.24` |
+
+**Important interpretation:** npm's `dev`/`optional` fields describe lockfile dependency-install metadata; they do not prove that a package is embedded in the shipped Android APK or iOS application. The mobile lockfile marks several build-chain packages as `dev=false`, so do not casually describe all 14 mobile entries as dev-only. Conversely, lockfile presence does not prove that package code is included in the native binary. A separate artifact-content/SBOM review is required before making distribution-scope claims.
+
+### Owner/legal disposition still required
+
+1. **CC-BY-4.0 (`caniuse-lite`):** confirm the required attribution notice and where it must appear in FYNX distribution materials.
+2. **MPL-2.0 (`lightningcss` and 11 platform packages):** confirm whether any covered source files are modified or included in distributed artifacts, and satisfy applicable license/source-notice obligations. The 11 platform packages are optional lockfile entries; that flag alone is not a legal exemption.
+3. **Dual-license `node-forge`:** select and record one permitted license path (`BSD-3-Clause` or `GPL-2.0`) with counsel/Owner approval. Do not silently select BSD-3-Clause in automation.
+4. Confirm the final Android/iOS third-party notices contain the notices and license texts required by the selected distribution scope.
+
+No dependency was removed, upgraded, reclassified as allowed, or added to the policy allowlist by this review. The report remains 1,099 packages / 1,084 allowed / 15 review-required / 0 blocked; the 15 items remain open pending Owner/legal disposition.
