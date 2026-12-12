@@ -27,7 +27,6 @@ export class IdentityController {
     return { user: request.identity };
   }
 
-  @UseGuards(SessionAuthGuard)
   @Header('Cache-Control', 'no-store')
   @Post('logout')
   async logout(@Req() request: AuthenticatedRequest) {
