@@ -248,7 +248,7 @@ describe('MediaService provider and lifecycle gates',()=>{
    .mockResolvedValueOnce({rows:[{id:assetId,owner_user_id:OWNER,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:1000,checksum_sha256:'a'.repeat(64),status:'uploaded',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never)
    .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never)
    .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
-  const event={id:'00000000-0000-4000-8000-000000000088',topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,payload:{assetId}} as OutboxRecord;
+  const event=inspectionEvent(assetId);
   await fixture.service.consumeInspectionEvent(event);
   expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing','rejected']);
   expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
@@ -262,7 +262,7 @@ describe('MediaService provider and lifecycle gates',()=>{
   const fixture=make(fake,inspector);
   const assetId='00000000-0000-4000-8000-000000000099';
   const uploaded={id:assetId,owner_user_id:OWNER,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:1000,checksum_sha256:'a'.repeat(64),status:'uploaded',upload_expires_at:new Date(Date.now()+60_000).toISOString()};
-  const event={id:'00000000-0000-4000-8000-000000000088',topic:MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,payload:{assetId}} as OutboxRecord;
+  const event=inspectionEvent(assetId);
   fixture.txQuery
    .mockResolvedValueOnce({rows:[uploaded],rowCount:1} as never)
    .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
