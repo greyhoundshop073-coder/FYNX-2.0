@@ -661,3 +661,26 @@ describe('internal metrics safety', () => {
     await request(http).get('/api/v1/internal/metrics').expect(404);
   });
 });
+
+
+describe('API security defaults', () => {
+  it('applies security headers and exact-origin CORS to preflight requests', async () => {
+    const allowed = await request(http)
+      .options('/api/v1/identity/login')
+      .set('Origin', 'http://localhost:8081')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'authorization,content-type')
+      .expect(204);
+    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:8081');
+    expect(allowed.headers['cache-control']).toBe('no-store');
+    expect(allowed.headers['x-content-type-options']).toBe('nosniff');
+    expect(allowed.headers['x-frame-options']).toBe('DENY');
+
+    const denied = await request(http)
+      .options('/api/v1/identity/login')
+      .set('Origin', 'https://untrusted.example')
+      .set('Access-Control-Request-Method', 'POST')
+      .expect(204);
+    expect(denied.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});
