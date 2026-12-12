@@ -82,7 +82,8 @@ describe('default-off feature flags', () => {
 
 describe('notification provider boundary', () => {
   it('returns explicit disabled status instead of claiming push delivery', async () => {
-    const service = new NotificationsService(new DisabledNotificationProvider());
+    const provider = new DisabledNotificationProvider();
+    const service = new NotificationsService(provider);
     const message: NotificationMessage = {
       notificationId: 'notification-1',
       userId: 'user-1',
@@ -91,6 +92,7 @@ describe('notification provider boundary', () => {
       body: 'A new sign-in was detected.',
       idempotencyKey: 'notify-user-1-security-1',
     };
+    expect(service.isPushConfigured()).toBe(false);
     await expect(service.dispatch(message)).resolves.toEqual({
       status: 'disabled',
       reason: 'provider_not_configured',

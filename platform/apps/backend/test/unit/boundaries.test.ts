@@ -153,6 +153,17 @@ describe('table ownership', () => {
     ]);
   });
 
+  it('assigns notification preference, quiet-hours and consent tables to notifications', () => {
+    expect(isKnownTable('notification_preferences')).toBe(true);
+    expect(findTableAccessViolations('notifications', [
+      'INSERT INTO notification_preferences (user_id, category) VALUES ($1, $2)',
+      'SELECT * FROM notification_quiet_hours',
+      'INSERT INTO notification_push_consent_events (user_id, action) VALUES ($1, $2)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', ['SELECT * FROM notification_preferences']))
+      .toEqual([{ module: 'marketplace', table: 'notification_preferences', owner: 'notifications' }]);
+  });
+
   it('ignores unknown tables that no module has claimed yet', () => {
     expect(isKnownTable('fynx_wallets')).toBe(false);
     expect(findTableAccessViolations('marketplace', ['SELECT * FROM fynx_wallets'])).toEqual([]);

@@ -4,6 +4,7 @@ export const TABLE_OWNERSHIP: Readonly<Record<string, readonly string[]>> = Obje
   platform: PLATFORM_OWNED_TABLES,
   identity: ['identity_users','identity_sessions','identity_audit_events','identity_login_attempts'],
   media: ['media_assets'],
+  notifications: ['notification_preferences','notification_quiet_hours','notification_push_consent_events'],
 });
 const ALL_OWNED_TABLES: ReadonlySet<string> = new Set(Object.values(TABLE_OWNERSHIP).flat());
 export function tablesReferencedIn(sql: string): string[] {
