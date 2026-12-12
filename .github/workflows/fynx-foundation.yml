@@ -1,7 +1,7 @@
 name: FYNX foundation checks
 # Names the phase and tasks actually being verified. It used to advertise a
 # Phase 1 task set that is already closed, which made every run ambiguous.
-run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name }} @ ${{ github.sha }}
+run-name: FYNX PHASE 2 | P2-006 OBSERVABILITY FOUNDATION | ${{ github.ref_name }} @ ${{ github.sha }}
 
 on:
   push:

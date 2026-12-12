@@ -123,7 +123,7 @@ Format: `AREA-NNN`, where `AREA` is a fixed prefix and `NNN` is a three-digit nu
 | `BUS` | Seller Centre, business profiles, staff | Business (BIZ-*) |
 | `CRT` | Create sheet, composer, camera, drafts, listing flow | Create (CRT-*) |
 | `MSG` | Inbox, conversation, conversation details | Messaging (MSG-*) |
-| `ME` | Profile, settings, privacy, wallet, saved, AI history | Identity + Wallet + AI |
+| `ME` | Profile, settings, privacy, saved, AI history; Wallet route family is gated and hidden in R1 | Identity + AI; Wallet (GATED) |
 | `GLO` | Global overlays and shared surfaces (search, AI, notifications, share) | Platform |
 | `ADM` | Admin shell | Administration (ADM-*) |
 | `SHR` | Public/unauthenticated web surfaces (shared links landing) | Platform |
@@ -200,7 +200,7 @@ because the URL must be shareable/restorable; internally it is `HOME-001` with `
 | `MKT-012` | `/checkout` | Checkout | `MKT-011` | verified | — | MKT-007 |
 | `MKT-013` | `/checkout/complete/{orderId}` | Confirmation | `MKT-012` | auth | — | MKT-008 |
 | `MKT-014` | `/orders` | Buyer orders | `ME-001` | auth | — | MKT-008, MKT-014 |
-| `MKT-015` | `/orders/{orderId}` | Order detail / tracking | `MKT-014` | auth | buyer | MKT-008, MKT-013, MKT-014, WAL-005 |
+| `MKT-015` | `/orders/{orderId}` | Order detail / tracking | `MKT-014` | auth | buyer | MKT-008, MKT-013, MKT-014 |
 | `MKT-016` | `/orders/{orderId}/dispute` | Dispute / return | `MKT-015` | auth | buyer | MKT-012 |
 
 **Note on `MKT-014`:** buyer orders sit under the Me tab, not under Marketplace. An order is the buyer's
@@ -258,12 +258,12 @@ as `MSG-002` when one already exists — the product context is an attribute of 
 | `ME-006` | `/me/businesses` | My businesses | `ME-001` | auth | — | BIZ-001 |
 | `ME-007` | `/me/businesses/{businessId}/staff` | Staff and capabilities | `ME-006` | auth | owner | BIZ-001 |
 | `ME-008` | `/me/switch` | Switch identity (personal ↔ business) | overlay | auth | — | ID-004, BIZ-002 |
-| `ME-009` | `/me/wallet` | Wallet | `ME-001` | verified | — | WAL-001 |
-| `ME-010` | `/me/wallet/ledger` | Ledger / transactions | `ME-009` | verified | — | WAL-001, WAL-004 |
-| `ME-011` | `/me/wallet/receipt/{entryId}` | Receipt | `ME-010` | verified | owner | WAL-004 |
-| `ME-012` | `/me/wallet/fund` | Fund wallet | `ME-009` | verified | — | WAL-002 |
-| `ME-013` | `/me/wallet/withdraw` | Withdraw | `ME-009` | verified | — | WAL-003 |
-| `ME-014` | `/me/wallet/transfer` | Transfer | `ME-009` | verified | — | WAL-006 |
+| `ME-009` | `/me/wallet` | Wallet (planned, GATED; hidden in R1) | `ME-001` | GATED | — | WAL-001, WAL-004 |
+| `ME-010` | `/me/wallet/ledger` | Wallet ledger (GATED; hidden in R1) | `ME-009` | GATED | — | WAL-001, WAL-004, WAL-006 |
+| `ME-011` | `/me/wallet/receipt/{entryId}` | Wallet receipt (GATED; hidden in R1) | `ME-010` | GATED | owner | WAL-001, WAL-004, WAL-006 |
+| `ME-012` | `/me/wallet/fund` | Fund wallet | `ME-009` | GATED | — | WAL-003, WAL-005 |
+| `ME-013` | `/me/wallet/withdraw` | Withdraw | `ME-009` | GATED | — | WAL-003, WAL-005 |
+| `ME-014` | `/me/wallet/transfer` | Transfer | `ME-009` | GATED | — | WAL-002, WAL-005 |
 | `ME-015` | `/me/ai` | AI conversation history | `ME-001` | auth | — | AI-005 |
 | `ME-016` | `/me/ai/{conversationId}` | AI conversation | `ME-015` | auth | owner | AI-001 |
 | `ME-017` | `/me/settings` | Settings root | `ME-001` | auth | — | ID-004 |
@@ -292,8 +292,8 @@ Me hub historically offered a shop entry; the destination is canonical in one pl
 | `BUS-002` | `/seller/listings` | Listings | `BUS-001` | auth | seller | MKT-009 |
 | `BUS-003` | `/seller/listings/{listingId}` | Listing detail | `BUS-002` | auth | seller | MKT-009 |
 | `BUS-004` | `/seller/inventory` | Inventory | `BUS-001` | auth | seller | MKT-009 |
-| `BUS-005` | `/seller/orders` | Seller orders | `BUS-001` | auth | seller | MKT-008, MKT-009, WAL-006 |
-| `BUS-006` | `/seller/orders/{orderId}` | Seller order detail | `BUS-005` | auth | seller | MKT-008, MKT-009, WAL-006 |
+| `BUS-005` | `/seller/orders` | Seller orders | `BUS-001` | auth | seller | MKT-008, MKT-009 |
+| `BUS-006` | `/seller/orders/{orderId}` | Seller order detail | `BUS-005` | auth | seller | MKT-008, MKT-009 |
 | `BUS-007` | `/seller/messages` | Buyer messages | `BUS-001` | auth | seller | MKT-006 |
 | `BUS-008` | `/seller/reviews` | Reviews | `BUS-001` | auth | seller | MKT-015 |
 | `BUS-009` | `/seller/promotions` | Promotions | `BUS-001` | auth | seller | MKT-011 |
@@ -353,7 +353,7 @@ user hitting `SHR-002` is redirected to `MKT-003` preserving the same id.
 | `ADM-005` | `/admin/listings` | Listing moderation | `listing.moderate` | ADM-002, CMP-007, SAF-001 |
 | `ADM-006` | `/admin/cases` | Moderation cases | `case.view` | SAF-001, SAF-002 |
 | `ADM-007` | `/admin/cases/{id}` | Case detail | `case.view` | SAF-002 |
-| `ADM-008` | `/admin/orders` | Orders (read-only financial view) | `order.view` | MKT-008, WAL-004 |
+| `ADM-008` | `/admin/orders` | Orders (read-only order-record view) | `order.view` | MKT-008 |
 | `ADM-009` | `/admin/disputes` | Disputes | `dispute.view` | MKT-012, MKT-013 |
 | `ADM-010` | `/admin/staff` | Staff, roles, grants | `staff.manage` | ADM-001, BIZ-001 |
 | `ADM-011` | `/admin/audit` | Audit log | `audit.view` | ADM-003, ADM-005, OBS-002 |
@@ -426,11 +426,12 @@ App shell
     ├── Edit profile (ME-003)
     ├── Businesses (ME-006)
     │   └── Staff (ME-007)
-    ├── Wallet (ME-009)
-    │   ├── Ledger (ME-010) ── Receipt (ME-011)
-    │   ├── Fund (ME-012, GATED)
-    │   ├── Withdraw (ME-013, GATED)
-    │   └── Transfer (ME-014, GATED)
+    ├── Wallet route family (ME-009..014, GATED — not in active R1 navigation)
+    │   ├── Wallet home (ME-009, hidden)
+    │   ├── Ledger (ME-010, hidden) ── Receipt (ME-011, hidden)
+    │   ├── Fund (ME-012, hidden)
+    │   ├── Withdraw (ME-013, hidden)
+    │   └── Transfer (ME-014, hidden)
     ├── AI history (ME-015) ── Conversation (ME-016)
     ├── Orders (MKT-014) ── Order detail (MKT-015)
     │                        └── Dispute (MKT-016, GATED)
@@ -457,7 +458,7 @@ App shell
 | Conversation | `MSG-002` / `MSG-007` | Inbox, profile, product, seller centre, notification, push |
 | Seller Centre | `BUS-001` | Marketplace header, Me hub (`ME-030` redirects) |
 | Policy text | `AUTH-009` | Every policy link in the product |
-| Wallet | `ME-009` | Me hub, notification, receipt |
+| Wallet (planned, GATED; no R1 entry) | `ME-009` | No R1 entry point; direct route is blocked |
 
 No route in the registry renders a second version of any concept in that table. Where two routes exist
 (`MKT-003` vs `SHR-002`), one is the authenticated canonical route and the other is a limited public landing
@@ -509,7 +510,7 @@ Transition types, and what they mean for the back stack:
 | `CRT-002` | Save draft | `CRT-005` | Replace |
 | `MSG-001` | Tap conversation | `MSG-002` | Push |
 | `MSG-002` | Tap product context | `MKT-003` | Push |
-| `ME-001` | Tap wallet | `ME-009` | Push |
+| `ME-001` | Wallet entry (not shown in R1) | `ME-009` | Blocked; no active navigation entry |
 | `ME-009` | Tap fund (gated) | `ME-012` | Push (or explanatory state) |
 | `ME-008` | Switched to business | Same route, business identity | Replace (identity change) |
 | `ME-018` | Sign out | `AUTH-001` | Reset |
@@ -705,10 +706,10 @@ prior route, the parent is `HOME-001` (§7.2).
 
 ### 10.4 Gate-closed routes
 
-Every GATED route (`MKT-011..013`, `MKT-016`, `ME-012..014`, `ME-029`, `BUS-005/006`, `ADM-019`, and the LATER
+Every GATED route (`MKT-011..013`, `MKT-016`, `ME-009..014`, `ME-029`, `BUS-005/006`, `ADM-019`, and the LATER
 `BUS-009/010/013`, `HOME-004/006/007`, `MSG-005`, `DISC-006` when disabled) must:
 
-- Resolve to an **explanatory state** if the capability flag is off, not a broken screen and not a blank one.
+- Resolve to an **explanatory state** if the capability flag is off, not a broken screen and not a blank one. Wallet routes ME-009..014 are the stricter DEC-046 exception: hide every R1 entry point; direct links return a generic unavailable response, not a Wallet-specific screen or zero-balance placeholder.
 - **Not render a disabled-looking control** that implies the feature exists but is temporarily unavailable. The
   honest presentation is "not available yet", with the reason where a user is entitled to it.
 - Be reachable only when the server capability flag permits it. The client flag is advisory; the server is
@@ -807,14 +808,13 @@ this is a blueprint, not an implementation.
    The nav map's status line is stale. This is recorded as governance gap **G-05** in `docs/phase1/README.md`
    and is **not** silently edited here, because that document is a canonical file whose ownership is not this
    task's. The Project Lead should either mark it superseded-by-P1-003 or update its status line.
-2. The nav map's screen tree lists `Wallet` and `AI history` under Me and `Seller Centre` under Marketplace —
-   both are preserved here. Its listing of a `requests` route and group messaging matches MSG-003/MSG-002, which
+2. The nav map's screen tree lists `Wallet` and `AI history` under Me and `Seller Centre` under Marketplace. Wallet is preserved only as a planned, GATED route family and is not in active R1 navigation under DEC-046. Its listing of a `requests` route and group messaging matches MSG-003/MSG-002, which
    P1-002 records as LATER for requests. No contradiction; the route exists and is gated by disposition.
 3. The nav map proposes `compare` inside Marketplace — preserved as `MKT-010`.
 
 No other canonical document is contradicted by this contract. Where P1-002 recorded a feature as LATER or GATED,
-the corresponding route exists in the registry **and** resolves to an explanatory state while its disposition
-holds. A route existing is not a claim that its feature is available.
+the corresponding route is recorded for traceability but resolves to a gate-closed state while its disposition
+holds. Wallet routes are hidden from R1 navigation. A route existing is not a claim that its feature is available.
 
 ---
 
@@ -843,12 +843,9 @@ holds. A route existing is not a claim that its feature is available.
 | Edge cases (§10) | DONE |
 | Route acceptance tests (§11) | DONE — 38 tests specified, **NOT RUN** (no implementation exists) |
 | Nav-map correction (§12) | RECORDED as G-05, not edited |
-| Implementation | **NOT STARTED** — Phase 2 is not authorized |
+| Implementation | **IN PROGRESS in Phase 2 under DEC-044** — see P2-002 evidence; full RT-case acceptance remains individually traceable and must not be inferred from previews |
 
-**Honest statement of what this is.** This is a navigation contract with no implementation behind it. Every
-acceptance test above is `NOT RUN` because there is no application to run it against. The value of the document
-is that Phase 2 engineers can build against it without inventing route structure, and P1-007 can trace every
-requirement to a named route.
+**Honest statement of what this is.** This document is the Phase 1 navigation contract. Phase 2 implementation is now authorized and a mobile shell exists, but navigation source, a browser preview or a successful build does not prove every route contract. The 38 RT cases remain NOT RUN in this route-registry baseline; Phase 2 must link each later executed case to its stable RT ID, exact source SHA, test run and evidence before changing its status. Use `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md` for the current carry-forward boundary.
 
 ---
 
@@ -880,7 +877,7 @@ The plan's acceptance requires navigation to stay usable at compact widths. Rule
 - ≥ 600 dp: navigation rail replaces the bottom bar; content max-width constrained so lists do not stretch.
 - Long translations (Hausa, Igbo, Yoruba) must be tested at 1.3× text scale; a tab label that wraps is a defect, not a compromise.
 
-**Verification status:** specified, **NOT RUN** — no rendered navigation exists (Phase 2 not authorised).
+**Verification status:** a 59-screen browser preview and configured journey assertions have later CI evidence recorded in P1-004-H. This is browser-preview evidence only, not compact-width native navigation acceptance. The 320–359dp, 360–599dp and ≥600dp layouts, system/predictive/gesture back, state restoration, native text scaling and Hausa/Igbo/Yoruba label behavior remain NOT RUN; P2-002 owns native verification.
 
 ## Appendix C — Route-level acceptance cases
 

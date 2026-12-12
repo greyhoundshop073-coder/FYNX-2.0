@@ -1,4 +1,5 @@
 import { Controller, Get, Headers, Res } from '@nestjs/common';
+import { PublicRoute } from '../../platform/http/public-route.decorator';
 import { timingSafeEqual } from 'node:crypto';
 import type { Response } from 'express';
 import { EnvService } from '../../platform/env';
@@ -6,6 +7,7 @@ import { DomainError } from '../../platform/errors/domain-error';
 import { HttpMetricsService } from '../../platform/observability/http-metrics.service';
 
 /** Internal scrape endpoint. It is disabled unless a strong bearer token is configured. */
+@PublicRoute()
 @Controller({ path: 'internal/metrics', version: '1' })
 export class MetricsController {
   constructor(

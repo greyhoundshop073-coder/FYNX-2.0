@@ -1,37 +1,257 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { Card } from '../components/Card';
 import { ConnectionCard } from '../components/ConnectionCard';
 import { Screen } from '../shell/Screen';
 import { useHealthCheck } from '../hooks/useHealthCheck';
+import { useIdentitySession } from '../hooks/useIdentitySession';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface MeScreenProps {
-  /** Optional override for tests and preview hosts; defaults to EXPO_PUBLIC_API_BASE_URL. */
   readonly apiBaseUrl?: string;
-  /** Disable the automatic round trip (tests render statically). */
   readonly autoCheckHealth?: boolean;
 }
 
-/**
- * Wallet is planned but its money movements are gated (DEC-020). The row states
- * the gate instead of offering an action that would fail. The connection card
- * shows the real backend round trip, including failures, so the shell never
- * implies a connection it has not verified.
- */
+type FormMode = 'sign-in' | 'create-account';
+
 export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps = {}) {
   const { colors } = useTheme();
+  const [mode, setMode] = useState<FormMode>('sign-in');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [formMessage, setFormMessage] = useState<string | null>(null);
+  const identity = useIdentitySession({ baseUrl: apiBaseUrl });
   const health = useHealthCheck({
     autoStart: autoCheckHealth,
     ...(apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl }),
   });
 
+  const submit = async (): Promise<void> => {
+    const normalizedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
+      setFormMessage('Enter a valid email address.');
+      return;
+    }
+    if (password.length < 12 || password.length > 128) {
+      setFormMessage('Your password must contain between 12 and 128 characters.');
+      return;
+    }
+    setFormMessage(null);
+    try {
+      if (mode === 'create-account') {
+        await identity.createAccount(normalizedEmail, password);
+      } else {
+        await identity.signIn(normalizedEmail, password);
+      }
+      setPassword('');
+    } catch (error) {
+      setFormMessage(
+        error instanceof Error
+          ? error.message
+          : 'FYNX could not complete sign-in. Please try again.',
+      );
+    }
+  };
+
+  const signedIn = identity.state.phase === 'signed-in';
+
   return (
     <Screen title="Me" subtitle="Your profile, account and settings">
-      <Card
-        title="Profile"
-        description="Sign in to see your profile, posts and saved items. No placeholder profile is shown."
-      />
+      {signedIn ? (
+        <View
+          style={[
+            styles.accountCard,
+            { backgroundColor: colors.surface, borderColor: colors.hairline },
+          ]}
+        >
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            style={[styles.cardTitle, { color: colors.textPrimary }]}
+          >
+            Your FYNX account
+          </Text>
+          <Text
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            style={[styles.accountEmail, { color: colors.textPrimary }]}
+          >
+            {identity.state.user.email}
+          </Text>
+          <Text
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            style={[styles.description, { color: colors.textSecondary }]}
+          >
+            Account type: {identity.state.user.role}
+          </Text>
+          {identity.state.message ? (
+            <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>
+              {identity.state.message}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: identity.busy }}
+            disabled={identity.busy}
+            onPress={() => { void identity.signOut(); }}
+            style={({ pressed }) => [
+              styles.secondaryAction,
+              {
+                borderColor: colors.hairline,
+                opacity: pressed || identity.busy ? 0.65 : 1,
+              },
+            ]}
+          >
+            <Text
+              maxFontSizeMultiplier={maxFontSizeMultiplier}
+              style={[styles.secondaryActionText, { color: colors.textPrimary }]}
+            >
+              {identity.busy ? 'Signing out…' : 'Sign out'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : identity.state.phase === 'unsupported' ? (
+        <Card
+          title="Sign in to FYNX"
+          description="Secure sign-in is available in the installed FYNX app. This browser preview does not store account tokens."
+        />
+      ) : (
+        <View
+          style={[
+            styles.accountCard,
+            { backgroundColor: colors.surface, borderColor: colors.hairline },
+          ]}
+        >
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            style={[styles.cardTitle, { color: colors.textPrimary }]}
+          >
+            {mode === 'sign-in' ? 'Welcome back' : 'Create your FYNX account'}
+          </Text>
+          <Text
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            style={[styles.description, { color: colors.textSecondary }]}
+          >
+            {mode === 'sign-in'
+              ? 'Sign in to access your profile and account.'
+              : 'Create your account with an email address and a password of at least 12 characters.'}
+          </Text>
+
+          {identity.state.phase === 'restoring' ? (
+            <Text style={[styles.message, { color: colors.textSecondary }]}>
+              Checking your saved sign-in…
+            </Text>
+          ) : null}
+
+          <TextInput
+            accessibilityLabel="Email address"
+            autoCapitalize="none"
+            autoComplete="email"
+            autoCorrect={false}
+            editable={!identity.busy}
+            keyboardType="email-address"
+            maxLength={254}
+            onChangeText={setEmail}
+            placeholder="Email address"
+            placeholderTextColor={colors.textSecondary}
+            returnKeyType="next"
+            style={[
+              styles.input,
+              {
+                borderColor: colors.hairline,
+                color: colors.textPrimary,
+                backgroundColor: colors.surfaceMuted,
+              },
+            ]}
+            textContentType="emailAddress"
+            value={email}
+          />
+          <TextInput
+            accessibilityLabel="Password"
+            autoCapitalize="none"
+            autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
+            editable={!identity.busy}
+            onChangeText={setPassword}
+            onSubmitEditing={() => { void submit(); }}
+            placeholder="Password (minimum 12 characters)"
+            placeholderTextColor={colors.textSecondary}
+            returnKeyType="go"
+            secureTextEntry
+            style={[
+              styles.input,
+              {
+                borderColor: colors.hairline,
+                color: colors.textPrimary,
+                backgroundColor: colors.surfaceMuted,
+              },
+            ]}
+            textContentType={mode === 'sign-in' ? 'password' : 'newPassword'}
+            value={password}
+          />
+
+          {identity.state.phase === 'signed-out' && identity.state.message ? (
+            <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>
+              {identity.state.message}
+            </Text>
+          ) : null}
+          {formMessage ? (
+            <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>
+              {formMessage}
+            </Text>
+          ) : null}
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: identity.busy || identity.state.phase === 'restoring' }}
+            disabled={identity.busy || identity.state.phase === 'restoring'}
+            onPress={() => { void submit(); }}
+            style={({ pressed }) => [
+              styles.primaryAction,
+              { backgroundColor: colors.accent, opacity: pressed || identity.busy ? 0.7 : 1 },
+            ]}
+          >
+            <Text
+              maxFontSizeMultiplier={maxFontSizeMultiplier}
+              style={[styles.primaryActionText, { color: colors.textOnAccent }]}
+            >
+              {identity.busy
+                ? 'Please wait…'
+                : mode === 'sign-in'
+                  ? 'Sign in'
+                  : 'Create account'}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            disabled={identity.busy}
+            onPress={() => {
+              setFormMessage(null);
+              setMode((current) =>
+                current === 'sign-in' ? 'create-account' : 'sign-in',
+              );
+            }}
+            style={styles.modeSwitch}
+          >
+            <Text
+              maxFontSizeMultiplier={maxFontSizeMultiplier}
+              style={[styles.modeSwitchText, { color: colors.textSecondary }]}
+            >
+              {mode === 'sign-in'
+                ? 'New to FYNX? Create an account'
+                : 'Already have an account? Sign in'}
+            </Text>
+          </Pressable>
+        </View>
+      )}
+
       <Card
         title="Wallet"
         description="Planned. Funding, withdrawal, custody, escrow and payouts require provider and legal approval, so no money movement is offered."
@@ -55,6 +275,75 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
 }
 
 const styles = StyleSheet.create({
+  accountCard: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    gap: space.sm,
+  },
+  cardTitle: {
+    fontSize: typography.headline.fontSize,
+    lineHeight: typography.headline.lineHeight,
+    fontWeight: typography.headline.weight,
+  },
+  accountEmail: {
+    fontSize: typography.body.fontSize,
+    lineHeight: typography.body.lineHeight,
+    fontWeight: '600',
+  },
+  description: {
+    fontSize: typography.body.fontSize,
+    lineHeight: typography.body.lineHeight,
+  },
+  input: {
+    minHeight: 52,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+    fontSize: typography.body.fontSize,
+  },
+  primaryAction: {
+    minHeight: 50,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.lg,
+    marginTop: space.xs,
+  },
+  primaryActionText: {
+    fontSize: typography.label.fontSize,
+    lineHeight: typography.label.lineHeight,
+    fontWeight: typography.label.weight,
+  },
+  secondaryAction: {
+    minHeight: 48,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.lg,
+    marginTop: space.xs,
+  },
+  secondaryActionText: {
+    fontSize: typography.label.fontSize,
+    lineHeight: typography.label.lineHeight,
+    fontWeight: typography.label.weight,
+  },
+  modeSwitch: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.sm,
+  },
+  modeSwitchText: {
+    fontSize: typography.label.fontSize,
+    lineHeight: typography.label.lineHeight,
+    textAlign: 'center',
+  },
+  message: {
+    fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
+  },
   footer: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: space.md,

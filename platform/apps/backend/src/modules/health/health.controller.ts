@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { DatabaseService } from '../../platform/database/database.service';
 import { EnvService } from '../../platform/env';
 import { DomainError } from '../../platform/errors/domain-error';
+import { PublicRoute } from '../../platform/http/public-route.decorator';
 
 export interface LivenessResponse {
   status: 'ok';
@@ -20,6 +21,7 @@ export interface ReadinessResponse {
   };
 }
 
+@PublicRoute()
 @Controller({ path: 'health', version: '1' })
 export class HealthController {
   constructor(

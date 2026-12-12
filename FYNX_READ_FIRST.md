@@ -41,15 +41,18 @@ Read these documents in full, from the current repository state:
 9. [Roadmap](docs/FYNX_ROADMAP.md)
 10. [UI, Navigation and Interaction Rules](docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md)
 
-Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. Do not assume the ten documents above replace task-specific reading.
+11. [Phase 0/1 Carry-forward Matrix — mandatory for Phase 2 work](docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md)
+
+Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. Do not assume the governing list replaces task-specific reading.
 
 ### Current approved-work boundary
 
-- DEC-025 authorizes an isolated Phase 0 technical proof of concept only, under the exact limits in `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`.
-- DEC-026 adopts the Professional Engineering Standard as the governing engineering baseline.
-- DEC-027 establishes this mandatory governing-document read gate.
-- Do not treat an experimental POC as production architecture approval.
-- Do not merge POC work into `main`, start production implementation, provision paid/cloud infrastructure, use production credentials or real customer data, or perform live financial operations without the required separate authorization.
+- DEC-025 authorized the isolated Phase 0 technical proof of concept only, under `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`. Phase 0 is now CLOSED under DEC-040; DEC-025 is historical POC authority, not current implementation authorization.
+- DEC-026 adopts the Professional Engineering Standard; DEC-027 establishes this mandatory document-read gate.
+- Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES under DEC-042–DEC-044.
+- Phase 2 — Core Platform Foundation is ACTIVE and Owner-authorized under DEC-044, subject to DEC-045 reuse-first controls and the current Phase 2 execution plan. Use the Phase 0/1 Carry-forward Matrix to preserve earlier requirements and limitations.
+- The Owner-approved starting baseline is Expo + React Native + TypeScript (DEC-041), NestJS 11.1.6 with the tested Express adapter and PostgreSQL (DEC-043), and existing infrastructure reuse (DEC-045). Approval of the baseline does not claim all POC or production acceptance tests passed.
+- Merging to `main`, paid provisioning, production credential/customer-data use, destructive migrations and live financial operations still require their separate approvals.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
 
 Always verify decision status and current wording in the live decision log. This section is a navigation aid, not a substitute for reading the decisions.
@@ -170,4 +173,4 @@ A phase is not DONE because a document or code change was pushed. Mandatory task
 
 If a later phase reveals a requirement missed in an earlier phase, record the original phase/task and formally reopen it. Do not hide an earlier-phase omission inside a later work item.
 
-**Current approved baseline (DEC-029 lifecycle rules; phase state per DEC-040):** The Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: ACTIVE** — Product Blueprint and Architecture Lock. **Phase 2: NOT AUTHORIZED.** DEC-025 remains on record as the historical Phase 0 technical POC authorization only; it does not authorize Phase 1 exit, Phase 2 commencement or production implementation. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
+**Current approved baseline (DEC-040–DEC-045):** The Phase 0–12 lifecycle is approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044); P1-004 and P1-005 residual gates remain tracked. **Phase 2: ACTIVE — OWNER AUTHORIZED** (DEC-044), subject to the reuse-first infrastructure gate in DEC-045 and the Phase 2 execution plan. DEC-025 is historical Phase 0 POC authorization only. No duplicate/new paid services, destructive migrations, live money movement or merge to `main` is authorized by the phase transition. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.

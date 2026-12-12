@@ -77,3 +77,20 @@ A documentation-only follow-up commit is being validated separately; no local bu
 - Metrics remain disabled unless an operator explicitly configures a strong token in the intended environment.
 - No production deployment or customer-data operation was performed.
 - This PR does not mark P2-006 complete.
+
+
+## 6. Database query telemetry integration — 2026-12-12
+
+This line carries forward the distinct database instrumentation from PR #29 and combines it with the newer route-template HTTP instrumentation from this PR.
+
+- Emits `database.query.slow` only for successful queries at or above 100 ms, and `database.query.failed` for failed queries.
+- Each event contains only request ID, owning module, normalized SQL command category, duration and exception class.
+- SQL statements, parameters, identifiers, row contents, connection details, exception messages and stacks are excluded.
+- Direct platform queries, module-owned transaction queries, transaction control and rollback failures use the same privacy-safe wrapper.
+- HTTP telemetry remains one request-completion middleware with route templates and low-cardinality metrics; the older duplicate request middleware from PR #29 is deliberately not copied.
+
+## 7. Integration and verification boundary
+
+This branch is being integrated on top of the current P2-005 media/identity head. The metrics endpoint is explicitly public to the identity session guard only because it independently enforces a configured `METRICS_TOKEN` using a timing-safe bearer comparison and returns 404 while the token is unset. The integration test verifies the disabled-by-default behavior.
+
+Exact-head CI for this combined commit is required. Earlier PR #29 and PR #33 workflow results are historical evidence only, not a pass for this merged SHA. Metrics are process-local and reset on restart; distributed tracing, durable time-series storage, alert delivery, measured SLOs, backups/restore and incident drills remain open.

@@ -1,0 +1,110 @@
+# FYNX 2.0 — Phase 0 and Phase 1 carry-forward matrix
+
+**Phase:** 2 — Core Platform Foundation  
+**Task:** FYNX-P2-001 / cross-phase traceability and acceptance control  
+**Status:** ACTIVE — working acceptance register, 2026-12-12  
+**Authority:** DEC-040, DEC-041, DEC-042, DEC-043, DEC-044, DEC-045 and DEC-046  
+**Use with:** `FYNX_READ_FIRST.md`, `docs/FYNX_ROADMAP.md` and `docs/phase2/FYNX_PHASE2_CORE_PLATFORM_FOUNDATION_EXECUTION_PLAN.md`.
+
+## 1. Current authority and how to use this register
+
+- **Phase 0 is CLOSED** under DEC-040 with a bounded GO. Its discovery and controlled POC purpose is closed; it did not prove every product journey, platform control or device behavior.
+- **Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** under DEC-042–DEC-044. Acceptance did not convert P1-004/P1-005 limitations or unexecuted product tests into passes.
+- **Phase 2 is ACTIVE — OWNER AUTHORIZED** under DEC-044. DEC-045 requires reuse-first infrastructure and preserves existing-resource, cost and production-safety boundaries.
+- **Release 1 scope is controlled by DEC-046**, not by phase assignment. Keep all 81 Feature Register IDs visible with their approved dispositions (63 CORE, 14 GATED, 3 LATER and AI-005 split CORE/LATER). Money Planner remains EXCLUDED.
+
+This matrix records what earlier phases established, what they did not prove, and which Phase 2 acceptance tasks must close the remaining requirements. It does not reopen a closed phase by default. When new evidence proves an earlier requirement was missed or a critical security/data-integrity defect exists, create a traceable defect/change record, formally reopen the affected task, and rerun impacted acceptance tests.
+
+**Status vocabulary:** CLOSED means the phase/task decision was accepted within its documented boundary; PARTIAL means a carry-forward output or proof remains; NOT RUN means no accepted execution evidence exists; BLOCKED means a named prerequisite prevents safe execution. Never translate these into a blanket project GREEN.
+
+## 2. Phase 0 — closed outcomes and retained limitations
+
+The canonical source is `docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md`, especially the final exit disposition in §28. Historical row snapshots elsewhere in that register must be read in the context of its final 2026-12-09 bounded-GO decision and later DEC-040/DEC-044 approvals.
+
+| Phase 0 task | Accepted outcome | Limitations carried into Phase 2 |
+|---|---|---|
+| **P0-001 — requirements and legacy evidence** | Discovery inventory and legacy-to-feature traceability established. | Preserve accepted user requirements and legacy ADOPT/ADAPT/REJECT/INVESTIGATE decisions. Do not treat source mentions as working features. Resolve orphan requirements through canonical feature/route/test IDs. |
+| **P0-002 — product journeys and navigation** | Owner-approved five-tab model and major connected journeys established. | Preserve `Home | Discover | Create | Messages | Me`; Marketplace remains prominent inside Discover and contextually reachable from Home; Seller Centre remains inside Marketplace. Complete native route, back, restoration and accessibility verification under P2-002. |
+| **P0-003 — architecture and toolchain** | Options, trade-offs and POC evidence consolidated; later Owner decisions select the Phase 2 baseline. | Use DEC-041 for Expo/React Native/TypeScript and DEC-043 for NestJS 11.1.6 with the tested Express adapter. Do not claim Flutter, Fastify or Drizzle was selected or benchmarked as the production baseline. Keep runtime and operational gates open. |
+| **P0-004 — comparative mobile POC** | Reproducible candidate builds and selected equivalent API slices accepted with limitations. | TASK-01–TASK-12 were not complete end-to-end journeys. POC media was metadata-only; posts were text-only; messaging used authenticated HTTP rather than full realtime delivery; push/OS deep-link and physical accessibility coverage were incomplete. Do not substitute POC evidence for P2 native journeys. |
+| **P0-005 — backend/security/reliability POC** | Bounded synthetic backend/security/reliability tests accepted. | POC success is not production security certification, live-service recovery, backup/restore, full migration coverage or operational readiness. Carry regression tests forward and retest against Phase 2 implementation. |
+| **P0-006 — performance/device/accessibility** | Hosted candidate compilation accepted with an Owner-accepted limitation. | OPPO A5 CPH2727 physical install/runtime, physical iPhone validation, OS screen-reader, actual system text scaling, keyboard/focus/contrast and profiler/thermal evidence remain NOT RUN. Keep CI/emulator proof separate from Owner-operated physical-device evidence. |
+| **P0-007 — compliance/platform/vendor screening** | Engineering screening and data/vendor inventory delivered. | Screening is not Nigerian legal advice, NDPC/DPO determination, DPIA approval, App Store/Google Play approval, licence or written provider approval. Keep affected capabilities disabled until their actual gates are satisfied. |
+| **P0-008 — cross-workstream reconciliation** | Consolidated Phase 0 handoff and source-of-truth baseline accepted. | Preserve task IDs, exact-SHA evidence, ownership and POC provenance. Add new discoveries to the proper canonical document and coordination record. |
+| **P0-009 — exit review** | Project Owner approved bounded GO and Phase 0 closure. | Do not reopen Phase 0 solely to redo specification work assigned to Phase 1. Reopen only under the roadmap's defect/change rule. |
+
+## 3. Phase 1 — accepted blueprint and explicit carry-forward gates
+
+| Phase 1 task | Accepted outcome/status | What Phase 2 must preserve or close |
+|---|---|---|
+| **P1-001 — release scope** | Scope approved under DEC-046. | Keep the 81 Feature Register IDs and approved CORE/GATED/LATER dispositions traceable. A CORE feature is not automatically implemented in Phase 2. |
+| **P1-002 — feature behavior specifications** | Feature specification and scope blueprint completed. | Use existing feature IDs and full user journeys/contracts. Phase 2 builds shared foundations only; product-domain delivery remains in its assigned later phase. |
+| **P1-003 — route/navigation contract** | 143 routes across 11 prefixes, stable route IDs and navigation/deep-link/back/state-restoration contracts specified. | The 38 RT acceptance cases were specified, not passed. P2-002 must link executable route tests to RT IDs; browser previews and source presence are not route acceptance. |
+| **P1-004 — visual/screen blueprint** | **PARTIAL.** Screen contracts and a 59-screen browser preview exist; six selected screens have reference-oriented structural compositions. | Supplied compilation claims 27 references but only 18 embedded screenshots were extractable. Original image binaries are not yet repository-hosted. The 59 previews are not pixel-perfect native proof. Complete source-image inventory/mapping and human comparison. Native rendering, screen-reader acceptance and OPPO A5 physical validation remain open. |
+| **P1-005 — architecture and ADRs** | **PARTIAL.** DEC-041/DEC-043 approve the starting mobile/backend architecture; DEC-044 authorizes Phase 2 implementation. | Remaining evidence includes real media upload/processing/deletion and storage selection (ADR-008); universal search/cache/push completeness (ADR-009); migration inventory, rollback and backup/restore (ADR-011); non-production environment/secret custody and rotation (ADR-012); metrics/traces/alert delivery and operational evidence (ADR-013); artifact provenance/signing/promotion/rollback (ADR-014). |
+| **P1-006 — privacy/security/compliance blueprint** | Blueprint/screening deliverable completed; external obligations are not approvals. | Verify actual data flows, consent, retention/deletion, SDK/vendor terms, UGC moderation and platform rules against implementation. Counsel, DPO, provider and store determinations remain external gates. |
+| **P1-007 — traceability/test blueprint** | **DONE as blueprint.** 81 features, 16 threat groups and 38 route cases are mapped. | Feature test inventory contains 50 SPECIFIED and 31 BLOCKED groups; all 38 route tests are NOT RUN. More than 430 product acceptance assertions were specified, with zero Phase 1 product/runtime assertions executed. P2 tests must link to original IDs and prove actual behavior. |
+| **P1-008 — blueprint review/phase gate** | Owner accepted Phase 1 with carry-forward gates and authorized Phase 2 under DEC-044. | Preserve bounded acceptance. Do not relabel P1-004 or P1-005 complete, and do not bypass the remaining gates before affected release acceptance. |
+
+### 3.1 Visual reference evidence boundary
+
+The primary reference register is `docs/phase1/P1-004-F-APPROVED-VISUAL-REFERENCE-REGISTER.md`; the side-by-side audit is `P1-004-H-PRIMARY-REFERENCE-SIDE-BY-SIDE-AUDIT.md`; the extracted-image inventory is `P1-004-I-REFERENCE-SCREENSHOT-EXTRACTION-INVENTORY.md`.
+
+The six browser compositions address principal structural mismatches but remain labelled approximations. A successful 59-screen render proves preview rendering and configured browser assertions only. It does not prove pixel fidelity, the missing nine assets, native behavior or accessibility. Never insert reference identities, products, prices, ratings, messages or activity as live FYNX data.
+
+### 3.2 Product test baseline
+
+The authoritative P1-007 sources are `P1-007-A-TRACEABILITY-MATRIX.md`, `P1-007-B-TEST-BLUEPRINT.md` and `P1-007-C-TRACEABILITY-CLOSURE.md`.
+
+At the Phase 1 blueprint close:
+- 81 feature IDs were mapped; the product-test inventory was 50 SPECIFIED and 31 BLOCKED.
+- 16 threat groups were mapped.
+- 38 route-acceptance IDs were mapped and remained NOT RUN.
+- More than 430 product acceptance assertions were specified; zero Phase 1 product/runtime assertions executed.
+
+A later P2 test may close an original assertion only when its scope, fixture, environment, exact source SHA and expected behavior genuinely match. Record that link and result; do not blanket-convert the Phase 1 inventory to PASS.
+
+## 4. Phase 2 closure mapping
+
+| Phase 2 task | Earlier-phase requirements it inherits | Minimum acceptance evidence |
+|---|---|---|
+| **P2-000/P2-001 — reuse, repository, CI and supply chain** | P0-003/P0-007; P1-005/P1-006/P1-007. | Read-only resource inventory; verified environment-to-database identifiers without exposing secrets; select one active media store only after ownership/data/billing verification; governance and branch controls; dependency/security/license/SBOM scanning; exact-SHA build metadata and provenance. |
+| **P2-002 — native shell/design system** | P0-002/P0-004/P0-006; P1-003/P1-004/P1-007. | Five-tab navigation; approved pearl-white/mirror-glass hierarchy; route/back/deep-link/restoration coverage; actual Expo Android/iOS builds and simulator launch; responsive/safe-area/text-scale screenshot checks; separate physical OPPO A5 and assistive-technology evidence. |
+| **P2-003 — backend/API/database/worker** | P0-003/P0-005; P1-005/P1-007. | NestJS 11.1.6/Express modules, PostgreSQL migrations and ownership boundaries, typed API/contract tests, outbox lease fencing, worker shutdown/retry/idempotency, rollback/backup-restore evidence. |
+| **P2-004 — identity/session/authorization** | P0-005/P0-007; P1-005/P1-006/P1-007. | Secure credential/session lifecycle, revocation, protected mobile token storage, server-side role/ownership checks, enumeration resistance, rate/abuse protection, audit and cross-user negative tests. |
+| **P2-005 — media lifecycle** | P0-004/P0-005; P1-004/P1-005/P1-006. | Real synthetic file bytes through authenticated upload, content/type/size/hash checks, selected existing store, private signed access, processing/retry, delete/retention/orphan cleanup and tests. No provider selection by inference. |
+| **P2-006 — observability/operations** | P0-005/P0-006/P0-007; P1-005/P1-006/P1-007. | Privacy-safe structured logs, correlation IDs, API/worker/auth metrics, health/readiness, trace propagation and actionable alert evidence where implemented. Process-local metrics are not durable or distributed monitoring. Backup/restore and incident drills remain separate. |
+| **P2-007 — shared platform services** | P0-002/P0-004/P0-005; P1-002/P1-003/P1-005/P1-007. | Versioned API/event contracts, notification and FCM boundary, deep-link routing, search interfaces, consent-aware analytics, feature flags/configuration, pagination/filter validation and idempotent jobs. |
+| **P2-008 — privacy/security defaults** | P0-005/P0-007; P1-005/P1-006/P1-007. | CORS and security headers, rate limits, secure proxy/TLS posture, secret handling, consent/data inventory/deletion hooks, least privilege, safe logs, dependency/security tests and explicit provider/store/legal disabled states. |
+
+## 5. Exact implementation and CI evidence currently available
+
+These are workflow snapshots, not a claim that P2 tasks are complete. A pull-request workflow ran against a synthetic PR merge commit; its result is distinct from the source branch head.
+
+### PR #26 — P2-000/P2-001 governance and reuse
+
+- Source branch head at this register update: `9779b3ba5ef0360f56acf37c943265b694aa6845`.
+- Pull-request validation run: [48879819154](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48879819154), synthetic merge SHA `862714a2bd004847be022d5810fe81d55e267a2f`.
+- Governance validation, backend/mobile foundation tests, live mobile-to-API health round trip, 59-screen browser rendering, Expo config/native Android project generation and iOS simulator build/install/launch passed.
+- Standalone Android APK compilation failed at React Native Gradle plugin setup because Gradle could not resolve `org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.0` from configured Maven/Google/Gradle plugin repositories. Android emulator boot was cancelled; no app launch was verified in that job. Retest this failure against the updated stack; do not attribute it to an application runtime crash.
+
+### PR #35 — P2-004 identity on the P2-003 line
+
+- Source branch head at this register update: `215028ba7c85a7cd10ee52bc3933298b9bc52745`.
+- Pull-request validation run: [48879562883](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48879562883), synthetic merge SHA `a4968dbe79fdebfa9519fbac63e85803624bfbf6`.
+- Backend/mobile foundation tests, live mobile-to-API health round trip, governance validation, 59-screen browser rendering, Expo config/native Android project generation and standalone Android APK compilation passed.
+- iOS simulator and Android emulator jobs were cancelled; cancelled jobs are not passes. Other PRs have separate native histories and must be checked at their current exact heads.
+
+### Current acceptance interpretation
+
+P2-002/P2-003 implementation is present and selected automated/native-build evidence exists, but the full Phase 2 acceptance set is not complete. P2-003/P2-004 integration and exact-head checks remain required. Browser preview is not native UI evidence. Standalone APK compilation is not Android emulator or physical-device acceptance. Physical OPPO A5 and OS accessibility checks remain external/manual gates.
+
+## 6. Change and evidence maintenance rules
+
+1. When a P0/P1 residual is fixed, update the original task's evidence/status and this matrix with the exact Phase 2 task, PR, source SHA, workflow/run, test ID and artifact.
+2. Keep historical Phase 0/1 closure decisions intact. Annotate superseding decisions; do not rewrite history to imply the original phase had no bounded limitations.
+3. If an implementation changes a shared contract, use the P1-007 change-impact procedure and update affected API, route, feature, security and test records.
+4. A test is PASS only when its exact behavior ran at the exact reported source SHA in the relevant environment. Cancelled, skipped, unavailable, mocked or preview-only evidence is classified separately.
+5. The Project Lead recommends GO/HOLD/NO-GO. Only the Project Owner approves a phase gate or external/business exception.
+
+**Current disposition:** Phase 0 CLOSED; Phase 1 CLOSED WITH CARRY-FORWARD GATES; Phase 2 ACTIVE. The residual evidence above remains open until individually verified and linked.

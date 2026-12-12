@@ -93,8 +93,9 @@ describe('screen content', () => {
     expect(html).toContain('Open Marketplace');
   });
 
-  it('shows the gated Wallet instead of an action that would fail', () => {
+  it('shows the native sign-in guidance and gated Wallet in the browser preview', () => {
     const html = renderTab('me');
+    expect(html).toMatch(/Sign in to FYNX|Welcome back/);
     expect(html).toContain('Wallet');
     expect(html).toContain('Gated');
     expect(html).not.toContain('Add money');
