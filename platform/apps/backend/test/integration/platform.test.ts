@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Pool } from 'pg';
@@ -543,4 +544,101 @@ describe('worker delivery', () => {
     expect(row.rows[0]?.status).toBe('dead');
     expect(row.rows[0]?.last_error).toContain('No handler registered');
   });
+});
+
+describe('outbox throughput smoke benchmark', () => {
+  it('measures the current PostgreSQL outbox claim/ack path with eight concurrent workers', async () => {
+    const jobCount = 250;
+    const workerCount = 8;
+    const batchSize = 8;
+    const topic = 'benchmark.outbox';
+    const prefix = `p2-003-${randomUUID()}`;
+    const batchLatenciesMs: number[] = [];
+    let claimed = 0;
+    let delivered = 0;
+    let failed = 0;
+
+    await database.query(
+      `INSERT INTO outbox_messages (topic, payload, headers, idempotency_key)
+       SELECT $1, jsonb_build_object('sequence', sequence), '{}'::jsonb, $2 || '-' || sequence::text
+         FROM generate_series(1, $3::int) AS sequence`,
+      [topic, prefix, jobCount],
+    );
+
+    const handlers = new Map<string, (event: OutboxRecord) => Promise<void>>([
+      [topic, async () => undefined],
+    ]);
+    const startedAt = performance.now();
+    try {
+      await Promise.all(
+        Array.from({ length: workerCount }, async (_, workerIndex) => {
+          const dispatcher = new OutboxDispatcher({
+            outbox,
+            handlers,
+            workerId: `benchmark-${prefix}-${workerIndex}` ,
+            batchSize,
+            maxAttempts: 3,
+            lockSeconds: 60,
+            pollMs: 0,
+            logger: quietLogger,
+          });
+          while (true) {
+            const batchStarted = performance.now();
+            const report = await dispatcher.runOnce();
+            batchLatenciesMs.push(performance.now() - batchStarted);
+            claimed += report.claimed;
+            delivered += report.delivered;
+            failed += report.failed;
+            if (report.claimed === 0) break;
+          }
+        }),
+      );
+
+      const elapsedMs = performance.now() - startedAt;
+      const statusRows = await database.query<{ status: string; count: string }>(
+        `SELECT status, count(*)::text AS count
+           FROM outbox_messages
+          WHERE topic = $1 AND idempotency_key LIKE $2
+          GROUP BY status`,
+        [topic, `${prefix}-%`],
+      );
+      const statuses = Object.fromEntries(statusRows.rows.map((row) => [row.status, Number(row.count)]));
+      const attempts = await database.query<{ incorrect: string }>(
+        `SELECT count(*)::text AS incorrect
+           FROM outbox_messages
+          WHERE topic = $1 AND idempotency_key LIKE $2 AND attempts <> 1`,
+        [topic, `${prefix}-%`],
+      );
+
+      const sortedLatencies = [...batchLatenciesMs].sort((left, right) => left - right);
+      const percentile = (fraction: number): number =>
+        sortedLatencies[Math.max(0, Math.ceil(sortedLatencies.length * fraction) - 1)] ?? 0;
+      const result = {
+        workload: 'synthetic no-op outbox delivery',
+        jobs: jobCount,
+        workers: workerCount,
+        batchSize,
+        elapsedMs: Number(elapsedMs.toFixed(2)),
+        throughputJobsPerSecond: Number((delivered / (elapsedMs / 1000)).toFixed(2)),
+        batchLatencyMs: { p50: Number(percentile(0.5).toFixed(2)), p95: Number(percentile(0.95).toFixed(2)) },
+        claimed,
+        delivered,
+        failed,
+        statuses,
+        rowsWithUnexpectedAttempts: Number(attempts.rows[0]?.incorrect ?? '0'),
+      };
+      console.log(`FYNX_OUTBOX_BENCHMARK ${JSON.stringify(result)}`);
+
+      expect(claimed).toBe(jobCount);
+      expect(delivered).toBe(jobCount);
+      expect(failed).toBe(0);
+      expect(statuses).toEqual({ delivered: jobCount });
+      expect(Number(attempts.rows[0]?.incorrect ?? '0')).toBe(0);
+    } finally {
+      await database.query(
+        'DELETE FROM outbox_messages WHERE topic = $1 AND idempotency_key LIKE $2',
+        [topic, `${prefix}-%`],
+      );
+    }
+  }, 60_000);
 });
