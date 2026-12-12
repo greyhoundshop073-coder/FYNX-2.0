@@ -553,10 +553,10 @@ describe('outbox throughput smoke benchmark', () => {
     const batchSize = 8;
     const topic = 'benchmark.outbox';
     const prefix = `p2-003-${randomUUID()}`;
-    const batchLatenciesMs: number[] = [];
+    const claimLatenciesMs: number[] = [];
+    const acknowledgementLatenciesMs: number[] = [];
     let claimed = 0;
     let delivered = 0;
-    let failed = 0;
 
     await database.query(
       `INSERT INTO outbox_messages (topic, payload, headers, idempotency_key)
@@ -565,32 +565,25 @@ describe('outbox throughput smoke benchmark', () => {
       [topic, prefix, jobCount],
     );
 
-    const handlers = new Map<string, (event: OutboxRecord) => Promise<void>>([
-      [topic, async () => undefined],
-    ]);
     const startedAt = performance.now();
     try {
       await Promise.all(
         Array.from({ length: workerCount }, async (_, workerIndex) => {
-          const dispatcher = new OutboxDispatcher({
-            outbox,
-            handlers,
-            workerId: `benchmark-${prefix}-${workerIndex}`,
-            batchSize,
-            maxAttempts: 3,
-            lockSeconds: 60,
-            pollMs: 0,
-            logger: quietLogger,
-          });
+          const workerId = `benchmark-${prefix}-${workerIndex}`;
           while (true) {
-            const batchStarted = performance.now();
-            const report = await dispatcher.runOnce();
-            const batchElapsedMs = performance.now() - batchStarted;
-            if (report.claimed === 0) break;
-            batchLatenciesMs.push(batchElapsedMs);
-            claimed += report.claimed;
-            delivered += report.delivered;
-            failed += report.failed;
+            const claimStarted = performance.now();
+            const batch = await outbox.claimBatch({ workerId, limit: batchSize, lockSeconds: 60 });
+            claimLatenciesMs.push(performance.now() - claimStarted);
+            if (batch.length === 0) break;
+
+            const acknowledgementStarted = performance.now();
+            const results = await Promise.all(
+              batch.map((record) => outbox.markDelivered(record.id, workerId, record.leaseToken!)),
+            );
+            acknowledgementLatenciesMs.push(performance.now() - acknowledgementStarted);
+            if (!results.every(Boolean)) throw new Error('Benchmark acknowledgement lost its lease.');
+            claimed += batch.length;
+            delivered += results.length;
           }
         }),
       );
@@ -604,37 +597,44 @@ describe('outbox throughput smoke benchmark', () => {
         [topic, `${prefix}-%`],
       );
       const statuses = Object.fromEntries(statusRows.rows.map((row) => [row.status, Number(row.count)]));
-      const attempts = await database.query<{ incorrect: string }>(
+      const attemptRows = await database.query<{ incorrect: string }>(
         `SELECT count(*)::text AS incorrect
            FROM outbox_messages
           WHERE topic = $1 AND idempotency_key LIKE $2 AND attempts <> 1`,
         [topic, `${prefix}-%`],
       );
-
-      const sortedLatencies = [...batchLatenciesMs].sort((left, right) => left - right);
-      const percentile = (fraction: number): number =>
-        sortedLatencies[Math.max(0, Math.ceil(sortedLatencies.length * fraction) - 1)] ?? 0;
+      const percentile = (samples: number[], fraction: number): number => {
+        const sorted = [...samples].sort((left, right) => left - right);
+        return sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)] ?? 0;
+      };
       const result = {
-        workload: 'synthetic no-op outbox delivery',
+        workload: 'synthetic PostgreSQL outbox claim + acknowledgement (no-op handler)',
         jobs: jobCount,
         workers: workerCount,
         batchSize,
         elapsedMs: Number(elapsedMs.toFixed(2)),
         throughputJobsPerSecond: Number((delivered / (elapsedMs / 1000)).toFixed(2)),
-        batchLatencyMs: { p50: Number(percentile(0.5).toFixed(2)), p95: Number(percentile(0.95).toFixed(2)) },
+        claimLatencyMs: {
+          p50: Number(percentile(claimLatenciesMs, 0.5).toFixed(2)),
+          p95: Number(percentile(claimLatenciesMs, 0.95).toFixed(2)),
+        },
+        acknowledgementLatencyMs: {
+          p50: Number(percentile(acknowledgementLatenciesMs, 0.5).toFixed(2)),
+          p95: Number(percentile(acknowledgementLatenciesMs, 0.95).toFixed(2)),
+        },
+        claimBatches: claimLatenciesMs.length,
+        acknowledgementBatches: acknowledgementLatenciesMs.length,
         claimed,
         delivered,
-        failed,
         statuses,
-        rowsWithUnexpectedAttempts: Number(attempts.rows[0]?.incorrect ?? '0'),
+        rowsWithUnexpectedAttempts: Number(attemptRows.rows[0]?.incorrect ?? '0'),
       };
       console.log(`FYNX_OUTBOX_BENCHMARK ${JSON.stringify(result)}`);
 
       expect(claimed).toBe(jobCount);
       expect(delivered).toBe(jobCount);
-      expect(failed).toBe(0);
       expect(statuses).toEqual({ delivered: jobCount });
-      expect(Number(attempts.rows[0]?.incorrect ?? '0')).toBe(0);
+      expect(Number(attemptRows.rows[0]?.incorrect ?? '0')).toBe(0);
     } finally {
       await database.query(
         'DELETE FROM outbox_messages WHERE topic = $1 AND idempotency_key LIKE $2',

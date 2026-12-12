@@ -4,6 +4,7 @@
  * transaction and row-lock behaviour.
  */
 module.exports = {
+  testTimeout: 30_000,
   projects: [
     {
       displayName: 'unit',
@@ -23,7 +24,6 @@ module.exports = {
       testMatch: ['<rootDir>/test/integration/**/*.test.ts'],
       globalSetup: '<rootDir>/test/integration/global-setup.js',
       maxWorkers: 1,
-      testTimeout: 30000,
       transform: {
         '^.+\\.ts$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.json' }],
       },

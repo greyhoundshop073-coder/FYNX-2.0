@@ -129,3 +129,13 @@ Exact-head workflow [49022095748](https://github.com/greyhoundshop073-coder/FYNX
 ### Decision boundary
 
 The current code uses PostgreSQL transactional outbox as the durable event source and worker queue. Redis/BullMQ remains unprovisioned and deferred. The P0 benchmark does not establish that the current outbox is inadequate; the new P2 benchmark measures only its no-op claim/ack path. A production queue decision still needs representative payload/service time, sustained load, retry and outage-recovery tests, operational cost and Owner approval before any new paid service. No exactly-once delivery guarantee is claimed; consumers remain idempotent.
+
+## Current PostgreSQL outbox throughput smoke measurement — 2026-12-12
+
+The integration suite now measures the **actual P2-003 custom PostgreSQL outbox claim and acknowledgement path**. It seeds 250 synthetic rows in the disposable PostgreSQL integration database and runs eight concurrent workers with a batch size of eight. Each worker executes the real `claimBatch` query (including `FOR UPDATE SKIP LOCKED` and fresh lease tokens) and exact-worker/token `markDelivered` acknowledgement with a no-op handler. It records elapsed time, rows/second, claim p50/p95 and acknowledgement p50/p95, then verifies all rows are delivered exactly once, with one attempt and no remaining pending/in-flight state. It deletes its synthetic rows in `finally`.
+
+This is a bounded hosted-CI smoke measurement, not a production capacity test, SLO, sustained-load/soak, slow-consumer, failure/retry, outage-recovery or Neon I/O benchmark. It does not replace the historical Phase 0 pg-boss/BullMQ comparison; that comparison used a different implementation and is not like-for-like. Do not add Redis based on either smoke test alone. PostgreSQL remains durable source of truth; a queue decision remains deferred until measured workload, durability, retry, recovery and operational-cost evidence is sufficient.
+
+The Jest `testTimeout` was moved from the integration project to the root configuration to remove the "unknown option" warning seen in CI; integration serialisation remains enabled.
+
+**Verification:** fresh exact-head CI is required. No current-outbox benchmark result is claimed until the updated backend integration suite runs successfully on this exact branch head.
