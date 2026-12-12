@@ -141,3 +141,15 @@ Because this is production-derived and not proven synthetic-only, it was not use
 Read-only Railway metadata confirms the existing `FYNX-Production` service and the populated `FYNX-Isolated-Testing` service both deploy the legacy `greyhoundshop073-coder/FYNX` repository from `/backend`. A second isolated-testing project is empty. No service sourced from `FYNX-2.0` was found. The populated testing service has seven staged changes; these were not inspected or committed. Variable values were not retrieved and no deployments or service changes were made.
 
 The current production/testing resources are therefore not a verified FYNX 2.0 deployment target. Creating a new service/database or enabling compute would provision cloud resources and is blocked by the current authorization. P2-006 remains PARTIAL until an Owner-approved, clean FYNX 2.0 isolated target and cost boundary exist.
+
+
+## Latest exact-head CI verification — 2026-12-12
+
+Current source SHA: `719f905b3e0e7d5642e7339f9fe94143aea117be`  
+Workflow: [49024376922](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49024376922)
+
+- Backend/client validation job `150793413650`: **18 backend suites / 132 tests passed**; mobile 7 test files / 90 tests passed with 1 skipped.
+- Synthetic PostgreSQL 17 logical backup/restore check: **PASS** — two rows, exact markers, index and CHECK constraint restored into a separate disposable database.
+- Android emulator job `150793413620`: **PASS** — APK installation and launch checks completed.
+- Standalone Android APK build and iOS simulator build were still running at this evidence update. Overall workflow remains in progress; no full 10/10 claim is made.
+- This remains a synthetic CI mechanics test only. The read-only Neon lineage/retention review and Railway source mapping above show why no live Neon restore was attempted: existing branches are production-derived, six-hour history only, and the Railway services still point to the legacy FYNX repository.
