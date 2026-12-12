@@ -2,7 +2,7 @@ import {describe,expect,it,jest} from '@jest/globals';
 import {MediaService} from '../../src/modules/media/media.service';
 import type {MediaStorageProvider} from '../../src/modules/media/media-storage.provider';
 const OWNER='00000000-0000-4000-8000-000000000001';
-const input={purpose:'feed_post',contentType:'image/jpeg',sizeBytes:1000};
+const input={purpose:'feed_post',contentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64)};
 const fake:MediaStorageProvider={
  providerId:'cloudflare-r2',
  createUploadGrant:async()=>({url:'https://storage.example.test/upload',headers:{'content-type':'image/jpeg'},expiresAt:new Date(Date.now()+60_000).toISOString()}),
@@ -42,12 +42,14 @@ describe('MediaService provider and lifecycle gates',()=>{
    objectKey:`media/${OWNER}/${result.assetId}`,
    contentType:'image/jpeg',
    maximumSizeBytes:1000,
+   checksumSha256:'a'.repeat(64),
    expiresInSeconds:300,
   }));
   expect(fakeService.run).toHaveBeenCalledWith({module:'media'},expect.any(Function));
   expect(fakeService.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
   expect(fakeService.txQuery.mock.calls[0]?.[1]).toContain(OWNER);
   expect(fakeService.txQuery.mock.calls[0]?.[1]).toContain('cloudflare-r2');
+  expect(fakeService.txQuery.mock.calls[0]?.[1]).toContain('a'.repeat(64));
  });
  it('rejects a non-HTTPS signed grant without creating database metadata',async()=>{
   const storage={...fake,createUploadGrant:async()=>({
@@ -66,10 +68,33 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fakeService.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
   expect(fakeService.run).not.toHaveBeenCalled();
  });
+ it('completes only when the stored SHA-256 digest matches the upload intent',async()=>{
+  const fixture=make(fake);
+  const assetId='00000000-0000-4000-8000-000000000099';
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  fixture.txQuery.mockResolvedValue({rows:[{status:'uploaded'}],rowCount:1} as never);
+  await expect(fixture.service.completeUploadIntent(OWNER,assetId)).resolves.toMatchObject({assetId,status:'uploaded'});
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("status='upload_pending' RETURNING status");
+ });
+ it.each([
+  ['missing provider checksum',undefined],
+  ['provider checksum mismatch','b'.repeat(64)],
+ ])('rejects an upload with %s before marking it uploaded',async(_label,checksumSha256)=>{
+  const deleteObject=jest.fn(async()=>undefined);
+  const storage:MediaStorageProvider={...fake,deleteObject,inspectObject:async()=>({exists:true,contentType:'image/jpeg',sizeBytes:1000,checksumSha256})};
+  const fixture=make(storage);
+  const assetId='00000000-0000-4000-8000-000000000099';
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  fixture.txQuery.mockResolvedValue({rows:[{id:assetId}],rowCount:1} as never);
+  await expect(fixture.service.completeUploadIntent(OWNER,assetId)).rejects.toMatchObject({code:'VALIDATION_FAILED'});
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("status='rejected'");
+  expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
+ });
+
  it('does not report completion when a concurrent state transition wins the conditional update',async()=>{
   const fixture=make(fake);
   const assetId='00000000-0000-4000-8000-000000000099';
-  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
+  fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
   fixture.txQuery.mockResolvedValue({rows:[],rowCount:0} as never);
   await expect(fixture.service.completeUploadIntent(OWNER,assetId)).rejects.toMatchObject({code:'CONFLICT'});
   expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("status='upload_pending' RETURNING status");
