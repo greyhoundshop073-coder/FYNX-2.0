@@ -87,7 +87,10 @@ describe('MediaService provider and lifecycle gates',()=>{
   fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'upload_pending',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
   fixture.txQuery.mockResolvedValue({rows:[{id:assetId}],rowCount:1} as never);
   await expect(fixture.service.completeUploadIntent(OWNER,assetId)).rejects.toMatchObject({code:'VALIDATION_FAILED'});
-  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain("status='rejected'");
+  const [statusQuery,statusValues]=fixture.txQuery.mock.calls[0]??[];
+  expect(statusQuery).toContain('UPDATE media_assets SET status=$3');
+  expect(statusQuery).toContain('AND status=$4 RETURNING id');
+  expect(statusValues).toEqual([assetId,OWNER,'rejected','upload_pending']);
   expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
  });
 
