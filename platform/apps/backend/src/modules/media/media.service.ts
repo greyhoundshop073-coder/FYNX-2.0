@@ -8,7 +8,7 @@ import { MEDIA_STORAGE_PROVIDER, type MediaStorageProvider, type MediaStoragePro
 interface MediaAssetRow { id:string; storage_provider:MediaStorageProviderId; object_key:string; content_type:string; declared_size_bytes:string|number; status:string; upload_expires_at:Date|string; }
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SHA256=/^[0-9a-f]{64}$/;
-function https(url:string):boolean { try{return new URL(url).protocol==='https:';}catch{return false;} }
+function https(url:string):boolean { try{const parsed=new URL(url);return parsed.protocol==='https:'&&parsed.username===''&&parsed.password==='';}catch{return false;} }
 function validExpiry(value:string):boolean { const ms=Date.parse(value);return Number.isFinite(ms)&&ms>Date.now()&&ms<=Date.now()+600_000; }
 @Injectable()
 export class MediaService {
@@ -20,7 +20,8 @@ export class MediaService {
   const storage=this.requireStorage();const assetId=randomUUID();const objectKey=`media/${ownerId}/${assetId}`;
   const grant=await storage.createUploadGrant({objectKey,contentType:policy.contentType,maximumSizeBytes:policy.declaredSizeBytes,expiresInSeconds:300});
   if(!https(grant.url)||!validExpiry(grant.expiresAt)) throw new DomainError('SERVICE_UNAVAILABLE','The media provider returned an invalid upload grant.');
-  for(const [key,value] of Object.entries(grant.headers)) if(!/^[a-z0-9-]+$/i.test(key)||/[\r\n]/.test(value)) throw new DomainError('SERVICE_UNAVAILABLE','The media provider returned unsafe upload headers.');
+  const headers=Object.entries(grant.headers);
+  if(headers.length>20||headers.some(([key,value])=>!/^[a-z0-9-]{1,80}$/i.test(key)||typeof value!=='string'||value.length>1024||/[\r\n]/.test(value))) throw new DomainError('SERVICE_UNAVAILABLE','The media provider returned unsafe upload headers.');
   try{
    await this.unitOfWork.run({module:'media'},async tx=>{
     await tx.query(`INSERT INTO media_assets(id,owner_user_id,storage_provider,object_key,purpose,media_kind,content_type,declared_size_bytes,status,upload_expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'upload_pending',$9)`,
@@ -34,15 +35,16 @@ export class MediaService {
   const asset=await this.findOwned(ownerId,assetId);
   if(['uploaded','processing','ready'].includes(asset.status)) return {assetId,status:asset.status};
   if(asset.status!=='upload_pending') throw new DomainError('CONFLICT','This upload can no longer be completed.');
-  if(new Date(asset.upload_expires_at).getTime()<=Date.now()){await this.setStatus(ownerId,assetId,'expired');throw new DomainError('CONFLICT','The upload link has expired. Create a new upload.');}
+  if(new Date(asset.upload_expires_at).getTime()<=Date.now()){const changed=await this.setStatus(ownerId,assetId,'expired','upload_pending');if(!changed)throw new DomainError('CONFLICT','The upload state changed; refresh and retry.');throw new DomainError('CONFLICT','The upload link has expired. Create a new upload.');}
   const storage=this.requireStorage(asset.storage_provider);const object=await storage.inspectObject(asset.object_key);const expected=Number(asset.declared_size_bytes);
   const valid=object.exists&&object.contentType?.toLowerCase()===asset.content_type&&typeof object.sizeBytes==='number'&&Number.isSafeInteger(object.sizeBytes)&&object.sizeBytes===expected&&object.sizeBytes>0&&object.sizeBytes<=expected&&(object.checksumSha256===undefined||SHA256.test(object.checksumSha256));
-  if(!valid){await this.setStatus(ownerId,assetId,'rejected');await storage.deleteObject(asset.object_key).catch(()=>undefined);throw new DomainError('VALIDATION_FAILED','The uploaded file did not match the approved type, size or integrity requirements.');}
-  await this.unitOfWork.run({module:'media'},async tx=>{
-   await tx.query(`UPDATE media_assets SET status='uploaded',size_bytes=$3,checksum_sha256=$4,updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status='upload_pending'`,[assetId,ownerId,object.sizeBytes,object.checksumSha256??null]);
-   return {response:undefined};
+  if(!valid){const changed=await this.setStatus(ownerId,assetId,'rejected','upload_pending');if(!changed)throw new DomainError('CONFLICT','The upload state changed while the file was being checked. Refresh and retry.');await storage.deleteObject(asset.object_key).catch(()=>undefined);throw new DomainError('VALIDATION_FAILED','The uploaded file did not match the approved type, size or integrity requirements.');}
+  const completion=await this.unitOfWork.run<{status:string}>({module:'media'},async tx=>{
+   const result=await tx.query("UPDATE media_assets SET status='uploaded',size_bytes=$3,checksum_sha256=$4,updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status='upload_pending' RETURNING status",[assetId,ownerId,object.sizeBytes,object.checksumSha256??null]);
+   if(result.rowCount!==1) throw new DomainError('CONFLICT','The upload state changed while the file was being checked. Refresh and retry.');
+   return {response:{status:result.rows[0]?.status??'uploaded'}};
   });
-  return {assetId,status:'uploaded'};
+  return {assetId,status:completion.response.status};
  }
  async createDownloadGrant(ownerId:string,assetId:string){
   const asset=await this.findOwned(ownerId,assetId);if(asset.status!=='ready') throw new DomainError('CONFLICT','This media item is not ready for viewing.');
@@ -52,11 +54,13 @@ export class MediaService {
  }
  async deleteAsset(ownerId:string,assetId:string){
   const asset=await this.findOwned(ownerId,assetId);if(asset.status==='deleted') return {assetId,status:'deleted' as const};
-  await this.setStatus(ownerId,assetId,'delete_pending');await this.requireStorage(asset.storage_provider).deleteObject(asset.object_key);
-  await this.unitOfWork.run({module:'media'},async tx=>{
-   await tx.query(`UPDATE media_assets SET status='deleted',deleted_at=now(),updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status='delete_pending'`,[assetId,ownerId]);
-   return {response:undefined};
+  if(asset.status!=='delete_pending'){const marked=await this.setStatus(ownerId,assetId,'delete_pending',asset.status);if(!marked){const current=await this.findOwned(ownerId,assetId);if(current.status==='deleted')return {assetId,status:'deleted' as const};if(current.status!=='delete_pending')throw new DomainError('CONFLICT','The media state changed while deletion was starting. Retry the request.');}}
+  await this.requireStorage(asset.storage_provider).deleteObject(asset.object_key);
+  const deleted=await this.unitOfWork.run<{changed:boolean}>({module:'media'},async tx=>{
+   const result=await tx.query("UPDATE media_assets SET status='deleted',deleted_at=now(),updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status='delete_pending' RETURNING id",[assetId,ownerId]);
+   return {response:{changed:result.rowCount===1}};
   });
+  if(!deleted.response.changed){const current=await this.findOwned(ownerId,assetId);if(current.status!=='deleted')throw new DomainError('CONFLICT','The media state changed during deletion. Retry the request.');}
   return {assetId,status:'deleted' as const};
  }
  private requireStorage(expected?:MediaStorageProviderId):MediaStorageProvider{
@@ -68,7 +72,13 @@ export class MediaService {
   const result=await this.database.query<MediaAssetRow>(`SELECT id,storage_provider,object_key,content_type,declared_size_bytes,status,upload_expires_at FROM media_assets WHERE id=$1 AND owner_user_id=$2 LIMIT 1`,[assetId,ownerId]);
   const row=result.rows[0];if(!row) throw new DomainError('NOT_FOUND','Media item was not found.');return row;
  }
- private async setStatus(ownerId:string,assetId:string,status:string):Promise<void>{
-  await this.unitOfWork.run({module:'media'},async tx=>{await tx.query('UPDATE media_assets SET status=$3,updated_at=now() WHERE id=$1 AND owner_user_id=$2',[assetId,ownerId,status]);return {response:undefined};});
+ private async setStatus(ownerId:string,assetId:string,status:string,expectedStatus?:string):Promise<boolean>{
+  const outcome=await this.unitOfWork.run<{changed:boolean}>({module:'media'},async tx=>{
+   const result=expectedStatus===undefined
+    ? await tx.query('UPDATE media_assets SET status=$3,updated_at=now() WHERE id=$1 AND owner_user_id=$2 RETURNING id',[assetId,ownerId,status])
+    : await tx.query('UPDATE media_assets SET status=$3,updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status=$4 RETURNING id',[assetId,ownerId,status,expectedStatus]);
+   return {response:{changed:result.rowCount===1}};
+  });
+  return outcome.response.changed;
  }
 }

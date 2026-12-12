@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-005 — Media foundation  
-**Status:** PARTIAL — media metadata, authorization, lifecycle API and fail-closed provider contract are implemented in PR #30.
+**Status:** PARTIAL — media metadata, authorization, lifecycle API and fail-closed provider contract are implemented in PR #30; current identity integration and compare-and-set state transitions are included in the reconciled PR.
 
 ## Delivered
 - PostgreSQL media metadata with owner foreign key, unique opaque object key, provider ID, purpose, media type, declared/verified size, checksum, expiry and lifecycle state.
@@ -14,6 +14,7 @@
 - HTTPS-only, short-lived signed upload/download grants; safe upload headers.
 - Cross-user lookups return not found; deletion uses a retryable `delete_pending` state.
 - Download grants are issued only for `ready` assets. Uploaded media is not automatically viewable.
+- Upload completion, expiry/rejection and deletion use compare-and-set transitions; a lost race returns conflict instead of false success.
 
 ## Deliberate fail-closed boundary
 The module currently has no configured provider. Upload creation returns `SERVICE_UNAVAILABLE` before a signed URL or metadata row is created. This is intentional: P2-000 has not yet verified whether the existing Cloudflare R2 or Neon Object Storage resource is active, nor its bucket policy, region, usage and billing.

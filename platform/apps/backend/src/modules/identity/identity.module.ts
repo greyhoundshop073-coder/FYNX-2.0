@@ -8,10 +8,7 @@ import { SessionAuthGuard } from './session-auth.guard';
 @Module({
   imports: [PlatformModule],
   controllers: [IdentityController],
-  providers: [
-    IdentityService,
-    { provide: APP_GUARD, useClass: SessionAuthGuard },
-  ],
+  providers: [IdentityService, { provide: APP_GUARD, useClass: SessionAuthGuard }],
   exports: [IdentityService],
 })
 export class IdentityModule {}

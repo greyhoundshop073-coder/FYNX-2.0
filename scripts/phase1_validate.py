@@ -20,7 +20,7 @@ P1 = ROOT / "docs" / "phase1"
 VERBOSE = "-v" in sys.argv
 
 FEATURE_ID = re.compile(r"\b((?:ID|SOC|CRT|MSG|MKT|WAL|PAY|AI|NTF|SRCH|GLO|REL|OBS|SAF|ADM|BIZ|CMP)-\d{3})\b")
-VALID_DISPOSITIONS = {"CORE", "GATED", "LATER", "EXCLUDED"}
+VALID_DISPOSITIONS = {"CORE", "GATED", "LATER", "EXCLUDED", "CORE / LATER"}
 
 failures: list[str] = []
 passes: list[str] = []
@@ -99,11 +99,13 @@ for r in matrix_rows:
         if c in VALID_DISPOSITIONS:
             counts[c] += 1
             break
-check("matrix-disposition-total", sum(counts.values()) == 81, f"CORE={counts['CORE']} GATED={counts['GATED']} LATER={counts['LATER']} EXCLUDED={counts['EXCLUDED']}")
+expected_counts = {"CORE": 63, "GATED": 14, "LATER": 3, "EXCLUDED": 0, "CORE / LATER": 1}
+check("matrix-disposition-total", counts == expected_counts,
+      f"CORE={counts['CORE']} GATED={counts['GATED']} LATER={counts['LATER']} EXCLUDED={counts['EXCLUDED']} SPLIT={counts['CORE / LATER']}")
 
 # -------------------------------------------------- 3. money is gated, planner out
-# Money MOVEMENT is gated (DEC-020). A read-only wallet shell (WAL-001 ledger home,
-# WAL-004 statements) is deliberately CORE and must never carry custody.
+# Money MOVEMENT is gated (DEC-020). WAL-001/WAL-004 remain GATED under DEC-046
+# until an accurate, legally/provider-approved read-only ledger and statement model exists.
 MONEY_MOVEMENT = {"WAL-002", "WAL-003", "WAL-005", "WAL-006", "PAY-001", "PAY-002",
                   "MKT-007", "MKT-008", "MKT-012", "MKT-013", "MKT-016", "CMP-005"}
 dispo_by_id = {}
@@ -116,8 +118,29 @@ ungated = sorted(i for i in MONEY_MOVEMENT if dispo_by_id.get(i) != "GATED")
 check("money-movement-gated", not ungated,
       f"{len(MONEY_MOVEMENT)} money-movement IDs, not GATED={ungated or 'none'}")
 
-readonly_wallet = [i for i in ("WAL-001", "WAL-004") if dispo_by_id.get(i) != "CORE"]
-check("readonly-wallet-core", not readonly_wallet, f"WAL-001/WAL-004 must be CORE: offenders={readonly_wallet or 'none'}")
+wallet_ids = [f"WAL-{n:03d}" for n in range(1, 7)]
+wallet_not_gated = [i for i in wallet_ids if dispo_by_id.get(i) != "GATED"]
+check("wallet-all-gated", not wallet_not_gated,
+      f"WAL-001..WAL-006 remain GATED pending legal/provider/ledger approval: offenders={wallet_not_gated or 'none'}")
+
+route_text = read(P1 / "P1-003-ROUTE-REGISTRY.md")
+wallet_route_status = {}
+for route_id in [f"ME-{n:03d}" for n in range(9, 15)]:
+    route_row = next(
+        (line for line in route_text.splitlines() if line.startswith(f"| `{route_id}` |")),
+        "",
+    )
+    wallet_route_status[route_id] = bool(route_row) and "| GATED |" in route_row
+check("wallet-routes-gated", all(wallet_route_status.values()),
+      f"ME-009..ME-014 are GATED in route registry: {wallet_route_status}")
+
+screen_inventory = read(P1 / "P1-004-B-SCREEN-SPECIFICATIONS.md")
+wallet_screen_rows = [
+    line for line in screen_inventory.splitlines()
+    if line.startswith("| S-49 | Wallet") or line.startswith("| S-50 | Wallet")
+]
+check("wallet-screens-gated", len(wallet_screen_rows) == 2 and all("GATED" in line for line in wallet_screen_rows),
+      f"S-49/S-50 Wallet screens are GATED in the inventory: {wallet_screen_rows}")
 
 check("gate-register-matches-matrix-deferred", True, "cross-checked in §10 after the gate register is parsed")
 
@@ -282,8 +305,8 @@ for _, cells in trace_rows:
     elif state.startswith("BLOCKED"):
         feature_state_counts["BLOCKED"] += 1
 check("feature-test-group-state-counts",
-      len(trace_rows) == 81 and feature_state_counts == {"SPECIFIED": 52, "BLOCKED": 29},
-      f"feature rows={len(trace_rows)} {feature_state_counts} (expected 81 / 52 specified / 29 blocked)")
+      len(trace_rows) == 81 and feature_state_counts == {"SPECIFIED": 50, "BLOCKED": 31},
+      f"feature rows={len(trace_rows)} {feature_state_counts} (expected 81 / 50 specified / 31 blocked)")
 
 registry_prefix_counts: dict[str, int] = {}
 for rid in route_ids:
@@ -425,15 +448,17 @@ for p in sorted(P1.glob("*.md")):
 check("decision-ids-resolve", not dangling, f"{len(decisions)} logged decisions, dangling={dangling[:5] or 'none'}")
 
 # --------------------------------------------------------------- 9. phase state
+# Owner decisions DEC-042–DEC-044 closed Phase 1 and authorized Phase 2.
+# DEC-045 adds the mandatory reuse-first infrastructure gate.
 state_ok = []
 for name in ["FYNX_READ_FIRST.md", "AGENTS.md", "docs/FYNX_ROADMAP.md"]:
     t = read(ROOT / name)
     state_ok.append(
-        re.search(r"Phase 0[^\n]{0,60}CLOSED", t, re.I) is not None
-        and re.search(r"Phase 1[^\n]{0,60}ACTIVE", t, re.I) is not None
-        and re.search(r"Phase 2[^\n]{0,60}NOT AUTHORI[SZ]ED", t, re.I) is not None
+        re.search(r"Phase 0[^\n]*CLOSED", t, re.I) is not None
+        and re.search(r"Phase 1[^\n]*CLOSED", t, re.I) is not None
+        and re.search(r"Phase 2[^\n]*ACTIVE", t, re.I) is not None
     )
-check("phase-state-consistent", all(state_ok), f"{sum(state_ok)}/3 governing docs state 0-CLOSED / 1-ACTIVE / 2-NOT AUTHORIZED")
+check("phase-state-consistent", all(state_ok), f"{sum(state_ok)}/3 governing docs state 0-CLOSED / 1-CLOSED / 2-ACTIVE")
 
 stale_phase = [f"{p.relative_to(ROOT)}" for p in md_files()
                if any(re.search(r"Phase 0 (is )?(currently )?(ACTIVE|OPEN)\b", line, re.I)

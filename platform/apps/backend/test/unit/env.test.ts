@@ -44,6 +44,12 @@ describe('environment contract', () => {
     }
   });
 
+  it('keeps metrics disabled unless a sufficiently long bearer token is configured', () => {
+    expect(() => loadEnv({ DATABASE_URL: VALID_URL, METRICS_TOKEN: 'too-short' })).toThrow(/METRICS_TOKEN/);
+    const env = loadEnv({ DATABASE_URL: VALID_URL, METRICS_TOKEN: 'm'.repeat(32) });
+    expect(env.metricsToken).toBe('m'.repeat(32));
+  });
+
   it('is immutable so configuration cannot drift mid-request', () => {
     const env = loadEnv({ DATABASE_URL: VALID_URL, PORT: '8080' });
     expect(Object.isFrozen(env)).toBe(true);

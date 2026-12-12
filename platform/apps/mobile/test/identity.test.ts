@@ -112,6 +112,30 @@ describe('identity API client', () => {
     })).rejects.toBeInstanceOf(IdentityApiError);
   });
 
+  it('keeps the request deadline active while reading a slow response body', async () => {
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => ({
+      ok: true,
+      status: 200,
+      text: () => new Promise<string>((_resolve, reject) => {
+        const signal = init?.signal;
+        if (signal === undefined || signal === null) {
+          reject(new Error('The request abort signal was not supplied.'));
+          return;
+        }
+        signal.addEventListener('abort', () => reject(new Error('Response body aborted.')), { once: true });
+      }),
+    } as Response));
+
+    await expect(loginIdentity('member@example.test', 'a-secure-password', {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+      timeoutMs: 5,
+    })).rejects.toMatchObject({
+      code: 'TIMEOUT',
+      status: 0,
+    });
+  });
+
   it('rejects an API version mismatch rather than accepting a different contract', async () => {
     const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response({
       data: grant,

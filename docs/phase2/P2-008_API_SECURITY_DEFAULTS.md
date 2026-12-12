@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-008 — Privacy, safety and secure defaults  
-**Status:** PARTIAL — first API boundary controls are implemented in draft PR #31.
+**Status:** PARTIAL — API privacy/security defaults are integrated on top of P2-005 media/identity and P2-006 observability; exact-head CI is required.
 
 ## Delivered
 - Every API response receives `Cache-Control: no-store` and `Pragma: no-cache`, preventing caches from retaining account, identity or commerce responses.
@@ -30,3 +30,14 @@
 6. Confirm exact production CORS domains before allowing browser access.
 
 This is not a full security certification or production go-live approval.
+
+
+## Integration status — 2026-12-12
+
+- Stacked after PR #30's current media/identity integration and PR #33's privacy-safe HTTP/database observability.
+- The application factory keeps one request-context middleware and one completion-telemetry middleware. API security headers and exact-origin, credential-free CORS are added before route handling.
+- Production browser origins remain disabled when `CORS_ALLOWED_ORIGINS` is unset. Do not assume an application or admin origin is approved until the Project Owner confirms the deployed web origins.
+- HSTS and forwarded-IP trust remain disabled until the Railway TLS/proxy boundary is verified. No rate-limit policy derived from untrusted `X-Forwarded-For` is enabled.
+- Exact-origin CORS preflight integration tests are combined with media authentication/provider fail-closed and observability tests.
+- The Jest matcher uses `toHaveBeenCalledTimes(1)`, compatible with the repository Jest version.
+- Adaptive cross-replica registration/login throttling, privacy retention/deletion and external legal/store determinations remain open. This is not security certification or go-live approval.

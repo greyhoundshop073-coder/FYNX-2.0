@@ -95,6 +95,7 @@ async function requestIdentity<T>(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   let response: Response;
+  let responseBody: unknown = null;
   try {
     response = await fetchImpl(`${baseUrl}${path}`, {
       method,
@@ -107,22 +108,23 @@ async function requestIdentity<T>(
       cache: 'no-store',
       signal: controller.signal,
     });
-  } catch {
-    throw new IdentityApiError(
-      'NETWORK_ERROR',
-      0,
-      safeErrorMessage(null, 0),
-    );
+
+    // Keep the request deadline active until the response body has been read.
+    // Fetch may resolve its headers while a slow or stalled body is still pending.
+    const responseText = await response.text();
+    try {
+      responseBody = responseText === '' ? null : JSON.parse(responseText) as unknown;
+    } catch {
+      throw new IdentityApiError('INVALID_RESPONSE', response.status, 'The account service returned an unreadable response.');
+    }
+  } catch (error) {
+    if (error instanceof IdentityApiError) throw error;
+    if (controller.signal.aborted) {
+      throw new IdentityApiError('TIMEOUT', 0, safeErrorMessage(null, 0));
+    }
+    throw new IdentityApiError('NETWORK_ERROR', 0, safeErrorMessage(null, 0));
   } finally {
     clearTimeout(timer);
-  }
-
-  let responseBody: unknown = null;
-  try {
-    const responseText = await response.text();
-    responseBody = responseText === '' ? null : JSON.parse(responseText) as unknown;
-  } catch {
-    throw new IdentityApiError('INVALID_RESPONSE', response.status, 'The account service returned an unreadable response.');
   }
 
   if (!response.ok) {
