@@ -187,6 +187,4 @@ inset is added to the shared header.
 
 **Verification boundary:** source and regression-test changes are committed; exact-head
 mobile tests and native simulator screenshot verification are pending CI on this branch.
-The prior simulator screenshot is evidence of the defect, not evidence of the fix. The
-Android emulator launch and Project Owner's OPPO A5 CPH2727 physical test remain
-separate acceptance gates. P2-002 remains PARTIAL.
+The first exact-head workflow run (48939841442) correctly caught a test-fixture type error: the safe-area library's `Metrics` requires both `frame` and `insets`. The backend foundation passed (4 suites, 43 tests); the mobile typecheck stopped before client tests on TS2741. The fixture now supplies the 390×844 frame as well as the 48pt inset; this corrects the test setup, not the production implementation. A fresh exact-head CI run is required. The prior simulator screenshot is evidence of the defect, not evidence of the fix. The Android emulator launch and Project Owner's OPPO A5 CPH2727 physical test remain separate acceptance gates. P2-002 remains PARTIAL.

@@ -85,7 +85,7 @@ describe('native safe-area layout', () => {
   it('places the shared screen header below the device top inset', () => {
     const insets = { top: 48, right: 0, bottom: 34, left: 0 };
     const html = renderToStaticMarkup(
-      <SafeAreaProvider initialMetrics={{ insets }}>
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets }}>
         <MeScreen autoCheckHealth={false} apiBaseUrl="http://localhost:3000/api/v1" />
       </SafeAreaProvider>,
     );

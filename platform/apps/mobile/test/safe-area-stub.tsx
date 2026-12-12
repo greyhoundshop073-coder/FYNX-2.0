@@ -20,7 +20,7 @@ export function SafeAreaProvider({
   initialMetrics,
 }: {
   children: ReactNode;
-  initialMetrics?: { insets?: EdgeInsets } | null;
+  initialMetrics?: { frame?: { x: number; y: number; width: number; height: number }; insets?: EdgeInsets } | null;
 }) {
   return (
     <InsetsContext.Provider value={initialMetrics?.insets ?? zeroInsets}>
