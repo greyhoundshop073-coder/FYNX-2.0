@@ -6,7 +6,7 @@
 
 Use the approved phase and task IDs in `docs/FYNX_ROADMAP.md`. The supporting research and feature crosswalk are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`.
 
-DEC-029 and the Phase 0–12 structure are approved by the Project Owner. **Phase state per DEC-040: Phase 0 is CLOSED, Phase 1 is ACTIVE, Phase 2 is NOT AUTHORIZED.** DEC-025 remains on record as the historical Phase 0 technical POC authorization; neither DEC-025 nor DEC-029 authorizes production implementation.
+DEC-029 and the Phase 0–12 structure are approved by the Project Owner. **Phase state per DEC-044 (2026-12-10): Phase 0 is CLOSED; Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES; Phase 2 — Core Platform Foundation is ACTIVE — OWNER AUTHORIZED.** DEC-025 remains the historical Phase 0 technical POC authorization. Phase 2 is bounded by its execution plan and does not authorize production deployment, paid resource provisioning, production credentials, real customer data, live financial operations or merge to `main`.
 
 ## Feature acceptance — mandatory for every feature
 

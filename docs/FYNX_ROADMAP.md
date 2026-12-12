@@ -341,13 +341,13 @@ Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the
 
 ## 5. Current phase and task status
 
-**Active phase: Phase 1 — Product Blueprint and Architecture Lock.** Phase 0 closed on 2026-12-09 under DEC-040 with a Project Owner-authorized bounded GO. No other phase is active.
+**Active phase: Phase 2 — Core Platform Foundation (ACTIVE — OWNER AUTHORIZED under DEC-044, 2026-12-10).** Phase 0 is CLOSED (DEC-040). Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES (DEC-042–DEC-044). The P1-004/P1-005 residuals remain explicit Phase 2 acceptance work; they are not retrospectively marked as passed.
 
-**Current Phase 1 task:** FYNX-P1-001 — Final product scope and release matrix. P1-002 feature specification expansion follows in grouped domain batches; P1-003 through P1-007 remain in the approved sequence and may be parallelized only with explicit non-overlapping ownership. P1-008 is the Project Owner blueprint review and is the final Phase 1 gate.
+**Current Phase 2 task queue:** FYNX-P2-001 through FYNX-P2-008, as defined in `docs/phase2/FYNX_PHASE2_CORE_PLATFORM_FOUNDATION_EXECUTION_PLAN.md`. Each work package has one accountable owner, a bounded file/module scope, dependencies and exact-head acceptance evidence. Multiple packages may proceed in parallel only where their shared contracts and ownership do not overlap.
 
 The final Phase 0 evidence and accepted limitations are recorded in `docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md`. Historical PRs #1–#4, #17 and specialist reports remain provenance/evidence; their earlier draft/status text does not override the dated final disposition.
 
-Phase 1 is blueprint work only. DEC-025 remains controlling for the technical POC: no production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or merge of POC source to `main`. Phase 2 remains inactive until P1-001–P1-008 pass and the Project Owner separately authorizes implementation.
+Phase 2 work is limited to the Core Platform Foundation execution plan on the `appjet` integration branch and explicitly owned feature branches. DEC-025 remains the historical authorization for the isolated Phase 0 technical POC only; it is not the Phase 2 authority. DEC-044 does not authorize merging to `main`, production deployment, paid provisioning, production credentials, real customer data, live financial operations or any legal/provider/store exception. DEC-020 and the current compliance register remain controlling.
 
 ## 6. Reporting, status and phase gate
 
@@ -384,7 +384,7 @@ A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped
 
 **Status: APPROVED — Project Owner approval received 2026-12-07.**
 
-**Phase state at 2026-12-09 (superseding the statement above):** Phase 0 is CLOSED per the Phase 1 master execution assignment; **Phase 1 — Product Blueprint and Architecture Lock is the active phase**; Phase 2 is NOT authorized. Phase 1 deliverables are being produced on branch `phase1/blueprint-execution` under `docs/phase1/`. No phase gate has been approved by the Project Owner as a result of this amendment, and production implementation remains unauthorized.
+**Historical phase state at 2026-12-09 (superseded by the Project Owner's 2026-12-10 DEC-044 amendment below):** Phase 0 is CLOSED per the Phase 1 master execution assignment; **Phase 1 — Product Blueprint and Architecture Lock is the active phase**; Phase 2 is NOT authorized. Phase 1 deliverables are being produced on branch `phase1/blueprint-execution` under `docs/phase1/`. No phase gate has been approved by the Project Owner as a result of this amendment, and production implementation remains unauthorized.
 
 
 > OWNER GATE AMENDMENT — 2026-12-10 (DEC-042–DEC-044). The Project Owner has approved the Phase 1 visual baseline and architecture baseline, accepted Phase 1 with the explicit P1-004/P1-005 residual gates listed in the P1-008 review pack, and authorized Phase 2 — Core Platform Foundation. Phase 1 is therefore CLOSED — ACCEPTED WITH CARRY-FORWARD GATES; Phase 2 is ACTIVE — OWNER AUTHORIZED. The Phase 2 starting architecture is Expo + React Native + TypeScript; NestJS 11.1.6/default Express adapter; PostgreSQL durable source of truth; Redis for justified queue/cache/ephemeral workloads; modular monolith plus worker(s). This does not claim all comparative POC evidence is complete and does not waive engineering/security acceptance gates or any legal/provider/store restrictions. No live money movement is authorized. Phase 2 production foundation work may proceed on appjet/owned feature branches; main remains protected from this authorization.
