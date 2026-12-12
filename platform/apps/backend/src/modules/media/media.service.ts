@@ -44,7 +44,7 @@ export class MediaService {
    if(result.rowCount!==1) throw new DomainError('CONFLICT','The upload state changed while the file was being checked. Refresh and retry.');
    return {response:{status:result.rows[0]?.status??'uploaded'}};
   });
-  return {assetId,status:'uploaded'};
+  return {assetId,status:completion.response.status};
  }
  async createDownloadGrant(ownerId:string,assetId:string){
   const asset=await this.findOwned(ownerId,assetId);if(asset.status!=='ready') throw new DomainError('CONFLICT','This media item is not ready for viewing.');
