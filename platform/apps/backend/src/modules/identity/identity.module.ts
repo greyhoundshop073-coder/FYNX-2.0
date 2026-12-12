@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { PlatformModule } from '../../platform/platform.module';
 import { IdentityController } from './identity.controller';
 import { IdentityService } from './identity.service';
@@ -8,7 +9,7 @@ import { IdentityLoginAttemptLimiter } from './identity-login-attempt-limiter';
 @Module({
   imports: [PlatformModule],
   controllers: [IdentityController],
-  providers: [IdentityService, SessionAuthGuard, IdentityLoginAttemptLimiter],
-  exports: [IdentityService, SessionAuthGuard],
+  providers: [IdentityService, IdentityLoginAttemptLimiter, { provide: APP_GUARD, useClass: SessionAuthGuard }],
+  exports: [IdentityService],
 })
 export class IdentityModule {}

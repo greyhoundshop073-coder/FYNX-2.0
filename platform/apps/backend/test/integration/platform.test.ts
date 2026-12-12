@@ -619,3 +619,26 @@ describe('worker delivery', () => {
     expect(row.rows[0]?.last_error).toContain('No handler registered');
   });
 });
+
+describe('media foundation security', () => {
+  it('protects media and operational routes by default while keeping health, echo and registration public', async () => {
+    await request(http).post('/api/v1/media/upload-intents').send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(401);
+    await request(http).get('/api/v1/system/outbox').expect(401);
+    await request(http).get('/api/v1/health').expect(200);
+    await request(http).post('/api/v1/system/echo').set('Idempotency-Key', `public-echo-${randomUUID()}`).send({ message: 'public contract probe' }).expect(201);
+    const email = `public-register-${randomUUID()}@example.test`;
+    const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
+    await database.query('DELETE FROM identity_users WHERE id = $1', [registration.body.data.user.id]);
+  });
+  it('keeps uploads disabled until one existing provider is verified', async () => {
+    const email = `media-owner-${randomUUID()}@example.test`;
+    const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
+    const token = registration.body.data.accessToken as string;
+    const userId = registration.body.data.user.id as string;
+    try {
+      const response = await request(http).post('/api/v1/media/upload-intents').set('Authorization', `Bearer ${token}`).send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(503);
+      expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
+      expect(await countRows('media_assets')).toBe(0);
+    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
+  });
+});
