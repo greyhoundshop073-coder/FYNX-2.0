@@ -23,7 +23,7 @@ export function HomeScreen({ onOpenMarketplace, onOpenAccount }: HomeScreenProps
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={count !== null && count > 0 ? 'Notifications, ' + count + ' unread' : 'Notifications'}
-      onPress={() => setNotificationsVisible(true)}
+      onPress={() => { setNotificationsVisible(true); void unread.refresh(); }}
       style={({ pressed }) => [styles.notificationButton, { borderColor: colors.hairline, opacity: pressed ? 0.7 : 1 }]}
     >
       <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.bell, { color: colors.textPrimary }]}>🔔</Text>

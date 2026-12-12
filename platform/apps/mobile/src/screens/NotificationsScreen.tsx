@@ -186,7 +186,7 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
           </View>
           {sections.map((section) => (
             <View key={section.title} style={styles.section}>
-              <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.textSecondary }]}>{section.title}</Text>
+              <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.sectionTitle, { color: colors.textSecondary }]}>{section.title}</Text>
               {section.items.map((item) => {
                 const unread = item.readAt === null;
                 return (
