@@ -83,8 +83,8 @@ unverified.** Physical verification is P1-007 work.
 | S-46 | Language | `ME-LANGUAGE` | member | R1 |
 | S-47 | Notifications centre | `NTF-CENTRE` | member | R1 |
 | S-48 | AI Assistant | `AI-ASSISTANT` | member | R1 |
-| S-49 | Wallet | `WAL-HOME` | member | R1 (read-only, zero balance) |
-| S-50 | Wallet activity / receipts | `WAL-ACTIVITY` | member | R1 (read-only) |
+| S-49 | Wallet | `WAL-HOME` | member | **GATED (hidden in R1)** |
+| S-50 | Wallet activity / receipts | `WAL-ACTIVITY` | member | **GATED (hidden in R1)** |
 | S-51 | Business profile | `BUS-PROFILE` | member | R1 |
 | S-52 | Identity and role switch | `ME-IDENTITIES` | member | R1 |
 | S-53 | Report flow | `SAF-REPORT` | member | R1 |
@@ -1083,40 +1083,39 @@ not-found state, not a crash.
 
 ## 9. Wallet, AI, business, safety and admin screens
 
-### S-49 Wallet — `WAL-HOME` — **read-only in R1**
+### S-49 Wallet — `WAL-HOME` — **GATED (not rendered in R1)**
 
-**Section order (normative).**
-1. Balance card showing ₦0.00 and "Wallet is not active yet".
-2. Gate notice explaining that funding and withdrawal are pending approval.
-3. "What you'll be able to do" with three future-tense, clearly labelled points.
-4. Transaction-history empty state.
-5. The gate notice is the only interactive element; no money-movement controls appear.
+**Section order (normative).** R1 gate state → hidden route and navigation → no Wallet UI or zero-balance placeholder → generic unavailable response for direct links → future Wallet design and acceptance → NOT RUN evidence.
 
+**R1 treatment.** No Wallet entry point, screen, zero-balance card, empty-state placeholder or wallet-specific
+gate notice is rendered. The route is hidden and the server capability remains false. A direct deep link resolves
+to the generic capability-unavailable response and returns to the previous valid route.
 
-**Rendered content.** Balance card showing **₦0.00** with the label "Wallet is not active yet" → `gate-notice`
-explaining that funding and withdrawal are pending approval → "What you'll be able to do" (three plain points,
-future tense, clearly labelled) → transaction history (empty, with an honest empty state).
+**Future specification (after approval).** The future Wallet surface may include an authoritative balance,
+currency and activity list, but only after the legal, provider, ledger-integrity and Project Owner go-live gates
+are satisfied. It must not be confused with Marketplace order history or receipts.
 
-**Forbidden in R1:** "Add money", "Withdraw", "Send", "Pay" — in any state, including disabled-looking-but-
-tappable. The gate notice is the only interactive element.
+**Forbidden in R1.** Any Wallet balance (including ₦0.00), wallet ledger, wallet receipt, statement, funding,
+withdrawal, transfer, payout or escrow affordance.
 
-**Acceptance.** No funding, withdrawal, transfer or payout control is rendered; balance is server-provided and
-zero; the screen cannot be mistaken for an active wallet.
+**Acceptance.** No Wallet navigation entry or Wallet screen is rendered; no wallet API is called from the client;
+the server returns all WAL-001 capabilities as unavailable.
 
 ---
 
-### S-50 Wallet activity — `WAL-ACTIVITY`
+### S-50 Wallet activity / receipts — `WAL-ACTIVITY` — **GATED (not rendered in R1)**
 
-**Section order (normative).**
-1. Header: "Wallet activity".
-2. R1 empty state: "No transactions yet."
+**Section order (normative).** R1 gate state → hidden route and navigation → no ledger, receipt or history UI → generic unavailable response for direct links → future Wallet activity design and acceptance → NOT RUN evidence.
 
+**R1 treatment.** No Wallet activity list, ledger, receipt or transaction-history empty state is rendered. The
+route is hidden; direct links resolve to the generic capability-unavailable response.
 
-**Rendered content.** Empty state only in R1: "No transactions yet." When enabled: chronological ledger entries
-with type, amount, running balance, reference and receipt link.
+**Future specification (after approval).** Wallet activity may show immutable ledger entries and wallet receipts
+after all Wallet and payment gates open. Marketplace order receipts remain separate commerce records and do not
+create Wallet ledger entries.
 
-**Acceptance.** Ledger entries are append-only and never editable; receipt links are authenticated and scoped to
-the owner.
+**Acceptance.** No Wallet ledger/receipt API is called or displayed in R1; no wallet-specific deep link is
+reachable; Marketplace order receipts remain under their own order contract.
 
 ---
 

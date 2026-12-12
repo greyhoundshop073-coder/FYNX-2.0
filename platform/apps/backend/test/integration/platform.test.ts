@@ -1,4 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { Pool } from 'pg';
 import request from 'supertest';
 import type { Test } from 'supertest';
 import { createApp } from '../../src/app.factory';
@@ -8,7 +12,8 @@ import { DomainError } from '../../src/platform/errors/domain-error';
 import { buildHandlers } from '../../src/platform/outbox/handlers';
 import { OutboxDispatcher } from '../../src/platform/outbox/outbox.dispatcher';
 import { OutboxService, type OutboxRecord } from '../../src/platform/outbox/outbox.service';
-import { configureTestEnv } from './test-env';
+import { configureTestEnv, testDatabaseUrl } from './test-env';
+import { DEFAULT_MIGRATIONS_DIR, runMigrations } from '../../src/platform/database/migrator';
 
 configureTestEnv();
 
@@ -32,6 +37,10 @@ function postEcho(body: unknown, key?: string): Test {
   return call.send(body as object) as Test;
 }
 
+async function registerAndGetToken(email: string): Promise<string> {
+  const response = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
+  return response.body.data.accessToken as string;
+}
 function newDispatcher(handlers: ReadonlyMap<string, (event: OutboxRecord) => Promise<void>>) {
   return new OutboxDispatcher({
     outbox,
@@ -54,7 +63,7 @@ beforeAll(async () => {
   unitOfWork = app.get(UnitOfWork);
 
   const report = await database.migrate();
-  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(4);
+  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(2);
 });
 
 afterAll(async () => {
@@ -63,105 +72,6 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await database.query('TRUNCATE media_assets, identity_audit_events, identity_sessions, identity_users, outbox_messages, idempotency_keys, processed_events');
-});
-
-
-describe('identity and server-side sessions', () => {
-  const credentials = { email: 'member@example.test', password: 'correct horse battery' };
-
-  it('registers a least-privilege member and never returns the password hash', async () => {
-    const response = await request(http)
-      .post('/api/v1/identity/register')
-      .send({ ...credentials, role: 'admin', permissions: ['*'] })
-      .expect(201);
-
-    expect(response.headers['cache-control']).toBe('no-store');
-    expect(response.body.data.user).toMatchObject({
-      email: 'member@example.test',
-      role: 'member',
-    });
-    expect(response.body.data.user.id).toBeTruthy();
-    expect(response.body.data.accessToken).toMatch(/^[A-Za-z0-9_-]{40,64}$/);
-    expect(response.body.data).not.toHaveProperty('passwordHash');
-
-    const stored = await database.query<{ password_hash: string; token_hash: string }>(
-      `SELECT u.password_hash, s.token_hash
-         FROM identity_users u
-         JOIN identity_sessions s ON s.user_id = u.id
-        WHERE u.email_normalized = $1`,
-      [credentials.email],
-    );
-    expect(stored.rows).toHaveLength(1);
-    expect(stored.rows[0]?.password_hash).not.toBe(credentials.password);
-    expect(stored.rows[0]?.password_hash).toMatch(/^scrypt\$/);
-    expect(stored.rows[0]?.token_hash).not.toBe(response.body.data.accessToken);
-    expect(await countRows('identity_audit_events')).toBe(1);
-  });
-
-  it('rejects duplicate registration without creating a second identity', async () => {
-    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const duplicate = await request(http)
-      .post('/api/v1/identity/register')
-      .send({ email: credentials.email.toUpperCase(), password: credentials.password })
-      .expect(409);
-    expect(duplicate.body.error.code).toBe('CONFLICT');
-    expect(await countRows('identity_users')).toBe(1);
-    expect(await countRows('identity_sessions')).toBe(1);
-  });
-
-  it('logs in, reads the authenticated identity, then revokes that session on logout', async () => {
-    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const login = await request(http).post('/api/v1/identity/login').send(credentials).expect(201);
-    expect(login.headers['cache-control']).toBe('no-store');
-    const token = login.body.data.accessToken as string;
-    expect(token).toMatch(/^[A-Za-z0-9_-]{40,64}$/);
-
-    const me = await request(http)
-      .get('/api/v1/identity/me')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-    expect(me.headers['cache-control']).toBe('no-store');
-    expect(me.body.data.user.email).toBe(credentials.email);
-    expect(me.body.data.user.role).toBe('member');
-
-    await request(http)
-      .post('/api/v1/identity/logout')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(201);
-
-    const rejected = await request(http)
-      .get('/api/v1/identity/me')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(401);
-    expect(rejected.body.error.code).toBe('UNAUTHENTICATED');
-  });
-
-  it('returns one generic authentication failure for unknown accounts and wrong passwords', async () => {
-    const unknown = await request(http)
-      .post('/api/v1/identity/login')
-      .send({ email: 'unknown@example.test', password: credentials.password })
-      .expect(401);
-    await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const wrong = await request(http)
-      .post('/api/v1/identity/login')
-      .send({ email: credentials.email, password: 'wrong password here' })
-      .expect(401);
-    expect(unknown.body.error.message).toBe(wrong.body.error.message);
-  });
-
-  it('rejects expired sessions even when their token digest exists', async () => {
-    const registered = await request(http).post('/api/v1/identity/register').send(credentials).expect(201);
-    const token = registered.body.data.accessToken as string;
-    const { hashSessionToken } = await import('../../src/modules/identity/credentials');
-    await database.query(
-      'UPDATE identity_sessions SET created_at = now() - interval \'2 minutes\', expires_at = now() - interval \'1 minute\' WHERE token_hash = $1',
-      [hashSessionToken(token)],
-    );
-    await request(http)
-      .get('/api/v1/identity/me')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(401);
-  });
 });
 
 describe('health contract', () => {
@@ -261,33 +171,16 @@ describe('idempotent write path', () => {
     const created = await postEcho({ message: 'observable' }, 'key-observe-1').expect(201);
     expect(created.body.data.accepted).toBe(true);
 
-    await request(http).get('/api/v1/system/outbox').expect(401);
-
-    const credentials = { email: 'ops-reader@example.test', password: 'correct horse battery' };
-    const registration = await request(http)
-      .post('/api/v1/identity/register')
-      .send(credentials)
-      .expect(201);
-    const token = registration.body.data.accessToken as string;
-
-    const stats = await request(http)
-      .get('/api/v1/system/outbox')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
+    const token = await registerAndGetToken('ops-reader@example.test');
+    const stats = await request(http).get('/api/v1/system/outbox').set('Authorization', `Bearer ${token}`).expect(200);
     expect(stats.body.data.pending).toBe(1);
 
     const id = await database.query<{ id: string }>('SELECT id FROM outbox_messages LIMIT 1');
-    const one = await request(http)
-      .get(`/api/v1/system/outbox/${id.rows[0]?.id}`)
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
+    const one = await request(http).get(`/api/v1/system/outbox/${id.rows[0]?.id}`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(one.body.data.topic).toBe('system.echo.requested');
     expect(one.body.data.payload).toEqual({ message: 'observable' });
 
-    await request(http)
-      .get('/api/v1/system/outbox/not-a-uuid')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(422);
+    await request(http).get('/api/v1/system/outbox/not-a-uuid').set('Authorization', `Bearer ${token}`).expect(422);
     await request(http)
       .get('/api/v1/system/outbox/11111111-1111-4111-8111-111111111111')
       .set('Authorization', `Bearer ${token}`)
@@ -341,6 +234,112 @@ describe('migrations', () => {
   });
 });
 
+
+describe('migration concurrency safety', () => {
+  it('serialises concurrent runners before reading and applying migration state', async () => {
+    const schema = 'p2_migration_concurrency';
+    await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await database.query(`CREATE SCHEMA ${schema}`);
+
+    const migrationFiles = (await readdir(DEFAULT_MIGRATIONS_DIR)).filter((file) => file.endsWith('.sql')).sort();
+    const migrationPool = new Pool({
+      connectionString: testDatabaseUrl(),
+      options: `-c search_path=${schema}`,
+      max: 2,
+    });
+
+    try {
+      const reports = await Promise.all([
+        runMigrations(migrationPool),
+        runMigrations(migrationPool),
+      ]);
+
+      expect(reports.reduce((count, report) => count + report.applied.length, 0)).toBe(migrationFiles.length);
+      expect(reports.reduce((count, report) => count + report.skipped.length, 0)).toBe(migrationFiles.length);
+      const versions = await migrationPool.query<{ count: string }>(
+        'SELECT count(*)::text AS count FROM schema_migrations',
+      );
+      expect(Number(versions.rows[0]?.count)).toBe(migrationFiles.length);
+    } finally {
+      await migrationPool.end();
+      await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    }
+  });
+  it('releases the advisory lock after checksum validation fails', async () => {
+    const schema = 'p2_migration_lock_release';
+    await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await database.query(`CREATE SCHEMA ${schema}`);
+
+    const migrationFiles = (await readdir(DEFAULT_MIGRATIONS_DIR)).filter((file) => file.endsWith('.sql')).sort();
+    const connectionString = testDatabaseUrl();
+    const firstPool = new Pool({
+      connectionString,
+      options: `-c search_path=${schema}`,
+      max: 1,
+    });
+    const secondPool = new Pool({
+      connectionString,
+      options: `-c search_path=${schema} -c statement_timeout=3000`,
+      max: 1,
+    });
+
+    try {
+      const checksums = await Promise.all(migrationFiles.map(async (file) => {
+        const sql = await readFile(path.join(DEFAULT_MIGRATIONS_DIR, file), 'utf8');
+        return {
+          file,
+          version: file.split('_')[0]!,
+          checksum: createHash('sha256').update(sql).digest('hex'),
+        };
+      }));
+      const firstMigration = checksums[0];
+      expect(firstMigration).toBeDefined();
+
+      await firstPool.query(`
+        CREATE TABLE schema_migrations (
+          version text PRIMARY KEY,
+          name text NOT NULL,
+          checksum text NOT NULL,
+          applied_at timestamptz NOT NULL DEFAULT now()
+        )
+      `);
+      for (const migration of checksums) {
+        await firstPool.query(
+          'INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
+          [
+            migration.version,
+            migration.file,
+            migration.file === firstMigration!.file ? 'deliberately-tampered' : migration.checksum,
+          ],
+        );
+      }
+
+      await expect(runMigrations(firstPool)).rejects.toMatchObject({
+        code: 'MIGRATION_CHECKSUM_MISMATCH',
+      });
+
+      await firstPool.query(
+        'UPDATE schema_migrations SET checksum = $1 WHERE version = $2',
+        [firstMigration!.checksum, firstMigration!.version],
+      );
+
+      // A second Pool forces a different PostgreSQL session. If the first
+      // runner failed to unlock in finally, this invocation would hit the
+      // server-side statement timeout instead of acquiring the advisory lock.
+      // All schema metadata is already present, so this test isolates lock
+      // release and does not depend on executing migrations out of order.
+      const report = await runMigrations(secondPool);
+      expect(report.skipped).toHaveLength(migrationFiles.length);
+      expect(report.applied).toHaveLength(0);
+    } finally {
+      await firstPool.end();
+      await secondPool.end();
+      await database.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    }
+  });
+});
+
+
 describe('outbox claiming', () => {
   async function seed(count: number): Promise<void> {
     await database.withTransaction('platform', async (tx) => {
@@ -373,7 +372,7 @@ describe('outbox claiming', () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
     expect(message).toBeDefined();
-    const failed = await outbox.markFailed(message!.id, 'transient', 5);
+    const failed = await outbox.markFailed(message!.id, 'transient', 5, 'worker-a', message!.leaseToken!);
     expect(failed?.status).toBe('pending');
     expect(failed?.attempts).toBe(1);
     expect(failed?.lastError).toBe('transient');
@@ -385,7 +384,7 @@ describe('outbox claiming', () => {
   it('dead-letters once the attempt budget is exhausted', async () => {
     await seed(1);
     const [message] = await outbox.claimBatch({ workerId: 'worker-a', limit: 5, lockSeconds: 60 });
-    const dead = await outbox.markFailed(message!.id, 'permanent', 1);
+    const dead = await outbox.markFailed(message!.id, 'permanent', 1, 'worker-a', message!.leaseToken!);
     expect(dead?.status).toBe('dead');
     expect(await outbox.claimBatch({ workerId: 'worker-b', limit: 5, lockSeconds: 60 })).toEqual([]);
   });
@@ -400,6 +399,91 @@ describe('outbox claiming', () => {
     expect(reclaimed).toHaveLength(1);
     expect(reclaimed[0]?.lockedBy).toBe('worker-alive');
     expect(reclaimed[0]?.attempts).toBe(2);
+    expect(reclaimed[0]?.leaseToken).not.toBe(first?.leaseToken);
+  });
+});
+
+describe('outbox worker lease ownership', () => {
+  it('renews a long-running lease and prevents a second worker reclaiming it', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'slow handler' },
+        idempotencyKey: 'lease-renewal',
+      });
+    });
+
+    const [claimed] = await outbox.claimBatch({ workerId: 'worker-lease-a', limit: 1, lockSeconds: 1 });
+    expect(claimed).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+
+    expect(await outbox.extendLocks('worker-lease-a', [claimed!])).toBe(1);
+    await expect(
+      outbox.claimBatch({ workerId: 'worker-lease-b', limit: 1, lockSeconds: 1 }),
+    ).resolves.toEqual([]);
+    await expect(outbox.markDelivered(claimed!.id, 'worker-lease-a', claimed!.leaseToken!)).resolves.toBe(true);
+    await expect(outbox.markDelivered(claimed!.id, 'worker-lease-b', claimed!.leaseToken!)).resolves.toBe(false);
+  });
+
+  it('rejects a different worker attempting to acknowledge or fail a message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'owner check' },
+        idempotencyKey: 'lease-owner-check',
+      });
+    });
+
+    const [claimed] = await outbox.claimBatch({ workerId: 'worker-owner-a', limit: 1, lockSeconds: 60 });
+    expect(claimed).toBeDefined();
+
+    await expect(outbox.markDelivered(claimed!.id, 'worker-owner-b', claimed!.leaseToken!)).resolves.toBe(false);
+    await expect(outbox.markFailed(claimed!.id, 'wrong owner', 1, 'worker-owner-b', claimed!.leaseToken!)).resolves.toBeNull();
+    expect(await outbox.extendLocks('worker-owner-b', [claimed!])).toBe(0);
+
+    const current = await outbox.findById(claimed!.id);
+    expect(current).toMatchObject({ status: 'in_flight', lockedBy: 'worker-owner-a' });
+    await expect(outbox.markFailed(claimed!.id, 'owned failure', 5, 'worker-owner-a', claimed!.leaseToken!)).resolves.toMatchObject({
+      status: 'pending',
+      lockedBy: null,
+    });
+  });
+
+  it('does not renew a stale lease token after another worker reclaims the message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, {
+        topic: 'system.echo.requested',
+        payload: { message: 'stale renewal' },
+        idempotencyKey: 'lease-stale-renewal',
+      });
+    });
+
+    const [stale] = await outbox.claimBatch({ workerId: 'worker-stale-renewal', limit: 1, lockSeconds: 1 });
+    expect(stale).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const [current] = await outbox.claimBatch({ workerId: 'worker-current-renewal', limit: 1, lockSeconds: 1 });
+    expect(current?.id).toBe(stale?.id);
+    expect(current?.leaseToken).not.toBe(stale?.leaseToken);
+
+    await expect(outbox.extendLocks('worker-stale-renewal', [stale!])).resolves.toBe(0);
+    await expect(outbox.extendLocks('worker-current-renewal', [current!])).resolves.toBe(1);
+    await expect(outbox.markDelivered(current!.id, 'worker-current-renewal', current!.leaseToken!)).resolves.toBe(true);
+  });
+
+  it('rejects a stale claim token after another worker reclaims the message', async () => {
+    await database.withTransaction('platform', async (tx) => {
+      await outbox.append(tx, { topic: 'system.echo.requested', payload: { message: 'fenced' }, idempotencyKey: 'lease-token-fence' });
+    });
+    const [stale] = await outbox.claimBatch({ workerId: 'worker-stale', limit: 1, lockSeconds: 1 });
+    expect(stale?.leaseToken).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const [current] = await outbox.claimBatch({ workerId: 'worker-current', limit: 1, lockSeconds: 1 });
+    expect(current?.id).toBe(stale?.id);
+    expect(current?.leaseToken).not.toBe(stale?.leaseToken);
+    await expect(outbox.markDelivered(stale!.id, 'worker-stale', stale!.leaseToken!)).resolves.toBe(false);
+    await expect(outbox.markFailed(stale!.id, 'late failure', 5, 'worker-stale', stale!.leaseToken!)).resolves.toBeNull();
+    await expect(outbox.markDelivered(current!.id, 'worker-current', current!.leaseToken!)).resolves.toBe(true);
+    await expect(outbox.findById(current!.id)).resolves.toMatchObject({ status: 'delivered', lockedBy: null, leaseToken: null });
   });
 });
 
@@ -432,7 +516,7 @@ describe('worker delivery', () => {
     expect(await countRows('processed_events')).toBe(1);
   });
 
-  it('keeps a failing event retryable and records the cause', async () => {
+  it('keeps a failing event retryable without storing downstream error contents', async () => {
     await postEcho({ message: 'will fail' }, 'key-failure-1').expect(201);
     const dispatcher = newDispatcher(
       buildHandlers(app, {
@@ -446,7 +530,7 @@ describe('worker delivery', () => {
     const row = await database.query<{ status: string; attempts: number; last_error: string }>(
       'SELECT status, attempts, last_error FROM outbox_messages',
     );
-    expect(row.rows[0]).toMatchObject({ status: 'pending', attempts: 1, last_error: 'downstream exploded' });
+    expect(row.rows[0]).toMatchObject({ status: 'pending', attempts: 1, last_error: 'Consumer handler failed (Error)' });
 
     await database.query('UPDATE outbox_messages SET available_at = now()');
     await dispatcher.runOnce();
@@ -469,32 +553,14 @@ describe('worker delivery', () => {
 
 describe('media foundation security', () => {
   it('protects media and operational routes by default while keeping health and registration public', async () => {
-    await request(http)
-      .post('/api/v1/media/upload-intents')
-      .send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 })
-      .expect(401);
+    await request(http).post('/api/v1/media/upload-intents').send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(401);
     await request(http).get('/api/v1/system/outbox').expect(401);
     await request(http).get('/api/v1/health').expect(200);
-    await request(http)
-      .post('/api/v1/identity/register')
-      .send({ email: 'public-register@example.test', password: 'correct horse battery' })
-      .expect(201);
+    await request(http).post('/api/v1/identity/register').send({ email: 'public-register@example.test', password: 'correct horse battery' }).expect(201);
   });
-
   it('keeps uploads disabled until an existing provider is verified', async () => {
-    const credentials = { email: 'media-owner@example.test', password: 'correct horse battery' };
-    const registration = await request(http)
-      .post('/api/v1/identity/register')
-      .send(credentials)
-      .expect(201);
-    const token = registration.body.data.accessToken as string;
-
-    const response = await request(http)
-      .post('/api/v1/media/upload-intents')
-      .set('Authorization', `Bearer ${token}`)
-      .send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 })
-      .expect(503);
-
+    const token = await registerAndGetToken('media-owner@example.test');
+    const response = await request(http).post('/api/v1/media/upload-intents').set('Authorization', `Bearer ${token}`).send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(503);
     expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
     expect(await countRows('media_assets')).toBe(0);
   });

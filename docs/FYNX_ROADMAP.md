@@ -341,13 +341,17 @@ Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the
 
 ## 5. Current phase and task status
 
-**Active phase: Phase 1 — Product Blueprint and Architecture Lock.** Phase 0 closed on 2026-12-09 under DEC-040 with a Project Owner-authorized bounded GO. No other phase is active.
+**Phase 0 — CLOSED** under DEC-040.
 
-**Current Phase 1 task:** FYNX-P1-001 — Final product scope and release matrix. P1-002 feature specification expansion follows in grouped domain batches; P1-003 through P1-007 remain in the approved sequence and may be parallelized only with explicit non-overlapping ownership. P1-008 is the Project Owner blueprint review and is the final Phase 1 gate.
+**Phase 1 — CLOSED, accepted with carry-forward gates** under DEC-042–DEC-044. P1-001 release scope is approved under DEC-046 (2026-12-11). P1-002, P1-003, P1-006 and P1-007 have completed specification/traceability deliverables. P1-004 and P1-005 remain honestly PARTIAL: native/device/accessibility and visual-reference acceptance, plus the remaining architecture evidence gates, carry forward into Phase 2 and affected release acceptance. P1-008 records the Project Owner's bounded Phase 1 acceptance; it does not relabel those residuals as complete.
 
-The final Phase 0 evidence and accepted limitations are recorded in `docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER.md`. Historical PRs #1–#4, #17 and specialist reports remain provenance/evidence; their earlier draft/status text does not override the dated final disposition.
+**Phase 2 — ACTIVE, Project Owner authorized** under DEC-044. The approved starting baseline is Expo + React Native + TypeScript; NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as durable source of truth; Redis only for justified supporting workloads; modular monolith plus worker process roles. DEC-045 requires reuse-first infrastructure and prohibits duplicate/new paid providers without a documented gap and explicit approval.
 
-Phase 1 is blueprint work only. DEC-025 remains controlling for the technical POC: no production implementation, production service, paid/cloud provisioning, real customer data, live financial operation or merge of POC source to `main`. Phase 2 remains inactive until P1-001–P1-008 pass and the Project Owner separately authorizes implementation.
+**Current Phase 2 implementation focus:** FYNX-P2-004 — identity, session and authorization foundation, integrated after the P2-003 outbox lease-fencing prerequisite. P2-000/P2-001 reuse and repository/CI work remains under review; P2-003 and P2-004 exact-head CI/security acceptance remains required. Work stays on `appjet` and owned feature branches. This authorization does not permit a merge to `main`, live financial activity, Wallet custody/escrow, checkout, funding, withdrawals, transfers or payouts.
+
+The Phase 1 handover pack under `docs/phase1/` is supporting evidence; canonical product scope remains in the Master Specification, Feature Register, Decision Log and the linked release matrix. Historical phase-state text is superseded by the dated decisions above.
+
+
 
 ## 6. Reporting, status and phase gate
 
@@ -384,7 +388,14 @@ A phase cannot be marked DONE while a mandatory task is blocked, failed, skipped
 
 **Status: APPROVED — Project Owner approval received 2026-12-07.**
 
-**Phase state at 2026-12-09 (superseding the statement above):** Phase 0 is CLOSED per the Phase 1 master execution assignment; **Phase 1 — Product Blueprint and Architecture Lock is the active phase**; Phase 2 is NOT authorized. Phase 1 deliverables are being produced on branch `phase1/blueprint-execution` under `docs/phase1/`. No phase gate has been approved by the Project Owner as a result of this amendment, and production implementation remains unauthorized.
+**Historical phase-state snapshot — 2026-12-09 (SUPERSEDED by DEC-042–DEC-044 on 2026-12-10):** At that point Phase 0 was CLOSED, Phase 1 was ACTIVE and Phase 2 was not yet authorized; Phase 1 blueprint work was recorded on `phase1/blueprint-execution`. This paragraph is preserved as dated history only. The current authority is the Owner gate amendment below and §5, which record Phase 1 CLOSED WITH CARRY-FORWARD GATES and Phase 2 ACTIVE / OWNER AUTHORIZED.
 
 
 > OWNER GATE AMENDMENT — 2026-12-10 (DEC-042–DEC-044). The Project Owner has approved the Phase 1 visual baseline and architecture baseline, accepted Phase 1 with the explicit P1-004/P1-005 residual gates listed in the P1-008 review pack, and authorized Phase 2 — Core Platform Foundation. Phase 1 is therefore CLOSED — ACCEPTED WITH CARRY-FORWARD GATES; Phase 2 is ACTIVE — OWNER AUTHORIZED. The Phase 2 starting architecture is Expo + React Native + TypeScript; NestJS 11.1.6/default Express adapter; PostgreSQL durable source of truth; Redis for justified queue/cache/ephemeral workloads; modular monolith plus worker(s). This does not claim all comparative POC evidence is complete and does not waive engineering/security acceptance gates or any legal/provider/store restrictions. No live money movement is authorized. Phase 2 production foundation work may proceed on appjet/owned feature branches; main remains protected from this authorization.
+
+## Owner gate amendment — reuse-first infrastructure (DEC-045, 2026-12-10)
+
+Phase 2 is Owner-authorized, but the architecture approval is not permission to duplicate existing services or provision new paid infrastructure. FYNX-P2-000 is a mandatory read-only audit/reuse gate. Its inventory records existing Railway, Neon/PostgreSQL, Cloudflare, Gemini and Firebase FCM capabilities; the database endpoint mapping, Cloudflare R2 bucket/usage/billing and active media-provider selection remain unresolved. Preserve existing resources and staged configuration. Do not migrate, delete, deploy or provision until the relevant mapping and approvals are complete.
+
+FYNX-P2-001 remains PARTIAL: the repository now has real Expo mobile and NestJS backend foundations with application CI, but CODEOWNERS, classic branch-protection confirmation, dependency/security/SBOM scanning and artifact provenance remain open. P2-002 and P2-003 implementation evidence is recorded in their task evidence documents; exact-head acceptance and Phase 1 carry-forward gates remain mandatory.
+

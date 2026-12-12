@@ -16,7 +16,6 @@ on:
       - "scripts/**"
       - "platform/**"
   pull_request:
-    branches: [main, appjet, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle]
     paths:
       - "README.md"
       - "docs/**"
@@ -324,6 +323,105 @@ jobs:
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
 
+      - name: Use the supported JDK 17 toolchain
+        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
+        # defaults to JDK 25; pin the supported runtime instead of depending on
+        # Foojay's extra settings-plugin download during every native build.
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Disable unnecessary Foojay auto-provisioning for the pinned JDK
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$plugin_settings"
+          python3 - "$plugin_settings" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          source, _ = re.subn(r'(?m)^.*foojay-resolver-convention.*(?:\r?\n|$)', "", source)
+
+          def block_end(text, start):
+              opening = text.find("{", start)
+              if opening < 0:
+                  raise SystemExit(f"Missing opening brace in {path}")
+              depth = 0
+              for index in range(opening, len(text)):
+                  if text[index] == "{":
+                      depth += 1
+                  elif text[index] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return index
+              raise SystemExit(f"Unclosed pluginManagement block in {path}")
+
+          start = source.find("pluginManagement")
+          if start < 0:
+              source = """pluginManagement {
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
+                      }
+                  }
+              }
+          }
+
+          """ + source
+          else:
+              end = block_end(source, start)
+              block = source[start:end + 1]
+              repo_start = block.find("repositories")
+              if repo_start < 0:
+                  block = block[:-1] + """
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+          }"""
+              else:
+                  repo_end = block_end(block, repo_start)
+                  repositories = block[repo_start:repo_end + 1]
+                  additions = []
+                  for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
+                      if repository not in repositories:
+                          additions.append(repository)
+                  if additions:
+                      block = block[:repo_end] + "\n" + "\n".join("        " + item for item in additions) + "\n" + block[repo_end:]
+              if "resolutionStrategy" not in block:
+                  block = block[:-1] + """
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
+                      }
+                  }
+              }
+          }"""
+              source = source[:start] + block + source[end + 1:]
+
+          if "foojay-resolver-convention" in source:
+              raise SystemExit("Unexpected Foojay resolver declaration remains.")
+          if 'useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)' not in source:
+              raise SystemExit("Kotlin plugin direct-module resolution rule was not installed.")
+          path.write_text(source, encoding="utf-8")
+          print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
+          PY
+          java -version
+
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
         run: npx expo prebuild --platform android --no-install --clean
@@ -451,6 +549,105 @@ jobs:
       - name: Install the client shell
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
+
+      - name: Use the supported JDK 17 toolchain
+        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
+        # defaults to JDK 25; pin the supported runtime instead of depending on
+        # Foojay's extra settings-plugin download during every native build.
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Disable unnecessary Foojay auto-provisioning for the pinned JDK
+        working-directory: platform/apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin_settings="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -f "$plugin_settings"
+          python3 - "$plugin_settings" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          source, _ = re.subn(r'(?m)^.*foojay-resolver-convention.*(?:\r?\n|$)', "", source)
+
+          def block_end(text, start):
+              opening = text.find("{", start)
+              if opening < 0:
+                  raise SystemExit(f"Missing opening brace in {path}")
+              depth = 0
+              for index in range(opening, len(text)):
+                  if text[index] == "{":
+                      depth += 1
+                  elif text[index] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return index
+              raise SystemExit(f"Unclosed pluginManagement block in {path}")
+
+          start = source.find("pluginManagement")
+          if start < 0:
+              source = """pluginManagement {
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
+                      }
+                  }
+              }
+          }
+
+          """ + source
+          else:
+              end = block_end(source, start)
+              block = source[start:end + 1]
+              repo_start = block.find("repositories")
+              if repo_start < 0:
+                  block = block[:-1] + """
+              repositories {
+                  gradlePluginPortal()
+                  mavenCentral()
+                  google()
+              }
+          }"""
+              else:
+                  repo_end = block_end(block, repo_start)
+                  repositories = block[repo_start:repo_end + 1]
+                  additions = []
+                  for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
+                      if repository not in repositories:
+                          additions.append(repository)
+                  if additions:
+                      block = block[:repo_end] + "\n" + "\n".join("        " + item for item in additions) + "\n" + block[repo_end:]
+              if "resolutionStrategy" not in block:
+                  block = block[:-1] + """
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
+                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
+                      }
+                  }
+              }
+          }"""
+              source = source[:start] + block + source[end + 1:]
+
+          if "foojay-resolver-convention" in source:
+              raise SystemExit("Unexpected Foojay resolver declaration remains.")
+          if 'useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)' not in source:
+              raise SystemExit("Kotlin plugin direct-module resolution rule was not installed.")
+          path.write_text(source, encoding="utf-8")
+          print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
+          PY
+          java -version
 
       - name: Generate the native Android project
         working-directory: platform/apps/mobile
