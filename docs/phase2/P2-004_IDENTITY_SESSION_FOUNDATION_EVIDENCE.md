@@ -133,3 +133,15 @@ evidence of an application runtime crash. The standalone APK compile and iOS sim
 jobs were still in progress at the last check. This branch has now been restacked on
 the P2-001/P2-002-integrated PR #52 head, so all tests/native jobs must rerun on the
 new exact source SHA before acceptance.
+
+
+## Real sign-in notification integration — 2026-12-12
+
+P2-004 login now emits a typed `security.sign_in` notification event from the same
+identity-owned transaction that persists the server session and successful-login audit
+event. This is an outbox event, not a cross-module database write: notification record
+creation remains owned by P2-007's notifications module and its consumer transaction.
+A dedicated identity session lifecycle integration test verifies the session-scoped
+outbox idempotency key, the exact privacy-minimized event payload, the notifications
+consumer, and exactly one stored recipient-owned security notification after repeated
+consumption. No push notification is claimed or enabled.
