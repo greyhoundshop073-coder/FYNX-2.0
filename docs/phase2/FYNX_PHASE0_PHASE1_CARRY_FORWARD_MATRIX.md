@@ -130,3 +130,8 @@ been removed pending that contract; the synthetic echo probe is test-runtime-onl
 The outbox service remains internal and durable. The implementation and regression
 tests are recorded in the P2-008 hardening PR. Privileged-session implementation,
 provisioning and full privileged-access audit remain open, not passed.
+
+
+### P2-004 identity session acceptance tests — 2026-12-12
+
+A dedicated real-PostgreSQL integration suite has been added for member-only registration, no self-admin/permission injection, password and bearer-token digest storage, authenticated identity reads, multiple-session isolation, per-session logout/revocation and expired/malformed/missing token denial. These assertions remain pending exact-head CI; they must not be recorded PASS until the relevant integration job succeeds. Privileged sessions/step-up, account verification/recovery, MFA/passkeys, native SecureStore device validation and public-launch edge abuse controls remain open.

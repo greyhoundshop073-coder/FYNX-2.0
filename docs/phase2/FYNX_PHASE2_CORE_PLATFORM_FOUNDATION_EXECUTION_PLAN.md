@@ -202,3 +202,8 @@ session, step-up and audit contract required by the P1-001 role matrix. The synt
 echo endpoint is restricted to `NODE_ENV=test`. The transactional outbox/worker is
 unchanged. Exact-head CI for the correction must pass before this item is marked
 verified; P2-004/P2-008 remain PARTIAL for privileged session and abuse-control gates.
+
+
+### P2-004 identity session lifecycle regression coverage — 2026-12-12
+
+A dedicated PostgreSQL integration suite now covers least-privilege registration (including attempted role/permission injection), password/session digest storage, valid protected identity access, independent concurrent sessions, per-session logout revocation, and missing/malformed/expired token denial. Exact-head CI must pass before P2-004 is marked verified. Email verification, recovery, MFA/passkeys, privileged-session/step-up and physical-device SecureStore acceptance remain separate open gates.

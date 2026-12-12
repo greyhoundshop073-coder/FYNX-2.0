@@ -102,3 +102,17 @@ Accordingly, no HTTP operational outbox inspection route is exposed in the integ
 API until that privileged-session contract exists. The synthetic system echo probe is
 available only in the isolated test runtime. This is a fail-closed limitation, not a
 claim that privileged administration is complete.
+
+
+## Session lifecycle acceptance coverage added — 2026-12-12
+
+A dedicated PostgreSQL integration suite, `platform/apps/backend/test/integration/identity-session-lifecycle.test.ts`, now asserts:
+- public registration cannot self-assign `admin` or caller-supplied permissions and always receives `member`;
+- password and bearer session secrets are persisted only as digests;
+- `GET /api/v1/identity/me` accepts a valid active session;
+- a second login creates an independent session;
+- logout revokes only the selected session while another session for the same account remains valid;
+- the revoked session is rejected on the next protected request;
+- missing, malformed and expired bearer sessions are rejected.
+
+This is new acceptance coverage, not yet a pass. The integration job must execute the test against the exact PR head and its real PostgreSQL 17 service. It complements the existing login-throttling tests and mobile API/SecureStore tests; it does not claim email verification, recovery, MFA/passkeys, privileged sessions, physical-device acceptance or public-launch abuse controls are complete.
