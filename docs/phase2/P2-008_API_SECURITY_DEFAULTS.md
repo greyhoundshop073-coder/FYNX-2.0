@@ -46,3 +46,22 @@ This is not a full security certification or production go-live approval.
 ## Current integration chain — 2026-12-12
 
 This restack is based on P2-006 PR #46, which is based on the corrected P2-005 media/identity line. The combined integration suite keeps authenticated outbox inspection and fail-closed media behavior, and adds exact-origin CORS preflight/security-header assertions. No production CORS domains are enabled by default. Exact-head CI is pending; this remains partial implementation, not security certification.
+
+
+## Least-privilege regression — system diagnostics and privileged sessions (2026-12-12)
+
+A security review found that `GET /api/v1/system/outbox` and
+`GET /api/v1/system/outbox/:id` were protected only by ordinary authentication.
+The test created a public-registration `member` while describing it as an operator.
+That did not satisfy the P1-001 requirement that privileged contexts use separate,
+stronger sessions with step-up authentication and a separate audit trail.
+
+**Correction:** both HTTP diagnostics routes are removed; the outbox remains internal
+to backend services and tests. The public CI echo probe now responds NOT_FOUND outside
+the isolated test runtime, and unit/integration regressions cover both boundaries.
+
+**Still open:** implementation of privileged sessions, step-up authentication,
+privileged role provisioning, and purpose-bound/audited support/admin access. Until
+those contracts are approved and implemented, no operator-facing diagnostics endpoint
+may be added. This change is a containment correction, not administrative acceptance
+or security certification.

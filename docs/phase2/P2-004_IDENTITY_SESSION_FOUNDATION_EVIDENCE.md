@@ -87,3 +87,16 @@ Only explicit `@PublicRoute()` metadata bypasses authentication. The media integ
 keeps registration/login, health and the P2-003 echo probe public while protecting
 outbox inspection and media operations. The identity failed-login limiter remains
 registered alongside the global guard. Exact-head integration tests are pending.
+
+
+## Privileged-session boundary — 2026-12-12
+
+The current identity foundation issues ordinary bearer sessions and public registration
+always grants only `member`. Support/admin provisioning is not exposed, and the separate
+short-lived privileged session, step-up authentication and audit requirements in
+`docs/phase1/P1-001-PERSONA-AND-ROLE-MATRIX.md` are not yet implemented.
+
+Accordingly, no HTTP operational outbox inspection route is exposed in the integrated
+API until that privileged-session contract exists. The synthetic system echo probe is
+available only in the isolated test runtime. This is a fail-closed limitation, not a
+claim that privileged administration is complete.

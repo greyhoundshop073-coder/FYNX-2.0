@@ -113,3 +113,15 @@ P2-002/P2-003 implementation is present and selected automated/native-build evid
 ### P2-007 / NTF-002 carry-forward update — 2026-12-12
 
 The Phase 2 notification branch adds authenticated per-user preferences, IANA-time-zone quiet-hours persistence, mandatory in-app security/account/financial categories and auditable push-consent withdrawal. Push grant/opt-in is blocked until the existing Firebase FCM provider is verified. This partially advances P1-002-F NTF-002, not a full acceptance pass: NTF-001 notification records/unread/read state, event-time preference filtering, device token registration, FCM delivery, quiet-hours scheduling and NTF-003 notification deep-link routing remain NOT RUN/BLOCKED. Exact-head CI and migration execution remain pending. Phase 0/1 closure decisions are unchanged.
+
+
+### P2-004/P2-008 privileged-access carry-forward — 2026-12-12
+
+A review of the system diagnostics routes found that ordinary member authentication
+was being treated as an operator session. This contradicted the P1-001 role matrix,
+which requires support/admin contexts to use separate, stronger sessions with
+step-up authentication and separate audit. The HTTP outbox diagnostics routes have
+been removed pending that contract; the synthetic echo probe is test-runtime-only.
+The outbox service remains internal and durable. The implementation and regression
+tests are recorded in the P2-008 hardening PR. Privileged-session implementation,
+provisioning and full privileged-access audit remain open, not passed.

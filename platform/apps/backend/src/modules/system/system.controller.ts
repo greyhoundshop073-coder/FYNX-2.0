@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto';
-import { Body, Controller, Get, Headers, HttpCode, Param, Post, Res } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { DomainError } from '../../platform/errors/domain-error';
-import { OutboxService } from '../../platform/outbox/outbox.service';
+import { EnvService } from '../../platform/env';
 import { PublicRoute } from '../../platform/http/public-route.decorator';
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_MESSAGE_LENGTH = 500;
 const MIN_KEY_LENGTH = 8;
 const MAX_KEY_LENGTH = 200;
@@ -57,8 +56,14 @@ function parseEchoRequest(body: unknown): EchoRequest {
 export class SystemController {
   constructor(
     private readonly unitOfWork: UnitOfWork,
-    private readonly outbox: OutboxService,
+    private readonly env: EnvService,
   ) {}
+
+  private assertTestRuntime(): void {
+    if (this.env.env.nodeEnv !== 'test') {
+      throw new DomainError('NOT_FOUND', 'System test endpoint not found.');
+    }
+  }
 
   @PublicRoute()
   @Post('echo')
@@ -68,6 +73,8 @@ export class SystemController {
     @Headers('idempotency-key') idempotencyHeader: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<EchoResponse> {
+    // CI contract probe only: never allow public callers to enqueue synthetic work.
+    this.assertTestRuntime();
     const request = parseEchoRequest(body);
 
     const idempotencyKey = (idempotencyHeader ?? '').trim();
@@ -107,20 +114,4 @@ export class SystemController {
     return { ...outcome.response, replayed: outcome.replayed };
   }
 
-  @Get('outbox')
-  async outboxStats(): Promise<Record<string, number>> {
-    return this.outbox.stats();
-  }
-
-  @Get('outbox/:id')
-  async outboxMessage(@Param('id') id: string) {
-    if (!UUID_PATTERN.test(id)) {
-      throw new DomainError('VALIDATION_FAILED', 'id must be a UUID.', { field: 'id' });
-    }
-    const record = await this.outbox.findById(id);
-    if (record === null) {
-      throw new DomainError('NOT_FOUND', 'Outbox message not found.', { id });
-    }
-    return record;
-  }
 }
