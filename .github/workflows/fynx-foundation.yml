@@ -313,6 +313,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up the supported Android JDK
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Report the native toolchain
         run: |
           java -version
@@ -333,7 +339,7 @@ jobs:
         # arm64-v8a covers the OPPO A5 (CPH2727) test target and armeabi-v7a keeps
         # the artifact usable on 32-bit hardware; skipping the x86 ABIs halves the
         # native compile without affecting real devices.
-        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
+        run: ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
 
       - name: Verify the APK is standalone and launches the app directly
         working-directory: platform/apps/mobile
@@ -439,6 +445,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up the supported Android JDK
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Enable hardware acceleration for the emulator
         run: |
           sudo apt-get update -qq
@@ -458,7 +470,7 @@ jobs:
 
       - name: Compile an x86_64 release APK for the emulator
         working-directory: platform/apps/mobile/android
-        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=x86_64 assembleRelease
+        run: ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
 
       - name: Create and boot an Android emulator
         run: |
