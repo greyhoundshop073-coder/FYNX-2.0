@@ -37,6 +37,10 @@ function postEcho(body: unknown, key?: string): Test {
   return call.send(body as object) as Test;
 }
 
+async function registerAndGetToken(email: string): Promise<string> {
+  const response = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
+  return response.body.data.accessToken as string;
+}
 function newDispatcher(handlers: ReadonlyMap<string, (event: OutboxRecord) => Promise<void>>) {
   return new OutboxDispatcher({
     outbox,
@@ -67,7 +71,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await database.query('TRUNCATE outbox_messages, idempotency_keys, processed_events');
+  await database.query('TRUNCATE media_assets, identity_audit_events, identity_sessions, identity_users, outbox_messages, idempotency_keys, processed_events');
 });
 
 describe('health contract', () => {
@@ -167,17 +171,19 @@ describe('idempotent write path', () => {
     const created = await postEcho({ message: 'observable' }, 'key-observe-1').expect(201);
     expect(created.body.data.accepted).toBe(true);
 
-    const stats = await request(http).get('/api/v1/system/outbox').expect(200);
+    const token = await registerAndGetToken('ops-reader@example.test');
+    const stats = await request(http).get('/api/v1/system/outbox').set('Authorization', `Bearer ${token}`).expect(200);
     expect(stats.body.data.pending).toBe(1);
 
     const id = await database.query<{ id: string }>('SELECT id FROM outbox_messages LIMIT 1');
-    const one = await request(http).get(`/api/v1/system/outbox/${id.rows[0]?.id}`).expect(200);
+    const one = await request(http).get(`/api/v1/system/outbox/${id.rows[0]?.id}`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(one.body.data.topic).toBe('system.echo.requested');
     expect(one.body.data.payload).toEqual({ message: 'observable' });
 
-    await request(http).get('/api/v1/system/outbox/not-a-uuid').expect(422);
+    await request(http).get('/api/v1/system/outbox/not-a-uuid').set('Authorization', `Bearer ${token}`).expect(422);
     await request(http)
       .get('/api/v1/system/outbox/11111111-1111-4111-8111-111111111111')
+      .set('Authorization', `Bearer ${token}`)
       .expect(404);
   });
 });
@@ -542,5 +548,20 @@ describe('worker delivery', () => {
     );
     expect(row.rows[0]?.status).toBe('dead');
     expect(row.rows[0]?.last_error).toContain('No handler registered');
+  });
+});
+
+describe('media foundation security', () => {
+  it('protects media and operational routes by default while keeping health and registration public', async () => {
+    await request(http).post('/api/v1/media/upload-intents').send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(401);
+    await request(http).get('/api/v1/system/outbox').expect(401);
+    await request(http).get('/api/v1/health').expect(200);
+    await request(http).post('/api/v1/identity/register').send({ email: 'public-register@example.test', password: 'correct horse battery' }).expect(201);
+  });
+  it('keeps uploads disabled until an existing provider is verified', async () => {
+    const token = await registerAndGetToken('media-owner@example.test');
+    const response = await request(http).post('/api/v1/media/upload-intents').set('Authorization', `Bearer ${token}`).send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(503);
+    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(await countRows('media_assets')).toBe(0);
   });
 });

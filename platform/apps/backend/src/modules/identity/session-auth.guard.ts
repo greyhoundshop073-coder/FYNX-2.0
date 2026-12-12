@@ -1,21 +1,19 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import type { Request } from 'express';
-import { IdentityService, type PublicIdentity } from './identity.service';
+import { Reflector } from '@nestjs/core';
+import type { AuthenticatedRequest } from '../../platform/auth/authenticated-request';
+import { PUBLIC_ROUTE_METADATA } from '../../platform/http/public-route.decorator';
+import { IdentityService } from './identity.service';
 
-export interface AuthenticatedRequest extends Request {
-  identity?: PublicIdentity;
-  identitySessionId?: string;
-}
-
-/** Resolves the opaque bearer token against PostgreSQL on every protected request. */
+/** Routes are protected by default; opt out only with an explicit @PublicRoute. */
 @Injectable()
 export class SessionAuthGuard implements CanActivate {
-  constructor(private readonly identity: IdentityService) {}
+  constructor(private readonly identity: IdentityService, private readonly reflector: Reflector) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(PUBLIC_ROUTE_METADATA, [context.getHandler(), context.getClass()]);
+    if (isPublic === true) return true;
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const authorization = request.headers.authorization;
-    const authenticated = await this.identity.authenticate(authorization);
+    const authenticated = await this.identity.authenticate(request.headers.authorization);
     request.identity = authenticated.user;
     request.identitySessionId = authenticated.sessionId;
     return true;

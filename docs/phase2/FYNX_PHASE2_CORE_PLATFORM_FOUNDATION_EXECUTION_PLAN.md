@@ -126,3 +126,8 @@ No new paid provider/resource may be provisioned or activated without a document
 - **Evidence:** `FYNX_PHASE2_REPOSITORY_CI_AUDIT.md`.
 - **Next:** verify repository protection/ownership and add supply-chain controls against the actual mobile/backend manifests. Do not add empty placeholder checks or report unrun scans as green.
 
+
+
+## P2-005 current integration status — 2026-12-12
+
+PR #30 is being reconciled onto the current P2-004 identity base. The provider-neutral storage port remains fail-closed until P2-000 verifies exactly one suitable existing object store. Media endpoints use the global session guard; only explicit `@PublicRoute()` endpoints bypass authentication. Upload completion and deletion use conditional database state transitions and must return conflict rather than false success when a concurrent operation wins. The provider adapter, file processing/scanning, background retry/orphan cleanup and device-level upload journeys remain acceptance gates.
