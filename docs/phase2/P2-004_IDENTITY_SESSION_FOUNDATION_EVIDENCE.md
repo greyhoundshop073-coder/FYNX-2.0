@@ -76,3 +76,14 @@ MFA/passkeys or device/session management. A short identifier cooldown has resid
 targeted-denial-of-service risk; the two-minute cap and generic response limit disclosure,
 but public launch still requires a trusted source-IP limiter and abuse-response policy.
 Exact-head CI/security review and device verification remain pending.
+
+
+## P2-005 integration boundary update — 2026-12-12
+
+The media restack in PR #44 consumes the current identity/session implementation from this
+branch. The identity module now registers its bearer-session guard globally with NestJS
+`APP_GUARD`; protected-by-default routing is shared by media and future domain modules.
+Only explicit `@PublicRoute()` metadata bypasses authentication. The media integration
+keeps registration/login, health and the P2-003 echo probe public while protecting
+outbox inspection and media operations. The identity failed-login limiter remains
+registered alongside the global guard. Exact-head integration tests are pending.

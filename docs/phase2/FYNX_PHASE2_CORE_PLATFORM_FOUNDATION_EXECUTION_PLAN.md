@@ -126,3 +126,16 @@ No new paid provider/resource may be provisioned or activated without a document
 - **Evidence:** `FYNX_PHASE2_REPOSITORY_CI_AUDIT.md`.
 - **Next:** verify repository protection/ownership and add supply-chain controls against the actual mobile/backend manifests. Do not add empty placeholder checks or report unrun scans as green.
 
+
+
+### P2-005 restack and migration ordering — 2026-12-12
+
+PR #44 restacks the authenticated media lifecycle onto the current P2-004 identity branch
+(PR #35), rather than the superseded identity base used by the original media PR #30.
+Identity session migration `0004_identity_sessions.sql` and login-throttle migration
+`0005_identity_login_attempts.sql` are retained; media metadata is now
+`0006_media_assets.sql`. The global session guard is registered with NestJS
+`APP_GUARD`, protecting routes by default; only explicit `@PublicRoute()` routes
+(register/login, health and the P2-003 echo probe) bypass it. Media storage remains
+fail-closed until P2-000 verifies exactly one suitable existing provider. PR #44 exact-head
+CI and database integration tests are pending; P2-005 remains PARTIAL.

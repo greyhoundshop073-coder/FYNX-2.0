@@ -141,6 +141,18 @@ describe('table ownership', () => {
     ]);
   });
 
+  it('assigns media metadata to media and blocks other modules from reaching it', () => {
+    expect(isKnownTable('media_assets')).toBe(true);
+    expect(findTableAccessViolations('media', [
+      'INSERT INTO media_assets (id, owner_user_id) VALUES ($1, $2)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', [
+      'SELECT * FROM media_assets',
+    ])).toEqual([
+      { module: 'marketplace', table: 'media_assets', owner: 'media' },
+    ]);
+  });
+
   it('ignores unknown tables that no module has claimed yet', () => {
     expect(isKnownTable('fynx_wallets')).toBe(false);
     expect(findTableAccessViolations('marketplace', ['SELECT * FROM fynx_wallets'])).toEqual([]);
