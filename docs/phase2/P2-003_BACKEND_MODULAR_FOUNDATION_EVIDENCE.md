@@ -108,3 +108,24 @@ The distinct PostgreSQL migration-race hardening from PR #27 is incorporated int
 - Test expectations derive from the SQL migration manifest, so adding the outbox lease-fencing migration does not leave a brittle two-migration count.
 
 **Verification boundary:** this combined branch requires fresh exact-head CI. Earlier PR #27 migration tests and PR #28 outbox tests are not a pass for this new combined SHA. Backup/restore, sustained-load/throughput benchmarking, worker alerts and full operational recovery remain separate P2-003/P2-006 gates.
+
+
+## HTTP diagnostics exposure correction — 2026-12-12
+
+The original P2-003 reference controller exposed `GET /api/v1/system/outbox` and
+`GET /api/v1/system/outbox/:id` to any authenticated account. That was not a valid
+operator boundary: public registration issues only the `member` role, and the P1-001
+role matrix requires separate, stronger privileged sessions with step-up authentication
+for support/admin contexts.
+
+The two HTTP diagnostics routes have therefore been removed. Outbox statistics and
+records remain available to backend-owned services and integration tests; they are not
+available to ordinary API sessions. The synthetic `POST /api/v1/system/echo` contract
+probe now returns NOT_FOUND outside `NODE_ENV=test`, preventing non-test callers from
+using it to enqueue arbitrary synthetic events.
+
+This intentionally defers any HTTP operator diagnostics until P2-004 supplies the
+required privileged-session and audit contract. It does not remove or weaken the
+transactional outbox, worker dispatch, retries, idempotency or lease fencing.
+Exact-head CI evidence is recorded in the implementing draft PR; no pass is claimed
+before that run completes.

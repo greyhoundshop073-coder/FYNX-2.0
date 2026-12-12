@@ -192,3 +192,13 @@ A notifications domain module exposes authenticated GET/PATCH preference routes.
 ### P2-007 in-app notification foundation — 2026-12-12
 
 The NTF-001 backend slice adds recipient-owned in-app notification records, authenticated cursor-paginated list/read/read-all APIs, server unread counts, fixed server-owned notification type/target contracts, event-time in-app preference filtering and idempotent transactional-outbox consumption. The consumer uses its notifications module transaction and its own event receipts plus recipient-scoped dedupe. This does not implement the native notification centre or NTF-003 deep-link routing. Device registration and FCM delivery remain disabled pending verification of the existing Firebase project, owner permissions, Android/APNs credentials and environment separation. See `P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`; exact-head CI and migration evidence remain mandatory.
+
+
+### P2-008 least-privilege correction — 2026-12-12
+
+The P2-003 system reference controller no longer exposes outbox records over ordinary
+member sessions. HTTP outbox diagnostics are disabled pending the separate privileged
+session, step-up and audit contract required by the P1-001 role matrix. The synthetic
+echo endpoint is restricted to `NODE_ENV=test`. The transactional outbox/worker is
+unchanged. Exact-head CI for the correction must pass before this item is marked
+verified; P2-004/P2-008 remain PARTIAL for privileged session and abuse-control gates.

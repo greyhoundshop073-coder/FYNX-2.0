@@ -118,3 +118,15 @@ The Phase 2 notification branch adds authenticated per-user preferences, IANA-ti
 ### P2-007 / NTF-001 in-app backend carry-forward update — 2026-12-12
 
 The NTF-001 backend foundation now includes recipient-owned in-app notification records, unread count, cursor pagination, recipient-scoped read/read-all, fixed event contracts, durable outbox consumer receipts, per-recipient semantic dedupe and NTF-002 filter-at-event-time. This advances the Phase 1 P1-002-F NTF-001/002 backend scope only after exact-head CI and PostgreSQL migration/integration tests pass. It does not close the original P1-007 full product test inventory or NTF-003 routing assertions. Native notification-centre UX, badge/offline/resume behavior, exact-target deep links/back-stack, device-token lifecycle, FCM delivery, push payload inspection and quiet-hours scheduling remain NOT RUN/BLOCKED. Firebase stays disabled pending existing-account/configuration and platform credential verification. Phase 0/1 closure decisions remain unchanged.
+
+
+### P2-004/P2-008 privileged-access carry-forward — 2026-12-12
+
+A review of the system diagnostics routes found that ordinary member authentication
+was being treated as an operator session. This contradicted the P1-001 role matrix,
+which requires support/admin contexts to use separate, stronger sessions with
+step-up authentication and separate audit. The HTTP outbox diagnostics routes have
+been removed pending that contract; the synthetic echo probe is test-runtime-only.
+The outbox service remains internal and durable. The implementation and regression
+tests are recorded in the P2-008 hardening PR. Privileged-session implementation,
+provisioning and full privileged-access audit remain open, not passed.
