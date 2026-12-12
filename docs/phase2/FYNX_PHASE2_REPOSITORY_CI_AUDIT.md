@@ -125,3 +125,35 @@ The scanner step is being adjusted to write its raw report only to ephemeral run
 storage, delete it on completion, and print only rule ID, file, line, commit and
 fingerprint. Secret values and raw reports must never be placed in workflow logs or
 artifacts. All six matches were traced to four documented Git commit object IDs and two matches on the descriptive E-01 phrase “production key custody”; the inspected lines contain no credential values. `.gitleaks.toml` now has two narrow allowlists: one restricted to the known commit-reference bullet lines in the Phase 0 exit register, and one restricted to the exact E-01 descriptive row in the Phase 1 architecture ADR. No broad baseline, generic key rule disablement or repository-wide hash exception was added. The second exact-head run (48940135491) passed npm audit/SBOM but still reported four historical commit-ID matches because the allowlist pattern did not account for Markdown backticks. The regex now matches only the exact backtick-wrapped commit-reference bullets, and both allowlists are restricted to the `generic-api-key` rule via `targetRules`. The exact-head rescan must pass before the secret-scan gate can be considered green. P2-001 remains PARTIAL.
+
+
+### 9.2 Native build and Android emulator boot investigation — 2026-12-12
+
+Latest exact-head PR validations show that the safe-area change and the supply-chain
+controls are progressing independently of the Android emulator startup issue:
+
+- PR #41 head `de407016e68ec7adc3f6d5252881c05de624239c`, run
+  [48940031094](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940031094):
+  governance, P2-002/P2-003 backend/mobile tests, live API health round trip, 59-screen
+  preview, Expo Android project generation, standalone Android APK compile and iOS
+  simulator build/install/launch all passed. The Android emulator job remains inside
+  `Create and boot an Android emulator`; installation/launch has not run.
+- PR #40 head `468da178c04e970560b6cf71c34690b1e5581172`, run
+  [48940420443](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940420443):
+  dependency audits, CycloneDX SBOM, Gitleaks, governance, backend/mobile foundation,
+  API round trip, 59-screen preview, Expo config, standalone Android APK compile and iOS
+  simulator launch all passed. Android emulator boot remains the only currently
+  uncompleted native job in that run.
+- The emulator step called `adb wait-for-device` without a timeout before entering its
+  explicit 600-second boot-completion loop. Because that ADB wait can block indefinitely
+  when the emulator process fails to register, the configured boot loop and diagnostic
+  tail were never reached. This is a CI observability/timeout defect; it is not evidence
+  that the FYNX APK crashed.
+
+**Correction in this PR:** the boot step now bounds ADB registration to 120 seconds,
+checks that the emulator process remains alive while waiting for `sys.boot_completed`,
+and prints the emulator log before failing. The existing ten-minute boot-completion
+budget remains explicit. The fix does not weaken the install/launch assertions or turn
+a missing emulator into a pass. A fresh exact-head workflow must complete the install,
+launch, running-process, resumed-activity, logcat and screenshot checks before Android
+emulator runtime acceptance can be called PASS.

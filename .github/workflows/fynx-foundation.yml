@@ -782,9 +782,25 @@ jobs:
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          "$adb_bin" wait-for-device
+          emulator_pid=$!
+
+          # adb wait-for-device has no built-in timeout. Bound it explicitly so
+          # a dead/unreachable emulator cannot hold the entire workflow open for
+          # the job-level 60-minute timeout without showing the emulator log.
+          if ! timeout 120s "$adb_bin" wait-for-device; then
+            echo "::error::Android emulator did not register with adb within 120 seconds"
+            tail -80 "$RUNNER_TEMP/emulator.log" || true
+            kill "$emulator_pid" 2>/dev/null || true
+            exit 1
+          fi
 
           for attempt in $(seq 1 120); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "::error::The Android emulator process exited before boot completed"
+              tail -80 "$RUNNER_TEMP/emulator.log" || true
+              exit 1
+            fi
+
             booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
@@ -793,8 +809,9 @@ jobs:
             fi
             sleep 5
           done
-          echo "::error::The emulator did not finish booting"
-          tail -50 "$RUNNER_TEMP/emulator.log"
+          echo "::error::The emulator did not finish booting within 600 seconds"
+          tail -80 "$RUNNER_TEMP/emulator.log"
+          kill "$emulator_pid" 2>/dev/null || true
           exit 1
 
       - name: Install and launch FYNX on the emulator
