@@ -45,7 +45,13 @@ This is not a full security certification or production go-live approval.
 
 ## Current integration chain — 2026-12-12
 
-This restack is based on P2-006 PR #46, which is based on the corrected P2-005 media/identity line. The combined integration suite keeps authenticated outbox inspection and fail-closed media behavior, and adds exact-origin CORS preflight/security-header assertions. No production CORS domains are enabled by default. Exact-head CI is pending; this remains partial implementation, not security certification.
+At the time of PR #47's initial integration, its combined suite retained authenticated
+outbox inspection and fail-closed media behavior while adding exact-origin CORS
+preflight/security-header assertions. The subsequent P2-008 least-privilege correction
+in PR #51 removes the HTTP outbox inspection routes because ordinary bearer sessions
+are not privileged operator sessions. No production CORS domains are enabled by
+default. Exact-head CI is required for the correction; this remains partial implementation,
+not security certification.
 
 
 ## Least-privilege regression — system diagnostics and privileged sessions (2026-12-12)

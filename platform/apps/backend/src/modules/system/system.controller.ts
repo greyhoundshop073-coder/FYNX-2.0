@@ -113,5 +113,4 @@ export class SystemController {
     response.setHeader('Idempotency-Replayed', String(outcome.replayed));
     return { ...outcome.response, replayed: outcome.replayed };
   }
-
 }
