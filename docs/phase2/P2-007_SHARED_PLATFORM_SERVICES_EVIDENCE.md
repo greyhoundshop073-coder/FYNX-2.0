@@ -75,3 +75,19 @@ The six NTF-002 integration cases are assertions in `platform/apps/backend/test/
 - Device-token register/refresh/revoke, push dispatch, retry/backoff, invalid-token cleanup and provider delivery receipts remain blocked pending verification of the existing Firebase project/configuration/permissions, Android and APNs credentials and environment separation. The provider remains disabled; no push success is represented.
 - Quiet-hours scheduling, push permission lifecycle, analytics/event governance and universal-search integration remain open.
 - No new provider, SDK, queue, paid service, production resource or live financial capability was introduced.
+
+
+## First real domain producer — successful identity sign-in — 2026-12-12
+
+The identity login transaction now emits `notifications.record.requested` with the
+fixed type `security.sign_in` whenever a new authenticated session is created.
+The outbox event is committed atomically with the identity session, last-login update
+and successful-login audit event. The payload is limited to recipient/actor/account
+references and a session-scoped opaque deduplication key; it excludes email, raw
+session token, password, IP address, device fingerprint and other sensitive context.
+The notifications module consumes the event through its own transaction and persists
+one recipient-owned in-app security notification. Repeat consumption is covered by
+the event-receipt and semantic dedupe assertions. The security category stays locked;
+push remains disabled pending verification of existing Firebase FCM setup/permissions.
+This advances the actual producer integration for NTF-001/NTF-002, but does not close
+the notification-centre UX, NTF-003 deep links or device-token/FCM delivery gates.

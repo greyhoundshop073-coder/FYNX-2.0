@@ -177,3 +177,16 @@ passed 18 backend suites / 132 tests. The entire workflow was not green: the And
 x86_64 APK compile failed while resolving Kotlin Gradle plugin 2.2.0, before emulator
 boot. The branch has been restacked on the updated P2-007 base containing P2-001/P2-002
 changes; rerun all exact-head checks before marking the identity tests accepted.
+
+
+### P2-007 first real producer carry-forward — 2026-12-12
+
+The in-app notification pipeline is no longer exercised only by synthetic test events:
+successful identity login now emits a session-scoped `security.sign_in` outbox event
+inside the same transaction as session/audit persistence. The notifications module
+consumes it and creates a recipient-owned in-app security notification. This advances
+the P1-002-F NTF-001/002 backend producer assertion only after exact-head PostgreSQL
+integration tests pass. It does not prove all product-domain producers, native UI,
+NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
+P1-007 feature/route inventory remains unchanged; no full feature or phase status is
+blanket-converted to PASS.

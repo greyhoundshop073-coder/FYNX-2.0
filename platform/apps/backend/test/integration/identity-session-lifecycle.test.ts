@@ -4,12 +4,17 @@ import request from 'supertest';
 import { createApp } from '../../src/app.factory';
 import { hashSessionToken } from '../../src/modules/identity/credentials';
 import { DatabaseService } from '../../src/platform/database/database.service';
+import { OutboxService } from '../../src/platform/outbox/outbox.service';
+import { NotificationRecordsService } from '../../src/modules/notifications/notification-records.service';
+import { NOTIFICATION_RECORD_REQUESTED_TOPIC } from '../../src/platform/events/platform-events';
 import { configureTestEnv } from './test-env';
 
 configureTestEnv();
 
 let app: INestApplication;
 let database: DatabaseService;
+let outbox: OutboxService;
+let notificationRecords: NotificationRecordsService;
 let http: ReturnType<INestApplication['getHttpServer']>;
 
 beforeAll(async () => {
@@ -17,6 +22,8 @@ beforeAll(async () => {
   await app.init();
   http = app.getHttpServer();
   database = app.get(DatabaseService);
+  outbox = app.get(OutboxService);
+  notificationRecords = app.get(NotificationRecordsService);
   await database.migrate();
 });
 
@@ -75,6 +82,72 @@ describe('identity session lifecycle acceptance', () => {
         .expect(201);
       const secondToken = login.body.data.accessToken as string;
       expect(secondToken).not.toBe(firstToken);
+
+      const secondSession = await database.query<{ id: string }>(
+        'SELECT id FROM identity_sessions WHERE token_hash = $1',
+        [hashSessionToken(secondToken)],
+      );
+      const sessionId = secondSession.rows[0]?.id;
+      expect(sessionId).toBeDefined();
+
+      // Registration creates the initial session but only a subsequent
+      // successful sign-in emits the account-security notification event.
+      const notificationEvent = await database.query<{
+        id: string;
+        payload: Record<string, unknown>;
+        headers: Record<string, string>;
+      }>(
+        `SELECT id, payload, headers
+           FROM outbox_messages
+          WHERE topic = $1 AND idempotency_key = $2`,
+        [NOTIFICATION_RECORD_REQUESTED_TOPIC, `identity.security_sign_in:${sessionId}`],
+      );
+      expect(notificationEvent.rows).toHaveLength(1);
+      expect(notificationEvent.rows[0]?.payload).toEqual({
+        recipientUserId: userId,
+        type: 'security.sign_in',
+        actorUserId: userId,
+        targetId: userId,
+        dedupeKey: `security-sign-in:${sessionId}`,
+      });
+      expect(notificationEvent.rows[0]?.headers).toEqual({ 'fynx-module': 'identity' });
+      expect(JSON.stringify(notificationEvent.rows[0]?.payload)).not.toContain(email);
+      expect(JSON.stringify(notificationEvent.rows[0]?.payload)).not.toContain(secondToken);
+      expect(JSON.stringify(notificationEvent.rows[0]?.payload)).not.toContain(password);
+
+      // Exercise the real notifications-owned consumer twice. The outbox event
+      // receipt and recipient semantic key must create exactly one record.
+      const eventRecord = await outbox.findById(notificationEvent.rows[0]!.id);
+      expect(eventRecord).not.toBeNull();
+      await notificationRecords.consumeOutboxEvent(eventRecord!);
+      await notificationRecords.consumeOutboxEvent(eventRecord!);
+
+      const signInNotifications = await database.query<{
+        type: string;
+        category: string;
+        recipient_user_id: string;
+        actor_user_id: string;
+        target_type: string;
+        target_id: string;
+      }>(
+        `SELECT type, category, recipient_user_id, actor_user_id, target_type, target_id
+           FROM notifications
+          WHERE recipient_user_id = $1 AND type = 'security.sign_in'`,
+        [userId],
+      );
+      expect(signInNotifications.rows).toEqual([{
+        type: 'security.sign_in',
+        category: 'security',
+        recipient_user_id: userId,
+        actor_user_id: userId,
+        target_type: 'account',
+        target_id: userId,
+      }]);
+      const receipt = await database.query<{ outcome: string }>(
+        'SELECT outcome FROM notification_event_receipts WHERE event_id = $1',
+        [notificationEvent.rows[0]!.id],
+      );
+      expect(receipt.rows).toEqual([{ outcome: 'created' }]);
 
       await request(http)
         .post('/api/v1/identity/logout')

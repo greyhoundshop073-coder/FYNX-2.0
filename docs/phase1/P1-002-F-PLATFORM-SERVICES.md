@@ -743,3 +743,18 @@ The Phase 2 P2-007 implementation adds a server-owned in-app notification record
 - recipient/actor ownership and regression coverage.
 
 **Not accepted by this update:** native notification-centre UI, unread badge refresh on app resume, offline/cached list UX, notification deep-link routing (NTF-003), deleted/unauthorised target resolution, device-token lifecycle, APNs/FCM delivery, quiet-hours scheduling, push permissions, external push delivery receipts or mobile cold/warm notification-tap journeys. The original P1 blueprint's test-evidence snapshot remains a historical NOT RUN baseline; exact Phase 2 implementation/test evidence is tracked in `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.
+
+
+## Identity security sign-in producer — Phase 2 update, 2026-12-12
+
+The P2-007 outbox notification consumer is now connected to the first real domain
+producer: successful identity login. Session creation, the identity audit row and the
+`notifications.record.requested` outbox event are appended through the same
+identity-owned PostgreSQL unit of work, so they commit or roll back atomically.
+The event uses the fixed `security.sign_in` type and carries only recipient/actor/
+account references and an opaque session-scoped deduplication key. It contains no
+email, bearer token, password, IP address, device fingerprint or login detail.
+The notifications-owned consumer stores an in-app security notification; the type
+maps to the locked security category and does not enable push delivery. FCM remains
+disabled pending provider verification. Exact-head integration evidence is required
+before this producer is accepted.

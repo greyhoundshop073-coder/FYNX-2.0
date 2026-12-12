@@ -4,6 +4,7 @@ import { DatabaseService } from '../../platform/database/database.service';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { DomainError } from '../../platform/errors/domain-error';
 import { currentRequestId } from '../../platform/http/request-context';
+import { NOTIFICATION_RECORD_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import { IdentityLoginAttemptLimiter } from './identity-login-attempt-limiter';
 import { hashPassword, hashSessionToken, normalizeEmail, validatePassword, verifyPassword } from './credentials';
 
@@ -138,10 +139,14 @@ export class IdentityService {
     const expiresAt = new Date(Date.now() + SESSION_LIFETIME_MS);
     const loginIdentifierHash = this.loginAttempts.identifierHash(email);
     await this.unitOfWork.run({ module: 'identity' }, async (tx) => {
-      await tx.query(
-        'INSERT INTO identity_sessions (user_id, token_hash, expires_at) VALUES ($1, $2, $3)',
+      const session = await tx.query<{ id: string }>(
+        'INSERT INTO identity_sessions (user_id, token_hash, expires_at) VALUES ($1, $2, $3) RETURNING id',
         [user.id, tokenHash, expiresAt],
       );
+      const sessionId = session.rows[0]?.id;
+      if (sessionId === undefined) {
+        throw new DomainError('INTERNAL', 'The authenticated session could not be persisted.');
+      }
       await tx.query('UPDATE identity_users SET last_login_at = now(), updated_at = now() WHERE id = $1', [user.id]);
       await tx.query('DELETE FROM identity_login_attempts WHERE identifier_hash = $1', [loginIdentifierHash]);
       await tx.query(
@@ -149,7 +154,23 @@ export class IdentityService {
          VALUES ($1, 'identity.login_succeeded', $2, '{}'::jsonb)`,
         [user.id, currentRequestId()],
       );
-      return { response: undefined };
+      return {
+        response: undefined,
+        events: [{
+          topic: NOTIFICATION_RECORD_REQUESTED_TOPIC,
+          payload: {
+            recipientUserId: user.id,
+            type: 'security.sign_in',
+            actorUserId: user.id,
+            targetId: user.id,
+            // One security notification per newly created session; no email,
+            // bearer token, IP address, device fingerprint or credential data.
+            dedupeKey: `security-sign-in:${sessionId}`,
+          },
+          idempotencyKey: `identity.security_sign_in:${sessionId}`,
+          headers: { 'fynx-module': 'identity' },
+        }],
+      };
     });
 
     return { accessToken, tokenType: 'Bearer', expiresAt: expiresAt.toISOString(), user: publicIdentity(user) };

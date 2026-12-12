@@ -233,3 +233,16 @@ the x86_64 Android Gradle/Kotlin plugin resolution step failed before emulator b
 A new full workflow is required after this branch is restacked on the P2-001/P2-002
 integrated PR #52 head. P2-004 remains PARTIAL until the exact-head full verification
 and remaining privileged-session/account recovery gates are resolved.
+
+
+### P2-004 → P2-007 real sign-in notification producer — 2026-12-12
+
+Successful identity login now appends the fixed `security.sign_in` event to the
+PostgreSQL transactional outbox in the same identity-owned transaction as session
+creation, login timestamp update and audit row. The notification event excludes
+credentials and personal context and uses session-scoped idempotency. P2-007's
+notifications-owned consumer persists the in-app security record, with security
+preferences locked and push still disabled. A real PostgreSQL integration regression
+covers event payload, atomic persistence outcome, recipient record and duplicate
+consumption. Exact-head CI is required before acceptance. Native notification UI,
+NTF-003 deep linking and FCM lifecycle remain open.
