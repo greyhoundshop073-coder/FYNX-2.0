@@ -158,7 +158,7 @@ The first exact-head CI attempt (run `49021545388`) reached the new backup/resto
 | Railway application rollback drill | NOT RUN |
 | Neon project/branch mapping for FYNX 2.0 | NOT VERIFIED |
 | Neon restore-history/plan configuration | NOT VERIFIED |
-| Synthetic PostgreSQL logical dump/restore mechanics (CI) | PENDING exact-head workflow |\n| Neon point-in-time recovery drill | NOT RUN |
+| Synthetic PostgreSQL logical dump/restore mechanics (CI) | PASS — run `49021741975`, backend job `150784850772`, source SHA `50c84035805f76cd7f7b0817b8f6481f0003d219`; two rows, exact markers, index and CHECK constraint restored. |\n| Neon point-in-time recovery drill | NOT RUN |
 | RPO/RTO | NOT APPROVED |
 | Active media provider and bucket | OWNER VERIFICATION REQUIRED |
 | Media object backup/restore | NOT IMPLEMENTED / NOT VERIFIED |
