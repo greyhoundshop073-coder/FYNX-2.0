@@ -99,14 +99,15 @@ Do not claim these checks pass until implemented and run on an exact commit. Do 
 6. Keep P2-001 **PARTIAL** until repository settings and supply-chain controls have verifiable evidence.
 
 
-## 9. Automated dependency audit and SBOM evidence
+## 9. Automated dependency audit, secret scan and SBOM evidence
 
 The Phase 2 foundation workflow now includes a dedicated supply-chain job that:
 
 - audits the backend and mobile lockfiles independently with `npm audit --package-lock-only --audit-level=moderate`;
+- scans the checked-out Git history with a digest-pinned Gitleaks v8.30.1 container, with full history fetched and findings redacted in command output;
 - generates CycloneDX application SBOMs from each committed lockfile using the Node 22/npm toolchain already used by the project;
 - validates both SBOM JSON documents and uploads them as a SHA-named GitHub Actions artifact.
 
 This job adds no runtime dependency, external monitoring vendor, paid provider or infrastructure resource. It uses the existing immutable checkout/setup-node/upload-artifact action pins. The audit includes development dependencies represented in each lockfile; a moderate-or-higher advisory fails the job and must be investigated rather than suppressed.
 
-**Evidence boundary:** this automates npm lockfile vulnerability auditing and CycloneDX inventory only. It does not scan the Android SDK, Gradle/Maven, Xcode/CocoaPods, operating-system images, source-code secrets or licence-policy compliance. SBOM upload is not cryptographic provenance or an attestation. Those controls remain open, as do GitHub secret-scanning/push-protection settings and repository branch-protection verification. P2-001 remains PARTIAL until the remaining controls and Owner-controlled repository settings have evidence.
+**Evidence boundary:** Gitleaks scans Git history reachable from the checked-out PR merge ref; it is not GitHub's server-side secret-scanning or push-protection feature and does not prove that all repository refs or inaccessible historical objects were scanned. npm audit covers npm lockfiles only; native Android/iOS toolchains and operating-system images are not included. SBOM upload is not cryptographic provenance or an attestation. Licence-policy enforcement, GitHub secret-scanning/push-protection settings and repository branch-protection verification remain open. P2-001 remains PARTIAL until the remaining controls and Owner-controlled repository settings have evidence.
