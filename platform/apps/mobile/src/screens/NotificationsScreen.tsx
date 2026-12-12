@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { listNotifications, markAllNotificationsRead, markNotificationsRead, type NotificationRecord } from '../api/notifications';
 import { ScreenState } from '../components/ScreenState';
+import { emitNotificationsChanged } from '../state/notification-events';
 import { identityTokenStore } from '../security/identity-token-store';
 import { Screen } from '../shell/Screen';
 import { useTheme } from '../theme/ThemeProvider';
@@ -86,12 +87,12 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
       setPhase('ready');
       setError(null);
     } catch (cause) {
-      setPhase((current) => current === 'ready' && items.length > 0 ? 'ready' : 'error');
+      setPhase((current) => current === 'ready' ? 'ready' : 'error');
       setError(cause instanceof Error ? cause.message : 'FYNX could not load notifications. Try again.');
     } finally {
       setLoading(false);
     }
-  }, [apiBaseUrl, items.length]);
+  }, [apiBaseUrl]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -115,6 +116,7 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
         return;
       }
       await markNotificationsRead(token, [id], { ...(apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl }) });
+      emitNotificationsChanged();
       await load();
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : 'FYNX could not update this notification.');
@@ -134,6 +136,7 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
         return;
       }
       await markAllNotificationsRead(token, { ...(apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl }) });
+      emitNotificationsChanged();
       await load();
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : 'FYNX could not mark notifications as read.');

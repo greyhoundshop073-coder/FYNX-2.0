@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View, type ReactNode } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { useTheme } from '../theme/ThemeProvider';

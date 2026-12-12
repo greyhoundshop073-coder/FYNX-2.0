@@ -2,6 +2,7 @@ import { AppState } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listNotifications } from '../api/notifications';
 import { identityTokenStore } from '../security/identity-token-store';
+import { subscribeNotificationsChanged } from '../state/notification-events';
 
 export function useNotificationUnreadCount(baseUrl?: string): { readonly count: number | null; readonly refresh: () => Promise<void> } {
   const [count, setCount] = useState<number | null>(null);
@@ -24,12 +25,14 @@ export function useNotificationUnreadCount(baseUrl?: string): { readonly count: 
   useEffect(() => {
     mounted.current = true;
     void refresh();
-    const subscription = AppState.addEventListener('change', (state) => {
+    const appStateSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void refresh();
     });
+    const unsubscribe = subscribeNotificationsChanged(() => { void refresh(); });
     return () => {
       mounted.current = false;
-      subscription.remove();
+      appStateSubscription.remove();
+      unsubscribe();
     };
   }, [refresh]);
 
