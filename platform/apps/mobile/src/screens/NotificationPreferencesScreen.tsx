@@ -146,7 +146,7 @@ export function NotificationPreferencesScreen({ onBack, apiBaseUrl }: Notificati
         { ...(apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl }) },
       );
       setSnapshot(next);
-      setQuietDraft(draftFrom(next));
+      if (patch.quietHours !== undefined) setQuietDraft(draftFrom(next));
       setSuccess('Your notification preferences are saved.');
     } catch (cause) {
       setSnapshot(before);
