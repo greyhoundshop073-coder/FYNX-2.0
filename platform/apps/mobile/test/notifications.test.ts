@@ -26,7 +26,7 @@ function envelope(data: unknown): unknown {
 
 describe('notification API client', () => {
   it('loads the authenticated, server-owned notification page and unread count', async () => {
-    const fetchImpl = vi.fn(async () => response(envelope({ items: [record], unreadCount: 1, nextCursor: null })));
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(envelope({ items: [record], unreadCount: 1, nextCursor: null })));
     await expect(listNotifications(token, { limit: 1 }, {
       baseUrl: 'https://api.fynx.test/api/v1',
       fetchImpl: fetchImpl as typeof fetch,
@@ -38,14 +38,14 @@ describe('notification API client', () => {
   });
 
   it('rejects malformed page data and API-version drift', async () => {
-    const malformed = vi.fn(async () => response(envelope({ items: [], unreadCount: -1, nextCursor: null })));
+    const malformed = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(envelope({ items: [], unreadCount: -1, nextCursor: null })));
     await expect(listNotifications(token, {}, { fetchImpl: malformed as typeof fetch })).rejects.toBeInstanceOf(NotificationApiError);
-    const wrongVersion = vi.fn(async () => response({ data: { items: [], unreadCount: 0, nextCursor: null }, meta: { apiVersion: '2' } }));
+    const wrongVersion = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response({ data: { items: [], unreadCount: 0, nextCursor: null }, meta: { apiVersion: '2' } }));
     await expect(listNotifications(token, {}, { fetchImpl: wrongVersion as typeof fetch })).rejects.toMatchObject({ code: 'API_CONTRACT' });
   });
 
   it('uses recipient-scoped POST endpoints and accepts only the 204 mutation contract', async () => {
-    const fetchImpl = vi.fn(async () => response(null, 204));
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(null, 204));
     await markNotificationsRead(token, [record.id], { baseUrl: 'https://api.fynx.test/api/v1', fetchImpl: fetchImpl as typeof fetch });
     await markAllNotificationsRead(token, { baseUrl: 'https://api.fynx.test/api/v1', fetchImpl: fetchImpl as typeof fetch });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
@@ -63,7 +63,7 @@ describe('notification API client', () => {
   });
 
   it('maps unauthorized and network failures to safe user-facing messages', async () => {
-    const unauthorized = vi.fn(async () => response({ error: { code: 'UNAUTHENTICATED', message: 'secret details' } }, 401));
+    const unauthorized = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response({ error: { code: 'UNAUTHENTICATED', message: 'secret details' } }, 401));
     await expect(listNotifications(token, {}, { fetchImpl: unauthorized as typeof fetch })).rejects.toMatchObject({
       status: 401,
       message: 'Your FYNX sign-in has expired. Sign in again to view notifications.',
