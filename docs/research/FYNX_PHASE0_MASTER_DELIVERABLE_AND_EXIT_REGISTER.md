@@ -1,6 +1,6 @@
 # FYNX 2.0 — Phase 0 Master Deliverable and Exit Register
 
-> **Phase-state note (added 2026-12-09, DEC-040).** This register is the historical Phase 0 record. Phase 0 is now **CLOSED** under DEC-040 and Phase 1 is **ACTIVE**; Phase 2 is **NOT AUTHORIZED**. Row-level wording below (including "Phase 0 remains the active phase") describes the Phase 0 period at the time of writing and is preserved as history, not as current phase state.
+> **Current phase-state note (updated 2026-12-12).** This register remains the historical Phase 0 record. Phase 0 is **CLOSED** under DEC-040 with a bounded GO; Phase 1 is **CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** under DEC-042–DEC-044; Phase 2 is **ACTIVE — OWNER AUTHORIZED** under DEC-044 and constrained by DEC-045. Older row-level notes and the final Phase 0 disposition describe decisions at their recorded dates and remain historical evidence. Accepted residuals are mapped to Phase 2 tasks in `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md`; closure of Phase 0 does not erase those limitations.
 
 
 **Phase:** FYNX Phase 0 — Product Discovery and Technical Validation  
