@@ -195,3 +195,8 @@ blanket-converted to PASS.
 ### P2-000 provider-reuse carry-forward update — 2026-12-12
 
 A new read-only inventory pass confirms the existing Neon `fynx-testing` branch has a private `fynx-media` bucket with seven pre-existing objects; the objects are preserved and are not used for synthetic tests. The Railway testing service remains the old FYNX app and only exposes Neon S3 variable names; the active selector value is redacted. Old source code supports Neon/R2 and FCM, but neither provider is proven configured for the new FYNX 2.0 runtime. P2-005 remains BLOCKED on owner verification of the active media provider, bucket data ownership, credentials and policy. P2-007 push/device-token registration remains BLOCKED on Firebase project ownership, service-account credentials, Android app and APNs verification. No resource was changed and no real customer data was used.
+
+
+### P2-006 operations and recovery carry-forward — 2026-12-12
+
+A dedicated Phase 2 operations runbook is documented in draft PR branch `project-lead/p2-006-operations-runbook`. It records application rollback, database recovery, object-store recovery prerequisites, worker/outbox recovery and incident response. Status remains DOCUMENTED / NOT VERIFIED: actual FYNX 2.0 Railway-to-Neon mapping, Neon restore-history window, backup schedule, RPO/RTO, media provider and object backup, recovery drills, incident contacts and measured alerting remain open. Do not treat the runbook as a completed restore test or production readiness approval.

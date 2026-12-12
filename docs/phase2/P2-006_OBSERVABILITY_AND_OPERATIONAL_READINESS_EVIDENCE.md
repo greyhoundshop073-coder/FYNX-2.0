@@ -99,3 +99,8 @@ Exact-head CI for this combined commit is required. Earlier PR #29 and PR #33 wo
 ### Restacked dependency line — 2026-12-12
 
 This PR is restacked on P2-005 PR #44, which itself is based on the current P2-004 identity branch. The environment schema and tests preserve both `IDENTITY_RATE_LIMIT_SECRET` and optional `METRICS_TOKEN`. The current exact-head CI is the only acceptance evidence for this integrated chain; earlier PR #33 results are historical only.
+
+
+## Operations runbook — 2026-12-12
+
+A Phase 2 operations, backup/restore and incident-response runbook is added in draft PR branch `project-lead/p2-006-operations-runbook`. It documents the safe Railway rollback boundary, Neon branch-first recovery, object-store recovery prerequisites, outbox/worker recovery, incident containment and a recovery-drill checklist. Status is DOCUMENTED / NOT VERIFIED: no restore drill, incident drill, backup schedule, RPO/RTO or object-store recovery has been proven. The old FYNX Railway production service remains explicitly excluded. See `FYNX_PHASE2_OPERATIONS_RUNBOOK.md`.
