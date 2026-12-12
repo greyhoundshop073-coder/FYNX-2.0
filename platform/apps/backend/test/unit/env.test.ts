@@ -44,6 +44,22 @@ describe('environment contract', () => {
     }
   });
 
+  it('requires a private rate-limit key in production and rejects weak configured keys', () => {
+    expect(() => loadEnv({ DATABASE_URL: VALID_URL, NODE_ENV: 'production' })).toThrow(
+      /IDENTITY_RATE_LIMIT_SECRET is required/,
+    );
+    expect(() => loadEnv({
+      DATABASE_URL: VALID_URL,
+      NODE_ENV: 'production',
+      IDENTITY_RATE_LIMIT_SECRET: 'too-short',
+    })).toThrow(/at least 32 UTF-8 bytes/);
+    expect(loadEnv({
+      DATABASE_URL: VALID_URL,
+      NODE_ENV: 'production',
+      IDENTITY_RATE_LIMIT_SECRET: 'production-secret-key-with-at-least-32-bytes',
+    }).identityRateLimitSecret).toBe('production-secret-key-with-at-least-32-bytes');
+  });
+
   it('is immutable so configuration cannot drift mid-request', () => {
     const env = loadEnv({ DATABASE_URL: VALID_URL, PORT: '8080' });
     expect(Object.isFrozen(env)).toBe(true);

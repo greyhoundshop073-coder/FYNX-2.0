@@ -129,6 +129,18 @@ describe('table ownership', () => {
     ).toEqual([{ module: 'marketplace', table: 'outbox_messages', owner: 'platform' }]);
   });
 
+  it('assigns login attempt state to identity and blocks other modules from reaching it', () => {
+    expect(isKnownTable('identity_login_attempts')).toBe(true);
+    expect(findTableAccessViolations('identity', [
+      'INSERT INTO identity_login_attempts (identifier_hash) VALUES ($1)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', [
+      'SELECT * FROM identity_login_attempts',
+    ])).toEqual([
+      { module: 'marketplace', table: 'identity_login_attempts', owner: 'identity' },
+    ]);
+  });
+
   it('ignores unknown tables that no module has claimed yet', () => {
     expect(isKnownTable('fynx_wallets')).toBe(false);
     expect(findTableAccessViolations('marketplace', ['SELECT * FROM fynx_wallets'])).toEqual([]);

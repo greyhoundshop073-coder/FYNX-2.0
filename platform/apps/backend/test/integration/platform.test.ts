@@ -1,12 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Pool } from 'pg';
 import request from 'supertest';
 import type { Test } from 'supertest';
 import { createApp } from '../../src/app.factory';
+import { hashLoginIdentifier } from '../../src/modules/identity/credentials';
 import { DatabaseService } from '../../src/platform/database/database.service';
+import { EnvService } from '../../src/platform/env';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 import { DomainError } from '../../src/platform/errors/domain-error';
 import { buildHandlers } from '../../src/platform/outbox/handlers';
@@ -68,6 +70,79 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await database.query('TRUNCATE outbox_messages, idempotency_keys, processed_events');
+});
+
+describe('identity login throttling', () => {
+  it('applies a short shared PostgreSQL cooldown without storing raw email identifiers', async () => {
+    const email = `login-throttle-${randomUUID()}@example.test`;
+    const password = 'correct horse battery';
+    const wrongPassword = 'incorrect password';
+    const registration = await request(http)
+      .post('/api/v1/identity/register')
+      .send({ email, password })
+      .expect(201);
+    const userId = registration.body.data.user.id as string;
+    const secret = app.get(EnvService).env.identityRateLimitSecret;
+    const identifierHash = hashLoginIdentifier(email, secret);
+
+    try {
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const failed = await request(http)
+          .post('/api/v1/identity/login')
+          .send({ email, password: wrongPassword })
+          .expect(401);
+        expect(failed.body.error.code).toBe('UNAUTHENTICATED');
+      }
+
+      const stored = await database.query<{
+        identifier_hash: string;
+        failed_attempts: number;
+        blocked_until: Date | string | null;
+        expires_at: Date | string;
+      }>(
+        'SELECT identifier_hash, failed_attempts, blocked_until, expires_at FROM identity_login_attempts WHERE identifier_hash = $1',
+        [identifierHash],
+      );
+      expect(stored.rows).toHaveLength(1);
+      expect(stored.rows[0]?.identifier_hash).toMatch(/^[a-f0-9]{64}$/);
+      expect(stored.rows[0]?.identifier_hash).not.toContain(email);
+      expect(Number(stored.rows[0]?.failed_attempts)).toBe(8);
+      const blockedUntil = stored.rows[0]!.blocked_until;
+      const expiresAt = stored.rows[0]!.expires_at;
+      expect(blockedUntil).not.toBeNull();
+      expect(blockedUntil instanceof Date ? blockedUntil.getTime() : Date.parse(blockedUntil as string))
+        .toBeGreaterThan(Date.now());
+      expect(expiresAt instanceof Date ? expiresAt.getTime() : Date.parse(expiresAt))
+        .toBeGreaterThan(Date.now());
+
+      // Throttled and ordinary credential failures use the same outward shape.
+      const throttled = await request(http)
+        .post('/api/v1/identity/login')
+        .send({ email, password })
+        .expect(401);
+      expect(throttled.body.error.code).toBe('UNAUTHENTICATED');
+      expect(throttled.body.error.message).toBe('Email or password is incorrect.');
+
+      // Simulate cooldown expiry without sleeping through the full wait in CI.
+      await database.query(
+        'UPDATE identity_login_attempts SET blocked_until = now() - interval \'1 second\' WHERE identifier_hash = $1',
+        [identifierHash],
+      );
+      await request(http)
+        .post('/api/v1/identity/login')
+        .send({ email, password })
+        .expect(201);
+      const cleared = await database.query(
+        'SELECT 1 FROM identity_login_attempts WHERE identifier_hash = $1',
+        [identifierHash],
+      );
+      expect(cleared.rowCount).toBe(0);
+    } finally {
+      await database.query('DELETE FROM identity_login_attempts WHERE identifier_hash = $1', [identifierHash]);
+      await database.query('DELETE FROM identity_audit_events WHERE actor_user_id = $1', [userId]);
+      await database.query('DELETE FROM identity_users WHERE id = $1', [userId]);
+    }
+  });
 });
 
 describe('health contract', () => {
