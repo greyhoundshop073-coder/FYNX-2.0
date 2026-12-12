@@ -627,9 +627,9 @@ describe('worker delivery', () => {
 });
 
 describe('media foundation security', () => {
-  it('protects media and operational routes by default while keeping health, echo and registration public', async () => {
+  it('protects media routes while keeping health, test echo and registration public and diagnostics unavailable', async () => {
     await request(http).post('/api/v1/media/upload-intents').send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(401);
-    await request(http).get('/api/v1/system/outbox').expect(401);
+    await request(http).get('/api/v1/system/outbox').expect(404);
     await request(http).get('/api/v1/health').expect(200);
     await request(http).post('/api/v1/system/echo').set('Idempotency-Key', `public-echo-${randomUUID()}`).send({ message: 'public contract probe' }).expect(201);
     const email = `public-register-${randomUUID()}@example.test`;
