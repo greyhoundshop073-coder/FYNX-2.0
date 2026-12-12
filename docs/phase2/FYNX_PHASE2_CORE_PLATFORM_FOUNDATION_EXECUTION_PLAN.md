@@ -246,3 +246,8 @@ preferences locked and push still disabled. A real PostgreSQL integration regres
 covers event payload, atomic persistence outcome, recipient record and duplicate
 consumption. Exact-head CI is required before acceptance. Native notification UI,
 NTF-003 deep linking and FCM lifecycle remain open.
+
+
+### P2-000 media and FCM provider reuse gate refresh — 2026-12-12
+
+The existing Neon `fynx-testing` branch has enabled object storage and a private `fynx-media` bucket with seven pre-existing objects. Railway's isolated testing service still deploys the old FYNX repository and exposes only the names of Neon S3 configuration variables; the active provider value and credentials are redacted. The old repository has Neon/R2 S3-compatible code, but the 2.0 media module remains fail-closed until the account owner confirms the active provider, bucket ownership/data purpose and credential/policy scope. Do not test against the populated bucket. The old FCM sender code exists, but the inspected Railway environments expose no Firebase service-account variable names; FCM remains disabled pending Firebase/Android/APNs verification. See the refreshed existing-infrastructure inventory.

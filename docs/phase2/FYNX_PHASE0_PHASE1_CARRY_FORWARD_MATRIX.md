@@ -190,3 +190,8 @@ integration tests pass. It does not prove all product-domain producers, native U
 NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
 P1-007 feature/route inventory remains unchanged; no full feature or phase status is
 blanket-converted to PASS.
+
+
+### P2-000 provider-reuse carry-forward update — 2026-12-12
+
+A new read-only inventory pass confirms the existing Neon `fynx-testing` branch has a private `fynx-media` bucket with seven pre-existing objects; the objects are preserved and are not used for synthetic tests. The Railway testing service remains the old FYNX app and only exposes Neon S3 variable names; the active selector value is redacted. Old source code supports Neon/R2 and FCM, but neither provider is proven configured for the new FYNX 2.0 runtime. P2-005 remains BLOCKED on owner verification of the active media provider, bucket data ownership, credentials and policy. P2-007 push/device-token registration remains BLOCKED on Firebase project ownership, service-account credentials, Android app and APNs verification. No resource was changed and no real customer data was used.

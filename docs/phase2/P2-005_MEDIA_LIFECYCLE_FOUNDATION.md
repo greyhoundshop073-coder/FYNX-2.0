@@ -47,3 +47,10 @@ The upload intent now requires a normalized 64-character SHA-256 hex digest. The
 Migration `0007_media_expected_checksum.sql` introduces the expected digest without rewriting applied migration `0006`. It backfills previously verified digests where available and expires legacy pending intents that cannot satisfy the new check. The database now prevents new `upload_pending` rows without an expected digest.
 
 This closes the previous optional-checksum acceptance gap at the provider contract boundary. It does not prove that an object-store adapter exists or that a provider has been selected. The module remains fail-closed; content sniffing/scanning, transformation, thumbnails, worker retries, retention/orphan cleanup and real bucket integration remain open. Exact-head CI and PostgreSQL migration tests are pending on this branch.
+
+
+## Provider reuse evidence refresh — 2026-12-12
+
+Read-only inspection confirms that the existing Neon project `patient-lab-43403708` has an enabled Object Storage service and a private `fynx-media` bucket on the `fynx-testing` branch. Seven pre-existing objects remain; their purpose is unknown, so they are not used for synthetic tests or overwritten. The Railway testing service still belongs to the old FYNX repository and exposes only the names of Neon S3 variables and `FYNX_MEDIA_STORAGE_PROVIDER`; OAuth redacts the selector value and credentials. It exposes no R2 variable names. The old repository contains an S3-compatible Neon/R2 adapter, and its separate Neon Function deployment record says Neon was selected there. None of this proves the current Railway service's active selector or FYNX 2.0's provider.
+
+**Decision:** keep the new P2-005 module fail-closed. Neon is the leading reuse candidate; Cloudflare R2 is not yet verified. The active selector, bucket owner/data purpose, credential scope, private policy, CORS, encryption and lifecycle must be verified by the account owner before an adapter is activated. Do not use the populated testing bucket for synthetic end-to-end uploads.

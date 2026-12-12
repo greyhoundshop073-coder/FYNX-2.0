@@ -91,3 +91,8 @@ the event-receipt and semantic dedupe assertions. The security category stays lo
 push remains disabled pending verification of existing Firebase FCM setup/permissions.
 This advances the actual producer integration for NTF-001/NTF-002, but does not close
 the notification-centre UX, NTF-003 deep links or device-token/FCM delivery gates.
+
+
+## FCM provider verification refresh — 2026-12-12
+
+The old FYNX repository contains an FCM HTTP v1 sender and device-token registration routes. Its server sender requires a Firebase service-account JSON value or the client-email/private-key pair. The connected Railway production/testing variable-name inventories did not expose any Firebase service-account variable names. The old sender's project-id default is not evidence that the project is owned, correctly configured or authorized for FYNX 2.0. Keep the P2-007 provider boundary disabled; do not register device tokens, request OS push permission or claim delivery until the owner verifies the Firebase project/app, server credential source, Android application identity and APNs configuration.
