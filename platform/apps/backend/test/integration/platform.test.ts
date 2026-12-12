@@ -552,6 +552,26 @@ describe('worker delivery', () => {
 });
 
 describe('media foundation security', () => {
+  it('applies API security headers and exact-origin CORS to preflight requests', async () => {
+    const allowed = await request(http)
+      .options('/api/v1/identity/login')
+      .set('Origin', 'http://localhost:8081')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'authorization,content-type')
+      .expect(204);
+    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:8081');
+    expect(allowed.headers['cache-control']).toBe('no-store');
+    expect(allowed.headers['x-content-type-options']).toBe('nosniff');
+    expect(allowed.headers['x-frame-options']).toBe('DENY');
+
+    const denied = await request(http)
+      .options('/api/v1/identity/login')
+      .set('Origin', 'https://untrusted.example')
+      .set('Access-Control-Request-Method', 'POST')
+      .expect(204);
+    expect(denied.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('protects media and operational routes by default while keeping health and registration public', async () => {
     await request(http).post('/api/v1/media/upload-intents').send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(401);
     await request(http).get('/api/v1/system/outbox').expect(401);

@@ -136,3 +136,8 @@ PR #30 is being reconciled onto the current P2-004 identity base. The provider-n
 ## P2-006 observability consolidation — 2026-12-12
 
 The integrated P2-006 line combines route-template HTTP completion logs, redacted 5xx diagnostics, low-cardinality process-local HTTP metrics behind an optional 32-character bearer token, and database slow-query/failure summaries. Database telemetry emits only request ID, module, SQL command category, duration and exception class; it excludes SQL text, bound parameter values, exception messages/stacks and row data. The endpoint is public only to the session guard and separately protected by its dedicated token; it remains 404 when the token is unset. Process-local metrics are not durable monitoring. Distributed traces, actionable alerts, measured SLOs, backup/restore and incident response remain open acceptance gates.
+
+
+## P2-008 security-default integration — 2026-12-12
+
+P2-008 API defaults are stacked after the current P2-005 media/identity and P2-006 observability foundation. Security headers and exact-origin credential-free CORS execute before route handling. The application keeps one request ID context and one HTTP completion telemetry middleware. Production CORS is closed by default; browser origins require explicit exact HTTPS origins. HSTS and forwarded client-IP trust remain disabled until the Railway proxy boundary is verified. Adaptive cross-replica auth throttling and privacy retention/deletion remain open; no IP limiter is trusted against unverified forwarded headers.

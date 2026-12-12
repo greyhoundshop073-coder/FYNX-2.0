@@ -1,11 +1,11 @@
 name: FYNX foundation checks
 # Names the phase and tasks actually being verified. It used to advertise a
 # Phase 1 task set that is already closed, which made every run ambiguous.
-run-name: FYNX PHASE 2 | P2-006 OBSERVABILITY FOUNDATION | ${{ github.ref_name }} @ ${{ github.sha }}
+run-name: FYNX PHASE 2 | P2-005 P2-006 P2-008 FOUNDATION VALIDATION | ${{ github.ref_name }} @ ${{ github.sha }}
 
 on:
   push:
-    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout]
+    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-003-outbox-lease-safety, project-lead/p2-004-identity-after-p2-003, project-lead/p2-005-media-lifecycle, project-lead/p2-006-privacy-safe-telemetry, project-lead/p2-008-api-security-defaults]
     paths:
       - "README.md"
       - "docs/**"
