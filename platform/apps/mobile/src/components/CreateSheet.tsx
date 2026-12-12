@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   maxFontSizeMultiplier,
   radius,
@@ -19,6 +20,7 @@ export interface CreateSheetProps {
  */
 export function CreateSheet({ onClose }: CreateSheetProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <View accessibilityViewIsModal style={styles.overlay}>
@@ -34,6 +36,7 @@ export function CreateSheet({ onClose }: CreateSheetProps) {
           {
             backgroundColor: colors.mirrorStart,
             borderColor: colors.hairline,
+            paddingBottom: Math.max(insets.bottom, space.md),
           },
         ]}
       >
@@ -61,12 +64,12 @@ export function CreateSheet({ onClose }: CreateSheetProps) {
 
 const styles = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'flex-end',
     zIndex: 1000,
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(12, 16, 24, 0.28)',
   },
   sheet: {
