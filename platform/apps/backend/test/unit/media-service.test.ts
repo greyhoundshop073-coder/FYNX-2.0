@@ -278,9 +278,9 @@ describe('MediaService provider and lifecycle gates',()=>{
  });
 
  it('retries rejected-object cleanup on outbox redelivery without re-running inspection',async()=>{
-  const deleteObject=jest.fn()
-   .mockRejectedValueOnce(new Error('object cleanup temporarily unavailable'))
-   .mockResolvedValueOnce(undefined);
+  const deleteObject=jest.fn(async(_objectKey:string):Promise<void>=>undefined);
+  deleteObject.mockRejectedValueOnce(new Error('object cleanup temporarily unavailable'));
+  deleteObject.mockResolvedValueOnce(undefined);
   const inspect=jest.fn(async(_input:MediaContentInspectionInput):Promise<MediaContentInspectionResult>=>({
    decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64),
   }));
