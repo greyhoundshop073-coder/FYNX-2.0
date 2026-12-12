@@ -31,10 +31,13 @@ function response(data: unknown, status = 200): Response {
 describe('notification preferences API client', () => {
   it('loads all server-owned categories, locks and provider status', async () => {
     const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(snapshot));
-    await expect(getNotificationPreferences(token, {
+    const loaded = await getNotificationPreferences(token, {
       baseUrl: 'https://api.fynx.test/api/v1',
       fetchImpl: fetchImpl as typeof fetch,
-    })).resolves.toMatchObject({ pushAvailable: false, pushUnavailableReason: 'provider_not_configured', preferences: [{ category: 'messages' }] });
+    });
+    expect(loaded).toMatchObject({ pushAvailable: false, pushUnavailableReason: 'provider_not_configured' });
+    expect(loaded.preferences).toHaveLength(8);
+    expect(loaded.preferences[0]).toMatchObject({ category: 'messages' });
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.fynx.test/api/v1/notification-preferences');
     expect(fetchImpl.mock.calls[0]?.[1]?.headers).toMatchObject({ authorization: 'Bearer ' + token });
     expect(fetchImpl.mock.calls[0]?.[1]?.cache).toBe('no-store');
