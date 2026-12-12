@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { DatabaseService } from '../../platform/database/database.service';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { EnvService } from '../../platform/env';
 import { hashLoginIdentifier } from './credentials';
@@ -15,7 +14,6 @@ export class IdentityLoginAttemptLimiter {
   private readonly secret: string;
 
   constructor(
-    private readonly database: DatabaseService,
     private readonly unitOfWork: UnitOfWork,
     envService: EnvService,
   ) {
@@ -63,44 +61,44 @@ export class IdentityLoginAttemptLimiter {
   async recordFailure(email: string): Promise<void> {
     await this.unitOfWork.run({ module: 'identity' }, async (tx) => {
       await tx.query(
-      `INSERT INTO identity_login_attempts
-         (identifier_hash, window_started_at, failed_attempts, blocked_until, expires_at)
-       VALUES ($1, now(), 1, NULL, now() + make_interval(hours => $2))
-       ON CONFLICT (identifier_hash) DO UPDATE
-       SET
-         window_started_at = CASE
-           WHEN identity_login_attempts.window_started_at
-                <= now() - make_interval(mins => $3)
-             THEN now()
-           ELSE identity_login_attempts.window_started_at
-         END,
-         failed_attempts = CASE
-           WHEN identity_login_attempts.window_started_at
-                <= now() - make_interval(mins => $3)
-             THEN 1
-           ELSE identity_login_attempts.failed_attempts + 1
-         END,
-         blocked_until = CASE
-           WHEN (
-             CASE
-               WHEN identity_login_attempts.window_started_at
-                    <= now() - make_interval(mins => $3)
-                 THEN 1
-               ELSE identity_login_attempts.failed_attempts + 1
-             END
-           ) >= $4
-             THEN now() + make_interval(mins => $5)
-           ELSE NULL
-         END,
-         expires_at = now() + make_interval(hours => $2),
-         updated_at = now()`,
-      [
-        this.identifierHash(email),
-        RECORD_RETENTION_HOURS,
-        FAILURE_WINDOW_MINUTES,
-        FAILED_ATTEMPT_LIMIT,
-        COOLDOWN_MINUTES,
-      ],
+        `INSERT INTO identity_login_attempts
+           (identifier_hash, window_started_at, failed_attempts, blocked_until, expires_at)
+         VALUES ($1, now(), 1, NULL, now() + make_interval(hours => $2))
+         ON CONFLICT (identifier_hash) DO UPDATE
+         SET
+           window_started_at = CASE
+             WHEN identity_login_attempts.window_started_at
+                  <= now() - make_interval(mins => $3)
+               THEN now()
+             ELSE identity_login_attempts.window_started_at
+           END,
+           failed_attempts = CASE
+             WHEN identity_login_attempts.window_started_at
+                  <= now() - make_interval(mins => $3)
+               THEN 1
+             ELSE identity_login_attempts.failed_attempts + 1
+           END,
+           blocked_until = CASE
+             WHEN (
+               CASE
+                 WHEN identity_login_attempts.window_started_at
+                      <= now() - make_interval(mins => $3)
+                   THEN 1
+                 ELSE identity_login_attempts.failed_attempts + 1
+               END
+             ) >= $4
+               THEN now() + make_interval(mins => $5)
+             ELSE NULL
+           END,
+           expires_at = now() + make_interval(hours => $2),
+           updated_at = now()`,
+        [
+          this.identifierHash(email),
+          RECORD_RETENTION_HOURS,
+          FAILURE_WINDOW_MINUTES,
+          FAILED_ATTEMPT_LIMIT,
+          COOLDOWN_MINUTES,
+        ],
       );
       return { response: undefined };
     });

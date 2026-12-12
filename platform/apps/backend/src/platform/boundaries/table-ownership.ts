@@ -17,7 +17,7 @@ export type PlatformOwnedTable = (typeof PLATFORM_OWNED_TABLES)[number];
 /** Domain tables added by later Phase 2 modules declare their owner here. */
 export const TABLE_OWNERSHIP: Readonly<Record<string, readonly string[]>> = Object.freeze({
   platform: PLATFORM_OWNED_TABLES,
-  identity: ['identity_users', 'identity_sessions', 'identity_audit_events'],
+  identity: ['identity_users', 'identity_sessions', 'identity_audit_events', 'identity_login_attempts'],
 });
 
 const ALL_OWNED_TABLES: ReadonlySet<string> = new Set(Object.values(TABLE_OWNERSHIP).flat());

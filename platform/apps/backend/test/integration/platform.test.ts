@@ -3,12 +3,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Pool } from 'pg';
-import { hashLoginIdentifier } from '../../src/modules/identity/credentials';
-import { EnvService } from '../../src/platform/env';
 import request from 'supertest';
 import type { Test } from 'supertest';
 import { createApp } from '../../src/app.factory';
+import { hashLoginIdentifier } from '../../src/modules/identity/credentials';
 import { DatabaseService } from '../../src/platform/database/database.service';
+import { EnvService } from '../../src/platform/env';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 import { DomainError } from '../../src/platform/errors/domain-error';
 import { buildHandlers } from '../../src/platform/outbox/handlers';
@@ -107,8 +107,13 @@ describe('identity login throttling', () => {
       expect(stored.rows[0]?.identifier_hash).toMatch(/^[a-f0-9]{64}$/);
       expect(stored.rows[0]?.identifier_hash).not.toContain(email);
       expect(Number(stored.rows[0]?.failed_attempts)).toBe(8);
-      expect(new Date(stored.rows[0]!.blocked_until as string).getTime()).toBeGreaterThan(Date.now());
-      expect(new Date(stored.rows[0]!.expires_at).getTime()).toBeGreaterThan(Date.now());
+      const blockedUntil = stored.rows[0]!.blocked_until;
+      const expiresAt = stored.rows[0]!.expires_at;
+      expect(blockedUntil).not.toBeNull();
+      expect(blockedUntil instanceof Date ? blockedUntil.getTime() : Date.parse(blockedUntil as string))
+        .toBeGreaterThan(Date.now());
+      expect(expiresAt instanceof Date ? expiresAt.getTime() : Date.parse(expiresAt))
+        .toBeGreaterThan(Date.now());
 
       // Throttled and ordinary credential failures use the same outward shape.
       const throttled = await request(http)
