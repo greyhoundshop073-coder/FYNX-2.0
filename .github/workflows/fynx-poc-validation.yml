@@ -1,0 +1,296 @@
+name: FYNX isolated POC validation
+run-name: FYNX PHASE 0 — Isolated Technical POC + Native Builds + Accessibility Scale Fix | ${{ github.ref_name }} | ${{ github.sha }}
+on:
+  push:
+    branches: [poc/phase0-technical-validation]
+    # Run the full POC matrix for executable code, fixtures, tests and workflow changes.
+    # Dashboard/evidence/README-only edits must not trigger expensive native builds.
+    paths:
+      - "experiments/poc/**"
+      - "!experiments/poc/dashboard/**"
+      - "!experiments/poc/evidence/**"
+      - "!experiments/poc/README.md"
+      - ".github/workflows/fynx-poc-validation.yml"
+  pull_request:
+    branches: [main]
+    # Run the full POC matrix for executable code, fixtures, tests and workflow changes.
+    # Dashboard/evidence/README-only edits must not trigger expensive native builds.
+    paths:
+      - "experiments/poc/**"
+      - "!experiments/poc/dashboard/**"
+      - "!experiments/poc/evidence/**"
+      - "!experiments/poc/README.md"
+      - ".github/workflows/fynx-poc-validation.yml"
+  workflow_dispatch:
+    inputs:
+      run_native_android:
+        description: "Run native Android release builds (manual milestone validation)"
+        required: false
+        default: false
+        type: boolean
+      run_native_ios:
+        description: "Run native iOS simulator builds (uses macOS hosted compute)"
+        required: false
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  backend:
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/poc/phase0-technical-validation' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && 'poc/phase0-technical-validation' || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+          cache: npm
+          cache-dependency-path: experiments/poc/backend/package-lock.json
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Security unit tests
+        run: npm run test:security
+      - name: Dependency-free domain contract tests
+        run: npm run test:contracts
+      - name: Verify identical Expo and Flutter synthetic fixtures
+        run: npm run test:fixtures
+  postgres-redis:
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/poc/phase0-technical-validation' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: fynx_poc
+          POSTGRES_PASSWORD: local_only_poc_password
+          POSTGRES_DB: fynx_poc
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fynx_poc -d fynx_poc"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:8.2.1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: experiments/poc/backend
+    env:
+      POC_MODE: "true"
+      DATABASE_URL: postgres://fynx_poc:local_only_poc_password@127.0.0.1:5432/fynx_poc
+      REDIS_URL: redis://127.0.0.1:6379
+      POC_QUEUE_JOB_COUNT: "250"
+      POC_QUEUE_CONCURRENCY: "8"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && 'poc/phase0-technical-validation' || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+      - name: Capture toolchain
+        run: node --version && npm --version
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: PostgreSQL transactional and idempotency integration tests
+        run: npm run test:postgres
+      - name: PostgreSQL durable messaging, outbox and reconnect integration tests
+        run: npm run test:messaging
+      - name: NestJS messaging HTTP API integration tests
+        run: npm run test:messaging-api
+      - name: PostgreSQL server-side acting identity and shop-role authorization tests
+        run: npm run test:acting-identity
+      - name: PostgreSQL canonical marketplace catalogue and product-context chat tests
+        run: npm run test:marketplace-api
+      - name: PostgreSQL transactional outbox claim, retry and crash-recovery integration tests
+        run: npm run test:outbox
+      - name: PostgreSQL durable session revocation and restart integration tests
+        run: npm run test:session-persistence
+      - name: Signed synthetic payment webhook and durable idempotency integration tests
+        run: npx jest --runInBand --runTestsByPath test/payment-webhook.api.integration.spec.ts
+      - name: PostgreSQL double-entry ledger integrity integration tests
+        run: npm run test:ledger
+      - name: Queue retry and worker-recovery integration tests
+        run: npm run test:queue-reliability
+      - name: PostgreSQL pg-boss versus Redis BullMQ comparison
+        run: npm run benchmark:queues | tee ../evidence/queue-benchmark-run.json
+      - name: Upload raw queue benchmark result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-poc-queue-benchmark-${{ github.run_id }}
+          path: experiments/poc/evidence/queue-benchmark-run.json
+          if-no-files-found: warn
+          retention-days: 7
+  expo:
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/poc/phase0-technical-validation' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/poc/mobile/expo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && 'poc/phase0-technical-validation' || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+      - run: node --version && npm --version
+        name: Capture toolchain
+      - run: npm ci --no-audit --no-fund
+        name: Install dependencies
+      - run: npm run typecheck
+        name: Typecheck
+      - run: npm run export:android
+        name: Android JS bundle export
+  mobile-native-android:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/poc/phase0-technical-validation' && inputs.run_native_android == true }}
+    name: Native Android release builds (Expo + Flutter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.38.1"
+          channel: stable
+      - name: Capture Android build toolchain
+        run: |
+          java -version
+          node --version
+          flutter --version
+      - name: Install Android SDK components
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -x "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+      - name: Install Expo dependencies
+        working-directory: experiments/poc/mobile/expo
+        run: npm ci --no-audit --no-fund
+      - name: Generate Expo Android native project
+        working-directory: experiments/poc/mobile/expo
+        run: npx expo prebuild --platform android --no-install --non-interactive
+      - name: Build Expo Android release APK
+        working-directory: experiments/poc/mobile/expo/android
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Generate Flutter Android and iOS native projects
+        working-directory: experiments/poc/mobile/flutter
+        run: flutter create --platforms=android,ios --org com.fynx.poc --project-name fynxpocflutter .
+      - name: Build Flutter Android release APK
+        working-directory: experiments/poc/mobile/flutter
+        run: flutter build apk --release
+      - name: Upload native Android build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-poc-native-android-${{ github.run_id }}
+          path: |
+            experiments/poc/mobile/expo/android/app/build/outputs/apk/release/*.apk
+            experiments/poc/mobile/flutter/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+  mobile-native-ios:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/poc/phase0-technical-validation' && inputs.run_native_ios == true }}
+    name: Native iOS simulator builds (Expo + Flutter)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.18.0"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.38.1"
+          channel: stable
+      - name: Capture Apple build toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          node --version
+          flutter --version
+      - name: Install Expo dependencies
+        working-directory: experiments/poc/mobile/expo
+        run: npm ci --no-audit --no-fund
+      - name: Generate Expo iOS native project
+        working-directory: experiments/poc/mobile/expo
+        run: npx expo prebuild --platform ios --no-install --non-interactive
+      - name: Install Expo CocoaPods
+        working-directory: experiments/poc/mobile/expo/ios
+        run: pod install
+      - name: Build Expo iOS simulator app
+        working-directory: experiments/poc/mobile/expo
+        run: |
+          WORKSPACE="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          SCHEME="$(xcodebuild -list -json -workspace "$WORKSPACE" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["workspace"]["schemes"][0])')"
+          test -n "$WORKSPACE" && test -n "$SCHEME"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build
+      - name: Generate Flutter Android and iOS native projects
+        working-directory: experiments/poc/mobile/flutter
+        run: flutter create --platforms=android,ios --org com.fynx.poc --project-name fynxpocflutter .
+      - name: Build Flutter iOS without signing
+        working-directory: experiments/poc/mobile/flutter
+        run: |
+          flutter build ios --simulator --release --no-codesign
+          test -d build/ios/iphonesimulator/Runner.app
+      - name: Upload native iOS build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-poc-native-ios-${{ github.run_id }}
+          path: |
+            experiments/poc/mobile/expo/ios/build/Build/Products/Release-iphonesimulator/*.app
+            experiments/poc/mobile/flutter/build/ios/iphonesimulator/Runner.app
+          if-no-files-found: error
+          retention-days: 7
+  flutter:
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/poc/phase0-technical-validation' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/poc/mobile/flutter
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && 'poc/phase0-technical-validation' || github.sha }}
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.38.1"
+          channel: stable
+      - run: flutter --version && dart --version
+        name: Capture toolchain
+      - run: flutter pub get --enforce-lockfile
+        name: Resolve packages
+      - run: flutter analyze
+        name: Static analysis
+      - run: flutter test
+        name: Widget tests
