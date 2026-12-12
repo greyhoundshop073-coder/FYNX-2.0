@@ -277,4 +277,24 @@ describe('MediaService provider and lifecycle gates',()=>{
   expect(fixture.txQuery.mock.calls[3]?.[1]).toEqual([assetId,'processing','ready']);
  });
 
+ it('retries rejected-object cleanup on outbox redelivery without re-running inspection',async()=>{
+  const deleteObject=jest.fn()
+   .mockRejectedValueOnce(new Error('object cleanup temporarily unavailable'))
+   .mockResolvedValueOnce(undefined);
+  const inspect=jest.fn(async(_input:MediaContentInspectionInput):Promise<MediaContentInspectionResult>=>({
+   decision:'clean',detectedContentType:'image/jpeg',sizeBytes:1000,checksumSha256:'a'.repeat(64),
+  }));
+  const inspector:MediaContentInspector={inspect};
+  const fixture=make({...fake,deleteObject},inspector);
+  const assetId='00000000-0000-4000-8000-000000000099';
+  const rejected={id:assetId,owner_user_id:OWNER,storage_provider:'cloudflare-r2',object_key:'media/'+OWNER+'/'+assetId,purpose:'feed_post',media_kind:'image',content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),size_bytes:1000,checksum_sha256:'a'.repeat(64),status:'rejected',upload_expires_at:new Date(Date.now()+60_000).toISOString()};
+  const event=inspectionEvent(assetId);
+  fixture.txQuery.mockResolvedValueOnce({rows:[rejected],rowCount:1} as never);
+  await expect(fixture.service.consumeInspectionEvent(event)).rejects.toThrow('object cleanup temporarily unavailable');
+  fixture.txQuery.mockResolvedValueOnce({rows:[rejected],rowCount:1} as never);
+  await expect(fixture.service.consumeInspectionEvent(event)).resolves.toBeUndefined();
+  expect(deleteObject).toHaveBeenCalledTimes(2);
+  expect(inspect).not.toHaveBeenCalled();
+ });
+
 });

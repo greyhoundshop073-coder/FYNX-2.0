@@ -60,7 +60,7 @@ export class MediaService {
     }
     // Do not accept bytes unless both the private store and trusted inspection
     // path are available; otherwise the asset could never safely become ready.
-    const inspector = this.requireInspector();
+    this.requireInspector();
     const storage = this.requireStorage();
     const assetId = randomUUID();
     const objectKey = `media/${ownerId}/${assetId}`;
@@ -79,8 +79,6 @@ export class MediaService {
       !/^[a-z0-9-]{1,80}$/i.test(key) || typeof value !== 'string' || value.length > 1024 || /[\\r\\n]/.test(value))) {
       throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider returned unsafe upload headers.');
     }
-    // Keep the dependency explicit at the acceptance point as well as at intent creation.
-    void inspector;
     try {
       await this.unitOfWork.run({ module: 'media' }, async (tx) => {
         await tx.query(
