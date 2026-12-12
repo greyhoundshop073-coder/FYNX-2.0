@@ -10,7 +10,8 @@ description = "Historical Phase 0 evidence bullets containing Git commit object 
 condition = "AND"
 regexTarget = "line"
 paths = ['''^docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER\.md$''']
-regexes = ['''^\s*-\s*(API client( tests)?|Flutter TASK-[0-9/]+ UI|widget-test updates|API config refresh and client lifecycle correction|Flutter README/setup|local/mock wording and corresponding widget assertions):\s*[0-9a-f]{40}(,\s*[0-9a-f]{40})*\s*$''']
+targetRules = ["generic-api-key"]
+regexes = ['''^\s*-\s*(API client( tests)?|Flutter TASK-[0-9/]+ UI|widget-test updates|API config refresh and client lifecycle correction|Flutter README/setup|local/mock wording and corresponding widget assertions):\s*`[0-9a-f]{40}`(,\s*`[0-9a-f]{40}`)*\s*$''']
 
 # The E-01 table row uses the ordinary phrase "production key custody".
 # This exact row is descriptive architecture text, not a key or secret.
@@ -19,4 +20,5 @@ description = "Phase 1 E-01 descriptive architecture row mentioning production k
 condition = "AND"
 regexTarget = "line"
 paths = ['''^docs/phase1/P1-005-A-ARCHITECTURE-AND-ADRS\.md$''']
+targetRules = ["generic-api-key"]
 regexes = ['''^\s*\| E-01 \| Session lifecycle and resource-level authorization \|.*production key custody.*\| identity module, ADR-010 \|\s*$''']
