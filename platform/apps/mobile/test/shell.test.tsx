@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { space } from '@fynx/design-tokens';
 import type { TabKey } from '@fynx/design-tokens';
 import { AppShell } from '../src/App';
 import { initialNavState, navigate, type NavState } from '../src/navigation/navigator';
@@ -76,6 +78,18 @@ describe('navigation destinations render their own screen', () => {
       (match) => match[1],
     );
     expect(labels).not.toContain('Seller Centre');
+  });
+});
+
+describe('native safe-area layout', () => {
+  it('places the shared screen header below the device top inset', () => {
+    const insets = { top: 48, right: 0, bottom: 34, left: 0 };
+    const html = renderToStaticMarkup(
+      <SafeAreaProvider initialMetrics={{ insets }}>
+        <MeScreen autoCheckHealth={false} apiBaseUrl="http://localhost:3000/api/v1" />
+      </SafeAreaProvider>,
+    );
+    expect(html).toContain(`padding-top:${insets.top + space.sm}px`);
   });
 });
 

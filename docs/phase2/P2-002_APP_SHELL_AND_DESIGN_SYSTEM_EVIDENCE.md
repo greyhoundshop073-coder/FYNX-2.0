@@ -164,3 +164,29 @@ change was pushed:
 The GitHub Actions run for this commit is **NOT VERIFIED** from this environment: there is no
 authenticated Actions access here (`gh` is unauthenticated), so no run URL or run conclusion is
 claimed. The Project Lead should read the run for commit `53303ed`.
+
+
+## 9. Native simulator safe-area finding and correction — 2026-12-12
+
+A real iOS simulator launch artifact was retrieved and inspected from GitHub Actions run
+[48928980852](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48928980852),
+artifact `fynx-ios-simulator-launch-6e452a9dc22c08017780aa35bc383bab88327fd2`.
+The app launched, but the captured Home screen showed the title/header rendered beneath
+the iPhone status area/Dynamic Island.
+
+**Root cause:** the shared `ScreenHeader` applied only its fixed `space.sm` top padding.
+The custom `TabBar` already consumed safe-area insets, but the shared header did not.
+The browser screenshot harness uses zero insets and therefore could not expose this native
+cutout defect.
+
+**Correction in this branch:** `ScreenHeader` now uses
+`useSafeAreaInsets().top + space.sm`, applying the top inset to every screen using the
+shared frame rather than adding a Home-only offset. The deterministic test safe-area
+provider now supports injected insets, and a regression test asserts that a 48-point top
+inset is added to the shared header.
+
+**Verification boundary:** source and regression-test changes are committed; exact-head
+mobile tests and native simulator screenshot verification are pending CI on this branch.
+The prior simulator screenshot is evidence of the defect, not evidence of the fix. The
+Android emulator launch and Project Owner's OPPO A5 CPH2727 physical test remain
+separate acceptance gates. P2-002 remains PARTIAL.
