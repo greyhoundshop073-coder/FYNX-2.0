@@ -72,8 +72,8 @@ describe('navigation destinations render their own screen', () => {
   });
 
   it('renders ME-021 notification preferences as a Me subroute, not a sixth tab', () => {
-    const html = renderState(navigate(initialNavState, 'notificationPreferences'));
-    expect(html).toContain('Notification preferences');
+    const html = renderState(navigate(navigate(initialNavState, 'me'), 'notificationPreferences'));
+    expect(html).toContain('Manage your notification preferences');
     expect(html).toContain('Loading preferences');
     expect(html).toContain('aria-label="Back to previous screen"');
     expect(selectedTabLabels(html)).toEqual(['Me']);
