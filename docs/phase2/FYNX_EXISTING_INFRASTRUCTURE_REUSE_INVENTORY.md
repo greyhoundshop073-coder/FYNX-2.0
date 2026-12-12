@@ -157,3 +157,52 @@ or change a production setting until the existing active provider and its data a
 This follow-up used read-only Neon project, branch, storage and bucket/object-list operations.
 No storage credentials, connection strings, object names, or object bytes were retrieved.
 No Neon, Railway, or Cloudflare resource was modified.
+
+## 9. Read-only live account revalidation — 2026-12-12
+
+Inspection was repeated against the connected Railway workspace and Neon account. Only resource metadata, service configuration without variable values, variable names, branch state and object counts were inspected. No credentials, connection strings, object keys or object bytes were retrieved.
+
+### Railway: current connected workspace
+
+| Project | Environment / service | Source | Current deployment / state | Reuse finding |
+|---|---|---|---|---|
+| `FYNX-Production` (`487fd5aa-cb16-4a87-a37d-0e36ee8e35a0`) | `production` / `fynx-backend-production` | `greyhoundshop073-coder/FYNX`, root `/backend`; no branch override | Live; latest deployment SUCCESS on 2026-12-06; one SFO replica; no volumes, Railway buckets or staged changes | Existing old-FYNX production host only. It is not a FYNX 2.0 service and must not be repointed as part of this P2 task. |
+| `FYNX-Isolated-Testing` (`807bb8e2-00f4-4f2c-98cb-e393993f510a`) | `testing` / `fynx-backend-testing` | `greyhoundshop073-coder/FYNX`, root `/backend`, branch `integration/fynx-single-apk-20261013` | Live service with a STAGED patch of seven changes; latest deployment FAILED on 2026-12-05; one SFO replica; no volumes or Railway buckets | Old-FYNX testing service only. Do not deploy FYNX 2.0 here or accept/clear the pending patch during this audit. |
+| `FYNX-Isolated-Testing` (`2a5931d4-e0a8-4c61-965e-39b45da3c184`) | `testing` / no services | No source | Empty project; no services, volumes or buckets | Duplicate empty project shell. Do not delete or repurpose without Owner approval. |
+
+The testing service's seven staged additions are the source branch plus `FYNX_MEDIA_STORAGE_PROVIDER` and the five `FYNX_NEON_*` endpoint/region/access-key/bucket settings. Railway reports the patch as STAGED and non-destructive; the encrypted values remain redacted. It is not accepted or deployed. The current production service lists both `FYNX_NEON_*` and `FYNX_R2_*` variable-name families; the testing service lists the Neon family but no R2 variable names. Neither selector value was read, so variable names do not prove the active provider.
+
+**Critical finding:** none of the three Railway projects/services in the connected workspace currently deploys `greyhoundshop073-coder/FYNX-2.0`. Both live services still point at the old `greyhoundshop073-coder/FYNX` repository. There is therefore no verified FYNX 2.0 Railway deployment target yet. Do not switch either old service's repository or accept the staged test patch as a shortcut.
+
+`DATABASE_URL` is present by variable name on the old production and testing services, but the OAuth connection redacts its value. The exact Neon project/branch mapping remains unverified. No attempt was made to retrieve or print the connection strings.
+
+### Neon: current branch and object-storage state
+
+Project `patient-lab-43403708` (PostgreSQL 18, `aws-us-east-2`) currently exposes six branches:
+
+| Branch | State | Default / primary | Private `fynx-media` objects |
+|---|---|---|---:|
+| `production` | Ready | Yes / yes | 0 |
+| `fynx-dev-backend-20261122` | Ready | No / no | 0 |
+| `fynx-testing` | Ready | No / no | 7 |
+| `live-recovery-20261101` | Ready | No / no | 0 |
+| `backup-live-recovery-20261114-pre-backend-repair` | Archived | No / no | Not inspected (archived) |
+| `fynx-cloudflare-worker-test-20261109` | Archived | No / no | Not inspected (archived) |
+
+The four ready branches each have a private `fynx-media` bucket. The seven objects in the testing bucket were counted only; keys and bytes were not retrieved. Preserve those objects until their owner and purpose are confirmed. No bucket was created, modified or deleted.
+
+The Neon project reports a 21,600-second (six-hour) history-retention setting. A read-only snapshot listing returned no snapshots. This is not evidence of a tested backup/restore process and does not close P2-006.
+
+Project `spring-mode-34864088` (`fynx-dev-backend-reset-20261122`, PostgreSQL 17) still has one archived default branch, `fynx-dev`, and no object-storage bucket. It remains an unselected dev-reset project; do not delete or repurpose it without the Owner's decision.
+
+### Provider and hosting decision boundary
+
+- **Railway:** the current live projects are old-FYNX services, not FYNX 2.0. The duplicate empty project is not automatically approved as a target. No new service or deployment was created.
+- **PostgreSQL:** `patient-lab-43403708` is the existing multi-branch Neon project and is a candidate for reuse, but the old Railway `DATABASE_URL` targets are still not mapped. No schema or data migration is authorized by this inventory.
+- **Media:** private Neon buckets exist, including seven existing testing objects. Production R2 variable names exist, but Cloudflare-side bucket/usage/billing and active selector values remain unverified. Keep P2-005 fail-closed; do not select a provider or copy data.
+- **Push:** neither inspected Railway service lists Firebase service-account variable names. Firebase project ownership, service-account source, Android app registration and APNs credentials remain unverified. Keep device-token registration and FCM delivery disabled.
+- **Safety:** no Railway staged patch was accepted, no service source or variable was changed, no Neon branch/compute/bucket was changed, and no production or customer data was read or modified.
+
+### P2-000 status after revalidation
+
+**PARTIAL / BLOCKED on owner-controlled resource verification.** The live inventory is now more precise, but it does not prove the `DATABASE_URL` mapping, Cloudflare R2 account/bucket/billing, active media provider, Firebase ownership/credentials or an approved FYNX 2.0 Railway target. These are genuine external/account decisions, not missing application code. Continue implementation and CI work independently; do not make an unapproved provider or deployment change.

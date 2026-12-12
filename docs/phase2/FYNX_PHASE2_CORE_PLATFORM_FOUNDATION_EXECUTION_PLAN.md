@@ -253,7 +253,7 @@ The current draft implementation branches PR #56–#63 have each completed all t
 
 | Task | Verified implementation/automation | Current status and remaining gate |
 |---|---|---|
-| P2-000 | PR #57, exact head 8f49670cef9f8a4f53b411fc8df54f0081ce36b0, run 48981880272 — all 10 jobs passed. | PARTIAL/BLOCKED: no safe DB branch mapping, active media provider/bucket owner/billing verification or Firebase ownership/config credentials. |
+| P2-000 | PR #57, exact head 8f49670cef9f8a4f53b411fc8df54f0081ce36b0, run 48981880272 — all 10 jobs passed. Read-only account revalidation 2026-12-12 confirms both live Railway services still point to the old FYNX repo; no connected Railway service deploys FYNX 2.0. Neon branches/buckets are inventoried, but Railway DATABASE_URL mapping is still unknown. | PARTIAL/BLOCKED: no approved FYNX 2.0 Railway target, no safe DB mapping, Cloudflare R2/billing and active media-provider verification, or Firebase ownership/credentials. Preserve old production and staged testing config. |
 | P2-001 | PR #58, exact head f1db94fc03cf9d4dadcd9a7277425be090abc3c3, run 48986054953 — all 10 jobs passed; license audit, SBOM and attestations. | PARTIAL: 15 license entries require Owner/legal disposition; GitHub branch/review/secret scanning settings and native toolchain scanning remain unverified. |
 | P2-002 | Included in exact-head descendant workflows #56–#63: Android emulator install/launch, iOS simulator build/install/launch, 59 preview render. | PARTIAL: OPPO A5 physical, assistive technology/dynamic text, original visual-reference audit and 38 route-acceptance cases remain open. |
 | P2-003 | Live mobile/backend/PostgreSQL health and backend integration validation passed in exact-head workflows #56–#63. | PARTIAL: migration rollback, backups/restores, sustained-load baselines, distributed alerting and recovery evidence remain open. |
@@ -264,3 +264,13 @@ The current draft implementation branches PR #56–#63 have each completed all t
 | P2-008 | PR #60 cross-instance registration limiter (run 48984369940), all 10 jobs passed. | PARTIAL: edge trust, production configuration/secret verification, privacy retention/deletion and privileged access remain open. |
 
 All PRs remain drafts. These successful runs do not represent an integrated appjet acceptance or phase exit. Rerun full checks on the exact consolidated integration SHA after any approved integration change. Do not merge to main, activate providers, use production credentials/data or enable live financial capabilities under DEC-044.
+
+### P2-000 read-only resource revalidation — 2026-12-12
+
+The connected Railway workspace was re-inspected. `FYNX-Production` and `FYNX-Isolated-Testing` both still deploy the old `greyhoundshop073-coder/FYNX` repository; the testing service has a failed latest deployment and seven staged additions. The second testing project is empty. No connected Railway service deploys `greyhoundshop073-coder/FYNX-2.0`. Do not repoint the live old production service or accept the staged testing patch.
+
+The existing Neon PostgreSQL 18 project `patient-lab-43403708` has ready `production`, `fynx-dev-backend-20261122`, `fynx-testing` and `live-recovery-20261101` branches, plus two archived branches. Each ready branch has a private `fynx-media` bucket; the testing bucket contains seven existing objects. The project reports six-hour history retention and no snapshots were returned. A separate PostgreSQL 17 dev-reset project remains archived and has no bucket.
+
+Railway exposes `DATABASE_URL` only as a variable name; its value was not read, so no Railway-to-Neon branch mapping is claimed. Production lists both R2 and Neon variable-name families; testing lists Neon only. Selector values and Cloudflare-side billing/bucket data remain unverified. No Firebase service-account variable names were listed on the two inspected Railway services. Keep media and FCM disabled until ownership, provider and credential scope are confirmed.
+
+No Railway, Neon, Cloudflare or Firebase resource was mutated. P2-000 remains PARTIAL/BLOCKED on account-owner verification and an approved FYNX 2.0 deployment target. The detailed snapshot is in `FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md`.
