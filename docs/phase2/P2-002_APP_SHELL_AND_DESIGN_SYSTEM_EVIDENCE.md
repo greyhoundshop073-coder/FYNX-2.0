@@ -188,3 +188,28 @@ inset is added to the shared header.
 **Verification boundary:** source and regression-test changes are committed; exact-head
 mobile tests and native simulator screenshot verification are pending CI on this branch.
 The first exact-head workflow run (48939841442) correctly caught a test-fixture type error: the safe-area library's `Metrics` requires both `frame` and `insets`. The backend foundation passed (4 suites, 43 tests); the mobile typecheck stopped before client tests on TS2741. The fixture now supplies the 390×844 frame as well as the 48pt inset; this corrects the test setup, not the production implementation. A fresh exact-head CI run is required. The prior simulator screenshot is evidence of the defect, not evidence of the fix. The Android emulator launch and Project Owner's OPPO A5 CPH2727 physical test remain separate acceptance gates. P2-002 remains PARTIAL.
+
+
+## 9.2 Native simulator screenshot review — 2026-12-12
+
+PR #41 exact source head at the time of this run was
+`de407016e68ec7adc3f6d5252881c05de624239c`. GitHub Actions run
+[48940031094](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940031094)
+completed the iOS simulator build, install and launch job successfully. Its actual
+simulator screenshot artifact is
+[artifact 16602838912 — fynx-ios-simulator-launch](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940031094).
+The 1206×2622 screenshot was downloaded and visually inspected: the Home title is
+clearly below the status area/Dynamic Island with visible top spacing; the prior
+overlap is not present. The five-tab navigation remains visible in the approved order,
+and the Home Marketplace entry remains present.
+
+This is real simulator runtime evidence for the safe-area correction, not a browser
+preview. It is not physical iPhone acceptance, OPPO A5 acceptance, screen-reader or
+text-scaling acceptance, or full pixel/reference approval. In the same run, the
+Android emulator job was cancelled; cancellation is not a pass.
+
+PR #41 has now been retargeted to stack after P2-001 PR #40 so the corrected Android
+AVD workflow and supply-chain checks are included in the same dependency line. A new
+exact-head run is required after that base change. The Owner's OPPO A5 CPH2727 and
+assistive-technology checks remain external/manual acceptance gates. P2-002 remains
+PARTIAL.
