@@ -4,6 +4,7 @@ import { DatabaseService } from '../../platform/database/database.service';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { DomainError } from '../../platform/errors/domain-error';
 import { currentRequestId } from '../../platform/http/request-context';
+import { IdentityLoginAttemptLimiter } from './identity-login-attempt-limiter';
 import { hashPassword, hashSessionToken, normalizeEmail, validatePassword, verifyPassword } from './credentials';
 
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
@@ -54,6 +55,7 @@ export class IdentityService {
   constructor(
     private readonly database: DatabaseService,
     private readonly unitOfWork: UnitOfWork,
+    private readonly loginAttempts: IdentityLoginAttemptLimiter,
   ) {}
 
   async register(emailInput: unknown, passwordInput: unknown): Promise<SessionGrant> {
@@ -109,6 +111,13 @@ export class IdentityService {
       throw invalidCredentials();
     }
 
+    if (await this.loginAttempts.isCoolingDown(email)) {
+      // Preserve the generic failure path and similar password-work timing
+      // without disclosing whether an account exists or is throttled.
+      await verifyPassword(passwordInput, await DUMMY_PASSWORD_HASH);
+      throw invalidCredentials();
+    }
+
     const result = await this.database.query<CredentialRow>(
       `SELECT id, email, role, created_at, password_hash
          FROM identity_users
@@ -120,18 +129,21 @@ export class IdentityService {
     const passwordHash = user?.password_hash ?? (await DUMMY_PASSWORD_HASH);
     const passwordMatches = await verifyPassword(passwordInput, passwordHash);
     if (!user || !passwordMatches) {
+      await this.loginAttempts.recordFailure(email);
       throw invalidCredentials();
     }
 
     const accessToken = randomBytes(32).toString('base64url');
     const tokenHash = hashSessionToken(accessToken);
     const expiresAt = new Date(Date.now() + SESSION_LIFETIME_MS);
+    const loginIdentifierHash = this.loginAttempts.identifierHash(email);
     await this.unitOfWork.run({ module: 'identity' }, async (tx) => {
       await tx.query(
         'INSERT INTO identity_sessions (user_id, token_hash, expires_at) VALUES ($1, $2, $3)',
         [user.id, tokenHash, expiresAt],
       );
       await tx.query('UPDATE identity_users SET last_login_at = now(), updated_at = now() WHERE id = $1', [user.id]);
+      await tx.query('DELETE FROM identity_login_attempts WHERE identifier_hash = $1', [loginIdentifierHash]);
       await tx.query(
         `INSERT INTO identity_audit_events (actor_user_id, event_type, request_id, metadata)
          VALUES ($1, 'identity.login_succeeded', $2, '{}'::jsonb)`,

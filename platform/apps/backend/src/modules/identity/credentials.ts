@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
 const SCRYPT_N = 16_384;
 const SCRYPT_R = 8;
@@ -61,4 +61,14 @@ export async function verifyPassword(password: string, encoded: string): Promise
 export function hashSessionToken(token: string): string {
   // Session token format is high-entropy base64url from randomBytes(32).
   return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+
+/**
+ * HMAC pseudonym for login-attempt records. A plain hash of an email address
+ * can be dictionary-reversed; this keyed digest cannot be recomputed without
+ * the server-side IDENTITY_RATE_LIMIT_SECRET.
+ */
+export function hashLoginIdentifier(email: string, secret: string): string {
+  return createHmac('sha256', secret).update(email, 'utf8').digest('hex');
 }

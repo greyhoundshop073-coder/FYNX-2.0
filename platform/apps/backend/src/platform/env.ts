@@ -21,6 +21,7 @@ export interface AppEnv {
   readonly outboxMaxAttempts: number;
   readonly outboxLockSeconds: number;
   readonly workerId: string;
+  readonly identityRateLimitSecret: string;
 }
 
 export class EnvError extends Error {
@@ -97,6 +98,19 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     issues,
   );
 
+  // A keyed digest prevents the login-throttle table from storing raw email
+  // addresses or reversible, dictionary-searchable plain SHA-256 hashes.
+  // Production must provide a private, stable key; non-production gets a
+  // clearly local-only fallback so CI/developers need no external secret.
+  const configuredRateLimitSecret = (source.IDENTITY_RATE_LIMIT_SECRET ?? '').trim();
+  if (configuredRateLimitSecret !== '' && Buffer.byteLength(configuredRateLimitSecret, 'utf8') < 32) {
+    issues.push('IDENTITY_RATE_LIMIT_SECRET must contain at least 32 UTF-8 bytes.');
+  }
+  if (nodeEnv === 'production' && configuredRateLimitSecret === '') {
+    issues.push('IDENTITY_RATE_LIMIT_SECRET is required in production for privacy-safe login throttling.');
+  }
+  const identityRateLimitSecret = configuredRateLimitSecret || 'fynx-local-development-only-rate-limit-key-not-for-production';
+
   if (issues.length > 0) throw new EnvError(issues);
 
   return Object.freeze({
@@ -111,6 +125,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     outboxMaxAttempts,
     outboxLockSeconds,
     workerId: (source.WORKER_ID ?? `worker-${process.pid}`).trim() || `worker-${process.pid}`,
+    identityRateLimitSecret,
   });
 }
 
