@@ -266,7 +266,10 @@ jobs:
 
   preview-rendering:
     name: Render all 59 P1-004 screen previews
-    runs-on: ubuntu-latest
+    # Pin the screenshot runner to Ubuntu 24.04. On Ubuntu 26.04, Playwright's
+    # --with-deps attempted to refresh a Microsoft apt source returning HTTP 403,
+    # so Chromium never installed and the preview/artifact steps could not run.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out repository

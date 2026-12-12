@@ -157,3 +157,21 @@ budget remains explicit. The fix does not weaken the install/launch assertions o
 a missing emulator into a pass. A fresh exact-head workflow must complete the install,
 launch, running-process, resumed-activity, logcat and screenshot checks before Android
 emulator runtime acceptance can be called PASS.
+
+
+### 9.3 Stable screenshot-rendering runner — 2026-12-12
+
+The 59-screen job failed in PR #31's earlier validation run `48931820886` during
+Playwright's `install --with-deps chromium` step. The Ubuntu 26.04 runner attempted
+to update `packages.microsoft.com/ubuntu/26.04/prod` and received HTTP 403, causing
+apt to abort before Chromium installation; the actual screen-rendering and screenshot
+upload steps were therefore skipped. This was a runner package-source failure, not a
+FYNX UI/test assertion.
+
+The later run `48944329858` on PR #40's head `d63119d303852ad77e02d27a65b2a9fb81b3f2d6`
+did complete the 59-screen render successfully on the then-current runner. To remove
+reliance on that intermittent Ubuntu 26.04 apt-source condition, the preview job is now
+pinned to `ubuntu-24.04` while retaining Playwright's Chromium installation and the
+full screenshot/connected-journey assertions. The next exact-head run must prove that
+pinned job passes and uploads the screenshots. No preview assertion has been skipped
+or weakened.
