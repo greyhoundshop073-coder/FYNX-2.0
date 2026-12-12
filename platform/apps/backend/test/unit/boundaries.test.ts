@@ -164,6 +164,22 @@ describe('table ownership', () => {
       .toEqual([{ module: 'marketplace', table: 'notification_preferences', owner: 'notifications' }]);
   });
 
+  it('assigns in-app notification records and event receipts to notifications', () => {
+    expect(isKnownTable('notifications')).toBe(true);
+    expect(isKnownTable('notification_event_receipts')).toBe(true);
+    expect(findTableAccessViolations('notifications', [
+      'INSERT INTO notifications (recipient_user_id, type) VALUES ($1, $2)',
+      'SELECT * FROM notification_event_receipts',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', [
+      'SELECT * FROM notifications',
+      'SELECT * FROM notification_event_receipts',
+    ])).toEqual([
+      { module: 'marketplace', table: 'notifications', owner: 'notifications' },
+      { module: 'marketplace', table: 'notification_event_receipts', owner: 'notifications' },
+    ]);
+  });
+
   it('ignores unknown tables that no module has claimed yet', () => {
     expect(isKnownTable('fynx_wallets')).toBe(false);
     expect(findTableAccessViolations('marketplace', ['SELECT * FROM fynx_wallets'])).toEqual([]);
