@@ -51,14 +51,37 @@ jobs:
           GIT_CONFIG_KEY_0: safe.directory
           GIT_CONFIG_VALUE_0: /repo
         run: |
+          report_path="$RUNNER_TEMP/gitleaks-report.json"
+          trap 'rm -f "$report_path"' EXIT
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/repo:ro" \
+            --volume "$RUNNER_TEMP:/out" \
             --workdir /repo \
             --env GIT_CONFIG_COUNT \
             --env GIT_CONFIG_KEY_0 \
             --env GIT_CONFIG_VALUE_0 \
             ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
-            git --redact --exit-code 1 .
+            git --redact=100 --report-format=json --report-path=/out/gitleaks-report.json --exit-code=0 .
+          node - "$report_path" <<'NODE'
+          const fs = require('node:fs');
+          const findings = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (!Array.isArray(findings)) throw new Error('Unexpected Gitleaks report shape');
+          for (const finding of findings) {
+            console.log(JSON.stringify({
+              rule: finding.RuleID ?? 'unknown',
+              file: finding.File ?? 'unknown',
+              line: finding.StartLine ?? null,
+              commit: finding.Commit ?? 'unknown',
+              fingerprint: finding.Fingerprint ?? 'unknown',
+            }));
+          }
+          if (findings.length > 0) {
+            console.error(`Gitleaks found ${findings.length} potential secret(s); secret values are intentionally not printed.`);
+            process.exitCode = 1;
+          } else {
+            console.log('Gitleaks found no potential secrets.');
+          }
+          NODE
 
   supply-chain:
     name: Audit dependencies and generate CycloneDX SBOMs

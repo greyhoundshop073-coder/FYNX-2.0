@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-001 — Repository, CI/CD and supply-chain foundation  
-**Status:** PARTIAL — application build/test CI exists; classic branch-protection evidence, CODEOWNERS, dependency/security scanning and artifact provenance remain open  
+**Status:** PARTIAL — application CI and npm audit/SBOM are implemented; Gitleaks history scan is RED pending triage of six findings; repository settings, licence policy and provenance remain open  
 **Inspection date:** 2026-12-11  
 **Inspected integration branch:** `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`  
 **Fresh work branch:** `project-lead/p2-000-001-fresh-reconciliation`
@@ -73,7 +73,7 @@ The iOS simulator job exposed a workflow defect: it selected the first workspace
 
 The workflow currently does not yet provide all of the following:
 - Dependency vulnerability scanning across the actual backend/mobile lockfiles.
-- Secret scanning and push protection verification.
+- Gitleaks history scanning is wired but currently reports six potential findings across 1,245 commits; GitHub server-side secret scanning and push protection remain unverified.
 - License-policy checks and an SBOM for release artifacts.
 - Artifact provenance/attestation tied to the exact source SHA.
 - Explicit formatting/lint gates where not already enforced by package scripts.
@@ -93,7 +93,7 @@ Do not claim these checks pass until implemented and run on an exact commit. Do 
 
 1. Owner verifies classic branch protection and required checks for `main` and `appjet`; the connected API cannot verify classic protection.
 2. Review/accept the new CODEOWNERS owner identity and confirm any additional team ownership.
-3. Add dependency/security/license/SBOM/secret-scanning controls for the actual manifests.
+3. Triage the six Gitleaks findings without suppressing genuine secrets; add native toolchain scanning and licence-policy checks; verify GitHub secret scanning and push protection.
 4. Add artifact provenance and exact-SHA build metadata.
 5. Retain governance, browser-preview, backend, mobile, native and live round-trip checks.
 6. Keep P2-001 **PARTIAL** until repository settings and supply-chain controls have verifiable evidence.
@@ -111,3 +111,20 @@ The Phase 2 foundation workflow now includes a dedicated supply-chain job that:
 This job adds no runtime dependency, external monitoring vendor, paid provider or infrastructure resource. It uses the existing immutable checkout/setup-node/upload-artifact action pins. The audit includes development dependencies represented in each lockfile; a moderate-or-higher advisory fails the job and must be investigated rather than suppressed.
 
 **Evidence boundary:** Gitleaks scans Git history reachable from the checked-out PR merge ref; it is not GitHub's server-side secret-scanning or push-protection feature and does not prove that all repository refs or inaccessible historical objects were scanned. npm audit covers npm lockfiles only; native Android/iOS toolchains and operating-system images are not included. SBOM upload is not cryptographic provenance or an attestation. Licence-policy enforcement, GitHub secret-scanning/push-protection settings and repository branch-protection verification remain open. P2-001 remains PARTIAL until the remaining controls and Owner-controlled repository settings have evidence.
+
+
+### 9.1 Exact-head result and secret-finding triage
+
+PR #40 head `b93228d9b604a08cb084c31fa0ff9c9c059cddc3` was tested in workflow run
+[48939669749](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48939669749).
+The backend/mobile npm audit and CycloneDX SBOM job passed. The Gitleaks history scan
+failed: **6 potential findings across 1,245 commits**. The initial scan intentionally
+emitted only the aggregate count, not secret values or finding metadata.
+
+The scanner step is being adjusted to write its raw report only to ephemeral runner
+storage, delete it on completion, and print only rule ID, file, line, commit and
+fingerprint. Secret values and raw reports must never be placed in workflow logs or
+artifacts. The follow-up exact-head scan is required to identify and classify each
+finding. Do not add allowlists/baselines until every finding has been reviewed and any
+genuine credential has been treated as exposed and rotated by its owner. This gate is
+RED; P2-001 remains PARTIAL.
