@@ -2,7 +2,7 @@
 
 **Phase:** 2 — Core Platform Foundation  
 **Task:** FYNX-P2-001 — Repository, CI/CD and supply-chain foundation  
-**Status:** PARTIAL — application CI and npm audit/SBOM are implemented; Gitleaks history scan is RED pending triage of six findings; repository settings, licence policy and provenance remain open  
+**Status:** PARTIAL — application CI and npm audit/SBOM are implemented; six Gitleaks matches were reviewed as documentation false positives and narrowly allowlisted; exact-head rescan, repository settings, licence policy and provenance remain open  
 **Inspection date:** 2026-12-11  
 **Inspected integration branch:** `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`  
 **Fresh work branch:** `project-lead/p2-000-001-fresh-reconciliation`
@@ -73,7 +73,7 @@ The iOS simulator job exposed a workflow defect: it selected the first workspace
 
 The workflow currently does not yet provide all of the following:
 - Dependency vulnerability scanning across the actual backend/mobile lockfiles.
-- Gitleaks history scanning is wired but currently reports six potential findings across 1,245 commits; GitHub server-side secret scanning and push protection remain unverified.
+- Gitleaks history scanning is wired. The first scan reported six matches across 1,245 commits; all six were traced to historical Git commit IDs in the Phase 0 exit register or the descriptive phrase “production key custody” in the Phase 1 E-01 architecture row. Exact path/line-pattern allowlists are now in `.gitleaks.toml`; GitHub server-side secret scanning and push protection remain unverified.
 - License-policy checks and an SBOM for release artifacts.
 - Artifact provenance/attestation tied to the exact source SHA.
 - Explicit formatting/lint gates where not already enforced by package scripts.
@@ -93,7 +93,7 @@ Do not claim these checks pass until implemented and run on an exact commit. Do 
 
 1. Owner verifies classic branch protection and required checks for `main` and `appjet`; the connected API cannot verify classic protection.
 2. Review/accept the new CODEOWNERS owner identity and confirm any additional team ownership.
-3. Triage the six Gitleaks findings without suppressing genuine secrets; add native toolchain scanning and licence-policy checks; verify GitHub secret scanning and push protection.
+3. Run the exact-head Gitleaks rescan against the narrow documentation allowlists; add native toolchain scanning and licence-policy checks; verify GitHub secret scanning and push protection.
 4. Add artifact provenance and exact-SHA build metadata.
 5. Retain governance, browser-preview, backend, mobile, native and live round-trip checks.
 6. Keep P2-001 **PARTIAL** until repository settings and supply-chain controls have verifiable evidence.
@@ -124,7 +124,4 @@ emitted only the aggregate count, not secret values or finding metadata.
 The scanner step is being adjusted to write its raw report only to ephemeral runner
 storage, delete it on completion, and print only rule ID, file, line, commit and
 fingerprint. Secret values and raw reports must never be placed in workflow logs or
-artifacts. The follow-up exact-head scan is required to identify and classify each
-finding. Do not add allowlists/baselines until every finding has been reviewed and any
-genuine credential has been treated as exposed and rotated by its owner. This gate is
-RED; P2-001 remains PARTIAL.
+artifacts. All six matches were traced to four documented Git commit object IDs and two matches on the descriptive E-01 phrase “production key custody”; the inspected lines contain no credential values. `.gitleaks.toml` now has two narrow allowlists: one restricted to the known commit-reference bullet lines in the Phase 0 exit register, and one restricted to the exact E-01 descriptive row in the Phase 1 architecture ADR. No broad baseline, generic key rule disablement or repository-wide hash exception was added. The exact-head rescan must pass before the secret-scan gate can be considered green. P2-001 remains PARTIAL.

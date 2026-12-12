@@ -1,0 +1,22 @@
+title = "FYNX 2.0 Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# These historical Phase 0 evidence bullets contain Git commit object IDs,
+# not API credentials. Restrict the exception to the exact file and bullet format.
+[[allowlists]]
+description = "Historical Phase 0 evidence bullets containing Git commit object IDs"
+condition = "AND"
+regexTarget = "line"
+paths = ['''^docs/research/FYNX_PHASE0_MASTER_DELIVERABLE_AND_EXIT_REGISTER\.md$''']
+regexes = ['''^\s*-\s*(API client( tests)?|Flutter TASK-[0-9/]+ UI|widget-test updates|API config refresh and client lifecycle correction|Flutter README/setup|local/mock wording and corresponding widget assertions):\s*[0-9a-f]{40}(,\s*[0-9a-f]{40})*\s*$''']
+
+# The E-01 table row uses the ordinary phrase "production key custody".
+# This exact row is descriptive architecture text, not a key or secret.
+[[allowlists]]
+description = "Phase 1 E-01 descriptive architecture row mentioning production key custody"
+condition = "AND"
+regexTarget = "line"
+paths = ['''^docs/phase1/P1-005-A-ARCHITECTURE-AND-ADRS\.md$''']
+regexes = ['''^\s*\| E-01 \| Session lifecycle and resource-level authorization \|.*production key custody.*\| identity module, ADR-010 \|\s*$''']
