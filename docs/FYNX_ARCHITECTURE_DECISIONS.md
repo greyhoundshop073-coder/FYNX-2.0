@@ -62,3 +62,12 @@ The Owner's 2026-12-10 clarification constrains this architecture. The stack abo
 
 No new paid service, duplicate provider, database, bucket, Redis instance or hosting platform may be created or activated without evidence of a genuine gap, reuse/adaptation alternatives, expected cost and explicit Project Owner approval. Never place credentials or secret values in GitHub or reports. See the Phase 2 existing-resource inventory for point-in-time evidence and unresolved checks.
 
+
+
+## Phase 2 durable queue selection — DEC-047 (2026-12-12)
+
+The Phase 2 durable event queue is the PostgreSQL transactional outbox implemented by `OutboxService` / `OutboxDispatcher`. Domain writes and outbox events commit in the same PostgreSQL transaction; worker delivery is at-least-once with consumer deduplication and per-claim lease fencing.
+
+The latest 250-event / eight-worker / batch-8 synthetic no-op benchmark on hosted CI measured 3,261.54 jobs/s, claim p50/p95 8.35/27.71 ms and acknowledgement p50/p95 6.93/13.05 ms, with 250/250 events delivered and zero failures. This is a smoke result, not a production capacity guarantee. Historical pg-boss/BullMQ Phase 0 figures use different semantics and are not directly comparable.
+
+**Do not add Redis/BullMQ for the Phase 2 durable outbox now.** Keep Redis deferred until representative workload, sustained-load, retry/dead-letter, outage-recovery and operational-cost evidence demonstrates a real gap. This avoids another service, secret set, failure mode and cost while PostgreSQL remains authoritative. Any new paid Redis service requires explicit Project Owner approval under DEC-045. This is a reversible Phase 2 technical decision, not a prohibition on future justified ephemeral/derived workloads.

@@ -206,3 +206,22 @@ Project `spring-mode-34864088` (`fynx-dev-backend-reset-20261122`, PostgreSQL 17
 ### P2-000 status after revalidation
 
 **PARTIAL / BLOCKED on owner-controlled resource verification.** The live inventory is now more precise, but it does not prove the `DATABASE_URL` mapping, Cloudflare R2 account/bucket/billing, active media provider, Firebase ownership/credentials or an approved FYNX 2.0 Railway target. These are genuine external/account decisions, not missing application code. Continue implementation and CI work independently; do not make an unapproved provider or deployment change.
+
+## Read-only provider mapping revalidation — 2026-12-12
+
+### Railway
+
+- `FYNX-Production` / `fynx-backend-production` sources legacy `greyhoundshop073-coder/FYNX`, root `/backend`.
+- The populated `FYNX-Isolated-Testing` / `fynx-backend-testing` service also sources legacy `FYNX`, root `/backend`; it has seven staged changes, left untouched.
+- A second `FYNX-Isolated-Testing` project has no services.
+- No inspected Railway service sources `greyhoundshop073-coder/FYNX-2.0`.
+- Variable values were not retrieved; no deployment or configuration was changed.
+
+### Neon
+
+- Existing project default branch is `production`; `fynx-testing` is a child of `production` and itself a parent of `live-recovery-20261101`.
+- The `fynx-testing` branch contains seven pre-existing media objects of unknown purpose.
+- Project history-retention metadata is 21,600 seconds (six hours).
+- No connection string, SQL query or table contents were accessed; no branch/database/resource was changed.
+
+**Reuse conclusion:** current production/testing services and branches are legacy/production-derived, not proven FYNX 2.0 synthetic environments. Do not repurpose them for P2 tests. The empty isolated Railway project is only a candidate; service/database creation or compute enablement requires explicit Owner approval and a cost boundary. No new paid resource was provisioned.

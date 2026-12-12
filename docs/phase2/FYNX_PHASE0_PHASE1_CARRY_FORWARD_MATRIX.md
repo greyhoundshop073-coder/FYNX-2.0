@@ -219,3 +219,18 @@ This snapshot supersedes earlier statements in this register that the following 
 - **P2-008 — PARTIAL:** CORS/security headers, diagnostics containment and cross-instance registration throttle have passing automated checks. Trusted Railway proxy/client-IP/TLS semantics, production CORS origins and secrets, retention/deletion, privileged admin/support sessions, and independent threat-model/security review remain open.
 
 **Integration rule:** these results are branch-local evidence on separate draft PRs. They do not make all PRs a single integrated appjet head, do not authorize flattening/merging the stack, and do not approve production rollout. Preserve the explicit PR dependency graph and rerun full CI after any future integration change. Historical Phase 0/1 decisions and the original P1-007 test inventory are unchanged.
+
+
+## 15. Latest P2 workstream disposition — 2026-12-12
+
+The authoritative current branch/PR/run reconciliation is maintained in `FYNX_PHASE2_CORE_PLATFORM_FOUNDATION_EXECUTION_PLAN.md`, section **Latest exact-head P2 workstream reconciliation — 2026-12-12**. That section supersedes earlier PR56–PR63 snapshots and records exact source heads, current workflow runs, specialist acceptance results and external blockers.
+
+Key cross-phase gates:
+- P2-002 Android emulator and standalone ARM APK pass on PR #68 head `949af038e908077a08c10088974c823044cc8928`; iOS is still running and OPPO A5 physical/accessibility checks remain.
+- Repository task P2-003 is backend (4 suites / 51 tests and 3,261.54 jobs/s outbox smoke pass); its standalone ARM APK check needs a rerun after a Kotlin plugin 2.2.0 resolution failure. iOS validation is part of P2-002.
+- P2-006 synthetic PostgreSQL 17 backup/restore passes, but live Neon/Railway recovery remains blocked by production-derived database lineage and legacy Railway source mapping.
+- P2-001 current npm lockfiles report zero moderate+ vulnerabilities, but 15 third-party licences remain for Owner/legal review; GitHub Dependabot alerts and branch protection are not accessible to this integration.
+- DEC-047 records PostgreSQL transactional outbox as the Phase 2 durable queue; Redis/BullMQ deferred.
+- No P2 branch has been merged to `main` or `appjet`; branch-stack reconciliation and Owner gates remain.
+
+Authority now includes DEC-047 in addition to DEC-044/045/046.
