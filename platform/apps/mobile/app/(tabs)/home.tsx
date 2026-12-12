@@ -4,5 +4,5 @@ import { HomeScreen } from '../../src/screens/HomeScreen';
 
 export default function HomeRoute() {
   const router = useRouter();
-  return <HomeScreen onOpenMarketplace={() => router.navigate(paths.marketplace)} />;
+  return <HomeScreen onOpenMarketplace={() => router.navigate(paths.marketplace)} onOpenAccount={() => router.navigate(paths.me)} />;
 }

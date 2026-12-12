@@ -34,7 +34,7 @@ interface RouteContentProps {
 function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
   switch (route) {
     case 'home':
-      return <HomeScreen onOpenMarketplace={() => onNavigate('marketplace')} />;
+      return <HomeScreen onOpenMarketplace={() => onNavigate('marketplace')} onOpenAccount={() => onNavigate('me')} />;
     case 'discover':
       return <DiscoverScreen onOpenMarketplace={() => onNavigate('marketplace')} />;
     case 'create':

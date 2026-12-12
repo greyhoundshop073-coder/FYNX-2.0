@@ -84,3 +84,6 @@ Owner Admin routes cover dashboard, users, sellers, Marketplace/listings, orders
 - Unauthorized, deleted, private or unavailable targets show a safe unavailable state.
 - Every route declares auth, ownership/role, data contract, UI test ID, loading/empty/error/offline states and analytics/privacy behavior.
 - A route cannot be marked complete from a screenshot or source file alone; it needs the full end-to-end behavior and evidence.
+
+
+**Phase 2 implementation note — 2026-12-12:** GLO-001 is implemented as a transient native overlay opened by the Home header bell and Me → Notifications in draft PR #55. It is not a bottom tab and not a navigable route, matching P1-003. The initial UI is backed by authenticated notification list/read/read-all APIs and server-owned unread counts. Exact-head CI, physical-device rendering, offline cache, complete target routing and push delivery remain open; see `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.

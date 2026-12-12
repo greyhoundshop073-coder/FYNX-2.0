@@ -99,12 +99,21 @@ describe('screen content', () => {
     expect(html).toContain('Your feed starts here');
     expect(html).toContain('Open Marketplace');
     expect(html).toContain('Connect. Discover. Trade.');
+    expect(html).toContain('aria-label="Notifications"');
   });
 
   it('keeps Marketplace prominent in Discover', () => {
     const html = renderTab('discover');
     expect(html).toContain('Marketplace');
     expect(html).toContain('Open Marketplace');
+  });
+
+  it('provides a real Me entry point to the notification centre', () => {
+    const html = renderToStaticMarkup(
+      <MeScreen autoCheckHealth={false} apiBaseUrl="http://localhost:3000/api/v1" />,
+    );
+    expect(html).toContain('Notifications');
+    expect(html).toContain('Open Notifications');
   });
 
   it('shows the gated Wallet instead of an action that would fail', () => {

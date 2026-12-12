@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -13,6 +14,8 @@ import { Screen } from '../shell/Screen';
 import { useHealthCheck } from '../hooks/useHealthCheck';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { useTheme } from '../theme/ThemeProvider';
+import { emitNotificationsChanged } from '../state/notification-events';
+import { NotificationsScreen } from './NotificationsScreen';
 
 export interface MeScreenProps {
   readonly apiBaseUrl?: string;
@@ -27,6 +30,7 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [notificationsVisible, setNotificationsVisible] = useState(false);
   const identity = useIdentitySession({ baseUrl: apiBaseUrl });
   const health = useHealthCheck({
     autoStart: autoCheckHealth,
@@ -50,6 +54,7 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
       } else {
         await identity.signIn(normalizedEmail, password);
       }
+      emitNotificationsChanged();
       setPassword('');
     } catch (error) {
       setFormMessage(
@@ -99,7 +104,7 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
             accessibilityRole="button"
             accessibilityState={{ disabled: identity.busy }}
             disabled={identity.busy}
-            onPress={() => { void identity.signOut(); }}
+            onPress={() => { void identity.signOut().then(emitNotificationsChanged); }}
             style={({ pressed }) => [
               styles.secondaryAction,
               {
@@ -258,10 +263,19 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true }: MeScreenProps =
         badge="Gated"
       />
       <Card
+        title="Notifications"
+        description="Review account activity and manage notification preferences."
+        actionLabel="Open Notifications"
+        onAction={() => setNotificationsVisible(true)}
+      />
+      <Card
         title="Settings"
-        description="Account security, privacy, notifications, language (English, Hausa, Igbo, Yoruba) and appearance."
+        description="Account security, privacy, language (English, Hausa, Igbo, Yoruba) and appearance."
       />
       <ConnectionCard state={health.state} baseUrl={health.baseUrl} onRetry={health.retry} />
+      <Modal visible={notificationsVisible} animationType="slide" onRequestClose={() => setNotificationsVisible(false)}>
+        <NotificationsScreen onBack={() => setNotificationsVisible(false)} onOpenAccount={() => setNotificationsVisible(false)} apiBaseUrl={apiBaseUrl} />
+      </Modal>
       <View style={[styles.footer, { borderColor: colors.hairline }]}>
         <Text
           maxFontSizeMultiplier={maxFontSizeMultiplier}
