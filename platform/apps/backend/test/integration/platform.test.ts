@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Pool } from 'pg';
@@ -74,7 +74,7 @@ beforeEach(async () => {
 
 describe('identity login throttling', () => {
   it('applies a short shared PostgreSQL cooldown without storing raw email identifiers', async () => {
-    const email = `login-throttle-${crypto.randomUUID()}@example.test`;
+    const email = `login-throttle-${randomUUID()}@example.test`;
     const password = 'correct horse battery';
     const wrongPassword = 'incorrect password';
     const registration = await request(http)
