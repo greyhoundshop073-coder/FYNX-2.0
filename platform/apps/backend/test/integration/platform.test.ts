@@ -26,6 +26,7 @@ let database: DatabaseService;
 let outbox: OutboxService;
 let unitOfWork: UnitOfWork;
 let http: ReturnType<INestApplication['getHttpServer']>;
+let testAuthToken: string;
 
 async function countRows(table: string): Promise<number> {
   const result = await database.query<{ count: string }>(`SELECT count(*)::text AS count FROM ${table}`);
@@ -33,7 +34,7 @@ async function countRows(table: string): Promise<number> {
 }
 
 function postEcho(body: unknown, key?: string): Test {
-  const call = request(http).post('/api/v1/system/echo');
+  const call = request(http).post('/api/v1/system/echo').set('Authorization', `Bearer ${testAuthToken}`);
   if (key !== undefined) call.set('Idempotency-Key', key);
   // superagent's send() returns the same Test instance so .expect() stays chainable.
   return call.send(body as object) as Test;
@@ -74,6 +75,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await database.query('TRUNCATE media_assets, identity_login_attempts, identity_audit_events, identity_sessions, identity_users, outbox_messages, idempotency_keys, processed_events');
+  testAuthToken = await registerAndGetToken(`platform-test-${randomUUID()}@example.test`);
 });
 
 describe('identity login throttling', () => {
@@ -625,6 +627,7 @@ describe('media foundation security', () => {
   it('protects media and operational routes by default while keeping health and registration public', async () => {
     await request(http).post('/api/v1/media/upload-intents').send({purpose:'feed_post',contentType:'image/jpeg',sizeBytes:1000}).expect(401);
     await request(http).get('/api/v1/system/outbox').expect(401);
+    await request(http).post('/api/v1/system/echo').set('Idempotency-Key', 'anonymous-echo-key').send({message:'must be authenticated'}).expect(401);
     await request(http).get('/api/v1/health').expect(200);
     await request(http).post('/api/v1/identity/register').send({email:'public-register@example.test',password:'correct horse battery'}).expect(201);
   });

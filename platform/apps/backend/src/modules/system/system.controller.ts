@@ -4,7 +4,6 @@ import type { Response } from 'express';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { DomainError } from '../../platform/errors/domain-error';
 import { OutboxService } from '../../platform/outbox/outbox.service';
-import { PublicRoute } from '../../platform/http/public-route.decorator';
 const UUID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_MESSAGE_LENGTH=500, MIN_KEY_LENGTH=8, MAX_KEY_LENGTH=200;
 export const ECHO_TOPIC='system.echo.requested';
@@ -20,7 +19,6 @@ function parseEchoRequest(body:unknown):EchoRequest {
 @Controller({path:'system',version:'1'})
 export class SystemController {
  constructor(private readonly unitOfWork:UnitOfWork,private readonly outbox:OutboxService){}
- @PublicRoute()
  @Post('echo')
  @HttpCode(201)
  async echo(@Body() body:unknown,@Headers('idempotency-key') key:string|undefined,@Res({passthrough:true}) response:Response):Promise<EchoResponse>{

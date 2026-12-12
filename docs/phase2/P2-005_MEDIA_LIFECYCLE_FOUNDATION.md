@@ -22,7 +22,7 @@ The module currently has no configured provider. Upload creation returns `SERVIC
 No bucket, credential, SDK, provider, vendor or paid resource is provisioned. After P2-000 verification, implement exactly one adapter behind `MediaStorageProvider`; do not activate both candidate stores.
 
 ## Authentication architecture
-The identity module registers one global bearer-session guard. Routes are protected by default; only explicit `@PublicRoute()` endpoints bypass it (identity register/login, liveness/readiness and the platform echo probe). Outbox inspection and media APIs require a valid session. The guard attaches an authenticated identity using a platform-owned request contract, so domain modules do not import one another merely to reuse authentication.\n\n## Tests\n- Policy tests cover valid media/purpose pairs, active-content rejection, size limits and invalid sizes.
+The identity module registers one global bearer-session guard. Routes are protected by default; only explicit `@PublicRoute()` endpoints bypass it (identity register/login and liveness/readiness). The outbox echo/write probe is also session-protected. Outbox inspection and media APIs require a valid session. The guard attaches an authenticated identity using a platform-owned request contract, so domain modules do not import one another merely to reuse authentication.\n\n## Tests\n- Policy tests cover valid media/purpose pairs, active-content rejection, size limits and invalid sizes.
 - Service tests verify fail-closed behavior and rejection before storage calls.
 - PostgreSQL integration tests verify media routes require identity authentication and no asset row is written while the provider is unconfigured.
 
@@ -41,10 +41,19 @@ No production bucket, production database, credentials, customer data, payment c
 
 The media foundation is consolidated on the current P2-004 identity base. Identity login
 throttling remains migration `0005_identity_login_attempts.sql`; media metadata uses
-`0006_media_assets.sql`. The global bearer-session guard protects all routes by default;
-only explicit public-route declarations bypass it.
+`0006_media_assets.sql`. The global bearer-session guard protects all routes by default; only identity registration/login and liveness/readiness have explicit public-route declarations. The idempotent system echo/outbox-write probe also requires an authenticated session.
 
 The active object-store provider remains unverified: the Railway account exposed the
 provider selector name but redacted its value, while R2 and Neon S3 variable names both
 exist. Runtime DI therefore remains null and upload-intent returns `SERVICE_UNAVAILABLE`
 without writing metadata. No adapter, bucket, credential or production setting is activated.
+
+
+## Protected outbox write probe — security correction
+
+The idempotent system echo endpoint writes to the PostgreSQL outbox and is therefore
+protected by the global session guard. It is not an anonymous/test-public route. The
+integration suite creates a short-lived test member session before each case and sends
+that bearer token for all echo calls; a separate assertion verifies anonymous echo is
+rejected with 401. This prevents an unauthenticated caller from generating arbitrary
+durable outbox traffic.
