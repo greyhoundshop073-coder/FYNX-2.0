@@ -99,3 +99,22 @@ Exact-head CI for this combined commit is required. Earlier PR #29 and PR #33 wo
 ### Restacked dependency line — 2026-12-12
 
 This PR is restacked on P2-005 PR #44, which itself is based on the current P2-004 identity branch. The environment schema and tests preserve both `IDENTITY_RATE_LIMIT_SECRET` and optional `METRICS_TOKEN`. The current exact-head CI is the only acceptance evidence for this integrated chain; earlier PR #33 results are historical only.
+
+
+## Worker/outbox observability integration — 2026-12-12
+
+Draft implementation branch: `project-lead/p2-006-worker-observability`, stacked on the current P2-007/P2-004 dependency head `631af7ac482a4fac619573205d06c6f0b5fd012a`.
+
+The outbox dispatcher emits one JSON `outbox.batch.completed` summary for each non-empty batch. It records claimed, delivered, failed, retried, dead-lettered, lease-lost and lease-renewal-failure counts plus batch duration and a process-unique worker ID. The summary intentionally excludes message IDs, topics, recipients, payloads, raw errors and credentials. Separate structured error events record only the exception class for lease-renewal and dispatch-loop failures. The report is process-local and emitted to the existing worker log stream; it is not a durable metrics backend, distributed trace or alerting system.
+
+Regression coverage verifies summary counts, stale-lease accounting and that private payload/error strings never appear in the summary. Exact-head CI is required before acceptance. Distributed tracing, centralized aggregation, alerting, SLO measurement, backup/restore and incident drills remain open.
+
+
+## First exact-head CI correction — 2026-12-12
+
+The first workflow for PR #56, run `48981694511`, passed the dispatcher unit suite but the PostgreSQL integration suite failed six assertions in `test/integration/platform.test.ts`. The implementation had expanded `DispatchReport` with safe retry/dead-letter/lease counters and duration; six integration assertions still compared against the old three-field object shape. No worker delivery, lease, migration or database behavior failed. The integration assertions now match the expanded report and assert the relevant counts. This is a test-contract correction, not a passing result; the new exact-head workflow must pass before acceptance.
+
+
+### Lease-renewal count correction — 2026-12-12
+
+Code review found that the first worker-observability slice treated any resolved `extendLocks` call as successful even though the service returns the number of rows renewed. The dispatcher now counts partial/zero-row renewals as missed leases, emits only requested/renewed/missed counts, and counts a rejected renewal for every affected lease. A focused slow-handler test verifies the partial-renewal event contains no message ID, lease token or payload. This correction is included in the replacement exact-head CI run; no acceptance is claimed until it passes.

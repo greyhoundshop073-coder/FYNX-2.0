@@ -190,3 +190,13 @@ integration tests pass. It does not prove all product-domain producers, native U
 NTF-003 routes, push token/FCM, or quiet-hours scheduler acceptance. The original
 P1-007 feature/route inventory remains unchanged; no full feature or phase status is
 blanket-converted to PASS.
+
+
+### P2-006 worker observability carry-forward — 2026-12-12
+
+The worker/outbox path has a proposed structured batch-summary slice on `project-lead/p2-006-worker-observability`: counts for claimed/delivered/failed/retried/dead-lettered/lease-lost messages, renewal failures and duration, without event payloads or recipient identifiers. It is logged to the existing worker process output; it is not a durable metrics store, cross-replica aggregate, distributed trace, alert or SLO. Exact-head CI is required. P2-006 remains PARTIAL pending alerting, trace propagation, SLO measurement, backup/restore rehearsal, rollback and incident evidence.
+
+
+### P2-006 worker observability CI correction — 2026-12-12
+
+The first PR #56 run (48981694511) passed the outbox dispatcher unit suite but failed six platform integration assertions because they compared the expanded DispatchReport to its old three-field shape. The integration assertions are corrected to match the new report fields; no runtime delivery/lease failure was reported. P2-006 remains PARTIAL until the corrected exact-head workflow is green.
