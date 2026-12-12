@@ -724,33 +724,60 @@ jobs:
           image="system-images;android-34;google_apis;x86_64"
 
           timeout 300s "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
-          # sdkmanager can install platform-tools outside the runner's default PATH.
-          # Export the exact SDK path for this and every subsequent step.
+          adb_bin="$sdk/platform-tools/adb"
+          if [ ! -x "$adb_bin" ]; then
+            echo "::error::Android platform-tools installed without an executable adb at $adb_bin"
+            find "$sdk" -type f -name adb -print 2>/dev/null | head -10
+            exit 1
+          fi
+          # GitHub Actions gives each step a fresh shell. Persist platform-tools
+          # for the later install/launch step, and use the resolved binary here.
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
-          export PATH="$sdk/platform-tools:$PATH"
-          test -x "$sdk/platform-tools/adb"
-          echo no | timeout 60s "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
+          # Keep avdmanager and the emulator on the same explicit AVD home.
+          # Some hosted runner images export SDK-home variables that cause
+          # avdmanager to write outside the emulator's default discovery path.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
+          if [ ! -f "$ANDROID_AVD_HOME/fynx.ini" ]; then
+            echo "::error::avdmanager did not create fynx.ini in $ANDROID_AVD_HOME"
+            "$tools/avdmanager" list avd || true
+            find "$HOME/.android" -maxdepth 4 -type f -name 'fynx.ini' -print 2>/dev/null || true
+            exit 1
+          fi
+          "$tools/avdmanager" list avd
+          test -d "$ANDROID_AVD_HOME/fynx.avd"
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          if ! timeout 120s adb wait-for-device; then
-            echo "::error::adb did not detect the Android emulator within 120 seconds"
+          emulator_pid=$!
+
+          # Bound ADB registration and surface emulator diagnostics on failure.
+          if ! timeout 120s "$adb_bin" wait-for-device; then
+            echo "::error::Android emulator did not register with adb within 120 seconds"
             tail -80 "$RUNNER_TEMP/emulator.log" || true
-            adb devices -l || true
+            kill "$emulator_pid" 2>/dev/null || true
             exit 1
           fi
 
           for attempt in $(seq 1 120); do
-            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "::error::The Android emulator process exited before boot completed"
+              tail -80 "$RUNNER_TEMP/emulator.log" || true
+              exit 1
+            fi
+
+            booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
-              adb shell input keyevent 82 > /dev/null 2>&1 || true
+              "$adb_bin" shell input keyevent 82 > /dev/null 2>&1 || true
               exit 0
             fi
             sleep 5
           done
-          echo "::error::The emulator did not finish booting"
-          tail -50 "$RUNNER_TEMP/emulator.log"
+          echo "::error::The emulator did not finish booting within 600 seconds"
+          tail -80 "$RUNNER_TEMP/emulator.log"
+          kill "$emulator_pid" 2>/dev/null || true
           exit 1
 
       - name: Install and launch FYNX on the emulator
