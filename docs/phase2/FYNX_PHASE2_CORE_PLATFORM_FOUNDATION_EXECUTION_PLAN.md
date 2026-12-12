@@ -126,3 +126,11 @@ No new paid provider/resource may be provisioned or activated without a document
 - **Evidence:** `FYNX_PHASE2_REPOSITORY_CI_AUDIT.md`.
 - **Next:** verify repository protection/ownership and add supply-chain controls against the actual mobile/backend manifests. Do not add empty placeholder checks or report unrun scans as green.
 
+
+
+### P2-005 — media lifecycle on the latest identity base (2026-12-12)
+- Implementation branch: `project-lead/p2-005-media-on-identity-throttle` (draft integration).
+- Migration sequence: identity login throttling is `0005_identity_login_attempts.sql`; media assets are `0006_media_assets.sql`.
+- Authentication: global session guard; only explicit public-route declarations bypass it; media and outbox inspection are protected by default.
+- Provider gate: not selected; the read-only Railway account redacted the selector value. Upload remains disabled until one existing store is verified.
+- Remaining: selected adapter, private bucket/CORS/encryption/lifecycle policy, scanning/processing, retry/orphan cleanup, real-object round-trip and device upload acceptance.
