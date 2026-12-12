@@ -108,3 +108,31 @@ P2-002/P2-003 implementation is present and selected automated/native-build evid
 5. The Project Lead recommends GO/HOLD/NO-GO. Only the Project Owner approves a phase gate or external/business exception.
 
 **Current disposition:** Phase 0 CLOSED; Phase 1 CLOSED WITH CARRY-FORWARD GATES; Phase 2 ACTIVE. The residual evidence above remains open until individually verified and linked.
+
+
+### 5.1 — P2-001/P2-002 implementation evidence update — 2026-12-12
+
+**PR #40 — P2-001, head `ab13807283ea87c6509ccd513bdbadeca69486cb`, run
+[48952650585](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48952650585):**
+Gitleaks, backend/mobile npm audit and CycloneDX SBOM, governance, backend/mobile
+foundation tests, API health round trip, 59-screen browser render, Expo Android
+generation, standalone Android APK compilation and Android emulator install/launch
+passed. iOS simulator build/install/launch was still in progress at the time of this
+matrix update. Classic branch protection, native toolchain scanning, licence policy,
+artifact attestation/provenance and owner CODEOWNERS enforcement remain open.
+
+**PR #41 — P2-002, head `de407016e68ec7adc3f6d5252881c05de624239c`, run
+[48940031094](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940031094):**
+backend/mobile foundation tests, governance, API health round trip, 59-screen browser
+render, Expo Android generation, standalone Android APK compile and iOS simulator
+build/install/launch passed. The actual iOS simulator screenshot artifact
+16602838912 was inspected and confirms the Home header is clear of the status
+area/Dynamic Island after the shared safe-area correction. Android emulator was
+cancelled, not passed. PR #41 now stacks on PR #40; a new exact-head run is required
+to verify both together.
+
+**Still open:** physical OPPO A5 CPH2727 test; Android emulator verification on the
+combined PR #40/#41 head; iOS result on PR #40 exact head; accessibility/screen-reader
+and text-scaling checks; reference PDF/source-image reconciliation; remaining
+P1-003/P1-004 route and screenshot acceptance. A 59-screen preview is not native
+acceptance.

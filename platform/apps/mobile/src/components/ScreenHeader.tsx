@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -18,8 +19,9 @@ export interface ScreenHeaderProps {
  */
 export function ScreenHeader({ title, subtitle, onBack, backLabel }: ScreenHeaderProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.container, { borderBottomColor: colors.hairline }]}>
+    <View style={[styles.container, { borderBottomColor: colors.hairline, paddingTop: insets.top + space.sm }]}>
       {onBack !== undefined ? (
         <Pressable
           accessibilityRole="button"
