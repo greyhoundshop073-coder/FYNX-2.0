@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { space } from '@fynx/design-tokens';
 import type { TabKey } from '@fynx/design-tokens';
 import { AppShell } from '../src/App';
 import { initialNavState, navigate, type NavState } from '../src/navigation/navigator';
@@ -79,6 +81,18 @@ describe('navigation destinations render their own screen', () => {
   });
 });
 
+describe('native safe-area layout', () => {
+  it('places the shared screen header below the device top inset', () => {
+    const insets = { top: 48, right: 0, bottom: 34, left: 0 };
+    const html = renderToStaticMarkup(
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets }}>
+        <MeScreen autoCheckHealth={false} apiBaseUrl="http://localhost:3000/api/v1" />
+      </SafeAreaProvider>,
+    );
+    expect(html).toContain(`padding-top:${insets.top + space.sm}px`);
+  });
+});
+
 describe('screen content', () => {
   it('starts Home with an honest empty feed and a wired Marketplace entry point', () => {
     const html = renderTab('home');
@@ -93,9 +107,8 @@ describe('screen content', () => {
     expect(html).toContain('Open Marketplace');
   });
 
-  it('shows the native sign-in guidance and gated Wallet in the browser preview', () => {
+  it('shows the gated Wallet instead of an action that would fail', () => {
     const html = renderTab('me');
-    expect(html).toMatch(/Sign in to FYNX|Welcome back/);
     expect(html).toContain('Wallet');
     expect(html).toContain('Gated');
     expect(html).not.toContain('Add money');

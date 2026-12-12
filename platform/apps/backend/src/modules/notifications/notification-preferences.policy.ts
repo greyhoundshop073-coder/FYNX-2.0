@@ -1,9 +1,6 @@
 import { DomainError } from '../../platform/errors/domain-error';
-
-export const NOTIFICATION_CATEGORIES = [
-  'messages', 'social', 'marketplace', 'orders', 'security', 'account', 'financial', 'product_updates',
-] as const;
-export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
+import { NOTIFICATION_CATEGORIES, type NotificationCategory } from '../../platform/events/platform-events';
+export { NOTIFICATION_CATEGORIES, type NotificationCategory } from '../../platform/events/platform-events';
 export const LOCKED_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategory> = new Set(['security', 'account', 'financial']);
 export const PUSH_CONSENT_POLICY_VERSION = 'push-delivery-consent-v1';
 export interface NotificationPreferenceUpdate {

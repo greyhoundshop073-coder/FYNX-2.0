@@ -1,16 +1,36 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 
 /**
  * Deterministic stand-in for react-native-safe-area-context in unit tests.
- * Server rendering cannot measure a device, so the double supplies zero insets
- * and the real library stays in the shipping bundle.
+ * Server rendering cannot measure a device, so the default is zero insets;
+ * tests may inject explicit top/bottom values to verify native layout handling.
  */
-export function SafeAreaProvider({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+export interface EdgeInsets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+const zeroInsets: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+const InsetsContext = createContext<EdgeInsets>(zeroInsets);
+
+export function SafeAreaProvider({
+  children,
+  initialMetrics,
+}: {
+  children: ReactNode;
+  initialMetrics?: { frame?: { x: number; y: number; width: number; height: number }; insets?: EdgeInsets } | null;
+}) {
+  return (
+    <InsetsContext.Provider value={initialMetrics?.insets ?? zeroInsets}>
+      {children}
+    </InsetsContext.Provider>
+  );
 }
 
 export function useSafeAreaInsets() {
-  return { top: 0, right: 0, bottom: 0, left: 0 };
+  return useContext(InsetsContext);
 }
 
 export function useSafeAreaFrame() {

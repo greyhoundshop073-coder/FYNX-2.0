@@ -115,6 +115,11 @@ P2-002/P2-003 implementation is present and selected automated/native-build evid
 The Phase 2 notification branch adds authenticated per-user preferences, IANA-time-zone quiet-hours persistence, mandatory in-app security/account/financial categories and auditable push-consent withdrawal. Push grant/opt-in is blocked until the existing Firebase FCM provider is verified. This partially advances P1-002-F NTF-002, not a full acceptance pass: NTF-001 notification records/unread/read state, event-time preference filtering, device token registration, FCM delivery, quiet-hours scheduling and NTF-003 notification deep-link routing remain NOT RUN/BLOCKED. Exact-head CI and migration execution remain pending. Phase 0/1 closure decisions are unchanged.
 
 
+### P2-007 / NTF-001 in-app backend carry-forward update — 2026-12-12
+
+The NTF-001 backend foundation now includes recipient-owned in-app notification records, unread count, cursor pagination, recipient-scoped read/read-all, fixed event contracts, durable outbox consumer receipts, per-recipient semantic dedupe and NTF-002 filter-at-event-time. This advances the Phase 1 P1-002-F NTF-001/002 backend scope only after exact-head CI and PostgreSQL migration/integration tests pass. It does not close the original P1-007 full product test inventory or NTF-003 routing assertions. Native notification-centre UX, badge/offline/resume behavior, exact-target deep links/back-stack, device-token lifecycle, FCM delivery, push payload inspection and quiet-hours scheduling remain NOT RUN/BLOCKED. Firebase stays disabled pending existing-account/configuration and platform credential verification. Phase 0/1 closure decisions remain unchanged.
+
+
 ### P2-004/P2-008 privileged-access carry-forward — 2026-12-12
 
 A review of the system diagnostics routes found that ordinary member authentication
@@ -125,3 +130,35 @@ been removed pending that contract; the synthetic echo probe is test-runtime-onl
 The outbox service remains internal and durable. The implementation and regression
 tests are recorded in the P2-008 hardening PR. Privileged-session implementation,
 provisioning and full privileged-access audit remain open, not passed.
+
+
+### P2-001/P2-002 chain evidence update — 2026-12-12
+
+**PR #40 — P2-001 supply-chain source head** `ab13807283ea87c6509ccd513bdbadeca69486cb`,
+run [48952650585](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48952650585):
+all ten jobs passed. Gitleaks, backend/mobile npm audits, CycloneDX SBOMs, backend and
+mobile foundation validation, governance, 59-screen preview, live API health
+round trip, Expo Android generation, standalone APK compilation, Android emulator
+install/launch and iOS simulator build/install/launch were successful.
+
+**PR #41 — P2-002 safe-area source head** `0f41ec15215f6d0a33ca06ab9e8cf090c9090cd7`,
+run [48955171518](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48955171518):
+all ten jobs passed on its PR validation merge commit, including the P2-001 jobs inherited
+from its PR #40 base and the safe-area implementation/regression tests. iOS screenshot
+artifact 16602838912 (run 48940031094) was inspected and confirmed the Home header below
+the status area/Dynamic Island.
+
+**Current status:** The isolated PR #40/#41 chain has working supply-chain CI and the
+safe-area correction. These changes are being carried into the current P2-007/P2-008
+integration branch; that new combined source SHA must pass a fresh full workflow before
+P2-001/P2-002 can be accepted. Both tasks remain PARTIAL.
+
+**Remaining P2-001 gates:** GitHub classic branch protection, CODEOWNERS owner
+confirmation, server-side secret scanning/push protection, native toolchain scanning,
+licence policy and artifact provenance/attestation.
+
+**Remaining P2-002/P1 carry-forward gates:** physical OPPO A5 CPH2727 validation,
+screen-reader and dynamic text-size/accessibility checks, the 38 P1-003 route
+acceptance cases, original 18/27 visual-reference reconciliation and full human/native
+reference comparison. A simulator screenshot or 59-screen browser preview is not a
+replacement for those checks.

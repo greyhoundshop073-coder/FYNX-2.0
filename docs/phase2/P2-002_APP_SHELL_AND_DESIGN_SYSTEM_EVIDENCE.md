@@ -1,8 +1,8 @@
 # FYNX-P2-002 — Native app shell and design system
 
-Status: **IMPLEMENTED AND TESTED IN THIS WORKSPACE — device/Expo build validation NOT RUN**
+Status: **PARTIAL — app shell and safe-area correction implemented; PR #40/#41 Android emulator and iOS simulator validation passed; physical OPPO, accessibility and remaining route/reference gates remain open**
 Task: FYNX-P2-002 (GitHub Issue #22)
-Branch: `appjet`
+Branch: `project-lead/p2-002-native-safe-area-fix` (PR #41)
 Owner: AppJet (primary executor) · Reviewer: Project Lead · Approver: FYNX Owner
 
 This record states exactly what exists, what was executed, and what was not executed.
@@ -16,7 +16,7 @@ device performance, because none of those were produced in this environment.
 | Five-tab shell Home \| Discover \| Create \| Messages \| Me | Implemented and asserted in tests |
 | Semantic design tokens from the approved mirror-glass / pearl-white direction | Implemented, contrast-asserted |
 | Shared components (header, card, states, tab bar, screen frame) | Implemented |
-| Safe areas | Implemented via `react-native-safe-area-context`; web harness uses a zero-inset shim |
+| Safe areas | Implemented via `react-native-safe-area-context`; shared header consumes the top inset; a nonzero-inset regression and iOS simulator screenshot confirm the correction |
 | Compact / standard / large viewport behaviour | Implemented as a token-driven contract and asserted |
 | Text scaling | Implemented (`maxFontSizeMultiplier` on every text node) |
 | Touch targets | Implemented (48 minimum) and asserted |
@@ -164,3 +164,78 @@ change was pushed:
 The GitHub Actions run for this commit is **NOT VERIFIED** from this environment: there is no
 authenticated Actions access here (`gh` is unauthenticated), so no run URL or run conclusion is
 claimed. The Project Lead should read the run for commit `53303ed`.
+
+
+## 9. Native simulator safe-area finding and correction — 2026-12-12
+
+A real iOS simulator launch artifact was retrieved and inspected from GitHub Actions run
+[48928980852](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48928980852),
+artifact `fynx-ios-simulator-launch-6e452a9dc22c08017780aa35bc383bab88327fd2`.
+The app launched, but the captured Home screen showed the title/header rendered beneath
+the iPhone status area/Dynamic Island.
+
+**Root cause:** the shared `ScreenHeader` applied only its fixed `space.sm` top padding.
+The custom `TabBar` already consumed safe-area insets, but the shared header did not.
+The browser screenshot harness uses zero insets and therefore could not expose this native
+cutout defect.
+
+**Correction in this branch:** `ScreenHeader` now uses
+`useSafeAreaInsets().top + space.sm`, applying the top inset to every screen using the
+shared frame rather than adding a Home-only offset. The deterministic test safe-area
+provider now supports injected insets, and a regression test asserts that a 48-point top
+inset is added to the shared header.
+
+**Verification boundary:** source and regression-test changes are committed; exact-head
+mobile tests and native simulator screenshot verification are pending CI on this branch.
+The first exact-head workflow run (48939841442) correctly caught a test-fixture type error: the safe-area library's `Metrics` requires both `frame` and `insets`. The backend foundation passed (4 suites, 43 tests); the mobile typecheck stopped before client tests on TS2741. The fixture now supplies the 390×844 frame as well as the 48pt inset; this corrects the test setup, not the production implementation. A fresh exact-head CI run is required. The prior simulator screenshot is evidence of the defect, not evidence of the fix. The Android emulator launch and Project Owner's OPPO A5 CPH2727 physical test remain separate acceptance gates. P2-002 remains PARTIAL.
+
+
+## 9.2 Native simulator screenshot review — 2026-12-12
+
+PR #41 exact source head at the time of this run was
+`de407016e68ec7adc3f6d5252881c05de624239c`. GitHub Actions run
+[48940031094](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940031094)
+completed the iOS simulator build, install and launch job successfully. Its actual
+simulator screenshot artifact is
+[artifact 16602838912 — fynx-ios-simulator-launch](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48940031094).
+The 1206×2622 screenshot was downloaded and visually inspected: the Home title is
+clearly below the status area/Dynamic Island with visible top spacing; the prior
+overlap is not present. The five-tab navigation remains visible in the approved order,
+and the Home Marketplace entry remains present.
+
+This is real simulator runtime evidence for the safe-area correction, not a browser
+preview. It is not physical iPhone acceptance, OPPO A5 acceptance, screen-reader or
+text-scaling acceptance, or full pixel/reference approval. In the same run, the
+Android emulator job was cancelled; cancellation is not a pass.
+
+PR #41 has now been retargeted to stack after P2-001 PR #40 so the corrected Android
+AVD workflow and supply-chain checks are included in the same dependency line. A new
+exact-head run is required after that base change. The Owner's OPPO A5 CPH2727 and
+assistive-technology checks remain external/manual acceptance gates. P2-002 remains
+PARTIAL.
+
+
+## 10. PR #40/#41 integrated native and supply-chain CI evidence — 2026-12-12
+
+The P2-001/P2-002 validation line produced two complete successful PR workflows:
+
+- PR #40 source head `ab13807283ea87c6509ccd513bdbadeca69486cb`, run
+  [48952650585](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48952650585):
+  Gitleaks, backend/mobile npm audits and CycloneDX SBOMs, backend/mobile validation,
+  governance, 59-screen render, API health round trip, Expo Android generation,
+  standalone APK compile, Android emulator install/launch and iOS simulator
+  build/install/launch all passed.
+- PR #41 source head `0f41ec15215f6d0a33ca06ab9e8cf090c9090cd7`, run
+  [48955171518](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48955171518):
+  all ten jobs passed on its PR validation merge commit, including the P2-001
+  supply-chain jobs inherited from PR #40 and the P2-002 safe-area source/tests.
+
+The iOS simulator screenshot artifact 16602838912 from run 48940031094 was
+downloaded and visually inspected earlier: the Home heading is below the status
+area/Dynamic Island and the five-tab navigation/Marketplace entry remain visible.
+
+These runs establish evidence on the stated PR source heads. They do not close physical
+OPPO A5 CPH2727 validation, screen-reader/dynamic text-size acceptance, all 38 route
+acceptance cases, the original 18/27 reference-image reconciliation, or custom Expo
+development-client installation on the Owner's phone. A fresh CI run is mandatory on
+the new combined P2-007/P2-008 head.

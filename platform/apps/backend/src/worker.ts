@@ -6,6 +6,8 @@ import { EnvService } from './platform/env';
 import { OutboxDispatcher } from './platform/outbox/outbox.dispatcher';
 import { buildHandlers } from './platform/outbox/handlers';
 import { OutboxService } from './platform/outbox/outbox.service';
+import { NotificationRecordsService } from './modules/notifications/notification-records.service';
+import { NOTIFICATION_RECORD_REQUESTED_TOPIC } from './platform/events/platform-events';
 
 /**
  * Background worker process. It shares the same composition root as the API but
@@ -18,6 +20,7 @@ async function bootstrap(): Promise<void> {
   });
   const env = app.get(EnvService).env;
   const outbox = app.get(OutboxService);
+  const notificationRecords = app.get(NotificationRecordsService);
 
   const controller = new AbortController();
   const shutdown = (signal: string): void => {
@@ -29,7 +32,9 @@ async function bootstrap(): Promise<void> {
 
   const dispatcher = new OutboxDispatcher({
     outbox,
-    handlers: buildHandlers(app),
+    handlers: buildHandlers(app, {}, {
+      [NOTIFICATION_RECORD_REQUESTED_TOPIC]: (event) => notificationRecords.consumeOutboxEvent(event),
+    }),
     workerId: `${env.workerId}-${randomUUID()}`,
     batchSize: env.outboxBatchSize,
     maxAttempts: env.outboxMaxAttempts,
