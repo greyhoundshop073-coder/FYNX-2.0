@@ -654,3 +654,10 @@ describe('media foundation security', () => {
     } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
   });
 });
+
+
+describe('internal metrics safety', () => {
+  it('keeps the metrics endpoint disabled when METRICS_TOKEN is not configured', async () => {
+    await request(http).get('/api/v1/internal/metrics').expect(404);
+  });
+});

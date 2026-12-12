@@ -7,6 +7,8 @@ import {
   ResponseEnvelopeInterceptor,
 } from './platform/http/response.envelope';
 import { requestContextMiddleware } from './platform/http/request-context.middleware';
+import { requestTelemetryMiddleware } from './platform/http/request-telemetry.middleware';
+import { HttpMetricsService } from './platform/observability/http-metrics.service';
 
 /**
  * Builds the HTTP application without binding a port, so tests and the process
@@ -23,6 +25,7 @@ export async function createApp(): Promise<INestApplication> {
   });
 
   app.use(requestContextMiddleware);
+  app.use(requestTelemetryMiddleware(undefined, app.get(HttpMetricsService)));
   app.useGlobalInterceptors(new ResponseEnvelopeInterceptor());
   app.useGlobalFilters(new ErrorEnvelopeFilter());
   app.enableShutdownHooks();
