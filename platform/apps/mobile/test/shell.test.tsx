@@ -1,8 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { TabKey } from '@fynx/design-tokens';
+import type { StackTabKey } from '../src/navigation/paths';
 import { AppShell } from '../src/App';
-import { initialNavState, navigate, type NavState } from '../src/navigation/navigator';
+import {
+  activeRoute,
+  initialNavState,
+  navigate,
+  underlyingRoute,
+  type NavState,
+} from '../src/navigation/navigator';
 import { MeScreen } from '../src/screens/MeScreen';
 
 const noop = () => {
@@ -15,7 +21,7 @@ function renderState(state: NavState): string {
   );
 }
 
-function renderTab(tab: TabKey): string {
+function renderTab(tab: StackTabKey): string {
   return renderState(navigate(initialNavState, tab));
 }
 
@@ -30,11 +36,10 @@ function selectedTabLabels(html: string): (string | undefined)[] {
     .map((tag) => /aria-label="([^"]+)"/.exec(tag)?.[1]);
 }
 
-describe('five-tab shell', () => {
-  it('renders exactly five tabs in the approved order', () => {
+describe('five-action shell', () => {
+  it('renders five actions in the approved order', () => {
     const html = renderTab('home');
     expect(countOccurrences(html, /role="tab"/g)).toBe(5);
-
     const labels = [...html.matchAll(/aria-label="(Home|Discover|Create|Messages|Me)"/g)].map(
       (match) => match[1],
     );
@@ -45,15 +50,28 @@ describe('five-tab shell', () => {
     expect(selectedTabLabels(renderTab('discover'))).toEqual(['Discover']);
   });
 
-  it('keeps Discover selected while Marketplace is open, because Marketplace is not a tab', () => {
+  it('keeps Discover selected while Marketplace is open', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
     expect(selectedTabLabels(html)).toEqual(['Discover']);
     expect(countOccurrences(html, /role="tab"/g)).toBe(5);
   });
+
+  it('opens Create as a sheet over the current screen and selects the Create action', () => {
+    const onMessages = navigate(initialNavState, 'messages');
+    const state = navigate(onMessages, 'create');
+    const html = renderState(state);
+    expect(activeRoute(state)).toBe('create');
+    expect(underlyingRoute(state)).toBe('messages');
+    expect(html).toContain('No conversations yet');
+    expect(html).toContain('Create Studio is not connected yet');
+    expect(html).toContain('aria-label="Close Create sheet"');
+    expect(html).toContain('aria-label="Dismiss Create sheet"');
+    expect(selectedTabLabels(html)).toEqual(['Create']);
+  });
 });
 
 describe('navigation destinations render their own screen', () => {
-  it('opens Marketplace from the shell state with a real Back control', () => {
+  it('opens Marketplace with a real Back control', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
     expect(html).toContain('No listings yet');
     expect(html).toContain('aria-label="Back to Discover"');
@@ -102,17 +120,20 @@ describe('screen content', () => {
 
   it('states why an unconnected surface is empty', () => {
     expect(renderTab('messages')).toContain('No conversations yet');
-    expect(renderTab('create')).toContain('Create Studio is not connected yet');
+    expect(renderState(navigate(initialNavState, 'create'))).toContain('Create Studio is not connected yet');
     expect(renderTab('discover')).toContain('Nothing to discover yet');
   });
 
   it('does not fabricate users, counts, prices or messages', () => {
-    for (const tab of ['home', 'discover', 'create', 'messages', 'me'] as const) {
+    for (const tab of ['home', 'discover', 'messages', 'me'] as const) {
       const html = renderTab(tab);
       expect(html).not.toMatch(/\d+\s*(followers|following|likes|reviews)/i);
       expect(html).not.toContain('₦');
       expect(html).not.toMatch(/Lorem ipsum/i);
     }
+    const create = renderState(navigate(initialNavState, 'create'));
+    expect(create).not.toMatch(/\d+\s*(followers|following|likes|reviews)/i);
+    expect(create).not.toContain('₦');
   });
 });
 

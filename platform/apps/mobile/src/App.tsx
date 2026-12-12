@@ -2,8 +2,8 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { TabKey } from '@fynx/design-tokens';
+import { CreateSheet } from './components/CreateSheet';
 import { TabBar } from './components/TabBar';
-import { CreateScreen } from './screens/CreateScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MarketplaceScreen } from './screens/MarketplaceScreen';
@@ -17,28 +17,24 @@ import {
   initialNavState,
   navigate,
   navigateToDeepLink,
+  underlyingRoute,
   type NavState,
 } from './navigation/navigator';
-import type { RouteId } from './navigation/paths';
+import type { BaseRouteId, RouteId } from './navigation/paths';
 
 interface RouteContentProps {
-  readonly route: RouteId;
+  readonly route: BaseRouteId;
   readonly onNavigate: (route: RouteId) => void;
   readonly onBack: () => void;
 }
 
-/**
- * One destination per route id. Every visible control on these screens resolves
- * through `onNavigate`, so a button can only exist if its destination does.
- */
+/** One destination per implemented route id; every action has a registered destination. */
 function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
   switch (route) {
     case 'home':
       return <HomeScreen onOpenMarketplace={() => onNavigate('marketplace')} />;
     case 'discover':
       return <DiscoverScreen onOpenMarketplace={() => onNavigate('marketplace')} />;
-    case 'create':
-      return <CreateScreen />;
     case 'messages':
       return <MessagesScreen />;
     case 'me':
@@ -70,9 +66,14 @@ export function AppShell({ state, onSelectTab, onNavigate, onBack }: AppShellPro
   return (
     <View style={[styles.root, { backgroundColor: colors.canvas }]}>
       <View style={styles.content}>
-        <RouteContent route={activeRoute(state)} onNavigate={onNavigate} onBack={onBack} />
+        <RouteContent
+          route={underlyingRoute(state)}
+          onNavigate={onNavigate}
+          onBack={onBack}
+        />
       </View>
-      <TabBar active={state.tab} onSelect={onSelectTab} />
+      <TabBar active={state.overlay ?? state.tab} onSelect={onSelectTab} />
+      {state.overlay === 'create' ? <CreateSheet onClose={onBack} /> : null}
     </View>
   );
 }
@@ -82,16 +83,10 @@ export interface AppProps {
   readonly initialUrl?: string;
 }
 
-/**
- * Web preview and test host for the shell. The native binary uses the Expo
- * Router tree in `app/`; both hosts drive the same navigator, screens and
- * tokens, and the route-parity test keeps the two in step.
- */
+/** Web preview/test host. Native routes use Expo Router and the same route contract. */
 export function App({ initialUrl }: AppProps = {}) {
   const [state, setState] = useState<NavState>(() => {
-    if (initialUrl === undefined) {
-      return initialNavState;
-    }
+    if (initialUrl === undefined) return initialNavState;
     return navigateToDeepLink(initialNavState, initialUrl) ?? initialNavState;
   });
 
@@ -122,10 +117,6 @@ export function App({ initialUrl }: AppProps = {}) {
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-  },
+  root: { flex: 1 },
+  content: { flex: 1 },
 });
