@@ -58,43 +58,76 @@ export class MediaService {
     } catch (error) {
       throw new DomainError('VALIDATION_FAILED', error instanceof Error ? error.message : 'Invalid media upload.');
     }
-    // Do not accept bytes unless both the private store and trusted inspection
-    // path are available; otherwise the asset could never safely become ready.
+    // Fail closed until both the private store and trusted inspector exist.
     this.requireInspector();
     const storage = this.requireStorage();
     const assetId = randomUUID();
     const objectKey = `media/${ownerId}/${assetId}`;
-    const grant = await storage.createUploadGrant({
-      objectKey,
-      contentType: policy.contentType,
-      maximumSizeBytes: policy.declaredSizeBytes,
-      checksumSha256: policy.checksumSha256,
-      expiresInSeconds: 300,
+    const initialExpiry = new Date(Date.now() + 300_000).toISOString();
+
+    // Persist the owner-scoped intent before creating a usable provider grant.
+    // If the database write fails, no upload URL has been issued.
+    await this.unitOfWork.run({ module: 'media' }, async (tx) => {
+      await tx.query(
+        `INSERT INTO media_assets(
+           id, owner_user_id, storage_provider, object_key, purpose, media_kind, content_type,
+           declared_size_bytes, expected_checksum_sha256, status, upload_expires_at
+         ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'upload_pending',$10)`,
+        [assetId, ownerId, storage.providerId, objectKey, policy.purpose, policy.mediaKind,
+          policy.contentType, policy.declaredSizeBytes, policy.checksumSha256, initialExpiry],
+      );
+      return { response: undefined };
     });
-    if (!https(grant.url) || !validExpiry(grant.expiresAt)) {
+
+    let grant;
+    try {
+      grant = await storage.createUploadGrant({
+        objectKey,
+        contentType: policy.contentType,
+        maximumSizeBytes: policy.declaredSizeBytes,
+        checksumSha256: policy.checksumSha256,
+        expiresInSeconds: 300,
+      });
+    } catch {
+      await this.setStatus(ownerId, assetId, 'failed', 'upload_pending').catch(() => false);
+      throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider could not create an upload grant.');
+    }
+
+    const headers = Object.entries(grant.headers);
+    const safeHeaders = headers.length <= 20 && headers.every(([key, value]) =>
+      /^[a-z0-9-]{1,80}$/i.test(key) && typeof value === 'string' &&
+      value.length <= 1024 && !/[\\r\\n]/.test(value));
+    if (!https(grant.url) || !validExpiry(grant.expiresAt) || !safeHeaders) {
+      await this.setStatus(ownerId, assetId, 'failed', 'upload_pending').catch(() => false);
+      await storage.deleteObject(objectKey).catch(() => undefined);
       throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider returned an invalid upload grant.');
     }
-    const headers = Object.entries(grant.headers);
-    if (headers.length > 20 || headers.some(([key, value]) =>
-      !/^[a-z0-9-]{1,80}$/i.test(key) || typeof value !== 'string' || value.length > 1024 || /[\\r\\n]/.test(value))) {
-      throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider returned unsafe upload headers.');
-    }
+
+    // Do not reveal the grant until its exact expiry is stored against the same
+    // still-pending owner record. If this update fails, the grant is never returned.
     try {
-      await this.unitOfWork.run({ module: 'media' }, async (tx) => {
-        await tx.query(
-          `INSERT INTO media_assets(
-             id, owner_user_id, storage_provider, object_key, purpose, media_kind, content_type,
-             declared_size_bytes, expected_checksum_sha256, status, upload_expires_at
-           ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'upload_pending',$10)`,
-          [assetId, ownerId, storage.providerId, objectKey, policy.purpose, policy.mediaKind,
-            policy.contentType, policy.declaredSizeBytes, policy.checksumSha256, grant.expiresAt],
+      const persisted = await this.unitOfWork.run<{ updated: boolean }>({ module: 'media' }, async (tx) => {
+        const result = await tx.query(
+          `UPDATE media_assets
+              SET upload_expires_at=$3, updated_at=now()
+            WHERE id=$1 AND owner_user_id=$2 AND status='upload_pending'
+            RETURNING id`,
+          [assetId, ownerId, grant.expiresAt],
         );
-        return { response: undefined };
+        return { response: { updated: result.rowCount === 1 } };
       });
+      if (!persisted.response.updated) {
+        await this.setStatus(ownerId, assetId, 'failed', 'upload_pending').catch(() => false);
+        await storage.deleteObject(objectKey).catch(() => undefined);
+        throw new DomainError('CONFLICT', 'The media upload intent changed before the grant could be issued.');
+      }
     } catch (error) {
+      await this.setStatus(ownerId, assetId, 'failed', 'upload_pending').catch(() => false);
       await storage.deleteObject(objectKey).catch(() => undefined);
-      throw error;
+      if (error instanceof DomainError) throw error;
+      throw new DomainError('SERVICE_UNAVAILABLE', 'The media upload grant could not be safely committed.');
     }
+
     return { assetId, uploadUrl: grant.url, headers: grant.headers, expiresAt: grant.expiresAt };
   }
 

@@ -57,6 +57,30 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fakeService.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
   expect(fakeService.query).not.toHaveBeenCalled();expect(fakeService.run).not.toHaveBeenCalled();
  });
+ it('does not request an upload grant unless the owner-scoped intent has been committed',async()=>{
+  const fixture=make(fake);
+  const createUploadGrant=jest.fn(async()=> {
+    expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
+    return {
+      url:'https://storage.example.test/upload',headers:{'content-type':'image/jpeg'},
+      expiresAt:new Date(Date.now()+60_000).toISOString(),
+    };
+  });
+  const storage={...fake,createUploadGrant};
+  const prepared=make(storage);
+  await expect(prepared.service.createUploadIntent(OWNER,input)).resolves.toMatchObject({uploadUrl:'https://storage.example.test/upload'});
+  expect(prepared.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
+  expect(prepared.txQuery.mock.calls[1]?.[0]).toContain('SET upload_expires_at=$3');
+ });
+ it('marks the pending intent failed when provider grant creation fails and never returns a URL',async()=>{
+  const createUploadGrant=jest.fn(async()=>{throw new Error('provider unavailable');});
+  const fixture=make({...fake,createUploadGrant});
+  await expect(fixture.service.createUploadIntent(OWNER,input)).rejects.toMatchObject({code:'SERVICE_UNAVAILABLE'});
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('INSERT INTO media_assets');
+  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('SET status=$3');
+  expect(fixture.txQuery.mock.calls[1]?.[1]).toEqual(expect.arrayContaining([OWNER,'failed','upload_pending']));
+  expect(createUploadGrant).toHaveBeenCalledTimes(1);
+ });
  it('rejects an unsafe file type before contacting storage',async()=>{
   const createUploadGrant=jest.fn(fake.createUploadGrant);
   const storage={...fake,createUploadGrant};

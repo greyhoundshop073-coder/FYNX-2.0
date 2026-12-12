@@ -67,3 +67,9 @@ This is a contract and orchestration foundation, not a malware scanner or provid
 ### Private streaming inspection contract
 
 The provider port exposes a server-only object stream and the inspector receives an open-stream callback, provider identifier, asset policy and expected checksum. The inspector contract must consume the stream to sniff bytes, compute SHA-256/length and apply the approved malware/active-content policy; provider HEAD metadata by itself is not a clean verdict. No concrete stream adapter or scanner is configured in this PR. Module defaults remain null and upload stays disabled.
+
+
+
+### Upload-grant issuance ordering — 2026-12-12
+
+Upload intent creation now commits the owner-scoped pending record before requesting a provider-signed URL. The URL is returned only after its exact expiry is persisted against that same still-pending record. Database failure therefore cannot leave a grant that is usable without a metadata record. Provider/grant validation or expiry-persistence failure marks the intent failed and does not return the grant. Unit tests cover insert-before-grant, exact expiry persistence and provider failure. The provider is still unconfigured in the module; this is a tested orchestration contract only.
