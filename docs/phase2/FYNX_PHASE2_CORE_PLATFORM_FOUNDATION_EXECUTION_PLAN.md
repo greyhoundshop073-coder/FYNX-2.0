@@ -187,3 +187,8 @@ Exact-head CI is pending; P2-007 remains PARTIAL.
 ### P2-007 notification preference foundation — 2026-12-12
 
 A notifications domain module exposes authenticated GET/PATCH preference routes. Migration `0008_notification_preferences.sql` stores per-user category choices, local quiet-hours schedules with validated IANA time zones and append-only push-consent events. Mandatory security/account/financial categories are protected server-side. Push grant/opt-in stays fail-closed while the existing Firebase FCM project/configuration is unverified; withdrawal is auditable and clears push choices. No device-token registration, FCM dispatch, in-app event producer, event-time preference filter or quiet-hours scheduler is claimed. Exact-head tests and migration CI remain pending.
+
+
+### P2-007 in-app notification foundation — 2026-12-12
+
+The NTF-001 backend slice adds recipient-owned in-app notification records, authenticated cursor-paginated list/read/read-all APIs, server unread counts, fixed server-owned notification type/target contracts, event-time in-app preference filtering and idempotent transactional-outbox consumption. The consumer uses its notifications module transaction and its own event receipts plus recipient-scoped dedupe. This does not implement the native notification centre or NTF-003 deep-link routing. Device registration and FCM delivery remain disabled pending verification of the existing Firebase project, owner permissions, Android/APNs credentials and environment separation. See `P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`; exact-head CI and migration evidence remain mandatory.

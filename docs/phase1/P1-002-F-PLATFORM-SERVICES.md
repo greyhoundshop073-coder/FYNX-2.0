@@ -730,3 +730,16 @@ request. AC-OBS002f: audit records are append-only and retained separately from 
 
 **17. Test evidence.** Unit: redaction test with a fixture containing every sensitive field. Integration:
 correlation propagation. Ops: alert fire drill. Status: **NOT RUN**.
+
+
+## Phase 2 NTF-001 backend foundation evidence update — 2026-12-12
+
+The Phase 2 P2-007 implementation adds a server-owned in-app notification record foundation. This advances the backend portion of NTF-001 and event-time in-app filtering under NTF-002:
+- authenticated recipient-scoped list, mark-read and read-all endpoints;
+- server-owned unread count and stable cursor pagination;
+- fixed server-owned notification type/category/target mapping, with no message body or user-authored notification copy stored in the record;
+- transactional outbox consumption with event receipts and per-recipient deduplication;
+- in-app preference filtering at event processing time (muted categories are suppressed);
+- recipient/actor ownership and regression coverage.
+
+**Not accepted by this update:** native notification-centre UI, unread badge refresh on app resume, offline/cached list UX, notification deep-link routing (NTF-003), deleted/unauthorised target resolution, device-token lifecycle, APNs/FCM delivery, quiet-hours scheduling, push permissions, external push delivery receipts or mobile cold/warm notification-tap journeys. The original P1 blueprint's test-evidence snapshot remains a historical NOT RUN baseline; exact Phase 2 implementation/test evidence is tracked in `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.

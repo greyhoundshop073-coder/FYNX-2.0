@@ -17,7 +17,7 @@
 
 - No second push provider, queue, analytics service, search vendor, remote-config product or paid resource.
 - Authenticated preference API stores per-user categories and IANA timezone quiet-hours schedules. Security/account/financial categories are locked. Push grants/opt-ins return SERVICE_UNAVAILABLE while FCM is unverified; withdrawal is auditable and clears stored push choices.
-- No notification record/event producer, device-token registration, FCM delivery, quiet-hours scheduler or delivery worker is implemented.
+- In-app notification record/event consumption and the notifications-owned outbox handler are implemented in the P2-007 follow-on batch below. Device-token registration, FCM delivery and quiet-hours scheduling remain unimplemented.
 - No product feature is enabled by the feature flag registry merely by being listed.
 - Wallet, custody, payments, transfers and payouts remain outside this flag registry and Phase 2 implementation.
 
@@ -47,3 +47,31 @@ This does not yet create in-app notification records, filter at event creation, 
 ## Evidence integrity note — 2026-12-12
 
 The six NTF-002 integration cases are assertions in `platform/apps/backend/test/integration/platform.test.ts`; they are not yet counted as passing until the final commit's workflow is green. Migration `0008_notification_preferences.sql` is committed but must be verified by the integration migration job. This evidence remains PARTIAL pending exact-head CI.
+
+
+## In-app notification records and outbox consumption — 2026-12-12
+
+**Implementation branch:** `project-lead/p2-007-in-app-notification-records`.  
+**Status:** PARTIAL — authenticated in-app list/read APIs, recipient ownership, stable cursor pagination, fixed event/type contracts, event-time preference filtering and idempotent outbox consumption are implemented in this batch. Exact-head CI and migration execution evidence are required before these assertions are marked verified.
+
+### Delivered foundation slice
+- Migration `0009_notification_records.sql` creates recipient-owned notification records and notification outbox-consumer receipts.
+- The server owns a fixed notification type → category/target mapping. Event payloads contain identifiers and an opaque dedupe key only; no message body, price, sensitive financial detail or user-authored notification text is stored.
+- The worker consumes `notifications.record.requested` using the notifications module's own PostgreSQL transaction owner. Event receipts make retry/re-delivery idempotent; a recipient+hashed semantic dedupe key prevents duplicate records when different outbox events represent the same action.
+- In-app category preferences are evaluated at event processing time; muted categories are recorded as suppressed and do not create an in-app record. Missing/deleted recipients are also suppressed.
+- Authenticated `GET /api/v1/notifications?limit=&cursor=` returns only the caller's records, server unread count, actor reference, typed target reference, read state and opaque cursor.
+- Authenticated `POST /api/v1/notifications/read` and `POST /api/v1/notifications/read-all` update only records owned by the caller. Read operations are idempotent.
+- Cursor ordering is stable on `(created_at DESC, id DESC)`, with full PostgreSQL timestamp precision carried inside the opaque cursor.
+
+### Verification added
+- Unit policy tests cover fixed type mapping, rejection of user-authored copy/routing overrides, identity/value validation and bounded unique read-ID input.
+- PostgreSQL integration tests exercise unauthenticated denial, outbox-to-notification delivery, recipient isolation, mark-read, read-all, event-time preference suppression, semantic deduplication, stable pagination and malformed read requests.
+- Table-ownership tests require notification records and receipts to be accessed only by the notifications module.
+- Exact-head backend, migration, worker and full CI results remain pending; no test is claimed passed solely because assertions were committed.
+
+### Remaining NTF acceptance
+- NTF-001 native notification-centre screen, badge refresh/resume/offline states and full native UX remain for the product-domain phase.
+- NTF-003 route registry/deep-link resolution, authentication-interrupted continuation, target authorization/missing/gated fallbacks, cold/warm push taps and back-stack restoration remain open.
+- Device-token register/refresh/revoke, push dispatch, retry/backoff, invalid-token cleanup and provider delivery receipts remain blocked pending verification of the existing Firebase project/configuration/permissions, Android and APNs credentials and environment separation. The provider remains disabled; no push success is represented.
+- Quiet-hours scheduling, push permission lifecycle, analytics/event governance and universal-search integration remain open.
+- No new provider, SDK, queue, paid service, production resource or live financial capability was introduced.

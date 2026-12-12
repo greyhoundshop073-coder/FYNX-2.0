@@ -113,3 +113,8 @@ P2-002/P2-003 implementation is present and selected automated/native-build evid
 ### P2-007 / NTF-002 carry-forward update — 2026-12-12
 
 The Phase 2 notification branch adds authenticated per-user preferences, IANA-time-zone quiet-hours persistence, mandatory in-app security/account/financial categories and auditable push-consent withdrawal. Push grant/opt-in is blocked until the existing Firebase FCM provider is verified. This partially advances P1-002-F NTF-002, not a full acceptance pass: NTF-001 notification records/unread/read state, event-time preference filtering, device token registration, FCM delivery, quiet-hours scheduling and NTF-003 notification deep-link routing remain NOT RUN/BLOCKED. Exact-head CI and migration execution remain pending. Phase 0/1 closure decisions are unchanged.
+
+
+### P2-007 / NTF-001 in-app backend carry-forward update — 2026-12-12
+
+The NTF-001 backend foundation now includes recipient-owned in-app notification records, unread count, cursor pagination, recipient-scoped read/read-all, fixed event contracts, durable outbox consumer receipts, per-recipient semantic dedupe and NTF-002 filter-at-event-time. This advances the Phase 1 P1-002-F NTF-001/002 backend scope only after exact-head CI and PostgreSQL migration/integration tests pass. It does not close the original P1-007 full product test inventory or NTF-003 routing assertions. Native notification-centre UX, badge/offline/resume behavior, exact-target deep links/back-stack, device-token lifecycle, FCM delivery, push payload inspection and quiet-hours scheduling remain NOT RUN/BLOCKED. Firebase stays disabled pending existing-account/configuration and platform credential verification. Phase 0/1 closure decisions remain unchanged.
