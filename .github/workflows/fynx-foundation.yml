@@ -468,6 +468,11 @@ jobs:
           image="system-images;android-34;google_apis;x86_64"
 
           "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
+          # sdkmanager can install platform-tools outside the runner's default PATH.
+          # Export the exact SDK path for this and every subsequent step.
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          export PATH="$sdk/platform-tools:$PATH"
+          test -x "$sdk/platform-tools/adb"
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
 
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
