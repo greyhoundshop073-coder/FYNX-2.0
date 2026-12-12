@@ -139,3 +139,15 @@ Identity session migration `0004_identity_sessions.sql` and login-throttle migra
 (register/login, health and the P2-003 echo probe) bypass it. Media storage remains
 fail-closed until P2-000 verifies exactly one suitable existing provider. PR #44 exact-head
 CI and database integration tests are pending; P2-005 remains PARTIAL.
+
+
+### P2-006 observability restack — 2026-12-12
+
+PR #45 carries privacy-safe HTTP request telemetry, database query telemetry,
+bounded process-local HTTP metrics and the token-protected internal scrape endpoint
+onto the current P2-005/P2-004/P2-003 dependency chain. Environment configuration
+merges the identity rate-limit secret and optional metrics token without dropping
+either contract. Metrics remain disabled when the token is absent and require a
+32-character token when configured. Distributed traces, durable metrics, alert
+delivery, measured SLOs, backup/restore and incident drills remain open. Exact-head
+CI is pending; P2-006 remains PARTIAL.

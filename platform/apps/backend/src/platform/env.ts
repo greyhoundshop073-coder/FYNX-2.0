@@ -22,6 +22,8 @@ export interface AppEnv {
   readonly outboxLockSeconds: number;
   readonly workerId: string;
   readonly identityRateLimitSecret: string;
+  /** Optional bearer token; metrics endpoint stays disabled until configured. */
+  readonly metricsToken: string | null;
 }
 
 export class EnvError extends Error {
@@ -111,6 +113,11 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   }
   const identityRateLimitSecret = configuredRateLimitSecret || 'fynx-local-development-only-rate-limit-key-not-for-production';
 
+  const metricsToken = (source.METRICS_TOKEN ?? '').trim();
+  if (metricsToken !== '' && metricsToken.length < 32) {
+    issues.push('METRICS_TOKEN must contain at least 32 characters when configured');
+  }
+
   if (issues.length > 0) throw new EnvError(issues);
 
   return Object.freeze({
@@ -126,6 +133,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     outboxLockSeconds,
     workerId: (source.WORKER_ID ?? `worker-${process.pid}`).trim() || `worker-${process.pid}`,
     identityRateLimitSecret,
+    metricsToken: metricsToken || null,
   });
 }
 
