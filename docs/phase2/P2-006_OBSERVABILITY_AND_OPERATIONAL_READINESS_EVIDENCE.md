@@ -108,3 +108,8 @@ Draft implementation branch: `project-lead/p2-006-worker-observability`, stacked
 The outbox dispatcher emits one JSON `outbox.batch.completed` summary for each non-empty batch. It records claimed, delivered, failed, retried, dead-lettered, lease-lost and lease-renewal-failure counts plus batch duration and a process-unique worker ID. The summary intentionally excludes message IDs, topics, recipients, payloads, raw errors and credentials. Separate structured error events record only the exception class for lease-renewal and dispatch-loop failures. The report is process-local and emitted to the existing worker log stream; it is not a durable metrics backend, distributed trace or alerting system.
 
 Regression coverage verifies summary counts, stale-lease accounting and that private payload/error strings never appear in the summary. Exact-head CI is required before acceptance. Distributed tracing, centralized aggregation, alerting, SLO measurement, backup/restore and incident drills remain open.
+
+
+## First exact-head CI correction — 2026-12-12
+
+The first workflow for PR #56, run `48981694511`, passed the dispatcher unit suite but the PostgreSQL integration suite failed six assertions in `test/integration/platform.test.ts`. The implementation had expanded `DispatchReport` with safe retry/dead-letter/lease counters and duration; six integration assertions still compared against the old three-field object shape. No worker delivery, lease, migration or database behavior failed. The integration assertions now match the expanded report and assert the relevant counts. This is a test-contract correction, not a passing result; the new exact-head workflow must pass before acceptance.

@@ -607,7 +607,7 @@ describe('worker delivery', () => {
     await postEcho({ message: 'deliver me' }, 'key-deliver-1').expect(201);
     const dispatcher = newDispatcher(buildHandlers(app));
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 1, failed: 0, retried: 0, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
     expect(await outbox.stats()).toEqual({ pending: 0, in_flight: 0, delivered: 1, dead: 0 });
     expect(await countRows('processed_events')).toBe(1);
   });
@@ -641,7 +641,7 @@ describe('worker delivery', () => {
       }),
     );
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 0, failed: 1, retried: 1, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
     const row = await database.query<{ status: string; attempts: number; last_error: string }>(
       'SELECT status, attempts, last_error FROM outbox_messages',
     );
@@ -657,7 +657,7 @@ describe('worker delivery', () => {
     await postEcho({ message: 'orphan' }, 'key-orphan-1').expect(201);
     const dispatcher = newDispatcher(new Map());
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 0, failed: 1, retried: 0, deadLettered: 1, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
     const row = await database.query<{ status: string; last_error: string }>(
       'SELECT status, last_error FROM outbox_messages',
     );
@@ -808,7 +808,7 @@ describe('in-app notification centre foundation', () => {
       });
 
       const dispatcher = newDispatcher(notificationHandlers());
-      await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
+      await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 1, failed: 0, retried: 0, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
 
       const own = await request(http).get('/api/v1/notifications')
         .set('Authorization', `Bearer ${recipient.token}`).expect(200);
@@ -862,7 +862,7 @@ describe('in-app notification centre foundation', () => {
         dedupeKey: 'message:message-muted:recipient',
       });
       await expect(newDispatcher(notificationHandlers()).runOnce())
-        .resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
+        .resolves.toMatchObject({ claimed: 1, delivered: 1, failed: 0, retried: 0, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
 
       const list = await request(http).get('/api/v1/notifications')
         .set('Authorization', `Bearer ${recipient.token}`).expect(200);
@@ -892,7 +892,7 @@ describe('in-app notification centre foundation', () => {
         targetId: 'post-b', dedupeKey: 'social-reaction:actor-b:post-b:recipient',
       });
       await expect(newDispatcher(notificationHandlers()).runOnce())
-        .resolves.toEqual({ claimed: 3, delivered: 3, failed: 0 });
+        .resolves.toMatchObject({ claimed: 3, delivered: 3, failed: 0, retried: 0, deadLettered: 0, leaseLost: 0, leaseRenewalFailures: 0, durationMs: expect.any(Number) });
 
       const first = await request(http).get('/api/v1/notifications').query({ limit: '1' })
         .set('Authorization', `Bearer ${recipient.token}`).expect(200);

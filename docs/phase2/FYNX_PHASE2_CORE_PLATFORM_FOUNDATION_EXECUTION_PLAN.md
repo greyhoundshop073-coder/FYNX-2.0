@@ -251,3 +251,8 @@ NTF-003 deep linking and FCM lifecycle remain open.
 ### P2-006 worker/outbox observability slice — 2026-12-12
 
 A grouped worker-observability change is under review on `project-lead/p2-006-worker-observability`, based on P2-007/P2-004 source head `631af7ac482a4fac619573205d06c6f0b5fd012a`. Each non-empty outbox batch emits a structured, low-cardinality summary with claim/delivery/failure/retry/dead-letter/lease-loss counts and duration. The summary excludes event IDs, payloads, recipients and raw errors. Focused tests cover safe summaries and stale lease accounting. Exact-head CI is pending; this does not close distributed tracing, durable metrics, alerting, SLO, backup/restore or incident response acceptance.
+
+
+### P2-006 worker observability integration-test correction — 2026-12-12
+
+PR #56's first CI run (48981694511) exposed six stale integration assertions that expected the previous three-field DispatchReport. The worker unit tests passed; 17/18 backend suites passed, with only the platform integration suite failing on object-shape comparisons after the report was extended. Those assertions are updated to verify the new retry/dead-letter/lease counters and duration. The replacement exact-head run remains the acceptance gate.
