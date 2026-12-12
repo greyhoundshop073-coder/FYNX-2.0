@@ -83,7 +83,22 @@ Exact-head CI/security review and device verification remain pending.
 The media restack in PR #44 consumes the current identity/session implementation from this
 branch. The identity module now registers its bearer-session guard globally with NestJS
 `APP_GUARD`; protected-by-default routing is shared by media and future domain modules.
-Only explicit `@PublicRoute()` metadata bypasses authentication. The media integration
-keeps registration/login, health and the P2-003 echo probe public while protecting
-outbox inspection and media operations. The identity failed-login limiter remains
-registered alongside the global guard. Exact-head integration tests are pending.
+Only explicit `@PublicRoute()` metadata bypasses authentication. At the time of the initial media integration, registration/login, health and the
+P2-003 echo probe were explicit public routes while outbox inspection/media operations
+required ordinary bearer authentication. The subsequent P2-008 least-privilege
+correction removes HTTP outbox inspection and limits echo to NODE_ENV=test; see the
+privileged-session boundary below. The identity failed-login limiter remains registered
+alongside the global guard.
+
+
+## Privileged-session boundary — 2026-12-12
+
+The current identity foundation issues ordinary bearer sessions and public registration
+always grants only `member`. Support/admin provisioning is not exposed, and the separate
+short-lived privileged session, step-up authentication and audit requirements in
+`docs/phase1/P1-001-PERSONA-AND-ROLE-MATRIX.md` are not yet implemented.
+
+Accordingly, no HTTP operational outbox inspection route is exposed in the integrated
+API until that privileged-session contract exists. The synthetic system echo probe is
+available only in the isolated test runtime. This is a fail-closed limitation, not a
+claim that privileged administration is complete.

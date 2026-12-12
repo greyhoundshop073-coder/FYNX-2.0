@@ -187,3 +187,13 @@ Exact-head CI is pending; P2-007 remains PARTIAL.
 ### P2-007 notification preference foundation — 2026-12-12
 
 A notifications domain module exposes authenticated GET/PATCH preference routes. Migration `0008_notification_preferences.sql` stores per-user category choices, local quiet-hours schedules with validated IANA time zones and append-only push-consent events. Mandatory security/account/financial categories are protected server-side. Push grant/opt-in stays fail-closed while the existing Firebase FCM project/configuration is unverified; withdrawal is auditable and clears push choices. No device-token registration, FCM dispatch, in-app event producer, event-time preference filter or quiet-hours scheduler is claimed. Exact-head tests and migration CI remain pending.
+
+
+### P2-008 least-privilege correction — 2026-12-12
+
+The P2-003 system reference controller no longer exposes outbox records over ordinary
+member sessions. HTTP outbox diagnostics are disabled pending the separate privileged
+session, step-up and audit contract required by the P1-001 role matrix. The synthetic
+echo endpoint is restricted to `NODE_ENV=test`. The transactional outbox/worker is
+unchanged. Exact-head CI for the correction must pass before this item is marked
+verified; P2-004/P2-008 remain PARTIAL for privileged session and abuse-control gates.

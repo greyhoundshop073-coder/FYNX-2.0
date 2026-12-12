@@ -238,34 +238,28 @@ describe('idempotent write path', () => {
     expect(await countRows('idempotency_keys')).toBe(0);
   });
 
-  it('exposes outbox observability only to an authenticated operator session', async () => {
-    const created = await postEcho({ message: 'observable' }, 'key-observe-1').expect(201);
+  it('keeps operational outbox diagnostics off the HTTP API until privileged sessions exist', async () => {
+    const created = await postEcho({ message: 'internal observability' }, 'key-observe-1').expect(201);
     expect(created.body.data.accepted).toBe(true);
 
-    const email = `ops-reader-${randomUUID()}@example.test`;
-    const registration = await request(http).post('/api/v1/identity/register')
-      .send({ email, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string;
-    const userId = registration.body.data.user.id as string;
-    try {
-      const stats = await request(http).get('/api/v1/system/outbox')
-        .set('Authorization', `Bearer ${token}`).expect(200);
-      expect(stats.body.data.pending).toBe(1);
+    const id = await database.query<{ id: string }>('SELECT id FROM outbox_messages LIMIT 1');
+    const messageId = id.rows[0]?.id;
+    expect(messageId).toBeDefined();
 
-      const id = await database.query<{ id: string }>('SELECT id FROM outbox_messages LIMIT 1');
-      const one = await request(http).get(`/api/v1/system/outbox/${id.rows[0]?.id}`)
-        .set('Authorization', `Bearer ${token}`).expect(200);
-      expect(one.body.data.topic).toBe('system.echo.requested');
-      expect(one.body.data.payload).toEqual({ message: 'observable' });
+    const [statsRoute, messageRoute] = await Promise.all([
+      request(http).get('/api/v1/system/outbox'),
+      request(http).get(`/api/v1/system/outbox/${messageId}`),
+    ]);
+    expect(statsRoute.status).toBe(404);
+    expect(messageRoute.status).toBe(404);
 
-      await request(http).get('/api/v1/system/outbox/not-a-uuid')
-        .set('Authorization', `Bearer ${token}`).expect(422);
-      await request(http)
-        .get('/api/v1/system/outbox/11111111-1111-4111-8111-111111111111')
-        .set('Authorization', `Bearer ${token}`).expect(404);
-    } finally {
-      await database.query('DELETE FROM identity_users WHERE id = $1', [userId]);
-    }
+    // Backend-owned services retain access; normal API sessions do not.
+    expect(await outbox.stats()).toEqual({ pending: 1, in_flight: 0, delivered: 0, dead: 0 });
+    const record = await outbox.findById(messageId!);
+    expect(record).toMatchObject({
+      topic: 'system.echo.requested',
+      payload: { message: 'internal observability' },
+    });
   });
 });
 
@@ -633,9 +627,9 @@ describe('worker delivery', () => {
 });
 
 describe('media foundation security', () => {
-  it('protects media and operational routes by default while keeping health, echo and registration public', async () => {
+  it('protects media routes while keeping health, test echo and registration public and diagnostics unavailable', async () => {
     await request(http).post('/api/v1/media/upload-intents').send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(401);
-    await request(http).get('/api/v1/system/outbox').expect(401);
+    await request(http).get('/api/v1/system/outbox').expect(404);
     await request(http).get('/api/v1/health').expect(200);
     await request(http).post('/api/v1/system/echo').set('Idempotency-Key', `public-echo-${randomUUID()}`).send({ message: 'public contract probe' }).expect(201);
     const email = `public-register-${randomUUID()}@example.test`;
