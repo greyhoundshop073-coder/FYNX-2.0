@@ -20,7 +20,7 @@ summary. The extraction commands are quoted in §6 so the Project Lead can repro
 |---|---|---|---|---|
 | `docs/FYNX_FEATURE_REGISTER.md` (baseline) | **81** | 0 | — | Inventory source |
 | `P1-001-RELEASE-SCOPE-MATRIX.md` | **81** | 0 | **0** | 62 CORE / 12 GATED / 7 LATER |
-| `P1-001-FEATURE-DISPOSITION-DETAIL-{A,B,C}` | **81** (34 + 52 + 55 with overlap) | 0 | **0** | Union = 81 |
+| `FYNX_FEATURE_REGISTER.md` + `P1-002-A..G` | **81** canonical feature IDs and behaviour specs | 0 | **0** | Union = 81 |
 | `P1-002-A…G` specifications | **81** | 0 | **0** | Union across seven domain files |
 | `P1-003-ROUTE-REGISTRY.md` | **142 of 143 routes** feature-owned | 0 route IDs | **1** (`SHR-001`) | Documented exception, not a defect |
 | `P1-004-B-SCREEN-SPECIFICATIONS.md` | 59 screens | 0 | — | Screens, not feature IDs; mapping via routes |
@@ -49,7 +49,7 @@ tests**. The following inventories are measured independently from their canonic
 
 | Coverage class | Source inventory | Count | Specification / execution state |
 |---|---|---:|---|
-| Feature test groups | 81 rows in P1-007-A §§3–11 | **81** | **52 SPECIFIED**, **29 BLOCKED**; no feature product-acceptance group is executed |
+| Feature test groups | 81 rows in P1-007-A §§3–11 | **81** | **50 SPECIFIED**, **31 BLOCKED**; no feature product-acceptance group is executed |
 | Threat test groups | P1-007-A §13 / P1-006-A | **16** | All 16 threat groups mapped to an owning feature and SEC test ID; no Phase 1 runtime execution |
 | Route acceptance tests | P1-003 §11 / P1-007-A §12.1 / P1-007-B §4.1 | **38** | **38 NOT RUN**, one-to-one RT ID coverage verified by the validator |
 | Repository/document checks | Phase 1 validator, conflict-marker scan, relative-link scan | **3 groups** | Executed only where a recorded CI run is linked; these are not product acceptance tests |
@@ -59,7 +59,7 @@ The three product coverage classes contain **135 planned assurance groups** (81 
 groups). That count is an inventory count, not an assertion count or execution total. The test blueprint specifies
 more than 430 individual product-acceptance assertions. Product assertions executed remain **zero**. The 38
 route tests are intentionally NOT RUN until their Phase 2 app/navigation runtime and automated test harness
-exist. The 29 feature groups marked BLOCKED remain blocked on the particular prerequisites or approved gates
+exist. The 31 feature groups marked BLOCKED remain blocked on the particular prerequisites or approved gates
 listed in their feature rows; they are not relabelled as passed.
 
 ### 3.1 Why product tests are not executed in Phase 1
@@ -142,10 +142,10 @@ The Phase 1 workflow runs the governance/traceability validator and renders the 
 - **Evidence:** all 59 screen previews rendered and the configured browser journey assertions passed.
 - **Earlier baseline:** [Run 48460915239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48460915239), `appjet` / `1d9f73a90b5fda09c090fd9d8ef15aa6035eb337`, SUCCESS (67 validator checks).
 
-This is document-integrity, traceability and browser-preview evidence only. It does not execute the 81 feature test groups (52 SPECIFIED, 29 BLOCKED), the 16 threat test groups or the 38 route tests (NOT RUN). These remain product/runtime acceptance activities for Phase 2, not missing Phase 1 blueprint work.
+This is document-integrity, traceability and browser-preview evidence only. It does not execute the 81 feature test groups (50 SPECIFIED, 31 BLOCKED), the 16 threat test groups or the 38 route tests (NOT RUN). These remain product/runtime acceptance activities for Phase 2, not missing Phase 1 blueprint work.
 
 ---
 
 ## 8. P1-007 completion decision
 
-**P1-007 is DONE as a Phase 1 traceability and test-blueprint deliverable.** All 81 feature rows, 16 threat groups and 38 route-acceptance test IDs are inventoried and mapped; owners, acceptance conditions, evidence rules and execution states are defined. The 38 RT tests remain NOT RUN, 29 feature test groups remain BLOCKED by their recorded implementation or decision prerequisites, and zero product/runtime assertions have been executed. Those are correctly carried into the Phase 2 implementation and verification plan; Phase 1 did not require a production runtime to be built solely to execute its own blueprint. This DONE status does not mean a product test passed or authorise Phase 2.
+**P1-007 is DONE as a Phase 1 traceability and test-blueprint deliverable.** All 81 feature rows, 16 threat groups and 38 route-acceptance test IDs are inventoried and mapped; owners, acceptance conditions, evidence rules and execution states are defined. The 38 RT tests remain NOT RUN, 31 feature test groups remain BLOCKED by their recorded implementation or decision prerequisites, and zero product/runtime assertions have been executed. Those are correctly carried into the Phase 2 implementation and verification plan; Phase 1 did not require a production runtime to be built solely to execute its own blueprint. This DONE status does not mean a product test passed or authorise Phase 2.

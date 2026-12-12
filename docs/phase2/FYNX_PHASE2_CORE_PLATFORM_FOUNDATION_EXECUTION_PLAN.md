@@ -23,6 +23,8 @@ The Phase 0 comparative mobile POC remains PARTIAL. The architecture baseline is
 
 ## 2. Phase 1 carry-forward gates
 
+The task-by-task Phase 0/Phase 1 history, accepted boundaries, residual evidence and current CI snapshots are maintained in `FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md`. Read and update that matrix alongside this execution plan; it is the cross-phase traceability companion, not a replacement for specialist evidence documents.
+
 These are accepted residuals, not closed work:
 - P1-004 visual/native: the supplied reference PDF contains 18 embedded screenshots although its cover states 27; the extracted images are not yet repository-hosted. Reconcile the source package, map each reference to canonical screens, and retain the Owner-approved pearl-white/mirror-glass layout and positioning. The browser wireframes are not pixel-perfect native proof.
 - P1-004 accessibility/device: native rendering, screen-reader acceptance and the Owner's OPPO A5 CPH2727 physical validation remain outstanding. The Owner performs physical testing; do not claim it passed.
@@ -104,3 +106,23 @@ Phase 2 is not complete until:
 ## 6. Explicit exclusions
 
 This authorization does not approve live checkout, custody/escrow, wallet funding, withdrawal, transfers, payouts, live financial integrations, production customer-fund movement, paid provisioning outside separately approved budget, or any legal/provider/store exception. DEC-020 remains controlling. No merge to main is authorized.
+
+
+## 7. Reuse-first infrastructure gate — mandatory (DEC-045)
+
+**Inventory:** `FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md`. P2-000 remains PARTIAL until safe Railway DATABASE_URL-to-Neon branch mapping, Cloudflare R2 bucket/usage/billing and active media-provider selection are verified. Do not create, delete, migrate, deploy or change provider settings while these checks remain unresolved.
+
+The Owner's clarification controls this execution plan. Existing FYNX resources are the first option: Railway for hosting, Neon-managed PostgreSQL for durable data, one suitable active object store (Cloudflare R2 or Neon Object Storage), Gemini for AI and Firebase FCM for push. Old Node/Express backend and PostgreSQL-backed jobs are reuse/adaptation candidates. Redis remains optional and requires measured need and explicit cost approval. The worker may be a separate process on existing Railway capacity. NestJS adoption must preserve suitable old modules/contracts rather than trigger an unnecessary wholesale rewrite.
+
+No new paid provider/resource may be provisioned or activated without a documented gap, reuse/adaptation alternatives, expected cost and explicit Project Owner approval. Never retrieve or commit secret values. Preserve existing production and staged configuration.
+
+### P2-000 — Existing-resource audit
+- **Status:** PARTIAL — old repository, Railway and Neon inventory recorded; safe database/provider mapping and Cloudflare-side verification remain open.
+- **Evidence:** `FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md`.
+- **Next:** resolve only the outstanding verification items using read-only/secret-safe checks. No deletion, provisioning, secret rotation, migration or deployment is authorized by this audit.
+
+### P2-001 — Repository, CI/CD and supply-chain foundation
+- **Status:** PARTIAL — application CI and native build workflows now exist; CODEOWNERS is proposed in PR #26; classic branch protection, dependency/security/SBOM scanning and artifact provenance remain open.
+- **Evidence:** `FYNX_PHASE2_REPOSITORY_CI_AUDIT.md`.
+- **Next:** verify repository protection/ownership and add supply-chain controls against the actual mobile/backend manifests. Do not add empty placeholder checks or report unrun scans as green.
+

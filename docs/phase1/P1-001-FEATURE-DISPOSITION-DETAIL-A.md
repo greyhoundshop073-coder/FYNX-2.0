@@ -1,5 +1,8 @@
 # FYNX 2.0 — P1-001 Feature Disposition Detail (A)
 
+> **SUPERSEDED — HISTORICAL SNAPSHOT ONLY.** This earlier P1-001 disposition detail was superseded by the canonical Feature Register and the complete P1-002 feature behaviour specifications (P1-002-A through P1-002-G). Do not use the feature labels or ID mappings in this file for implementation, route ownership, test ownership or release disposition. Use `docs/FYNX_FEATURE_REGISTER.md` for feature identity, `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md` for approved disposition, and P1-002-A..G for canonical behaviour. Retained for historical traceability only.
+
+
 **Task:** FYNX-P1-001 · **Phase:** 1 · **Status:** DONE
 **Scope of this file:** Identity (4), Social (7), Create (4), Messaging (6) = **21 Feature Register IDs**
 **Companion files:** `P1-001-FEATURE-DISPOSITION-DETAIL-B.md` (Marketplace, Wallet, AI, Payments — 29 IDs), `P1-001-FEATURE-DISPOSITION-DETAIL-C.md` (Platform, Safety, Admin, Business, Compliance — 29 IDs)

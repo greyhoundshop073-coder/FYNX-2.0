@@ -152,28 +152,30 @@ a data-integrity failure. It must be solved at the database layer (P1-005), not 
 
 ---
 
-## 7. Wallet and payment chain (all gated except presentation)
+## 7. Wallet and payment chain (all gated)
+
+All six Wallet feature IDs are **GATED for Release 1** under DEC-046 and DEC-020. The dependency map is
+for future design only; no Wallet screen, balance, ledger, receipt, statement, funding, transfer, withdrawal,
+bill-payment or payout capability is user-enabled in R1.
 
 ```
-WAL-001 (ledger history/receipts — read-only) ← MKT-012 ledger design, GLO-001
-WAL-004 (onboarding/balance/currency/statements — presentation) ← WAL-001
-
-──────── GATE BOUNDARY ────────
-
-WAL-002 (internal transfers) ← WAL-001, SAF-003
-WAL-003 (external funding/payouts) ← WAL-002, PAY-001
-WAL-005 (deposits/withdrawals/bills/limits/fees) ← PAY-001, PAY-002
-WAL-006 (payment status/reversals/fraud/disputes) ← PAY-002
+WAL-001 (Wallet home, ledger history and receipts) ← ID-003, BIZ-002, GLO-001, CMP-002/003
+WAL-004 (onboarding, balance, currency, transaction detail, receipts and statements) ← WAL-001, CMP-002/003/009
+WAL-002 (internal transfers, limits and risk controls) ← WAL-001, WAL-004, SAF-003
+WAL-003 (external funding/payouts, disputes and reconciliation) ← PAY-001, PAY-002, CMP-003, CMP-005
+WAL-005 (deposits, withdrawals, transfers, bills, limits and fees) ← WAL-002, WAL-003, PAY-001/002, CMP-005
+WAL-006 (payment status, reversals, fraud, disputes and support) ← WAL-003, WAL-005, PAY-002, SAF-001/003
 PAY-001 (provider abstraction) ← CMP-005
 PAY-002 (refunds/chargebacks/reconciliation) ← PAY-001
 ```
 
-**Rule D8:** `WAL-001`/`WAL-004` are CORE because the ledger and its presentation are
-safe and useful without custody. They are also the reason the gated wallet is not a
-from-scratch build when the gate opens — the accounting surface already exists.
+**Rule D8:** WAL-001 through WAL-006 are GATED. No Wallet screen, balance, ledger, receipt,
+statement or money-movement action may be presented as live until the specific legal, provider,
+ledger-integrity and Project Owner go-live gates are satisfied. Marketplace order receipts are
+separate commerce records and never create Wallet ledger entries.
 
-**Rule D9:** `CMP-005` precedes `PAY-001`, not the reverse. Compliance evidence is the
-gate condition; the provider integration is downstream of it.
+**Rule D9:** CMP-005 precedes PAY-001, not the reverse. Compliance evidence is the gate condition;
+the provider integration is downstream of it.
 
 ---
 
@@ -272,11 +274,11 @@ Phase 2 planning, not calendar estimates.
 | **S7 — Marketplace read** | MKT-010, MKT-001, MKT-002, MKT-003, MKT-005 | Canonical product consistent across all surfaces |
 | **S8 — Seller operations** | BIZ-001, MKT-004, BIZ-002, MKT-009, MKT-015, ADM-002 | Verification queue, listing mgmt, stock concurrency proven |
 | **S9 — Trade without money** | MKT-006, MKT-014 | Product-context chat + handover evidence end to end |
-| **S10 — Wallet presentation** | WAL-001, WAL-004 | Read-only ledger, honest empty state |
+| **S10 — Wallet gate-ready (not opened)** | WAL-001..006 | Design and disabled state only; no active wallet UI or ledger |
 | **S11 — AI** | CMP-006, AI-001, AI-002, AI-005 (core) | Governed AI with consent, registry and history deletion |
 | **S12 — Trust operations** | SAF-002, CMP-003, CMP-004, ADM-003, CMP-008 | Cases, appeals, takedowns, approvals |
 | **S13 — Hardening** | REL-001, OBS-002, CMP-007, CMP-009, CMP-010, GLO-002 | Resilience, a11y, vendor inventory, licensing, localization |
-| **S14 — Gate-ready (not opened)** | Design-only: MKT-007/008/012/013/016, WAL-002/003/005/006, PAY-001/002, CMP-005 | Specs and models complete; flags disabled; disabled state tested |
+| **S14 — Gate-ready (not opened)** | Design-only: MKT-007/008/012/013/016, PAY-001/002, CMP-005 | Specs and models complete; flags disabled; disabled state tested |
 
 **Rule D14:** S14 is a **specification** milestone. It produces designs, schemas and
 disabled-state tests. It does not enable anything.

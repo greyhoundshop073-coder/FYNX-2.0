@@ -102,8 +102,8 @@ and are not restated per screen. All interactive targets are 48dp minimum; all t
 
 | Screen | Role / authorization | Primary actions | Data source | Accessibility obligations | Back behaviour |
 |---|---|---|---|---|---|
-| S-49 Wallet `WAL-HOME` **read-only in R1** | Authenticated | View balance, ledger, receipts; open activity | `GET /v1/wallet` (read-only, ledger-only) | Amounts read with currency and sign | Back to Me |
-| S-50 Wallet activity `WAL-ACTIVITY` | Authenticated | Filter, open receipt | `GET /v1/wallet/ledger` | Ledger exposed with table semantics | Back to Wallet |
+| S-49 Wallet `WAL-HOME` **GATED — hidden in R1** | None in R1 | None — no Wallet entry or screen | No Wallet API call; server capability false | No Wallet surface; generic unavailable response for direct links | Return to previous valid route |
+| S-50 Wallet activity `WAL-ACTIVITY` **GATED — hidden in R1** | None in R1 | None — no ledger, receipt or history | No Wallet API call; server capability false | No Wallet surface; generic unavailable response for direct links | Return to previous valid route |
 | S-48 AI Assistant `AI-ASSISTANT` | Authenticated | Ask, confirm a proposed action, clear, report output | `POST /v1/ai/chat` (server-authoritative) | Streaming output announced politely; visible stop control | Returns to origin; no action executes without explicit confirmation |
 | S-53 Report flow `SAF-REPORT` | Authenticated | Choose reason, add detail, submit, optionally block | `POST /v1/reports` | Reason as `radiogroup`; confirmation announced | Returns to origin and shows the report reference |
 | S-54 Moderation queue `ADM-MODERATION` | Moderator | Review, decide, escalate, add a note | `GET /v1/admin/moderation` | Decision requires confirmation; severity not colour-only | Back to admin home; every action is audited |

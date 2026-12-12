@@ -71,7 +71,7 @@ defective regardless of what else it says.
 | **U-4** | **Primary and secondary actions** — at most one primary action per screen, always visually dominant (filled `graphite-900` or `jade-600` per §3). Destructive actions are never primary and always require confirmation. |
 | **U-5** | **Loading** — a skeleton matching the final layout after 200 ms; never a bare spinner for list content. |
 | **U-6** | **Empty / error / offline** — each state has its own copy, its own recovery action and its own accessibility announcement. An error state must offer retry; an offline state must state what is queued locally. |
-| **U-7** | **Disabled (gated) state** — any action belonging to a GATED capability renders disabled with a reason, never hidden and never silently failing. This is the DEC-020 requirement expressed at screen level. |
+| **U-7** | **Disabled (gated) state** — GATED routes normally resolve to an explanatory state with a reason. Wallet routes ME-009..014 are the DEC-046 exception: all R1 entry points and Wallet-specific screens are hidden; direct links return a generic unavailable response. No Wallet placeholder, balance or ledger is rendered. |
 | **U-8** | **Back behaviour** — system Back, predictive Back and the header Back control all resolve to the same parent route named in `P1-003` §7. A sheet dismisses before the screen pops. |
 | **U-9** | **Accessibility** — every interactive element has an accessible name; focus order follows visual order; touch targets ≥ 44×44 logical px; text scales to 200 % without clipping or overlap; state changes are announced; motion respects reduced-motion. |
 | **U-10** | **Localisation** — no text baked into images; layouts tolerate +40 % string expansion for Hausa/Igbo/Yoruba; numerals and currency follow the locale rules in `P1-001-MARKET-AND-CURRENCY-DECISION.md`. |
@@ -193,9 +193,9 @@ different parent is named in `P1-003`.
 | 45 | Appearance | `ME-SETTINGS-APPEARANCE` | stack **R2 (OD-39)** | Settings | Settings |
 | 46 | Language | `ME-LANGUAGE` | stack | Settings | Settings |
 | 47 | Notifications centre | `NTF-CENTRE` | stack | Home bell, push | originating tab |
-| 48 | Wallet | `WAL-HOME` | stack **read-only R1** | Me hub | Me hub |
-| 49 | Wallet activity | `WAL-ACTIVITY` | stack | Wallet | Wallet |
-| 50 | AI Assistant | `AI-ASSISTANT` | stack | Home AI card, Discover | originating screen |
+| 48 | AI Assistant | `AI-ASSISTANT` | stack | Home AI card, Discover | originating screen |
+| 49 | Wallet | `WAL-HOME` | stack **GATED — hidden in R1** | No R1 entry | Generic unavailable response |
+| 50 | Wallet activity | `WAL-ACTIVITY` | stack **GATED — hidden in R1** | No R1 entry | Generic unavailable response |
 | 51 | Business profile | `BUS-PROFILE` | stack | profile link, product | originating screen |
 | 52 | Identity and role switch | `ME-IDENTITIES` | stack | Me hub, business profile | Me hub |
 | 53 | Report flow | `SAF-REPORT` | modal | any content overflow | dismiss → originating screen |
@@ -220,10 +220,11 @@ different parent is named in `P1-003`.
 | AI represented | `AI-ASSISTANT` + contextual entries | Yes |
 | Messages complete | `MSG-LIST`, `MSG-THREAD`, `MSG-REQUESTS`, `MSG-NEW` | Yes |
 | Create Studio | `CRT-COMPOSE`, `CRT-PUBLISH`, `CRT-DRAFTS` | Yes |
-| Gated commerce not presented as purchasable | `MKT-CART`, `MKT-CHECKOUT`, `MKT-ORDER`, `MKT-SELLER-ORDERS` marked GATED; `WAL-HOME` read-only | Yes — U-7 applies |
+| Gated commerce and finance not presented as live | `MKT-CART`, `MKT-CHECKOUT`, `MKT-ORDER`, `MKT-SELLER-ORDERS`, `WAL-HOME`, `WAL-ACTIVITY` marked GATED; Wallet screens hidden in R1 | Yes — U-7 and DEC-046 apply |
 
-The gated screens are specified **with their disabled state as the default**. No screen displays an enabled
-purchase action while DEC-020 gating stands.
+The gated screens are specified with their server-enforced gate behaviour. Wallet is stricter: no Wallet screen,
+zero-balance placeholder or active entry point is shown in R1. No screen displays an enabled purchase or
+financial action while DEC-020/DEC-046 gating stands.
 
 ---
 
