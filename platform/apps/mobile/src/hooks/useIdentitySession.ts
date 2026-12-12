@@ -155,6 +155,7 @@ export function useIdentitySession(options: UseIdentitySessionOptions = {}): Ide
       if (token !== null) {
         try {
           serverRevoked = await logoutIdentity(token, apiOptions);
+          serverSessionAlreadyInvalid = !serverRevoked;
         } catch (error) {
           if (error instanceof IdentityApiError && error.status === 401) {
             serverSessionAlreadyInvalid = true;
