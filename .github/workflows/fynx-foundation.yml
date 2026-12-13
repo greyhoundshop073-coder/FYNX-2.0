@@ -55,6 +55,7 @@ jobs:
           git fetch --no-tags origin "$BASE_SHA" "$HEAD_SHA"
           git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/fynx-changed-paths.txt"
           python3 scripts/ci/test_classify_changed_paths.py
+          python3 scripts/ci/test_build_visual_preview_gallery.py
           python3 scripts/ci/classify_changed_paths.py "$RUNNER_TEMP/fynx-changed-paths.txt"
 
   foundation-integrity:
