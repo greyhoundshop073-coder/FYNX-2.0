@@ -45,6 +45,8 @@ def classify(paths: list[str]) -> dict[str, bool]:
         "governance": governance,
         "preview": preview,
         "platform": platform,
+        "mobile": ci_control or mobile,
+        "backend": ci_control or backend,
         "expo": ci_control or mobile,
         "android": ci_control or mobile,
         "emulator": ci_control or mobile,
