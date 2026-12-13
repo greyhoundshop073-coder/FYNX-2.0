@@ -154,7 +154,7 @@ describe('screen content', () => {
   it('states why an unconnected surface is empty', () => {
     expect(renderTab('messages')).toContain('No conversations yet');
     expect(renderTab('create')).toContain('Create Studio is not connected yet');
-    expect(renderTab('discover')).toContain('Nothing to discover yet');
+    expect(renderTab('discover')).toContain('Topics are not available yet');
   });
 
   it('does not fabricate users, counts, prices or messages', () => {
