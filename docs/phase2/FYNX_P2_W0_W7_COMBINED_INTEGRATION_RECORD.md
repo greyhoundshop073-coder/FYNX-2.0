@@ -39,3 +39,14 @@ The candidate workflow keeps secret-history scanning and dependency/SBOM/licence
 No new spending, paid infrastructure, legacy production changes, real customer data, payment-provider activation, wallet/escrow activity or production deployment was performed.
 
 **Acceptance rule:** P2 remains PARTIAL/BLOCKED until the combined branch passes its own CI and all mandatory integration, provider, recovery, legal, device and repository-governance gates are evidenced. P3 must not be represented as active before formal P2 acceptance.
+
+
+## Project Lead consolidated W0–W7 execution update — 2026-12-13
+
+- One combined draft integration PR is maintained: [PR #69](https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/69), branch `project-lead/p2-w0-w7-combined-delivery`, base `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`. It consolidates the W0–W7 P2 workload; no wave is being delivered as a separate PR.
+- Latest source head before this evidence update: `aaae33900b8806a534b0a7a133a5050eeae7c7c2`. PR remains draft and unmerged. The combined branch is not a production deployment.
+- Commit `caa73615d55bc05e3a9400a4e325bfbf05296689` corrected false native bundle smoke markers and removed duplicate feature-branch push triggers / accidental active-run cancellation. Exact-head workflow `49117528262` completed 10/10 jobs.
+- Commit `46824dff51013f254c3ea6633df25406ea999521` improved the Home shell and Assistant entry. Workflow `49119957358` validated backend/mobile tests (19 backend suites / 135 tests; 12 mobile files / 117 passed, 1 skipped) and the other completed checks, but its preview job failed the new Marketplace-heading visibility assertion. The root cause was the shared section gap; it was corrected in `aaae33900b8806a534b0a7a133a5050eeae7c7c2`. A fresh exact-head workflow was queued; this failed older run is not accepted as current-head evidence.
+- P2 remains PARTIAL. Outstanding acceptance gates include: exact original Home/Discover reference assets and pixel comparison; physical OPPO A5/accessibility checks; GitHub branch protection and required-review configuration; Owner/legal disposition of 15 review-required licence entries; an approved isolated FYNX 2.0 deployment/database and recovery target; verified single media provider plus real malware scanner and deletion/retry E2E; verified Firebase/FCM/APNs lifecycle; external identity recovery/MFA/step-up provider acceptance; durable alert delivery and live backup/restore/incident drill; and production trusted-proxy/CORS plus privacy retention/export/deletion acceptance.
+- These are explicit external/provider/admin/device gates, not green CI jobs. No production resource, payment capability, customer data, live provider, paid infrastructure or secret was activated or modified.
+- P3 is NOT READY until the P2 exit gates above are evidenced and formally accepted.

@@ -284,3 +284,14 @@ Reference material checked 2026-12-13:
 - FCM project/app and server-credential ownership verification.
 
 No Cloudflare, Railway, Neon, Firebase, PostgreSQL, repository secret or production customer resource was changed. No new service or paid resource was provisioned.
+
+
+## 2026-12-13 Project Lead read-only revalidation
+
+- Railway Production and Testing services still point to the legacy `greyhoundshop073-coder/FYNX` repository, not FYNX 2.0. The legacy Testing service still has staged changes and a failed deployment. The separate connected testing project has no services. No Railway service, deployment, variable or environment was changed.
+- Neon project `patient-lab-43403708` remains PostgreSQL 18. The branch `fynx-dev-backend-20261122` is a descendant of `live-recovery-20261101`, which is itself descended from `fynx-testing` and the default `production` branch. Treat it as production-derived, not as a clean isolated restore/test target. No database rows, connection strings, object keys or object bytes were read.
+- Private `fynx-media` buckets exist on four Neon branches. Their presence does not prove provider ownership, billing approval, scanner integration, object deletion semantics or a safe test-data boundary.
+- No connected Cloudflare or Firebase administration source is available to verify R2 ownership/billing/policy or Firebase project ownership, FCM/APNs credentials and device-token configuration. Those remain UNVERIFIED, not passed.
+- GitHub branch metadata reports `protected=false` for both `main` and `appjet`; the accessible repository rulesets list is empty. Direct branch-protection reads return 403. Required reviews/checks, force-push restrictions and admin security controls are therefore not configured or not verifiable through the connected access.
+- The latest dependency audit still has 15 review-required lockfile entries: two `caniuse-lite` entries under CC-BY-4.0 and thirteen `lightningcss`/platform-package entries under MPL-2.0. No blocked licence was reported; Owner/legal disposition is still required before declaring the licence gate closed.
+- No live resource was provisioned, mutated, deployed, restored or deleted. No new spend was incurred.
