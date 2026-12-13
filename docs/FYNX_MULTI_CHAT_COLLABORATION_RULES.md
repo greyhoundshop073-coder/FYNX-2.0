@@ -189,3 +189,10 @@ Every chat, agent and contributor must follow this GitHub protocol for every imp
 10. **Close the loop:** update the task/coordination record with branch, PR, exact SHA, tests, CI run, job outcomes, screenshots/artifacts, unresolved defects and next owner. Do not merge, close a phase or declare acceptance unless the assigned authority has explicitly approved it.
 
 The workflow's required validation-summary job is the authoritative aggregate for the checks selected by the path classifier. Individual green jobs do not override a failed summary, and skipped checks must remain visible as skipped rather than being presented as passed.
+
+
+## 14. Visual evidence on pull requests
+
+For pull requests that change mobile screens, navigation, design tokens or user journeys, the preview-rendering workflow must produce screenshot evidence for the exact validated run. When the pull request originates from this repository, the CI publisher places an inline screen gallery in the pull-request conversation and refreshes it after each successful preview run. Contributors must inspect the rendered screens at phone-sized widths as well as desktop widths, and record visual defects in the PR handoff.
+
+The inline gallery is visual evidence, not a live emulator and not a substitute for functional testing. Backend-only or documentation-only changes may omit it only when the path classifier correctly marks screen preview rendering as not required. Fork pull requests retain their normal workflow artifacts because write-capable credentials are not exposed to fork code. Every report must distinguish the tested workflow SHA from the pull-request source/head SHA where GitHub tests a synthetic merge commit.
