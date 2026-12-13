@@ -639,7 +639,34 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/fynx-native-dependency-locking.init.gradle" <<'GRADLE'
+          def fynxSecurityDependencyVersions = [
+            "org.jdom:jdom2": "2.0.6.1",
+            "com.google.code.gson:gson": "2.11.0",
+            "org.bitbucket.b_c:jose4j": "0.9.6",
+            "org.bouncycastle:bcprov-jdk18on": "1.85",
+            "org.bouncycastle:bcpkix-jdk18on": "1.85",
+            "org.bouncycastle:bcutil-jdk18on": "1.85",
+            "com.google.guava:guava": "33.7.2-jre",
+            "com.google.guava:failureaccess": "1.0.3"
+          ]
+
+          def configureFynxSecurityConstraints = { configurationContainer ->
+            configurationContainer.configureEach { configuration ->
+              configuration.resolutionStrategy.eachDependency { details ->
+                def coordinate = "${details.requested.group}:${details.requested.name}"
+                def secureVersion = fynxSecurityDependencyVersions[coordinate]
+                if (secureVersion != null && details.requested.version != secureVersion) {
+                  details.useVersion(secureVersion)
+                  details.because("FYNX P2 native build dependency security remediation")
+                }
+              }
+            }
+          }
+
           gradle.beforeProject { project ->
+            // Cover app dependencies and Gradle/plugin buildscript classpaths.
+            configureFynxSecurityConstraints(project.configurations)
+            configureFynxSecurityConstraints(project.buildscript.configurations)
             project.dependencyLocking {
               lockAllConfigurations()
             }
