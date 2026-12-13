@@ -980,7 +980,7 @@ jobs:
           PREVIEW_DIR: ${{ runner.temp }}/fynx-visual-gallery
           IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/fynx-visual-previews/pr-${{ github.event.pull_request.number }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMIT_SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           OUTPUT_FILE: ${{ runner.temp }}/fynx-visual-gallery-comment.md
         run: python3 scripts/ci/build_visual_preview_gallery.py
@@ -1042,6 +1042,7 @@ jobs:
       - android-emulator-smoke
       - ios-simulator-build
       - mobile-backend-roundtrip
+      - visual-preview-gallery
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1066,6 +1067,8 @@ jobs:
           IOS_RESULT: ${{ needs.ios-simulator-build.result }}
           ROUNDTRIP_EXPECTED: ${{ needs.detect-changes.outputs.roundtrip }}
           ROUNDTRIP_RESULT: ${{ needs.mobile-backend-roundtrip.result }}
+          VISUAL_GALLERY_EXPECTED: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.detect-changes.outputs.preview == 'true' }}
+          VISUAL_GALLERY_RESULT: ${{ needs.visual-preview-gallery.result }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1092,6 +1095,7 @@ jobs:
           check "emulator" "$EMULATOR_EXPECTED" "$EMULATOR_RESULT"
           check "ios" "$IOS_EXPECTED" "$IOS_RESULT"
           check "roundtrip" "$ROUNDTRIP_EXPECTED" "$ROUNDTRIP_RESULT"
+          check "visual gallery publisher" "$VISUAL_GALLERY_EXPECTED" "$VISUAL_GALLERY_RESULT"
           [ "$fail" -eq 0 ] || exit 1
           echo "All changed-area validations passed; all other skipped jobs were not required by the path classifier."
 
