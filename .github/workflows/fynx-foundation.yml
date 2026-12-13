@@ -6,37 +6,62 @@ run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name
 on:
   push:
     branches: [main, appjet]
-    paths:
-      - "README.md"
-      - "docs/**"
-      - ".github/workflows/fynx-foundation.yml"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - "AGENTS.md"
-      - "FYNX_READ_FIRST.md"
-      - "scripts/**"
-      - "platform/**"
   pull_request:
-    paths:
-      - "README.md"
-      - "docs/**"
-      - ".github/workflows/fynx-foundation.yml"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - "AGENTS.md"
-      - "FYNX_READ_FIRST.md"
-      - "scripts/**"
-      - "platform/**"
+    branches: [main, appjet]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: fynx-foundation-${{ github.ref }}
-  # Supersede stale PR validation when a newer commit arrives; preserve manual runs.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
+  detect-changes:
+    name: Detect affected validation areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-detect-changes
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+    outputs:
+      governance: ${{ steps.classify.outputs.governance }}
+      preview: ${{ steps.classify.outputs.preview }}
+      platform: ${{ steps.classify.outputs.platform }}
+      mobile: ${{ steps.classify.outputs.mobile }}
+      backend: ${{ steps.classify.outputs.backend }}
+      expo: ${{ steps.classify.outputs.expo }}
+      android: ${{ steps.classify.outputs.android }}
+      emulator: ${{ steps.classify.outputs.emulator }}
+      ios: ${{ steps.classify.outputs.ios }}
+      roundtrip: ${{ steps.classify.outputs.roundtrip }}
+      supply_chain: ${{ steps.classify.outputs.supply_chain }}
+    steps:
+      - name: Check out complete history for an exact diff
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Classify changed paths
+        id: classify
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "${BASE_SHA:-}" ] || [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            for key in governance preview platform mobile backend expo android emulator ios roundtrip supply_chain; do
+              echo "$key=true" >> "$GITHUB_OUTPUT"
+            done
+            exit 0
+          fi
+          git fetch --no-tags origin "$BASE_SHA" "$HEAD_SHA"
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/fynx-changed-paths.txt"
+          python3 scripts/ci/test_classify_changed_paths.py
+          python3 scripts/ci/classify_changed_paths.py "$RUNNER_TEMP/fynx-changed-paths.txt"
+
   secret-scan:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-secret-scan
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Scan repository history for exposed secrets
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -85,6 +110,11 @@ jobs:
           NODE
 
   supply-chain:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.supply_chain == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-supply-chain
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Audit dependencies and generate CycloneDX SBOMs
     permissions:
       contents: read
@@ -156,6 +186,11 @@ jobs:
           retention-days: 30
 
   foundation-integrity:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.governance == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-foundation-integrity
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Validate product and phase governance
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -281,6 +316,11 @@ jobs:
         run: python3 scripts/phase1_validate.py -v
 
   preview-rendering:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.preview == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-preview-rendering
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Render all 59 P1-004 screen previews
     # Pin the screenshot runner to Ubuntu 24.04. On Ubuntu 26.04, Playwright's
     # --with-deps attempted to refresh a Microsoft apt source returning HTTP 403,
@@ -330,6 +370,11 @@ jobs:
           retention-days: 30
 
   platform-foundation:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.platform == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-platform-foundation
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Validate P2-002 client shell and P2-003 backend foundation
     # Node 22 is the floor for React Native 0.88 (`engines`) and satisfies the
     # backend's >=20 requirement, so one runtime covers both packages.
@@ -387,6 +432,11 @@ jobs:
           npm run preview:build
 
   expo-native-config:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.expo == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-expo-native-config
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 2: the Expo configuration must resolve and the native project
     # must actually generate. This is a JS-only gate (no SDK install, no EAS),
     # so it stays cheap, and the compile itself runs in android-native-build.
@@ -436,6 +486,11 @@ jobs:
           echo "Native Android project generated from the Expo Router tree."
 
   android-native-build:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.android == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-native-build
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 2 plus the P2-002 build-delivery correction: a reproducible,
     # standalone Android compile with a real native toolchain. Uses the Android
     # SDK and JDK preinstalled on the runner, so no paid EAS provisioning and no
@@ -676,6 +731,11 @@ jobs:
           retention-days: 14
 
   android-emulator-smoke:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.emulator == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-emulator-smoke
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 2, second half: the shipped APK must actually install and
     # launch on Android. The published artifact targets arm64-v8a/armeabi-v7a for
     # real hardware, so this job compiles its own x86_64 release APK (identical
@@ -968,6 +1028,11 @@ jobs:
           retention-days: 14
 
   ios-simulator-build:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.ios == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-ios-simulator-build
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 1: a reproducible iOS build and launch check on a macOS runner.
     # A simulator build needs no signing identity, no provisioning profile, no
     # EAS account and no production credential, so this runs entirely on the
@@ -1176,6 +1241,11 @@ jobs:
           retention-days: 14
 
   mobile-backend-roundtrip:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.roundtrip == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-mobile-backend-roundtrip
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 5: the mobile client itself, with the real `fetch`, must reach a
     # running API and a running PostgreSQL. Unit tests with a scripted fetch cannot
     # prove that, so this job starts the real stack and runs the live test file.
@@ -1241,3 +1311,78 @@ jobs:
       - name: Show API log when the round trip fails
         if: failure()
         run: cat "$RUNNER_TEMP/fynx-api.log"
+
+  validation-summary:
+    name: Summarize required validation results
+    if: always()
+    needs:
+      - detect-changes
+      - secret-scan
+      - supply-chain
+      - foundation-integrity
+      - preview-rendering
+      - platform-foundation
+      - expo-native-config
+      - android-native-build
+      - android-emulator-smoke
+      - ios-simulator-build
+      - mobile-backend-roundtrip
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on failed, cancelled or unexpectedly skipped required jobs
+        env:
+          DETECT_RESULT: ${{ needs.detect-changes.result }}
+          SECRET_SCAN_RESULT: ${{ needs.secret-scan.result }}
+          SUPPLY_CHAIN_EXPECTED: ${{ needs.detect-changes.outputs.supply_chain }}
+          SUPPLY_CHAIN_RESULT: ${{ needs.supply-chain.result }}
+          GOVERNANCE_EXPECTED: ${{ needs.detect-changes.outputs.governance }}
+          GOVERNANCE_RESULT: ${{ needs.foundation-integrity.result }}
+          PREVIEW_EXPECTED: ${{ needs.detect-changes.outputs.preview }}
+          PREVIEW_RESULT: ${{ needs.preview-rendering.result }}
+          PLATFORM_EXPECTED: ${{ needs.detect-changes.outputs.platform }}
+          PLATFORM_RESULT: ${{ needs.platform-foundation.result }}
+          EXPO_EXPECTED: ${{ needs.detect-changes.outputs.expo }}
+          EXPO_RESULT: ${{ needs.expo-native-config.result }}
+          ANDROID_EXPECTED: ${{ needs.detect-changes.outputs.android }}
+          ANDROID_RESULT: ${{ needs.android-native-build.result }}
+          EMULATOR_EXPECTED: ${{ needs.detect-changes.outputs.emulator }}
+          EMULATOR_RESULT: ${{ needs.android-emulator-smoke.result }}
+          IOS_EXPECTED: ${{ needs.detect-changes.outputs.ios }}
+          IOS_RESULT: ${{ needs.ios-simulator-build.result }}
+          ROUNDTRIP_EXPECTED: ${{ needs.detect-changes.outputs.roundtrip }}
+          ROUNDTRIP_RESULT: ${{ needs.mobile-backend-roundtrip.result }}
+        run: |
+          set -euo pipefail
+          fail=0
+          check() {
+            name="$1"; expected="$2"; actual="$3"
+            case "$actual" in
+              failure|cancelled)
+                echo "::error::$name finished with $actual"; fail=1 ;;
+              success)
+                if [ "$expected" != "true" ]; then
+                  echo "::error::$name ran although the path classifier marked it unnecessary"; fail=1
+                else echo "PASS $name"; fi ;;
+              skipped)
+                if [ "$expected" = "true" ]; then
+                  echo "::error::$name was required but skipped"; fail=1
+                else echo "SKIP $name (not affected by this change)"; fi ;;
+              *) echo "::error::$name has unexpected result: $actual"; fail=1 ;;
+            esac
+          }
+          check "change detection" "true" "$DETECT_RESULT"
+          check "repository-history secret scan" "true" "$SECRET_SCAN_RESULT"
+          check "dependency/SBOM and licence audit" "$SUPPLY_CHAIN_EXPECTED" "$SUPPLY_CHAIN_RESULT"
+          check "product/phase governance" "$GOVERNANCE_EXPECTED" "$GOVERNANCE_RESULT"
+          check "59-screen rendering" "$PREVIEW_EXPECTED" "$PREVIEW_RESULT"
+          check "mobile/backend foundation" "$PLATFORM_EXPECTED" "$PLATFORM_RESULT"
+          check "Expo native configuration" "$EXPO_EXPECTED" "$EXPO_RESULT"
+          check "standalone Android APK" "$ANDROID_EXPECTED" "$ANDROID_RESULT"
+          check "Android emulator install/launch" "$EMULATOR_EXPECTED" "$EMULATOR_RESULT"
+          check "iOS simulator build/launch" "$IOS_EXPECTED" "$IOS_RESULT"
+          check "live mobile/backend round trip" "$ROUNDTRIP_EXPECTED" "$ROUNDTRIP_RESULT"
+          if [ "$fail" -ne 0 ]; then
+            echo "The required FYNX validation set did not pass." >&2; exit 1
+          fi
+          echo "All required FYNX validation jobs passed or were correctly skipped."
