@@ -5,7 +5,7 @@ run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name
 
 on:
   push:
-    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle, project-lead/p2-008-api-security-defaults, project-lead/p2-w0-w7-combined-delivery]
+    branches: [main, appjet]
     paths:
       - "README.md"
       - "docs/**"
@@ -32,7 +32,7 @@ permissions:
 
 concurrency:
   group: fynx-foundation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   secret-scan:
@@ -625,7 +625,7 @@ jobs:
             if unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/index.android.bundle" 2>/dev/null; then
               ls -l "$RUNNER_TEMP/index.android.bundle"
               # 4. That bundle must be the FYNX shell and not a placeholder.
-              for marker in "Connect. Discover. Trade." "Seller Centre" "Discover"; do
+              for marker in "FYNX AI Assistant" "Seller Centre" "Discover"; do
                 grep -aq "$marker" "$RUNNER_TEMP/index.android.bundle" && good "bundle contains: $marker" \
                   || bad "bundle does not contain: $marker"
               done
@@ -1058,7 +1058,7 @@ jobs:
           # Metro running before it could start.
           if [ -f "$app/main.jsbundle" ]; then
             good "main.jsbundle is embedded in the .app"
-            for marker in "Connect. Discover. Trade." "Seller Centre"; do
+            for marker in "FYNX AI Assistant" "Seller Centre"; do
               grep -aq "$marker" "$app/main.jsbundle" && good "bundle contains: $marker" \
                 || bad "bundle does not contain: $marker"
             done
