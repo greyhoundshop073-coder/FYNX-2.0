@@ -68,3 +68,10 @@
 - Runtime/device evidence:
 - Known gaps / blockers:
 - Related decision IDs:
+
+
+## Visual preview evidence
+- [ ] For screen/navigation/design changes, the inline FYNX Visual Preview gallery is present in the pull-request conversation.
+- [ ] Gallery screenshots correspond to the exact validated workflow run/SHA.
+- [ ] Screens have been inspected at phone-sized and desktop widths; visual defects are listed.
+- [ ] For changes that do not affect screens, the reason visual preview is not applicable is recorded.
