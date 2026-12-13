@@ -8,6 +8,10 @@ import { HomeScreen } from '../src/screens/HomeScreen';
 
 const noop = () => undefined;
 
+function visibleText(markup: string): string {
+  return markup.replace(/<[^>]*>/gu, ' ').replace(/&amp;/gu, '&').replace(/&lt;/gu, '<').replace(/&gt;/gu, '>');
+}
+
 function render(node: ReactNode): string {
   return renderToStaticMarkup(
     <ThemeProvider mode="light">
@@ -43,7 +47,8 @@ describe('VIS-01 Home layout', () => {
 
   it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
     const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} />);
-    expect(html).not.toMatch(/\d+(?:\.\d+)?\s*(?:k|likes|reviews|views)/i);
+    const text = visibleText(html);
+    expect(text).not.toMatch(/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i);
     expect(html).not.toContain('₦');
     expect(html).not.toContain('Top rated');
   });

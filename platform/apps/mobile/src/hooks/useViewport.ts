@@ -13,9 +13,12 @@ export interface Viewport {
  * contract, not an accident of the device that happened to be tested.
  */
 export function useViewport(): Viewport {
-  const { width } = useWindowDimensions();
+  const measuredWidth = useWindowDimensions().width;
+  // React Native Web can report 0 during server rendering before hydration.
+  // Use a standard phone viewport fallback rather than emitting negative widths.
+  const width = Number.isFinite(measuredWidth) && measuredWidth > 0 ? measuredWidth : 390;
   const size = viewportClass(width);
   const gutter = breakpoints.gutter[size];
-  const contentWidth = Math.min(width - gutter * 2, breakpoints.contentMaxWidth);
+  const contentWidth = Math.max(0, Math.min(width - gutter * 2, breakpoints.contentMaxWidth));
   return { width, size, gutter, contentWidth };
 }
