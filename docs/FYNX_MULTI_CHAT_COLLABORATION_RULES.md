@@ -171,3 +171,21 @@ If a later phase reveals a missed requirement belonging to an earlier phase, cre
 The cross-phase foundation workflow must be labelled `FYNX GOVERNANCE — ALL PHASES`. Phase-specific GitHub Actions workflows must include their phase number in the visible run name. Dashboard records must include phase, task IDs, exact branch/commit, evidence and status. The Dashboard owner controls the shared manifest; other workstreams send verified updates rather than overwriting other entries.
 
 DEC-029 and the Phase 0–12 roadmap are approved. All current work remains Phase 0 under DEC-025 until its exit gate is satisfied and the Project Owner explicitly approves Phase 1. Roadmap approval does not authorize production implementation.
+
+
+## GitHub execution and CI rules — mandatory for every chat
+
+Every chat, agent and contributor must follow this GitHub protocol for every implementation or repository-changing assignment:
+
+1. **Read first:** fetch the current repository governance documents, the assigned task and its dependencies before editing. Do not rely on an old chat summary as the current repository state.
+2. **Own a branch:** work on a dedicated task/workstream branch created from the explicitly agreed base. Never commit implementation work directly to `main` or the shared integration branch. Do not switch another workstream's branch or overwrite its files.
+3. **Declare ownership:** record task ID, accountable owner, base SHA, branch, owned paths/modules and dependencies in the PR. If a required file is owned by another workstream, request coordination rather than editing it.
+4. **Use a draft PR:** open or update one coherent PR for the task. Keep it draft until its implementation, tests, documentation and required CI checks are verified. State the exact head SHA being submitted.
+5. **Verify the exact SHA:** run the relevant local checks and inspect GitHub Actions for the PR head. Report the run URL and each required job's actual conclusion. A result from an earlier SHA is not evidence for the current SHA.
+6. **Treat outcomes honestly:** `success` is pass; `failure` is fail; `cancelled` is not a pass; `skipped` is acceptable only when the workflow's documented path/dependency rule makes it not applicable; `pending` or `in_progress` is not complete. Never describe a red, cancelled or unverified check as green.
+7. **Fix owned failures at root cause:** inspect the failed job and its logs, identify the failing step and root cause, fix only within the assigned ownership boundary, add or update regression coverage, push the correction and verify the new exact SHA. Do not repeatedly rerun a deterministic failure without a code/configuration correction.
+8. **Isolate other workstreams' failures:** if a red check belongs to another task owner, do not patch their implementation. Post a precise handoff on the owning PR with the failing job, run URL, error excerpt, expected correction and evidence required. Continue only independent work.
+9. **Do not create cancellation churn:** CI concurrency must be scoped to the smallest independent job/work area, not the entire workflow. A new commit may replace only equivalent obsolete work. Protected/manual acceptance runs must not be cancelled by routine pushes. A cancelled job is always reported as cancelled.
+10. **Close the loop:** update the task/coordination record with branch, PR, exact SHA, tests, CI run, job outcomes, screenshots/artifacts, unresolved defects and next owner. Do not merge, close a phase or declare acceptance unless the assigned authority has explicitly approved it.
+
+The workflow's required validation-summary job is the authoritative aggregate for the checks selected by the path classifier. Individual green jobs do not override a failed summary, and skipped checks must remain visible as skipped rather than being presented as passed.
