@@ -59,12 +59,13 @@ function assertSectionOrder(text, sections, screenName) {
     assertSectionOrder(homeText, [
       'Stories',
       'FYNX AI Assistant',
-      'Explore',
       'Featured Local Businesses',
       'From the FYNX community',
       'Marketplace · Handpicked for You',
     ], 'Home');
     assert.ok(homeText.includes('Your feed starts here'));
+    assert.ok(homeText.includes('Ask AI'));
+    assert.ok(!homeText.includes('Explore'), 'Home must use the reference chip row without an extra Explore heading');
     assert.ok(!/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i.test(homeText), 'Home must not show fabricated engagement counts');
     assert.ok(!homeText.includes('₦'), 'Home must not show fabricated product prices');
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
@@ -99,9 +100,17 @@ function assertSectionOrder(text, sections, screenName) {
     await page.screenshot({ path: path.join(output, 'home-390x844.png') });
     assert.ok(homeTabBar && homeTabBar.y >= 0 && homeTabBar.y + homeTabBar.height <= 844,
       'Home five-tab navigation must remain inside the viewport; box=' + JSON.stringify(homeTabBar) + '; layout=' + JSON.stringify(homeLayoutDebug));
+    const marketplaceHeading = await page.getByRole('heading', { name: 'Marketplace · Handpicked for You' }).boundingBox();
+    assert.ok(marketplaceHeading && homeTabBar && marketplaceHeading.y + marketplaceHeading.height <= homeTabBar.y,
+      'Home Marketplace heading must be visible above the fixed tab bar; heading=' + JSON.stringify(marketplaceHeading) + '; tabBar=' + JSON.stringify(homeTabBar));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
 
-    await page.getByRole('tab', { name: 'Discover' }).click();
+    await page.getByRole('button', { name: 'Ask AI' }).click();
+    await page.getByRole('heading', { name: 'Assistant is not connected yet' }).waitFor();
+    assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true',
+      'AI Assistant must open as an overlay without changing the selected tab');
+    await page.getByRole('button', { name: 'Back to Home' }).click();
+    await page.getByRole('button', { name: 'See All' }).click();
     await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
     const discoverText = await page.locator('body').innerText();
     assertSectionOrder(discoverText, [
@@ -127,7 +136,9 @@ function assertSectionOrder(text, sections, screenName) {
       source: 'platform/apps/mobile/src/App.tsx rendered through the actual Vite + react-native-web preview',
       screenshots: ['home-390x844.png', 'discover-390x844.png'],
       assertions: [
-        'Home VIS-01 section order',
+        'Home VIS-01 section order and compact section geometry',
+        'AI Assistant opens as a gated global overlay without changing tabs',
+        'Home Marketplace heading remains visible above the fixed tab bar',
         'Discover VIS-02 section order',
         'no fabricated engagement counts or prices',
         '390px no horizontal overflow',

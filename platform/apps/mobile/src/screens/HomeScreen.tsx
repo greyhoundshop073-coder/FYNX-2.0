@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
+import { AssistantOverlay } from '../components/AssistantOverlay';
 import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -7,11 +9,13 @@ export interface HomeScreenProps {
   readonly onOpenMarketplace: () => void;
   readonly onOpenNotifications: () => void;
   readonly onOpenCreate: () => void;
+  readonly onOpenDiscover: () => void;
 }
 
 /** Home follows VIS-01 order and uses truthful empty states until real records are available. */
-export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreate }: HomeScreenProps) {
+export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreate, onOpenDiscover }: HomeScreenProps) {
   const { colors } = useTheme();
+  const [assistantVisible, setAssistantVisible] = useState(false);
 
   return (
     <DiscoveryFrame title="Home" searchPlaceholder="Search products, creators, stores..." onOpenNotifications={onOpenNotifications}>
@@ -26,7 +30,7 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
           </Pressable>
           <View style={[styles.storyEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
             <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.storyEmptyText, { color: colors.textSecondary }]}>
-              Stories from people and shops you follow will appear here.
+              No stories yet
             </Text>
           </View>
         </ScrollView>
@@ -39,16 +43,16 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
         <View style={styles.aiCopy}>
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiTitle, { color: colors.textPrimary }]}>FYNX AI Assistant</Text>
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiDescription, { color: colors.textSecondary }]}>
-            Your connected assistant will appear here when its approved service is configured.
+            Your assistant for discovery is being prepared.
           </Text>
         </View>
-        <View style={[styles.comingSoon, { borderColor: colors.hairline }]}>
-          <Text style={[styles.comingSoonText, { color: colors.textSecondary }]} >Planned</Text>
-        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Ask AI" onPress={() => setAssistantVisible(true)}
+          style={({ pressed }) => [styles.aiAction, { backgroundColor: colors.accent, opacity: pressed ? 0.72 : 1 }]}>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiActionText, { color: colors.textOnAccent }]}>Ask AI</Text>
+        </Pressable>
       </View>
 
       <View style={styles.section}>
-        <SectionHeading title="Explore" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           <CategoryChip label="Marketplace" selected onPress={onOpenMarketplace} />
           <CategoryChip label="Fashion" />
@@ -60,7 +64,7 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
       </View>
 
       <View style={styles.section}>
-        <SectionHeading title="Featured Local Businesses" />
+        <SectionHeading title="Featured Local Businesses" actionLabel="See All" onAction={onOpenDiscover} />
         <EmptyCollectionState compact title="Local businesses will appear here"
           description="Verified shop profiles and their images will be shown when real business records are available." />
       </View>
@@ -68,11 +72,14 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
       <View style={styles.section}>
         <SectionHeading title="From the FYNX community" />
         <View style={[styles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <View style={[styles.feedMedia, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedMediaText, { color: colors.textSecondary }]}>No public posts yet</Text>
+          </View>
           <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedTitle, { color: colors.textPrimary }]}>
             Your feed starts here
           </Text>
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedDescription, { color: colors.textSecondary }]}>
-            Posts from creators and people you follow will appear here. FYNX will not invent posts, likes or view counts.
+            Posts from creators and people you follow will appear here.
           </Text>
         </View>
       </View>
@@ -82,6 +89,7 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
         <EmptyCollectionState compact title="Curated picks are not available yet"
           description="Real product cards, prices and Quick Add actions appear when verified listings and the cart service are connected." />
       </View>
+      <AssistantOverlay visible={assistantVisible} onClose={() => setAssistantVisible(false)} />
     </DiscoveryFrame>
   );
 }
@@ -89,22 +97,24 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
 const styles = StyleSheet.create({
   section: { gap: space.sm },
   storyRow: { alignItems: 'center', gap: space.md, paddingRight: space.sm },
-  storyItem: { width: 68, alignItems: 'center', gap: space.xxs },
-  storyRing: { width: 56, height: 56, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  storyItem: { width: 60, alignItems: 'center', gap: space.xxs },
+  storyRing: { width: 48, height: 48, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   storyPlus: { fontSize: 28, lineHeight: 32, fontWeight: '400' },
   storyLabel: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
-  storyEmpty: { minHeight: 72, maxWidth: 230, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, justifyContent: 'center' },
+  storyEmpty: { minHeight: 48, maxWidth: 180, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.sm, justifyContent: 'center' },
   storyEmptyText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
-  aiCard: { minHeight: 76, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', padding: space.md, gap: space.md },
-  aiOrb: { width: 42, height: 42, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  aiCard: { minHeight: 64, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', padding: space.sm, gap: space.sm },
+  aiOrb: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   aiOrbText: { fontSize: 21, lineHeight: 26 },
   aiCopy: { flex: 1, gap: space.xxs },
   aiTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   aiDescription: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
-  comingSoon: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xxs },
-  comingSoonText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
+  aiAction: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: space.md, justifyContent: 'center', alignItems: 'center' },
+  aiActionText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
   chipRow: { alignItems: 'center', gap: space.xs, paddingRight: space.sm },
-  feedCard: { minHeight: 150, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, justifyContent: 'center', gap: space.sm },
-  feedTitle: { fontSize: typography.headline.fontSize, lineHeight: typography.headline.lineHeight, fontWeight: typography.headline.weight },
-  feedDescription: { fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight },
+  feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.sm, gap: space.sm },
+  feedMedia: { width: '100%', aspectRatio: 2.35, minHeight: 120, maxHeight: 156, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', padding: space.md },
+  feedMediaText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
+  feedTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
+  feedDescription: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
 });

@@ -24,12 +24,11 @@ function render(node: ReactNode): string {
 
 describe('VIS-01 Home layout', () => {
   it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
-    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} />);
+    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     const order = [
       'FYNX 2.0',
       'Stories',
       'FYNX AI Assistant',
-      'Explore',
       'Featured Local Businesses',
       'From the FYNX community',
       'Marketplace · Handpicked for You',
@@ -43,10 +42,14 @@ describe('VIS-01 Home layout', () => {
     expect(html).toContain('aria-label="Notifications"');
     expect(html).toContain('aria-label="Create your story"');
     expect(html).toContain('Local businesses will appear here');
+    expect(html).toContain('Ask AI');
+    expect(html).toContain('See All');
+    expect(html).toContain('No public posts yet');
+    expect(html).not.toContain('Explore');
   });
 
   it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
-    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} />);
+    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     const text = visibleText(html);
     expect(text).not.toMatch(/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i);
     expect(html).not.toContain('₦');

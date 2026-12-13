@@ -38,6 +38,7 @@ function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
           onOpenMarketplace={() => onNavigate('marketplace')}
           onOpenNotifications={() => onNavigate('notifications')}
           onOpenCreate={() => onNavigate('create')}
+          onOpenDiscover={() => onNavigate('discover')}
         />
       );
     case 'discover':

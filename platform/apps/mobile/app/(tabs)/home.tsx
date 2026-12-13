@@ -9,6 +9,7 @@ export default function HomeRoute() {
       onOpenMarketplace={() => router.navigate(paths.marketplace)}
       onOpenNotifications={() => router.navigate(paths.notifications)}
       onOpenCreate={() => router.navigate(paths.create)}
+      onOpenDiscover={() => router.navigate(paths.discover)}
     />
   );
 }
