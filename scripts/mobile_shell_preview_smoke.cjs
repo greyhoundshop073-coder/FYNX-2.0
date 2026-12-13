@@ -69,6 +69,8 @@ function assertSectionOrder(text, sections, screenName) {
     assert.ok(!homeText.includes('₦'), 'Home must not show fabricated product prices');
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
     assert.equal(await page.getByRole('tab').count(), 5, 'Home must retain the fixed five-tab navigation');
+    const homeTabBar = await page.getByRole('tablist').boundingBox();
+    assert.ok(homeTabBar && homeTabBar.y >= 0 && homeTabBar.y + homeTabBar.height <= 844, 'Home five-tab navigation must remain inside the viewport');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
     await page.screenshot({ path: path.join(output, 'home-390x844.png') });
 

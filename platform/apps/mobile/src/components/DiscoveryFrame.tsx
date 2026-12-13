@@ -5,6 +5,51 @@ import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-t
 import { useViewport } from '../hooks/useViewport';
 import { useTheme } from '../theme/ThemeProvider';
 
+type HeaderGlyphName = 'bell' | 'bag' | 'search' | 'microphone' | 'filter';
+
+function HeaderGlyph({ name, color }: { readonly name: HeaderGlyphName; readonly color: string }) {
+  switch (name) {
+    case 'bell':
+      return (
+        <View accessible={false} style={styles.bellGlyph}>
+          <View style={[styles.bellBody, { borderColor: color }]} />
+          <View style={[styles.bellBase, { backgroundColor: color }]} />
+          <View style={[styles.bellDot, { backgroundColor: color }]} />
+        </View>
+      );
+    case 'bag':
+      return (
+        <View accessible={false} style={styles.bagGlyph}>
+          <View style={[styles.bagHandle, { borderColor: color }]} />
+          <View style={[styles.bagBody, { borderColor: color }]} />
+        </View>
+      );
+    case 'search':
+      return (
+        <View accessible={false} style={styles.searchGlyphShape}>
+          <View style={[styles.searchLens, { borderColor: color }]} />
+          <View style={[styles.searchHandle, { backgroundColor: color }]} />
+        </View>
+      );
+    case 'microphone':
+      return (
+        <View accessible={false} style={styles.micGlyph}>
+          <View style={[styles.micCapsule, { borderColor: color }]} />
+          <View style={[styles.micStem, { backgroundColor: color }]} />
+          <View style={[styles.micBase, { borderColor: color }]} />
+        </View>
+      );
+    case 'filter':
+      return (
+        <View accessible={false} style={styles.filterGlyph}>
+          <View style={[styles.filterLine, styles.filterLineLong, { backgroundColor: color }]} />
+          <View style={[styles.filterLine, styles.filterLineMedium, { backgroundColor: color }]} />
+          <View style={[styles.filterLine, styles.filterLineShort, { backgroundColor: color }]} />
+        </View>
+      );
+  }
+}
+
 export interface DiscoveryFrameProps {
   readonly title: string;
   readonly searchPlaceholder: string;
@@ -30,24 +75,28 @@ export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, 
         <View style={styles.headerActions}>
           <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={onOpenNotifications} hitSlop={8}
             style={({ pressed }) => [styles.iconButton, { borderColor: colors.hairline, backgroundColor: colors.surface, opacity: pressed ? 0.65 : 1 }]}>
-            <Text accessible={false} style={[styles.iconText, { color: colors.textPrimary }]}>◉</Text>
+            <HeaderGlyph name="bell" color={colors.textPrimary} />
           </Pressable>
           <View accessible accessibilityLabel="Cart is not available during the platform foundation phase"
             accessibilityHint="Marketplace cart and checkout will be enabled only after the commerce phase is approved."
             style={[styles.iconButton, styles.disabledAction, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}>
-            <Text accessible={false} style={[styles.iconText, { color: colors.textSecondary }]}>▣</Text>
+            <HeaderGlyph name="bag" color={colors.textSecondary} />
           </View>
         </View>
       </View>
 
       <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
         <View style={[styles.search, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-          <Text accessible={false} style={[styles.searchGlyph, { color: colors.textSecondary }]}>⌕</Text>
+          <HeaderGlyph name="search" color={colors.textSecondary} />
           <TextInput accessibilityLabel={title + ' search'} accessibilityHint="Search is not yet connected to the discovery service."
             editable={false} placeholder={searchPlaceholder} placeholderTextColor={colors.textSecondary}
             maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.searchInput, { color: colors.textPrimary }]} />
-          <Text accessible={false} style={[styles.trailingGlyph, { color: colors.textSecondary }]}>♩</Text>
-          <Text accessible={false} style={[styles.trailingGlyph, { color: colors.textSecondary }]}>☷</Text>
+          <View accessible accessibilityLabel="Voice search is not available yet" style={styles.searchAction}>
+            <HeaderGlyph name="microphone" color={colors.textSecondary} />
+          </View>
+          <View accessible accessibilityLabel="Search filters are not available yet" style={styles.searchAction}>
+            <HeaderGlyph name="filter" color={colors.textSecondary} />
+          </View>
         </View>
       </View>
 
@@ -102,7 +151,26 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   iconButton: { width: 40, height: 40, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   disabledAction: { opacity: 0.55 },
-  iconText: { fontSize: 18, lineHeight: 22 },
+  bellGlyph: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
+  bellBody: { position: 'absolute', top: 2, width: 14, height: 15, borderWidth: 1.5, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderBottomLeftRadius: 4, borderBottomRightRadius: 4, borderBottomColor: 'transparent' },
+  bellBase: { position: 'absolute', bottom: 3, width: 18, height: 1.5, borderRadius: radius.pill },
+  bellDot: { position: 'absolute', bottom: 0, width: 3, height: 3, borderRadius: radius.pill },
+  bagGlyph: { width: 20, height: 22, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 2 },
+  bagBody: { width: 14, height: 14, borderWidth: 1.5, borderRadius: 3 },
+  bagHandle: { position: 'absolute', top: 1, width: 8, height: 8, borderWidth: 1.5, borderBottomColor: 'transparent', borderTopLeftRadius: 6, borderTopRightRadius: 6 },
+  searchGlyphShape: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
+  searchLens: { position: 'absolute', top: 1, left: 1, width: 11, height: 11, borderWidth: 1.5, borderRadius: radius.pill },
+  searchHandle: { position: 'absolute', right: 1, bottom: 1, width: 7, height: 1.5, borderRadius: radius.pill, transform: [{ rotate: '45deg' }] },
+  micGlyph: { width: 18, height: 22, alignItems: 'center', justifyContent: 'center' },
+  micCapsule: { position: 'absolute', top: 1, width: 7, height: 12, borderWidth: 1.5, borderRadius: radius.pill },
+  micStem: { position: 'absolute', bottom: 3, width: 1.5, height: 5 },
+  micBase: { position: 'absolute', bottom: 3, width: 13, height: 7, borderWidth: 1.5, borderTopColor: 'transparent', borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
+  filterGlyph: { width: 18, height: 18, justifyContent: 'center', gap: 3 },
+  filterLine: { height: 1.5, borderRadius: radius.pill },
+  filterLineLong: { width: 15 },
+  filterLineMedium: { width: 11, marginLeft: 2 },
+  filterLineShort: { width: 7, marginLeft: 4 },
+  searchAction: { width: 22, height: 28, alignItems: 'center', justifyContent: 'center' },
   search: { minHeight: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, gap: space.sm },
   searchGlyph: { fontSize: 20, lineHeight: 24 },
   searchInput: { flex: 1, minWidth: 0, fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, paddingVertical: space.xs },
