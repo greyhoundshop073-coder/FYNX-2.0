@@ -59,8 +59,8 @@ def classify(paths: list[str]) -> dict[str, bool]:
         or p in {".npmrc", "pnpm-workspace.yaml", "Dockerfile"}
         or p.endswith((
             "package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
-            "Podfile", "Podfile.lock", "Gemfile", "Gemfile.lock", ".podspec",
-            ".gradle", ".gradle.kts", "gradle.lockfile",
+            "Podfile", "Podfile.lock", "Package.resolved", "Gemfile", "Gemfile.lock", ".podspec",
+            ".gradle", ".gradle.kts", "gradle.properties", "gradle.lockfile",
             "gradle-wrapper.properties", "libs.versions.toml",
         ))
         for p in normalized
