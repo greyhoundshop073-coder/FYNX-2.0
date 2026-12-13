@@ -70,17 +70,16 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
       </View>
 
       <View style={styles.section}>
-        <SectionHeading title="From the FYNX community" />
-        <View style={[styles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+        <View
+          accessible
+          accessibilityLabel="Public feed: no public posts yet"
+          style={[styles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
+        >
           <View style={[styles.feedMedia, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedMediaText, { color: colors.textSecondary }]}>No public posts yet</Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedMediaText, { color: colors.textSecondary }]}>
+              No public posts yet
+            </Text>
           </View>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedTitle, { color: colors.textPrimary }]}>
-            Your feed starts here
-          </Text>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedDescription, { color: colors.textSecondary }]}>
-            Posts from creators and people you follow will appear here.
-          </Text>
         </View>
       </View>
 
@@ -115,6 +114,4 @@ const styles = StyleSheet.create({
   feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.sm, gap: space.sm },
   feedMedia: { width: '100%', aspectRatio: 2.35, minHeight: 120, maxHeight: 156, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', padding: space.md },
   feedMediaText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
-  feedTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
-  feedDescription: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
 });

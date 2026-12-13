@@ -30,7 +30,7 @@ describe('VIS-01 Home layout', () => {
       'Stories',
       'FYNX AI Assistant',
       'Featured Local Businesses',
-      'From the FYNX community',
+      'No public posts yet',
       'Marketplace · Handpicked for You',
     ];
     let previous = -1;
@@ -45,6 +45,9 @@ describe('VIS-01 Home layout', () => {
     expect(html).toContain('Ask AI');
     expect(html).toContain('See All');
     expect(html).toContain('No public posts yet');
+    expect(html).toContain('Curated picks are not available yet');
+    expect(html).not.toContain('From the FYNX community');
+    expect(html).not.toContain('Your feed starts here');
     expect(html).not.toContain('Explore');
   });
 
