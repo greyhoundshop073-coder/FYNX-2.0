@@ -70,7 +70,7 @@ The six NTF-002 integration cases are assertions in `platform/apps/backend/test/
 - Exact-head backend, migration, worker and full CI results remain pending; no test is claimed passed solely because assertions were committed.
 
 ### Remaining NTF acceptance
-- The initial native GLO-001 notification-centre overlay and Home/Me entry points are now implemented in draft PR #55; exact-head mobile/native CI is still pending. Offline cache, full resume reconciliation, complete target routing and physical-device acceptance remain open.
+- NTF-001 native notification-centre screen, badge refresh/resume/offline states and full native UX remain for the product-domain phase.
 - NTF-003 route registry/deep-link resolution, authentication-interrupted continuation, target authorization/missing/gated fallbacks, cold/warm push taps and back-stack restoration remain open.
 - Device-token register/refresh/revoke, push dispatch, retry/backoff, invalid-token cleanup and provider delivery receipts remain blocked pending verification of the existing Firebase project/configuration/permissions, Android and APNs credentials and environment separation. The provider remains disabled; no push success is represented.
 - Quiet-hours scheduling, push permission lifecycle, analytics/event governance and universal-search integration remain open.
@@ -92,33 +92,8 @@ push remains disabled pending verification of existing Firebase FCM setup/permis
 This advances the actual producer integration for NTF-001/NTF-002, but does not close
 the notification-centre UX, NTF-003 deep links or device-token/FCM delivery gates.
 
+## Exact-head notification integration verification — 2026-12-12
 
-## Native GLO-001 notification-centre overlay — 2026-12-12
+PR #59 source head 5990b6e341c1d8b7a0ea43bd761762bc9e6b4a8c, run [48984471641](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984471641), passed all ten jobs. Its ancestry includes the native notification-centre work (#55), recipient-owned in-app records and sign-in producer (#52/#54), then adds ME-021 notification preferences: server contract, category controls, locked mandatory categories, save rollback and explicit quiet-hours settings. PR #61 descendant run [48984987799](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984987799) also passed all ten jobs and validates shared 401 session invalidation for notification requests.
 
-**Phase/task:** FYNX PHASE 2 | FYNX-P2-007 / NTF-001, GLO-001  
-**Draft PR:** #55 — `project-lead/p2-007-native-notification-centre`  
-**Source HEAD at evidence update:** `d00c50d75bde845df7724d2c93dc3beee7079f56`  
-**Exact-head workflow:** run `48980629512` was queued/pending at the time this evidence was written; no CI pass is claimed here.
-
-Delivered in the current source batch:
-- Adds the native GLO-001 notification-centre overlay from the Home header bell and Me → Notifications. It remains an overlay and is not added to the canonical route registry or five-tab model.
-- Uses the existing SecureStore-backed identity token adapter and authenticated P2-007 list/read/read-all API. Browser preview does not persist or invent an identity token.
-- Renders server-owned unread counts, Today / This week / Earlier groups, loading/signed-out/empty/error states, pull-to-refresh, cursor pagination, mark-read and mark-all-read.
-- Refreshes the Home unread badge when the overlay opens, after notification reads, after identity changes and when the app returns to the foreground.
-- Notification text is mapped from fixed server-owned event types. No private message body, personal data, access token or financial detail is included in notification copy.
-- Account-target sign-in notifications return to Me. Other future target families show a safe unavailable notice until their authorized route contracts are implemented.
-
-Tests added/updated: authenticated notification API envelope/token/204 contract tests; malformed response and safe-error tests; notification state-change subscription test; Home/Me shell and overlay entry-point assertions. Navigation tests continue to assert the five-tab and canonical route registry; no new route ID was introduced.
-
-**Acceptance status: PARTIAL — implementation submitted, not accepted.** The earlier PR #55 run exposed TypeScript errors in newly added fetch mocks; the mocks were corrected. A later route-contract review removed the initially proposed `/notifications` route and implemented GLO-001 as the required transient overlay. Only the latest exact-head workflow can certify the current source. NTF-003 authorization/deep-link resolution, deleted/unauthorized target outcomes, persistent offline cache, device-token lifecycle, Firebase FCM activation/delivery, quiet-hours scheduling, OS push permissions and physical-device/accessibility checks remain open.
-
-## Native NTF-002 preference controls — 2026-12-12
-
-Draft PR branch `project-lead/p2-007-native-notification-preferences` adds the native ME-021 route `/me/settings/notifications` and a preferences panel reachable from GLO-001. It consumes the existing authenticated GET/PATCH notification-preferences API and server-owned category locks. In-app category switches use optimistic updates and restore the previous server snapshot on failure. Required security, account and financial categories remain locked. Quiet-hours local time/time-zone preferences can be saved and reset. Push consent and push-category controls are shown only if the server reports an available provider; the current disabled provider is clearly reported and no OS permission or device token is requested. API contract tests cover GET, PATCH, secure bearer headers, malformed envelopes and invalid tokens. Exact-head CI is pending.
-
-**Acceptance remains PARTIAL:** offline connectivity is not pre-detected (failed saves revert safely but controls are not disabled before the request); quiet-hours scheduling is stored but not enforced until a scheduler exists; FCM/device tokens/OS permission remain disabled; per-conversation mute controls are MSG-002; accessibility and physical device acceptance remain open.
-
-
-### Authenticated notification session expiry — 2026-12-12
-
-Draft PR #61 adds shared 401 invalidation for the notification centre and ME-021 preferences API: clear the OS-protected token, broadcast to mounted identity-session state, and gate the screen rather than keeping stale account data. Exact-head CI is pending.
+These passes confirm automated integration tests and native CI launch, not every NTF acceptance case. Quiet-hours schedules are persisted/displayed but are not enforced by a scheduler. FCM and device-token registration remain disabled; no Firebase server credential, Android app identity, APNs configuration or project-owner permissions have been verified. NTF-003 target deep links/back-stack, cold/warm push taps, offline/resume badge behavior, device token lifecycle, invalid-token cleanup and delivery receipts remain NOT RUN/BLOCKED. P2-007 remains PARTIAL.

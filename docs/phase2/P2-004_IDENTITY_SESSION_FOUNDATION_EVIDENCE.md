@@ -146,12 +146,16 @@ outbox idempotency key, the exact privacy-minimized event payload, the notificat
 consumer, and exactly one stored recipient-owned security notification after repeated
 consumption. No push notification is claimed or enabled.
 
+## Exact-head identity/mobile regression update — 2026-12-12
 
-## Active-session 401 propagation — 2026-12-12
+PR #61 source head bc2a4cac55c620a579eec6b030afb1aefae588dc, run [48984987799](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984987799), passed all ten jobs. It validates the shared 401 invalidation path for identity and notification APIs, secure token-store clear success/failure, and mounted session consumer behavior. Its branch is stacked on the approved notification preferences/native centre chain.
 
-Draft PR branch `project-lead/p2-004-mobile-session-invalidation` adds a shared unauthorized-session invalidation event. Any authenticated identity or notification API request receiving HTTP 401 clears the OS-protected token store and broadcasts the invalidation to mounted `useIdentitySession` consumers; the hook moves to signed-out state. Notification centre and preferences surfaces also switch to a signed-out state rather than retaining stale account data. Sign-out distinguishes an already expired/revoked server session from a network failure. Tests verify 401 invalidation in both protected API clients and event delivery, including the token-store-clear failure case. Exact-head CI is pending.
+PR #60 source head 019bf2eea0baddacb707f6f038b87bd48b12fb15, run [48984369940](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984369940), passed all ten jobs, including PostgreSQL registration throttling across two independent application instances. This is keyed-email defence-in-depth; do not infer trusted IP/device throttling.
 
+P2-004 remains PARTIAL: email verification, password/account recovery, MFA/passkeys, trusted privileged roles and step-up sessions, device/session-management UI, physical secure-storage validation and independent security review remain open. Production secret readiness is not proven by test fixtures.
 
-### PR #61 — mobile session invalidation on protected API 401 — 2026-12-12
+## Registration abuse-control addition — 2026-12-13
 
-Draft branch `project-lead/p2-004-mobile-session-invalidation` clears the native secure token after a protected identity or notification API returns 401, broadcasts a session invalidation event to mounted `useIdentitySession` consumers, and moves notification centre/preferences surfaces into a signed-out state. A failed secure-store deletion is surfaced to the hook instead of being silently reported as success. Sign-out now distinguishes a server session that is already expired/revoked from a network failure. Automated tests cover identity/notification 401 handling and token-store-clear success/failure. Exact-head CI is pending.
+The combined candidate adds the PostgreSQL-backed registration attempt limiter from the P2-008 branch to the existing P2-004 identity service. It allows five normalized-email attempts in a 60-minute window before a 30-minute cooldown. Identifiers are HMAC-pseudonymized with the configured server-side rate-limit secret; raw email addresses and forwarded-IP headers are not stored in this limiter. Expired attempt records are pruned in bounded batches and have a 24-hour expiry.
+
+The limiter runs inside the identity-owned transaction and shares state across API instances. The integration test exercises two independent application instances against the same test database. This is keyed-account abuse defence, not proof of trusted proxy/client-IP throttling, device reputation, or bot mitigation. Production secret provisioning and trusted proxy semantics remain owner/operations gates.

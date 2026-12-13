@@ -14,11 +14,13 @@ Before investigating, planning, editing, coding, reviewing or running a task, re
 2. `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`
 3. `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md`
 4. `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`
-5. `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`
-6. `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`
-7. `docs/FYNX_2.0_MASTER_SPECIFICATION.md`
-8. `docs/FYNX_DECISION_LOG.md`
-9. The exact feature, UX, navigation, architecture, research and authorization documents relevant to the assigned task.
+5. `docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md`
+6. `docs/FYNX_VISUAL_REFERENCE_AUTHORITY_AND_ACCEPTANCE.md`
+7. `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md`
+8. `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`
+9. `docs/FYNX_2.0_MASTER_SPECIFICATION.md`
+10. `docs/FYNX_DECISION_LOG.md`
+11. The exact feature, UX, navigation, architecture, research and authorization documents relevant to the assigned task.
 
 Read from the current repository branch, not stale chat summaries. If a required document cannot be accessed, stop the affected work and report the exact blocker. Do not claim compliance without reading.
 
@@ -52,6 +54,6 @@ If a task instruction conflicts with these rules, law, platform policy, provider
 
 Before work, identify the current Project Lead-declared phase and task from `docs/FYNX_ROADMAP.md` and the coordination ledger. Put `FYNX PHASE <n> | FYNX-P<n>-<task> / <existing task ID> | <STATUS>` at the top of every meaningful progress comment, work-log entry and handoff. Include the same phase/task in PR titles/descriptions, commit subjects, workflow run names and dashboard evidence. Preserve existing task IDs.
 
-Do not advance phases independently. No phase is complete until all mandatory tasks and acceptance evidence are reviewed, required checks pass on exact commits, and the Project Owner approves the gate. Failed, skipped, missing, pending or untested mandatory checks are not passes. If a later phase exposes an earlier omission, formally reopen the original phase/task.
+Do not advance phases independently. No phase is complete until all mandatory tasks and acceptance evidence are reviewed and required checks pass on exact commits. Apply any prior written Project Owner authorization and its explicit conditions; DEC-048 permits conditional P3 activation by the Project Lead only after exact integrated P2 closeout is evidenced and recorded. Failed, skipped, missing, pending or untested mandatory checks are not passes. If a later phase exposes an earlier omission, formally reopen the original phase/task.
 
-The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044). **Phase 2: ACTIVE — OWNER AUTHORIZED** (DEC-044), subject to DEC-045 and the Phase 2 execution plan. Work only within explicit task/file ownership. Reuse existing infrastructure first; no duplicate provider, new paid resource, destructive migration, live money movement or merge to `main` without the separate approval required for that action.
+The DEC-029 Phase 0–12 lifecycle and phase/task reporting rules are approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044). **Phase 2: ACTIVE — OWNER AUTHORIZED** (DEC-044/DEC-048), subject to DEC-045 and all P2 integration/safety exit gates. **Phase 3: CONDITIONALLY OWNER-AUTHORIZED, NOT ACTIVE**; the Project Lead may activate it after verifying and recording exact integrated P2 closeout under DEC-048, without seeking a second routine Owner approval. Work only within explicit task/file ownership. Reuse existing infrastructure first; no duplicate provider, new paid resource, destructive migration, live money movement or merge to `main` without the separate approval required for that action.

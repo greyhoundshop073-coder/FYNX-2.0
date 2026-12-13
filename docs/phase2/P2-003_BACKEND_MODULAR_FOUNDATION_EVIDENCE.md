@@ -129,3 +129,17 @@ required privileged-session and audit contract. It does not remove or weaken the
 transactional outbox, worker dispatch, retries, idempotency or lease fencing.
 Exact-head CI evidence is recorded in the implementing draft PR; no pass is claimed
 before that run completes.
+
+## Exact-head backend integration verification — 2026-12-12
+
+Exact-head workflows #56–#63 completed the P2-002/P2-003 validation job and live mobile-to-backend/PostgreSQL health round trip successfully. PR #56 run [48982317239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48982317239) recorded 18 backend suites / 135 tests; PR #60 run [48984369940](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984369940) recorded 19 backend suites / 133 tests, including two independent Nest instances sharing PostgreSQL for registration throttling. Each listed workflow also completed native jobs and governance/security checks.
+
+P2-003 remains PARTIAL: these runs do not verify sustained-load performance, agreed SLOs, backup/restore, recovery-point objectives, migration rollback against restored data, production topology or operational alert delivery. Documentation is not a restore test.
+
+## Combined outbox hardening and worker observability — 2026-12-13
+
+The combined candidate retains the latest PostgreSQL lease-fencing implementation and adds the migration-concurrency, advisory-lock release and multi-worker throughput regression coverage from the current P2-003 branch. Jest's integration-test timeout is set at the backend project root so the longer real-PostgreSQL concurrency checks receive the intended bound.
+
+The dispatcher integration now uses the P2-006 structured batch report. Stable report assertions compare the public count fields rather than requiring an exact object with no optional observability fields. The unit suite covers partial lease renewal, stale acknowledgement/lease loss and a single aggregate completion log. Worker logs contain bounded counts and duration, not outbox payloads, recipient identifiers, event bodies or raw handler errors.
+
+This is source integration and test coverage only; the combined candidate's new exact-head workflow must pass before these results are accepted. The existing synthetic PostgreSQL benchmark is not an agreed production SLO or sustained-load certification.

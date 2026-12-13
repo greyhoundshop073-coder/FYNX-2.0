@@ -1,11 +1,8 @@
 import { useRouter } from 'expo-router';
-import { paths } from '../../../../src/navigation/paths';
-import { SellerCentreScreen } from '../../../../src/screens/SellerCentreScreen';
+import { paths } from '../../../../../src/navigation/paths';
+import { SellerCentreScreen } from '../../../../../src/screens/SellerCentreScreen';
 
-/**
- * /discover/marketplace/seller-centre — Seller Centre lives inside Marketplace.
- * Back returns to Marketplace, never to a tab.
- */
+/** Seller Centre is nested under Marketplace inside the Discover tab stack. */
 export default function SellerCentreRoute() {
   const router = useRouter();
   return (

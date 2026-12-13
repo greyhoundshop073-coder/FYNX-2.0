@@ -71,3 +71,15 @@ privileged role provisioning, and purpose-bound/audited support/admin access. Un
 those contracts are approved and implemented, no operator-facing diagnostics endpoint
 may be added. This change is a containment correction, not administrative acceptance
 or security certification.
+
+## Exact-head abuse-control and security verification — 2026-12-12
+
+PR #60 source head 019bf2eea0baddacb707f6f038b87bd48b12fb15, run [48984369940](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984369940), passed all ten jobs, including the PostgreSQL cross-instance registration limiter integration: two independent Nest application instances share one DB-backed throttle; normalized identifiers are HMACed and raw email/forwarded IP are not persisted. The threshold and cooldown behavior are covered by integration tests. Descendant workflow validation also covers the P2-008 system-diagnostics containment correction.
+
+P2-008 remains PARTIAL: trusted Railway proxy/TLS/client-IP semantics are unverified, so HSTS and forwarded-IP trust remain disabled. Production CORS origins and rate-limit secrets are not configured/verified here. Per-email throttling does not stop distributed attempts across many addresses. Data retention/deletion/audit retention, privileged support/admin sessions and step-up, independent threat-model review and owner-controlled repository settings remain open. No external security certification or production readiness is claimed.
+
+## Registration attempt limit integration — 2026-12-13
+
+The combined candidate wires the PostgreSQL/HMAC registration attempt limiter into the existing identity registration path and adds an explicit HTTP 429 RATE_LIMITED domain error. Its current policy is five attempts per normalized email in a rolling 60-minute window, followed by a 30-minute cooldown, with bounded cleanup of expired pseudonymous records.
+
+This control is additional defence-in-depth. It is not a substitute for trusted client-IP rate limiting; forwarded headers are not trusted until the actual edge proxy topology and trusted-proxy configuration are verified. No production secret, CORS allowlist, TLS/HSTS or proxy setting was changed.

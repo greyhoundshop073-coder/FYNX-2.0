@@ -157,3 +157,130 @@ or change a production setting until the existing active provider and its data a
 This follow-up used read-only Neon project, branch, storage and bucket/object-list operations.
 No storage credentials, connection strings, object names, or object bytes were retrieved.
 No Neon, Railway, or Cloudflare resource was modified.
+
+## 9. Read-only live account revalidation — 2026-12-12
+
+Inspection was repeated against the connected Railway workspace and Neon account. Only resource metadata, service configuration without variable values, variable names, branch state and object counts were inspected. No credentials, connection strings, object keys or object bytes were retrieved.
+
+### Railway: current connected workspace
+
+| Project | Environment / service | Source | Current deployment / state | Reuse finding |
+|---|---|---|---|---|
+| `FYNX-Production` (`487fd5aa-cb16-4a87-a37d-0e36ee8e35a0`) | `production` / `fynx-backend-production` | `greyhoundshop073-coder/FYNX`, root `/backend`; no branch override | Live; latest deployment SUCCESS on 2026-12-06; one SFO replica; no volumes, Railway buckets or staged changes | Existing old-FYNX production host only. It is not a FYNX 2.0 service and must not be repointed as part of this P2 task. |
+| `FYNX-Isolated-Testing` (`807bb8e2-00f4-4f2c-98cb-e393993f510a`) | `testing` / `fynx-backend-testing` | `greyhoundshop073-coder/FYNX`, root `/backend`, branch `integration/fynx-single-apk-20261013` | Live service with a STAGED patch of seven changes; latest deployment FAILED on 2026-12-05; one SFO replica; no volumes or Railway buckets | Old-FYNX testing service only. Do not deploy FYNX 2.0 here or accept/clear the pending patch during this audit. |
+| `FYNX-Isolated-Testing` (`2a5931d4-e0a8-4c61-965e-39b45da3c184`) | `testing` / no services | No source | Empty project; no services, volumes or buckets | Duplicate empty project shell. Do not delete or repurpose without Owner approval. |
+
+The testing service's seven staged additions are the source branch plus `FYNX_MEDIA_STORAGE_PROVIDER` and the five `FYNX_NEON_*` endpoint/region/access-key/bucket settings. Railway reports the patch as STAGED and non-destructive; the encrypted values remain redacted. It is not accepted or deployed. The current production service lists both `FYNX_NEON_*` and `FYNX_R2_*` variable-name families; the testing service lists the Neon family but no R2 variable names. Neither selector value was read, so variable names do not prove the active provider.
+
+**Critical finding:** none of the three Railway projects/services in the connected workspace currently deploys `greyhoundshop073-coder/FYNX-2.0`. Both live services still point at the old `greyhoundshop073-coder/FYNX` repository. There is therefore no verified FYNX 2.0 Railway deployment target yet. Do not switch either old service's repository or accept the staged test patch as a shortcut.
+
+`DATABASE_URL` is present by variable name on the old production and testing services, but the OAuth connection redacts its value. The exact Neon project/branch mapping remains unverified. No attempt was made to retrieve or print the connection strings.
+
+### Neon: current branch and object-storage state
+
+Project `patient-lab-43403708` (PostgreSQL 18, `aws-us-east-2`) currently exposes six branches:
+
+| Branch | State | Default / primary | Private `fynx-media` objects |
+|---|---|---|---:|
+| `production` | Ready | Yes / yes | 0 |
+| `fynx-dev-backend-20261122` | Ready | No / no | 0 |
+| `fynx-testing` | Ready | No / no | 7 |
+| `live-recovery-20261101` | Ready | No / no | 0 |
+| `backup-live-recovery-20261114-pre-backend-repair` | Archived | No / no | Not inspected (archived) |
+| `fynx-cloudflare-worker-test-20261109` | Archived | No / no | Not inspected (archived) |
+
+The four ready branches each have a private `fynx-media` bucket. The seven objects in the testing bucket were counted only; keys and bytes were not retrieved. Preserve those objects until their owner and purpose are confirmed. No bucket was created, modified or deleted.
+
+The Neon project reports a 21,600-second (six-hour) history-retention setting. A read-only snapshot listing returned no snapshots. This is not evidence of a tested backup/restore process and does not close P2-006.
+
+Project `spring-mode-34864088` (`fynx-dev-backend-reset-20261122`, PostgreSQL 17) still has one archived default branch, `fynx-dev`, and no object-storage bucket. It remains an unselected dev-reset project; do not delete or repurpose it without the Owner's decision.
+
+### Provider and hosting decision boundary
+
+- **Railway:** the current live projects are old-FYNX services, not FYNX 2.0. The duplicate empty project is not automatically approved as a target. No new service or deployment was created.
+- **PostgreSQL:** `patient-lab-43403708` is the existing multi-branch Neon project and is a candidate for reuse, but the old Railway `DATABASE_URL` targets are still not mapped. No schema or data migration is authorized by this inventory.
+- **Media:** private Neon buckets exist, including seven existing testing objects. Production R2 variable names exist, but Cloudflare-side bucket/usage/billing and active selector values remain unverified. Keep P2-005 fail-closed; do not select a provider or copy data.
+- **Push:** neither inspected Railway service lists Firebase service-account variable names. Firebase project ownership, service-account source, Android app registration and APNs credentials remain unverified. Keep device-token registration and FCM delivery disabled.
+- **Safety:** no Railway staged patch was accepted, no service source or variable was changed, no Neon branch/compute/bucket was changed, and no production or customer data was read or modified.
+
+### P2-000 status after revalidation
+
+**PARTIAL / BLOCKED on owner-controlled resource verification.** The live inventory is now more precise, but it does not prove the `DATABASE_URL` mapping, Cloudflare R2 account/bucket/billing, active media provider, Firebase ownership/credentials or an approved FYNX 2.0 Railway target. These are genuine external/account decisions, not missing application code. Continue implementation and CI work independently; do not make an unapproved provider or deployment change.
+
+## Read-only provider mapping revalidation — 2026-12-12
+
+### Railway
+
+- `FYNX-Production` / `fynx-backend-production` sources legacy `greyhoundshop073-coder/FYNX`, root `/backend`.
+- The populated `FYNX-Isolated-Testing` / `fynx-backend-testing` service also sources legacy `FYNX`, root `/backend`; it has seven staged changes, left untouched.
+- A second `FYNX-Isolated-Testing` project has no services.
+- No inspected Railway service sources `greyhoundshop073-coder/FYNX-2.0`.
+- Variable values were not retrieved; no deployment or configuration was changed.
+
+### Neon
+
+- Existing project default branch is `production`; `fynx-testing` is a child of `production` and itself a parent of `live-recovery-20261101`.
+- The `fynx-testing` branch contains seven pre-existing media objects of unknown purpose.
+- Project history-retention metadata is 21,600 seconds (six hours).
+- No connection string, SQL query or table contents were accessed; no branch/database/resource was changed.
+
+**Reuse conclusion:** current production/testing services and branches are legacy/production-derived, not proven FYNX 2.0 synthetic environments. Do not repurpose them for P2 tests. The empty isolated Railway project is only a candidate; service/database creation or compute enablement requires explicit Owner approval and a cost boundary. No new paid resource was provisioned.
+
+## 10. Live read-only revalidation — 2026-12-13
+
+**Inspection boundary:** connected Neon and Railway metadata only. No secret values, database URLs, SQL/table contents, object keys/bytes, Cloudflare account data, Firebase credentials or production customer data were retrieved. No resource, configuration, deployment, bucket, branch or data was modified.
+
+### Railway — connected workspace
+
+| Project / environment | Service | Source | Latest state | Result |
+|---|---|---|---|---|
+| `FYNX-Production` / `production` | `fynx-backend-production` | `greyhoundshop073-coder/FYNX` (legacy repository) | Deployment SUCCESS, 2026-12-06; no staged changes | Legacy production service only. Not a FYNX 2.0 target. |
+| `FYNX-Isolated-Testing` / `testing` (project `807bb8e2-00f4-4f2c-98cb-e393993f510a`) | `fynx-backend-testing` | `greyhoundshop073-coder/FYNX`, branch `integration/fynx-single-apk-20261013` | Deployment FAILED, 2026-12-05; seven staged changes remain | Legacy testing service only. Staged patch left untouched. |
+| Duplicate empty `FYNX-Isolated-Testing` project `2a5931d4-e0a8-4c61-965e-39b45da3c184` | No services | None | Empty | Not selected or repurposed. |
+
+**Critical boundary re-confirmed:** no service in the connected Railway workspace deploys `greyhoundshop073-coder/FYNX-2.0`. Do not repoint either legacy service, accept the staged test patch, create a new service, or deploy from this workstream. The seven staged testing changes and the failed legacy deployment are preserved for their existing owner. Historical logs attribute the legacy startup failure to the old repository's prestart assertion at `verify-marketplace-discovery-query.mjs:46`; that defect is outside this FYNX 2.0 reuse task.
+
+### Neon — PostgreSQL and object storage
+
+- Project `patient-lab-43403708` remains PostgreSQL 18 in `aws-us-east-2`; project metadata was updated at `2026-12-13T08:00:46Z`.
+- Six branches were returned: `production` (READY, default/primary), `fynx-dev-backend-20261122` (READY), `fynx-testing` (READY), `live-recovery-20261101` (READY), and two archived recovery/test branches.
+- Read-only branch storage metadata confirms object storage is enabled in the four READY branches. Each exposes one private `fynx-media` bucket, with an S3-compatible regional endpoint in `us-east-2`.
+- The prior 2026-12-12 listing recorded seven pre-existing objects (approximately 8.3 MB) in `fynx-testing/fynx-media`. This 2026-12-13 recheck did not enumerate or read those objects. Their owner, content and purpose remain unverified; preserve them and do not use the bucket for synthetic upload/delete tests.
+- No `DATABASE_URL`, SQL, connection string, credentials or application data was inspected. The mapping of Railway environment → exact Neon project/branch remains NOT VERIFIED.
+
+### Cloudflare R2 — access limitation and provider recommendation
+
+The connected tool set in this session has no Cloudflare account/bucket inventory capability. A provider-directory search did not surface an installable Cloudflare connector. Consequently, R2 bucket existence, bucket name/account ownership, jurisdiction/location, contents, request activity, billing, lifecycle policy, encryption settings and current application usage remain **NOT VERIFIED**. Legacy Railway variable *names* include an `FYNX_R2_*` family; those names are not proof that a bucket exists or is currently used. The media-provider selector value was not read.
+
+**Provisional technical recommendation (not provider activation): use Cloudflare R2 as the single intended FYNX 2.0 media object store, subject to account/bucket verification.** Reasons:
+1. It aligns with the Project Owner's stated Cloudflare preference and DEC-045's reuse-first rule.
+2. The legacy FYNX codebase already contains an R2-compatible adapter path, which is evidence of an implementation starting point, not proof of production readiness.
+3. R2 supports short-lived S3-compatible presigned object requests and configurable CORS; this suits private, server-authorized media transfer when exact origins, methods and signed headers are configured.
+4. R2's internet egress is free. Cloudflare's published standard-storage rate for new pay-as-you-go subscriptions beginning 2027-01-01 is $0.0185/GB-month; existing subscriptions retain the prior $0.015/GB-month rate until 2027-03-15. Class A/B operation charges and free monthly operation allowances still apply.
+5. Neon Object Storage's published paid-plan storage rate is $0.023/GB-month, with no per-operation fee; transfer is measured against the associated Neon public network transfer allowance and may incur transfer charges when exceeded. For FYNX's likely photo/video delivery volume, predictable free public egress makes R2 the better default candidate, although actual cost depends on storage volume, request mix, cache hit rate, account plan and negotiated/current prices.
+
+Reference material checked 2026-12-13:
+- Cloudflare R2 pricing: https://developers.cloudflare.com/r2/pricing/
+- Cloudflare R2 presigned URLs: https://developers.cloudflare.com/r2/api/s3/presigned-urls/
+- Cloudflare R2 CORS: https://developers.cloudflare.com/r2/buckets/cors/
+- Neon Object Storage pricing: https://neon.com/pricing
+- Neon Object Storage concepts: https://neon.com/docs/object-storage/overview
+
+**Activation gate remains BLOCKED.** Before creating or wiring the adapter, verify the existing Cloudflare account and target bucket without changing it: bucket identity and owner; jurisdiction/location; data and current consumers; billing/plan and usage; encryption and private-access defaults; CORS; lifecycle/retention; least-privilege S3-compatible credentials and rotation; supported checksums/HEAD metadata and deletion semantics; and an isolated, explicitly approved test target. Confirm that no existing production or legacy application relies on the bucket. If a bucket must be created, a paid plan enabled, or new chargeable resources provisioned, obtain Project Owner approval first. Do not activate Neon and R2 simultaneously. Keep the FYNX 2.0 media adapter fail-closed until these checks and content-inspection/processing requirements pass.
+
+### Other existing integrations
+
+- **Firebase FCM:** no fresh credential/ownership check was possible in this read-only infrastructure revalidation. The previously recorded FCM project/app, server credential source, Android identity and APNs ownership remain unverified. Keep device-token registration and push delivery disabled.
+- **Gemini:** existing integration/source evidence remains a reuse candidate; no secret values or production activation were checked in this update.
+- **PostgreSQL jobs / Redis:** no new evidence justifies adding Redis or a second queue provider. Continue with the approved PostgreSQL transactional outbox unless measured workload and owner-approved costs establish a requirement for a different supporting workload.
+- **FYNX 2.0 Railway target:** remains absent from the connected Railway projects. A dedicated FYNX 2.0 service/environment and safe database mapping must be explicitly approved before any deployment or environment mutation.
+
+### P2-000 disposition after 2026-12-13 recheck
+
+**Status: PARTIAL / BLOCKED — not ready for P2 closeout.** Read-only resource inventory is refreshed. The unresolved gates are external/account access or owner approval, not missing evidence that should be fabricated:
+- Cloudflare bucket/account usage, region, billing and policy verification;
+- provider-selector and Railway-to-Neon project/branch mapping through a secret-safe approved mechanism;
+- an authorized isolated FYNX 2.0 Railway deployment target and database environment;
+- FCM project/app and server-credential ownership verification.
+
+No Cloudflare, Railway, Neon, Firebase, PostgreSQL, repository secret or production customer resource was changed. No new service or paid resource was provisioned.

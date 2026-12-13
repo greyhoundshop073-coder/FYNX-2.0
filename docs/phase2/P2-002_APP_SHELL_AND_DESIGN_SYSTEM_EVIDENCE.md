@@ -239,3 +239,17 @@ OPPO A5 CPH2727 validation, screen-reader/dynamic text-size acceptance, all 38 r
 acceptance cases, the original 18/27 reference-image reconciliation, or custom Expo
 development-client installation on the Owner's phone. A fresh CI run is mandatory on
 the new combined P2-007/P2-008 head.
+
+## Exact-head native CI update — 2026-12-12
+
+Exact-head descendant validations #56–#63 each completed all ten workflow jobs, including standalone Android release APK compilation, Android emulator install/launch, iOS simulator build/install/launch and 59-screen preview rendering. Representative links: PR #58 run [48986054953](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48986054953), PR #59 run [48984471641](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984471641), and PR #61 run [48984987799](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984987799). These are successful CI emulator/simulator checks on those exact source heads, not owner-operated hardware testing.
+
+P2-002 remains PARTIAL: physical OPPO A5 CPH2727 install/runtime, screen-reader and dynamic text-size/keyboard/focus/contrast acceptance, full 38 route cases, and original 18/27 reference-image reconciliation/human comparison remain open. Browser renders, simulator captures and CI launch do not replace those gates.
+
+## Combined W0–W7 candidate implementation — 2026-12-13
+
+The combined candidate carries forward the validated P2-002 native route contract and updates Home and Discover to the approved VIS-01/VIS-02 section hierarchy. Home now presents Stories, the FYNX AI Assistant entry surface, category shortcuts, Featured Local Businesses, the social-feed region and compact Marketplace picks in that order. Discover presents Marketplace filters, Trending Topics, Trending Reels & Live, Nearby Businesses & Shops and Curated Collections & Picks.
+
+Until real API-backed records exist, all content collections render explicit empty states. No users, shops, posts, likes, ratings, prices, views or product availability are fabricated. Search and Cart are visibly gated while their domain services are not connected. Marketplace remains a Discover-owned route; Seller Centre remains nested under Marketplace. Create remains a modal sheet over the current tab. Home and Discover now open the existing authenticated in-app Notifications centre.
+
+New layout tests assert section order, visible entry points and absence of invented records. These tests do not establish pixel-perfect equivalence to the owner-supplied 864×1536 reference captures. The two reference JPGs remain tracked by checksum/manifest rather than copied into this candidate, and a human side-by-side review plus physical OPPO A5 CPH2727 validation is still required. The exact integrated candidate must complete its own fresh CI run before any acceptance claim.

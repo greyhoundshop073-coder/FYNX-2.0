@@ -99,3 +99,17 @@ Exact-head CI for this combined commit is required. Earlier PR #29 and PR #33 wo
 ### Restacked dependency line — 2026-12-12
 
 This PR is restacked on P2-005 PR #44, which itself is based on the current P2-004 identity branch. The environment schema and tests preserve both `IDENTITY_RATE_LIMIT_SECRET` and optional `METRICS_TOKEN`. The current exact-head CI is the only acceptance evidence for this integrated chain; earlier PR #33 results are historical only.
+
+## Exact-head worker/operations verification — 2026-12-12
+
+PR #56 source head 041088125c7baef4fad5eff775e06d32a2fc9c18, workflow [48982317239](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48982317239), passed all ten jobs. The worker summary accounts for claimed, delivered, failed, retried, dead-lettered, lease-lost and lease-renewal-failure counts plus duration, while avoiding event IDs, topics, payloads, recipients, raw errors and secrets. This is process-local structured logging; it is not central aggregation, tracing or alert delivery.
+
+PR #62 run [48985418299](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48985418299) passed all ten jobs and validates the recovery-runbook changes at that exact head. The runbook identifies restore/recovery steps and records the external operations that still need execution.
+
+P2-006 remains PARTIAL: distributed trace propagation, durable centralized metrics, approved alert channel/fire drills, workload-derived SLO baselines, backup schedule/restore test, object recovery, rollback drill, incident exercise and measured RPO/RTO remain NOT VERIFIED. No recovery action was run against production or shared resources.
+
+## Combined worker telemetry and recovery tooling — 2026-12-13
+
+The combined candidate carries forward the structured, privacy-safe outbox batch summary and adds the operations runbook plus a synthetic PostgreSQL backup/restore verification script. The documented runbook separates a simulated test restore from any production or shared-resource recovery procedure and requires an isolated owner-approved target before a real restore exercise.
+
+The new script and CI synthetic database checks do not establish that the live Neon project has a validated backup schedule, point-in-time recovery target, measured RPO/RTO or tested recovery. No Railway or Neon resource was changed and no restore was run against the legacy testing branch. Centralized durable metrics, distributed traces, alert delivery, measured SLOs and a real incident drill remain open.

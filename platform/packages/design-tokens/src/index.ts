@@ -248,5 +248,6 @@ export const routes = Object.freeze({
   create: '/create',
   messages: '/messages',
   me: '/me',
+  notifications: '/notifications',
   notificationPreferences: '/me/settings/notifications',
 });

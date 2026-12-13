@@ -9,7 +9,7 @@
 
 > **One phase at a time.** The active phase is the only phase the team may claim as current. Workstreams may work in parallel inside that phase when ownership and interfaces are clear, but no workstream may advance the project to a later phase. A phase closes only after every mandatory task, acceptance criterion and evidence requirement has passed review and the Project Owner approves the gate.
 
-The supporting investigation, conflict analysis, feature crosswalk and current status are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. This document is the single authoritative numbered delivery sequence. The Master Specification and Feature Register remain authoritative for product scope and feature meaning.
+The supporting investigation, conflict analysis, feature crosswalk and current status are in `docs/research/FYNX_PHASED_DELIVERY_STRUCTURE_AUDIT.md`. This document is the single authoritative numbered delivery sequence. Every phase must also pass `docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md` at readiness and exit; use the phase-specific gap review where one exists. The Master Specification and Feature Register remain authoritative for product scope and feature meaning.
 
 ## 1. Lifecycle and final completion definition
 
@@ -35,7 +35,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ## 2. Phase execution rules
 
-1. The Project Lead declares the current phase and assigns task IDs before substantive work.
+1. The Project Lead declares the current phase and assigns task IDs before substantive work. The Project Lead also completes the phase readiness review under `docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md` before implementation and the independent acceptance review before closure.
 2. Every task has one accountable owner, acceptance criteria, dependencies, owned files/modules, evidence and status.
 3. Multiple workstreams may operate concurrently only within the active phase and only after non-overlapping ownership/shared contracts are recorded.
 4. Future-phase work may be researched only when the Project Lead explicitly assigns it; it must not be represented as the active phase or used to bypass the current gate.
@@ -128,6 +128,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 3 — Identity, Social and Content Creation
 **Phase ID:** `FYNX-P3`  
+**Readiness handoff:** [FYNX Phase 3 Readiness Assessment](phase3/FYNX_PHASE3_READINESS_ASSESSMENT.md) and [Independent P3 Completeness Review](phase3/FYNX_P3_INDEPENDENT_COMPLETENESS_REVIEW.md) — preparatory only; P2 closeout and formal P3 activation under DEC-048 are required before implementation. No second routine Owner approval is required once the authorized P2 gates are verified and closeout is recorded.  
 **Primary feature IDs:** ID-001–ID-004; SOC-001–SOC-007; CRT-001–CRT-004.
 
 **Tasks**

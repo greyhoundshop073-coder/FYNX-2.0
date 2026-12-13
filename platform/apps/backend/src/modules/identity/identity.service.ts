@@ -6,6 +6,7 @@ import { DomainError } from '../../platform/errors/domain-error';
 import { currentRequestId } from '../../platform/http/request-context';
 import { NOTIFICATION_RECORD_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import { IdentityLoginAttemptLimiter } from './identity-login-attempt-limiter';
+import { IdentityRegistrationAttemptLimiter } from './identity-registration-attempt-limiter';
 import { hashPassword, hashSessionToken, normalizeEmail, validatePassword, verifyPassword } from './credentials';
 
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
@@ -57,6 +58,7 @@ export class IdentityService {
     private readonly database: DatabaseService,
     private readonly unitOfWork: UnitOfWork,
     private readonly loginAttempts: IdentityLoginAttemptLimiter,
+    private readonly registrationAttempts: IdentityRegistrationAttemptLimiter,
   ) {}
 
   async register(emailInput: unknown, passwordInput: unknown): Promise<SessionGrant> {
@@ -66,6 +68,15 @@ export class IdentityService {
       validatePassword(passwordInput);
     } catch (error) {
       throw new DomainError('VALIDATION_FAILED', error instanceof Error ? error.message : 'Invalid credentials.');
+    }
+
+    const registrationLimit = await this.registrationAttempts.consume(email);
+    if (!registrationLimit.allowed) {
+      throw new DomainError(
+        'RATE_LIMITED',
+        'Too many account creation attempts. Try again later.',
+        { retryAfterSeconds: registrationLimit.retryAfterSeconds },
+      );
     }
 
     const passwordHash = await hashPassword(passwordInput);

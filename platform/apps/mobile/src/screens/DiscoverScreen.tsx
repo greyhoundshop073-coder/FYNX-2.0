@@ -1,75 +1,56 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
-import { Card } from '../components/Card';
-import { ScreenState } from '../components/ScreenState';
-import { Screen } from '../shell/Screen';
-import { useTheme } from '../theme/ThemeProvider';
+import { ScrollView, StyleSheet } from 'react-native';
+import { space } from '@fynx/design-tokens';
+import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 
 export interface DiscoverScreenProps {
-  /** Marketplace is a prominent destination inside Discover. */
   readonly onOpenMarketplace: () => void;
+  readonly onOpenNotifications: () => void;
 }
 
-/**
- * Marketplace is prominent inside Discover, and Seller Centre lives inside
- * Marketplace — the two structural decisions from Phase 1 that must not drift.
- * Seller Centre therefore has no entry point of its own here: it is reached
- * through `/discover/marketplace`, which keeps it inside its parent.
- */
-export function DiscoverScreen({ onOpenMarketplace }: DiscoverScreenProps) {
-  const { colors } = useTheme();
-
+/** Discover follows VIS-02 section order and keeps Marketplace inside its own route stack. */
+export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: DiscoverScreenProps) {
   return (
-    <Screen title="Discover" subtitle="Search, trends, people and Marketplace">
-      <TextInput
-        accessibilityLabel="Search FYNX"
-        placeholder="Search people, posts and products"
-        placeholderTextColor={colors.textSecondary}
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
-        editable={false}
-        style={[
-          styles.search,
-          { borderColor: colors.hairline, backgroundColor: colors.surface, color: colors.textPrimary },
-        ]}
-      />
-      <Text
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
-        style={[styles.note, { color: colors.textSecondary }]}
-      >
-        Search activates when the discovery API is connected. It is disabled rather than returning
-        fabricated results.
-      </Text>
+    <DiscoveryFrame title="Discover" searchPlaceholder="Search Marketplace, creators, trends..." onOpenNotifications={onOpenNotifications}>
+      <View style={styles.section}>
+        <SectionHeading title="Marketplace" />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+          <CategoryChip label="All" />
+          <CategoryChip label="Marketplace" selected onPress={onOpenMarketplace} />
+          <CategoryChip label="Fashion" />
+          <CategoryChip label="Beauty" />
+          <CategoryChip label="Tech" />
+          <CategoryChip label="Home & Art" />
+        </ScrollView>
+      </View>
 
-      <Card
-        title="Marketplace"
-        description="Browse listings, categories and shops. Checkout and payments stay gated until the provider and legal approvals exist."
-        nestedLabel="Seller Centre"
-        nestedDescription="Lives inside Marketplace: listings, inventory and orders for sellers."
-        actionLabel="Open Marketplace"
-        onAction={onOpenMarketplace}
-        badge="CORE"
-      />
+      <View style={styles.section}>
+        <SectionHeading title="Trending Topics" />
+        <EmptyCollectionState compact title="Topics are not available yet"
+          description="Trending topics will be based on public, aggregated activity—not private messages or personal searches." />
+      </View>
 
-      <ScreenState
-        kind="empty"
-        title="Nothing to discover yet"
-        description="Trends, creators and products appear once real content exists. No placeholder posts are shown."
-      />
-    </Screen>
+      <View style={styles.section}>
+        <SectionHeading title="Trending Reels & Live" />
+        <EmptyCollectionState title="No public reels or live sessions yet"
+          description="Creator videos and live sessions will appear here when published content and moderation services are connected." />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeading title="Nearby Businesses & Shops" />
+        <EmptyCollectionState compact title="Nearby shops are not available yet"
+          description="Only verified public shop profiles and permission-safe location results will appear here." />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeading title="Curated Collections & Picks" />
+        <EmptyCollectionState title="Curated picks are not available yet"
+          description="Product collections, seller details, ratings and prices will be shown only when sourced from verified marketplace records." />
+      </View>
+    </DiscoveryFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  search: {
-    minHeight: 48,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
-    paddingHorizontal: space.lg,
-    fontSize: typography.body.fontSize,
-  },
-  note: {
-    fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
-    marginTop: -space.sm,
-  },
+  section: { gap: space.sm },
+  chipRow: { alignItems: 'center', gap: space.xs, paddingRight: space.sm },
 });

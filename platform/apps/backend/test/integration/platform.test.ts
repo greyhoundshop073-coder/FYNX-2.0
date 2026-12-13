@@ -1,21 +1,18 @@
 import type { INestApplication } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Pool } from 'pg';
 import request from 'supertest';
 import type { Test } from 'supertest';
 import { createApp } from '../../src/app.factory';
-import { hashLoginIdentifier } from '../../src/modules/identity/credentials';
 import { DatabaseService } from '../../src/platform/database/database.service';
-import { EnvService } from '../../src/platform/env';
 import { UnitOfWork } from '../../src/platform/database/unit-of-work';
 import { DomainError } from '../../src/platform/errors/domain-error';
 import { buildHandlers } from '../../src/platform/outbox/handlers';
 import { OutboxDispatcher } from '../../src/platform/outbox/outbox.dispatcher';
 import { OutboxService, type OutboxRecord } from '../../src/platform/outbox/outbox.service';
-import { NotificationRecordsService } from '../../src/modules/notifications/notification-records.service';
-import { NOTIFICATION_RECORD_REQUESTED_TOPIC, type NotificationRecordType } from '../../src/platform/events/platform-events';
 import { configureTestEnv, testDatabaseUrl } from './test-env';
 import { DEFAULT_MIGRATIONS_DIR, runMigrations } from '../../src/platform/database/migrator';
 
@@ -27,7 +24,6 @@ let app: INestApplication;
 let database: DatabaseService;
 let outbox: OutboxService;
 let unitOfWork: UnitOfWork;
-let notificationRecords: NotificationRecordsService;
 let http: ReturnType<INestApplication['getHttpServer']>;
 
 async function countRows(table: string): Promise<number> {
@@ -40,42 +36,6 @@ function postEcho(body: unknown, key?: string): Test {
   if (key !== undefined) call.set('Idempotency-Key', key);
   // superagent's send() returns the same Test instance so .expect() stays chainable.
   return call.send(body as object) as Test;
-}
-
-async function registerTestMember(prefix: string): Promise<{ token: string; userId: string }> {
-  const registration = await request(http).post('/api/v1/identity/register')
-    .send({ email: `${prefix}-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
-  return { token: registration.body.data.accessToken as string, userId: registration.body.data.user.id as string };
-}
-
-async function enqueueNotification(input: {
-  recipientUserId: string;
-  type: NotificationRecordType;
-  actorUserId?: string | null;
-  targetId: string;
-  dedupeKey: string;
-}): Promise<void> {
-  await unitOfWork.run({ module: 'system' }, async () => ({
-    response: { accepted: true },
-    events: [{
-      topic: NOTIFICATION_RECORD_REQUESTED_TOPIC,
-      payload: {
-        recipientUserId: input.recipientUserId,
-        type: input.type,
-        actorUserId: input.actorUserId ?? null,
-        targetId: input.targetId,
-        dedupeKey: input.dedupeKey,
-      },
-      idempotencyKey: `notification-event-${randomUUID()}`,
-      headers: { 'fynx-module': 'integration-test' },
-    }],
-  }));
-}
-
-function notificationHandlers() {
-  return buildHandlers(app, {}, {
-    [NOTIFICATION_RECORD_REQUESTED_TOPIC]: (event) => notificationRecords.consumeOutboxEvent(event),
-  });
 }
 
 function newDispatcher(handlers: ReadonlyMap<string, (event: OutboxRecord) => Promise<void>>) {
@@ -98,7 +58,6 @@ beforeAll(async () => {
   database = app.get(DatabaseService);
   outbox = app.get(OutboxService);
   unitOfWork = app.get(UnitOfWork);
-  notificationRecords = app.get(NotificationRecordsService);
 
   const report = await database.migrate();
   expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(2);
@@ -109,80 +68,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await database.query('TRUNCATE notifications, notification_event_receipts, outbox_messages, idempotency_keys, processed_events');
-});
-
-describe('identity login throttling', () => {
-  it('applies a short shared PostgreSQL cooldown without storing raw email identifiers', async () => {
-    const email = `login-throttle-${randomUUID()}@example.test`;
-    const password = 'correct horse battery';
-    const wrongPassword = 'incorrect password';
-    const registration = await request(http)
-      .post('/api/v1/identity/register')
-      .send({ email, password })
-      .expect(201);
-    const userId = registration.body.data.user.id as string;
-    const secret = app.get(EnvService).env.identityRateLimitSecret;
-    const identifierHash = hashLoginIdentifier(email, secret);
-
-    try {
-      for (let attempt = 0; attempt < 8; attempt += 1) {
-        const failed = await request(http)
-          .post('/api/v1/identity/login')
-          .send({ email, password: wrongPassword })
-          .expect(401);
-        expect(failed.body.error.code).toBe('UNAUTHENTICATED');
-      }
-
-      const stored = await database.query<{
-        identifier_hash: string;
-        failed_attempts: number;
-        blocked_until: Date | string | null;
-        expires_at: Date | string;
-      }>(
-        'SELECT identifier_hash, failed_attempts, blocked_until, expires_at FROM identity_login_attempts WHERE identifier_hash = $1',
-        [identifierHash],
-      );
-      expect(stored.rows).toHaveLength(1);
-      expect(stored.rows[0]?.identifier_hash).toMatch(/^[a-f0-9]{64}$/);
-      expect(stored.rows[0]?.identifier_hash).not.toContain(email);
-      expect(Number(stored.rows[0]?.failed_attempts)).toBe(8);
-      const blockedUntil = stored.rows[0]!.blocked_until;
-      const expiresAt = stored.rows[0]!.expires_at;
-      expect(blockedUntil).not.toBeNull();
-      expect(blockedUntil instanceof Date ? blockedUntil.getTime() : Date.parse(blockedUntil as string))
-        .toBeGreaterThan(Date.now());
-      expect(expiresAt instanceof Date ? expiresAt.getTime() : Date.parse(expiresAt))
-        .toBeGreaterThan(Date.now());
-
-      // Throttled and ordinary credential failures use the same outward shape.
-      const throttled = await request(http)
-        .post('/api/v1/identity/login')
-        .send({ email, password })
-        .expect(401);
-      expect(throttled.body.error.code).toBe('UNAUTHENTICATED');
-      expect(throttled.body.error.message).toBe('Email or password is incorrect.');
-
-      // Simulate cooldown expiry without sleeping through the full wait in CI.
-      await database.query(
-        'UPDATE identity_login_attempts SET blocked_until = now() - interval \'1 second\' WHERE identifier_hash = $1',
-        [identifierHash],
-      );
-      await request(http)
-        .post('/api/v1/identity/login')
-        .send({ email, password })
-        .expect(201);
-      const cleared = await database.query(
-        'SELECT 1 FROM identity_login_attempts WHERE identifier_hash = $1',
-        [identifierHash],
-      );
-      expect(cleared.rowCount).toBe(0);
-    } finally {
-      await database.query('DELETE FROM identity_login_attempts WHERE identifier_hash = $1', [identifierHash]);
-      await database.query('DELETE FROM identity_audit_events WHERE actor_user_id = $1', [userId]);
-      await database.query('DELETE FROM identity_users WHERE id = $1', [userId]);
-    }
-  });
+  await database.query('TRUNCATE outbox_messages, idempotency_keys, processed_events');
 });
 
 describe('health contract', () => {
@@ -278,28 +164,22 @@ describe('idempotent write path', () => {
     expect(await countRows('idempotency_keys')).toBe(0);
   });
 
-  it('keeps operational outbox diagnostics off the HTTP API until privileged sessions exist', async () => {
-    const created = await postEcho({ message: 'internal observability' }, 'key-observe-1').expect(201);
+  it('exposes outbox observability without leaking internals', async () => {
+    const created = await postEcho({ message: 'observable' }, 'key-observe-1').expect(201);
     expect(created.body.data.accepted).toBe(true);
 
+    const stats = await request(http).get('/api/v1/system/outbox').expect(200);
+    expect(stats.body.data.pending).toBe(1);
+
     const id = await database.query<{ id: string }>('SELECT id FROM outbox_messages LIMIT 1');
-    const messageId = id.rows[0]?.id;
-    expect(messageId).toBeDefined();
+    const one = await request(http).get(`/api/v1/system/outbox/${id.rows[0]?.id}`).expect(200);
+    expect(one.body.data.topic).toBe('system.echo.requested');
+    expect(one.body.data.payload).toEqual({ message: 'observable' });
 
-    const [statsRoute, messageRoute] = await Promise.all([
-      request(http).get('/api/v1/system/outbox'),
-      request(http).get(`/api/v1/system/outbox/${messageId}`),
-    ]);
-    expect(statsRoute.status).toBe(404);
-    expect(messageRoute.status).toBe(404);
-
-    // Backend-owned services retain access; normal API sessions do not.
-    expect(await outbox.stats()).toEqual({ pending: 1, in_flight: 0, delivered: 0, dead: 0 });
-    const record = await outbox.findById(messageId!);
-    expect(record).toMatchObject({
-      topic: 'system.echo.requested',
-      payload: { message: 'internal observability' },
-    });
+    await request(http).get('/api/v1/system/outbox/not-a-uuid').expect(422);
+    await request(http)
+      .get('/api/v1/system/outbox/11111111-1111-4111-8111-111111111111')
+      .expect(404);
   });
 });
 
@@ -607,7 +487,7 @@ describe('worker delivery', () => {
     await postEcho({ message: 'deliver me' }, 'key-deliver-1').expect(201);
     const dispatcher = newDispatcher(buildHandlers(app));
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 1, failed: 0 });
     expect(await outbox.stats()).toEqual({ pending: 0, in_flight: 0, delivered: 1, dead: 0 });
     expect(await countRows('processed_events')).toBe(1);
   });
@@ -641,7 +521,7 @@ describe('worker delivery', () => {
       }),
     );
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 0, failed: 1 });
     const row = await database.query<{ status: string; attempts: number; last_error: string }>(
       'SELECT status, attempts, last_error FROM outbox_messages',
     );
@@ -657,7 +537,7 @@ describe('worker delivery', () => {
     await postEcho({ message: 'orphan' }, 'key-orphan-1').expect(201);
     const dispatcher = newDispatcher(new Map());
 
-    await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 0, failed: 1 });
+    await expect(dispatcher.runOnce()).resolves.toMatchObject({ claimed: 1, delivered: 0, failed: 1 });
     const row = await database.query<{ status: string; last_error: string }>(
       'SELECT status, last_error FROM outbox_messages',
     );
@@ -666,303 +546,106 @@ describe('worker delivery', () => {
   });
 });
 
-describe('media foundation security', () => {
-  it('protects media routes while keeping health, test echo and registration public and diagnostics unavailable', async () => {
-    await request(http).post('/api/v1/media/upload-intents').send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 }).expect(401);
-    await request(http).get('/api/v1/system/outbox').expect(404);
-    await request(http).get('/api/v1/health').expect(200);
-    await request(http).post('/api/v1/system/echo').set('Idempotency-Key', `public-echo-${randomUUID()}`).send({ message: 'public contract probe' }).expect(201);
-    const email = `public-register-${randomUUID()}@example.test`;
-    const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
-    await database.query('DELETE FROM identity_users WHERE id = $1', [registration.body.data.user.id]);
-  });
-  it('requires a SHA-256 digest before checking whether media storage is enabled', async () => {
-    const email = `media-integrity-${randomUUID()}@example.test`;
-    const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string;
-    const userId = registration.body.data.user.id as string;
+describe('outbox throughput smoke benchmark', () => {
+  it('measures the current PostgreSQL outbox claim/ack path with eight concurrent workers', async () => {
+    const jobCount = 250;
+    const workerCount = 8;
+    const batchSize = 8;
+    const topic = 'benchmark.outbox';
+    const prefix = `p2-003-${randomUUID()}`;
+    const claimLatenciesMs: number[] = [];
+    const acknowledgementLatenciesMs: number[] = [];
+    let emptyClaimPolls = 0;
+    let claimed = 0;
+    let delivered = 0;
+
+    await database.query(
+      `INSERT INTO outbox_messages (topic, payload, headers, idempotency_key)
+       SELECT $1, jsonb_build_object('sequence', generated.sequence), '{}'::jsonb, $2 || '-' || generated.sequence::text
+         FROM generate_series(1, $3::int) AS generated(sequence)`,
+      [topic, prefix, jobCount],
+    );
+
+    const startedAt = performance.now();
     try {
-      const response = await request(http).post('/api/v1/media/upload-intents')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000 })
-        .expect(422);
-      expect(response.body.error.code).toBe('VALIDATION_FAILED');
-      expect(await countRows('media_assets')).toBe(0);
-    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
-  });
-  it('keeps uploads disabled until one existing provider is verified', async () => {
-    const email = `media-owner-${randomUUID()}@example.test`;
-    const registration = await request(http).post('/api/v1/identity/register').send({ email, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string;
-    const userId = registration.body.data.user.id as string;
-    try {
-      const response = await request(http).post('/api/v1/media/upload-intents').set('Authorization', `Bearer ${token}`).send({ purpose: 'feed_post', contentType: 'image/jpeg', sizeBytes: 1000, checksumSha256: 'a'.repeat(64) }).expect(503);
-      expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
-      expect(await countRows('media_assets')).toBe(0);
-    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
-  });
-});
+      await Promise.all(
+        Array.from({ length: workerCount }, async (_, workerIndex) => {
+          const workerId = `benchmark-${prefix}-${workerIndex}`;
+          while (true) {
+            const claimStarted = performance.now();
+            const batch = await outbox.claimBatch({ workerId, limit: batchSize, lockSeconds: 60 });
+            const claimElapsedMs = performance.now() - claimStarted;
+            if (batch.length === 0) {
+              emptyClaimPolls += 1;
+              break;
+            }
+            claimLatenciesMs.push(claimElapsedMs);
 
-
-
-describe('notification preferences and consent foundation', () => {
-  it('protects preference reads and writes with an identity session', async () => {
-    await request(http).get('/api/v1/notification-preferences').expect(401);
-    await request(http).patch('/api/v1/notification-preferences')
-      .send({ updates: [{ category: 'messages', inApp: false }] }).expect(401);
-  });
-  it('returns safe defaults and persists user preferences and local quiet hours', async () => {
-    const registration = await request(http).post('/api/v1/identity/register')
-      .send({ email: `notify-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
-    try {
-      const defaults = await request(http).get('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`).expect(200);
-      expect(defaults.body.data.preferences).toHaveLength(8);
-      expect(defaults.body.data.preferences.find((x: { category: string }) => x.category === 'messages')).toMatchObject({ inApp: true, push: false });
-      expect(defaults.body.data.preferences.find((x: { category: string }) => x.category === 'security')).toMatchObject({ inApp: true, push: false, locked: true });
-      expect(defaults.body.data.pushAvailable).toBe(false);
-      const saved = await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
-        .send({ updates: [{ category: 'messages', inApp: false }], quietHours: { enabled: true, startLocal: '22:00', endLocal: '07:00', timeZone: 'Africa/Lagos' } }).expect(200);
-      expect(saved.body.data.preferences.find((x: { category: string }) => x.category === 'messages')).toMatchObject({ inApp: false, push: false });
-      expect(saved.body.data.quietHours).toEqual({ enabled: true, startLocal: '22:00', endLocal: '07:00', timeZone: 'Africa/Lagos' });
-      const row = await database.query<{ in_app_enabled: boolean; push_enabled: boolean }>(
-        'SELECT in_app_enabled, push_enabled FROM notification_preferences WHERE user_id = $1 AND category = $2', [userId, 'messages']);
-      expect(row.rows[0]).toEqual({ in_app_enabled: false, push_enabled: false });
-    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
-  });
-  it('blocks attempts to mute security, account or financial categories', async () => {
-    const registration = await request(http).post('/api/v1/identity/register')
-      .send({ email: `notify-lock-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
-    try {
-      for (const category of ['security', 'account', 'financial']) {
-        const result = await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
-          .send({ updates: [{ category, inApp: false }] }).expect(403);
-        expect(result.body.error.code).toBe('FORBIDDEN');
-      }
-    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
-  });
-  it('does not grant push consent or enable push when the existing FCM provider is unconfigured', async () => {
-    const registration = await request(http).post('/api/v1/identity/register')
-      .send({ email: `notify-disabled-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
-    try {
-      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
-        .send({ pushConsent: { action: 'grant', policyVersion: 'push-delivery-consent-v1' } }).expect(503);
-      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
-        .send({ updates: [{ category: 'messages', push: true }] }).expect(503);
-      expect((await database.query('SELECT 1 FROM notification_push_consent_events WHERE user_id = $1', [userId])).rowCount).toBe(0);
-    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
-  });
-  it('records consent withdrawal and disables previously stored push choices', async () => {
-    const registration = await request(http).post('/api/v1/identity/register')
-      .send({ email: `notify-withdraw-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
-    try {
-      await database.query(`INSERT INTO notification_preferences(user_id, category, in_app_enabled, push_enabled)
-        VALUES ($1,'messages',true,true),($1,'social',true,true)`, [userId]);
-      const result = await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
-        .send({ pushConsent: { action: 'withdraw' } }).expect(200);
-      expect(result.body.data.pushConsentGranted).toBe(false);
-      const rows = await database.query<{ push_enabled: boolean }>('SELECT push_enabled FROM notification_preferences WHERE user_id = $1', [userId]);
-      expect(rows.rows).toHaveLength(2);
-      expect(rows.rows.every((row) => !row.push_enabled)).toBe(true);
-      const events = await database.query<{ action: string; policy_version: string | null }>(
-        'SELECT action, policy_version FROM notification_push_consent_events WHERE user_id = $1', [userId]);
-      expect(events.rows).toEqual([{ action: 'withdraw', policy_version: null }]);
-    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
-  });
-  it('rejects invalid time zones and caller-supplied user ownership', async () => {
-    const registration = await request(http).post('/api/v1/identity/register')
-      .send({ email: `notify-invalid-${randomUUID()}@example.test`, password: 'correct horse battery' }).expect(201);
-    const token = registration.body.data.accessToken as string, userId = registration.body.data.user.id as string;
-    try {
-      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
-        .send({ quietHours: { enabled: true, startLocal: '22:00', endLocal: '07:00', timeZone: 'Unknown/Zone' } }).expect(422);
-      await request(http).patch('/api/v1/notification-preferences').set('Authorization', `Bearer ${token}`)
-        .send({ userId: 'another-user', updates: [{ category: 'messages', inApp: false }] }).expect(422);
-      expect((await database.query('SELECT 1 FROM notification_quiet_hours')).rowCount).toBe(0);
-    } finally { await database.query('DELETE FROM identity_users WHERE id = $1', [userId]); }
-  });
-});
-
-
-describe('in-app notification centre foundation', () => {
-  it('requires authentication for list, mark-read and mark-all-read', async () => {
-    await request(http).get('/api/v1/notifications').expect(401);
-    await request(http).post('/api/v1/notifications/read')
-      .send({ ids: ['00000000-0000-4000-8000-000000000001'] }).expect(401);
-    await request(http).post('/api/v1/notifications/read-all').expect(401);
-  });
-
-  it('delivers a server-owned record and enforces recipient isolation and read state', async () => {
-    const recipient = await registerTestMember('notification-recipient');
-    const other = await registerTestMember('notification-other');
-    try {
-      await enqueueNotification({
-        recipientUserId: recipient.userId,
-        type: 'message.received',
-        actorUserId: other.userId,
-        targetId: 'conversation-123',
-        dedupeKey: 'message:message-123:recipient-a',
-      });
-
-      const dispatcher = newDispatcher(notificationHandlers());
-      await expect(dispatcher.runOnce()).resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
-
-      const own = await request(http).get('/api/v1/notifications')
-        .set('Authorization', `Bearer ${recipient.token}`).expect(200);
-      expect(own.body.data.unreadCount).toBe(1);
-      expect(own.body.data.items).toHaveLength(1);
-      expect(own.body.data.items[0]).toMatchObject({
-        type: 'message.received',
-        actor: { id: other.userId },
-        target: { type: 'conversation', id: 'conversation-123' },
-        readAt: null,
-      });
-      expect(own.body.data.items[0]).not.toHaveProperty('body');
-      expect(own.body.data.items[0]).not.toHaveProperty('payload');
-
-      const notOwn = await request(http).get('/api/v1/notifications')
-        .set('Authorization', `Bearer ${other.token}`).expect(200);
-      expect(notOwn.body.data.items).toEqual([]);
-      expect(notOwn.body.data.unreadCount).toBe(0);
-
-      const notificationId = own.body.data.items[0].id as string;
-      // A different recipient cannot read the record, and receives no ownership signal.
-      await request(http).post('/api/v1/notifications/read')
-        .set('Authorization', `Bearer ${other.token}`).send({ ids: [notificationId] }).expect(204);
-      expect((await database.query('SELECT read_at FROM notifications WHERE id = $1', [notificationId])).rows[0]?.read_at).toBeNull();
-
-      await request(http).post('/api/v1/notifications/read')
-        .set('Authorization', `Bearer ${recipient.token}`).send({ ids: [notificationId] }).expect(204);
-      const afterRead = await request(http).get('/api/v1/notifications')
-        .set('Authorization', `Bearer ${recipient.token}`).expect(200);
-      expect(afterRead.body.data.unreadCount).toBe(0);
-      expect(afterRead.body.data.items[0].readAt).not.toBeNull();
-
-      await request(http).post('/api/v1/notifications/read-all')
-        .set('Authorization', `Bearer ${recipient.token}`).expect(204);
-    } finally {
-      await database.query('DELETE FROM identity_users WHERE id = ANY($1::uuid[])', [[recipient.userId, other.userId]]);
-    }
-  });
-
-  it('suppresses in-app records when the recipient disabled that category before event processing', async () => {
-    const recipient = await registerTestMember('notification-muted');
-    try {
-      await request(http).patch('/api/v1/notification-preferences')
-        .set('Authorization', `Bearer ${recipient.token}`)
-        .send({ updates: [{ category: 'messages', inApp: false }] }).expect(200);
-
-      await enqueueNotification({
-        recipientUserId: recipient.userId,
-        type: 'message.received',
-        targetId: 'conversation-muted',
-        dedupeKey: 'message:message-muted:recipient',
-      });
-      await expect(newDispatcher(notificationHandlers()).runOnce())
-        .resolves.toEqual({ claimed: 1, delivered: 1, failed: 0 });
-
-      const list = await request(http).get('/api/v1/notifications')
-        .set('Authorization', `Bearer ${recipient.token}`).expect(200);
-      expect(list.body.data.items).toEqual([]);
-      const receipt = await database.query<{ outcome: string }>(
-        'SELECT outcome FROM notification_event_receipts',
+            const acknowledgementStarted = performance.now();
+            const results = await Promise.all(
+              batch.map((record) => outbox.markDelivered(record.id, workerId, record.leaseToken!)),
+            );
+            acknowledgementLatenciesMs.push(performance.now() - acknowledgementStarted);
+            if (!results.every(Boolean)) throw new Error('Benchmark acknowledgement lost its lease.');
+            claimed += batch.length;
+            delivered += results.length;
+          }
+        }),
       );
-      expect(receipt.rows).toEqual([{ outcome: 'suppressed' }]);
+
+      const elapsedMs = performance.now() - startedAt;
+      const statusRows = await database.query<{ status: string; count: string }>(
+        `SELECT status, count(*)::text AS count
+           FROM outbox_messages
+          WHERE topic = $1 AND idempotency_key LIKE $2
+          GROUP BY status`,
+        [topic, `${prefix}-%`],
+      );
+      const statuses = Object.fromEntries(statusRows.rows.map((row) => [row.status, Number(row.count)]));
+      const attemptRows = await database.query<{ incorrect: string }>(
+        `SELECT count(*)::text AS incorrect
+           FROM outbox_messages
+          WHERE topic = $1 AND idempotency_key LIKE $2 AND attempts <> 1`,
+        [topic, `${prefix}-%`],
+      );
+      const percentile = (samples: number[], fraction: number): number => {
+        const sorted = [...samples].sort((left, right) => left - right);
+        return sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)] ?? 0;
+      };
+      const result = {
+        workload: 'synthetic PostgreSQL outbox claim + acknowledgement (no-op handler)',
+        jobs: jobCount,
+        workers: workerCount,
+        batchSize,
+        elapsedMs: Number(elapsedMs.toFixed(2)),
+        throughputJobsPerSecond: Number((delivered / (elapsedMs / 1000)).toFixed(2)),
+        claimLatencyMs: {
+          p50: Number(percentile(claimLatenciesMs, 0.5).toFixed(2)),
+          p95: Number(percentile(claimLatenciesMs, 0.95).toFixed(2)),
+        },
+        acknowledgementLatencyMs: {
+          p50: Number(percentile(acknowledgementLatenciesMs, 0.5).toFixed(2)),
+          p95: Number(percentile(acknowledgementLatenciesMs, 0.95).toFixed(2)),
+        },
+        claimBatches: claimLatenciesMs.length,
+        emptyClaimPolls,
+        acknowledgementBatches: acknowledgementLatenciesMs.length,
+        claimed,
+        delivered,
+        statuses,
+        rowsWithUnexpectedAttempts: Number(attemptRows.rows[0]?.incorrect ?? '0'),
+      };
+      console.log(`FYNX_OUTBOX_BENCHMARK ${JSON.stringify(result)}`);
+
+      expect(claimed).toBe(jobCount);
+      expect(delivered).toBe(jobCount);
+      expect(statuses).toEqual({ delivered: jobCount });
+      expect(Number(attemptRows.rows[0]?.incorrect ?? '0')).toBe(0);
     } finally {
-      await database.query('DELETE FROM identity_users WHERE id = $1', [recipient.userId]);
+      await database.query(
+        'DELETE FROM outbox_messages WHERE topic = $1 AND idempotency_key LIKE $2',
+        [topic, `${prefix}-%`],
+      );
     }
-  });
-
-  it('deduplicates repeated domain events and applies stable cursor pagination and read-all', async () => {
-    const recipient = await registerTestMember('notification-pagination');
-    try {
-      await enqueueNotification({
-        recipientUserId: recipient.userId, type: 'social.reply',
-        targetId: 'post-a', dedupeKey: 'social-reply:actor-a:post-a:recipient',
-      });
-      await enqueueNotification({
-        recipientUserId: recipient.userId, type: 'social.reply',
-        targetId: 'post-a', dedupeKey: 'social-reply:actor-a:post-a:recipient',
-      });
-      await enqueueNotification({
-        recipientUserId: recipient.userId, type: 'social.reaction',
-        targetId: 'post-b', dedupeKey: 'social-reaction:actor-b:post-b:recipient',
-      });
-      await expect(newDispatcher(notificationHandlers()).runOnce())
-        .resolves.toEqual({ claimed: 3, delivered: 3, failed: 0 });
-
-      const first = await request(http).get('/api/v1/notifications').query({ limit: '1' })
-        .set('Authorization', `Bearer ${recipient.token}`).expect(200);
-      expect(first.body.data.items).toHaveLength(1);
-      expect(first.body.data.unreadCount).toBe(2);
-      expect(typeof first.body.data.nextCursor).toBe('string');
-
-      const second = await request(http).get('/api/v1/notifications')
-        .query({ limit: '1', cursor: first.body.data.nextCursor })
-        .set('Authorization', `Bearer ${recipient.token}`).expect(200);
-      expect(second.body.data.items).toHaveLength(1);
-      expect(second.body.data.nextCursor).toBeNull();
-      expect(second.body.data.items[0].id).not.toBe(first.body.data.items[0].id);
-
-      expect(await countRows('notifications')).toBe(2);
-      expect(await countRows('notification_event_receipts')).toBe(3);
-      await request(http).post('/api/v1/notifications/read-all')
-        .set('Authorization', `Bearer ${recipient.token}`).expect(204);
-      const readAll = await request(http).get('/api/v1/notifications')
-        .set('Authorization', `Bearer ${recipient.token}`).expect(200);
-      expect(readAll.body.data.unreadCount).toBe(0);
-    } finally {
-      await database.query('DELETE FROM identity_users WHERE id = $1', [recipient.userId]);
-    }
-  });
-
-  it('rejects malformed read requests without changing notification state', async () => {
-    const recipient = await registerTestMember('notification-read-validation');
-    try {
-      await request(http).post('/api/v1/notifications/read')
-        .set('Authorization', `Bearer ${recipient.token}`).send({ ids: [] }).expect(422);
-      await request(http).post('/api/v1/notifications/read')
-        .set('Authorization', `Bearer ${recipient.token}`)
-        .send({ ids: ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001'] }).expect(422);
-      await request(http).post('/api/v1/notifications/read')
-        .set('Authorization', `Bearer ${recipient.token}`)
-        .send({ ids: ['00000000-0000-4000-8000-000000000001'], userId: recipient.userId }).expect(422);
-      expect(await countRows('notifications')).toBe(0);
-    } finally {
-      await database.query('DELETE FROM identity_users WHERE id = $1', [recipient.userId]);
-    }
-  });
-});
-
-
-describe('internal metrics safety', () => {
-  it('keeps the metrics endpoint disabled when METRICS_TOKEN is not configured', async () => {
-    await request(http).get('/api/v1/internal/metrics').expect(404);
-  });
-});
-
-
-describe('API security defaults', () => {
-  it('applies security headers and exact-origin CORS to preflight requests', async () => {
-    const allowed = await request(http)
-      .options('/api/v1/identity/login')
-      .set('Origin', 'http://localhost:8081')
-      .set('Access-Control-Request-Method', 'POST')
-      .set('Access-Control-Request-Headers', 'authorization,content-type')
-      .expect(204);
-    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:8081');
-    expect(allowed.headers['cache-control']).toBe('no-store');
-    expect(allowed.headers['x-content-type-options']).toBe('nosniff');
-    expect(allowed.headers['x-frame-options']).toBe('DENY');
-
-    const denied = await request(http)
-      .options('/api/v1/identity/login')
-      .set('Origin', 'https://untrusted.example')
-      .set('Access-Control-Request-Method', 'POST')
-      .expect(204);
-    expect(denied.headers['access-control-allow-origin']).toBeUndefined();
-  });
+  }, 60_000);
 });

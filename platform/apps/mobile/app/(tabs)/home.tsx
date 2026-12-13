@@ -4,5 +4,11 @@ import { HomeScreen } from '../../src/screens/HomeScreen';
 
 export default function HomeRoute() {
   const router = useRouter();
-  return <HomeScreen onOpenMarketplace={() => router.navigate(paths.marketplace)} onOpenAccount={() => router.navigate(paths.me)} />;
+  return (
+    <HomeScreen
+      onOpenMarketplace={() => router.navigate(paths.marketplace)}
+      onOpenNotifications={() => router.navigate(paths.notifications)}
+      onOpenCreate={() => router.navigate(paths.create)}
+    />
+  );
 }

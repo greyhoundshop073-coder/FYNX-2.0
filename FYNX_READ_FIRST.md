@@ -34,14 +34,16 @@ Read these documents in full, from the current repository state:
 2. [Multi-Chat Collaboration and Workstream Rules](docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md)
 3. [Engineering and Delivery Rules](docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md)
 4. [Professional Engineering Standard](docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md)
-5. [Compliance and Platform Rules](docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md)
-6. [Security, Privacy and AI Rules](docs/FYNX_SECURITY_PRIVACY_AI_RULES.md)
-7. [FYNX 2.0 Master Specification](docs/FYNX_2.0_MASTER_SPECIFICATION.md)
-8. [Decision Log](docs/FYNX_DECISION_LOG.md)
-9. [Roadmap](docs/FYNX_ROADMAP.md)
-10. [UI, Navigation and Interaction Rules](docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md)
+5. [Phase Readiness and Completeness Standard](docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md)
+6. [Visual Reference Authority and Screen Acceptance](docs/FYNX_VISUAL_REFERENCE_AUTHORITY_AND_ACCEPTANCE.md)
+7. [Compliance and Platform Rules](docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md)
+8. [Security, Privacy and AI Rules](docs/FYNX_SECURITY_PRIVACY_AI_RULES.md)
+9. [FYNX 2.0 Master Specification](docs/FYNX_2.0_MASTER_SPECIFICATION.md)
+10. [Decision Log](docs/FYNX_DECISION_LOG.md)
+11. [Roadmap](docs/FYNX_ROADMAP.md)
+12. [UI, Navigation and Interaction Rules](docs/FYNX_UI_NAVIGATION_INTERACTION_RULES.md)
 
-11. [Phase 0/1 Carry-forward Matrix — mandatory for Phase 2 work](docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md)
+13. [Phase 0/1 Carry-forward Matrix — mandatory for Phase 2 work](docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md)
 
 Also read the exact feature register, screen/navigation specification, design system, architecture decision, research, authorization, old-repository audit and adoption-register documents relevant to your assigned task. Do not assume the governing list replaces task-specific reading.
 
@@ -49,8 +51,9 @@ Also read the exact feature register, screen/navigation specification, design sy
 
 - DEC-025 authorized the isolated Phase 0 technical proof of concept only, under `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`. Phase 0 is now CLOSED under DEC-040; DEC-025 is historical POC authority, not current implementation authorization.
 - DEC-026 adopts the Professional Engineering Standard; DEC-027 establishes this mandatory document-read gate.
-- Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES under DEC-042–DEC-044.
-- Phase 2 — Core Platform Foundation is ACTIVE and Owner-authorized under DEC-044, subject to DEC-045 reuse-first controls and the current Phase 2 execution plan. Use the Phase 0/1 Carry-forward Matrix to preserve earlier requirements and limitations.
+- Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES under DEC-042–DEC-044; all P1 carry-forward requirements remain traceable and must be closed or explicitly gated in the correct phase.
+- Phase 2 — Core Platform Foundation is ACTIVE and Owner-authorized under DEC-044 and DEC-048, subject to DEC-045 reuse-first controls and all current P2 integration/safety exit gates. Use the Phase 0/1 Carry-forward Matrix to preserve earlier requirements and limitations.
+- The Project Owner has conditionally authorized P3 under DEC-048. P3 becomes ACTIVE only after the Project Lead verifies and records P2 closeout on one exact integrated candidate; no second routine Owner transition approval is required after those authorized gates pass.
 - The Owner-approved starting baseline is Expo + React Native + TypeScript (DEC-041), NestJS 11.1.6 with the tested Express adapter and PostgreSQL (DEC-043), and existing infrastructure reuse (DEC-045). Approval of the baseline does not claim all POC or production acceptance tests passed.
 - Merging to `main`, paid provisioning, production credential/customer-data use, destructive migrations and live financial operations still require their separate approvals.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
@@ -169,8 +172,8 @@ Use the same identifiers in PR titles/descriptions, commit subjects, GitHub Acti
 
 The Project Lead declares one active phase. Workstreams may work in parallel only within that phase where ownership and interfaces are clear. A specialist chat cannot advance the project or mark a phase complete on its own.
 
-A phase is not DONE because a document or code change was pushed. Mandatory tasks, acceptance criteria, evidence, exact-commit tests, defects and dependencies must be reviewed. Failed, skipped, missing, pending or untested mandatory checks prevent phase completion. The Project Lead reviews and recommends a gate; the Project Owner approves the transition.
+A phase is not DONE because a document or code change was pushed. Mandatory tasks, acceptance criteria, evidence, exact-commit tests, defects and dependencies must be reviewed. Failed, skipped, missing, pending or untested mandatory checks prevent phase completion. The Project Lead reviews and records the gate. The Project Owner approves a transition unless a prior written Owner authorization (including DEC-048) has already authorized a conditional transition once specified evidence gates pass; in that case, the Project Lead may activate the phase after verifying and recording those gates.
 
 If a later phase reveals a requirement missed in an earlier phase, record the original phase/task and formally reopen it. Do not hide an earlier-phase omission inside a later work item.
 
-**Current approved baseline (DEC-040–DEC-045):** The Phase 0–12 lifecycle is approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044); P1-004 and P1-005 residual gates remain tracked. **Phase 2: ACTIVE — OWNER AUTHORIZED** (DEC-044), subject to the reuse-first infrastructure gate in DEC-045 and the Phase 2 execution plan. DEC-025 is historical Phase 0 POC authorization only. No duplicate/new paid services, destructive migrations, live money movement or merge to `main` is authorized by the phase transition. Only the Project Owner may approve a phase transition after the Project Lead's evidence review.
+**Current approved baseline (DEC-040–DEC-049):** The Phase 0–12 lifecycle is approved. **Phase 0: CLOSED** (DEC-040). **Phase 1: CLOSED — ACCEPTED WITH CARRY-FORWARD GATES** (DEC-042–DEC-044); P1-004 and P1-005 residual gates remain tracked in their approved carry-forward register. **Phase 2: ACTIVE — OWNER AUTHORIZED** (DEC-044/DEC-048), subject to DEC-045 reuse-first controls and all P2 integration/safety exit gates. **Phase 3: CONDITIONALLY OWNER-AUTHORIZED, NOT ACTIVE**; under DEC-048 the Project Lead may activate P3 after verifying and recording P2 closeout on one exact integrated candidate, without seeking a second routine Owner approval. DEC-025 is historical Phase 0 POC authorization only. DEC-049 locks the approved visual authority and requires proactive engineering completeness reviews at every phase. No duplicate/new paid services, destructive migrations, live money movement or merge to `main` is authorized by the phase transition. Any separate legal, provider, financial or release approval remains mandatory where applicable.

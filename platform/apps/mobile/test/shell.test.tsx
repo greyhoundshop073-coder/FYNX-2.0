@@ -90,7 +90,7 @@ describe('navigation destinations render their own screen', () => {
 
   it('does not put Seller Centre in the tab bar or at the top of Discover', () => {
     const discover = renderTab('discover');
-    expect(discover).toContain('Lives inside Marketplace');
+    expect(discover).not.toContain('Seller Centre');
     expect(discover).not.toContain('Open Seller Centre');
     const labels = [...discover.matchAll(/aria-label="(Home|Discover|Create|Messages|Me)"/g)].map(
       (match) => match[1],
@@ -112,18 +112,22 @@ describe('native safe-area layout', () => {
 });
 
 describe('screen content', () => {
-  it('starts Home with an honest empty feed and a wired Marketplace entry point', () => {
+  it('renders Home in the approved story, AI, business, social and compact Marketplace order', () => {
     const html = renderTab('home');
+    expect(html).toContain('Stories');
+    expect(html).toContain('FYNX AI Assistant');
+    expect(html).toContain('Featured Local Businesses');
     expect(html).toContain('Your feed starts here');
-    expect(html).toContain('Open Marketplace');
-    expect(html).toContain('Connect. Discover. Trade.');
+    expect(html).toContain('Marketplace · Handpicked for You');
     expect(html).toContain('aria-label="Notifications"');
   });
 
-  it('keeps Marketplace prominent in Discover', () => {
+  it('keeps Marketplace prominent and actionable inside Discover', () => {
     const html = renderTab('discover');
     expect(html).toContain('Marketplace');
-    expect(html).toContain('Open Marketplace');
+    expect(html).toContain('aria-label="Marketplace"');
+    expect(html).toContain('Trending Topics');
+    expect(html).toContain('Trending Reels &amp; Live');
   });
 
   it('provides a Me entry point to notification preferences', () => {

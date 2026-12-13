@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ThemeProvider } from '../src/theme/ThemeProvider';
+import { DiscoverScreen } from '../src/screens/DiscoverScreen';
+import { HomeScreen } from '../src/screens/HomeScreen';
+
+const noop = () => undefined;
+
+function render(node: ReactNode): string {
+  return renderToStaticMarkup(
+    <ThemeProvider mode="light">
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 48, right: 0, bottom: 34, left: 0 } }}>
+        {node}
+      </SafeAreaProvider>
+    </ThemeProvider>,
+  );
+}
+
+describe('VIS-01 Home layout', () => {
+  it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
+    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} />);
+    const order = [
+      'FYNX 2.0',
+      'Stories',
+      'FYNX AI Assistant',
+      'Explore',
+      'Featured Local Businesses',
+      'From the FYNX community',
+      'Marketplace · Handpicked for You',
+    ];
+    let previous = -1;
+    for (const title of order) {
+      const index = html.indexOf(title);
+      expect(index, 'missing section: ' + title).toBeGreaterThan(previous);
+      previous = index;
+    }
+    expect(html).toContain('aria-label="Notifications"');
+    expect(html).toContain('aria-label="Create your story"');
+    expect(html).toContain('Local businesses will appear here');
+  });
+
+  it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
+    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} />);
+    expect(html).not.toMatch(/\d+(?:\.\d+)?\s*(?:k|likes|reviews|views)/i);
+    expect(html).not.toContain('₦');
+    expect(html).not.toContain('Top rated');
+  });
+});
+
+describe('VIS-02 Discover layout', () => {
+  it('renders the approved section order with Marketplace as an in-Discover destination', () => {
+    const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
+    const order = [
+      'FYNX 2.0',
+      'Marketplace',
+      'Trending Topics',
+      'Trending Reels &amp; Live',
+      'Nearby Businesses &amp; Shops',
+      'Curated Collections &amp; Picks',
+    ];
+    let previous = -1;
+    for (const title of order) {
+      const index = html.indexOf(title);
+      expect(index, 'missing section: ' + title).toBeGreaterThan(previous);
+      previous = index;
+    }
+    expect(html).toContain('aria-label="Notifications"');
+    expect(html).toContain('aria-label="Marketplace"');
+    expect(html).toContain('No public reels or live sessions yet');
+  });
+});

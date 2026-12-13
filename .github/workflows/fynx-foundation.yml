@@ -5,7 +5,7 @@ run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name
 
 on:
   push:
-    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle, project-lead/p2-008-api-security-defaults]
+    branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout, project-lead/p2-000-001-fresh-reconciliation, project-lead/p2-004-identity-foundation, project-lead/p2-005-media-lifecycle, project-lead/p2-008-api-security-defaults, project-lead/p2-w0-w7-combined-delivery]
     paths:
       - "README.md"
       - "docs/**"
@@ -85,6 +85,11 @@ jobs:
 
   supply-chain:
     name: Audit dependencies and generate CycloneDX SBOMs
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -103,6 +108,11 @@ jobs:
       - name: Audit mobile dependency lockfile
         working-directory: platform/apps/mobile
         run: npm audit --package-lock-only --audit-level=moderate
+
+      - name: Test and audit third-party license policy
+        run: |
+          node --test scripts/license-audit.test.mjs
+          node scripts/license-audit.mjs
 
       - name: Prepare SBOM artifact directory
         run: mkdir -p artifacts/supply-chain
@@ -131,11 +141,16 @@ jobs:
           }
           NODE
 
-      - name: Upload dependency SBOMs
+      - name: Attest exact-SHA SBOM and license audit artifacts
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: artifacts/supply-chain/*.json
+
+      - name: Upload dependency SBOMs and license audit report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fynx-phase2-supply-chain-sbom-${{ github.sha }}
-          path: artifacts/supply-chain/*.cdx.json
+          path: artifacts/supply-chain/*.json
           if-no-files-found: error
           retention-days: 30
 
@@ -339,6 +354,15 @@ jobs:
           npm run build
           npm test
 
+      - name: Verify synthetic PostgreSQL backup and restore
+        run: bash scripts/verify-postgres-backup-restore.sh
+        env:
+          FYNX_P2_006_SYNTHETIC_RESTORE: "1"
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: fynx
+          PGPASSWORD: fynx
+          POSTGRES_CLIENT_IMAGE: postgres:17
       - name: Install, typecheck and test the client shell
         working-directory: platform/apps/mobile
         run: |
@@ -419,6 +443,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Use the supported JDK 17 toolchain
+        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
+        # defaults to JDK 25; pin the supported runtime instead of depending on
+        # Foojay's extra settings-plugin download during every native build.
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+
       - name: Report the native toolchain
         run: |
           java -version
@@ -429,15 +463,6 @@ jobs:
       - name: Install the client shell
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
-
-      - name: Use the supported JDK 17 toolchain
-        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
-        # defaults to JDK 25; pin the supported runtime instead of depending on
-        # Foojay's extra settings-plugin download during every native build.
-        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
-        with:
-          distribution: temurin
-          java-version: '17'
 
       - name: Disable unnecessary Foojay auto-provisioning for the pinned JDK
         working-directory: platform/apps/mobile
@@ -538,7 +563,7 @@ jobs:
         # arm64-v8a covers the OPPO A5 (CPH2727) test target and armeabi-v7a keeps
         # the artifact usable on 32-bit hardware; skipping the x86 ABIs halves the
         # native compile without affecting real devices.
-        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
+        run: ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
 
       - name: Verify the APK is standalone and launches the app directly
         working-directory: platform/apps/mobile
@@ -644,6 +669,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Use the supported JDK 17 toolchain
+        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
+        # defaults to JDK 25; pin the supported runtime instead of depending on
+        # Foojay's extra settings-plugin download during every native build.
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+
       - name: Enable hardware acceleration for the emulator
         run: |
           sudo apt-get update -qq
@@ -656,15 +691,6 @@ jobs:
       - name: Install the client shell
         working-directory: platform/apps/mobile
         run: npm ci --no-audit --no-fund
-
-      - name: Use the supported JDK 17 toolchain
-        # React Native 0.88's Gradle plugin is built against Java 17. Ubuntu 26.04
-        # defaults to JDK 25; pin the supported runtime instead of depending on
-        # Foojay's extra settings-plugin download during every native build.
-        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
-        with:
-          distribution: temurin
-          java-version: '17'
 
       - name: Disable unnecessary Foojay auto-provisioning for the pinned JDK
         working-directory: platform/apps/mobile
@@ -762,7 +788,7 @@ jobs:
 
       - name: Compile an x86_64 release APK for the emulator
         working-directory: platform/apps/mobile/android
-        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=x86_64 assembleRelease
+        run: ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
 
       - name: Create and boot an Android emulator
         run: |
@@ -771,19 +797,15 @@ jobs:
           tools="$sdk/cmdline-tools/latest/bin"
           image="system-images;android-34;google_apis;x86_64"
 
-          "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
+          timeout 300s "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
           adb_bin="$sdk/platform-tools/adb"
           if [ ! -x "$adb_bin" ]; then
             echo "::error::Android platform-tools installed without an executable adb at $adb_bin"
             find "$sdk" -type f -name adb -print 2>/dev/null | head -10
             exit 1
           fi
-          # GitHub Actions gives each step a fresh shell. Persist platform-tools
-          # for the later install/launch step, and use the resolved binary here.
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
-          # Keep avdmanager and the emulator on the same explicit AVD home.
-          # Some hosted runner images export SDK-home variables that cause
-          # avdmanager to write outside the emulator's default discovery path.
+          # avdmanager and emulator must use one explicit, shared AVD home.
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
@@ -800,9 +822,6 @@ jobs:
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator_pid=$!
 
-          # adb wait-for-device has no built-in timeout. Bound it explicitly so
-          # a dead/unreachable emulator cannot hold the entire workflow open for
-          # the job-level 60-minute timeout without showing the emulator log.
           if ! timeout 120s "$adb_bin" wait-for-device; then
             echo "::error::Android emulator did not register with adb within 120 seconds"
             tail -80 "$RUNNER_TEMP/emulator.log" || true
@@ -816,7 +835,6 @@ jobs:
               tail -80 "$RUNNER_TEMP/emulator.log" || true
               exit 1
             fi
-
             booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
@@ -833,13 +851,9 @@ jobs:
       - name: Install and launch FYNX on the emulator
         working-directory: platform/apps/mobile
         run: |
-          # Each Actions step starts a fresh shell; also resolve platform-tools
-          # explicitly so a PATH difference cannot turn a successful APK build
-          # into a false emulator failure.
+          # Every assertion reports its own result, so a failure names the exact
+          # property that is wrong instead of aborting at the first one.
           set -uo pipefail
-          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          export PATH="$sdk/platform-tools:$PATH"
-          command -v adb >/dev/null || { echo "::error::adb is missing from Android platform-tools"; exit 1; }
           fail=0
           bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
           good() { echo "PASS  $1"; }
@@ -950,12 +964,29 @@ jobs:
         run: |
           set -o pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
-          # CocoaPods adds many dependency schemes (for example "boost").
-          # Building the first listed scheme can succeed while producing no FYNX.app.
-          # Select the actual application scheme explicitly and fail if it is absent.
-          scheme=$(xcodebuild -list -workspace "$workspace" -json \
-            | python3 -c "import json,sys; schemes=json.load(sys.stdin)['workspace']['schemes']; assert 'FYNX' in schemes, f'FYNX app scheme missing; found: {schemes}'; print('FYNX')")
-          echo "workspace=$workspace scheme=$scheme"
+          project=$(ls -d ./*.xcodeproj | head -1)
+          # Do not select schemes[0]: CocoaPods exposes dependency schemes
+          # (for example boost) ahead of the actual FYNX application scheme.
+          xcodebuild -list -workspace "$workspace" -json > "$RUNNER_TEMP/xcode-schemes.json"
+          scheme=$(python3 - "$RUNNER_TEMP/xcode-schemes.json" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          schemes = data.get("workspace", {}).get("schemes", [])
+          print(next((name for name in schemes if name.casefold() == "fynx"), ""))
+          PY
+          )
+          if [ -z "$scheme" ]; then
+            echo "::error::FYNX app scheme is missing from $workspace"
+            echo "--- workspace schemes ---"
+            python3 - "$RUNNER_TEMP/xcode-schemes.json" <<'PY'
+          import json, sys
+          print("\n".join(json.load(open(sys.argv[1])).get("workspace", {}).get("schemes", [])))
+          PY
+            echo "--- project targets ---"
+            xcodebuild -list -project "$project" || true
+            exit 1
+          fi
+          echo "workspace=$workspace project=$project app_scheme=$scheme"
           if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
               -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
@@ -972,10 +1003,20 @@ jobs:
           # at a stale product from an earlier build instead of the one just made.
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
             -sdk iphonesimulator -derivedDataPath build -showBuildSettings 2>/dev/null \
-            | awk -F' = ' '/^ *TARGET_BUILD_DIR /{d=$2} /^ *FULL_PRODUCT_NAME /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
+            | awk -F' = ' '/^[[:space:]]*TARGET_BUILD_DIR = /{d=$2} /^[[:space:]]*FULL_PRODUCT_NAME = /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
             > "$RUNNER_TEMP/ios-app-path.txt"
-          echo "resolved product: $(cat "$RUNNER_TEMP/ios-app-path.txt")"
-          find build -name '*.app' -type d 2>/dev/null | head -5
+          app=$(cat "$RUNNER_TEMP/ios-app-path.txt")
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            app=$(find build/Build/Products -maxdepth 3 -type d -name '*.app' -print -quit 2>/dev/null || true)
+          fi
+          if [ -z "$app" ] || [ ! -d "$app" ]; then
+            echo "::error::FYNX scheme built but no simulator .app product was found"
+            echo "--- app build products ---"
+            find build/Build/Products -maxdepth 5 -type d -name '*.app' -print 2>/dev/null || true
+            exit 1
+          fi
+          printf '%s\n' "$app" > "$RUNNER_TEMP/ios-app-path.txt"
+          echo "resolved FYNX app: $app"
 
       - name: Install and launch FYNX on the simulator
         working-directory: platform/apps/mobile/ios
