@@ -30,6 +30,30 @@ The most important correction is that P3 cannot implement public UGC first and l
 
 ## 3. MUST ADD TO P3 task contracts and acceptance criteria
 
+### P3-V — Approved visual-reference coverage and screen-level design readiness
+
+**Gap:** P3 tasks name user-facing screens and workflows, but not every route has a selected visual reference. The overall FYNX visual direction is already approved; this is not permission to invent another design. The current 20-screen catalogue and 38-page reference compilation provide partial coverage, not a complete visual specification for every P3 route.
+
+**Visual direction that must be preserved:** pearl-white / silver / soft-metallic premium mirror-glass, restrained translucent surfaces, strong readable contrast, content-first composition and the exact five tabs Home | Discover | Create | Messages | Me. Do not use the legacy navy/blue-purple shell, the generic showcase with legacy tabs, or blank technical preview placeholders as production UI.
+
+**Existing reference coverage relevant to P3:**
+- Home feed — VIS-01; compilation pages 22–23.
+- Discover — VIS-02; pages 24–25.
+- Messages Inbox — VIS-06; pages 32–33.
+- Me/Profile — VIS-10; page 36 (exact source asset still needs manifest matching).
+- Create Studio/Camera — VIS-13; page 7.
+- Edit & Compose — VIS-14; pages 8–9.
+- Groups/Communities discovery — VIS-19; pages 18–19.
+
+**P3 routes that still require explicit screen-level contracts or a clearly identified reference:** welcome/register/sign-in/verification/recovery/session/device management; profile edit and privacy settings; social post detail/comments/reaction/share/report; Status audience selector/viewer/reply/expiry states; group detail/create/member roles/moderation/invite/appeal; report/block/mute/restrict/appeal/support; and any P3-specific empty/error/permission-denied/offline/restore state not covered by the selected reference.
+
+Before a P3 screen is implemented, the owning task must map its stable route ID to a VIS reference or mark it **written-spec-only**, record the source image/page and approval status, define the hierarchy/component/control inventory, shared tokens, responsive and accessibility behavior, state variants and interaction destinations. No pixel dimensions or exact colours may be guessed from a screenshot. A written-only route still needs a complete screen contract and must not be represented as having an approved screenshot.
+
+**Hard acceptance rule:** the exact approved source references must be available to every contributor and version-controlled in the repository with an asset manifest and checksums before the relevant visual workstream begins. The current compilation and comparison image are still in the Project Owner's working Library rather than the repository; this is an explicit asset-custody task, not a reason to substitute a new design.
+
+**Device verification:** compare the running exact-commit implementation on the reference OPPO A5 CPH2727 (6 GB RAM, Android 16) and representative iOS/Android targets. A design screenshot, emulator-only screenshot or P1-004 placeholder preview is not production visual acceptance.
+
+
 ### P3-A — Minimum UGC safety and moderation at launch (HARD HOLD for enabled public UGC)
 
 **Gap:** P3 names moderation and SOC-007, but the implementation tasks do not explicitly require the complete minimum UGC safety workflow. Phase 9 owns expanded admin/moderation capability; that must not leave P3's posts, videos, profiles, Status or groups without working safeguards.
