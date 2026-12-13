@@ -98,68 +98,69 @@ Use responsive regions, not hard-coded device pixel coordinates. The visual refe
 This catalogue is the 20-screen reference set discussed in the planning conversations through 2026-12-08. It is not the complete route count for the application. Additional transactional, onboarding, detail, safety, owner-administration and settings routes are listed later in this document.
 
 ### VIS-01 — Home Dashboard
-**Reference:** watermarked_img_14831533339280642023.jpg  
-**Status:** Reference selected — correction/refinement required.
+**Primary reference:** owner-supplied `22937.jpg` (2026-12-13), repository target `docs/assets/visual-reference/home-dashboard-owner-reference-2026-12-13.jpg` (binary custody pending).  
+**Earlier reference:** `watermarked_img_14831533339280642023.jpg` remains historical supporting evidence; it does not override the newer owner-supplied composition.  
+**Status:** Owner-confirmed visual reference — exact composition and layout contract recorded in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`.
 
-**Top-to-bottom composition**
-1. System status bar.
-2. Header row: FYNX 2.0 brand, Lagos/NG location pill, notification bell and shopping bag/cart icon.
-3. Full-width search field with microphone and filter affordances.
-4. Stories row.
-5. FYNX AI Assistant card with Ask AI entry.
-6. Horizontal shortcut chips, including Marketplace and relevant categories.
-7. Featured Local Businesses section.
-8. Shoppable social feed cards, including creator/seller content.
-9. Handpicked Marketplace product cards.
-10. Fixed five-tab navigation with Home active.
+**Required top-to-bottom composition**
+1. System status region.
+2. FYNX 2.0 brand + Lagos, NG location pill; notification bell and shopping-bag/cart action aligned at right.
+3. Full-width universal search with search icon left and microphone/filter controls grouped right.
+4. One horizontally scrolling Stories row: My Story/add first, then people/shops/brands; circular avatars with labels immediately below.
+5. Full-width shallow FYNX AI Assistant card: orb/avatar left, title/prompt center, Ask AI action right.
+6. One horizontal shortcut-chip row, Marketplace first, followed by Fashion, Beauty, Tech & Gadgets, Food & Dining and further categories.
+7. Featured Local Businesses heading with See All; horizontal wide landscape business image cards, compact overlaid identity/descriptor and rating metadata; partial next card visible.
+8. One full-width shoppable social post card: creator header; wide landscape media; product/price/View overlay on media; caption/hashtags; engagement actions left and Shop Collection action right.
+9. Marketplace · Handpicked for You: compact two-column horizontal product cards with thumbnail at left, title/NGN price/short cue at right and Quick Add. These are compact horizontal cards, not oversized product tiles.
+10. Fixed five-tab navigation, Home active; Create remains the centered raised circular action.
 
-**Control contracts**
-- Bell → Notifications.
-- Bag/cart → Cart, not Marketplace.
-- Search → universal search with recent/suggested queries.
-- Marketplace shortcut → Marketplace Home.
-- Category chips → filtered Discover/Marketplace results as appropriate.
-- Story avatar → Story Viewer.
-- AI card → AI Assistant.
-- Product card → canonical Product Details.
-- Shop/creator identity → Public Profile or Public Shopfront, depending on the tapped target.
-- Like/comment/share/save controls update the canonical social post state and show failure/retry behavior.
+**Control/data contracts**
+- Bell → Notifications; bag/cart → Cart; search → universal Search.
+- Story avatar → authorized Story Viewer; My Story → the single Create Studio workflow.
+- AI card → FYNX AI Assistant; Marketplace/category chips → their canonical browse/filter routes.
+- Business card / See All → canonical public shopfront / business discovery list.
+- Post creator/media/product tag → canonical profile, post and product records; like/comment/share persist through backend-authoritative mutations.
+- Shop Collection → canonical collection/shop route; Quick Add → real cart mutation with option selection when required.
+- No visible element may be decorative-only or claim success without a completed backend action.
 
-**Corrections**
-- Refine spacing and central Create alignment.
-- Keep cart visually distinct from Marketplace entry.
-- Prevent product cards, text and buttons from clipping.
-- Do not duplicate search or Marketplace headings.
-- Preserve product identity and current price/availability from the canonical listing.
+**Visual sizing and layout corrections**
+- Match the uploaded reference's shallow header/search bands, circular story scale, wide landscape business tiles, dominant wide post media and compact horizontal product cards.
+- Preserve shared left/right alignment and consistent gaps; no wrapping of horizontal chip/story rows.
+- Keep the bottom navigation fixed but provide scroll inset so product-card content/actions are fully reachable.
+- Use the normalized proportions and measurement rules in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`; source screenshot pixels are not dp/points.
+- No clipping, hidden controls, duplicate search/Marketplace headings or inflated product cards.
 
 ### VIS-02 — Discover
-**Reference:** watermarked_img_8993534357623637653.jpg  
-**Status:** Reference selected — correction/refinement required.
+**Primary reference:** owner-supplied `22938.jpg` (2026-12-13), repository target `docs/assets/visual-reference/discover-owner-reference-2026-12-13.jpg` (binary custody pending).  
+**Earlier reference:** `watermarked_img_8993534357623637653.jpg` remains historical supporting evidence; it does not override the newer owner-supplied composition.  
+**Status:** Owner-confirmed visual reference — exact composition and layout contract recorded in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`.
 
-**Top-to-bottom composition**
-1. Header and universal search.
-2. Prominent Marketplace entry/pill.
-3. Trending topics and discoverable interests.
-4. Short-video/Reels and Live discovery surfaces.
-5. Creator/people discovery.
-6. Nearby shops/businesses.
-7. Curated products/collections.
-8. Five-tab navigation with Discover active.
+**Required top-to-bottom composition**
+1. Same brand/location/action header as Home: FYNX 2.0 + Lagos, NG at left; bell and bag/cart at right.
+2. Full-width Discover search covering Marketplace, creators and trends, with microphone/filter controls at right.
+3. Marketplace heading and a horizontal category row beginning All, Marketplace, Fashion, Beauty, Tech, Home & Art and more. Marketplace is prominent inside Discover, never a sixth tab.
+4. Trending Topics heading and horizontal hashtag/topic pills.
+5. Trending Reels & Live heading with See All; two large portrait media cards side-by-side, each with compact view/play badge, creator identity and shoppable product/price strip overlaid on media.
+6. Nearby Businesses & Shops heading with See All; horizontal image-led shop cards with identity overlay and a distinct footer for rating/reviews and Visit Shop; partial next card visible.
+7. Curated Collections & Picks heading and two-column product cards with large image, title, NGN price, seller identity, rating and save/cart actions.
+8. Fixed five-tab navigation, Discover active; centered Create remains raised.
 
-**Control contracts**
-- Search → Search Results with type filters.
-- Marketplace entry → Marketplace Home.
-- Trend/topic → topic results.
-- Video tile → full-screen video viewer with creator, caption, sound, hashtags, mentions and real engagement controls.
-- Creator → public profile.
-- Shop → Public Shopfront.
-- Product → Product Details.
+**Control/data contracts**
+- Search/filter → typed Discover/Search Results; category/topic chips → authorized filtered/topic results.
+- Reels/Live → full viewer with creator, caption, audio, hashtags, mentions and real engagement state.
+- Shop card/Visit Shop → canonical public shopfront; Curated product → canonical Product Details.
+- Save/cart, See All, notification and bag/cart controls must be functional and stateful.
+- Ratings, review counts, view counts, products, prices and business identities must come from authorized canonical records; never invent them to fill the design.
 
-**Corrections**
-- Add clear creator discovery and contextual AI entry.
-- Fix clipped cards and ensure the full action area is reachable.
-- Avoid duplicate Marketplace/search controls.
-- Preserve the active Discover state and scroll position on return.
+**Visual sizing and layout corrections**
+- Keep category/topic chips as compact single-line horizontal scrollers.
+- Reels cards are tall portrait media tiles (approximately 0.77:1 width-to-height in the supplied screenshot).
+- Nearby shop cards are shorter landscape/near-square tiles (approximately 1.4:1 image area) with a separate compact rating/action footer.
+- Curated cards form a balanced two-column grid with large upper image and compact information/action region.
+- Align all section headings, See All actions and card edges to the same content grid.
+- Fixed bottom navigation must not permanently cover curated-card content; supply correct scroll insets.
+- Use the normalized proportions and measurement rules in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`; screenshot pixels are not dp/points.
+- Preserve Home/Discover shell consistency without flattening their distinct content hierarchies.
 
 ### VIS-03 — Marketplace Home
 **Reference:** watermarked_img_17081901013392313581.jpg  
