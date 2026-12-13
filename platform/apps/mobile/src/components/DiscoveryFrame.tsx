@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
+import { maxFontSizeMultiplier, radius, space, touch, typography } from '@fynx/design-tokens';
 import { useViewport } from '../hooks/useViewport';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -100,7 +100,7 @@ export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, 
         </View>
       </View>
 
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingHorizontal: gutter, paddingBottom: space.xxl }]} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingHorizontal: gutter, paddingBottom: space.xxl + touch.tabBarHeight + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <View style={[styles.column, { maxWidth: contentWidth }]}>{children}</View>
       </ScrollView>
     </View>
