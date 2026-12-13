@@ -961,6 +961,7 @@ jobs:
       actions: read
       contents: write
       issues: write
+      pull-requests: write
     concurrency:
       group: fynx-visual-gallery-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: true
