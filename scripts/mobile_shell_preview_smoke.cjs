@@ -70,9 +70,36 @@ function assertSectionOrder(text, sections, screenName) {
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
     assert.equal(await page.getByRole('tab').count(), 5, 'Home must retain the fixed five-tab navigation');
     const homeTabBar = await page.getByRole('tablist').boundingBox();
-    assert.ok(homeTabBar && homeTabBar.y >= 0 && homeTabBar.y + homeTabBar.height <= 844, 'Home five-tab navigation must remain inside the viewport');
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
+    const homeLayoutDebug = await page.evaluate(() => {
+      const tabBar = document.querySelector('[role="tablist"]');
+      const rect = (element) => {
+        if (!element) return null;
+        const box = element.getBoundingClientRect();
+        const style = window.getComputedStyle(element);
+        return {
+          top: box.top, bottom: box.bottom, height: box.height, width: box.width,
+          position: style.position, display: style.display, flex: style.flex,
+          minHeight: style.minHeight, overflow: style.overflow, zIndex: style.zIndex,
+        };
+      };
+      const ancestors = [];
+      let node = tabBar;
+      for (let index = 0; node && index < 6; index += 1, node = node.parentElement) {
+        ancestors.push({ tag: node.tagName, id: node.id, className: String(node.className || ''), ...rect(node) });
+      }
+      return {
+        viewport: { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
+        document: { height: document.documentElement.scrollHeight, bodyHeight: document.body.scrollHeight },
+        root: rect(document.getElementById('root')),
+        tabBar: rect(tabBar),
+        ancestors,
+      };
+    });
+    console.log('HOME_LAYOUT_DEBUG=' + JSON.stringify(homeLayoutDebug));
     await page.screenshot({ path: path.join(output, 'home-390x844.png') });
+    assert.ok(homeTabBar && homeTabBar.y >= 0 && homeTabBar.y + homeTabBar.height <= 844,
+      'Home five-tab navigation must remain inside the viewport; box=' + JSON.stringify(homeTabBar) + '; layout=' + JSON.stringify(homeLayoutDebug));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
 
     await page.getByRole('tab', { name: 'Discover' }).click();
     await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
