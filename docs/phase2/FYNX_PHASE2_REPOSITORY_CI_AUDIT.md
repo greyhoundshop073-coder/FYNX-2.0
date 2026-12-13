@@ -247,3 +247,10 @@ The combined workflow preserves repository-history secret scanning and the depen
 - The iOS simulator `.app` is archived, attested and uploaded separately from the simulator launch screenshot/log evidence.
 - These are internal CI preview artifacts, not Play Store/App Store production-signed releases. Attestation steps must pass on the latest exact head before P2-001 can claim native artifact provenance.
 - P2-001 remains PARTIAL pending Owner/legal disposition of 15 review-required dependency entries and GitHub repository-admin configuration of protected branches/required checks.
+
+
+## 2026-12-13 PR validation concurrency
+
+- Pull-request runs now cancel only superseded pull-request runs in the same PR concurrency group. This prevents a stale failed preview/native run from blocking validation of the latest source head.
+- `workflow_dispatch` and branch push runs are not automatically cancelled. Manual acceptance runs remain available to complete without being superseded by a later PR commit.
+- The behavior is scoped to CI orchestration; it does not cancel deployments or mutate any infrastructure.

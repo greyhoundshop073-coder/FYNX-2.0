@@ -61,3 +61,8 @@ No new spending, paid infrastructure, legacy production changes, real customer d
 ## Native build artifact attestations — 2026-12-13
 
 The combined workflow now includes GitHub artifact provenance for all native preview outputs: the ARM Android release APK, the x86_64 Android emulator APK, and the archived iOS simulator application. Each native job has only the permissions required to create the attestation and publish its artifact. The exact-SHA SBOM/license report attestation remains in the supply-chain job. The latest exact-head workflow must complete successfully before this is considered verified; the earlier specialist branch's green workflow is not substituted for the combined branch's run.
+
+
+## CI run supersession policy — 2026-12-13
+
+The foundation workflow now supersedes an older run only when a newer commit arrives on the same pull request. Manual `workflow_dispatch` runs and main/appjet push runs are not auto-cancelled. This avoids queueing stale PR validation behind an obsolete run while preserving deliberate manual verification.
