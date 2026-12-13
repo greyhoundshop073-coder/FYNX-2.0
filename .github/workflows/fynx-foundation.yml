@@ -526,7 +526,7 @@ jobs:
     # and KVM, so no third-party action and no paid device farm is involved.
     name: Install and launch the APK on an Android emulator
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 35
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -571,16 +571,41 @@ jobs:
           tools="$sdk/cmdline-tools/latest/bin"
           image="system-images;android-34;google_apis;x86_64"
 
-          "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
-          echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
+          # Pin AVD creation and lookup to the same explicit directory.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > "$RUNNER_TEMP/sdkmanager.log" 2>&1 || {
+            tail -80 "$RUNNER_TEMP/sdkmanager.log"
+            exit 1
+          }
+          echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force \
+            > "$RUNNER_TEMP/avdmanager.log" 2>&1 || {
+              cat "$RUNNER_TEMP/avdmanager.log"
+              exit 1
+            }
+
+          # Fail with diagnostics if the AVD was not registered instead of
+          # waiting indefinitely for an emulator process that cannot start.
+          "$tools/avdmanager" list avd > "$RUNNER_TEMP/avd-list.log" 2>&1
+          "$sdk/emulator/emulator" -list-avds > "$RUNNER_TEMP/emulator-avds.log" 2>&1
+          if ! grep -qx "fynx" "$RUNNER_TEMP/emulator-avds.log"; then
+            echo "::error::AVD 'fynx' was not registered where the emulator searches."
+            cat "$RUNNER_TEMP/avdmanager.log" "$RUNNER_TEMP/avd-list.log" "$RUNNER_TEMP/emulator-avds.log"
+            exit 1
+          fi
 
           export PATH="$sdk/platform-tools:$PATH"
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
+          if ! timeout 180s adb wait-for-device; then
+            echo "::error::ADB did not detect the emulator within 180 seconds."
+            adb devices -l || true
+            tail -80 "$RUNNER_TEMP/emulator.log" || true
+            exit 1
+          fi
 
           for attempt in $(seq 1 120); do
-            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            booted=$(timeout 15s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
               adb shell input keyevent 82 > /dev/null 2>&1 || true
@@ -588,8 +613,9 @@ jobs:
             fi
             sleep 5
           done
-          echo "::error::The emulator did not finish booting"
-          tail -50 "$RUNNER_TEMP/emulator.log"
+          echo "::error::The emulator did not finish booting within 10 minutes"
+          adb devices -l || true
+          tail -80 "$RUNNER_TEMP/emulator.log"
           exit 1
 
       - name: Install and launch FYNX on the emulator
