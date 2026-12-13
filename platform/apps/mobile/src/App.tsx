@@ -111,4 +111,4 @@ export function App({ initialUrl }: AppProps = {}) {
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1 }, content: { flex: 1 } });
+const styles = StyleSheet.create({ root: { flex: 1, minHeight: 0 }, content: { flex: 1, minHeight: 0 } });
