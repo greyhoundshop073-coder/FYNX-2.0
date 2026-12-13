@@ -949,6 +949,84 @@ jobs:
         if: failure()
         run: cat "$RUNNER_TEMP/fynx-api.log"
 
+  visual-preview-gallery:
+    name: Publish inline FYNX screen gallery to the pull request
+    needs:
+      - preview-rendering
+    if: ${{ github.event_name == 'pull_request' && needs.preview-rendering.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    concurrency:
+      group: fynx-visual-gallery-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out the validated source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the validated 59-screen evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" \
+            --name "fynx-phase1-59-screen-preview-$GITHUB_SHA" \
+            --dir "$RUNNER_TEMP/fynx-visual-gallery"
+
+      - name: Build the pull-request gallery comment
+        env:
+          PREVIEW_DIR: ${{ runner.temp }}/fynx-visual-gallery
+          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/fynx-visual-previews/pr-${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OUTPUT_FILE: ${{ runner.temp }}/fynx-visual-gallery-comment.md
+        run: python3 scripts/ci/build_visual_preview_gallery.py
+
+      - name: Publish screenshots and update the pull-request comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMENT_FILE: ${{ runner.temp }}/fynx-visual-gallery-comment.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview_branch="fynx-visual-previews/pr-$PR_NUMBER"
+          publish_dir="$RUNNER_TEMP/fynx-visual-gallery-publish"
+          mkdir -p "$publish_dir"
+          git -C "$publish_dir" init -q
+          git -C "$publish_dir" config user.name "github-actions[bot]"
+          git -C "$publish_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$publish_dir" remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+
+          if git -C "$publish_dir" ls-remote --exit-code --heads origin "$preview_branch" >/dev/null 2>&1; then
+            git -C "$publish_dir" fetch -q origin "refs/heads/$preview_branch"
+            git -C "$publish_dir" checkout -q -B "$preview_branch" FETCH_HEAD
+            find "$publish_dir" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          else
+            git -C "$publish_dir" checkout -q --orphan "$preview_branch"
+          fi
+
+          cp -R "$RUNNER_TEMP/fynx-visual-gallery/." "$publish_dir/"
+          git -C "$publish_dir" add .
+          if ! git -C "$publish_dir" diff --cached --quiet; then
+            git -C "$publish_dir" commit -q -m "Update visual preview for PR #$PR_NUMBER"
+            git -C "$publish_dir" push --force origin "HEAD:refs/heads/$preview_branch"
+          fi
+
+          marker='<!-- fynx-visual-preview-gallery -->'
+          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.body | contains(\"$marker\")) | .id" | tail -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              -F body=@"$COMMENT_FILE" >/dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+              -F body=@"$COMMENT_FILE" >/dev/null
+          fi
+
   validation-summary:
     name: Summarize required validation results
     if: always()
