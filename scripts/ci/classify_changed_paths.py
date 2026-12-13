@@ -13,6 +13,15 @@ def classify(paths: list[str]) -> dict[str, bool]:
         p.startswith(".github/workflows/") or p.startswith("scripts/ci/")
         for p in normalized
     )
+    known_roots = ("platform/", "docs/", "scripts/", ".github/")
+    known_root_files = {
+        "README.md", "AGENTS.md", "FYNX_READ_FIRST.md", "Dockerfile", "server.mjs"
+    }
+    unknown_paths = any(
+        not p.startswith(known_roots) and p not in known_root_files
+        for p in normalized
+    )
+    ci_control = ci_control or unknown_paths
     mobile_app = any(p.startswith("platform/apps/mobile/") for p in normalized)
     backend_app = any(p.startswith("platform/apps/backend/") for p in normalized)
     shared_platform = any(
