@@ -61,6 +61,19 @@ The foundation workflow uses job-level concurrency groups rather than one workfl
 
 GitHub Actions concurrency permits only one running job/workflow per group. By default, a new pending item replaces an older pending item; do not assume FIFO queuing unless an explicitly supported queue policy is configured. Avoid global concurrency groups shared across different workflows.
 
+### Selective validation by changed area
+
+The foundation workflow first classifies the exact base-to-head changed-file set. It starts only the validation jobs whose declared inputs are affected:
+- Governance documents, scripts and workflow definitions trigger governance validation.
+- Mobile app changes trigger preview, Expo, Android, iOS and the mobile-facing foundation/round-trip checks.
+- Backend changes trigger the backend/client foundation and live round-trip checks.
+- Workflow-definition changes deliberately trigger the complete suite because they can alter every check's behavior.
+- Manual workflow dispatch deliberately runs the complete suite as the frozen acceptance path.
+
+This classifier is a conservative first map, not a substitute for dependency ownership. When a shared package, API contract, migration, navigation contract, design token or build configuration changes, update the map so every dependent validation is selected. A false positive costs time; a false negative can hide a regression and is unacceptable.
+
+A final `validation-summary` job runs even when individual jobs fail, are cancelled or are skipped. It checks the change detector and confirms that every expected job succeeded. A job skipped by the classifier is acceptable only when its expected flag is false. A required job that is cancelled, failed or unexpectedly skipped makes the summary fail.
+
 ## 5. Required summary and acceptance behaviour
 
 The integration owner must publish a compact batch report with:
