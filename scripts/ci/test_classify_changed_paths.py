@@ -11,6 +11,8 @@ class ClassifyChangedPathsTests(unittest.TestCase):
         self.assertTrue(result["governance"])
         self.assertFalse(result["preview"])
         self.assertFalse(result["platform"])
+        self.assertFalse(result["mobile"])
+        self.assertFalse(result["backend"])
         self.assertFalse(result["expo"])
         self.assertFalse(result["android"])
         self.assertFalse(result["emulator"])
@@ -22,11 +24,15 @@ class ClassifyChangedPathsTests(unittest.TestCase):
         for key in ("preview", "platform", "expo", "android", "emulator", "ios", "roundtrip"):
             self.assertTrue(result[key])
         self.assertFalse(result["governance"])
+        self.assertTrue(result["mobile"])
+        self.assertFalse(result["backend"])
 
     def test_backend_change_runs_backend_and_roundtrip(self):
         result = classify(["platform/apps/backend/src/modules/identity/identity.service.ts"])
         self.assertTrue(result["platform"])
         self.assertTrue(result["roundtrip"])
+        self.assertTrue(result["backend"])
+        self.assertFalse(result["mobile"])
         self.assertFalse(result["preview"])
         self.assertFalse(result["expo"])
         self.assertFalse(result["android"])
@@ -42,6 +48,8 @@ class ClassifyChangedPathsTests(unittest.TestCase):
         self.assertTrue(result["emulator"])
         self.assertTrue(result["ios"])
         self.assertTrue(result["roundtrip"])
+        self.assertTrue(result["mobile"])
+        self.assertTrue(result["backend"])
 
     def test_workflow_or_classifier_change_runs_full_suite(self):
         for path in (".github/workflows/fynx-foundation.yml", "scripts/ci/classify_changed_paths.py"):
