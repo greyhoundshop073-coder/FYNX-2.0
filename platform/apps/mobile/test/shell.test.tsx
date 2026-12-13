@@ -117,7 +117,7 @@ describe('screen content', () => {
     expect(html).toContain('Stories');
     expect(html).toContain('FYNX AI Assistant');
     expect(html).toContain('Featured Local Businesses');
-    expect(html).toContain('Your feed starts here');
+    expect(html).toContain('No public posts yet');
     expect(html).toContain('Marketplace · Handpicked for You');
     expect(html).toContain('aria-label="Notifications"');
   });

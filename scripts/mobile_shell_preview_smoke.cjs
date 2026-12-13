@@ -60,10 +60,10 @@ function assertSectionOrder(text, sections, screenName) {
       'Stories',
       'FYNX AI Assistant',
       'Featured Local Businesses',
-      'From the FYNX community',
+      'No public posts yet',
       'Marketplace · Handpicked for You',
     ], 'Home');
-    assert.ok(homeText.includes('Your feed starts here'));
+    assert.ok(homeText.includes('No public posts yet'));
     assert.ok(homeText.includes('Ask AI'));
     assert.ok(!homeText.includes('Explore'), 'Home must use the reference chip row without an extra Explore heading');
     assert.ok(!/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i.test(homeText), 'Home must not show fabricated engagement counts');
@@ -136,7 +136,7 @@ function assertSectionOrder(text, sections, screenName) {
       source: 'platform/apps/mobile/src/App.tsx rendered through the actual Vite + react-native-web preview',
       screenshots: ['home-390x844.png', 'discover-390x844.png'],
       assertions: [
-        'Home VIS-01 section order and compact section geometry',
+        'Home VIS-01 section order and compact section geometry with truthful empty feed',
         'AI Assistant opens as a gated global overlay without changing tabs',
         'Home Marketplace heading remains visible above the fixed tab bar',
         'Discover VIS-02 section order',
