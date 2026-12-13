@@ -73,6 +73,19 @@ The Project Owner's 38-page **FYNX 2.0 Reference Images Compilation & Visual Spe
 
 The side-by-side comparison is an audit artifact, not a new design authority: its approved reference panels are the target; grey/blank updated-preview panels are incomplete placeholders and must never be accepted as the final FYNX interface.
 
+## 3.1 New owner-supplied Home and Discover references (2026-12-13)
+
+The Project Owner supplied two additional full-screen references on 2026-12-13. These are now the primary visual references for VIS-01 Home and VIS-02 Discover, ahead of the older watermarked Home/Discover screenshots and the corresponding pages in the 38-page compilation where their compositions differ.
+
+| Screen | Uploaded source | Dimensions | SHA-256 | Repository target (binary not yet committed) |
+|---|---|---:|---|---|
+| VIS-01 Home | `22937.jpg` | 864 × 1536 | `6d6449f856b1e99d5d871c687da73cac95e01c01b956a6a275f1549d1633de2f` | `docs/assets/visual-reference/home-dashboard-owner-reference-2026-12-13.jpg` |
+| VIS-02 Discover | `22938.jpg` | 864 × 1536 | `dea9b8d43aeef4c1d2cb48495057b476aaf0d61f7fe46b766e07bd42ccbbcfef` | `docs/assets/visual-reference/discover-owner-reference-2026-12-13.jpg` |
+
+The exact layout, component order, relative proportions, aspect ratios, interactions and no-fake-data rules are recorded in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`. Treat that contract and the original uploaded images as a single reference set. The two source files were inspected directly and their hashes recorded; **the target repository paths above are not yet present**. Do not claim binary custody or CI availability until the exact files are committed and hash-verified.
+
+The Home reference specifically requires Stories → AI Assistant → shortcut chips → Featured Local Businesses → shoppable social post → compact Marketplace handpicked product cards. The Discover reference specifically requires Marketplace/category filters → Trending Topics → portrait Trending Reels & Live → Nearby Businesses & Shops → Curated Collections & Picks. Their exact order and relative card geometry must not be flattened into generic feed grids.
+
 ## 4. Per-screen implementation rule
 
 Before implementing or materially changing a screen, the owning workstream must record:
