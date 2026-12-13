@@ -63,10 +63,10 @@ GitHub Actions concurrency permits only one running job/workflow per group. By d
 
 ### Selective validation by changed area
 
-The foundation workflow first classifies the exact base-to-head changed-file set. It starts only the validation jobs whose declared inputs are affected:
+The foundation workflow first classifies the exact base-to-head changed-file set. Mobile and backend foundation tests are separate jobs, so a backend-only change does not cancel the mobile foundation job and a mobile-only change does not cancel the backend foundation job. It starts only the validation jobs whose declared inputs are affected:
 - Governance documents, scripts and workflow definitions trigger governance validation.
-- Mobile app changes trigger preview, Expo, Android, iOS and the mobile-facing foundation/round-trip checks.
-- Backend changes trigger the backend/client foundation and live round-trip checks.
+- Mobile app changes trigger preview, Expo, Android, iOS and the mobile foundation/round-trip checks; they do not trigger backend foundation tests.
+- Backend changes trigger the backend foundation and live round-trip checks; they do not trigger mobile-native builds.
 - Workflow-definition changes deliberately trigger the complete suite because they can alter every check's behavior.
 - Manual workflow dispatch deliberately runs the complete suite as the frozen acceptance path.
 
