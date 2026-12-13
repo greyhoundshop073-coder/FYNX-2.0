@@ -9,6 +9,9 @@ from pathlib import Path
 
 def classify(paths: list[str]) -> dict[str, bool]:
     normalized = [p.strip().replace("\\", "/") for p in paths if p.strip()]
+
+    # CI implementation changes must validate the classifier/governance path,
+    # but must not rebuild native apps: changing a workflow is not changing FYNX.
     ci_control = any(
         p.startswith(".github/workflows/") or p.startswith("scripts/ci/")
         for p in normalized
@@ -21,7 +24,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
         not p.startswith(known_roots) and p not in known_root_files
         for p in normalized
     )
-    ci_control = ci_control or unknown_paths
+
     mobile_app = any(p.startswith("platform/apps/mobile/") for p in normalized)
     backend_app = any(p.startswith("platform/apps/backend/") for p in normalized)
     shared_platform = any(
@@ -36,12 +39,12 @@ def classify(paths: list[str]) -> dict[str, bool]:
         p in {"Dockerfile", "server.mjs"} for p in normalized
     )
 
-    governance = ci_control or any(
+    governance = ci_control or unknown_paths or any(
         p.startswith(("docs/", "scripts/", ".github/"))
         or p in {"README.md", "AGENTS.md", "FYNX_READ_FIRST.md"}
         for p in normalized
     )
-    preview = ci_control or mobile or any(
+    preview = mobile or unknown_paths or any(
         p.startswith("docs/phase1/")
         or p in {
             "docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md",
@@ -49,18 +52,24 @@ def classify(paths: list[str]) -> dict[str, bool]:
         }
         for p in normalized
     )
-    platform = ci_control or mobile or backend
+    platform = ci_control or unknown_paths or mobile or backend
+
+    # Native simulator/device jobs are reserved for actual mobile/shared
+    # platform changes, unknown build inputs, and explicit full acceptance
+    # (workflow_dispatch is handled by the caller). CI-only edits deliberately
+    # do not fan out into the expensive iOS and Android build/launch jobs.
+    native_required = mobile or unknown_paths
     return {
         "governance": governance,
         "preview": preview,
         "platform": platform,
-        "mobile": ci_control or mobile,
-        "backend": ci_control or backend,
-        "expo": ci_control or mobile,
-        "android": ci_control or mobile,
-        "emulator": ci_control or mobile,
-        "ios": ci_control or mobile,
-        "roundtrip": ci_control or mobile or backend,
+        "mobile": ci_control or unknown_paths or mobile,
+        "backend": ci_control or unknown_paths or backend,
+        "expo": native_required or ci_control,
+        "android": native_required,
+        "emulator": native_required,
+        "ios": native_required,
+        "roundtrip": ci_control or unknown_paths or mobile or backend,
     }
 
 
