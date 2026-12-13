@@ -35,7 +35,7 @@ class ClassifyChangedPathsTests(unittest.TestCase):
                     "ios", "roundtrip", "mobile", "backend"):
             self.assertTrue(result[key], key)
 
-    def test_ci_workflow_or_classifier_change_skips_native_builds(self):
+    def test_ci_workflow_or_classifier_change_runs_full_suite(self):
         for path in (".github/workflows/fynx-foundation.yml",
                      "scripts/ci/classify_changed_paths.py",
                      "scripts/ci/test_classify_changed_paths.py"):
@@ -45,11 +45,11 @@ class ClassifyChangedPathsTests(unittest.TestCase):
                 self.assertTrue(result["mobile"])
                 self.assertTrue(result["backend"])
                 self.assertTrue(result["roundtrip"])
-                self.assertFalse(result["preview"])
-                self.assertFalse(result["expo"])
-                self.assertFalse(result["android"])
-                self.assertFalse(result["emulator"])
-                self.assertFalse(result["ios"])
+                self.assertTrue(result["preview"])
+                self.assertTrue(result["expo"])
+                self.assertTrue(result["android"])
+                self.assertTrue(result["emulator"])
+                self.assertTrue(result["ios"])
 
     def test_codeowners_change_runs_governance_only(self):
         result = classify([".github/CODEOWNERS"])

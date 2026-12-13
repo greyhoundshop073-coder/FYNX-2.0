@@ -10,8 +10,9 @@ from pathlib import Path
 def classify(paths: list[str]) -> dict[str, bool]:
     normalized = [p.strip().replace("\\", "/") for p in paths if p.strip()]
 
-    # CI implementation changes must validate the classifier/governance path,
-    # but must not rebuild native apps: changing a workflow is not changing FYNX.
+    # CI implementation changes can alter the native validation path itself.
+    # Run the full suite for workflow/classifier edits so the checks being changed
+    # are exercised, not merely the governance and client/backend fast checks.
     ci_control = any(
         p.startswith(".github/workflows/") or p.startswith("scripts/ci/")
         for p in normalized
@@ -54,11 +55,11 @@ def classify(paths: list[str]) -> dict[str, bool]:
     )
     platform = ci_control or unknown_paths or mobile or backend
 
-    # Native simulator/device jobs are reserved for actual mobile/shared
-    # platform changes, unknown build inputs, and explicit full acceptance
-    # (workflow_dispatch is handled by the caller). CI-only edits deliberately
-    # do not fan out into the expensive iOS and Android build/launch jobs.
-    native_required = mobile or unknown_paths
+    # Native simulator/device jobs are required for mobile/shared platform
+    # changes, unknown build inputs, and CI implementation changes. A workflow
+    # or classifier edit can break the checks themselves, so it must exercise
+    # the full suite rather than only the fast governance/client/backend jobs.
+    native_required = ci_control or mobile or unknown_paths
     return {
         "governance": governance,
         "preview": preview,
