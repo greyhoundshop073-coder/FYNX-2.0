@@ -480,7 +480,7 @@ jobs:
             if unzip -p "$apk" assets/index.android.bundle > "$RUNNER_TEMP/index.android.bundle" 2>/dev/null; then
               ls -l "$RUNNER_TEMP/index.android.bundle"
               # 4. That bundle must be the FYNX shell and not a placeholder.
-              for marker in "Connect. Discover. Trade." "Seller Centre" "Discover"; do
+              for marker in "Your feed starts here" "Seller Centre" "Discover"; do
                 grep -aq "$marker" "$RUNNER_TEMP/index.android.bundle" && good "bundle contains: $marker" \
                   || bad "bundle does not contain: $marker"
               done
@@ -762,7 +762,7 @@ jobs:
           # Metro running before it could start.
           if [ -f "$app/main.jsbundle" ]; then
             good "main.jsbundle is embedded in the .app"
-            for marker in "Connect. Discover. Trade." "Seller Centre"; do
+            for marker in "Your feed starts here" "Seller Centre"; do
               grep -aq "$marker" "$app/main.jsbundle" && good "bundle contains: $marker" \
                 || bad "bundle does not contain: $marker"
             done
