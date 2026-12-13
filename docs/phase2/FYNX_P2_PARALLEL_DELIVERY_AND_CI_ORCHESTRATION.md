@@ -98,6 +98,12 @@ P2 cannot advance to P3 until W6 and W7 are complete, all P2-000 through P2-008 
 - Do not make branch protection claims from a 403 response. Record admin verification as pending until an authorized owner confirms the settings in GitHub.
 - The current P2 combined PR #69 contains a large 166-commit / 194-file integration candidate. Review its dependency graph and file ownership carefully; do not use commit count or one green workflow as proof that the combined delivery is complete.
 
+### CI false-positive removed during audit
+
+The combined P2 candidate's Android APK and earlier iOS simulator checks were asserting that the embedded JavaScript bundle contained the product tagline `Connect. Discover. Trade.`. Repository inspection showed that this phrase is a product identity/decision-log statement, not a literal string rendered by the Home screen. The real Home implementation renders interface content including `Your feed starts here`. The bundle check now uses that actual Home-screen string instead. This prevents a valid build from being marked failed for a non-rendered marketing phrase.
+
+The path classifier lives in `scripts/ci/classify_changed_paths.py` and its regression tests live in `scripts/ci/test_classify_changed_paths.py`. The detector job runs these tests before applying the path rules. Shared `platform/packages/**` and shared platform configuration conservatively trigger both mobile and backend validation; changes to the workflow or classifier trigger the full suite.
+
 ## 7. Validation plan for this CI change
 
 Before adoption, verify all of the following on a draft PR:
