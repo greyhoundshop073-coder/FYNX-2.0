@@ -31,12 +31,15 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: fynx-foundation-${{ github.ref }}
-  cancel-in-progress: true
+# Concurrency is scoped per job below. A newer commit may replace only the
+# matching validation job for the same PR/branch; unrelated jobs keep running.
+# Manual acceptance runs use a unique group and are never cancelled by pushes.
 
 jobs:
   foundation-integrity:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-foundation-integrity
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Validate product and phase governance
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -162,6 +165,9 @@ jobs:
         run: python3 scripts/phase1_validate.py -v
 
   preview-rendering:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-preview-rendering
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Render all 59 P1-004 screen previews
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -194,6 +200,9 @@ jobs:
           retention-days: 30
 
   platform-foundation:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-platform-foundation
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     name: Validate P2-002 client shell and P2-003 backend foundation
     # Node 22 is the floor for React Native 0.88 (`engines`) and satisfies the
     # backend's >=20 requirement, so one runtime covers both packages.
@@ -242,6 +251,9 @@ jobs:
           npm run preview:build
 
   expo-native-config:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-expo-native-config
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 2: the Expo configuration must resolve and the native project
     # must actually generate. This is a JS-only gate (no SDK install, no EAS),
     # so it stays cheap, and the compile itself runs in android-native-build.
@@ -291,6 +303,9 @@ jobs:
           echo "Native Android project generated from the Expo Router tree."
 
   android-native-build:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-native-build
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 2 plus the P2-002 build-delivery correction: a reproducible,
     # standalone Android compile with a real native toolchain. Uses the Android
     # SDK and JDK preinstalled on the runner, so no paid EAS provisioning and no
@@ -421,6 +436,9 @@ jobs:
           retention-days: 14
 
   android-emulator-smoke:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-emulator-smoke
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 2, second half: the shipped APK must actually install and
     # launch on Android. The published artifact targets arm64-v8a/armeabi-v7a for
     # real hardware, so this job compiles its own x86_64 release APK (identical
@@ -564,6 +582,9 @@ jobs:
           retention-days: 14
 
   ios-simulator-build:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-ios-simulator-build
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 1: a reproducible iOS build and launch check on a macOS runner.
     # A simulator build needs no signing identity, no provisioning profile, no
     # EAS account and no production credential, so this runs entirely on the
@@ -716,6 +737,9 @@ jobs:
           retention-days: 14
 
   mobile-backend-roundtrip:
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-mobile-backend-roundtrip
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
     # Requirement 5: the mobile client itself, with the real `fetch`, must reach a
     # running API and a running PostgreSQL. Unit tests with a scripted fetch cannot
     # prove that, so this job starts the real stack and runs the live test file.
