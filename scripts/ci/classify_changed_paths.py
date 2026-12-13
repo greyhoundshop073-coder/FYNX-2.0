@@ -65,7 +65,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
         "platform": platform,
         "mobile": ci_control or unknown_paths or mobile,
         "backend": ci_control or unknown_paths or backend,
-        "expo": native_required or ci_control,
+        "expo": native_required,
         "android": native_required,
         "emulator": native_required,
         "ios": native_required,
