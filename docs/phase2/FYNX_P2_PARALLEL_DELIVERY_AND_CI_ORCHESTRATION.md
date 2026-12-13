@@ -63,7 +63,7 @@ GitHub Actions concurrency permits only one running job/workflow per group. By d
 
 ### Selective validation by changed area
 
-The foundation workflow first classifies the exact base-to-head changed-file set. Mobile and backend foundation tests are separate jobs, so a backend-only change does not cancel the mobile foundation job and a mobile-only change does not cancel the backend foundation job. It starts only the validation jobs whose declared inputs are affected:
+The foundation workflow always starts a lightweight change-detector job; it does not use top-level path filters that can skip the entire workflow and leave required PR checks pending. The detector classifies the exact base-to-head changed-file set. Mobile and backend foundation tests are separate jobs, so a backend-only change does not cancel the mobile foundation job and a mobile-only change does not cancel the backend foundation job. It starts only the validation jobs whose declared inputs are affected:
 - Governance documents, scripts and workflow definitions trigger governance validation.
 - Mobile app changes trigger preview, Expo, Android, iOS and the mobile foundation/round-trip checks; they do not trigger backend foundation tests.
 - Backend changes trigger the backend foundation and live round-trip checks; they do not trigger mobile-native builds.
@@ -102,7 +102,7 @@ P2 cannot advance to P3 until W6 and W7 are complete, all P2-000 through P2-008 
 
 The combined P2 candidate's Android APK and earlier iOS simulator checks were asserting that the embedded JavaScript bundle contained the product tagline `Connect. Discover. Trade.`. Repository inspection showed that this phrase is a product identity/decision-log statement, not a literal string rendered by the Home screen. The real Home implementation renders interface content including `Your feed starts here`. The bundle check now uses that actual Home-screen string instead. This prevents a valid build from being marked failed for a non-rendered marketing phrase.
 
-The path classifier lives in `scripts/ci/classify_changed_paths.py` and its regression tests live in `scripts/ci/test_classify_changed_paths.py`. The detector job runs these tests before applying the path rules. Shared `platform/packages/**` and shared platform configuration conservatively trigger both mobile and backend validation; changes to the workflow or classifier trigger the full suite.
+The path classifier lives in `scripts/ci/classify_changed_paths.py` and its regression tests live in `scripts/ci/test_classify_changed_paths.py`. The detector job runs these tests before applying the path rules. Unknown repository paths conservatively select the full suite, so a new root-level configuration file cannot silently bypass validation. Shared `platform/packages/**` and shared platform configuration conservatively trigger both mobile and backend validation; changes to the workflow or classifier trigger the full suite.
 
 ## 7. Validation plan for this CI change
 
