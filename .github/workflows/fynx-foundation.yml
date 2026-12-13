@@ -6,26 +6,8 @@ run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name
 on:
   push:
     branches: [main, appjet, phase2/p2-002-p2-003-remediation, phase2/p2-002-p2-003-acceptance-closeout]
-    paths:
-      - "README.md"
-      - "docs/**"
-      - ".github/workflows/fynx-foundation.yml"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - "AGENTS.md"
-      - "FYNX_READ_FIRST.md"
-      - "scripts/**"
-      - "platform/**"
   pull_request:
     branches: [main, appjet]
-    paths:
-      - "README.md"
-      - "docs/**"
-      - ".github/workflows/fynx-foundation.yml"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - "AGENTS.md"
-      - "FYNX_READ_FIRST.md"
-      - "scripts/**"
-      - "platform/**"
   workflow_dispatch:
 
 permissions:
