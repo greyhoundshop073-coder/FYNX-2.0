@@ -36,7 +36,83 @@ permissions:
 # Manual acceptance runs use a unique group and are never cancelled by pushes.
 
 jobs:
+  detect-changes:
+    name: Detect affected validation areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      governance: ${{ steps.classify.outputs.governance }}
+      preview: ${{ steps.classify.outputs.preview }}
+      platform: ${{ steps.classify.outputs.platform }}
+      expo: ${{ steps.classify.outputs.expo }}
+      android: ${{ steps.classify.outputs.android }}
+      emulator: ${{ steps.classify.outputs.emulator }}
+      ios: ${{ steps.classify.outputs.ios }}
+      roundtrip: ${{ steps.classify.outputs.roundtrip }}
+    steps:
+      - name: Check out complete history for an exact diff
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Classify changed paths
+        id: classify
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "${BASE_SHA:-}" ] || [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            for key in governance preview platform expo android emulator ios roundtrip; do
+              echo "$key=true" >> "$GITHUB_OUTPUT"
+            done
+            exit 0
+          fi
+          git fetch --no-tags origin "$BASE_SHA" "$HEAD_SHA"
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/fynx-changed-paths.txt"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          paths = Path(os.environ["RUNNER_TEMP"] + "/fynx-changed-paths.txt").read_text().splitlines()
+          workflow = any(p.startswith(".github/workflows/") for p in paths)
+          mobile = any(p.startswith("platform/apps/mobile/") for p in paths)
+          backend = any(p.startswith("platform/apps/backend/") for p in paths)
+          governance = workflow or any(
+              p.startswith(("docs/", "scripts/")) or p in {
+                  "README.md", "AGENTS.md", "FYNX_READ_FIRST.md",
+                  ".github/PULL_REQUEST_TEMPLATE.md"
+              } for p in paths
+          )
+          preview = workflow or mobile or any(
+              p.startswith("docs/phase1/") or p in {
+                  "docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md",
+                  "scripts/phase1_preview_smoke.cjs"
+              } for p in paths
+          )
+          platform = workflow or mobile or backend
+          values = {
+              "governance": governance,
+              "preview": preview,
+              "platform": platform,
+              "expo": workflow or mobile,
+              "android": workflow or mobile,
+              "emulator": workflow or mobile,
+              "ios": workflow or mobile,
+              "roundtrip": workflow or mobile or backend,
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for key, value in values.items():
+                  output.write(f"{key}={str(value).lower()}\n")
+          print(f"Classified {len(paths)} changed paths: " + ", ".join(
+              f"{key}={str(value).lower()}" for key, value in values.items()
+          ))
+          PY
+
   foundation-integrity:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.governance == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-foundation-integrity
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -165,6 +241,8 @@ jobs:
         run: python3 scripts/phase1_validate.py -v
 
   preview-rendering:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.preview == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-preview-rendering
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -200,6 +278,8 @@ jobs:
           retention-days: 30
 
   platform-foundation:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.platform == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-platform-foundation
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -251,6 +331,8 @@ jobs:
           npm run preview:build
 
   expo-native-config:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.expo == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-expo-native-config
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -303,6 +385,8 @@ jobs:
           echo "Native Android project generated from the Expo Router tree."
 
   android-native-build:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.android == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-native-build
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -436,6 +520,8 @@ jobs:
           retention-days: 14
 
   android-emulator-smoke:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.emulator == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-emulator-smoke
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -582,6 +668,8 @@ jobs:
           retention-days: 14
 
   ios-simulator-build:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.ios == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-ios-simulator-build
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -737,6 +825,8 @@ jobs:
           retention-days: 14
 
   mobile-backend-roundtrip:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.roundtrip == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-mobile-backend-roundtrip
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -805,3 +895,67 @@ jobs:
       - name: Show API log when the round trip fails
         if: failure()
         run: cat "$RUNNER_TEMP/fynx-api.log"
+
+  validation-summary:
+    name: Summarize required validation results
+    if: always()
+    needs:
+      - detect-changes
+      - foundation-integrity
+      - preview-rendering
+      - platform-foundation
+      - expo-native-config
+      - android-native-build
+      - android-emulator-smoke
+      - ios-simulator-build
+      - mobile-backend-roundtrip
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on failed, cancelled or unexpectedly skipped required jobs
+        env:
+          DETECT_RESULT: ${{ needs.detect-changes.result }}
+          GOVERNANCE_EXPECTED: ${{ needs.detect-changes.outputs.governance }}
+          GOVERNANCE_RESULT: ${{ needs.foundation-integrity.result }}
+          PREVIEW_EXPECTED: ${{ needs.detect-changes.outputs.preview }}
+          PREVIEW_RESULT: ${{ needs.preview-rendering.result }}
+          PLATFORM_EXPECTED: ${{ needs.detect-changes.outputs.platform }}
+          PLATFORM_RESULT: ${{ needs.platform-foundation.result }}
+          EXPO_EXPECTED: ${{ needs.detect-changes.outputs.expo }}
+          EXPO_RESULT: ${{ needs.expo-native-config.result }}
+          ANDROID_EXPECTED: ${{ needs.detect-changes.outputs.android }}
+          ANDROID_RESULT: ${{ needs.android-native-build.result }}
+          EMULATOR_EXPECTED: ${{ needs.detect-changes.outputs.emulator }}
+          EMULATOR_RESULT: ${{ needs.android-emulator-smoke.result }}
+          IOS_EXPECTED: ${{ needs.detect-changes.outputs.ios }}
+          IOS_RESULT: ${{ needs.ios-simulator-build.result }}
+          ROUNDTRIP_EXPECTED: ${{ needs.detect-changes.outputs.roundtrip }}
+          ROUNDTRIP_RESULT: ${{ needs.mobile-backend-roundtrip.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ "$DETECT_RESULT" = "success" ] || { echo "::error::Change detection did not pass: $DETECT_RESULT"; exit 1; }
+          fail=0
+          check() {
+            name="$1"; expected="$2"; result="$3"
+            if [ "$expected" = "true" ] && [ "$result" != "success" ]; then
+              echo "::error::$name was required but finished as $result"
+              fail=1
+            elif [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              echo "::error::$name did not complete successfully: $result"
+              fail=1
+            else
+              echo "PASS/SKIP $name expected=$expected result=$result"
+            fi
+          }
+          check "governance" "$GOVERNANCE_EXPECTED" "$GOVERNANCE_RESULT"
+          check "preview" "$PREVIEW_EXPECTED" "$PREVIEW_RESULT"
+          check "platform" "$PLATFORM_EXPECTED" "$PLATFORM_RESULT"
+          check "expo" "$EXPO_EXPECTED" "$EXPO_RESULT"
+          check "android" "$ANDROID_EXPECTED" "$ANDROID_RESULT"
+          check "emulator" "$EMULATOR_EXPECTED" "$EMULATOR_RESULT"
+          check "ios" "$IOS_EXPECTED" "$IOS_RESULT"
+          check "roundtrip" "$ROUNDTRIP_EXPECTED" "$ROUNDTRIP_RESULT"
+          [ "$fail" -eq 0 ] || exit 1
+          echo "All changed-area validations passed; all other skipped jobs were not required by the path classifier."
+
