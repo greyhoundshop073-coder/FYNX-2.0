@@ -132,6 +132,7 @@ These controls are revisited in every phase, even when implementation ownership 
 - Data minimization, consent, retention, export/deletion and privacy-safe telemetry.
 - Abuse, safety, report/block/moderation and support ownership appropriate to exposed functionality.
 - API compatibility, idempotency, concurrency, bounded resource consumption and rate limits.
+- Approved visual-reference authority, route/screen mapping, shared design tokens, responsive states, exact-build screenshot comparison and representative device evidence; never substitute a prototype or a new unapproved visual direction.
 - Accessibility, localization-ready strings, weak-network behavior and device lifecycle.
 - Observability, incident response, backup/restore, rollback and dependency/provider failure.
 - Third-party SDK/provider, IP/licensing, app-store and jurisdiction changes.
