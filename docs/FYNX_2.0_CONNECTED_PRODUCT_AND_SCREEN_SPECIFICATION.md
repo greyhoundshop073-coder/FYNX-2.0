@@ -354,8 +354,8 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 - Deleted/private targets resolve to a safe unavailable screen.
 
 ### VIS-10 — Me / User Profile
-**Reference:** watermarked_img_10289965805732005818.jpg  
-**Status:** Reference named and described; confirm the source image asset before pixel-level approval.
+**Reference:** watermarked_img_10289965805732005818.jpg; a My Profile screen is also visible in the Reference Images Compilation, page 36.  
+**Status:** Reference image evidence exists; match the exact source asset to the canonical asset manifest before pixel-level approval.
 
 **Top-to-bottom composition**
 1. Profile header with identity, handle and edit/share actions.
@@ -408,8 +408,8 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 - Quick replies are optional; do not crowd the composer.
 
 ### VIS-12 — Settings and Account Preferences
-**Reference:** written specification; no separate generated image confirmed.  
-**Status:** Written specification — layout correction required.
+**Reference:** FYNX 2.0 Reference Images Compilation & Visual Specification.pdf, page 5 (Batch 1 Settings image).  
+**Status:** Reference image exists in the compilation; current written screen contract and corrections govern behavior and layout refinement.
 
 **Top-to-bottom composition**
 1. Back, Settings title/subtitle, optional search and one Help entry.
@@ -431,8 +431,8 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 - Use clear icons that do not confuse account, Marketplace and network settings.
 
 ### VIS-13 — Create Studio / Camera and Media Capture
-**Reference:** written specification; no separate generated image confirmed.  
-**Status:** Written specification — proposed primary Create workflow.
+**Reference:** FYNX 2.0 Reference Images Compilation & Visual Specification.pdf, page 7 (Create Studio / Camera and Media Capture image).  
+**Status:** Reference image exists in the compilation; the current screen contract and corrections govern the canonical primary Create workflow.
 
 **Top-to-bottom composition**
 1. Full-screen camera workspace; close X left, compact Flash/Aspect/Timer/Settings control group centred, camera flip right.
@@ -459,8 +459,8 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 - Keep the camera fast and reliable on the target OPPO A5 CPH2727 as well as other supported devices.
 
 ### VIS-14 — Media Editing and Post Composer
-**Reference:** written specification; no separate generated image confirmed.  
-**Status:** Written specification — proposed primary editing/publishing workflow.
+**Reference:** FYNX 2.0 Reference Images Compilation & Visual Specification.pdf, page 8 (Media Editing and Post Composer image; supporting description on page 9).  
+**Status:** Reference image exists in the compilation; the current screen contract and corrections govern the canonical editing/publishing workflow.
 
 **Top-to-bottom composition**
 1. Back, Edit & Compose title, Undo/Redo and Save Draft. One clear forward/publish action only.
