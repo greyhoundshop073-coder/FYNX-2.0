@@ -71,44 +71,8 @@ jobs:
           fi
           git fetch --no-tags origin "$BASE_SHA" "$HEAD_SHA"
           git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/fynx-changed-paths.txt"
-          python3 - <<'PY'
-          from pathlib import Path
-          import os
-
-          paths = Path(os.environ["RUNNER_TEMP"] + "/fynx-changed-paths.txt").read_text().splitlines()
-          workflow = any(p.startswith(".github/workflows/") for p in paths)
-          mobile = any(p.startswith("platform/apps/mobile/") for p in paths)
-          backend = any(p.startswith("platform/apps/backend/") for p in paths)
-          governance = workflow or any(
-              p.startswith(("docs/", "scripts/")) or p in {
-                  "README.md", "AGENTS.md", "FYNX_READ_FIRST.md",
-                  ".github/PULL_REQUEST_TEMPLATE.md"
-              } for p in paths
-          )
-          preview = workflow or mobile or any(
-              p.startswith("docs/phase1/") or p in {
-                  "docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md",
-                  "scripts/phase1_preview_smoke.cjs"
-              } for p in paths
-          )
-          platform = workflow or mobile or backend
-          values = {
-              "governance": governance,
-              "preview": preview,
-              "platform": platform,
-              "expo": workflow or mobile,
-              "android": workflow or mobile,
-              "emulator": workflow or mobile,
-              "ios": workflow or mobile,
-              "roundtrip": workflow or mobile or backend,
-          }
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              for key, value in values.items():
-                  output.write(f"{key}={str(value).lower()}\n")
-          print(f"Classified {len(paths)} changed paths: " + ", ".join(
-              f"{key}={str(value).lower()}" for key, value in values.items()
-          ))
-          PY
+          python3 scripts/ci/test_classify_changed_paths.py
+          python3 scripts/ci/classify_changed_paths.py "$RUNNER_TEMP/fynx-changed-paths.txt"
 
   foundation-integrity:
     needs: detect-changes
