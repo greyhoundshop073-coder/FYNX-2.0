@@ -57,6 +57,16 @@ class ClassifyChangedPathsTests(unittest.TestCase):
                 result = classify([path])
                 self.assertTrue(all(result.values()))
 
+    def test_codeowners_change_runs_governance_only(self):
+        result = classify([".github/CODEOWNERS"])
+        self.assertTrue(result["governance"])
+        self.assertFalse(result["preview"])
+        self.assertFalse(result["platform"])
+
+    def test_unclassified_root_file_runs_full_suite(self):
+        result = classify(["new-root-build-config.json"])
+        self.assertTrue(all(result.values()))
+
     def test_visual_contract_and_preview_runner_trigger_visual_checks(self):
         for path in ("docs/phase1/P1-004-B-SCREEN-SPECIFICATIONS.md",
                      "docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md",
