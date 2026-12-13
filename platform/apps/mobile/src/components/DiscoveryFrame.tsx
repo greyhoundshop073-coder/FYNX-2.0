@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   trailingGlyph: { fontSize: 18, lineHeight: 22, paddingHorizontal: space.xxs },
   scroll: { flex: 1, minHeight: 0 },
   content: { paddingTop: space.md },
-  column: { width: '100%', alignSelf: 'center', gap: space.md },
+  column: { width: '100%', alignSelf: 'center', gap: space.sm },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   sectionTitle: { flexShrink: 1, fontSize: typography.headline.fontSize, lineHeight: typography.headline.lineHeight, fontWeight: typography.headline.weight, letterSpacing: typography.headline.letterSpacing },
   sectionAction: { minHeight: touch.minimum, justifyContent: 'center', paddingHorizontal: space.xs },
