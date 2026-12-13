@@ -164,22 +164,27 @@ describe('idempotent write path', () => {
     expect(await countRows('idempotency_keys')).toBe(0);
   });
 
-  it('exposes outbox observability without leaking internals', async () => {
+  it('keeps outbox observability internal to backend services, not HTTP', async () => {
     const created = await postEcho({ message: 'observable' }, 'key-observe-1').expect(201);
     expect(created.body.data.accepted).toBe(true);
 
-    const stats = await request(http).get('/api/v1/system/outbox').expect(200);
-    expect(stats.body.data.pending).toBe(1);
+    const stored = await database.query<{ count: string }>(
+      'SELECT count(*)::text AS count FROM outbox_messages WHERE topic = $1',
+      ['system.echo.requested'],
+    );
+    expect(Number(stored.rows[0]?.count)).toBe(1);
 
-    const id = await database.query<{ id: string }>('SELECT id FROM outbox_messages LIMIT 1');
-    const one = await request(http).get(`/api/v1/system/outbox/${id.rows[0]?.id}`).expect(200);
-    expect(one.body.data.topic).toBe('system.echo.requested');
-    expect(one.body.data.payload).toEqual({ message: 'observable' });
-
-    await request(http).get('/api/v1/system/outbox/not-a-uuid').expect(422);
-    await request(http)
-      .get('/api/v1/system/outbox/11111111-1111-4111-8111-111111111111')
-      .expect(404);
+    // Ordinary authenticated members are not operator principals. Both former
+    // inspection routes must remain absent until privileged step-up access exists.
+    const stats = await request(http).get('/api/v1/system/outbox').expect(404);
+    expect(JSON.stringify(stats.body)).not.toContain('observable');
+    const id = await database.query<{ id: string }>(
+      'SELECT id FROM outbox_messages WHERE topic = $1 LIMIT 1',
+      ['system.echo.requested'],
+    );
+    const detail = await request(http).get(`/api/v1/system/outbox/${id.rows[0]?.id}`).expect(404);
+    expect(JSON.stringify(detail.body)).not.toContain('system.echo.requested');
+    expect(JSON.stringify(detail.body)).not.toContain('observable');
   });
 });
 
