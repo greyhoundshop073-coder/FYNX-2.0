@@ -34,6 +34,7 @@ Read these documents in full, from the current repository state:
 2. [Multi-Chat Collaboration and Workstream Rules](docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md)
 3. [Engineering and Delivery Rules](docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md)
 4. [Professional Engineering Standard](docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md)
+5. [Phase Readiness and Completeness Standard](docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md)
 5. [Compliance and Platform Rules](docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md)
 6. [Security, Privacy and AI Rules](docs/FYNX_SECURITY_PRIVACY_AI_RULES.md)
 7. [FYNX 2.0 Master Specification](docs/FYNX_2.0_MASTER_SPECIFICATION.md)
