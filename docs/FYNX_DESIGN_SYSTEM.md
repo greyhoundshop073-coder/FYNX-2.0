@@ -1,5 +1,5 @@
 # FYNX 2.0 — Design System and Responsive Quality Standard
-Status: visual direction agreed; tokens and screen specifications to be finalized.
+Status: approved visual direction and five-tab navigation are locked; shared token values and per-screen implementation contracts must be finalized and validated before the affected screens are built.
 
 See FYNX_UI_NAVIGATION_INTERACTION_RULES.md for the governing UI/navigation contract and FYNX_ENGINEERING_AND_DELIVERY_RULES.md for screenshot verification gates.
 
