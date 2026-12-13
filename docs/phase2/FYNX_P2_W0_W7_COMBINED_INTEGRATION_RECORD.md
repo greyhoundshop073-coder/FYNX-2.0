@@ -3,7 +3,7 @@
 **Phase:** P2 — Technical Validation and Delivery  
 **Status:** Integrated candidate assembled; fresh exact-head CI and formal acceptance pending  
 **Branch:** project-lead/p2-w0-w7-combined-delivery  
-**Base:** bc2a4cac55c620a579eec6b030afb1aefae588dc
+**Base:** `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`
 
 ## Combined source work
 
@@ -50,3 +50,9 @@ No new spending, paid infrastructure, legacy production changes, real customer d
 - P2 remains PARTIAL. Outstanding acceptance gates include: exact original Home/Discover reference assets and pixel comparison; physical OPPO A5/accessibility checks; GitHub branch protection and required-review configuration; Owner/legal disposition of 15 review-required licence entries; an approved isolated FYNX 2.0 deployment/database and recovery target; verified single media provider plus real malware scanner and deletion/retry E2E; verified Firebase/FCM/APNs lifecycle; external identity recovery/MFA/step-up provider acceptance; durable alert delivery and live backup/restore/incident drill; and production trusted-proxy/CORS plus privacy retention/export/deletion acceptance.
 - These are explicit external/provider/admin/device gates, not green CI jobs. No production resource, payment capability, customer data, live provider, paid infrastructure or secret was activated or modified.
 - P3 is NOT READY until the P2 exit gates above are evidenced and formally accepted.
+
+
+## Integration ancestry verification — 2026-12-13
+
+- GitHub compare for PR #69 reports the combined branch is 170 commits ahead of `appjet`, zero commits behind, with merge base `b8388fc761b34599f588c1027c7977299dfa1320`. This confirms the draft PR is based directly on the current integration branch; no specialist branch has been merged into `appjet` by this work.
+- The PR remains draft, unmerged and mergeable. All W0–W7 work remains grouped in this one candidate branch; formal acceptance and merge are still withheld.
