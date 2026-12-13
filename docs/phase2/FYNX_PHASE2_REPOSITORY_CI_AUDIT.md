@@ -236,3 +236,14 @@ Repository-admin gates remain NOT VERIFIED: classic branch protection/rulesets a
 ## Combined candidate supply-chain checks — 2026-12-13
 
 The combined workflow preserves repository-history secret scanning and the dependency/SBOM audit, adds the package licence policy audit and build provenance attestation, and uses the corrected native Android emulator/iOS simulator job definitions. The current package audit inventory reports 1,099 package entries: 1,084 allowed, 15 review-required and zero blocked. The 15 review-required entries still need an owner/legal disposition; automated classification is not legal approval. GitHub server-side branch protection and required-review settings remain unverified because the connected integration lacks repository-administration permission.
+
+
+## 2026-12-13 native artifact provenance integration
+
+- The supply-chain job already attests the exact-SHA CycloneDX SBOM and licence-audit report.
+- The combined workflow now also grants narrowly scoped `id-token: write`, `attestations: write` and `artifact-metadata: write` permissions to the Android ARM preview, Android x86_64 emulator and iOS simulator jobs.
+- The Android ARM release APK is attested after signature/bundle validation and before artifact upload.
+- The Android x86_64 release APK used by the emulator is attested and uploaded before installation/launch.
+- The iOS simulator `.app` is archived, attested and uploaded separately from the simulator launch screenshot/log evidence.
+- These are internal CI preview artifacts, not Play Store/App Store production-signed releases. Attestation steps must pass on the latest exact head before P2-001 can claim native artifact provenance.
+- P2-001 remains PARTIAL pending Owner/legal disposition of 15 review-required dependency entries and GitHub repository-admin configuration of protected branches/required checks.

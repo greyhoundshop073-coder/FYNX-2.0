@@ -56,3 +56,8 @@ No new spending, paid infrastructure, legacy production changes, real customer d
 
 - GitHub compare for PR #69 reports the combined branch is 170 commits ahead of `appjet`, zero commits behind, with merge base `b8388fc761b34599f588c1027c7977299dfa1320`. This confirms the draft PR is based directly on the current integration branch; no specialist branch has been merged into `appjet` by this work.
 - The PR remains draft, unmerged and mergeable. All W0–W7 work remains grouped in this one candidate branch; formal acceptance and merge are still withheld.
+
+
+## Native build artifact attestations — 2026-12-13
+
+The combined workflow now includes GitHub artifact provenance for all native preview outputs: the ARM Android release APK, the x86_64 Android emulator APK, and the archived iOS simulator application. Each native job has only the permissions required to create the attestation and publish its artifact. The exact-SHA SBOM/license report attestation remains in the supply-chain job. The latest exact-head workflow must complete successfully before this is considered verified; the earlier specialist branch's green workflow is not substituted for the combined branch's run.
