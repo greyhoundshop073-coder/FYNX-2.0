@@ -5,6 +5,7 @@
 **Status:** OWNER-AUTHORIZED FOR CONDITIONAL ACTIVATION — P2 EXIT GATES STILL OPEN  
 **Prepared:** 2026-12-13  
 **Authority:** `docs/FYNX_ROADMAP.md`, `docs/FYNX_FEATURE_REGISTER.md`, `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`, DEC-041–DEC-048  
+**Mandatory quality review:** `docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md` and [Independent P3 Completeness Review](FYNX_P3_INDEPENDENT_COMPLETENESS_REVIEW.md) — required inputs to P3 task contracts and acceptance tests.
 **Transition condition:** formal P2 closeout on an exact integrated candidate after all mandatory P2 integration and safety gates pass. The Project Owner's conditional authorization is recorded in DEC-048; no second routine phase-transition approval is required.
 
 > The Project Owner has authorized P3 conditionally under DEC-048. This does not itself close P2 or permit P3 production implementation while mandatory P2 gates remain open. The Project Lead must verify the exact integrated candidate, formally record P2 closeout and declare P3 active before P3 implementation begins. No additional routine Project Owner approval is required after those conditions are met.
@@ -30,6 +31,8 @@ The seven approved tasks are:
 - Privacy, audience and relationship rules are enforced server-side across all entry points.
 - Media upload/retry and publish idempotency work; no fake success.
 - Relevant loading/empty/error/offline/retry/success states and accessibility requirements pass.
+- Minimum UGC safety is implemented for every enabled P3 surface: terms acceptance, report, block, filtering, moderation response ownership, appeal/support and applicable child-safety/IP escalation. Phase 9's expanded admin console cannot be used to defer these launch-critical safeguards.
+- Account security, deletion/data-rights propagation, multi-account privacy matrix, media metadata/content inspection, story-expiry recovery and abuse/rate-limit behavior pass the acceptance matrix in the independent P3 review.
 - No isolated controls or local-only business state.
 
 Phase 4 remains Messaging, Realtime and Notifications (MSG-001–MSG-006; NTF-001–NTF-003). P3 may use the existing notification contracts as dependencies, but must not silently absorb the full Phase 4 messaging/realtime scope.
