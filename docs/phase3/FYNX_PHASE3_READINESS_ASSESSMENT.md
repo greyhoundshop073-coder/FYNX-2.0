@@ -2,12 +2,12 @@
 
 **Phase:** 3 — Identity, Social and Content Creation  
 **Phase ID:** `FYNX-P3`  
-**Status:** PREPARED FOR REVIEW — NOT AUTHORIZED TO START  
+**Status:** OWNER-AUTHORIZED FOR CONDITIONAL ACTIVATION — P2 EXIT GATES STILL OPEN  
 **Prepared:** 2026-12-13  
-**Authority:** `docs/FYNX_ROADMAP.md`, `docs/FYNX_FEATURE_REGISTER.md`, `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`, DEC-041–DEC-046  
-**Transition condition:** formal P2 closeout plus explicit Project Owner approval to enter P3.
+**Authority:** `docs/FYNX_ROADMAP.md`, `docs/FYNX_FEATURE_REGISTER.md`, `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`, DEC-041–DEC-048  
+**Transition condition:** formal P2 closeout on an exact integrated candidate after all mandatory P2 integration and safety gates pass. The Project Owner's conditional authorization is recorded in DEC-048; no second routine phase-transition approval is required.
 
-> This document is a readiness handoff, not a change to the approved roadmap, a P2 acceptance decision, or authorization to implement P3. Do not begin P3 production implementation while P2 remains active or before the Project Owner's phase-transition approval.
+> The Project Owner has authorized P3 conditionally under DEC-048. This does not itself close P2 or permit P3 production implementation while mandatory P2 gates remain open. The Project Lead must verify the exact integrated candidate, formally record P2 closeout and declare P3 active before P3 implementation begins. No additional routine Project Owner approval is required after those conditions are met.
 
 ## 1. Approved P3 objective and scope
 
@@ -49,7 +49,7 @@ P3 depends on the following stable foundations. Passing isolated specialist PR w
 | P2-007 — shared platform services | Typed events, notification records/preferences and eventual notification routing | Versioned event/API contracts, durable outbox consumption, user-scope checks; P3 notification uses must not depend on disabled FCM or claim push delivery |
 | P2-008 — security/privacy defaults | Access control, rate limiting, CORS/security defaults, privacy/retention foundations | Authorization/privacy threat checks, rate-limit and safe configuration evidence, deletion/retention ownership and trusted proxy/origin rules verified or assigned explicit gate |
 
-**Critical dependency rule:** P3 cannot begin merely because a task has a draft implementation or its isolated CI is green. The Project Lead must first reconcile the branch stack, accept the P2 source state, close all mandatory P2 criteria and obtain Project Owner transition approval. If the media provider or inspection path is still disabled, P3's media-dependent journeys cannot be represented as complete or enabled with fake success.
+**Critical dependency rule:** P3 cannot begin merely because a task has a draft implementation or its isolated CI is green. The Project Lead must first reconcile the branch stack, accept the P2 source state and close all mandatory P2 criteria on the exact integrated candidate. DEC-048 is the Project Owner's conditional transition authorization; do not request a second routine phase-transition approval after the Project Lead verifies the gates and records P2 closeout. If the media provider or inspection path is still disabled, P3's media-dependent journeys cannot be represented as complete or enabled with fake success.
 
 ## 3. Architecture, API, database and mobile dependencies
 
@@ -224,4 +224,4 @@ The repository's current contents at P3 start override any copied chat summary. 
 
 ---
 
-**Readiness conclusion (2026-12-13):** P3's scope and proposed sequencing are known and documented, but the project is **not ready to transition today** because P2 remains ACTIVE/PARTIAL and several foundational tasks and provider/device/security acceptance gates remain open. This assessment is prepared as a handoff only. No P3 implementation is authorized or started by this document.
+**Readiness conclusion (updated 2026-12-13):** The Project Owner has authorized conditional entry into the existing P3 roadmap under DEC-048. P3 is **not active yet** because P2 remains ACTIVE/PARTIAL: implementation branches are not fully integrated and mandatory provider, device, security, repository-governance and recovery evidence remains open. The Project Lead must complete the P2 exit review on one exact integrated candidate, record formal P2 closeout and activate P3 without seeking another routine Owner approval. No P3 implementation is claimed by this readiness update.
