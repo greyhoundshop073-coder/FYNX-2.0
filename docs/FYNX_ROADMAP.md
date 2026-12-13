@@ -128,6 +128,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 3 — Identity, Social and Content Creation
 **Phase ID:** `FYNX-P3`  
+**Readiness handoff:** [FYNX Phase 3 Readiness Assessment](phase3/FYNX_PHASE3_READINESS_ASSESSMENT.md) — preparatory only; P2 closeout and Project Owner transition approval are required before implementation.  
 **Primary feature IDs:** ID-001–ID-004; SOC-001–SOC-007; CRT-001–CRT-004.
 
 **Tasks**
