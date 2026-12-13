@@ -1,0 +1,227 @@
+# FYNX 2.0 — Phase 3 Readiness Assessment
+
+**Phase:** 3 — Identity, Social and Content Creation  
+**Phase ID:** `FYNX-P3`  
+**Status:** PREPARED FOR REVIEW — NOT AUTHORIZED TO START  
+**Prepared:** 2026-12-13  
+**Authority:** `docs/FYNX_ROADMAP.md`, `docs/FYNX_FEATURE_REGISTER.md`, `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`, DEC-041–DEC-046  
+**Transition condition:** formal P2 closeout plus explicit Project Owner approval to enter P3.
+
+> This document is a readiness handoff, not a change to the approved roadmap, a P2 acceptance decision, or authorization to implement P3. Do not begin P3 production implementation while P2 remains active or before the Project Owner's phase-transition approval.
+
+## 1. Approved P3 objective and scope
+
+The approved roadmap defines Phase 3 as **Identity, Social and Content Creation**. Its primary feature IDs are **ID-001–ID-004, SOC-001–SOC-007 and CRT-001–CRT-004**. This assessment does not add or remove product features.
+
+The seven approved tasks are:
+
+| Task | Approved deliverable | Feature IDs |
+|---|---|---|
+| `FYNX-P3-001` | Registration, sign-in, verification, recovery, session/device management and account deletion | ID-001, ID-003 |
+| `FYNX-P3-002` | Personal/business profile foundations, profile editing, privacy, verification and relationship model | ID-002, ID-004 |
+| `FYNX-P3-003` | Feed, post detail, pagination, comments/replies, reactions, saves, shares, mentions, hashtags and follows/connections | SOC-001, SOC-003, SOC-004 |
+| `FYNX-P3-004` | Status/Stories lifecycle: audience, expiry, viewer, reply/reaction and privacy | SOC-002, SOC-005 |
+| `FYNX-P3-005` | Groups/communities: discovery, create/join, membership, roles, invitations, feed and moderation | SOC-006, SOC-007 |
+| `FYNX-P3-006` | Create → Post / Status; camera/gallery, drafts, preview, crop/rotate/basic editing, photo/video upload and publishing | CRT-001–CRT-004 |
+| `FYNX-P3-007` | End-to-end social privacy, moderation, notification and state-restoration tests | Cross-cutting P3 scope |
+
+**Roadmap exit criteria (preserved):**
+- Complete account/profile/social/content-creation journeys use authoritative backend state.
+- Privacy, audience and relationship rules are enforced server-side across all entry points.
+- Media upload/retry and publish idempotency work; no fake success.
+- Relevant loading/empty/error/offline/retry/success states and accessibility requirements pass.
+- No isolated controls or local-only business state.
+
+Phase 4 remains Messaging, Realtime and Notifications (MSG-001–MSG-006; NTF-001–NTF-003). P3 may use the existing notification contracts as dependencies, but must not silently absorb the full Phase 4 messaging/realtime scope.
+
+## 2. What P3 builds on from P2
+
+P3 depends on the following stable foundations. Passing isolated specialist PR workflows does not by itself prove that all branches are integrated or accepted.
+
+| P2 foundation | P3 use | P2 exit evidence required before transition |
+|---|---|---|
+| P2-001 — repository, CI/CD and supply chain | Safe parallel development, reviewed code ownership, reproducible native builds, dependency integrity | Exact integrated-head CI; repository protection/CODEOWNERS and secrets controls; licence/SBOM/provenance disposition; no critical/high unresolved defect |
+| P2-002 — mobile shell/design system | Five-tab shell, route registry, safe areas, shared components, accessibility baseline | Exact integrated Android/iOS build checks; approved navigation and route behavior; physical OPPO A5 and accessibility/reference gates either passed or explicitly carried with owner, target and release gate |
+| P2-003 — backend modular foundation | Domain modules, versioned API contracts, PostgreSQL migrations, transactional outbox and worker execution | Exact-head migration/integration checks; module ownership and API contracts; migration rollback/forward recovery; no cross-module table ownership bypass |
+| P2-004 — identity/session | Authentication guard and user context for every profile/social/content action | Session lifecycle and token revocation accepted; secure token handling; account recovery, verification, device/session policy and privileged-session gaps either closed or assigned explicit safe phase/release gate |
+| P2-005 — media lifecycle | Profile images, post/story media, drafts, upload and publication | One provider selected and verified; real signed object upload/download, size/type/checksum enforcement, content inspection, processing-to-ready/rejected, retry/cancel/delete/orphan recovery and owner isolation tested |
+| P2-006 — observability/recovery | Diagnose identity/social/media failures and safely recover | Critical logs/metrics/correlation and actionable operational visibility; backup/restore and incident-recovery evidence appropriate to P2's approved exit criteria |
+| P2-007 — shared platform services | Typed events, notification records/preferences and eventual notification routing | Versioned event/API contracts, durable outbox consumption, user-scope checks; P3 notification uses must not depend on disabled FCM or claim push delivery |
+| P2-008 — security/privacy defaults | Access control, rate limiting, CORS/security defaults, privacy/retention foundations | Authorization/privacy threat checks, rate-limit and safe configuration evidence, deletion/retention ownership and trusted proxy/origin rules verified or assigned explicit gate |
+
+**Critical dependency rule:** P3 cannot begin merely because a task has a draft implementation or its isolated CI is green. The Project Lead must first reconcile the branch stack, accept the P2 source state, close all mandatory P2 criteria and obtain Project Owner transition approval. If the media provider or inspection path is still disabled, P3's media-dependent journeys cannot be represented as complete or enabled with fake success.
+
+## 3. Architecture, API, database and mobile dependencies
+
+### 3.1 Architecture and module ownership
+
+- Retain the approved Expo + React Native + TypeScript mobile client; NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as authoritative durable state; modular monolith plus separately runnable worker process(es).
+- Keep domain behavior inside explicit identity, profiles/relationships, content/feed, stories/status, groups/safety and media modules. A module owns its rules, persistence operations and events. Other modules consume public interfaces rather than reaching into its tables.
+- Keep media-provider specifics behind a server-side adapter. The current provisional P2-000 recommendation is one Cloudflare R2 target, pending verification of the Owner's existing bucket/account, policy and billing; do not activate both R2 and Neon Object Storage.
+- Use the transactional outbox for durable events where database state and notification publication must stay consistent. Do not introduce Redis or another queue unless P2 evidence demonstrates a specific need and the required cost approval is recorded.
+
+### 3.2 API and event contracts
+
+Before parallel implementation, publish and review typed/versioned OpenAPI request/response contracts and event schemas for:
+- registration, sign-in, verification, recovery, sessions and account deletion;
+- personal/business profile read/update and privacy settings;
+- relationship/follow requests, acceptance, removal and blocking;
+- feed/post creation, detail, pagination, visibility, edits/deletion and sharing;
+- comments/replies, reactions, saves, mentions and hashtags;
+- Status/Stories creation, audience, expiry and viewer/reaction interactions;
+- group discovery, creation/join/invites, membership/roles, feeds and moderation;
+- media upload intent, completion, inspection status, signed access, deletion and publish references.
+
+All mutations need server-side schema validation, authenticated actor scope, object/function authorization, idempotency/concurrency semantics and documented error/retry behavior. The server—not the client or AI—owns post visibility, audience, membership, relationship, moderation and publish state. Cursor pagination must be bounded and stable. Events must be versioned and deduplicated.
+
+### 3.3 PostgreSQL model and migrations
+
+Domain design should cover accounts and credentials, sessions/devices, profiles and business identity, relationship edges, posts and media references, post visibility/audience, comments/replies, reactions, saved/shared items, Status/Story expiry/view records, groups/membership/roles/invitations and safety/report/moderation records.
+
+Before any schema is written:
+- define a single owning module for each table and relationship;
+- establish foreign keys, uniqueness, check constraints, deletion semantics and indexes against known query patterns;
+- document privacy classification, retention, export/deletion propagation and audit requirements;
+- design concurrent updates and idempotency for follow requests, reactions, posting, media completion, group membership and story expiry;
+- use expand/migrate/contract migration practice with rollback or forward-fix and compatibility evidence.
+
+Do not create a speculative universal social schema or expose cross-module tables simply to make screens easier.
+
+### 3.4 Media lifecycle
+
+P3 profile, post, story and group journeys depend on the P2 media lifecycle:
+1. Client requests an authorized, owner-scoped upload intent for a validated purpose and expected digest.
+2. Backend returns short-lived, narrowly scoped upload authorization; clients cannot choose bucket, object key or user ownership.
+3. Client transfers the actual bytes directly to the selected private store and reports completion.
+4. Backend verifies object existence, exact size/type and checksum; the trusted inspection/processing path determines `ready` or `rejected`.
+5. Only `ready` assets can receive authorized, short-lived read grants or be attached to published content.
+6. Cancellation, retry, expired intents, deletion, retention, orphan cleanup and provider errors have tested recovery paths.
+
+No client-side “uploaded” badge or feed post may imply successful publication when the server has not committed the asset and post state. Public CDN access is not a substitute for audience authorization.
+
+### 3.5 Mobile and navigation dependencies
+
+- Preserve exactly five primary tabs: Home | Discover | Create | Messages | Me.
+- Use the canonical route registry and state-restoration rules; deep/focused Create Studio, Edit & Compose, profile edit and media routes must preserve the correct return destination, scroll/filter and draft.
+- Create remains one canonical workflow: Create → Studio → capture/select → preview/edit/compose → Post or Status destination → publish result. Do not introduce a parallel composer or duplicate camera system.
+- Media permissions must be requested at point of use; denial, limited photo access, unsupported format, large file, offline interruption, app background/termination, retry and cancellation need honest states.
+- Test compact Android devices, safe areas, keyboard, font scaling, screen-reader order, contrast, touch targets, low memory/network and both supported mobile platforms. CI emulators do not replace physical-device and assistive-technology acceptance.
+
+## 4. Recommended dependency-aware implementation sequence
+
+The following is a proposed implementation order within the approved P3 task list; it does not add scope:
+
+1. **P3-001 Identity and account lifecycle.** Establish end-to-end registration/sign-in/verification/recovery/session/device/deletion paths and the shared authenticated actor contract first.
+2. **P3-002 Profiles and relationships.** Build profile read/edit/privacy and personal/business model on the accepted identity boundary; define relationship rules that subsequent feed/group visibility reuses.
+3. **P3-003 Feed and post interactions.** Implement paginated feed and post detail, posting, comments/replies, reactions, saves, shares, mentions, hashtags and follow/connection behavior with authoritative state.
+4. **P3-004 Status/Stories.** Build audience and expiry as server-owned lifecycle; add viewer/reply/reaction privacy and scheduled expiry/recovery.
+5. **P3-005 Groups/communities.** Implement discovery, create/join, invites, membership roles, group feed and moderation. Do not pull in full group chat/realtime delivery beyond the approved P3 task; group messaging remains Phase 4.
+6. **P3-006 Create/media.** Integrate the common camera/gallery and editing flow with drafts, upload/processing, Post and Status publishing. Photo/video features must use the accepted P2 media adapter and inspector.
+7. **P3-007 End-to-end regression.** Run multi-account/role privacy, audience, block/report/appeal, notification event, deep-link/state restoration, offline/retry/idempotency, accessibility and visual regression across the complete connected journeys. Run these tests continuously during prior tasks, not only at the end.
+
+Work may proceed in parallel only after API/data/event contracts and file/module ownership are explicit. The Project Lead owns integration and resolves cross-workstream conflicts before changes overlap.
+
+## 5. Work that must be complete before P3 starts
+
+The formal P2 exit review should verify all of the following on the exact integrated candidate SHA:
+- all mandatory P2 workstreams have an accepted GREEN or explicitly owner-approved phase-exit disposition; no critical/high code-level security or data-integrity defects remain;
+- migrations run against an isolated, approved PostgreSQL test target, with integration and recovery evidence;
+- authentication, session guard, server authorization and ownership checks protect every private resource by default;
+- one approved, real media provider and real inspection/processing lifecycle are tested, or media-dependent P3 capability is explicitly held disabled and not accepted as complete;
+- mobile and backend contracts are stable and exact-head CI passes;
+- build artifacts are identifiable and install/launch checks pass; physical-device/accessibility/reference limitations are explicitly owned and gated before affected release;
+- privacy, moderation/report/block foundations, consent/deletion/retention ownership and safe telemetry have named owners;
+- repository protection/secret-handling/security controls, backup/recovery and incident response status are evidenced;
+- every carry-forward item has a stable task ID, severity, rationale, accountable owner, target phase or release gate, acceptance test and revisit trigger;
+- no production deployment, paid provisioning or live financial activity was performed without authorization.
+
+P2 exit is not a blanket waiver of external legal, provider, physical-device or app-store gates. A safe carry-forward may remain only when it cannot undermine the next phase's implementation or acceptance; otherwise it is a hard HOLD.
+
+## 6. Work that may continue during P3 after transition
+
+Only after P3 is formally authorized, the Project Lead may schedule independently owned non-blocking carry-forward work alongside P3 where it does not invalidate P3 acceptance:
+- OPPO A5 CPH2727 physical layout/runtime checks, screenshot comparison, screen-reader and dynamic text validation; remain a hard gate before affected release/pilot.
+- final licence decisions and GitHub repository-admin settings, where the implementation can proceed only under existing safe branch rules;
+- provider account verification, FCM/APNs credentials and native push delivery; do not enable or claim push until separately verified;
+- deeper observability, measured workload/SLO baselines and recovery/incident drills;
+- external legal, privacy, age-assurance, marketplace and store-policy reviews;
+- conventional calling, advanced AI media generation, live wallet/custody/escrow/payment/payout capabilities only within their own approved future phases and legal/provider gates.
+
+These items are not silently moved into P3 or marked DONE. Their target owner and release gate must be written in the carry-forward register.
+
+## 7. Security, privacy, compliance and infrastructure considerations
+
+- Enforce profile, post, story, group and media audience visibility server-side on every read, search, notification, share and deep-link path. Hiding a screen or button is not authorization.
+- Test privacy with separate accounts and role combinations: public/private profile, followers/non-followers, group member/non-member, blocked/muted/restricted actors, deleted/disabled accounts and changed permissions.
+- Provide genuine report, block, moderation, appeal and audit operations. Moderation access is least-privilege and staff actions are auditable.
+- P3 initial public release has an Owner-approved **18+ recommendation** in DEC-046, but this is not a legal determination or age-assurance certification. Country age rules, account eligibility, NDPA/NDPC obligations and Apple/Google requirements require qualified review and server-side policy before launch.
+- Minimize collected personal data; define purpose, access, processor, cross-border location, retention, deletion/export, backup expiry and lawful exceptions. Do not send private social content to AI without a specifically authorized, disclosed and legally supported feature.
+- Keep AI providers and credentials server-side. AI may prepare posts or profile content but cannot publish, send, change privacy or perform consequential actions without the user's explicit confirmation and fresh server authorization.
+- Use existing approved infrastructure. No additional object-store provider, Redis, hosting service, analytics SDK, push vendor or paid resource without measured gap, cost/security review and Owner approval.
+- No live financial, wallet, escrow/custody, checkout, transfer, withdrawal or payout features are part of P3 authority. DEC-020 and later approvals remain controlling.
+
+## 8. Proposed workstream ownership and coordination
+
+These are **functional ownership recommendations**, not assignments to named contributors. The Project Lead must issue a task contract, branch and file ownership before the phase begins.
+
+| Workstream role | Proposed responsibility |
+|---|---|
+| Project Lead / Control Tower | Own P3 backlog, shared contracts, dependency graph, phase gate, cross-chat integration, decisions and final acceptance |
+| Mobile App / Design System | Native screens, route wiring, UI states, local draft experience, accessibility, adaptive layout and screenshot/runtime evidence |
+| Backend / Data / Infrastructure | NestJS domain APIs, PostgreSQL schema/migrations, ownership boundaries, outbox/workers, media provider boundary and operations |
+| Social / Content domain | Feed/post/story/group domain rules, relationships, visibility, interactions, moderation workflows and content lifecycle |
+| QA / Security / Compliance | Independent test matrix, multi-account privacy/security, abuse cases, accessibility, data lifecycle and legal/store/provider gate tracking |
+| AI / Integrations (consulted only when needed) | Scoped AI assistance for profile/post composition; provider/privacy controls and confirmation boundaries; no autonomous publishing |
+
+Shared contracts (identity claims, profile ownership, relationship visibility, feed pagination, content/media lifecycle, notification event types and route IDs) must be approved before multiple workstreams implement against them. Each task and file has exactly one accountable owner per work batch.
+
+## 9. Phase 3 acceptance and handoff template
+
+Each task must provide:
+- Phase/task ID and feature IDs;
+- branch, exact source SHA and draft PR;
+- files/modules owned and changed;
+- user journeys and state transitions delivered;
+- API/OpenAPI and event schema version/diffs;
+- migration IDs, preconditions, constraints and rollback/forward-fix notes;
+- unit, integration, contract, security, accessibility and E2E test commands/results;
+- exact-head workflow run and artifact IDs;
+- screenshots from the exact app build/device and visual-reference comparison where UI changes;
+- multi-account authorization/privacy test evidence;
+- failure/retry/offline/deletion/notification behavior;
+- unresolved defects, external dependencies, owner, target phase/release and revisit trigger;
+- explicit status: GREEN / YELLOW / RED / BLOCKED.
+
+P3 may close only when the roadmap exit criteria in section 1 pass on an integrated exact SHA, all mandatory tasks have evidence, cross-domain privacy/moderation and state restoration pass, and the Project Owner approves the subsequent transition. A green code build alone is not phase acceptance.
+
+## 10. Risks and prevention
+
+| Risk | Prevention / acceptance control |
+|---|---|
+| Starting P3 on separate, unintegrated P2 branches | Formal P2 closeout on one reviewed integration SHA; dependency graph and exact-head full CI |
+| Building social UI before backend ownership/privacy rules | Approve API/data contracts and threat model before implementation; multi-account privacy tests from first vertical slice |
+| Profile/post/story media uses storage with unknown owner or no scanner | Verify one provider, private bucket policy and trusted inspector before media acceptance; fail closed |
+| Parallel chats overwrite common modules/contracts | Written task ownership, API schemas and file-level boundaries; Project Lead integration gate |
+| Old FYNX features or useful behavior silently disappear | ADOPT/ADAPT/REJECT/INVESTIGATE review against old source and feature register for each journey |
+| Fake engagement/media or local-only success appears real | Server-authoritative state, idempotency, explicit optimistic rollback and exact end-to-end tests |
+| P3 unintentionally absorbs Phase 4 messaging/realtime scope | Keep messaging, group chat transport and full push routing mapped to Phase 4 unless roadmap is formally changed |
+| Device/emulator gap is hidden by CI success | OPPO A5, assistive-technology and reference-conformance evidence remain separate release gates |
+| Unreviewed provider/legal scope creeps into build | DEC-045 reuse gate, DEC-020 financial prohibition, CMP register and explicit Owner approval |
+
+## 11. Source-of-truth documents to carry into the P3 opening gate
+
+Before any P3 task starts, read the then-current versions of:
+- `FYNX_READ_FIRST.md` and `AGENTS.md`;
+- `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md`;
+- `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md` and `docs/FYNX_PROFESSIONAL_ENGINEERING_STANDARD.md`;
+- `docs/FYNX_COMPLIANCE_AND_PLATFORM_RULES.md` and `docs/FYNX_SECURITY_PRIVACY_AI_RULES.md`;
+- `docs/FYNX_2.0_MASTER_SPECIFICATION.md`, `docs/FYNX_FEATURE_REGISTER.md`, `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`;
+- `docs/FYNX_ROADMAP.md`, `docs/FYNX_DECISION_LOG.md`, `docs/FYNX_ARCHITECTURE_DECISIONS.md`;
+- accepted P2 closeout report, Phase 0/1 carry-forward matrix, Phase 2 execution plan and current API/route/data/media contracts;
+- the exact task-specific feature/design/security/compliance evidence named in each assignment.
+
+The repository's current contents at P3 start override any copied chat summary. Any conflict must be reconciled by the Project Lead before work.
+
+---
+
+**Readiness conclusion (2026-12-13):** P3's scope and proposed sequencing are known and documented, but the project is **not ready to transition today** because P2 remains ACTIVE/PARTIAL and several foundational tasks and provider/device/security acceptance gates remain open. This assessment is prepared as a handoff only. No P3 implementation is authorized or started by this document.
