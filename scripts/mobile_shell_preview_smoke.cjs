@@ -1,0 +1,118 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('/tmp/fynx-preview/node_modules/playwright');
+
+const root = process.cwd();
+const mobileRoot = path.join(root, 'platform/apps/mobile');
+const output = path.join(root, 'artifacts/mobile-shell-preview');
+fs.mkdirSync(output, { recursive: true });
+
+const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4321'], {
+  cwd: mobileRoot,
+  env: { ...process.env, CI: '1' },
+  stdio: 'ignore',
+});
+
+async function waitForServer() {
+  const deadline = Date.now() + 45_000;
+  let lastError;
+  while (Date.now() < deadline) {
+    if (server.exitCode !== null) throw new Error('Mobile preview server exited before becoming ready.');
+    try {
+      const response = await fetch('http://127.0.0.1:4321/');
+      if (response.ok) return;
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error('Mobile preview server did not become ready: ' + String(lastError));
+}
+
+function assertSectionOrder(text, sections, screenName) {
+  let previous = -1;
+  for (const section of sections) {
+    const index = text.indexOf(section);
+    assert.ok(index > previous, screenName + ' section missing or out of order: ' + section);
+    previous = index;
+  }
+}
+
+(async () => {
+  let browser;
+  const pageErrors = [];
+  try {
+    await waitForServer();
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      reducedMotion: 'reduce',
+    });
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('http://127.0.0.1:4321/', { waitUntil: 'networkidle' });
+    await page.getByRole('heading', { name: 'Stories' }).waitFor();
+
+    const homeText = await page.locator('body').innerText();
+    assertSectionOrder(homeText, [
+      'Stories',
+      'FYNX AI Assistant',
+      'Explore',
+      'Featured Local Businesses',
+      'From the FYNX community',
+      'Marketplace · Handpicked for You',
+    ], 'Home');
+    assert.ok(homeText.includes('Your feed starts here'));
+    assert.ok(!/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i.test(homeText), 'Home must not show fabricated engagement counts');
+    assert.ok(!homeText.includes('₦'), 'Home must not show fabricated product prices');
+    assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
+    await page.screenshot({ path: path.join(output, 'home-390x844.png') });
+
+    await page.getByRole('tab', { name: 'Discover' }).click();
+    await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
+    const discoverText = await page.locator('body').innerText();
+    assertSectionOrder(discoverText, [
+      'Marketplace',
+      'Trending Topics',
+      'Trending Reels & Live',
+      'Nearby Businesses & Shops',
+      'Curated Collections & Picks',
+    ], 'Discover');
+    assert.ok(discoverText.includes('No public reels or live sessions yet'));
+    assert.equal(await page.getByRole('tab', { name: 'Discover' }).getAttribute('aria-selected'), 'true');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Discover must not overflow horizontally at 390px');
+    await page.screenshot({ path: path.join(output, 'discover-390x844.png') });
+
+    await page.getByRole('button', { name: 'Marketplace' }).click();
+    await page.getByText('Seller Centre', { exact: true }).waitFor();
+    assert.equal(await page.getByRole('tab', { name: 'Discover' }).getAttribute('aria-selected'), 'true');
+    assert.equal(await page.getByRole('tab').count(), 5, 'the shell must retain exactly five bottom destinations');
+
+    assert.deepEqual(pageErrors, [], 'the real mobile-shell preview must not emit page errors');
+    fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({
+      viewport: { width: 390, height: 844 },
+      source: 'platform/apps/mobile/src/App.tsx rendered through the actual Vite + react-native-web preview',
+      screenshots: ['home-390x844.png', 'discover-390x844.png'],
+      assertions: [
+        'Home VIS-01 section order',
+        'Discover VIS-02 section order',
+        'no fabricated engagement counts or prices',
+        '390px no horizontal overflow',
+        'Marketplace remains inside Discover',
+        'Seller Centre remains nested inside Marketplace',
+        'exactly five bottom destinations',
+        'no browser page errors',
+      ],
+    }, null, 2));
+    console.log('Rendered actual Home and Discover app screens at 390x844; route and overflow assertions passed.');
+  } finally {
+    if (browser) await browser.close();
+    server.kill('SIGTERM');
+  }
+})().catch(error => {
+  console.error(error);
+  process.exit(1);
+});

@@ -304,6 +304,20 @@ jobs:
       - name: Render all screen contracts and test connected journeys
         run: node scripts/phase1_preview_smoke.cjs
 
+      - name: Install mobile shell dependencies for real-screen preview
+        run: npm ci --prefix platform/apps/mobile --no-audit --no-fund
+
+      - name: Render the actual Home and Discover mobile shell
+        run: node scripts/mobile_shell_preview_smoke.cjs
+
+      - name: Upload real Home and Discover screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-mobile-shell-home-discover-${{ github.sha }}
+          path: artifacts/mobile-shell-preview/
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload 59-screen screenshot evidence
         if: always()
         # Pinned to the immutable commit of actions/upload-artifact v7.0.2 (node24 runtime).
