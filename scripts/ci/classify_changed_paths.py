@@ -45,7 +45,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
         or p in {"README.md", "AGENTS.md", "FYNX_READ_FIRST.md"}
         for p in normalized
     )
-    preview = mobile or unknown_paths or any(
+    preview = ci_control or mobile or unknown_paths or any(
         p.startswith("docs/phase1/")
         or p in {
             "docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md",
