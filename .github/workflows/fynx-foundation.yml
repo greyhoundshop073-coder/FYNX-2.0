@@ -43,7 +43,8 @@ jobs:
     outputs:
       governance: ${{ steps.classify.outputs.governance }}
       preview: ${{ steps.classify.outputs.preview }}
-      platform: ${{ steps.classify.outputs.platform }}
+      mobile: ${{ steps.classify.outputs.mobile }}
+      backend: ${{ steps.classify.outputs.backend }}
       expo: ${{ steps.classify.outputs.expo }}
       android: ${{ steps.classify.outputs.android }}
       emulator: ${{ steps.classify.outputs.emulator }}
@@ -241,15 +242,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  platform-foundation:
+  backend-foundation:
     needs: detect-changes
-    if: needs.detect-changes.outputs.platform == 'true'
+    if: needs.detect-changes.outputs.backend == 'true'
     concurrency:
-      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-platform-foundation
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-backend-foundation
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
-    name: Validate P2-002 client shell and P2-003 backend foundation
-    # Node 22 is the floor for React Native 0.88 (`engines`) and satisfies the
-    # backend's >=20 requirement, so one runtime covers both packages.
+    name: Validate the P2-003 backend foundation
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -267,7 +266,6 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # Integration tests create their own fynx_test database from this server.
       DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx
     steps:
       - name: Check out repository
@@ -285,6 +283,24 @@ jobs:
           npm run typecheck
           npm run build
           npm test
+
+  mobile-foundation:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.mobile == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-mobile-foundation
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+    name: Validate the P2-002 mobile shell foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
 
       - name: Install, typecheck and test the client shell
         working-directory: platform/apps/mobile
@@ -867,7 +883,8 @@ jobs:
       - detect-changes
       - foundation-integrity
       - preview-rendering
-      - platform-foundation
+      - backend-foundation
+      - mobile-foundation
       - expo-native-config
       - android-native-build
       - android-emulator-smoke
@@ -883,8 +900,10 @@ jobs:
           GOVERNANCE_RESULT: ${{ needs.foundation-integrity.result }}
           PREVIEW_EXPECTED: ${{ needs.detect-changes.outputs.preview }}
           PREVIEW_RESULT: ${{ needs.preview-rendering.result }}
-          PLATFORM_EXPECTED: ${{ needs.detect-changes.outputs.platform }}
-          PLATFORM_RESULT: ${{ needs.platform-foundation.result }}
+          BACKEND_EXPECTED: ${{ needs.detect-changes.outputs.backend }}
+          BACKEND_RESULT: ${{ needs.backend-foundation.result }}
+          MOBILE_EXPECTED: ${{ needs.detect-changes.outputs.mobile }}
+          MOBILE_RESULT: ${{ needs.mobile-foundation.result }}
           EXPO_EXPECTED: ${{ needs.detect-changes.outputs.expo }}
           EXPO_RESULT: ${{ needs.expo-native-config.result }}
           ANDROID_EXPECTED: ${{ needs.detect-changes.outputs.android }}
@@ -914,7 +933,8 @@ jobs:
           }
           check "governance" "$GOVERNANCE_EXPECTED" "$GOVERNANCE_RESULT"
           check "preview" "$PREVIEW_EXPECTED" "$PREVIEW_RESULT"
-          check "platform" "$PLATFORM_EXPECTED" "$PLATFORM_RESULT"
+          check "backend" "$BACKEND_EXPECTED" "$BACKEND_RESULT"
+          check "mobile" "$MOBILE_EXPECTED" "$MOBILE_RESULT"
           check "expo" "$EXPO_EXPECTED" "$EXPO_RESULT"
           check "android" "$ANDROID_EXPECTED" "$ANDROID_RESULT"
           check "emulator" "$EMULATOR_EXPECTED" "$EMULATOR_RESULT"
