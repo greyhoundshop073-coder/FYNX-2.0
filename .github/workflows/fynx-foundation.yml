@@ -205,6 +205,18 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
+
+      - name: Cache Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('platform/apps/mobile/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
 
       - name: Install Playwright
         run: |
@@ -257,6 +269,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
 
       - name: Install, typecheck and test the backend foundation
         working-directory: platform/apps/backend
@@ -283,6 +299,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
 
       - name: Install, typecheck and test the client shell
         working-directory: platform/apps/mobile
@@ -312,6 +332,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
 
       - name: Install the client shell
         working-directory: platform/apps/mobile
@@ -369,10 +393,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Configure Gradle dependency and build caching
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
 
       - name: Report the native toolchain
         run: |
@@ -500,10 +531,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Configure Gradle dependency and build caching
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
 
       - name: Enable hardware acceleration for the emulator
         run: |
@@ -536,6 +574,7 @@ jobs:
           "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
 
+          export PATH="$sdk/platform-tools:$PATH"
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           adb wait-for-device
@@ -650,6 +689,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
 
       - name: Report the iOS toolchain
         run: |
@@ -664,6 +707,16 @@ jobs:
       - name: Generate the native iOS project
         working-directory: platform/apps/mobile
         run: npx expo prebuild --platform ios --no-install --clean
+
+      - name: Cache CocoaPods dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            platform/apps/mobile/ios/Pods
+          key: ${{ runner.os }}-pods-${{ hashFiles('platform/apps/mobile/ios/Podfile.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pods-
 
       - name: Install CocoaPods dependencies
         working-directory: platform/apps/mobile/ios
@@ -830,6 +883,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/apps/backend/package-lock.json
+            platform/apps/mobile/package-lock.json
 
       - name: Install the backend and the mobile client
         run: |
