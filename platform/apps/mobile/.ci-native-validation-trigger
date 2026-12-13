@@ -1,0 +1,1 @@
+Temporary P2 CI verification marker. This file exists only to select the full Android/iOS native validation jobs for the Android emulator PATH correction; remove after the exact-SHA acceptance run.
