@@ -68,6 +68,7 @@ function assertSectionOrder(text, sections, screenName) {
     assert.ok(!/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i.test(homeText), 'Home must not show fabricated engagement counts');
     assert.ok(!homeText.includes('₦'), 'Home must not show fabricated product prices');
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
+    assert.equal(await page.getByRole('tab').count(), 5, 'Home must retain the fixed five-tab navigation');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
     await page.screenshot({ path: path.join(output, 'home-390x844.png') });
 

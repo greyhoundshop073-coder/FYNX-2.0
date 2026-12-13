@@ -93,7 +93,7 @@ export function EmptyCollectionState({ title, description, compact = false }: { 
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  root: { flex: 1, minHeight: 0 },
   header: { minHeight: 64, paddingHorizontal: space.lg, paddingBottom: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   brandGroup: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   brand: { fontSize: typography.headline.fontSize, lineHeight: typography.headline.lineHeight, fontWeight: '600', letterSpacing: -0.2 },
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   searchGlyph: { fontSize: 20, lineHeight: 24 },
   searchInput: { flex: 1, minWidth: 0, fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, paddingVertical: space.xs },
   trailingGlyph: { fontSize: 18, lineHeight: 22, paddingHorizontal: space.xxs },
-  scroll: { flex: 1 },
+  scroll: { flex: 1, minHeight: 0 },
   content: { paddingTop: space.md },
   column: { width: '100%', alignSelf: 'center', gap: space.lg },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
