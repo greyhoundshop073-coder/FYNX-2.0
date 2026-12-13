@@ -594,6 +594,7 @@ jobs:
             exit 1
           fi
 
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           export PATH="$sdk/platform-tools:$PATH"
           "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
