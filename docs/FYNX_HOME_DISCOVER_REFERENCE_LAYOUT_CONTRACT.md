@@ -7,10 +7,10 @@
 
 | Screen | Original upload | Repository target filename | Dimensions | SHA-256 |
 |---|---|---|---:|---|
-| Home / VIS-01 | `22937.jpg` (uploaded 2026-12-13) | `docs/assets/visual-reference/home-dashboard-owner-reference-2026-12-13.jpg` | 864 × 1536 | `6d6449f856b1e99d5d871c687da73cac95e01c01b956a6a275f1549d1633de2f` |
-| Discover / VIS-02 | `22938.jpg` (uploaded 2026-12-13) | `docs/assets/visual-reference/discover-owner-reference-2026-12-13.jpg` | 864 × 1536 | `dea9b8d43aeef4c1d2cb48495057b476aaf0d61f7fe46b766e07bd42ccbbcfef` |
+| Home / VIS-01 | `22937.webp` (uploaded 2026-12-13) | `docs/assets/visual-reference/home-dashboard-owner-reference-2026-12-13.webp` | 864 × 1536 | `6d6449f856b1e99d5d871c687da73cac95e01c01b956a6a275f1549d1633de2f` |
+| Discover / VIS-02 | `22938.webp` (uploaded 2026-12-13) | `docs/assets/visual-reference/discover-owner-reference-2026-12-13.webp` | 864 × 1536 | `dea9b8d43aeef4c1d2cb48495057b476aaf0d61f7fe46b766e07bd42ccbbcfef` |
 
-The originals were inspected directly. The dimensions and hashes above identify the exact uploaded bytes. **Binary custody remains open:** these JPEGs have not yet been committed to the repository. Do not treat the target paths as existing files until a binary commit is verified. Keep the uploads as the authoritative source and do not redraw, crop, recompress or substitute them. Once committed, verify the repository file hashes against this manifest.
+The two original Library binaries were re-inspected on 2026-12-14. Their stored names and actual file format are WebP; both dimensions and SHA-256 digests match this manifest exactly. Repository binary custody remains open until the unchanged WebP bytes are committed at the target paths and verified from GitHub. Keep these Library binaries as the authoritative source and do not redraw, crop, convert, recompress or substitute them. Once committed, verify the repository file hashes against this manifest.
 
 ## 2. Shared shell and geometry
 
@@ -26,7 +26,7 @@ Both references use the same pearl-white / pale-silver mirror-glass shell and th
 
 **Sizing rule:** the source files are 864 × 1536 pixels and include a device frame. They are visual measurement references, not a device-density declaration. Implement with responsive constraints and measured design tokens in dp/points. Do not copy screenshot pixels as Android dp or iOS points. Use the component proportions, alignment, gaps and image aspect ratios below as the target. Validate the result at the reference OPPO A5 CPH2727 viewport and equivalent iOS viewport.
 
-## 3. VIS-01 — Home dashboard (22937.jpg)
+## 3. VIS-01 — Home dashboard (22937.webp)
 
 ### Required top-to-bottom order
 
@@ -63,7 +63,7 @@ These are visual ratios to preserve, not hard-coded pixel dimensions:
 - Quick Add must mutate the real cart for the selected variant or request required options; never simulate a successful add.
 - Search, notification and cart icons must route to their real destinations. No decorative or dead controls.
 
-## 4. VIS-02 — Discover (22938.jpg)
+## 4. VIS-02 — Discover (22938.webp)
 
 ### Required top-to-bottom order
 

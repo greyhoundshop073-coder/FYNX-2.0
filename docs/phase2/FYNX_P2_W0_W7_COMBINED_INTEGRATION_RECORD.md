@@ -138,3 +138,12 @@ The source-of-truth layout contract identifies original Home/Discover uploads `2
 - Owner/legal: disposition the 15 review-required licence entries.
 - Owner/provider admins: verify existing Cloudflare R2 and Firebase resources/ownership/credentials and select an approved FYNX 2.0 target/isolated restore boundary. Do not expose secrets in GitHub.
 - Device owner: run OPPO A5 CPH2727 physical and accessibility acceptance and provide the exact evidence.
+
+
+## Reference binary custody recheck — 2026-12-14
+
+The Project Lead found the two exact image binaries in the user's Library as `22937.webp` (75,060 bytes) and `22938.webp` (70,860 bytes). Both inspect as WebP at 864 × 1536, and their SHA-256 values match the existing VIS-01/VIS-02 manifest exactly:
+- Home: `6d6449f856b1e99d5d871c687da73cac95e01c01b956a6a275f1549d1633de2f`
+- Discover: `dea9b8d43aeef4c1d2cb48495057b476aaf0d61f7fe46b766e07bd42ccbbcfef`
+
+This corrects the earlier statement that the reference binaries were missing from the Library. They are available and hash-verified there; they are still not present in the Git tree, so CI/review cannot yet retrieve them from the repository. The canonical target filenames have been corrected to preserve the actual WebP format rather than mislabeling WebP bytes as JPEG. No conversion, recompression or visual alteration was performed.
