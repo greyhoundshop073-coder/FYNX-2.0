@@ -247,3 +247,15 @@ This is not a NO-GO for the technical direction: the integrated candidate is coh
 5. Keep the old production service and its domain serving the legacy app until the new app has passed owner acceptance and a separate cutover/rollback plan is approved.
 
 **No infrastructure mutation was performed in this update.** No Railway source, staged patch, deployment, variable, Neon branch/database/bucket/object, Cloudflare resource, Firebase credential, production data or payment setting was changed. P2-000 is no longer blocked on the need to create new projects; it remains blocked on safe target selection, non-secret connection mapping, provider verification and migration evidence. P3 remains inactive until the full P2 exit gate is met.
+
+
+### Legacy service crash diagnosis — 2026-12-14
+
+A read-only inspection of the current legacy production deployment logs identified a concrete failure signal beyond the Railway health status:
+
+- The production process repeatedly receives PostgreSQL SQLSTATE `53000` with the server message: `Your account or project has exceeded the quota. Upgrade your plan to increase limits.`
+- The stack points to `pg-pool` and `marketplaceInspectionReconciliation.js` (`reconcile`). This indicates a database/account quota rejection during the old marketplace inspection reconciliation path. The exact quota dimension (compute, storage, connections or another account limit) is not identified by this log alone.
+- Railway's production health endpoint initially succeeded during deployment, but the process subsequently logs the quota rejection and is currently CRASHED with zero running replicas.
+- The old testing deployment's build completed, but its `/ready` health check repeatedly returned service unavailable and the deployment ended FAILED. No deploy-runtime log lines were returned for that failed deployment, so its root cause is not yet established.
+
+**Disposition:** this is an existing old-app operations incident, not evidence of a FYNX 2.0 code failure. Do not change database plan, increase paid limits, restart/redeploy, alter production variables or change application source as part of this migration without a separate owner-approved cost/recovery action. Keep the legacy production and FYNX 2.0 migration work separate. The testing service remains unsuitable as a deployment target until its failed readiness check and staged patch are understood.
