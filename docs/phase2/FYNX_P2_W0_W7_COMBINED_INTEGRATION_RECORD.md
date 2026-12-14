@@ -213,3 +213,37 @@ This is not a NO-GO for the technical direction: the integrated candidate is coh
 - PRs #69, #70 and #71 remain open, draft and unmerged. No human review was submitted on any of them at this review.
 
 **Safety confirmation:** no production service, old FYNX repository, paid resource, live provider, database, bucket, secret, customer record or financial capability was changed or activated during this review.
+
+
+## Owner infrastructure reuse direction — 2026-12-14
+
+**Owner direction received:** Reuse the existing infrastructure already used by the old FYNX application and bring it into FYNX 2.0. Do not create a separate Railway project or Neon project merely for the rebuild. Treat this as approval of the reuse-and-migration approach, not approval to expose secrets, overwrite live data, disable the old production app, activate wallet/payment functions, or deploy an unvalidated FYNX 2.0 release.
+
+### Reuse target and migration boundary
+
+- Railway: retain the existing `FYNX-Production` project for the legacy production service during migration. Retain the existing `FYNX-Isolated-Testing` project as the first candidate for FYNX 2.0 validation. Do not create another project. The duplicate, empty `FYNX-Isolated-Testing` project is not selected.
+- Neon: reuse the existing PostgreSQL project `patient-lab-43403708` and its existing branch lineage only after selecting and validating a safe FYNX 2.0 branch. The existing `fynx-dev-backend-20261122` branch is a candidate to inspect, not yet an approved target; its ancestry includes the legacy production branch. Do not point FYNX 2.0 at production or assume that an existing branch is empty or synthetic.
+- Media: reuse the existing configured media infrastructure after verifying the actual provider selector, bucket ownership/policy, credentials and object lifecycle. The old production service has both R2 and Neon S3 variable-name families; the old testing service has Neon S3 variables staged. Variable names alone do not establish which provider is active. Keep media upload/processing disabled in FYNX 2.0 until the chosen adapter and real malware/content inspection path pass end-to-end tests.
+- Firebase/FCM/APNs: reuse the existing project and credentials if the owner confirms the project/app identities and environment separation. Do not copy secrets into GitHub or expose them in chat.
+- Existing old-app data and user records are not to be migrated wholesale into test environments. Define an approved backup, schema migration, synthetic-data or anonymisation boundary before any data copy.
+
+### Fresh read-only infrastructure state
+
+- `FYNX-Production` / `fynx-backend-production` still sources `greyhoundshop073-coder/FYNX`. Its current live deployment is **CRASHED**, with zero running replicas and one critical notification. This is newer status evidence than the prior 2026-12-06 deployment snapshot. No production setting, source, deployment, variable or database was changed.
+- `FYNX-Isolated-Testing` / `fynx-backend-testing` still sources the legacy `greyhoundshop073-coder/FYNX` repository on `integration/fynx-single-apk-20261013`. Its current live deployment is also **CRASHED**, with zero running replicas, one critical and one warning notification.
+- The testing environment has an existing seven-change staged patch (`0953add2-40b0-470f-9408-44e13228ab9e`): a source-branch change and six encrypted Neon S3/media-provider variables. The secret values are redacted. This patch was not accepted, edited, discarded or deployed. Its intended provider state is therefore not verified.
+- The testing service exposes legacy variable names including `DATABASE_URL`, `PAYSTACK_SECRET_KEY`, `FYNX_WALLET_*`, `JWT_SECRET`, `GEMINI_API_KEY`, `GIPHY_API_KEY` and Cloudflare SFU credentials. Their values were not read. FYNX 2.0 must not inherit or enable legacy wallet/payment settings by default; DEC-020 remains in force.
+- Neon `patient-lab-43403708` contains the legacy `production`, `fynx-testing`, `live-recovery-20261101` and `fynx-dev-backend-20261122` branches. The dev-backend branch has production ancestry and pre-existing data. The existing private `fynx-media` bucket is present on multiple branches. No branch, bucket, object or row was modified.
+- The separate empty duplicate Railway testing project is not needed for the approved reuse plan and is not selected.
+
+### Execution decision and next safe steps
+
+**Reuse approach: APPROVED by Owner. Infrastructure migration: NOT YET EXECUTED.**
+
+1. Keep legacy production untouched while diagnosing its existing crash independently; do not combine old-app recovery with FYNX 2.0 deployment.
+2. Inspect the existing testing service's staged patch and crash/build/runtime evidence. Do not accept its seven staged changes merely to make the environment look ready.
+3. Select an existing non-production Neon branch only after checking schema, data classification, roles, extensions, migration history, connection limits, backup/recovery and whether the data is safe for FYNX 2.0 tests. If no existing branch meets that boundary, create a new isolated branch within the existing Neon project only after confirming the parent/data inheritance and cost; do not create a new Neon project.
+4. Prepare FYNX 2.0-specific environment variables from the approved existing services using the platform's secret handling. Do not copy legacy wallet/payment variables. Verify database connection and migration/rollback on the isolated target before attaching a running service.
+5. Keep the old production service and its domain serving the legacy app until the new app has passed owner acceptance and a separate cutover/rollback plan is approved.
+
+**No infrastructure mutation was performed in this update.** No Railway source, staged patch, deployment, variable, Neon branch/database/bucket/object, Cloudflare resource, Firebase credential, production data or payment setting was changed. P2-000 is no longer blocked on the need to create new projects; it remains blocked on safe target selection, non-secret connection mapping, provider verification and migration evidence. P3 remains inactive until the full P2 exit gate is met.
