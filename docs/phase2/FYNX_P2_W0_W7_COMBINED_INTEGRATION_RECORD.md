@@ -66,3 +66,75 @@ The combined workflow now includes GitHub artifact provenance for all native pre
 ## CI run supersession policy — 2026-12-13
 
 The foundation workflow now supersedes an older run only when a newer commit arrives on the same pull request. Manual `workflow_dispatch` runs and main/appjet push runs are not auto-cancelled. This avoids queueing stale PR validation behind an obsolete run while preserving deliberate manual verification.
+
+
+## Project Lead startup and fresh P2 evidence revalidation — 2026-12-14
+
+**Phase:** P2 — Core Platform Foundation  
+**Role:** Project Lead / integrated-candidate reviewer; not the owner of AppJet's mobile/backend implementation files.  
+**Startup declaration:** Reviewed the repository startup/governance instructions, engineering/delivery rules, professional engineering standard, phase readiness standard, collaboration rules, master specification, feature register, navigation map, architecture/decision records, compliance/security rules, Phase 2 execution plan, W0–W7 wave plan, carry-forward matrix, infrastructure inventory, CI audit, task evidence P2-002 through P2-008, visual reference authority and Home/Discover layout contract. Preserve specialist ownership; this record is Project Lead-owned.
+
+### Candidate and open-PR state
+
+- Integrated W0–W7 candidate: `project-lead/p2-w0-w7-combined-delivery` at `ff444c0b2325c1824866fc92a628234fa71e9770`; PR #69 targets `appjet` at `b8388fc761b34599f588c1027c7977299dfa1320`. PR #69 remains draft, open and unmerged.
+- PR #69 pull-request workflow run [#49152912480](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49152912480) completed successfully: 12/12 jobs, including governance, full-history secret scan, dependency/SBOM/licence checks, Android release APK, Android emulator, iOS simulator, 59-screen preview render, P2-002/P2-003 validation and mobile-to-backend health round trip. This was a pull-request merge-ref run for the PR's stated head; it is not formal P2 acceptance or a production deployment.
+- PR #70 `project-lead/p2-001-ci-isolated-jobs-and-wave-control` at `1b1cbef9100aa0f41e61169a353cc87ee8abb9e7`, base `appjet`; run [#49153122231](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49153122231), 11/11 jobs success. Draft/open/unmerged.
+- PR #71 `project-lead/p2-visual-preview-gallery` at `4d5efb4df580dd8d2bd4d7e2e6687e50c4152da3`, based on PR #70 at `a9e2ea0cb703724514d1d93dc9baf02597e43e82`; run [#49141782579](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49141782579), 12/12 jobs success. Its bot comment contains the 59-screen inline gallery, manifest and exact workflow link. Draft/open/unmerged. Compare against PR #69 reports diverged histories (merge base `appjet`); PR #71 is not integrated into PR #69 and must not be described as part of the combined candidate.
+- PR #65 `project-lead/p2-000-phase2-evidence-reconciliation` at `222189591b095d7a2e3d52f889913217382c2466`; run [#49101647285](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49101647285), 10/10 jobs success. Draft/open/unmerged; stacked on the P2-007 identity/notification producer branch.
+- PR #68 `project-lead/p2-002-android-avd-discovery` at `949af038e908077a08c10088974c823044cc8928`; run [#49024020561](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49024020561), 8/8 jobs success. Draft/open/unmerged; targets `appjet`.
+- None of these independent runs is a substitute for an accepted integrated candidate. Retain PR #69 as the current W0–W7 integration line; reconcile PR #70/#71 tooling only after dependency and security review.
+
+### W0 — repository governance and live infrastructure recheck
+
+**GitHub settings (read-only verified):**
+- GitHub branch metadata reports `protected=false` for both `main` (SHA `81a37afc60635510ba8a71be67967b3f0fe5be5b`) and `appjet` (SHA `b8388fc761b34599f588c1027c7977299dfa1320`).
+- The repository rulesets listing is empty. Thus no required status-check enforcement, required review enforcement or force-push restriction is evidenced for these branches. The connected GitHub tool surface has no branch-protection/ruleset write action; this session made no settings change.
+- `.github/CODEOWNERS` exists on PR #69 only and currently assigns all paths to `@greyhoundshop073-coder`. It is not present on the `appjet` base, so it is not active there until accepted and integrated. The single-owner pattern does not itself provide an independent second-person review.
+- GitHub security-settings endpoints for Dependabot, secret-scanning and code-scanning alerts are not exposed by the connected read API; their enabled state and open-alert inventory remain NOT VERIFIED (not assumed clear).
+
+**Railway and Neon (read-only verified 2026-12-14):**
+- The connected Railway workspace contains `FYNX-Production` project `487fd5aa-cb16-4a87-a37d-0e36ee8e35a0`, `FYNX-Isolated-Testing` project `807bb8e2-00f4-4f2c-98cb-e393993f510a`, and a duplicate empty `FYNX-Isolated-Testing` project `2a5931d4-e0a8-4c61-965e-39b45da3c184`. No FYNX 2.0 Railway project or service is present.
+- Production service `fynx-backend-production` sources `greyhoundshop073-coder/FYNX` (legacy repository), has one SFO replica and latest deployment SUCCESS on 2026-12-06. It was not repointed or changed.
+- Testing service `fynx-backend-testing` sources legacy `greyhoundshop073-coder/FYNX`, branch `integration/fynx-single-apk-20261013`, and latest deployment is FAILED (2026-12-05). It has seven existing staged changes. The staged patch and failed legacy service were not accepted, cleared, deployed or modified.
+- Railway OAuth access redacted all environment variable values. Both services have a `DATABASE_URL` variable name; the actual Neon project/branch mapping is NOT VERIFIED. Do not infer it from the variable name.
+- Production has both `FYNX_NEON_*` and `FYNX_R2_*` variable-name families. Testing exposes the `FYNX_NEON_*` family but no `FYNX_R2_*` family. The active media-provider selector value is redacted; this does not establish which provider is active. Firebase service-account variable names were not found in either inspected service. No secret was read or copied.
+- Neon project `patient-lab-43403708` is PostgreSQL 18 in `aws-us-east-2`. Its branches show the lineage `production` → `fynx-testing` → `live-recovery-20261101` → `fynx-dev-backend-20261122`; the two dated backup/test branches are archived descendants of the recovery branch. The inspected branches are not a clean, Owner-approved FYNX 2.0 isolated restore target.
+- Private `fynx-media` buckets exist on production, testing, dev-backend and recovery branches. Bucket existence does not prove R2 ownership, current provider selection, scan/processing integration or safe synthetic-data boundaries. Existing objects were not read, downloaded, overwritten or deleted.
+- No Cloudflare or Firebase administration source is connected to verify bucket ownership/billing/policy or Firebase project/app/APNs/FCM credentials. No Railway or Neon resources, deployments, variables, buckets, branches or database rows were mutated.
+
+**W0 disposition:** PARTIAL / BLOCKED. The live topology is now freshly revalidated. A safe FYNX 2.0 Railway target, non-secret database branch mapping, Cloudflare provider status, Firebase ownership/configuration, isolated restore target and repository branch governance remain external/admin-controlled gates. Do not use or repoint legacy FYNX resources as substitutes.
+
+### Visual review — P2-002
+
+The integrated candidate has the five-tab shell and the approved Home/Discover section ordering, nested Discover → Marketplace → Seller Centre route and Create destination. The source still uses generic empty-state blocks for Featured Local Businesses, the social-feed/post area, handpicked products, Discover trends, reels/live, nearby shops and curated picks. The controls remain gated honestly; fake users, products, counts and prices are not fabricated. This is safer than fake content, but it does not yet reproduce the reference card geometry or visual density.
+
+The source-of-truth layout contract identifies original Home/Discover uploads `22937.jpg` and `22938.jpg` and their SHA-256 digests, but explicitly records that the original binary JPEGs have not been committed to `docs/assets/visual-reference/`. Do not redraw, crop, recompress or substitute them. The PR #71 inline gallery currently renders 59 contractual screens on PR #71, not an exact Home/Discover visual comparison to the missing original uploads. Physical OPPO A5 CPH2727, safe-area/text-scaling/screen-reader acceptance and human reference comparison remain NOT RUN.
+
+**P2-002 disposition:** PARTIAL. Route structure and automated native emulator/simulator checks have passing evidence on candidate workflows; exact owner-reference visual acceptance and physical-device/accessibility gates are not passed.
+
+### Consolidated P2 requirement disposition
+
+| Task | Current disposition | Evidence boundary / closure item |
+|---|---|---|
+| P2-000 Resources | PARTIAL / BLOCKED | Fresh Railway/Neon inventory above; FYNX 2.0 target, DB map, Cloudflare/Firebase and isolated restore not verified. |
+| P2-001 Repo/CI | PARTIAL | PR #69 exact merge-ref run 12/12; 15 review-required licence entries remain for Owner/legal disposition; branches unprotected/no rulesets; Dependabot/server alert state not verified; PR #71 gallery not integrated into PR #69. |
+| P2-002 Mobile shell | PARTIAL | Shell/routes/section ordering and CI pass; original assets absent; reference geometry not matched; physical OPPO/accessibility checks pending. |
+| P2-003 Backend | PARTIAL | NestJS/PostgreSQL modular foundation, migrations, transaction outbox, dedupe, lease fencing and migration-concurrency tests are present; PR #69 CI passes; sustained-load/SLO, restored-data migration/rollback and operational worker-recovery evidence remain open. |
+| P2-004 Identity | PARTIAL | DB-backed accounts/sessions, digest-only token storage, generic login failure, HMAC-pseudonymized throttles, least-privileged member registration and lifecycle tests are present; production rate-limit secret, trusted-edge/network controls, email verification, recovery, MFA/passkeys, physical secure-store/device and privileged step-up remain unverified/deferred gates. |
+| P2-005 Media | PARTIAL / BLOCKED | Metadata, owner authorization, checksum contract, fail-closed upload lifecycle and inspector port are present; no selected provider or real scanner/processor is active; real object-byte upload/download/delete, retry and retention E2E not run. |
+| P2-006 Operations | PARTIAL | Privacy-safe structured request/DB/outbox telemetry, process-local metrics and synthetic backup/restore tooling exist; no durable alert channel, distributed traces/metrics, measured SLO, approved live backup/restore/RPO/RTO or incident drill. |
+| P2-007 Shared platform | PARTIAL | Typed in-app notifications, recipient-owned records/read APIs, preferences, cursor pagination and outbox idempotency are present; FCM/APNs disabled pending ownership/credential/device verification; deep-link target authorization and quiet-hours scheduler not complete. |
+| P2-008 Privacy/security | PARTIAL | Secure headers, exact-origin CORS, protected routes, PostgreSQL throttles and least-privilege diagnostic containment are implemented/tested; trusted proxy/TLS/client-IP, production origins/config, retention/deletion/export, privileged step-up and independent threat-model review remain open. |
+
+**W0–W7 status:** W0 evidence refreshed; W1 integrated candidate assembled with 12/12 CI; W2–W5 implementation slices are present but carry external and operational gates above; W6 automated candidate checks pass but visual/device/security/recovery acceptance is incomplete; W7 is NOT CLOSED.
+
+**Decision:** HOLD — do not declare P2 accepted and do not activate P3. No unresolved critical/high finding has been proven absent across all relevant systems because server-side security-alert state and external provider surfaces are not accessible. The candidate remains draft/unmerged. Revisit GO only when all mandatory P2 exit criteria are evidenced against one exact integrated source candidate and the required owner, legal, provider, admin and physical-device decisions have been completed.
+
+### Project Lead handoff ownership
+
+- Project Lead retains ownership of this integration record, cross-PR dependency reconciliation and P2 closeout.
+- AppJet remains primary implementation owner for the native shell/backend implementation task files. It must complete the VIS-01/VIS-02 measured card layout against the exact original owner assets once those bytes are available in-repo, and provide reproducible screenshot comparison plus device/accessibility evidence. Do not edit its owned application files from this Project Lead record update.
+- Repository owner/admin: configure protected `main` and `appjet` rules and an independent review path, and verify server-side security features.
+- Owner/legal: disposition the 15 review-required licence entries.
+- Owner/provider admins: verify existing Cloudflare R2 and Firebase resources/ownership/credentials and select an approved FYNX 2.0 target/isolated restore boundary. Do not expose secrets in GitHub.
+- Device owner: run OPPO A5 CPH2727 physical and accessibility acceptance and provide the exact evidence.
