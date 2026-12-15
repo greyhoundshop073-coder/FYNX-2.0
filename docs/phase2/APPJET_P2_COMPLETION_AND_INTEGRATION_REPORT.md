@@ -2,7 +2,7 @@
 
 - Repository: `greyhoundshop073-coder/FYNX-2.0`
 - Delivery branch: `appjet`
-- HEAD: `298cf8e82b81f280d75440a0d1237fdd82546485`
+- HEAD of the P2-002 evidence round: `298cf8e82b81f280d75440a0d1237fdd82546485`; CI follow-up fix: `7c4168d0b8e5fc450c95b3a004a15e55ad047d3b` (see §5)
 - PR under review: #69 — `project-lead/p2-w0-w7-combined-delivery` at
   `617a7d1d65c61cdbf8cef8df7c2e5dfdbf07b328` → base `appjet` (open)
 
@@ -15,7 +15,7 @@ owner action.
 | Work item | Files | Commit |
 | --- | --- | --- |
 | P2-001 CI hardening — bounded Gradle repository retry wrapper for Maven HTTP 429/5xx | [`scripts/ci/gradle_retry_build.sh`](../../scripts/ci/gradle_retry_build.sh) | `55f4bce` |
-| P2-001 regression tests for the retry wrapper (8 pytest cases) | [`scripts/ci/test_gradle_retry_build.py`](../../scripts/ci/test_gradle_retry_build.py) | `a7aaf67`, `841751b`, `3374a64` |
+| P2-001 regression tests for the retry wrapper (8 cases: 5 behaviour tests + 3 invalid-usage cases; stdlib-only `unittest`, no pytest dependency) | [`scripts/ci/test_gradle_retry_build.py`](../../scripts/ci/test_gradle_retry_build.py) | `a7aaf67`, `841751b`, `3374a64`, `7c4168d` |
 | Workflow wiring: both Android `assembleRelease` steps use the wrapper; the governance job now runs the wrapper regression tests | [`.github/workflows/fynx-foundation.yml`](../../.github/workflows/fynx-foundation.yml) | `40deb1c`, `253c6fc` |
 | P2-002 VIS-01 Home / VIS-02 Discover section composition: `Section` frame, single shared `SearchField`, Home sections (Search, Stories, gated AI Assistant, Shortcuts chip with the single `Open Marketplace` control, Featured Local Businesses, Feed "Your feed starts here", Handpicked Marketplace products), Discover sections (Search, Marketplace card with nested Seller Centre, Trending topics, gated Reels and Live, Creators, Nearby businesses, Curated collections, gated Ask AI) | `platform/apps/mobile/src/components/Section.tsx`, `SearchField.tsx`, `screens/HomeScreen.tsx`, `DiscoverScreen.tsx` | `3adcebc` |
 | P2-002 layout regression tests (section order, one search control per screen, one `Open Marketplace` control per screen, no top-level Seller Centre action) | `platform/apps/mobile/test/home-discover-layout.test.tsx` | `3adcebc` |
@@ -59,7 +59,7 @@ side; the candidate-branch ledger should carry these rows forward on integration
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Retry-wrapper regression tests | `python3 -m pytest scripts/ci/test_gradle_retry_build.py -q` | PASS — 8 passed |
+| Retry-wrapper regression tests (stdlib unittest, pytest-free) | `python3 scripts/ci/test_gradle_retry_build.py` | PASS — 6 test methods (8 cases via subtests), OK in 0.135s |
 | Mobile type check | `cd platform/apps/mobile && npx tsc -p tsconfig.json --noEmit` | PASS |
 | Mobile unit/render tests | `cd platform/apps/mobile && npx vitest run` | PASS — 83 passed, 1 skipped (includes 6 new Home/Discover layout tests) |
 | Shell evidence capture | `node platform/apps/mobile/scripts/capture-shell-evidence.mjs` | Ran to completion: 9 PNGs + `capture-report.json` written, 8/8 flow checks PASS in the report |
@@ -93,12 +93,29 @@ not be verified in CI from this workspace.
 
 From the public runs API for `appjet`:
 
-- Run #864 on `298cf8e8` was queued when checked.
-- Runs #859–#863 (HEADs `3374a64`, `40deb1c`, `253c6fc`, `3adcebc`, `1022065d`) are recorded as
-  `cancelled`: the workflow uses a concurrency group, so each later push cancels the previous run.
+- Run `49479598615` on `e17be7c68bf65d3ffcd041e474357aab7dfb6f08` completed as `failure`. Job-level
+  step results:
+  - Governance job: the new step *Run Gradle repository retry wrapper regression tests* failed — it
+    ran `python3 -m pytest`, which the `ubuntu-latest` runner does not provide to the system Python.
+  - Android emulator job: step *Create and boot an Android emulator* failed (boot loop did not reach
+    `sys.boot_completed=1` within the 120 × 5 s window).
+  - iOS simulator job: step *Install and launch FYNX on the simulator* failed. The macOS runner logs
+    are not retrievable from this workspace (no authenticated Actions log access), so this failure
+    is not diagnosed here.
+  - All other jobs (live mobile↔backend health round trip, P2-002/P2-003 validation, Expo config /
+    Android prebuild, 59 preview renders, standalone preview APK) passed.
+- Fix in `7c4168d0b8e5fc450c95b3a004a15e55ad047d3b`:
+  - [`scripts/ci/test_gradle_retry_build.py`](../../scripts/ci/test_gradle_retry_build.py) rewritten
+    as stdlib-only `unittest` (same cases: 5 behaviour tests + 3 invalid-usage subtests, no `pytest`
+    import). Local run: `python3 scripts/ci/test_gradle_retry_build.py` → 6 tests, OK, 0.135s.
+  - [`.github/workflows/fynx-foundation.yml`](../../.github/workflows/fynx-foundation.yml) governance
+    step now runs `python3 scripts/ci/test_gradle_retry_build.py` (workflow YAML validated locally).
+- Runs on earlier HEADs (`3374a64`, `40deb1c`, `253c6fc`, `3adcebc`, `1022065d`, `298cf8e8`) are
+  `cancelled`: the workflow uses a concurrency group, so each push cancels the previous run and only
+  the newest run matters.
 
 No green CI conclusion is claimed for the current HEAD from this workspace; the Project Lead should
-read run #864 (concurrency means only the latest run matters).
+read the latest run for `appjet`.
 
 ## 6. Limitations and remaining owner actions
 
