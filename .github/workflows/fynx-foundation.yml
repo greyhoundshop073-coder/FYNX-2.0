@@ -150,8 +150,9 @@ jobs:
         # retries only transient Maven repository failures (HTTP 429/5xx,
         # socket timeouts) and never retries genuine build failures. Running
         # them here gives immediate exact-head evidence instead of waiting for
-        # the Android jobs.
-        run: python3 -m pytest -q scripts/ci/test_gradle_retry_build.py
+        # the Android jobs. The tests use unittest from the standard library,
+        # so the step does not depend on pytest being installed on the runner.
+        run: python3 scripts/ci/test_gradle_retry_build.py
 
       - name: Fetch Phase 0 evidence branches for SHA verification
         if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
