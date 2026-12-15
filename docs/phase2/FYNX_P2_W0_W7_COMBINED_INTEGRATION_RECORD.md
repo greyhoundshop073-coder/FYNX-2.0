@@ -290,3 +290,29 @@ A read-only inspection of the current legacy production deployment logs identifi
 **Phase gate:** W1's integrated source and automated CI are now verified on the current `appjet` head. W0 and W2–W7 retain the blockers above; W7 remains **HOLD**. DEC-048 conditionally authorizes P3 only after the Project Lead verifies and records all mandatory P2 exit gates on one exact integrated candidate. Therefore P3 remains **NOT ACTIVE**. No merge to `main`, provider activation, production deployment, paid provisioning, real customer-data use or financial operation is authorized by this reconciliation.
 
 **Safety:** this reconciliation was read-only apart from this documentation change on a separate review branch. No infrastructure, provider, secret, database, bucket, production deployment or financial capability was changed.
+
+
+## Fresh read-only infrastructure revalidation — 2026-12-15
+
+A fresh read-only check was performed after the GitHub reconciliation. It does not change the Owner-approved reuse-first direction in DEC-045 or the 2026-12-14 Owner reuse instruction.
+
+### Railway
+
+- The existing `FYNX-Isolated-Testing` project still contains only `fynx-backend-testing`, sourced from the legacy `greyhoundshop073-coder/FYNX` repository on `integration/fynx-single-apk-20261013`. Its latest deployment is FAILED/CRASHED; current status reports zero running replicas, one critical and one warning.
+- Its existing staged patch `0953add2-40b0-470f-9408-44e13228ab9e` remains uncommitted with seven changes: the service source/config change and six Neon S3/media-provider variable changes. Variable values were not read. Do not accept or deploy this patch as a shortcut.
+- `FYNX-Production` still contains `fynx-backend-production`, sourced from the legacy `greyhoundshop073-coder/FYNX`; its latest deployment is CRASHED with zero running replicas and one critical notification.
+- The duplicate `FYNX-Isolated-Testing` project remains empty. No Railway project currently deploys the FYNX 2.0 repository.
+
+### Neon
+
+- Existing project `patient-lab-43403708` was found. Its branch listing currently returns **all six branches as archived**, including default `production`, `fynx-testing`, `live-recovery-20261101` and `fynx-dev-backend-20261122`; the latter has the recovery branch as parent and production ancestry. The remaining two historical branches are archived as well.
+- The branch state-change timestamps are on 2026-12-15. This revalidation does not infer why the branches were archived.
+- The project reports a six-hour history-retention window and the snapshots listing returned no snapshots.
+- Read-only endpoint metadata still lists idle endpoints for five branches; this does not make an archived branch an approved or safe FYNX 2.0 target.
+- No branch was activated, restored, created, deleted or modified. No database was queried or changed.
+
+### Disposition
+
+**P2-000 remains BLOCKED.** There is currently no verified live non-production Neon branch suitable to attach to FYNX 2.0, and no FYNX 2.0 Railway service. The existing legacy testing patch is not accepted. The Owner/operations administrator must confirm the cause and intent of the Neon branch archival state, select an approved safe branch or explicitly authorize a new isolated branch within the existing Neon project after reviewing data inheritance and cost, and approve a FYNX 2.0 Railway service mapping. Keep both legacy services and their staged changes untouched.
+
+This was a read-only inventory. No Railway staged patch, deployment, service, variable, Neon branch, compute, database, bucket, object, credential or payment setting was changed.
