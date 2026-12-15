@@ -118,7 +118,7 @@ def main() -> int:
         return 2
     with open(output_path, "a", encoding="utf-8") as output:
         for key, value in values.items():
-            output.write(f"{key}={str(value).lower()}\\n")
+            output.write(f"{key}={str(value).lower()}\n")
     print(f"Classified {len(paths)} changed paths: " + ", ".join(
         f"{key}={str(value).lower()}" for key, value in values.items()
     ))
