@@ -59,7 +59,7 @@ Therefore:
 - P1-004 remains **PARTIAL**.
 - The current 59-screen preview remains a route/coverage aid, not an approved visual design.
 - Do not close the visual-reference work based on screen count or CI success alone.
-- Do not begin Phase 2 production implementation from this audit.
+- This audit predates the Owner's DEC-044 authorization of Phase 2 on 2026-12-10. P1-004 findings remain PARTIAL carry-forward acceptance gates to be closed through P2-002; DEC-044 authorizes foundation work but does not waive the visual, native, accessibility or device evidence above.
 - Keep PR #19 draft and unmerged pending Owner review and remaining source-asset work.
 
 

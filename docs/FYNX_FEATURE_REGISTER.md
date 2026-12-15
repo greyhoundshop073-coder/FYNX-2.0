@@ -1,5 +1,5 @@
 # FYNX 2.0 — Initial Feature Register
-Status: inventory baseline — **81 feature IDs**. Release placement is **no longer pending**: it is decided in `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md` (62 CORE / 12 GATED / 7 LATER of the 81; Money Planner is EXCLUDED and carries no feature ID). The per-row `Status` column below records the **original inventory** state (Proposed / Open / gated) and is retained unchanged for traceability — it is **not** the release disposition. V means mentioned in old repository documentation, not runtime verified.
+Status: **81 feature IDs**. Release placement is approved under **DEC-046 (2026-12-11)** and recorded in `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md`: **63 CORE, 14 GATED, 3 LATER and one split CORE/LATER feature (AI-005)**. All 81 IDs are mapped exactly once. Money Planner remains EXCLUDED under DEC-004 and carries no Feature Register ID. The per-row `Status` column below records the **original inventory** state (Proposed / Open / gated) and is retained unchanged for traceability — it is **not** the release disposition. V means mentioned in old repository documentation, not runtime verified.
 
 | ID | Domain | Feature groups | Status |
 |---|---|---|---|
@@ -124,7 +124,7 @@ The detailed screen/route catalogue and feature-to-journey behavior are in FYNX_
 | MKT-007–MKT-008, MKT-012–MKT-016, PAY-001–PAY-002 | Cart, Addresses, Fulfillment, Checkout, Payment, Orders, Delivery/Inspection, Disputes, Refunds, Payout and reconciliation (provider/legal gated) |
 | BIZ-001–BIZ-002 | Public Shopfront, Seller Onboarding, Seller Centre, Shop Settings and team roles |
 | AI-001–AI-005 | AI Assistant, History, AI Search/Compare, Seller Assistance and AI Controls |
-| WAL-001–WAL-006 | Wallet Home, History, Receipts and gated funding/withdrawal/transfer routes |
+| WAL-001–WAL-006 | All Wallet capabilities GATED in R1; no Wallet UI, balance, ledger, receipt, statement or money movement |
 | SAF-001–SAF-003, ADM-001–ADM-005 | Report/Block/Appeal, staff Admin Web routes and private Owner Admin console with owner-only authority |
 | GLO-001–GLO-002, REL-001, OBS-001–OBS-002, CMP-001–CMP-010 | Shared settings, offline/retry, accessibility, observability, compliance and operations |
 
@@ -174,3 +174,10 @@ A route is not a feature-completion claim. The owning feature still requires ful
 
 **Completion boundary:** This closes the initial legacy-to-feature-ID mapping gap, not all P0-001 acceptance. P0-001 remains **IN REVIEW / PARTIAL** until Product/UX and Architecture confirm their mappings, unresolved INVESTIGATE items have named decision owners, and the Project Owner accepts the resulting scope. Feature status in the tables above remains planning status, not implementation completion.
 
+
+
+## Notification foundation implementation status — 2026-12-12
+
+- **NTF-001 / GLO-001:** initial native notification-centre overlay, Home bell, Me entry point, unread badge, grouped list, refresh, cursor pagination and read/read-all interactions are in draft PR #55. It is an overlay, not a route. Complete target routing/deep-link authorization and offline cache remain open.
+- **NTF-002 / ME-021:** native preference route and in-context preferences panel, in-app category toggles, locked categories, quiet-hours preference storage and push-provider-unavailable state are in draft PR branch `project-lead/p2-007-native-notification-preferences`. Exact-head CI pending. Quiet-hours enforcement, offline pre-disable, FCM/device tokens/OS permission and legal/consent review remain open.
+- **NTF-003:** target resolution, cold/warm push tap handling, auth continuation, deleted/unauthorized target outcomes and all product target families remain NOT RUN / PARTIAL.

@@ -7,6 +7,9 @@ import {
   ResponseEnvelopeInterceptor,
 } from './platform/http/response.envelope';
 import { requestContextMiddleware } from './platform/http/request-context.middleware';
+import { requestTelemetryMiddleware } from './platform/http/request-telemetry.middleware';
+import { HttpMetricsService } from './platform/observability/http-metrics.service';
+import { apiSecurityHeadersMiddleware, createCorsOptions } from './platform/http/api-security.middleware';
 
 /**
  * Builds the HTTP application without binding a port, so tests and the process
@@ -22,7 +25,14 @@ export async function createApp(): Promise<INestApplication> {
     defaultVersion: env.apiDefaultVersion,
   });
 
+  // Apply cache/security headers and exact-origin CORS before route handling.
+  // Forwarded IP/protocol headers remain untrusted until the Railway boundary is verified.
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
+  app.use(apiSecurityHeadersMiddleware);
+  app.enableCors(createCorsOptions());
+
   app.use(requestContextMiddleware);
+  app.use(requestTelemetryMiddleware(undefined, app.get(HttpMetricsService)));
   app.useGlobalInterceptors(new ResponseEnvelopeInterceptor());
   app.useGlobalFilters(new ErrorEnvelopeFilter());
   app.enableShutdownHooks();

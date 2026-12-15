@@ -44,6 +44,35 @@ describe('environment contract', () => {
     }
   });
 
+  it('requires a private rate-limit key in production and rejects weak configured keys', () => {
+    expect(() => loadEnv({ DATABASE_URL: VALID_URL, NODE_ENV: 'production' })).toThrow(
+      /IDENTITY_RATE_LIMIT_SECRET is required/,
+    );
+    expect(() => loadEnv({
+      DATABASE_URL: VALID_URL,
+      NODE_ENV: 'production',
+      IDENTITY_RATE_LIMIT_SECRET: 'too-short',
+    })).toThrow(/at least 32 UTF-8 bytes/);
+    expect(loadEnv({
+      DATABASE_URL: VALID_URL,
+      NODE_ENV: 'production',
+      IDENTITY_RATE_LIMIT_SECRET: 'production-secret-key-with-at-least-32-bytes',
+    }).identityRateLimitSecret).toBe('production-secret-key-with-at-least-32-bytes');
+  });
+
+  it('keeps metrics disabled unless a sufficiently long bearer token is configured', () => {
+    expect(() => loadEnv({ DATABASE_URL: VALID_URL, METRICS_TOKEN: 'too-short' })).toThrow(/METRICS_TOKEN/);
+    const env = loadEnv({ DATABASE_URL: VALID_URL, METRICS_TOKEN: 'm'.repeat(32) });
+    expect(env.metricsToken).toBe('m'.repeat(32));
+  });
+
+  it('keeps future product flags disabled by default and validates explicit allow-list flags', () => {
+    expect(loadEnv({ DATABASE_URL: VALID_URL }).enabledFeatureFlags).toEqual([]);
+    expect(loadEnv({ DATABASE_URL: VALID_URL, FYNX_FEATURE_FLAGS: 'marketplace,notifications,marketplace' }).enabledFeatureFlags)
+      .toEqual(['marketplace', 'notifications']);
+    expect(() => loadEnv({ DATABASE_URL: VALID_URL, FYNX_FEATURE_FLAGS: 'wallet,unknown' })).toThrow(/unsupported flag/);
+  });
+
   it('is immutable so configuration cannot drift mid-request', () => {
     const env = loadEnv({ DATABASE_URL: VALID_URL, PORT: '8080' });
     expect(Object.isFrozen(env)).toBe(true);

@@ -115,6 +115,12 @@ export function TabBar({ active, onSelect }: TabBarProps) {
 
 const styles = StyleSheet.create({
   bar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
+    elevation: 12,
     flexDirection: 'row',
     borderTopWidth: StyleSheet.hairlineWidth,
     alignItems: 'stretch',

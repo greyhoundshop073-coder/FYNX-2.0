@@ -39,5 +39,26 @@ Purpose: retain important lessons and product rules from the old FYNX project wi
 - docs/FYNX_AI_EXTENSION_CONTRACT.md
 - docs/FYNX_SECURITY_REVIEW.md
 - docs/FYNX_MARKETPLACE_MASTER_ARCHITECTURE.md
+- backend/notificationPreferences.js (old FYNX read-only reference)
+- backend/notificationDevices.js (old FYNX read-only reference)
+- backend/notificationPush.js (old FYNX read-only reference)
+- backend/notificationBootstrap.js (old FYNX read-only reference)
+- backend/verify-notification-bootstrap-idempotency.mjs (old FYNX read-only reference)
+- FynxNotificationStore.kt, FynxNotificationActivityCenter.kt, FynxNotificationDeviceManager.kt and FynxNotificationPreferencesClient.kt (old FYNX read-only reference)
 
 The old repository's source rules are evidence of prior decisions and lessons. They are not proof that old code or old behavior is production-ready.
+
+## Targeted Phase 1 notification carry-forward review — 2026-12-12
+
+The old FYNX notification implementation was inspected as read-only reference material at the approved old-repository snapshot. Relevant sources reviewed include `backend/notificationPreferences.js`, `backend/notificationDevices.js`, `backend/notificationPush.js`, `backend/notificationBootstrap.js`, `backend/verify-notification-bootstrap-idempotency.mjs`, `FynxNotificationStore.kt`, `FynxNotificationActivityCenter.kt`, `FynxNotificationDeviceManager.kt`, `FynxNotificationPreferencesClient.kt` and `docs/FYNX_CHAT_PUSH_RUNBOOK.md`.
+
+| Legacy behavior | FYNX 2.0 decision | Reason / boundary |
+|---|---|---|
+| Server-owned notification preferences and category controls | ADAPT | Carry forward the user outcome using FYNX 2.0's authenticated NestJS module, PostgreSQL ownership, explicit consent events and typed API; do not copy old route or schema implementation unreviewed. |
+| In-app notification centre, unread state, read/read-all and exact-target navigation | ADAPT | Implement through the Phase 1 NTF-001 contract, cursor pagination, recipient ownership and the canonical route registry. Store opaque actor/target references only; do not store message bodies or user-authored notification text. |
+| Device-token registration, revocation and invalid-token cleanup | ADAPT / BLOCKED | Preserve the lifecycle requirement, but defer provider registration until the existing Firebase project, owner permissions, Android/APNs credentials, privacy declarations and environment separation are verified. Do not copy old credentials. |
+| FCM push dispatch and deduplication/bootstrap | ADAPT / BLOCKED | Use the FYNX 2.0 transactional outbox, stable idempotency and notification consent boundary. Do not assume the old FCM project/configuration is authorized for this backend. |
+| Old Android-specific notification UI/client implementation | REJECT AS IMPLEMENTATION | FYNX 2.0 is an Expo/React Native Android+iOS application with a new navigation and design system. Retain only the approved user journeys and accessibility requirements. |
+| Legacy provider configuration, secrets, service account data and old production wiring | REJECT | Old repository is read-only reference. No secrets or production integrations are carried into FYNX 2.0. |
+
+This is a requirements/adoption classification, not proof of old runtime correctness. FYNX 2.0 NTF-001/002/003 acceptance remains open until the new implementation and tests pass.

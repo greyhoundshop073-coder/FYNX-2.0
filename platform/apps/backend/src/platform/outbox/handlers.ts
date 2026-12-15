@@ -40,6 +40,7 @@ export function createDedupeHandler(
 export function buildHandlers(
   app: INestApplicationContext,
   effects: Partial<Record<string, EventEffect>> = {},
+  directHandlers: Partial<Record<string, OutboxHandler>> = {},
 ): ReadonlyMap<string, OutboxHandler> {
   const database = app.get(DatabaseService);
   const handlers = new Map<string, OutboxHandler>();
@@ -52,5 +53,10 @@ export function buildHandlers(
     });
 
   handlers.set(ECHO_TOPIC, createDedupeHandler(database, 'system.echo', echoEffect));
+  // Domain-owned consumers transact and deduplicate using their own module tables.
+  // This prevents a platform-owned transaction from writing into a domain module.
+  for (const [topic, handler] of Object.entries(directHandlers)) {
+    if (handler !== undefined) handlers.set(topic, handler);
+  }
   return handlers;
 }

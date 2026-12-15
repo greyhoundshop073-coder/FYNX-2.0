@@ -1,5 +1,5 @@
 # FYNX 2.0 — Design System and Responsive Quality Standard
-Status: visual direction agreed; tokens and screen specifications to be finalized.
+Status: approved visual direction and five-tab navigation are locked; shared token values and per-screen implementation contracts must be finalized and validated before the affected screens are built.
 
 See FYNX_UI_NAVIGATION_INTERACTION_RULES.md for the governing UI/navigation contract and FYNX_ENGINEERING_AND_DELIVERY_RULES.md for screenshot verification gates.
 
@@ -38,9 +38,15 @@ No duplicate headings; correct top placement; no clipping/side drift/blank gaps;
 
 
 ## Selected FYNX 2.0 visual references
-The selected generated references and their screen-level corrections are recorded in FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md (VIS-01–VIS-14). Preserve the pearl-white/silver mirror-glass composition. Do not substitute the old FYNX navy/blue-black UI or the older generic wireframe plan.
+The canonical screen catalogue contains **VIS-01–VIS-20** in `FYNX_2.0_CONNECTED_PRODUCT_AND_SCREEN_SPECIFICATION.md`. Apply the screen-level corrections there and the mandatory source-precedence/runtime rules in [Visual Reference Authority and Screen Acceptance](FYNX_VISUAL_REFERENCE_AUTHORITY_AND_ACCEPTANCE.md). Preserve the approved pearl-white/silver mirror-glass composition and exact five-tab navigation. Do not substitute the old FYNX navy/blue-black UI, legacy generic glassmorphism showcase or technical POC placeholders.
 
-The selected references cover Home, Discover, Marketplace, Product Details, original Create, Messages Inbox, AI Assistant, Seller Centre, Notifications, Me/Profile and Open Chat. Settings, Create Studio/Camera and Edit & Compose currently have written screen specifications; their separate generated visual references are not confirmed. The refined Notifications compact-row image is still outstanding.
+The 38-page Reference Images Compilation contains visual examples for Settings (page 5), Create Studio/Camera (page 7) and Edit & Compose (page 8), in addition to the other screen families. The earlier statement that these three had no visual examples is therefore inaccurate and is superseded by the asset evidence; the canonical screen catalogue must state whether each image is the selected master or historical evidence. The refined compact Notifications row remains a known refinement. The compilation and comparison image are currently in the Project Owner's working Library, not yet checked into this repository; see the Visual Reference Authority document for the asset-custody gap.
+
+## Owner-confirmed Home and Discover composition
+
+The two full-screen owner references uploaded on 2026-12-13 are now the primary composition sources for VIS-01 Home and VIS-02 Discover. Their required order, card proportions, media aspect ratios, horizontal scrollers, shell alignment and bottom-inset behavior are specified in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`. The Home reference includes Stories, FYNX AI Assistant, shortcut chips, Featured Local Businesses, a shoppable social post and compact Marketplace product cards. The Discover reference includes Marketplace/category filters, Trending Topics, portrait Reels & Live cards, Nearby Businesses & Shops and Curated Collections & Picks.
+
+Do not translate the 864 × 1536 screenshot pixels directly into dp/points. Preserve relative geometry and content hierarchy using responsive constraints, then compare the exact-build runtime screenshot at equivalent viewport/content scale. The uploaded source hashes and intended repository paths are recorded in the layout contract and visual authority document; binary repository custody remains unverified until the JPEGs themselves are committed and hash-checked.
 
 ## Reference-to-runtime acceptance
 For each visual reference, maintain an asset/source reference, viewport/safe-area measurement, region map, control inventory, route ID and correction list. Before sign-off, capture the implemented screen from the exact tested commit on representative devices, compare the runtime image with the selected reference and test every visible control and state. A written description or generated mockup alone is not runtime evidence.

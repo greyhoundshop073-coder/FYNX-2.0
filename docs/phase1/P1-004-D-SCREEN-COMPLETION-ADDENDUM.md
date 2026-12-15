@@ -16,7 +16,7 @@ two ever conflict, the inline block in P1-004-B wins and this file is corrected.
 and are not restated per screen. All interactive targets are 48dp minimum; all text scales to
 200% without loss of function; no state is conveyed by colour alone.
 
-**Honesty boundary.** The 59 normative screen specifications remain written specifications. A separate static browser prototype now renders five tab-level surfaces (Home, Discover, Create, Messages and Me) at 390×844 and 1440×1000; ten screenshots and automated smoke-test evidence are recorded in `P1-004-E-RENDERED-PREVIEW-EVIDENCE.md`. This is not a rendering of all 59 screens, not a native app build and not a human visual/accessibility review. The OPPO A5 CPH2727 remains an untested hardware target. Values requiring device measurement remain PROVISIONAL in P1-004-A.
+**Honesty boundary.** The 59 normative screen specifications remain written specifications. The later P1-004-E browser catalogue renders all 59 screen contracts as searchable wireframes with one Chromium phone-frame PNG per screen; it is design-review evidence, not a full-fidelity native build or a human visual/accessibility review. The native S-42 Notification settings / ME-021 screen now has an initial implementation in draft PR #59, with exact-head CI pending. No physical OPPO A5 CPH2727 or iOS device acceptance is claimed. Values requiring device measurement remain PROVISIONAL in P1-004-A.
 
 ## 1. Authentication and onboarding
 
@@ -102,8 +102,8 @@ and are not restated per screen. All interactive targets are 48dp minimum; all t
 
 | Screen | Role / authorization | Primary actions | Data source | Accessibility obligations | Back behaviour |
 |---|---|---|---|---|---|
-| S-49 Wallet `WAL-HOME` **read-only in R1** | Authenticated | View balance, ledger, receipts; open activity | `GET /v1/wallet` (read-only, ledger-only) | Amounts read with currency and sign | Back to Me |
-| S-50 Wallet activity `WAL-ACTIVITY` | Authenticated | Filter, open receipt | `GET /v1/wallet/ledger` | Ledger exposed with table semantics | Back to Wallet |
+| S-49 Wallet `WAL-HOME` **GATED — hidden in R1** | None in R1 | None — no Wallet entry or screen | No Wallet API call; server capability false | No Wallet surface; generic unavailable response for direct links | Return to previous valid route |
+| S-50 Wallet activity `WAL-ACTIVITY` **GATED — hidden in R1** | None in R1 | None — no ledger, receipt or history | No Wallet API call; server capability false | No Wallet surface; generic unavailable response for direct links | Return to previous valid route |
 | S-48 AI Assistant `AI-ASSISTANT` | Authenticated | Ask, confirm a proposed action, clear, report output | `POST /v1/ai/chat` (server-authoritative) | Streaming output announced politely; visible stop control | Returns to origin; no action executes without explicit confirmation |
 | S-53 Report flow `SAF-REPORT` | Authenticated | Choose reason, add detail, submit, optionally block | `POST /v1/reports` | Reason as `radiogroup`; confirmation announced | Returns to origin and shows the report reference |
 | S-54 Moderation queue `ADM-MODERATION` | Moderator | Review, decide, escalate, add a note | `GET /v1/admin/moderation` | Decision requires confirmation; severity not colour-only | Back to admin home; every action is audited |
@@ -118,3 +118,8 @@ and are not restated per screen. All interactive targets are 48dp minimum; all t
 with a non-empty role, actions, data source, accessibility and Back value, that P1-004-B links
 to this file, and that the screen count in both documents matches. This is a completeness check
 of written specification only; it is not evidence of rendered UI.
+
+
+## Phase 2 implementation status update — 2026-12-12
+
+S-42 Notification settings / ME-021 now has an initial native implementation in draft PR #59. The route is the approved Me settings subroute and not a sixth tab. Exact-head CI is pending. The current provider is disabled, so push permission and device-token registration remain unavailable; quiet-hours values are stored but not enforced until a scheduler exists. The OPPO A5 and iOS physical-device, screen-reader and large-text acceptance gates remain NOT RUN.

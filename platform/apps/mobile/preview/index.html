@@ -12,6 +12,14 @@
         margin: 0;
         background: #f4f3f0;
       }
+      /* Make the React Native Web root a real flex container. Without this,
+         the AppShell's flex:1 child grows to its content height and pushes the
+         fixed tab bar below the viewport on long Home screens. */
+      #root {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
     </style>
   </head>
   <body>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { space } from '@fynx/design-tokens';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -11,6 +11,8 @@ export interface ScreenProps {
   /** When provided, the header renders a real Back control that calls it. */
   readonly onBack?: () => void;
   readonly backLabel?: string;
+  readonly headerAction?: ReactNode;
+  readonly refreshControl?: ReactElement;
   readonly children: ReactNode;
 }
 
@@ -18,7 +20,7 @@ export interface ScreenProps {
  * Every tab renders through this frame so the header owns the title, the content
  * column is capped on large screens and the gutter follows the viewport class.
  */
-export function Screen({ title, subtitle, onBack, backLabel, children }: ScreenProps) {
+export function Screen({ title, subtitle, onBack, backLabel, headerAction, refreshControl, children }: ScreenProps) {
   const { colors } = useTheme();
   const { gutter, contentWidth } = useViewport();
 
@@ -29,11 +31,13 @@ export function Screen({ title, subtitle, onBack, backLabel, children }: ScreenP
         subtitle={subtitle}
         {...(onBack === undefined ? {} : { onBack })}
         {...(backLabel === undefined ? {} : { backLabel })}
+        {...(headerAction === undefined ? {} : { headerAction })}
       />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingHorizontal: gutter }]}
         keyboardShouldPersistTaps="handled"
+        {...(refreshControl === undefined ? {} : { refreshControl })}
       >
         <View style={[styles.column, { maxWidth: contentWidth }]}>{children}</View>
       </ScrollView>

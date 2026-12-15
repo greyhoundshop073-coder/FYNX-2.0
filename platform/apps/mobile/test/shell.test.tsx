@@ -1,9 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { space } from '@fynx/design-tokens';
 import type { TabKey } from '@fynx/design-tokens';
 import { AppShell } from '../src/App';
 import { initialNavState, navigate, type NavState } from '../src/navigation/navigator';
 import { MeScreen } from '../src/screens/MeScreen';
+import { NotificationsScreen } from '../src/screens/NotificationsScreen';
 
 const noop = () => {
   /* intentional no-op for static rendering */
@@ -45,6 +48,14 @@ describe('five-tab shell', () => {
     expect(selectedTabLabels(renderTab('discover'))).toEqual(['Discover']);
   });
 
+  it('shows a notification preferences link from the notification centre', () => {
+    const html = renderToStaticMarkup(
+      <NotificationsScreen onBack={noop} onOpenAccount={noop} apiBaseUrl="http://localhost:3000/api/v1" />,
+    );
+    expect(html).toContain('Notification preferences');
+    expect(html).toContain('Notifications');
+  });
+
   it('keeps Discover selected while Marketplace is open, because Marketplace is not a tab', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
     expect(selectedTabLabels(html)).toEqual(['Discover']);
@@ -60,6 +71,15 @@ describe('navigation destinations render their own screen', () => {
     expect(html).toContain('Open Seller Centre');
   });
 
+  it('renders ME-021 notification preferences as a Me subroute, not a sixth tab', () => {
+    const html = renderState(navigate(navigate(initialNavState, 'me'), 'notificationPreferences'));
+    expect(html).toContain('Manage your notification preferences');
+    expect(html).toContain('Loading preferences');
+    expect(html).toContain('aria-label="Back to previous screen"');
+    expect(selectedTabLabels(html)).toEqual(['Me']);
+    expect(countOccurrences(html, /role="tab"/g)).toBe(5);
+  });
+
   it('nests Seller Centre inside Marketplace with Back pointing at Marketplace', () => {
     const html = renderState(navigate(initialNavState, 'sellerCentre'));
     expect(html).toContain('No seller account connected');
@@ -70,7 +90,7 @@ describe('navigation destinations render their own screen', () => {
 
   it('does not put Seller Centre in the tab bar or at the top of Discover', () => {
     const discover = renderTab('discover');
-    expect(discover).toContain('Lives inside Marketplace');
+    expect(discover).not.toContain('Seller Centre');
     expect(discover).not.toContain('Open Seller Centre');
     const labels = [...discover.matchAll(/aria-label="(Home|Discover|Create|Messages|Me)"/g)].map(
       (match) => match[1],
@@ -79,18 +99,49 @@ describe('navigation destinations render their own screen', () => {
   });
 });
 
+describe('native safe-area layout', () => {
+  it('places the shared screen header below the device top inset', () => {
+    const insets = { top: 48, right: 0, bottom: 34, left: 0 };
+    const html = renderToStaticMarkup(
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets }}>
+        <MeScreen autoCheckHealth={false} apiBaseUrl="http://localhost:3000/api/v1" />
+      </SafeAreaProvider>,
+    );
+    expect(html).toContain(`padding-top:${insets.top + space.sm}px`);
+  });
+});
+
 describe('screen content', () => {
-  it('starts Home with an honest empty feed and a wired Marketplace entry point', () => {
+  it('renders Home in the approved story, AI, business, social and compact Marketplace order', () => {
     const html = renderTab('home');
-    expect(html).toContain('Your feed starts here');
-    expect(html).toContain('Open Marketplace');
-    expect(html).toContain('Connect. Discover. Trade.');
+    expect(html).toContain('Stories');
+    expect(html).toContain('FYNX AI Assistant');
+    expect(html).toContain('Featured Local Businesses');
+    expect(html).toContain('No public posts yet');
+    expect(html).toContain('Marketplace · Handpicked for You');
+    expect(html).toContain('aria-label="Notifications"');
   });
 
-  it('keeps Marketplace prominent in Discover', () => {
+  it('keeps Marketplace prominent and actionable inside Discover', () => {
     const html = renderTab('discover');
     expect(html).toContain('Marketplace');
-    expect(html).toContain('Open Marketplace');
+    expect(html).toContain('aria-label="Marketplace"');
+    expect(html).toContain('Trending Topics');
+    expect(html).toContain('Trending Reels &amp; Live');
+  });
+
+  it('provides a Me entry point to notification preferences', () => {
+    const html = renderTab('me');
+    expect(html).toContain('Notification preferences');
+    expect(html).toContain('Manage preferences');
+  });
+
+  it('provides a real Me entry point to the notification centre', () => {
+    const html = renderToStaticMarkup(
+      <MeScreen autoCheckHealth={false} apiBaseUrl="http://localhost:3000/api/v1" />,
+    );
+    expect(html).toContain('Notifications');
+    expect(html).toContain('Open Notifications');
   });
 
   it('shows the gated Wallet instead of an action that would fail', () => {
@@ -103,7 +154,7 @@ describe('screen content', () => {
   it('states why an unconnected surface is empty', () => {
     expect(renderTab('messages')).toContain('No conversations yet');
     expect(renderTab('create')).toContain('Create Studio is not connected yet');
-    expect(renderTab('discover')).toContain('Nothing to discover yet');
+    expect(renderTab('discover')).toContain('Topics are not available yet');
   });
 
   it('does not fabricate users, counts, prices or messages', () => {

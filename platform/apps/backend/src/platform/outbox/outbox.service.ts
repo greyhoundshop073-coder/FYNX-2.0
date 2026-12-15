@@ -22,6 +22,7 @@ export interface OutboxRecord {
   availableAt: Date;
   lockedBy: string | null;
   lockedAt: Date | null;
+  leaseToken: string | null;
   lastError: string | null;
   createdAt: Date;
   deliveredAt: Date | null;
@@ -38,6 +39,7 @@ interface OutboxRow extends QueryResultRow {
   available_at: Date;
   locked_by: string | null;
   locked_at: Date | null;
+  lease_token: string | null;
   last_error: string | null;
   created_at: Date;
   delivered_at: Date | null;
@@ -55,6 +57,7 @@ function toRecord(row: OutboxRow): OutboxRecord {
     availableAt: row.available_at,
     lockedBy: row.locked_by,
     lockedAt: row.locked_at,
+    leaseToken: row.lease_token,
     lastError: row.last_error,
     createdAt: row.created_at,
     deliveredAt: row.delivered_at,
@@ -62,10 +65,10 @@ function toRecord(row: OutboxRow): OutboxRecord {
 }
 
 const SELECT_COLUMNS = `id, topic, payload, headers, idempotency_key, status, attempts,
-                        available_at, locked_by, locked_at, last_error, created_at, delivered_at`;
+                        available_at, locked_by, locked_at, lease_token, last_error, created_at, delivered_at`;
 
 const RETURNING_COLUMNS = `m.id, m.topic, m.payload, m.headers, m.idempotency_key, m.status, m.attempts,
-                           m.available_at, m.locked_by, m.locked_at, m.last_error, m.created_at, m.delivered_at`;
+                           m.available_at, m.locked_by, m.locked_at, m.lease_token, m.last_error, m.created_at, m.delivered_at`;
 
 export interface ClaimOptions {
   workerId: string;
@@ -128,6 +131,7 @@ export class OutboxService {
           SET status = 'in_flight',
               locked_by = $1,
               locked_at = now(),
+              lease_token = gen_random_uuid(),
               attempts = m.attempts + 1
          FROM candidate c
         WHERE m.id = c.id
@@ -137,17 +141,50 @@ export class OutboxService {
     return result.rows.map(toRecord);
   }
 
-  async markDelivered(id: string): Promise<void> {
-    await this.database.query(
+  /**
+   * Extend only the exact claims held by this process. Matching the per-claim
+   * token as well as the worker ID prevents an expired claim from renewing a
+   * later claim, even if a worker identifier is accidentally reused.
+   */
+  async extendLocks(
+    workerId: string,
+    leases: readonly Pick<OutboxRecord, 'id' | 'leaseToken'>[],
+  ): Promise<number> {
+    const activeLeases = leases.filter(
+      (lease): lease is { id: string; leaseToken: string } => lease.leaseToken !== null,
+    );
+    if (activeLeases.length === 0) return 0;
+
+    const result = await this.database.query(
+      `UPDATE outbox_messages AS message
+          SET locked_at = now()
+         FROM unnest($2::uuid[], $3::uuid[]) AS lease(id, token)
+        WHERE message.id = lease.id
+          AND message.status = 'in_flight'
+          AND message.locked_by = $1
+          AND message.lease_token = lease.token`,
+      [workerId, activeLeases.map((lease) => lease.id), activeLeases.map((lease) => lease.leaseToken)],
+    );
+    return result.rowCount ?? 0;
+  }
+
+  /** Acknowledgements are accepted only while this exact worker owns the lease. */
+  async markDelivered(id: string, workerId: string, leaseToken: string): Promise<boolean> {
+    const result = await this.database.query(
       `UPDATE outbox_messages
           SET status = 'delivered',
               delivered_at = now(),
               locked_by = NULL,
               locked_at = NULL,
+              lease_token = NULL,
               last_error = NULL
-        WHERE id = $1`,
-      [id],
+        WHERE id = $1
+          AND status = 'in_flight'
+          AND locked_by = $2
+          AND lease_token = $3`,
+      [id, workerId, leaseToken],
     );
+    return result.rowCount === 1;
   }
 
   /**
@@ -155,20 +192,30 @@ export class OutboxService {
    * message becomes dead instead of looping forever: dead messages are visible
    * operator work, not a silent drop.
    */
-  async markFailed(id: string, error: string, maxAttempts: number): Promise<OutboxRecord | null> {
+  async markFailed(
+    id: string,
+    error: string,
+    maxAttempts: number,
+    workerId: string,
+    leaseToken: string,
+  ): Promise<OutboxRecord | null> {
     const result = await this.database.query<OutboxRow>(
       `UPDATE outbox_messages
           SET status = CASE WHEN attempts >= $2 THEN 'dead' ELSE 'pending' END,
               last_error = $3,
               locked_by = NULL,
               locked_at = NULL,
+              lease_token = NULL,
               available_at = CASE
                 WHEN attempts >= $2 THEN available_at
                 ELSE now() + make_interval(secs => LEAST(power(2, attempts)::int, 60))
               END
         WHERE id = $1
+          AND status = 'in_flight'
+          AND locked_by = $4
+          AND lease_token = $5
         RETURNING ${SELECT_COLUMNS}`,
-      [id, maxAttempts, error.slice(0, 2000)],
+      [id, maxAttempts, error.slice(0, 2000), workerId, leaseToken],
     );
     const row = result.rows[0];
     return row === undefined ? null : toRecord(row);

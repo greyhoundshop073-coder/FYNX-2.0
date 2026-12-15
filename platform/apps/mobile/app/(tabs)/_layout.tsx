@@ -1,26 +1,33 @@
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs, usePathname, useRouter } from 'expo-router';
 import { tabs, type TabKey } from '@fynx/design-tokens';
 import { TabBar } from '../../src/components/TabBar';
-import { paths } from '../../src/navigation/paths';
+import { paths, type StackTabKey } from '../../src/navigation/paths';
+import { tabFromPath } from '../../src/navigation/navigator';
 
 /**
- * The five approved tabs, rendered with the shared TabBar so the native binary
- * and the preview cannot diverge. Marketplace is deliberately absent: it is a
- * stack destination inside Discover.
+ * Four stack tabs plus the fifth Create action. Create is presented as a modal
+ * sheet above the tab navigator; Marketplace remains nested inside Discover.
  */
 export default function TabsLayout() {
   const router = useRouter();
+  const pathname = usePathname();
+  const active: TabKey = pathname === paths.create ? 'create' : tabFromPath(pathname) ?? 'home';
+  const stackTabs = tabs.filter((tab): tab is StackTabKey => tab !== 'create');
+
+  const selectTab = (tab: TabKey) => {
+    if (tab === 'create') {
+      router.push(paths.create);
+      return;
+    }
+    router.navigate(paths[tab]);
+  };
 
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={({ state }) => {
-        const name = state.routes[state.index]?.name ?? '';
-        const active = (tabs as readonly string[]).includes(name) ? (name as TabKey) : 'home';
-        return <TabBar active={active} onSelect={(tab) => router.navigate(paths[tab])} />;
-      }}
+      tabBar={() => <TabBar active={active} onSelect={selectTab} />}
     >
-      {tabs.map((tab) => (
+      {stackTabs.map((tab) => (
         <Tabs.Screen key={tab} name={tab} options={{ title: tab }} />
       ))}
     </Tabs>

@@ -730,3 +730,41 @@ request. AC-OBS002f: audit records are append-only and retained separately from 
 
 **17. Test evidence.** Unit: redaction test with a fixture containing every sensitive field. Integration:
 correlation propagation. Ops: alert fire drill. Status: **NOT RUN**.
+
+
+## Phase 2 NTF-001 backend foundation evidence update — 2026-12-12
+
+The Phase 2 P2-007 implementation adds a server-owned in-app notification record foundation. This advances the backend portion of NTF-001 and event-time in-app filtering under NTF-002:
+- authenticated recipient-scoped list, mark-read and read-all endpoints;
+- server-owned unread count and stable cursor pagination;
+- fixed server-owned notification type/category/target mapping, with no message body or user-authored notification copy stored in the record;
+- transactional outbox consumption with event receipts and per-recipient deduplication;
+- in-app preference filtering at event processing time (muted categories are suppressed);
+- recipient/actor ownership and regression coverage.
+
+**Not accepted by this update:** native notification-centre UI, unread badge refresh on app resume, offline/cached list UX, notification deep-link routing (NTF-003), deleted/unauthorised target resolution, device-token lifecycle, APNs/FCM delivery, quiet-hours scheduling, push permissions, external push delivery receipts or mobile cold/warm notification-tap journeys. The original P1 blueprint's test-evidence snapshot remains a historical NOT RUN baseline; exact Phase 2 implementation/test evidence is tracked in `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.
+
+
+## Identity security sign-in producer — Phase 2 update, 2026-12-12
+
+The P2-007 outbox notification consumer is now connected to the first real domain
+producer: successful identity login. Session creation, the identity audit row and the
+`notifications.record.requested` outbox event are appended through the same
+identity-owned PostgreSQL unit of work, so they commit or roll back atomically.
+The event uses the fixed `security.sign_in` type and carries only recipient/actor/
+account references and an opaque session-scoped deduplication key. It contains no
+email, bearer token, password, IP address, device fingerprint or login detail.
+The notifications-owned consumer stores an in-app security notification; the type
+maps to the locked security category and does not enable push delivery. FCM remains
+disabled pending provider verification. Exact-head integration evidence is required
+before this producer is accepted.
+
+
+## Phase 2 NTF-001 native GLO-001 overlay implementation note — 2026-12-12
+
+Draft PR #55 adds the initial native notification-centre overlay opened from Home's bell and Me → Notifications. It consumes the authenticated P2-007 list/read/read-all APIs using the existing secure identity token store; the server remains authoritative for unread count and read state. The initial screen groups by Today / This week / Earlier and supports refresh, cursor loading, mark-read and mark-all-read. This is implementation evidence, not a replacement of the original acceptance criteria or the historical Phase 1 test status. Exact-head CI is pending; NTF-003 complete target routing, offline cache/stale behavior, Firebase/APNs/FCM delivery, device-token lifecycle, quiet-hours scheduling and physical-device/accessibility acceptance remain open. See `docs/phase2/P2-007_SHARED_PLATFORM_SERVICES_EVIDENCE.md`.
+
+
+## NTF-002 native preference controls — 2026-12-12
+
+Draft PR adds the approved ME-021 settings route and a notification-preferences panel reachable from the notification centre. It uses the existing authenticated GET/PATCH preferences API; category state and locked categories remain server-owned. In-app switches roll back on failed saves; quiet-hours schedule and IANA time zone are saved only on explicit confirmation; reset restores in-app defaults and withdraws push consent. Push controls remain unavailable while the server provider is disabled; no OS permission or device token is requested. This is not full NTF-002 acceptance: offline controls are not pre-disabled, quiet-hours delivery suppression is not implemented, and FCM/device-token/OS permission lifecycle remains blocked. See P2-007 evidence.

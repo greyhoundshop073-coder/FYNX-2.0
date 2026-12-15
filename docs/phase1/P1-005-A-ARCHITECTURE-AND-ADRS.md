@@ -1,10 +1,13 @@
 # FYNX 2.0 — P1-005-A Architecture Decisions and ADRs
 
 **Task:** FYNX-P1-005 · **Phase:** 1 — Product Blueprint and Architecture Lock
-**Status:** PARTIAL — architecture blueprint documented; Phase 0 evidence reconciled; no ADR is approved and material evidence/approval gates remain
+**Status:** PARTIAL — Owner-approved Phase 2 starting baseline is recorded by DEC-041/DEC-043; media, migration/recovery, secrets, observability, search/push and operational evidence gates remain open.
 **Accountable for acceptance:** Project Lead · **Final authority:** Project Owner
 **Companions:** `P1-005-B-DATA-AND-API-CONTRACTS.md` (ERD, data dictionary, API catalogue, event schemas),
 `P1-002-*` (feature behaviour), `P1-003-ROUTE-REGISTRY.md` (routes), `P1-004-A-DESIGN-SYSTEM.md` (client surfaces)
+
+
+> **Current-status instruction (2026-12-12):** This is a Phase 1-era evidence and ADR history document. Any proposal-only or “Phase 2 not authorized” wording in its dated body is superseded by Owner DEC-041 (Expo/RN/TS), DEC-043 (NestJS 11.1.6 with Express and PostgreSQL baseline), DEC-044 (Phase 2 authorization) and DEC-045 (reuse-first infrastructure). The POC itself did not approve production ADRs; the later Owner decisions did approve the starting baseline. Read the current execution status and remaining evidence gates in `docs/FYNX_ARCHITECTURE_DECISIONS.md` and `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md`.
 
 ---
 
@@ -818,3 +821,11 @@ device class, list-scroll performance, camera/media pipeline, accessibility pari
 build reproducibility, team capability and long-term maintenance cost). Closing it requires comparable
 API-backed/native evidence in both candidates, authorized by the Project Lead. Selecting one on popularity
 would violate the plan's own acceptance rule.
+
+
+## Current Owner-decision reconciliation — 2026-12-12
+
+- ADR-001's production mobile direction is selected as Expo + React Native + TypeScript under DEC-041. The comparative POC remains partial; native dependency compatibility, runtime journeys, accessibility, measured performance and OPPO A5 CPH2727 physical validation remain acceptance gates.
+- The Phase 2 backend starting point is NestJS 11.1.6 with the tested default Express adapter and PostgreSQL under DEC-043. This does not validate Fastify + Zod + Drizzle.
+- DEC-044 authorizes Phase 2 Core Platform Foundation implementation; DEC-045 requires reuse-first existing infrastructure. Historical “not authorized” statements and proposal-only mobile/backend selection notes above are not the current authority.
+- P1-005 remains PARTIAL. Media pipeline/provider selection (ADR-008), search/cache/push (ADR-009), full migrations and backup/restore (ADR-011), environment/secret rotation (ADR-012), metrics/traces/alerts (ADR-013), and artifact provenance/promotion/rollback (ADR-014) remain evidence gates. No item is marked PASS by this amendment.

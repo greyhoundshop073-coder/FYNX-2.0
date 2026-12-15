@@ -129,6 +129,57 @@ describe('table ownership', () => {
     ).toEqual([{ module: 'marketplace', table: 'outbox_messages', owner: 'platform' }]);
   });
 
+  it('assigns login attempt state to identity and blocks other modules from reaching it', () => {
+    expect(isKnownTable('identity_login_attempts')).toBe(true);
+    expect(findTableAccessViolations('identity', [
+      'INSERT INTO identity_login_attempts (identifier_hash) VALUES ($1)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', [
+      'SELECT * FROM identity_login_attempts',
+    ])).toEqual([
+      { module: 'marketplace', table: 'identity_login_attempts', owner: 'identity' },
+    ]);
+  });
+
+  it('assigns media metadata to media and blocks other modules from reaching it', () => {
+    expect(isKnownTable('media_assets')).toBe(true);
+    expect(findTableAccessViolations('media', [
+      'INSERT INTO media_assets (id, owner_user_id) VALUES ($1, $2)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', [
+      'SELECT * FROM media_assets',
+    ])).toEqual([
+      { module: 'marketplace', table: 'media_assets', owner: 'media' },
+    ]);
+  });
+
+  it('assigns notification preference, quiet-hours and consent tables to notifications', () => {
+    expect(isKnownTable('notification_preferences')).toBe(true);
+    expect(findTableAccessViolations('notifications', [
+      'INSERT INTO notification_preferences (user_id, category) VALUES ($1, $2)',
+      'SELECT * FROM notification_quiet_hours',
+      'INSERT INTO notification_push_consent_events (user_id, action) VALUES ($1, $2)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', ['SELECT * FROM notification_preferences']))
+      .toEqual([{ module: 'marketplace', table: 'notification_preferences', owner: 'notifications' }]);
+  });
+
+  it('assigns in-app notification records and event receipts to notifications', () => {
+    expect(isKnownTable('notifications')).toBe(true);
+    expect(isKnownTable('notification_event_receipts')).toBe(true);
+    expect(findTableAccessViolations('notifications', [
+      'INSERT INTO notifications (recipient_user_id, type) VALUES ($1, $2)',
+      'SELECT * FROM notification_event_receipts',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('marketplace', [
+      'SELECT * FROM notifications',
+      'SELECT * FROM notification_event_receipts',
+    ])).toEqual([
+      { module: 'marketplace', table: 'notifications', owner: 'notifications' },
+      { module: 'marketplace', table: 'notification_event_receipts', owner: 'notifications' },
+    ]);
+  });
+
   it('ignores unknown tables that no module has claimed yet', () => {
     expect(isKnownTable('fynx_wallets')).toBe(false);
     expect(findTableAccessViolations('marketplace', ['SELECT * FROM fynx_wallets'])).toEqual([]);

@@ -2,16 +2,24 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
 
-/**
- * Native root. Expo Router supplies the SafeAreaProvider; the theme provider is
- * the same one the preview host and the tests use, so the native binary renders
- * the approved pearl-white surfaces rather than a default white page.
- */
+/** Native root: Create is a transparent modal sheet above the retained tab tree. */
 export default function RootLayout() {
   return (
     <ThemeProvider mode="light">
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="create"
+          options={{
+            headerShown: false,
+            presentation: 'transparentModal',
+            animation: 'slide_from_bottom',
+            contentStyle: { backgroundColor: 'transparent' },
+          }}
+        />
+      </Stack>
     </ThemeProvider>
   );
 }
