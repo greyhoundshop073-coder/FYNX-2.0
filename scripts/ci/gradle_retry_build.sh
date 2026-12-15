@@ -30,7 +30,7 @@ esac
 # Patterns that identify a transient repository/network failure. Anything
 # else (compilation error, test failure, lint error, missing SDK) is treated
 # as a real failure and is reported immediately without a retry.
-retryable='HTTP (429|502|503|504)|Too Many Requests|Could not GET .*(429|502|503|504)|Could not HEAD .*(429|502|503|504)|Read timed out|Connect timed out|Connection reset|Remote host terminated the handshake'
+retryable='HTTP (429|502|503|504)|Too Many Requests|Received status code (429|502|503|504)|Could not (GET|HEAD|POST) .*(429|502|503|504)|Read timed out|Connect timed out|Connection reset|Remote host terminated the handshake'
 
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
