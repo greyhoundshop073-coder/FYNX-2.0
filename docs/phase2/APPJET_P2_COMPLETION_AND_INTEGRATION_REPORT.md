@@ -14,9 +14,9 @@ owner action.
 
 | Work item | Files | Commit |
 | --- | --- | --- |
-| P2-001 CI hardening — bounded Gradle repository retry wrapper for Maven HTTP 429/5xx | [`scripts/ci/gradle_retry_build.sh`](../scripts/ci/gradle_retry_build.sh) | `55f4bce` |
-| P2-001 regression tests for the retry wrapper (8 pytest cases) | [`scripts/ci/test_gradle_retry_build.py`](../scripts/ci/test_gradle_retry_build.py) | `a7aaf67`, `841751b`, `3374a64` |
-| Workflow wiring: both Android `assembleRelease` steps use the wrapper; the governance job now runs the wrapper regression tests | [`.github/workflows/fynx-foundation.yml`](../.github/workflows/fynx-foundation.yml) | `40deb1c`, `253c6fc` |
+| P2-001 CI hardening — bounded Gradle repository retry wrapper for Maven HTTP 429/5xx | [`scripts/ci/gradle_retry_build.sh`](../../scripts/ci/gradle_retry_build.sh) | `55f4bce` |
+| P2-001 regression tests for the retry wrapper (8 pytest cases) | [`scripts/ci/test_gradle_retry_build.py`](../../scripts/ci/test_gradle_retry_build.py) | `a7aaf67`, `841751b`, `3374a64` |
+| Workflow wiring: both Android `assembleRelease` steps use the wrapper; the governance job now runs the wrapper regression tests | [`.github/workflows/fynx-foundation.yml`](../../.github/workflows/fynx-foundation.yml) | `40deb1c`, `253c6fc` |
 | P2-002 VIS-01 Home / VIS-02 Discover section composition: `Section` frame, single shared `SearchField`, Home sections (Search, Stories, gated AI Assistant, Shortcuts chip with the single `Open Marketplace` control, Featured Local Businesses, Feed "Your feed starts here", Handpicked Marketplace products), Discover sections (Search, Marketplace card with nested Seller Centre, Trending topics, gated Reels and Live, Creators, Nearby businesses, Curated collections, gated Ask AI) | `platform/apps/mobile/src/components/Section.tsx`, `SearchField.tsx`, `screens/HomeScreen.tsx`, `DiscoverScreen.tsx` | `3adcebc` |
 | P2-002 layout regression tests (section order, one search control per screen, one `Open Marketplace` control per screen, no top-level Seller Centre action) | `platform/apps/mobile/test/home-discover-layout.test.tsx` | `3adcebc` |
 | Regenerated shell evidence screenshots and capture report | [`docs/phase2/evidence/p2-002-shell/`](./evidence/p2-002-shell/capture-report.json) | `1022065d` |
