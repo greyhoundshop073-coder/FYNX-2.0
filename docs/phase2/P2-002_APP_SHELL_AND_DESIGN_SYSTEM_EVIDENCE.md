@@ -165,8 +165,7 @@ The GitHub Actions run for this commit is **NOT VERIFIED** from this environment
 authenticated Actions access here (`gh` is unauthenticated), so no run URL or run conclusion is
 claimed. The Project Lead should read the run for commit `53303ed`.
 
-<<<<<<< HEAD
-## 9. VIS-01 Home and VIS-02 Discover section compositions (appjet)
+## 8.1 VIS-01 Home and VIS-02 Discover section compositions (appjet; superseded by the combined W0–W7 candidate layout below)
 
 The Home and Discover screens were still single-card stubs after the earlier closeout work. They now
 render the section composition described in the connected product specification while keeping every
@@ -191,7 +190,6 @@ Executed checks for this change:
 Gallery: [`evidence/p2-002-shell/GALLERY.md`](./evidence/p2-002-shell/GALLERY.md). The screenshots
 are browser renders of the component tree, not device screenshots; no Owner visual approval is
 implied.
-=======
 
 ## 9. Native simulator safe-area finding and correction — 2026-12-12
 
@@ -291,4 +289,3 @@ New layout tests assert section order, visible entry points and absence of inven
 - The screenshot preview is a diagnostic, not pixel-level acceptance. The two newer Owner reference uploads, `22937.jpg` (Home) and `22938.jpg` (Discover), are recorded in `FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md` by dimensions and SHA-256, but the original binaries are not present in this repository or the accessible Library. The older compiled reference PDF is not an approved substitute; do not redraw, crop or recompress the newer images. Pixel-level comparison remains BLOCKED until the exact originals are reattached and committed unchanged.
 - Physical OPPO A5 CPH2727 installation, safe-area behavior, Android font scaling, TalkBack and iOS VoiceOver remain device/Owner acceptance tasks.
 - P2-002 remains PARTIAL. The shell is buildable and its navigation/empty states are testable, but exact visual reference and physical-device acceptance are not complete.
->>>>>>> pr69

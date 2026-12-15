@@ -201,6 +201,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Run Gradle repository retry wrapper regression tests
+        # Fast stdlib-only tests for scripts/ci/gradle_retry_build.sh: the wrapper
+        # retries only transient Maven repository failures (HTTP 429/5xx,
+        # socket timeouts) and never retries genuine build failures. Running
+        # them here gives immediate exact-head evidence instead of waiting for
+        # the Android jobs. The tests use unittest from the standard library,
+        # so the step does not depend on pytest being installed on the runner.
+        run: python3 scripts/ci/test_gradle_retry_build.py
+
       - name: Verify required FYNX planning documents and phase traceability
         shell: bash
         run: |
@@ -298,15 +307,6 @@ jobs:
               f"{len(required)} required documents and {len(feature_ids)} feature IDs checked."
           )
           PY
-
-      - name: Run Gradle repository retry wrapper regression tests
-        # Fast stdlib-only tests for scripts/ci/gradle_retry_build.sh: the wrapper
-        # retries only transient Maven repository failures (HTTP 429/5xx,
-        # socket timeouts) and never retries genuine build failures. Running
-        # them here gives immediate exact-head evidence instead of waiting for
-        # the Android jobs. The tests use unittest from the standard library,
-        # so the step does not depend on pytest being installed on the runner.
-        run: python3 scripts/ci/test_gradle_retry_build.py
 
       - name: Fetch Phase 0 evidence branches for SHA verification
         if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
@@ -687,16 +687,12 @@ jobs:
         working-directory: platform/apps/mobile/android
         # arm64-v8a covers the OPPO A5 (CPH2727) test target and armeabi-v7a keeps
         # the artifact usable on 32-bit hardware; skipping the x86 ABIs halves the
-<<<<<<< HEAD
-        # native compile without affecting real devices.
+        # native compile without affecting real devices. Lock files are generated
+        # from the dependencies actually resolved by this release build.
         # Maven Central intermittently answers dependency downloads with HTTP 429;
         # the wrapper retries only that transient class of failure (bounded, with
         # backoff) and fails loudly and immediately on any real build error.
-        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
-=======
-        # native compile without affecting real devices. Lock files are generated
-        # from the dependencies actually resolved by this release build.
-        run: ./gradlew -I "$RUNNER_TEMP/fynx-native-dependency-locking.init.gradle" --no-daemon --stacktrace --info -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease --write-locks
+        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew -I "$RUNNER_TEMP/fynx-native-dependency-locking.init.gradle" --no-daemon --stacktrace --info -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease --write-locks
 
       # Keep legal licence classification separate from the security vulnerability gate.
       # Restricted/unknown licences require owner/legal disposition; they are not CVEs.
@@ -754,7 +750,6 @@ jobs:
             ${{ runner.temp }}/fynx-android-native-license-review.txt
           if-no-files-found: warn
           retention-days: 14
->>>>>>> pr69
 
       - name: Verify the APK is standalone and launches the app directly
         working-directory: platform/apps/mobile
@@ -994,12 +989,9 @@ jobs:
 
       - name: Compile an x86_64 release APK for the emulator
         working-directory: platform/apps/mobile/android
-<<<<<<< HEAD
         # Same Maven Central HTTP 429 exposure as the standalone APK step; bounded
         # retry on transient repository failures only.
-        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=x86_64 assembleRelease
-=======
-        run: ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
+        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
 
       - name: Attest standalone Android preview APK
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -1013,7 +1005,6 @@ jobs:
           path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
->>>>>>> pr69
 
       - name: Create and boot an Android emulator
         run: |
@@ -1022,37 +1013,26 @@ jobs:
           tools="$sdk/cmdline-tools/latest/bin"
           image="system-images;android-34;google_apis;x86_64"
 
-<<<<<<< HEAD
-          "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
+          timeout 300s "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
           # The runner image does not guarantee platform-tools or emulator on PATH
           # for non-login step shells: a bare `adb` call fails with exit 127. Call
-          # adb by absolute path here and add both directories to GITHUB_PATH so
-          # the later install/launch step can keep using `adb`.
-          adb="$sdk/platform-tools/adb"
+          # adb and emulator by absolute path here and add both directories to
+          # GITHUB_PATH so the later install/launch step can keep using `adb`.
+          adb_bin="$sdk/platform-tools/adb"
           emulator="$sdk/emulator/emulator"
-          for tool in "$adb" "$emulator"; do
+          for tool in "$adb_bin" "$emulator"; do
             if [ ! -x "$tool" ]; then
               echo "::error::Missing Android SDK tool after sdkmanager install: $tool"
+              find "$sdk" -type f -name adb -print 2>/dev/null | head -10
               ls -la "$sdk" 2>&1 || true
               exit 1
             fi
           done
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           echo "$sdk/emulator" >> "$GITHUB_PATH"
-
-=======
-          timeout 300s "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
-          adb_bin="$sdk/platform-tools/adb"
-          if [ ! -x "$adb_bin" ]; then
-            echo "::error::Android platform-tools installed without an executable adb at $adb_bin"
-            find "$sdk" -type f -name adb -print 2>/dev/null | head -10
-            exit 1
-          fi
-          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           # avdmanager and emulator must use one explicit, shared AVD home.
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
->>>>>>> pr69
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
           if [ ! -f "$ANDROID_AVD_HOME/fynx.ini" ]; then
             echo "::error::avdmanager did not create fynx.ini in $ANDROID_AVD_HOME"
@@ -1065,52 +1045,34 @@ jobs:
 
           "$emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-<<<<<<< HEAD
-          if ! timeout 300 "$adb" wait-for-device; then
-            echo "::error::adb did not see the emulator within 5 minutes"
-            tail -50 "$RUNNER_TEMP/emulator.log" || true
-=======
           emulator_pid=$!
 
           if ! timeout 120s "$adb_bin" wait-for-device; then
             echo "::error::Android emulator did not register with adb within 120 seconds"
             tail -80 "$RUNNER_TEMP/emulator.log" || true
             kill "$emulator_pid" 2>/dev/null || true
->>>>>>> pr69
             exit 1
           fi
 
           for attempt in $(seq 1 120); do
-<<<<<<< HEAD
-            # `adb shell` returns non-zero while the device is still starting;
-            # without the trailing `|| true` set -e would abort on the first poll.
-            booted=$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
-            if [ "$booted" = "1" ]; then
-              echo "Emulator booted after $((attempt * 5))s"
-              "$adb" shell input keyevent 82 > /dev/null 2>&1 || true
-=======
             if ! kill -0 "$emulator_pid" 2>/dev/null; then
               echo "::error::The Android emulator process exited before boot completed"
               tail -80 "$RUNNER_TEMP/emulator.log" || true
               exit 1
             fi
-            booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            # `adb shell` returns non-zero while the device is still starting;
+            # without the trailing `|| true` set -e would abort on the first poll.
+            booted=$("$adb_bin" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
               "$adb_bin" shell input keyevent 82 > /dev/null 2>&1 || true
->>>>>>> pr69
               exit 0
             fi
             sleep 5
           done
-<<<<<<< HEAD
-          echo "::error::The emulator did not finish booting"
-          tail -50 "$RUNNER_TEMP/emulator.log" || true
-=======
           echo "::error::The emulator did not finish booting within 600 seconds"
           tail -80 "$RUNNER_TEMP/emulator.log"
           kill "$emulator_pid" 2>/dev/null || true
->>>>>>> pr69
           exit 1
 
       - name: Install and launch FYNX on the emulator
@@ -1268,20 +1230,6 @@ jobs:
         run: |
           set -eo pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
-<<<<<<< HEAD
-          xcodebuild -list -workspace "$workspace" -json > "$RUNNER_TEMP/xcode-schemes.json"
-          # CocoaPods exposes one scheme per dependency (boost, Yoga, React-Core, ...)
-          # and xcodebuild lists them alphabetically before the app scheme, so
-          # schemes[0] is not the app. Use the scheme named after the workspace (the
-          # app target), which is the only scheme that produces an .app bundle.
-          scheme=$(python3 -c "import json,sys; ws=json.load(open(sys.argv[1]))['workspace']; n=ws.get('name',''); print(n if n in ws.get('schemes',[]) else '')" "$RUNNER_TEMP/xcode-schemes.json")
-          if [ -z "$scheme" ]; then
-            echo "::error::No app scheme named after workspace $(basename "$workspace" .xcworkspace); available schemes: $(tr -d '\n' < "$RUNNER_TEMP/xcode-schemes.json" | cut -c1-400)"
-            exit 1
-          fi
-          echo "workspace=$workspace scheme=$scheme"
-          derived="$PWD/build"
-=======
           project=$(ls -d ./*.xcodeproj | head -1)
           # Do not select schemes[0]: CocoaPods exposes dependency schemes
           # (for example boost) ahead of the actual FYNX application scheme.
@@ -1305,44 +1253,21 @@ jobs:
             exit 1
           fi
           echo "workspace=$workspace project=$project app_scheme=$scheme"
->>>>>>> pr69
           if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-              -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build \
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
               > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
             tail -120 "$RUNNER_TEMP/xcodebuild.log"
             echo "::error::The iOS simulator build failed"
             exit 1
           fi
           tail -5 "$RUNNER_TEMP/xcodebuild.log"
-          # xcodebuild can exit 0 without producing an app (for example when the
-          # selected scheme/configuration builds nothing). Fail here with the log's
-          # key lines attached as an annotation instead of letting the launch step
-          # report a missing product with no build context.
-          if ! find "$derived" -name '*.app' -type d 2>/dev/null | grep -q .; then
-            {
-              head -6 "$RUNNER_TEMP/xcodebuild.log"
-              echo '...'
-              tail -18 "$RUNNER_TEMP/xcodebuild.log"
-            } | tr '\n' '|' | cut -c1-1400 > "$RUNNER_TEMP/xcodebuild-excerpt.txt"
-            echo "::error::xcodebuild exited 0 but produced no .app: $(cat "$RUNNER_TEMP/xcodebuild-excerpt.txt")"
-            echo "--- contents of $derived ---" >&2
-            find "$derived" -maxdepth 4 2>/dev/null | head -40 >&2 || true
-            exit 1
-          fi
           # Resolve the product from Xcode's own build settings instead of assuming a
           # derived-data layout, so the launch step cannot drift from what was built.
           # -derivedDataPath must match the build invocation above. Without it the
           # settings query reports the default DerivedData location, which can point
           # at a stale product from an earlier build instead of the one just made.
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
-<<<<<<< HEAD
-            -sdk iphonesimulator -derivedDataPath "$derived" -showBuildSettings 2>/dev/null \
-            | awk -F' = ' '/^ *TARGET_BUILD_DIR /{d=$2} /^ *FULL_PRODUCT_NAME /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
-            > "$RUNNER_TEMP/ios-app-path.txt"
-          echo "resolved product: $(cat "$RUNNER_TEMP/ios-app-path.txt")"
-          find "$derived" -name '*.app' -type d 2>/dev/null | head -5
-=======
             -sdk iphonesimulator -derivedDataPath build -showBuildSettings 2>/dev/null \
             | awk -F' = ' '/^[[:space:]]*TARGET_BUILD_DIR = /{d=$2} /^[[:space:]]*FULL_PRODUCT_NAME = /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
             > "$RUNNER_TEMP/ios-app-path.txt"
@@ -1379,7 +1304,6 @@ jobs:
           path: ${{ runner.temp }}/fynx-ios-simulator-app.tar.gz
           if-no-files-found: error
           retention-days: 14
->>>>>>> pr69
 
       - name: Install and launch FYNX on the simulator
         working-directory: platform/apps/mobile/ios
@@ -1389,7 +1313,7 @@ jobs:
           bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
           good() { echo "PASS  $1"; }
 
-          app=$(cat "$RUNNER_TEMP/ios-app-path.txt" 2>/dev/null || true)
+          app=$(cat "$RUNNER_TEMP/ios-app-path.txt" 2>/dev/null)
           echo "settings-resolved product: ${app:-<none>}"
           if [ -z "$app" ] || [ ! -d "$app" ]; then
             app=$(find build -name '*.app' -type d 2>/dev/null | head -1)
