@@ -100,7 +100,7 @@ def build_gallery(
         "",
         "<table><tbody><tr>" + "".join(shell_rows) + "</tr></tbody></table>",
         "",
-        "### B. 59-screen specification wireframes",
+        f"### B. {len(captures)}-screen specification wireframes",
         "",
         f"**{len(captures)} wireframes.** These are specification-driven route/section-order wireframes used for coverage and traceability. "
         "**They are not 59 completed native screens and must not be confused with the APK runtime.**",
