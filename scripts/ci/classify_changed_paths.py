@@ -66,11 +66,31 @@ def classify(paths: list[str]) -> dict[str, bool]:
         for p in normalized
     )
 
-    # Native simulator/device jobs are required for mobile/shared platform
-    # changes, unknown build inputs, and CI implementation changes. A workflow
-    # or classifier edit can break the checks themselves, so it must exercise
-    # the full suite rather than only the fast governance/client/backend jobs.
-    native_required = ci_control or mobile or unknown_paths
+    # Fast feedback for ordinary React Native/Expo JS/TS work: run typecheck,
+    # unit/contract tests, screen previews and backend round-trip as applicable.
+    # Reserve expensive native toolchains for native configuration/dependency
+    # changes, unknown build inputs, CI changes, or an explicit acceptance marker.
+    native_config = any(
+        p.startswith((
+            "platform/apps/mobile/android/",
+            "platform/apps/mobile/ios/",
+        ))
+        or p in {
+            "platform/apps/mobile/app.json",
+            "platform/apps/mobile/app.config.js",
+            "platform/apps/mobile/app.config.ts",
+            "platform/apps/mobile/app.config.mjs",
+            "platform/apps/mobile/eas.json",
+            "platform/apps/mobile/metro.config.js",
+            "platform/apps/mobile/babel.config.js",
+            "platform/apps/mobile/package.json",
+            "platform/apps/mobile/package-lock.json",
+            "platform/apps/mobile/.ci-native-validation-trigger",
+        }
+        for p in normalized
+    )
+    native_required = ci_control or unknown_paths or native_config
+
     return {
         "governance": governance,
         "preview": preview,
@@ -98,7 +118,7 @@ def main() -> int:
         return 2
     with open(output_path, "a", encoding="utf-8") as output:
         for key, value in values.items():
-            output.write(f"{key}={str(value).lower()}\n")
+            output.write(f"{key}={str(value).lower()}\\n")
     print(f"Classified {len(paths)} changed paths: " + ", ".join(
         f"{key}={str(value).lower()}" for key, value in values.items()
     ))
