@@ -164,3 +164,29 @@ change was pushed:
 The GitHub Actions run for this commit is **NOT VERIFIED** from this environment: there is no
 authenticated Actions access here (`gh` is unauthenticated), so no run URL or run conclusion is
 claimed. The Project Lead should read the run for commit `53303ed`.
+
+## 9. VIS-01 Home and VIS-02 Discover section compositions (appjet)
+
+The Home and Discover screens were still single-card stubs after the earlier closeout work. They now
+render the section composition described in the connected product specification while keeping every
+state honest.
+
+| Change | Commit |
+| --- | --- |
+| `Section.tsx` section frame and `SearchField.tsx` single shared search control | `3adcebc2cca394995217a5121ea21101b97d70d9` |
+| `HomeScreen.tsx` VIS-01 composition (Search, Stories, AI Assistant gated, Shortcuts chip with the single `Open Marketplace` control, Featured Local Businesses, Feed "Your feed starts here", Handpicked Marketplace products) | `3adcebc2cca394995217a5121ea21101b97d70d9` |
+| `DiscoverScreen.tsx` VIS-02 composition (Search, Marketplace card with nested Seller Centre and the "Lives inside Marketplace" note, Trending topics "Nothing to discover yet", gated Reels and Live, Creators and people, Nearby businesses, Curated collections, gated Ask AI) | `3adcebc2cca394995217a5121ea21101b97d70d9` |
+| `test/home-discover-layout.test.tsx` asserting section order, one search control per screen, one `Open Marketplace` control per screen and no top-level Seller Centre action | `3adcebc2cca394995217a5121ea21101b97d70d9` |
+| Regenerated shell evidence screenshots and gallery | `1022065d3b1a88472bcbb8f3a2a2c6afa84ae883` |
+
+Executed checks for this change:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Mobile type check | `cd platform/apps/mobile && npx tsc -p tsconfig.json --noEmit` | PASS |
+| Mobile unit/render tests | `cd platform/apps/mobile && npx vitest run` | PASS — 83 passed, 1 skipped (includes 6 new layout tests) |
+| Shell evidence capture | `node platform/apps/mobile/scripts/capture-shell-evidence.mjs` | 9 screenshots regenerated, 8/8 flow checks passed |
+
+Gallery: [`evidence/p2-002-shell/GALLERY.md`](./evidence/p2-002-shell/GALLERY.md). The screenshots
+are browser renders of the component tree, not device screenshots; no Owner visual approval is
+implied.
