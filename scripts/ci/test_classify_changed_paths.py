@@ -14,13 +14,26 @@ class ClassifyChangedPathsTests(unittest.TestCase):
                     "android", "emulator", "ios", "roundtrip", "supply_chain"):
             self.assertFalse(result[key], key)
 
-    def test_mobile_change_runs_native_and_connected_checks(self):
+    def test_mobile_ui_change_uses_fast_feedback_without_native_builds(self):
         result = classify(["platform/apps/mobile/src/screens/HomeScreen.tsx"])
-        for key in ("preview", "platform", "mobile", "expo", "android",
-                    "emulator", "ios", "roundtrip"):
+        for key in ("preview", "platform", "mobile", "roundtrip"):
             self.assertTrue(result[key], key)
-        self.assertFalse(result["governance"])
-        self.assertFalse(result["backend"])
+        for key in ("expo", "android", "emulator", "ios", "governance", "backend"):
+            self.assertFalse(result[key], key)
+
+    def test_mobile_native_config_change_runs_full_native_validation(self):
+        for path in (
+            "platform/apps/mobile/app.config.ts",
+            "platform/apps/mobile/package-lock.json",
+            "platform/apps/mobile/android/app/build.gradle",
+            "platform/apps/mobile/ios/FYNX/Info.plist",
+            "platform/apps/mobile/.ci-native-validation-trigger",
+        ):
+            with self.subTest(path=path):
+                result = classify([path])
+                for key in ("preview", "platform", "mobile", "expo",
+                            "android", "emulator", "ios", "roundtrip"):
+                    self.assertTrue(result[key], key)
 
     def test_backend_change_runs_backend_and_roundtrip_only(self):
         result = classify(["platform/apps/backend/src/modules/identity/identity.service.ts"])
@@ -40,11 +53,12 @@ class ClassifyChangedPathsTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(classify([path])["supply_chain"])
 
-    def test_shared_package_runs_client_backend_and_native_validation(self):
+    def test_shared_package_runs_client_backend_and_connected_checks(self):
         result = classify(["platform/packages/design-tokens/src/index.ts"])
-        for key in ("platform", "preview", "expo", "android", "emulator",
-                    "ios", "roundtrip", "mobile", "backend"):
+        for key in ("platform", "preview", "roundtrip", "mobile", "backend"):
             self.assertTrue(result[key], key)
+        for key in ("expo", "android", "emulator", "ios"):
+            self.assertFalse(result[key], key)
 
     def test_ci_workflow_or_classifier_change_runs_full_suite(self):
         for path in (".github/workflows/fynx-foundation.yml",
