@@ -145,6 +145,14 @@ jobs:
           )
           PY
 
+      - name: Run Gradle repository retry wrapper regression tests
+        # Fast stdlib-only tests for scripts/ci/gradle_retry_build.sh: the wrapper
+        # retries only transient Maven repository failures (HTTP 429/5xx,
+        # socket timeouts) and never retries genuine build failures. Running
+        # them here gives immediate exact-head evidence instead of waiting for
+        # the Android jobs.
+        run: python3 -m pytest -q scripts/ci/test_gradle_retry_build.py
+
       - name: Fetch Phase 0 evidence branches for SHA verification
         if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
         run: |
