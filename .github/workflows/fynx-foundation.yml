@@ -333,7 +333,10 @@ jobs:
         # arm64-v8a covers the OPPO A5 (CPH2727) test target and armeabi-v7a keeps
         # the artifact usable on 32-bit hardware; skipping the x86 ABIs halves the
         # native compile without affecting real devices.
-        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
+        # Maven Central intermittently answers dependency downloads with HTTP 429;
+        # the wrapper retries only that transient class of failure (bounded, with
+        # backoff) and fails loudly and immediately on any real build error.
+        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease
 
       - name: Verify the APK is standalone and launches the app directly
         working-directory: platform/apps/mobile
@@ -458,7 +461,9 @@ jobs:
 
       - name: Compile an x86_64 release APK for the emulator
         working-directory: platform/apps/mobile/android
-        run: ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=x86_64 assembleRelease
+        # Same Maven Central HTTP 429 exposure as the standalone APK step; bounded
+        # retry on transient repository failures only.
+        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew --no-daemon --stacktrace -PreactNativeArchitectures=x86_64 assembleRelease
 
       - name: Create and boot an Android emulator
         run: |
