@@ -640,20 +640,13 @@ jobs:
           set -eo pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
           xcodebuild -list -workspace "$workspace" -json > "$RUNNER_TEMP/xcode-schemes.json"
-          scheme=$(python3 - <<'PY'
-import json, os
-ws = json.load(open(os.path.join(os.environ['RUNNER_TEMP'], 'xcode-schemes.json')))['workspace']
-name = ws.get('name', '')
-schemes = ws.get('schemes', [])
-# CocoaPods exposes one scheme per dependency (boost, Yoga, React-Core, ...), and
-# xcodebuild lists them alphabetically before the app, so schemes[0] is not the
-# application scheme. Use the scheme named after the workspace (the app), which
-# is the only scheme that produces an .app bundle.
-print(name if name in schemes else '')
-PY
-)
+          # CocoaPods exposes one scheme per dependency (boost, Yoga, React-Core, ...)
+          # and xcodebuild lists them alphabetically before the app scheme, so
+          # schemes[0] is not the app. Use the scheme named after the workspace (the
+          # app target), which is the only scheme that produces an .app bundle.
+          scheme=$(python3 -c "import json,sys; ws=json.load(open(sys.argv[1]))['workspace']; n=ws.get('name',''); print(n if n in ws.get('schemes',[]) else '')" "$RUNNER_TEMP/xcode-schemes.json")
           if [ -z "$scheme" ]; then
-            echo "::error::No app scheme named after workspace $(basename "$workspace" .xcworkspace); available schemes: $(tr '\n' ' ' < "$RUNNER_TEMP/xcode-schemes.json" | cut -c1-400)"
+            echo "::error::No app scheme named after workspace $(basename "$workspace" .xcworkspace); available schemes: $(tr -d '\n' < "$RUNNER_TEMP/xcode-schemes.json" | cut -c1-400)"
             exit 1
           fi
           echo "workspace=$workspace scheme=$scheme"
