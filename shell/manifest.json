@@ -1,0 +1,23 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "source": "platform/apps/mobile/src/App.tsx rendered through the actual Vite + react-native-web preview",
+  "screenshots": [
+    "home-390x844.png",
+    "discover-390x844.png"
+  ],
+  "assertions": [
+    "Home VIS-01 section order and compact section geometry with truthful empty feed",
+    "AI Assistant opens as a gated global overlay without changing tabs",
+    "Home Marketplace heading remains visible above the fixed tab bar",
+    "Discover VIS-02 section order",
+    "no fabricated engagement counts or prices",
+    "390px no horizontal overflow",
+    "Marketplace remains inside Discover",
+    "Seller Centre remains nested inside Marketplace",
+    "exactly five bottom destinations",
+    "no browser page errors"
+  ]
+}
