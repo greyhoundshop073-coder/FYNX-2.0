@@ -1,9 +1,8 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { Card } from '../components/Card';
 import { ScreenState } from '../components/ScreenState';
+import { SearchField } from '../components/SearchField';
+import { Section } from '../components/Section';
 import { Screen } from '../shell/Screen';
-import { useTheme } from '../theme/ThemeProvider';
 
 export interface DiscoverScreenProps {
   /** Marketplace is a prominent destination inside Discover. */
@@ -11,34 +10,16 @@ export interface DiscoverScreenProps {
 }
 
 /**
- * Marketplace is prominent inside Discover, and Seller Centre lives inside
- * Marketplace — the two structural decisions from Phase 1 that must not drift.
- * Seller Centre therefore has no entry point of its own here: it is reached
- * through `/discover/marketplace`, which keeps it inside its parent.
+ * Discover renders the approved VIS-02 composition. Marketplace is prominent
+ * and Seller Centre lives inside Marketplace — the two structural decisions
+ * from Phase 1 that must not drift — so Discover exposes no Seller Centre entry
+ * of its own. Every other discovery surface keeps its place in the order and
+ * states honestly that it has no canonical content yet.
  */
 export function DiscoverScreen({ onOpenMarketplace }: DiscoverScreenProps) {
-  const { colors } = useTheme();
-
   return (
     <Screen title="Discover" subtitle="Search, trends, people and Marketplace">
-      <TextInput
-        accessibilityLabel="Search FYNX"
-        placeholder="Search people, posts and products"
-        placeholderTextColor={colors.textSecondary}
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
-        editable={false}
-        style={[
-          styles.search,
-          { borderColor: colors.hairline, backgroundColor: colors.surface, color: colors.textPrimary },
-        ]}
-      />
-      <Text
-        maxFontSizeMultiplier={maxFontSizeMultiplier}
-        style={[styles.note, { color: colors.textSecondary }]}
-      >
-        Search activates when the discovery API is connected. It is disabled rather than returning
-        fabricated results.
-      </Text>
+      <SearchField />
 
       <Card
         title="Marketplace"
@@ -50,26 +31,53 @@ export function DiscoverScreen({ onOpenMarketplace }: DiscoverScreenProps) {
         badge="CORE"
       />
 
-      <ScreenState
-        kind="empty"
-        title="Nothing to discover yet"
-        description="Trends, creators and products appear once real content exists. No placeholder posts are shown."
-      />
+      <Section title="Trending topics">
+        <ScreenState
+          kind="empty"
+          title="Nothing to discover yet"
+          description="Trends, creators and products appear once real content exists. No placeholder posts are shown."
+        />
+      </Section>
+
+      <Section title="Reels and Live">
+        <ScreenState
+          kind="gated"
+          title="Video discovery is not connected yet"
+          description="Short video and Live need the media service before tiles can play. No static placeholder tiles are drawn."
+        />
+      </Section>
+
+      <Section title="Creators and people">
+        <ScreenState
+          kind="empty"
+          title="No creators to show yet"
+          description="Creator and people cards appear here when real public profiles exist."
+        />
+      </Section>
+
+      <Section title="Nearby businesses">
+        <ScreenState
+          kind="empty"
+          title="No nearby businesses yet"
+          description="Nearby shops appear once real businesses publish a location and public shopfront."
+        />
+      </Section>
+
+      <Section title="Curated collections">
+        <ScreenState
+          kind="empty"
+          title="No collections yet"
+          description="Curated products and collections appear when real listings exist. Prices shown later come from the canonical listing."
+        />
+      </Section>
+
+      <Section title="Ask AI">
+        <ScreenState
+          kind="gated"
+          title="AI Assistant is not connected yet"
+          description="Contextual AI help stays in the product direction. No suggestions are shown until the AI service is approved and connected."
+        />
+      </Section>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  search: {
-    minHeight: 48,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
-    paddingHorizontal: space.lg,
-    fontSize: typography.body.fontSize,
-  },
-  note: {
-    fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
-    marginTop: -space.sm,
-  },
-});
