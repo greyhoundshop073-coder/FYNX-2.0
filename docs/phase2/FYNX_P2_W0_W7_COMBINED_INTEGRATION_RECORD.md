@@ -259,3 +259,60 @@ A read-only inspection of the current legacy production deployment logs identifi
 - The old testing deployment's build completed, but its `/ready` health check repeatedly returned service unavailable and the deployment ended FAILED. No deploy-runtime log lines were returned for that failed deployment, so its root cause is not yet established.
 
 **Disposition:** this is an existing old-app operations incident, not evidence of a FYNX 2.0 code failure. Do not change database plan, increase paid limits, restart/redeploy, alter production variables or change application source as part of this migration without a separate owner-approved cost/recovery action. Keep the legacy production and FYNX 2.0 migration work separate. The testing service remains unsuitable as a deployment target until its failed readiness check and staged patch are understood.
+
+
+---
+
+## Project Lead reconciliation addendum — 2026-12-15 (supersedes stale PR/run snapshots above)
+
+**Current integrated branch state, verified against GitHub:**
+
+- PR #69, `FYNX P2 | W0–W7 combined integration delivery`, was merged into **`appjet`** at 15:43 UTC on 2026-12-15.
+- PR source head: `617a7d1d65c61cdbf8cef8df7c2e5dfdbf07b328`.
+- Merge commit: `a9706dfff4c6402ff4435e5ba7db93f05e4c4f2e`.
+- The current `appjet` HEAD is `1aa89b0339d308a01a627c2b513e938bf16c1159`, two commits ahead of that merge commit and not behind it.
+- Exact-current-HEAD workflow run **#874 / 49580910729** completed successfully on `1aa89b0339d308a01a627c2b513e938bf16c1159` at 16:32:56 UTC: **12/12 jobs passed**, including backend/mobile validation, Expo/native generation, 59-screen preview rendering, dependency/SBOM audit, live mobile-to-backend health round trip, iOS simulator build/launch, Android emulator install/launch and standalone Android preview APK compilation.
+- The earlier failed combined merge workflow and subsequent failed attempts are superseded for current automated CI status by run #874. Do not use the old PR #69 description or earlier status snapshots to describe the current `appjet` branch as unmerged or its latest workflow as failed.
+- The conflict markers found in the merge commit's workflow file were removed by the later `appjet` update; the current workflow file at `1aa89b0` contains no conflict markers. This confirms the correction, not P2 acceptance.
+
+**Repository governance remains a hard blocker:** GitHub currently reports `protected=false` and no required status checks for both `main` (HEAD `81a37afc60635510ba8a71be67967b3f0fe5be5b`) and `appjet` (HEAD `1aa89b0339d308a01a627c2b513e938bf16c1159`). Branch protection/rulesets, independent review requirements and active CODEOWNERS must be configured and verified by an authorized repository owner/admin. This addendum does not change branch settings.
+
+**P2 decision remains HOLD — not accepted.** The green 12/12 run verifies automated checks on the current exact `appjet` HEAD; it does not close external, operational or physical acceptance gates. The following remain open based on the current evidence set:
+
+1. P2-000: approve and verify the safe FYNX 2.0 Railway/Neon target and secret-safe database mapping; keep legacy services untouched.
+2. P2-001: configure and verify branch protection/review/security settings and obtain Owner/legal dispositions for the 15 review-required licence entries.
+3. P2-002: complete OPPO A5 CPH2727 physical acceptance, accessibility/dynamic-text checks and comparison against the original approved Home/Discover reference assets.
+4. P2-003/P2-006: perform approved isolated live database recovery/restore and migration rollback testing, sustained-load/restart testing, and record measured RPO/RTO and operational alert evidence. Synthetic CI restore is not a live Neon recovery exercise.
+5. P2-004/P2-008: close account verification/recovery and privileged step-up requirements; verify production secret, trusted proxy/TLS and privacy retention/export/deletion controls.
+6. P2-005: select one approved existing object-store provider and configure a real inspection/scanning path; complete real object-byte upload, inspection, download, deletion, retry and retention tests. Keep media fail-closed until then.
+7. P2-007: verify Firebase/FCM/APNs ownership and app/environment identity; complete token lifecycle, push delivery, quiet-hours enforcement and authorized deep-link acceptance. Push remains disabled until verified.
+
+**Phase gate:** W1's integrated source and automated CI are now verified on the current `appjet` head. W0 and W2–W7 retain the blockers above; W7 remains **HOLD**. DEC-048 conditionally authorizes P3 only after the Project Lead verifies and records all mandatory P2 exit gates on one exact integrated candidate. Therefore P3 remains **NOT ACTIVE**. No merge to `main`, provider activation, production deployment, paid provisioning, real customer-data use or financial operation is authorized by this reconciliation.
+
+**Safety:** this reconciliation was read-only apart from this documentation change on a separate review branch. No infrastructure, provider, secret, database, bucket, production deployment or financial capability was changed.
+
+
+## Fresh read-only infrastructure revalidation — 2026-12-15
+
+A fresh read-only check was performed after the GitHub reconciliation. It does not change the Owner-approved reuse-first direction in DEC-045 or the 2026-12-14 Owner reuse instruction.
+
+### Railway
+
+- The existing `FYNX-Isolated-Testing` project still contains only `fynx-backend-testing`, sourced from the legacy `greyhoundshop073-coder/FYNX` repository on `integration/fynx-single-apk-20261013`. Its latest deployment is FAILED/CRASHED; current status reports zero running replicas, one critical and one warning.
+- Its existing staged patch `0953add2-40b0-470f-9408-44e13228ab9e` remains uncommitted with seven changes: the service source/config change and six Neon S3/media-provider variable changes. Variable values were not read. Do not accept or deploy this patch as a shortcut.
+- `FYNX-Production` still contains `fynx-backend-production`, sourced from the legacy `greyhoundshop073-coder/FYNX`; its latest deployment is CRASHED with zero running replicas and one critical notification.
+- The duplicate `FYNX-Isolated-Testing` project remains empty. No Railway project currently deploys the FYNX 2.0 repository.
+
+### Neon
+
+- Existing project `patient-lab-43403708` was found. Its branch listing currently returns **all six branches as archived**, including default `production`, `fynx-testing`, `live-recovery-20261101` and `fynx-dev-backend-20261122`; the latter has the recovery branch as parent and production ancestry. The remaining two historical branches are archived as well.
+- The branch state-change timestamps are on 2026-12-15. This revalidation does not infer why the branches were archived.
+- The project reports a six-hour history-retention window and the snapshots listing returned no snapshots.
+- Read-only endpoint metadata still lists idle endpoints for five branches; this does not make an archived branch an approved or safe FYNX 2.0 target.
+- No branch was activated, restored, created, deleted or modified. No database was queried or changed.
+
+### Disposition
+
+**P2-000 remains BLOCKED.** There is currently no verified live non-production Neon branch suitable to attach to FYNX 2.0, and no FYNX 2.0 Railway service. The existing legacy testing patch is not accepted. The Owner/operations administrator must confirm the cause and intent of the Neon branch archival state, select an approved safe branch or explicitly authorize a new isolated branch within the existing Neon project after reviewing data inheritance and cost, and approve a FYNX 2.0 Railway service mapping. Keep both legacy services and their staged changes untouched.
+
+This was a read-only inventory. No Railway staged patch, deployment, service, variable, Neon branch, compute, database, bucket, object, credential or payment setting was changed.
