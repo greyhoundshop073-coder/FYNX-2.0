@@ -482,23 +482,45 @@ jobs:
           image="system-images;android-34;google_apis;x86_64"
 
           "$tools/sdkmanager" --install "platform-tools" "emulator" "$image" > /dev/null
+          # The runner image does not guarantee platform-tools or emulator on PATH
+          # for non-login step shells: a bare `adb` call fails with exit 127. Call
+          # adb by absolute path here and add both directories to GITHUB_PATH so
+          # the later install/launch step can keep using `adb`.
+          adb="$sdk/platform-tools/adb"
+          emulator="$sdk/emulator/emulator"
+          for tool in "$adb" "$emulator"; do
+            if [ ! -x "$tool" ]; then
+              echo "::error::Missing Android SDK tool after sdkmanager install: $tool"
+              ls -la "$sdk" 2>&1 || true
+              exit 1
+            fi
+          done
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk/emulator" >> "$GITHUB_PATH"
+
           echo no | "$tools/avdmanager" create avd -n fynx -k "$image" --device pixel_5 --force > /dev/null
 
-          "$sdk/emulator/emulator" -avd fynx -no-window -no-audio -no-boot-anim \
+          "$emulator" -avd fynx -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
+          if ! timeout 300 "$adb" wait-for-device; then
+            echo "::error::adb did not see the emulator within 5 minutes"
+            tail -50 "$RUNNER_TEMP/emulator.log" || true
+            exit 1
+          fi
 
           for attempt in $(seq 1 120); do
-            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            # `adb shell` returns non-zero while the device is still starting;
+            # without the trailing `|| true` set -e would abort on the first poll.
+            booted=$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
             if [ "$booted" = "1" ]; then
               echo "Emulator booted after $((attempt * 5))s"
-              adb shell input keyevent 82 > /dev/null 2>&1 || true
+              "$adb" shell input keyevent 82 > /dev/null 2>&1 || true
               exit 0
             fi
             sleep 5
           done
           echo "::error::The emulator did not finish booting"
-          tail -50 "$RUNNER_TEMP/emulator.log"
+          tail -50 "$RUNNER_TEMP/emulator.log" || true
           exit 1
 
       - name: Install and launch FYNX on the emulator
@@ -615,31 +637,47 @@ jobs:
       - name: Build the app for the iOS simulator
         working-directory: platform/apps/mobile/ios
         run: |
-          set -o pipefail
+          set -eo pipefail
           workspace=$(ls -d ./*.xcworkspace | head -1)
           scheme=$(xcodebuild -list -workspace "$workspace" -json \
             | python3 -c "import json,sys; print(json.load(sys.stdin)['workspace']['schemes'][0])")
           echo "workspace=$workspace scheme=$scheme"
+          derived="$PWD/build"
           if ! xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-              -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
+              -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build \
               > "$RUNNER_TEMP/xcodebuild.log" 2>&1; then
             tail -120 "$RUNNER_TEMP/xcodebuild.log"
             echo "::error::The iOS simulator build failed"
             exit 1
           fi
           tail -5 "$RUNNER_TEMP/xcodebuild.log"
+          # xcodebuild can exit 0 without producing an app (for example when the
+          # selected scheme/configuration builds nothing). Fail here with the log's
+          # key lines attached as an annotation instead of letting the launch step
+          # report a missing product with no build context.
+          if ! find "$derived" -name '*.app' -type d 2>/dev/null | grep -q .; then
+            {
+              head -6 "$RUNNER_TEMP/xcodebuild.log"
+              echo '...'
+              tail -18 "$RUNNER_TEMP/xcodebuild.log"
+            } | tr '\n' '|' | cut -c1-1400 > "$RUNNER_TEMP/xcodebuild-excerpt.txt"
+            echo "::error::xcodebuild exited 0 but produced no .app: $(cat "$RUNNER_TEMP/xcodebuild-excerpt.txt")"
+            echo "--- contents of $derived ---" >&2
+            find "$derived" -maxdepth 4 2>/dev/null | head -40 >&2 || true
+            exit 1
+          fi
           # Resolve the product from Xcode's own build settings instead of assuming a
           # derived-data layout, so the launch step cannot drift from what was built.
           # -derivedDataPath must match the build invocation above. Without it the
           # settings query reports the default DerivedData location, which can point
           # at a stale product from an earlier build instead of the one just made.
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
-            -sdk iphonesimulator -derivedDataPath build -showBuildSettings 2>/dev/null \
+            -sdk iphonesimulator -derivedDataPath "$derived" -showBuildSettings 2>/dev/null \
             | awk -F' = ' '/^ *TARGET_BUILD_DIR /{d=$2} /^ *FULL_PRODUCT_NAME /{n=$2} END{if (d != "" && n != "") print d"/"n}' \
             > "$RUNNER_TEMP/ios-app-path.txt"
           echo "resolved product: $(cat "$RUNNER_TEMP/ios-app-path.txt")"
-          find build -name '*.app' -type d 2>/dev/null | head -5
+          find "$derived" -name '*.app' -type d 2>/dev/null | head -5
 
       - name: Install and launch FYNX on the simulator
         working-directory: platform/apps/mobile/ios
@@ -649,7 +687,7 @@ jobs:
           bad() { echo "::error::FAIL $1"; echo "FAIL  $1" >&2; fail=1; }
           good() { echo "PASS  $1"; }
 
-          app=$(cat "$RUNNER_TEMP/ios-app-path.txt" 2>/dev/null)
+          app=$(cat "$RUNNER_TEMP/ios-app-path.txt" 2>/dev/null || true)
           echo "settings-resolved product: ${app:-<none>}"
           if [ -z "$app" ] || [ ! -d "$app" ]; then
             app=$(find build -name '*.app' -type d 2>/dev/null | head -1)
