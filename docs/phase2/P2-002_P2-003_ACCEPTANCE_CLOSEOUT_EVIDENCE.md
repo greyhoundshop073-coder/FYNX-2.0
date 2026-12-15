@@ -290,3 +290,18 @@ not merged.
 5. **Screenshots** — the emulator and simulator jobs upload screenshots as CI
    artifacts. They are only retrievable with repository access, and no screenshot is
    embedded in this document.
+
+
+---
+
+## Exact integrated-head verification addendum — 2026-12-15
+
+The earlier sections above are historical evidence for their recorded baseline and runs. The following newer exact-head evidence supersedes the statements that iOS launch had never completed successfully and that the Android emulator had not reported a completed verdict:
+
+- PR #69's W0–W7 candidate was merged into `appjet` at merge commit `a9706dfff4c6402ff4435e5ba7db93f05e4c4f2e`.
+- The current `appjet` HEAD is `1aa89b0339d308a01a627c2b513e938bf16c1159`.
+- Workflow run **#874 / 49580910729**, triggered for that exact HEAD, completed **12/12 jobs successfully**. The iOS simulator build/install/launch job, Android emulator install/launch job and standalone Android preview APK job all passed in this run.
+- This is automated simulator/emulator evidence. It does **not** substitute for the Project Owner's physical OPPO A5 CPH2727 acceptance, assistive-technology/dynamic-text testing, or visual comparison against the original approved reference assets.
+- P2-002 and P2-003 therefore remain **PARTIAL** pending their remaining acceptance criteria. In particular, P2-003 still requires an approved isolated live recovery/restore and migration rollback exercise plus representative sustained-load/restart evidence; the synthetic CI restore and bounded smoke benchmark do not establish live recovery or production SLOs.
+
+Do not report the earlier iOS/Android CI state as current. Do not mark either task DONE solely because run #874 is green.
