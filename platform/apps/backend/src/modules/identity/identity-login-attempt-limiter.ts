@@ -20,6 +20,10 @@ export class IdentityLoginAttemptLimiter {
     this.secret = envService.env.identityRateLimitSecret;
   }
 
+  retryAfterSeconds(): number {
+    return COOLDOWN_MINUTES * 60;
+  }
+
   identifierHash(email: string): string {
     return hashLoginIdentifier(email, this.secret);
   }
