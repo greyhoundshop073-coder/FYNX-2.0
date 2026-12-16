@@ -95,8 +95,8 @@ async function capture(page, name, label) {
     await page.getByRole('tab', { name: 'Messages' }).click();
     await page.getByText('No conversations yet').waitFor();
     await capture(page, 'messages-390x844.png', 'Messages');
-    await page.getByRole('tab', { name: 'Me' }).click();
-    await page.getByRole('tab', { name: 'Me' }).waitFor();
+    await page.getByRole('tab', { name: 'Me', exact: true }).click();
+    await page.getByRole('tab', { name: 'Me', exact: true }).waitFor();
     await capture(page, 'me-390x844.png', 'Me');
 
     // Create remains an overlay and returns to the previously active tab.
@@ -104,7 +104,7 @@ async function capture(page, name, label) {
     await page.getByText('Create Studio is not connected yet').waitFor();
     await capture(page, 'create-sheet-390x844.png', 'Create');
     await page.getByRole('button', { name: 'Close Create sheet' }).click();
-    assert.equal(await page.getByRole('tab', { name: 'Me' }).getAttribute('aria-selected'), 'true',
+    assert.equal(await page.getByRole('tab', { name: 'Me', exact: true }).getAttribute('aria-selected'), 'true',
       'Closing Create must restore the previously active tab');
 
     assert.deepEqual(errors, [], 'App shell must not emit browser errors');
