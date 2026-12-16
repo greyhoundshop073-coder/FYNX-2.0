@@ -130,7 +130,7 @@ export class NotificationDeviceTokensService {
          RETURNING id`,
         [userId],
       );
-      return { revokedCount: updated.rowCount };
+      return { revokedCount: updated.rowCount ?? 0 };
     });
   }
 }

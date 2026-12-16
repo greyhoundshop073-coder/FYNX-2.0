@@ -90,7 +90,7 @@ export class MediaLifecycleService {
          RETURNING a.id`,
         [bounded],
       );
-      return { expiredUploads: updated.rowCount };
+      return { expiredUploads: updated.rowCount ?? 0 };
     });
   }
 
@@ -170,7 +170,7 @@ export class MediaLifecycleService {
          RETURNING a.id`,
         [bounded, DEFAULT_RETENTION_DAYS],
       );
-      return { moved: updated.rowCount };
+      return { moved: updated.rowCount ?? 0 };
     });
   }
 
