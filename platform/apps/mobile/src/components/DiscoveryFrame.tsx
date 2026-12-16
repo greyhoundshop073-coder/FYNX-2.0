@@ -71,7 +71,7 @@ export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, 
         <View style={styles.brandGroup}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.brand, { color: colors.textPrimary }]}>FYNX 2.0</Text>
           <View style={[styles.locationPill, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.locationText, { color: colors.textSecondary }]}>Lagos, NG</Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.locationText, { color: colors.textSecondary }]}>Location</Text>
           </View>
         </View>
         <View style={styles.headerActions}>
