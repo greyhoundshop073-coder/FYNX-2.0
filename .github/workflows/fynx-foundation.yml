@@ -618,24 +618,16 @@ jobs:
                           additions.append(repository)
                   if additions:
                       block = block[:repo_end] + "\n" + "\n".join("        " + item for item in additions) + "\n" + block[repo_end:]
-              if "resolutionStrategy" not in block:
-                  block = block[:-1] + """
-              resolutionStrategy {
-                  eachPlugin {
-                      if (requested.id.id == "org.jetbrains.kotlin.jvm") {
-                          useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)
-                      }
-                  }
-              }
-          }"""
+              # Keep Gradle's normal plugin-marker resolution. Forcing the Kotlin
+              # plugin to a direct module version here caused the emulator-only
+              # build to request an unavailable Kotlin 2.2.0 BOM, while the
+              # standalone native build resolved the compatible plugin normally.
               source = source[:start] + block + source[end + 1:]
 
           if "foojay-resolver-convention" in source:
               raise SystemExit("Unexpected Foojay resolver declaration remains.")
-          if 'useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:" + requested.version)' not in source:
-              raise SystemExit("Kotlin plugin direct-module resolution rule was not installed.")
           path.write_text(source, encoding="utf-8")
-          print("Pinned JDK 17; Kotlin JVM plugin resolves directly from Maven Central.")
+          print("Pinned JDK 17; retained standard Kotlin Gradle plugin resolution.")
           PY
           java -version
 
