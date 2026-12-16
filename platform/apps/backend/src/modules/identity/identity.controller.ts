@@ -29,9 +29,9 @@ export class IdentityController {
 
   @Header('Cache-Control', 'no-store')
   @Get('sessions')
-  sessions(@Req() request: AuthenticatedRequest) {
+  async sessions(@Req() request: AuthenticatedRequest) {
     if (!request.identity || !request.identitySessionId) return { sessions: [] };
-    return { sessions: this.identity.listSessions(request.identity.id, request.identitySessionId) };
+    return { sessions: await this.identity.listSessions(request.identity.id, request.identitySessionId) };
   }
 
   @Header('Cache-Control', 'no-store')
