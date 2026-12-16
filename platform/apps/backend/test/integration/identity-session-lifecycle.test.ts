@@ -230,6 +230,15 @@ describe('identity session lifecycle acceptance', () => {
       expect(listed.body.data.sessions).toHaveLength(2);
       expect(listed.body.data.sessions.filter((session: { isCurrent: boolean }) => session.isCurrent)).toHaveLength(1);
       expect(listed.body.data.sessions.some((session: { id: string }) => session.id === foreignSessionId.rows[0]?.id)).toBe(false);
+      const currentSessionId = (listed.body.data.sessions as Array<{ id: string; isCurrent: boolean }>).find((session) => session.isCurrent)?.id;
+      expect(currentSessionId).toBeDefined();
+
+      // A user cannot remotely revoke the session currently authorizing this request.
+      await request(http)
+        .delete(`/api/v1/identity/sessions/${currentSessionId}`)
+        .set('Authorization', `Bearer ${currentToken}`)
+        .expect(200)
+        .expect((response) => expect(response.body.data.revoked).toBe(false));
 
       await request(http)
         .delete(`/api/v1/identity/sessions/${foreignSessionId.rows[0]?.id}`)

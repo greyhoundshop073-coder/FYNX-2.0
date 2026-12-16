@@ -159,3 +159,15 @@ P2-004 remains PARTIAL: email verification, password/account recovery, MFA/passk
 The combined candidate adds the PostgreSQL-backed registration attempt limiter from the P2-008 branch to the existing P2-004 identity service. It allows five normalized-email attempts in a 60-minute window before a 30-minute cooldown. Identifiers are HMAC-pseudonymized with the configured server-side rate-limit secret; raw email addresses and forwarded-IP headers are not stored in this limiter. Expired attempt records are pruned in bounded batches and have a 24-hour expiry.
 
 The limiter runs inside the identity-owned transaction and shares state across API instances. The integration test exercises two independent application instances against the same test database. This is keyed-account abuse defence, not proof of trusted proxy/client-IP throttling, device reputation, or bot mitigation. Production secret provisioning and trusted proxy semantics remain owner/operations gates.
+
+
+## Owner-scoped active-session management — 2026-12-16
+
+The integrated P2-004 identity service now exposes authenticated active-session management:
+- `GET /api/v1/identity/sessions` lists only the authenticated account's unrevoked, unexpired sessions and marks the current bearer session. The response contains only opaque session ID, creation time, expiry and current-session flag; it does not expose bearer tokens, IP addresses, user-agent strings or device fingerprints.
+- `DELETE /api/v1/identity/sessions/:sessionId` revokes another active session only when it belongs to the same account. The current authorizing session is explicitly excluded from remote revocation. A successful revocation writes an identity-owned audit event.
+- The signed-in Me screen exposes an Active sessions panel with the current session distinguished from other sessions and a revoke action for other sessions. Bearer credentials remain in the existing OS-protected token store and are never placed in component state or URLs.
+
+Regression coverage was added to the PostgreSQL integration suite for owner-only listing, foreign-account isolation, refusal to revoke the current session, successful remote revocation, invalid identifiers and continued validity of the authorizing session. Mobile API tests cover the response contract, authenticated header, DELETE method and local rejection of malformed session IDs.
+
+This closes the basic session-listing and remote-revocation UI/API slice only. It does not identify physical devices, verify secure storage on the Project Owner's OPPO A5, or replace MFA/passkeys, email verification, account recovery, privileged step-up sessions, production secret/proxy controls or an independent security review. P2-004 remains PARTIAL until those gates are accepted.
