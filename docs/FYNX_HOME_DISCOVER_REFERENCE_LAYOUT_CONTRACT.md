@@ -26,6 +26,16 @@ Both references use the same pearl-white / pale-silver mirror-glass shell and th
 
 **Sizing rule:** the source files are 864 × 1536 pixels and include a device frame. They are visual measurement references, not a device-density declaration. Implement with responsive constraints and measured design tokens in dp/points. Do not copy screenshot pixels as Android dp or iOS points. Use the component proportions, alignment, gaps and image aspect ratios below as the target. Validate the result at the reference OPPO A5 CPH2727 viewport and equivalent iOS viewport.
 
+## 2.1 Home and Discover have distinct jobs
+
+**Home is the user's social space:** it prioritizes updates from people and creators, ordinary text/photo/video posts, Stories, relationships and conversation. Its feed selector changes the social stream between For You and Following. Shoppable posts are allowed when a creator explicitly attaches a product, but Home is not a second Marketplace or a general discovery catalogue.
+
+**Discover is the exploration space:** it helps users find things beyond their existing social circle, including Marketplace categories, trends, new people/creators, trending Reels/Live, nearby businesses and curated product collections. Full category browsing, broad shop discovery and product collection browsing belong here.
+
+**Avoid duplicated modules:** do not repeat Marketplace category chips, featured-business carousels or general product recommendation shelves on Home. Home may show products naturally attached to social posts and a small contextual commerce preview only if a separately approved requirement calls for it; the canonical browsing destination remains Discover/Marketplace. A post may be seen through Home because of its social relationship and through Discover only when it is independently eligible for a discovery surface, but the two screens must not present identical duplicated section stacks.
+
+**Shared services are not duplicated destinations:** universal search, notifications, cart and the FYNX Assistant may be accessible from both screens, while retaining consistent routes and behavior.
+
 ## 3. VIS-01 — Home dashboard (22937.webp)
 
 ### Required top-to-bottom order
@@ -36,12 +46,10 @@ Both references use the same pearl-white / pale-silver mirror-glass shell and th
 4. **Feed selector — For You | Following:** a clearly visible, compact two-option segmented control directly below universal search and above Stories. `For You` is selected by default and represents the main personalised Home feed; `Following` switches the social post stream to posts from accounts the user follows. The selected option is visibly highlighted, keyboard/screen-reader accessible, and remains selected when opening a post and returning to Home. Switching updates the feed in place without adding a bottom-navigation tab or a separate screen. The shared Home shell and its non-feed modules remain available; the selector controls the social post stream, not Marketplace, AI, stories or business discovery modules. Show loading, empty and retry states for each feed mode. Do not imply a specific ranking formula for For You until separately approved.
 5. **Stories:** section label, horizontally scrolling circular story avatars, My Story add control first, then people/shops/brands. Names/captions sit immediately below each circle. The row is compact and horizontally clipped by scrolling, not wrapped into multiple rows.
 6. **FYNX AI Assistant card:** one full-width shallow card, assistant orb/avatar at left, title and short prompt in the middle, Ask AI action at right.
-7. **Horizontal discovery shortcut chips:** Marketplace first, then Fashion, Beauty, Tech & Gadgets, Food & Dining and additional categories. Chips are compact, equal-height rounded pills in a single horizontal row.
-8. **Featured Local Businesses:** heading and See All action on one line; horizontal image-led business cards below. Each card uses a wide landscape image with business name and concise descriptor overlaid near the bottom; rating/metadata is a small overlay near the top/right. Show a partial next card at the viewport edge to communicate horizontal scrolling.
-9. **Social feed — ordinary user posts:** the feed must also show normal non-commercial posts from people and creators, not only shop or product cards. Support text-only posts and photo/video posts. Each ordinary post card has the author avatar/name, verification where applicable, timestamp/audience and overflow menu; the post text/caption; optional attached media; and real Like, Comment and Share actions. Do not add product tags, prices, Quick Add or Shop Collection to an ordinary post unless the author has explicitly attached a product or collection. Ordinary posts and shoppable posts appear as distinct card types in the same scrolling social feed.
-10. **Shoppable social post card:** a separate post variant using the same social-post foundation. Header row contains creator avatar, name/handle, verification indicator, location/time and overflow menu. Large landscape media follows. Product tag/price/View affordance overlays the media only when a canonical product is attached. Caption and hashtags follow the image. Engagement row (like, comment, share) is at lower-left; a distinct Shop Collection action is at lower-right.
-11. **Marketplace · Handpicked for You:** heading followed by a two-column horizontal/scrollable compact product-card row. Each card has a square-ish product thumbnail at left, title and NGN price/short fulfilment or rating cue at right, and a compact Quick Add action. Do not enlarge these into oversized product tiles.
-12. **Fixed five-tab navigation:** Home active; Discover, centered Create, Messages, Me in the agreed order.
+7. **Social feed — ordinary user posts:** this is the primary Home content and should receive the strongest visual emphasis. Show normal non-commercial posts from people and creators, not only shop or product cards. Support text-only posts and photo/video posts. Each ordinary post card has the author avatar/name, verification where applicable, timestamp/audience and overflow menu; the post text/caption; optional attached media; and real Like, Comment and Share actions. Do not add product tags, prices, Quick Add or Shop Collection to an ordinary post unless the author has explicitly attached a product or collection.
+8. **Shoppable social post variant:** use the same social-post foundation and scrolling feed, but show product tag/price/View and Shop Collection only when the author has explicitly attached a canonical product or collection. Ordinary and shoppable posts coexist in the same social stream; commerce must not turn every post into an advert.
+9. **Compact FYNX AI Assistant entry:** retain a shallow, optional Assistant entry point, not a large discovery/content module. The Assistant remains accessible elsewhere in the app; this Home entry must not displace the social feed.
+10. **Fixed five-tab navigation:** Home active; Discover, centered Create, Messages, Me in the agreed order.
 
 ### Relative component proportions from the supplied screenshot
 
@@ -49,7 +57,7 @@ These are visual ratios to preserve, not hard-coded pixel dimensions:
 
 - Header and search are shallow, full-width regions with matching left/right alignment.
 - Story avatars are circular and substantially smaller than the featured business/post media; labels are directly beneath them.
-- AI card and category-chip row are each shallow horizontal bands.
+- The optional Assistant entry is a shallow horizontal band; do not add a Home category-chip row.
 - Featured business cards are wide landscape tiles (approximately 1.8:1 image area) with compact overlaid labels.
 - The social post occupies the dominant content width. Its media is a wide landscape crop (approximately 2.3:1 in this reference); the post header, caption and engagement actions remain inside the same card.
 - Handpicked product cards are compact horizontal information cards, arranged two across in the visible width; thumbnail and text/action areas share the card rather than stacking into tall cards.
@@ -74,7 +82,8 @@ These are visual ratios to preserve, not hard-coded pixel dimensions:
 3. **Universal Discover search:** placeholder explicitly covers Marketplace, creators and trends; microphone and filter remain grouped at right.
 4. **Marketplace section and category filters:** Marketplace heading, then a single horizontal chip row beginning All, Marketplace, Fashion, Beauty, Tech, Home & Art and further categories. Marketplace is prominent but is not a sixth navigation tab.
 5. **Trending Topics:** heading followed by a horizontal row of hashtag/topic pills, e.g. Lagos fashion, Aso-Eke, Afro Beauty and Lekki food topics. Content must be dynamic and localized, not hard-coded to the pictured trends.
-7. **Trending Reels & Live:** heading and See All action; two prominent portrait media cards side-by-side in the visible viewport. Each card carries a compact play/view-count badge near the top, creator identity near the lower area, and a shoppable product/price strip overlaid near the bottom. Preserve the tall portrait aspect ratio and image-led presentation.
+6. **People & Creators to Discover:** discovery suggestions for accounts the user does not already follow, with clear Follow actions and appropriate relevance/context. This is account discovery, not a duplicate Following feed.
+7. **Trending Reels & Live:** heading and See All action; two prominent portrait media cards side-by-side in the visible viewport. Each card carries a compact play/view-count badge near the top, creator identity near the lower area, and a shoppable product/price strip overlaid near the bottom only where a product is attached. Preserve the tall portrait aspect ratio and image-led presentation.
 8. **Nearby Businesses & Shops:** heading and See All action; horizontally scrolling image-led shop cards. Business/shop identity overlays the image near the bottom; rating/review metadata and Visit Shop action sit in a compact footer below the image. A partial next card is visible at the right edge.
 9. **Curated Collections & Picks:** heading followed by a two-column product/collection card grid. Image is prominent at the top; title, NGN price, seller handle, rating and save/cart actions are compactly grouped below. Keep the cards visually balanced and consistent.
 10. **Fixed five-tab navigation:** Discover active; Home, centered Create, Messages and Me remain in the agreed positions.
