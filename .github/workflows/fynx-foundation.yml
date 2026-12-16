@@ -612,7 +612,12 @@ jobs:
                   repo_end = block_end(block, repo_start)
                   repositories = block[repo_start:repo_end + 1]
                   additions = []
-                  for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
+                  for repository in (
+                  "gradlePluginPortal()",
+                  'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }',
+                  "mavenCentral()",
+                  "google()",
+              ):
                       if repository not in repositories:
                           additions.append(repository)
                   if additions:
