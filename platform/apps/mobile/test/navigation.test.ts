@@ -11,6 +11,7 @@ import {
   tabAncestorOf,
   type RouteId,
 } from '../src/navigation/paths';
+import { resolveHomeFeedMode } from '../src/navigation/home-feed';
 import {
   activeRoute,
   canGoBack,
@@ -227,5 +228,20 @@ describe('navigation model', () => {
     expect(state?.stacks.discover).toEqual(['marketplace', 'sellerCentre']);
     expect(navigateToDeepLink(initialNavState, 'fynx://unknown')).toBeNull();
     expect(hrefFor('marketplace')).toBe('/discover/marketplace');
+  });
+});
+
+
+describe('Home feed URL state', () => {
+  it('restores the Following filter from the canonical route parameter', () => {
+    expect(resolveHomeFeedMode('following')).toBe('following');
+    expect(resolveHomeFeedMode(['following'])).toBe('following');
+  });
+
+  it('defaults safely for missing, unknown or ambiguous feed parameters', () => {
+    expect(resolveHomeFeedMode(undefined)).toBe('for-you');
+    expect(resolveHomeFeedMode('')).toBe('for-you');
+    expect(resolveHomeFeedMode('unknown')).toBe('for-you');
+    expect(resolveHomeFeedMode(['following', 'for-you'])).toBe('for-you');
   });
 });
