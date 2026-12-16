@@ -6,11 +6,20 @@ import { IdentityService } from './identity.service';
 import { SessionAuthGuard } from './session-auth.guard';
 import { IdentityLoginAttemptLimiter } from './identity-login-attempt-limiter';
 import { IdentityRegistrationAttemptLimiter } from './identity-registration-attempt-limiter';
+import { IdentityActionRateLimiter } from './identity-action-rate-limiter';
+import { DisabledIdentityEmailDelivery, IDENTITY_EMAIL_DELIVERY } from './identity-email-delivery';
 
 @Module({
   imports: [PlatformModule],
   controllers: [IdentityController],
-  providers: [IdentityService, IdentityLoginAttemptLimiter, IdentityRegistrationAttemptLimiter, { provide: APP_GUARD, useClass: SessionAuthGuard }],
+  providers: [
+    IdentityService,
+    IdentityLoginAttemptLimiter,
+    IdentityRegistrationAttemptLimiter,
+    IdentityActionRateLimiter,
+    { provide: IDENTITY_EMAIL_DELIVERY, useClass: DisabledIdentityEmailDelivery },
+    { provide: APP_GUARD, useClass: SessionAuthGuard },
+  ],
   exports: [IdentityService],
 })
 export class IdentityModule {}

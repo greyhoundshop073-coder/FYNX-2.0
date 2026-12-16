@@ -340,6 +340,18 @@ export class IdentityService {
     return outcome.response.revoked;
   }
 
+  /**
+   * Revokes one owned session by id. Session ids become visible in listings, so
+   * ownership is re-checked here and foreign ids are indistinguishable from
+   * unknown ids (single NOT_FOUND contract).
+   */
+  async revokeSessionById(userId: string, sessionIdInput: unknown): Promise<{ sessionId: string; revoked: true }> {
+    const sessionId = requireUuid(sessionIdInput, 'Session id is invalid.');
+    const revoked = await this.revokeSession(userId, sessionId);
+    if (!revoked) throw new DomainError('NOT_FOUND', 'Session not found.');
+    return { sessionId, revoked: true as const };
+  }
+
   async revokeAllSessions(userId: string, keepCurrentSessionId?: string): Promise<number> {
     const outcome = await this.unitOfWork.run<{ revokedCount: number }>({ module: 'identity' }, async (tx) => {
       const updated = await tx.query<{ id: string }>(
@@ -812,7 +824,7 @@ export class IdentityService {
     passwordInput: unknown,
     codeInput: unknown,
   ): Promise<{ stepUpToken: string; expiresAt: string; purpose: StepUpPurpose; expiresInSeconds: number }> {
-    const purpose = purposeInput === undefined && false ? 'role_change' : purposeInput;
+    const purpose = purposeInput === undefined || purposeInput === null ? 'role_change' : purposeInput;
     if (!isStepUpPurpose(purpose)) {
       throw new DomainError('VALIDATION_FAILED', 'Step-up purpose is invalid.');
     }
