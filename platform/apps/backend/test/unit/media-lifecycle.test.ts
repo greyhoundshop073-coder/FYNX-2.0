@@ -8,7 +8,7 @@ type QueryHandler = (sql: string, values?: unknown[]) => QueryResult;
 function make(handler: QueryHandler, storage: MediaStorageProvider | null = null) {
   const query = jest.fn(async (sql: string, values?: unknown[]) => handler(sql, values));
   const database = { withTransaction: jest.fn(async (_m: string, fn: (tx: { query: typeof query }) => Promise<unknown>) => fn({ query })) };
-  const events: { topic: string; idempotencyKey: string; payload: Record<string, unknown> }[] = [];
+  const events: { topic: string; idempotencyKey: string; payload: Record<string, unknown>; headers?: Record<string, string> }[] = [];
   const run = jest.fn(async (_options: { module: string }, work: () => Promise<{ response: unknown; events?: typeof events }>) => {
     const result = await work();
     events.push(...(result.events ?? []));
@@ -150,6 +150,7 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
       topic: 'media.inspection.requested',
       idempotencyKey: `media-inspection:${ASSET_ID}:v1`,
       payload: { assetId: ASSET_ID },
+      headers: { 'fynx-module': 'media' },
     }]);
   });
 });
