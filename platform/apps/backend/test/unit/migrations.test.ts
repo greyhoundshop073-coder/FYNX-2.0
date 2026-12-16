@@ -1,0 +1,39 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const MIGRATIONS_DIR = path.resolve(__dirname, '../../migrations');
+
+describe('database migration files (P2-003 ordering/idempotency invariants)', () => {
+  const files = readdirSync(MIGRATIONS_DIR)
+    .filter((file) => file.endsWith('.sql'))
+    .sort();
+
+  it('uses unique, zero-padded numeric versions in ascending order with contiguous numbering', () => {
+    const versions = files.map((file) => file.split('_')[0]!);
+    expect(new Set(versions).size).toBe(files.length);
+    for (const version of versions) expect(version).toMatch(/^\d{4}$/);
+    expect(versions).toEqual([...versions].sort());
+    const numbers = versions.map(Number);
+    expect(numbers[0]).toBe(1);
+    for (let i = 1; i < numbers.length; i += 1) {
+      expect(numbers[i]).toBe(numbers[i - 1]! + 1);
+    }
+  });
+
+  it('does not contain destructive statements that would break forward-only history', () => {
+    for (const file of files) {
+      const sql = readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
+      expect(sql).not.toMatch(/\bDROP\s+TABLE\b/i);
+      expect(sql).not.toMatch(/\bDROP\s+DATABASE\b/i);
+      expect(sql).not.toMatch(/\bTRUNCATE\b/i);
+    }
+  });
+
+  it('adds the P2 lifecycle/device-token schema idempotently', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0012_media_lifecycle_and_device_tokens.sql'), 'utf8');
+    expect(sql).toContain('ADD COLUMN IF NOT EXISTS retention_expires_at');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS notification_device_tokens');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS identity_deletion_requests');
+    expect(sql).toContain('token_sha256 char(64) NOT NULL UNIQUE');
+  });
+});
