@@ -48,8 +48,7 @@ Both references use the same pearl-white / pale-silver mirror-glass shell and th
 6. **Compact FYNX AI Assistant entry:** a shallow, optional Assistant entry point, not a large discovery/content module. The Assistant remains accessible elsewhere in the app; this Home entry must not displace the social feed.
 7. **Social feed — ordinary user posts:** this is the primary Home content and should receive the strongest visual emphasis. Show normal non-commercial posts from people and creators, not only shop or product cards. Support text-only posts and photo/video posts. Each ordinary post card has the author avatar/name, verification where applicable, timestamp/audience and overflow menu; the post text/caption; optional attached media; and real Like, Comment and Share actions. Do not add product tags, prices, Quick Add or Shop Collection to an ordinary post unless the author has explicitly attached a product or collection.
 8. **Shoppable social post variant:** use the same social-post foundation and scrolling feed, but show product tag/price/View and Shop Collection only when the author has explicitly attached a canonical product or collection. Ordinary and shoppable posts coexist in the same social stream; commerce must not turn every post into an advert.
-9. **Compact FYNX AI Assistant entry:** retain a shallow, optional Assistant entry point, not a large discovery/content module. The Assistant remains accessible elsewhere in the app; this Home entry must not displace the social feed.
-10. **Fixed five-tab navigation:** Home active; Discover, centered Create, Messages, Me in the agreed order.
+9. **Fixed five-tab navigation:** Home active; Discover, centered Create, Messages, Me in the agreed order.
 
 ### Relative component proportions from the supplied screenshot
 
@@ -58,19 +57,14 @@ These are visual ratios to preserve, not hard-coded pixel dimensions:
 - Header and search are shallow, full-width regions with matching left/right alignment.
 - Story avatars are circular and compact, with labels directly beneath them.
 - The optional Assistant entry is a shallow horizontal band; do not add a Home category-chip row.
-- Featured business cards are wide landscape tiles (approximately 1.8:1 image area) with compact overlaid labels.
 - Ordinary and shoppable social posts occupy the dominant content area; use responsive media crops while keeping the author, text/caption and engagement actions together in each post card.
-- Handpicked product cards are compact horizontal information cards, arranged two across in the visible width; thumbnail and text/action areas share the card rather than stacking into tall cards.
 - Bottom navigation is a fixed, shallow five-item bar; Create is a centered raised circular control.
 
 ### Interaction/data integrity
 
 - Stories load real authorized story data and open the Story Viewer; My Story opens the approved Create Studio workflow.
-- AI card opens the FYNX Assistant; it must not display a non-functional decorative prompt.
-- Marketplace shortcut opens Marketplace Home; category chips open their mapped filtered destination.
-- Featured shop cards open the canonical public shopfront; See All opens the corresponding business discovery list.
+- The compact Assistant entry opens the FYNX Assistant; it must not display a non-functional decorative prompt.
 - Post creator, media, product tag, caption, engagement controls and Shop Collection all bind to the same canonical post/product/shop records. Like/comment/share must persist through backend-authoritative mutations with loading, failure and retry behavior.
-- Quick Add must mutate the real cart for the selected variant or request required options; never simulate a successful add.
 - Search, notification and cart icons must route to their real destinations. No decorative or dead controls.
 
 ## 4. VIS-02 — Discover (22938.webp)
