@@ -110,7 +110,11 @@ describe('identity session lifecycle acceptance', () => {
         targetId: userId,
         dedupeKey: `security-sign-in:${sessionId}`,
       });
-      expect(notificationEvent.rows[0]?.headers).toEqual({ 'fynx-module': 'identity' });
+      expect(notificationEvent.rows[0]?.headers).toEqual(expect.objectContaining({
+        'fynx-module': 'identity',
+        'x-fynx-request-id': expect.stringMatching(/^req_[0-9a-f-]{36}$/),
+        traceparent: expect.stringMatching(/^00-[0-9a-f]{32}-[0-9a-f]{16}-00$/),
+      }));
       expect(JSON.stringify(notificationEvent.rows[0]?.payload)).not.toContain(email);
       expect(JSON.stringify(notificationEvent.rows[0]?.payload)).not.toContain(secondToken);
       expect(JSON.stringify(notificationEvent.rows[0]?.payload)).not.toContain(password);
