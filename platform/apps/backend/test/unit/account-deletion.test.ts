@@ -1,10 +1,13 @@
 import { AccountDeletionService } from '../../src/modules/identity/account-deletion.service';
 
 type Row = Record<string, unknown>;
+interface Tx {
+  query(sql: string, values?: unknown[]): Promise<{ rows: Row[]; rowCount: number }>;
+}
 
 function makeService(queue: Row[][]) {
   const captured: { sql: string; values?: unknown[] }[] = [];
-  const tx = {
+  const tx: Tx = {
     async query(sql: string, values?: unknown[]) {
       captured.push({ sql, values });
       const rows = queue.shift() ?? [];
@@ -12,7 +15,7 @@ function makeService(queue: Row[][]) {
     },
   };
   const unitOfWork = {
-    async run(_ctx: unknown, fn: (tx: typeof tx) => Promise<{ response: unknown }>) {
+    async run(_ctx: unknown, fn: (tx: Tx) => Promise<{ response: unknown }>) {
       return fn(tx);
     },
   };
