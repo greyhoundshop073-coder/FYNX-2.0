@@ -30,6 +30,12 @@ export interface AppEnv {
    * MFA enrollment stays safely gated (SERVICE_UNAVAILABLE) until configured.
    */
   readonly identityMfaEncryptionKey: string | null;
+  /**
+   * Number of trusted reverse-proxy hops in front of the process. Zero (the
+   * default) means Express ignores X-Forwarded-* headers entirely. Never set an
+   * unbounded trust-proxy value.
+   */
+  readonly trustProxyHops: number;
   readonly enabledFeatureFlags: readonly FeatureFlag[];
 }
 
@@ -106,6 +112,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     { min: 5, max: 3600, fallback: 60 },
     issues,
   );
+  const trustProxyHops = readInteger(
+    'TRUST_PROXY_HOPS',
+    source.TRUST_PROXY_HOPS,
+    { min: 0, max: 5, fallback: 0 },
+    issues,
+  );
 
   // A keyed digest prevents the login-throttle table from storing raw email
   // addresses or reversible, dictionary-searchable plain SHA-256 hashes.
@@ -153,6 +165,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     identityRateLimitSecret,
     metricsToken: metricsToken || null,
     identityMfaEncryptionKey: mfaEncryptionKey || null,
+    trustProxyHops,
     enabledFeatureFlags: Object.freeze(enabledFeatureFlags),
   });
 }

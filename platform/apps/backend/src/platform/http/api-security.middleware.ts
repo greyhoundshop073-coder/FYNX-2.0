@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { currentRequestId } from './request-context';
 
 export interface ApiCorsOptions {
   origin: string[] | false;
@@ -72,7 +73,7 @@ export function createCorsOptions(
     origin: origins.length > 0 ? origins : false,
     credentials: false,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'X-Request-ID'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'X-Request-ID', 'X-Step-Up-Token'],
     maxAge: 600,
     optionsSuccessStatus: 204,
   };
@@ -97,5 +98,43 @@ export function apiSecurityHeadersMiddleware(
   response.setHeader('X-DNS-Prefetch-Control', 'off');
   response.setHeader('X-Download-Options', 'noopen');
   response.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  next();
+}
+
+/**
+ * Maximum accepted JSON/API request body. Media bytes never pass through the
+ * API (clients upload directly through signed grants), so ordinary requests
+ * have no legitimate reason to be larger than this. Cheap Content-Length
+ * rejection happens before body parsing; a compressed or chunked body that
+ * omits the header is still bounded by the Express JSON/urlencoded parser
+ * limits configured in createApp.
+ */
+export const MAX_REQUEST_BODY_BYTES = 256 * 1024;
+
+export function requestSizeLimitMiddleware(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): void {
+  const raw = request.headers['content-length'];
+  if (raw !== undefined) {
+    const declared = Number(Array.isArray(raw) ? raw[0] : raw);
+    if (!Number.isFinite(declared) || declared < 0) {
+      response.status(400).json({
+        error: { code: 'VALIDATION_FAILED', message: 'Content-Length header is invalid.', requestId: currentRequestId() },
+      });
+      return;
+    }
+    if (declared > MAX_REQUEST_BODY_BYTES) {
+      response.status(413).json({
+        error: {
+          code: 'PAYLOAD_TOO_LARGE',
+          message: `Request body must not exceed ${MAX_REQUEST_BODY_BYTES} bytes.`,
+          requestId: currentRequestId(),
+        },
+      });
+      return;
+    }
+  }
   next();
 }
