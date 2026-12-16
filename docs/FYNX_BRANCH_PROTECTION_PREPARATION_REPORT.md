@@ -2,7 +2,7 @@
 
 Date: 2026-12-16
 Repository: `greyhoundshop073-coder/FYNX-2.0`
-Status: GOVERNANCE UPDATE PREPARED ON DEVELOPMENT BRANCH; ruleset NOT activated; no merge, deploy or production change performed.
+Status: GOVERNANCE UPDATE RECORDED ON `appjet` VIA APPJET AUTO-SAVE (DEVIATION FROM DEDICATED-BRANCH WORKFLOW); ruleset NOT activated; no merge, deploy or production change performed.
 
 ## 1. Agreed workflow added to governance
 
@@ -38,20 +38,21 @@ Repository has one workflow: `.github/workflows/fynx-foundation.yml` (`FYNX foun
   - PR #75, head `project-lead/p2-integrated-closeout-ci-reconcile` at `7a4b591c60507ca486f6761c46aa62e4730f2197`: run `49801837854` (`pull_request`) completed **success** at 2026-12-16T12:56:52Z. URL: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49801837854
   - PR #77, head `project-lead/home-discover-layout-revision` at `26919ee4232f26eeeb40b6f6cb75544ca2882052`: run `49755003662` completed **success** at 2026-12-16T08:36:39Z. URL: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49755003662
   - PR #76, head `project-lead/home-feed-switch-spec-appjet` at `33427a8bdc8bfe03043d3728c6b94ab6d423f158`: latest observed run `49710098221` completed **failure** at 2026-12-16T03:27:07Z. This is an existing PR-specific CI failure, not a workflow-trigger problem; it must be diagnosed without weakening checks before PR #76 can rely on green CI.
+  - Push run `49815042565` on `appjet` at `c2108857d5254d89ad677f3685c44ef030509a0e`: completed **failure** at 2026-12-16T14:05:30Z. Job `Validate product and phase governance` failed in `scripts/phase1_validate.py`; traced to eight broken relative links in P2 evidence cross-links introduced before this task and missing fetch of `phase1/visual-preview-evidence` needed to resolve handover SHA `30870ae90321438db165f0b50f187f9d288c7d65`. Corrections are recorded in section 7; exact-head result for the follow-up commit remains to be verified on GitHub.
 - Concurrency groups per PR use `cancel-in-progress: true` for non-`workflow_dispatch` runs. Pushing repeatedly while the macOS/Android jobs are running can cancel an in-flight run; make a final push and wait for the exact-head result.
 - The workflow also still has a stale Phase 2 run-name label for some jobs/tasks; this is a documentation/run-name clarity issue, not a blocker to PR triggering.
 
 ## 4. Branch, PR and commit evidence
 
-- Existing `appjet` at time of inspection: `7bae5508a14d365c87c60d06962f8631eccd69f6` (workspace clean; not pushed to directly in this task).
-- Dedicated development branch created from `appjet`: `governance/branch-protection-workflow`.
-- Commits on `governance/branch-protection-workflow` (this report and the two governance edits): see the draft PR and branch history for exact final SHAs. Draft PR base: `appjet`.
+- `appjet` before this task: `7bae5508a14d365c87c60d06962f8631eccd69f6`.
+- Dedicated development branch created from `appjet`: `governance/branch-protection-workflow` at `7bae5508a14d365c87c60d06962f8631eccd69f6` (no new commits).
+- **Recorded deviation:** AppJet auto-save committed the governance update to the currently selected `appjet` branch as `c2108857d5254d89ad677f3685c44ef030509a0e` instead of `governance/branch-protection-workflow`, so no draft PR was created from that empty branch. Follow-up CI corrections are also committed by AppJet to the selected branch; see section 7.
 - Open PRs targeting `appjet` observed before work (all draft): #77 `project-lead/home-discover-layout-revision`; #76 `project-lead/home-feed-switch-spec-appjet`; #75 `project-lead/p2-integrated-closeout-ci-reconcile`; #74 `project-lead/p2-ci-fast-feedback-native-gate`; #73 `project-lead/p2-consolidated-closeout`; #71 `project-lead/p2-visual-preview-gallery` → `project-lead/p2-001-ci-isolated-jobs-and-wave-control`; #70 `project-lead/p2-001-ci-isolated-jobs-and-wave-control`; #11 `hardening/appjet-docs-security`. None were modified, merged or closed by this task.
 - Existing Phase 0 PRs targeting `main` and `poc/phase0-technical-validation` remain untouched.
 
 ## 5. AppJet and ChatGPT permission/workflow findings and blockers
 
-1. **AppJet auto-save vs. protected branches (operating blocker until branch selection changes):** The workspace currently has `appjet` selected as the AppJet branch. Any ordinary workspace edit or `sync_repository` on that selection would attempt a direct commit to `appjet`, which is disallowed once the ruleset is active. For protected-branch work, AppJet must select `governance/...` (or another dedicated branch) before editing. This task was authored directly on `governance/branch-protection-workflow` through repository branch-aware tools, leaving the local `appjet` checkout clean and not pushing to `appjet`.
+1. **AppJet auto-save vs. protected branches (operating blocker until branch selection changes):** The workspace currently has `appjet` selected as the AppJet branch. Any ordinary workspace edit or `sync_repository` on that selection commits/pushes to `appjet`, which is disallowed once the ruleset is active. For protected-branch work, the Project Lead or user must select a dedicated development branch in AppJet's branch selector before editing; branch-aware file arguments alone did not prevent auto-save to `appjet` in this attempt. The governance edits landed on `appjet` as `c210885`; this is a deviation, not compliance with the requested draft-PR flow.
 2. **ChatGPT independent branch/PR ability — not verifiable from this workspace:** The repository is public and the workflow permits PRs from branches, but this environment has no authenticated `gh` session and GitHub API responses for Actions permission settings returned `401 Requires authentication`. Therefore ChatGPT's actual repository write permission, SSO authorization, and ability to create branches/push/open draft PRs must be confirmed by ChatGPT/Project Owner from its own GitHub connection. If ChatGPT lacks repository write access or PR permission, grant access/authenticate; no repository code change can fix that.
 3. **Ruleset required checks/reviewer gap:** With enforcement disabled and zero required approvals/checks, enabling the ruleset prevents direct pushes and requires a PR but does not enforce green CI or reviews. Before activation, Project Owner should decide whether to add required status checks and/or required reviewers and confirm exact check names from a successful PR run. No ruleset edit was made.
 4. **PR #76 failing CI:** Existing PR #76 has a failing workflow run (`49710098221`). This is a real PR-specific failure to fix before relying on it for integration. No PR was modified here.
@@ -61,6 +62,13 @@ Repository has one workflow: `.github/workflows/fynx-foundation.yml` (`FYNX foun
 ## 6. Not performed (explicit)
 
 - Ruleset not activated or modified.
-- No direct push to `appjet` or `main`; no merge to `main`; no PR merge/close.
+- No intentional direct git push to `appjet` or `main` was performed by this agent; however AppJet auto-save committed `c210885` (and follow-up CI corrections) directly to `appjet` because `appjet` was the selected workspace branch. No merge to `main`; no PR merge/close.
 - No deployment, production change, paid provisioning or Phase 3 work.
 - No claim that ChatGPT permission has been verified; it remains an external authentication/permission check.
+
+## 7. CI follow-up corrections (2026-12-16)
+
+- Fixed eight broken relative links introduced in the earlier P2 evidence cross-links (`docs/` root documents now link to `phase2/...`; `docs/phase2` documents link directly to the evidence filename).
+- Added `phase1/visual-preview-evidence` to the workflow's `git fetch --no-tags origin` list in `.github/workflows/fynx-foundation.yml` so the handover SHA citation can resolve during PR/push validation.
+- Excluded installed `node_modules` Markdown files from the validator's local scan so dependency READMEs do not create false conflict-marker/link failures; CI runs without installed dependencies.
+- Exact-head GitHub Actions result for the follow-up commit remains pending and must be checked before reporting CI green.
