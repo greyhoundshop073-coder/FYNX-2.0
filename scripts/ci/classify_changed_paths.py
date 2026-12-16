@@ -75,7 +75,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
     # changes, unknown build inputs, and CI implementation changes. A workflow
     # or classifier edit can break the checks themselves, so it must exercise
     # the full suite rather than only the fast governance/client/backend jobs.
-    native_required = ci_control or mobile or unknown_paths
+    native_required = full_validation or native_config
     return {
         "governance": governance,
         "preview": preview,
