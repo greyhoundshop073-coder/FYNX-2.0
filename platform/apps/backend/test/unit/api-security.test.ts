@@ -3,7 +3,9 @@ import type { Request, Response } from 'express';
 import {
   apiSecurityHeadersMiddleware,
   createCorsOptions,
+  MAX_REQUEST_BODY_BYTES,
   parseCorsAllowedOrigins,
+  requestSizeLimitMiddleware,
 } from '../../src/platform/http/api-security.middleware';
 
 describe('API CORS policy', () => {
@@ -15,7 +17,7 @@ describe('API CORS policy', () => {
       origin: ['https://app.fynxdi.com', 'https://admin.fynxdi.com'],
       credentials: false,
       methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'X-Request-ID'],
+      allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'X-Request-ID', 'X-Step-Up-Token'],
       maxAge: 600,
       optionsSuccessStatus: 204,
     });
@@ -72,6 +74,60 @@ describe('API security headers', () => {
       'X-Download-Options': 'noopen',
       'X-Permitted-Cross-Domain-Policies': 'none',
     });
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('API request-size limit (P2-008)', () => {
+  function responseSpy() {
+    const json = jest.fn();
+    const status = jest.fn().mockReturnValue({ json });
+    return { response: { status } as unknown as Response, status, json };
+  }
+
+  it('lets requests within the limit through', () => {
+    const next = jest.fn();
+    const { response, status } = responseSpy();
+    requestSizeLimitMiddleware(
+      { headers: { 'content-length': String(MAX_REQUEST_BODY_BYTES) } } as unknown as Request,
+      response,
+      next,
+    );
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(status).not.toHaveBeenCalled();
+  });
+
+  it('rejects an oversized declared body with 413 before parsing', () => {
+    const next = jest.fn();
+    const { response, status, json } = responseSpy();
+    requestSizeLimitMiddleware(
+      { headers: { 'content-length': String(MAX_REQUEST_BODY_BYTES + 1) } } as unknown as Request,
+      response,
+      next,
+    );
+    expect(next).not.toHaveBeenCalled();
+    expect(status).toHaveBeenCalledWith(413);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({
+      error: expect.objectContaining({ code: 'PAYLOAD_TOO_LARGE' }),
+    }));
+  });
+
+  it('rejects an invalid Content-Length value with 400', () => {
+    const next = jest.fn();
+    const { response, status } = responseSpy();
+    requestSizeLimitMiddleware(
+      { headers: { 'content-length': 'not-a-number' } } as unknown as Request,
+      response,
+      next,
+    );
+    expect(next).not.toHaveBeenCalled();
+    expect(status).toHaveBeenCalledWith(400);
+  });
+
+  it('treats a missing Content-Length as unknown and defers to the parser limit', () => {
+    const next = jest.fn();
+    const { response } = responseSpy();
+    requestSizeLimitMiddleware({ headers: {} } as unknown as Request, response, next);
     expect(next).toHaveBeenCalledTimes(1);
   });
 });

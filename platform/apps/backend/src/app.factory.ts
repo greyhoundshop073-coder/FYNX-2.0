@@ -1,8 +1,8 @@
 import { VersioningType, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { NextFunction, Request, Response } from 'express';
-import { DomainError } from './platform/errors/domain-error';
+import { json as expressJson, urlencoded as expressUrlencoded, type NextFunction, type Request, type Response } from 'express';
+import { currentRequestId } from './platform/http/request-context';
 import { AppModule } from './app.module';
 import { EnvService } from './platform/env';
 import {
@@ -28,6 +28,7 @@ export async function createApp(): Promise<INestApplication> {
     app.set('trust proxy', env.trustProxyHops);
   }
 
+  app.use(requestContextMiddleware);
   // Body parsers enforce the same JSON size ceiling as the header guard, so a
   // chunked or compressed request cannot bypass it.
   app.use(requestSizeLimitMiddleware);
@@ -45,8 +46,7 @@ export async function createApp(): Promise<INestApplication> {
     }
     if (status === 400) {
       response.status(400).json({
-        error: new DomainError('VALIDATION_FAILED', 'Request body is not valid JSON.').code === 'VALIDATION_FAILED' ? 'Request body is not valid JSON.' : 'Invalid request body.',
-        requestId: currentRequestId(),
+        error: { code: 'VALIDATION_FAILED', message: 'Request body is not valid JSON.', requestId: currentRequestId() },
       });
       return;
     }
@@ -65,7 +65,6 @@ export async function createApp(): Promise<INestApplication> {
   app.use(apiSecurityHeadersMiddleware);
   app.enableCors(createCorsOptions());
 
-  app.use(requestContextMiddleware);
   app.use(requestTelemetryMiddleware(undefined, app.get(HttpMetricsService)));
   app.useGlobalInterceptors(new ResponseEnvelopeInterceptor());
   app.useGlobalFilters(new ErrorEnvelopeFilter());
