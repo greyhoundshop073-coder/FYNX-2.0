@@ -178,3 +178,11 @@ This closes the basic session-listing and remote-revocation UI/API slice only. I
 The owner-scoped active-session implementation is present on PR #75 source HEAD `b2bc7b9b5394c8723e0dd2ab5ad5e9130fb9fcb0`. Workflow [run #906](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49701211759) completed all 14 required jobs successfully on that exact source HEAD. The run passed repository secret-history scanning, dependency/SBOM audit, governance, P2-002/P2-003 foundation checks, mobile/backend health round trip, 59-screen and Home/Discover previews, Expo native generation, standalone Android APK compilation, Android emulator install/launch, iOS simulator build/launch, visual evidence publication and required-result summary.
 
 This verifies the current automated identity regression suite as part of the integrated candidate; it does not close the remaining identity gates listed above. PR #75 remains a draft review candidate and has not been merged into `appjet` or `main`.
+
+## Latest integrated-candidate exact-head verification — 2026-12-16
+
+PR #75 source HEAD `311fa2ad2c3b04ca362df8a48f8fb1c038a4e407` passed [workflow run #49759592622](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49759592622), with all **14/14 mandatory jobs passing**. This run includes the backend PostgreSQL identity regression suite and mobile API/session contract tests as part of the full P2 candidate workflow, plus Android emulator and iOS simulator validation. The source commit is documentation-only after the previously validated session-management implementation; this run confirms the latest candidate still passes the integrated suite.
+
+Artifacts for the exact workflow were present and unexpired at inspection, including Android preview APK/manifest/emulator launch evidence, iOS simulator app/launch evidence, Home/Discover shell preview and supply-chain SBOMs.
+
+This is candidate CI evidence only. It does not close email verification, account/password recovery, MFA/passkeys, trusted privileged roles and step-up sessions, physical device identity/trust metadata, physical secure-storage verification, production secret/proxy controls or independent identity security review. P2-004 remains PARTIAL; PR #75 remains draft and unmerged.
