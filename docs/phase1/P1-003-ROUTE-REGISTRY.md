@@ -175,6 +175,8 @@ reporting, listing creation, payment — opens this route with a different `poli
 `HOME-008` is a **filter state of `HOME-001`**, not a separate route with its own back entry. It is listed here
 because the URL must be shareable/restorable; internally it is `HOME-001` with `?feed=following`.
 
+**DEC-050 visible feed switching:** Home exposes a compact For You / Following selector directly below its header and above Stories. For You is the default; Following shows posts from followed accounts and must not fall back to recommended posts when empty. The selector filters only the social post stream; Stories, Assistant and the fixed five-tab shell remain. Home does not duplicate broad Marketplace category chips, generic business carousels or product shelves; Discover owns new creator/people exploration, trends, Reels/Live, shops, Marketplace categories and curated products. This is a feed filter, not a sixth tab or separate screen.
+
 ### 4.3 Discover tab (including Marketplace)
 
 | Route ID | Path | Screen | Parent | Auth | Role | Feature |

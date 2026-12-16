@@ -35,7 +35,6 @@ function RouteContent({ route, onNavigate, onBack }: RouteContentProps) {
     case 'home':
       return (
         <HomeScreen
-          onOpenMarketplace={() => onNavigate('marketplace')}
           onOpenNotifications={() => onNavigate('notifications')}
           onOpenCreate={() => onNavigate('create')}
           onOpenDiscover={() => onNavigate('discover')}

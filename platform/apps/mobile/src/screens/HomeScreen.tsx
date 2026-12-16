@@ -2,23 +2,57 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { AssistantOverlay } from '../components/AssistantOverlay';
-import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
+import { DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 
+type FeedMode = 'for-you' | 'following';
+
 export interface HomeScreenProps {
-  readonly onOpenMarketplace: () => void;
   readonly onOpenNotifications: () => void;
   readonly onOpenCreate: () => void;
   readonly onOpenDiscover: () => void;
 }
 
-/** Home follows VIS-01 order and uses truthful empty states until real records are available. */
-export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreate, onOpenDiscover }: HomeScreenProps) {
+/** Home is the social space: feed switching, Stories, Assistant and ordinary/shoppable posts. */
+export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover }: HomeScreenProps) {
   const { colors } = useTheme();
   const [assistantVisible, setAssistantVisible] = useState(false);
+  const [feedMode, setFeedMode] = useState<FeedMode>('for-you');
+
+  const emptyFeedTitle = feedMode === 'following'
+    ? 'No posts from people you follow yet'
+    : 'No posts in your For You feed yet';
+  const emptyFeedDescription = feedMode === 'following'
+    ? 'Follow people and creators to see their updates here.'
+    : 'Posts from people and creators will appear here as the social community grows.';
 
   return (
-    <DiscoveryFrame title="Home" searchPlaceholder="Search products, creators, stores..." onOpenNotifications={onOpenNotifications}>
+    <DiscoveryFrame title="Home" searchPlaceholder="Search products, creators, stores..." onOpenNotifications={onOpenNotifications} compactSearch>
+      <View
+        accessibilityRole="tablist"
+        accessibilityLabel="Choose your Home feed"
+        style={[styles.feedSelector, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="For You feed"
+          accessibilityState={{ selected: feedMode === 'for-you' }}
+          onPress={() => setFeedMode('for-you')}
+          style={[styles.feedOption, feedMode === 'for-you' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}
+        >
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'for-you' && styles.feedOptionTextSelected]}>For You</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Following feed"
+          accessibilityState={{ selected: feedMode === 'following' }}
+          onPress={() => setFeedMode('following')}
+          style={[styles.feedOption, feedMode === 'following' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}
+        >
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'following' && styles.feedOptionTextSelected]}>Following</Text>
+        </Pressable>
+      </View>
+
       <View style={styles.section}>
         <SectionHeading title="Stories" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyRow}>
@@ -53,40 +87,19 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
       </View>
 
       <View style={styles.section}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-          <CategoryChip label="Marketplace" selected onPress={onOpenMarketplace} />
-          <CategoryChip label="Fashion" />
-          <CategoryChip label="Beauty" />
-          <CategoryChip label="Tech & Gadgets" />
-          <CategoryChip label="Food & Dining" />
-          <CategoryChip label="Live Shows" />
-        </ScrollView>
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeading title="Featured Local Businesses" actionLabel="See All" onAction={onOpenDiscover} />
-        <EmptyCollectionState compact title="Local businesses will appear here"
-          description="Verified shop profiles and their images will be shown when real business records are available." />
-      </View>
-
-      <View style={styles.section}>
-        <View
-          accessible
-          accessibilityLabel="Public feed: no public posts yet"
-          style={[styles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
-        >
-          <View style={[styles.feedMedia, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedMediaText, { color: colors.textSecondary }]}>
-              No public posts yet
-            </Text>
-          </View>
+        <View style={[styles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedEmptyTitle, { color: colors.textPrimary }]}>
+            {emptyFeedTitle}
+          </Text>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedEmptyDescription, { color: colors.textSecondary }]}>
+            {emptyFeedDescription}
+          </Text>
+          {feedMode === 'following' ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Discover people to follow" onPress={onOpenDiscover} style={styles.discoverAction}>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.discoverActionText, { color: colors.accent }]}>Discover people to follow</Text>
+            </Pressable>
+          ) : null}
         </View>
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeading title="Marketplace · Handpicked for You" />
-        <EmptyCollectionState compact title="Curated picks are not available yet"
-          description="Real product cards, prices and Quick Add actions appear when verified listings and the cart service are connected." />
       </View>
       <AssistantOverlay visible={assistantVisible} onClose={() => setAssistantVisible(false)} />
     </DiscoveryFrame>
@@ -95,6 +108,10 @@ export function HomeScreen({ onOpenMarketplace, onOpenNotifications, onOpenCreat
 
 const styles = StyleSheet.create({
   section: { gap: space.sm },
+  feedSelector: { minHeight: 48, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: space.xxs, flexDirection: 'row', gap: space.xxs },
+  feedOption: { flex: 1, minHeight: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
+  feedOptionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
+  feedOptionTextSelected: { fontWeight: '700' },
   storyRow: { alignItems: 'center', gap: space.md, paddingRight: space.sm },
   storyItem: { width: 60, alignItems: 'center', gap: space.xxs },
   storyRing: { width: 48, height: 48, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
@@ -110,8 +127,9 @@ const styles = StyleSheet.create({
   aiDescription: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
   aiAction: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: space.md, justifyContent: 'center', alignItems: 'center' },
   aiActionText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
-  chipRow: { alignItems: 'center', gap: space.xs, paddingRight: space.sm },
-  feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.sm, gap: space.sm },
-  feedMedia: { width: '100%', aspectRatio: 2.35, minHeight: 120, maxHeight: 156, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', padding: space.md },
-  feedMediaText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
+  feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm },
+  feedEmptyTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
+  feedEmptyDescription: { fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight },
+  discoverAction: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  discoverActionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
 });

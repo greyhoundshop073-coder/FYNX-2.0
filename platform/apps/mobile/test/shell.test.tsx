@@ -112,14 +112,18 @@ describe('native safe-area layout', () => {
 });
 
 describe('screen content', () => {
-  it('renders Home in the approved story, AI, business, social and compact Marketplace order', () => {
+  it('renders Home as the approved social-first feed without duplicated discovery modules', () => {
     const html = renderTab('home');
+    expect(html).toContain('For You');
+    expect(html).toContain('Following');
     expect(html).toContain('Stories');
     expect(html).toContain('FYNX AI Assistant');
-    expect(html).toContain('Featured Local Businesses');
-    expect(html).toContain('No public posts yet');
-    expect(html).toContain('Marketplace · Handpicked for You');
+    expect(html).toContain('No posts in your For You feed yet');
+    expect(html).toContain('aria-label="Search is not available yet"');
     expect(html).toContain('aria-label="Notifications"');
+    expect(html).not.toContain('Featured Local Businesses');
+    expect(html).not.toContain('Marketplace · Handpicked for You');
+    expect(html).not.toContain('Fashion');
   });
 
   it('keeps Marketplace prominent and actionable inside Discover', () => {

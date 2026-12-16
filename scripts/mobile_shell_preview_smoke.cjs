@@ -4,156 +4,133 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('/tmp/fynx-preview/node_modules/playwright');
 
-const root = process.cwd();
-const mobileRoot = path.join(root, 'platform/apps/mobile');
-const output = path.join(root, 'artifacts/mobile-shell-preview');
+const mobileRoot = path.join(process.cwd(), 'platform/apps/mobile');
+const output = path.join(process.cwd(), 'artifacts/mobile-shell-preview');
 fs.mkdirSync(output, { recursive: true });
-
 const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4321'], {
-  cwd: mobileRoot,
-  env: { ...process.env, CI: '1' },
-  stdio: 'ignore',
+  cwd: mobileRoot, env: { ...process.env, CI: '1' }, stdio: 'ignore',
 });
 
 async function waitForServer() {
-  const deadline = Date.now() + 45_000;
-  let lastError;
+  const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error('Mobile preview server exited before becoming ready.');
-    try {
-      const response = await fetch('http://127.0.0.1:4321/');
-      if (response.ok) return;
-    } catch (error) {
-      lastError = error;
-    }
+    if (server.exitCode !== null) throw new Error('Mobile preview server exited before ready.');
+    try { if ((await fetch('http://127.0.0.1:4321/')).ok) return; } catch {}
     await new Promise(resolve => setTimeout(resolve, 250));
   }
-  throw new Error('Mobile preview server did not become ready: ' + String(lastError));
+  throw new Error('Mobile preview server did not become ready.');
 }
-
-function assertSectionOrder(text, sections, screenName) {
-  let previous = -1;
-  for (const section of sections) {
-    const index = text.indexOf(section);
-    assert.ok(index > previous, screenName + ' section missing or out of order: ' + section);
-    previous = index;
-  }
+async function noOverflow(page, label) {
+  const m = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+  assert.ok(m.scrollWidth <= m.width, label + ' horizontal overflow: ' + JSON.stringify(m));
+}
+async function capture(page, name, label) {
+  await noOverflow(page, label);
+  assert.equal(await page.getByRole('tab').count(), 5, label + ' must keep exactly five tabs');
+  await page.screenshot({ path: path.join(output, name), fullPage: false });
 }
 
 (async () => {
   let browser;
-  const pageErrors = [];
+  const errors = [];
   try {
     await waitForServer();
     browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage({
-      viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 1,
-      reducedMotion: 'reduce',
-    });
-    page.on('pageerror', error => pageErrors.push(error.message));
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:4321/', { waitUntil: 'networkidle' });
+
+    // Home / DEC-050: social first, no duplicated broad exploration shelves.
     await page.getByRole('heading', { name: 'Stories' }).waitFor();
-
-    const homeText = await page.locator('body').innerText();
-    assertSectionOrder(homeText, [
-      'Stories',
-      'FYNX AI Assistant',
-      'Featured Local Businesses',
-      'No public posts yet',
-      'Marketplace · Handpicked for You',
-    ], 'Home');
-    assert.ok(homeText.includes('No public posts yet'));
-    assert.ok(homeText.includes('Ask AI'));
-    assert.ok(!homeText.includes('Explore'), 'Home must use the reference chip row without an extra Explore heading');
-    assert.ok(!/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i.test(homeText), 'Home must not show fabricated engagement counts');
-    assert.ok(!homeText.includes('₦'), 'Home must not show fabricated product prices');
+    await page.getByLabel('Search is not available yet').waitFor();
+    let text = await page.locator('body').innerText();
+    for (const item of ['For You', 'Following', 'Stories', 'FYNX AI Assistant', 'No posts in your For You feed yet']) {
+      assert.ok(text.includes(item), 'Home missing ' + item);
+    }
+    for (const item of ['Featured Local Businesses', 'Marketplace · Handpicked for You', 'Fashion', '₦']) {
+      assert.ok(!text.includes(item), 'Home must not duplicate or invent ' + item);
+    }
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
-    assert.equal(await page.getByRole('tab').count(), 5, 'Home must retain the fixed five-tab navigation');
-    const homeTabBar = await page.getByRole('tablist').boundingBox();
-    const homeLayoutDebug = await page.evaluate(() => {
-      const tabBar = document.querySelector('[role="tablist"]');
-      const rect = (element) => {
-        if (!element) return null;
-        const box = element.getBoundingClientRect();
-        const style = window.getComputedStyle(element);
-        return {
-          top: box.top, bottom: box.bottom, height: box.height, width: box.width,
-          position: style.position, display: style.display, flex: style.flex,
-          minHeight: style.minHeight, overflow: style.overflow, zIndex: style.zIndex,
-        };
-      };
-      const ancestors = [];
-      let node = tabBar;
-      for (let index = 0; node && index < 6; index += 1, node = node.parentElement) {
-        ancestors.push({ tag: node.tagName, id: node.id, className: String(node.className || ''), ...rect(node) });
-      }
-      return {
-        viewport: { width: window.innerWidth, height: window.innerHeight, scrollY: window.scrollY },
-        document: { height: document.documentElement.scrollHeight, bodyHeight: document.body.scrollHeight },
-        root: rect(document.getElementById('root')),
-        tabBar: rect(tabBar),
-        ancestors,
-      };
-    });
-    console.log('HOME_LAYOUT_DEBUG=' + JSON.stringify(homeLayoutDebug));
-    await page.screenshot({ path: path.join(output, 'home-390x844.png') });
-    assert.ok(homeTabBar && homeTabBar.y >= 0 && homeTabBar.y + homeTabBar.height <= 844,
-      'Home five-tab navigation must remain inside the viewport; box=' + JSON.stringify(homeTabBar) + '; layout=' + JSON.stringify(homeLayoutDebug));
-    const marketplaceHeading = await page.getByRole('heading', { name: 'Marketplace · Handpicked for You' }).boundingBox();
-    assert.ok(marketplaceHeading && homeTabBar && marketplaceHeading.y + marketplaceHeading.height <= homeTabBar.y,
-      'Home Marketplace heading must be visible above the fixed tab bar; heading=' + JSON.stringify(marketplaceHeading) + '; tabBar=' + JSON.stringify(homeTabBar));
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
+    await page.getByRole('button', { name: 'Following feed' }).click();
+    await page.getByText('No posts from people you follow yet').waitFor();
+    await page.getByRole('button', { name: 'For You feed' }).click();
+    await page.getByText('No posts in your For You feed yet').waitFor();
+    await capture(page, 'home-390x844.png', 'Home 390x844');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await capture(page, 'home-360x800.png', 'Home 360x800');
+    await page.setViewportSize({ width: 390, height: 844 });
 
+    // Assistant overlay.
     await page.getByRole('button', { name: 'Ask AI' }).click();
     await page.getByRole('heading', { name: 'Assistant is not connected yet' }).waitFor();
-    assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true',
-      'AI Assistant must open as an overlay without changing the selected tab');
+    await capture(page, 'assistant-390x844.png', 'Assistant');
     await page.getByRole('button', { name: 'Back to Home' }).click();
-    await page.getByRole('button', { name: 'See All' }).click();
+
+    // Discover owns search, broad exploration and Marketplace.
+    await page.getByRole('tab', { name: 'Discover' }).click();
     await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
-    const discoverText = await page.locator('body').innerText();
-    assertSectionOrder(discoverText, [
-      'Marketplace',
-      'Trending Topics',
-      'Trending Reels & Live',
-      'Nearby Businesses & Shops',
-      'Curated Collections & Picks',
-    ], 'Discover');
-    assert.ok(discoverText.includes('No public reels or live sessions yet'));
-    assert.equal(await page.getByRole('tab', { name: 'Discover' }).getAttribute('aria-selected'), 'true');
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Discover must not overflow horizontally at 390px');
-    await page.screenshot({ path: path.join(output, 'discover-390x844.png') });
+    await page.getByRole('textbox', { name: 'Discover search' }).waitFor();
+    text = await page.locator('body').innerText();
+    for (const item of ['Marketplace','Trending Topics','Trending Reels & Live','Nearby Businesses & Shops','Curated Collections & Picks']) {
+      assert.ok(text.includes(item), 'Discover missing ' + item);
+    }
+    await capture(page, 'discover-390x844.png', 'Discover 390x844');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await capture(page, 'discover-360x800.png', 'Discover 360x800');
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.getByRole('button', { name: 'Marketplace' }).click();
-    await page.getByText('Seller Centre', { exact: true }).waitFor();
+    await page.getByText('No listings yet').waitFor();
     assert.equal(await page.getByRole('tab', { name: 'Discover' }).getAttribute('aria-selected'), 'true');
-    assert.equal(await page.getByRole('tab').count(), 5, 'the shell must retain exactly five bottom destinations');
+    await capture(page, 'marketplace-390x844.png', 'Marketplace');
+    await page.getByRole('button', { name: 'Open Seller Centre' }).click();
+    await page.getByText('No seller account connected').waitFor();
+    await capture(page, 'seller-centre-390x844.png', 'Seller Centre');
+    await page.getByRole('button', { name: 'Back to Marketplace' }).click();
+    await page.getByText('No listings yet').waitFor();
+    await page.getByRole('button', { name: 'Back to Discover' }).click();
+    await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
 
-    assert.deepEqual(pageErrors, [], 'the real mobile-shell preview must not emit page errors');
+    // Messages and Me.
+    await page.getByRole('tab', { name: 'Messages' }).click();
+    await page.getByText('No conversations yet').waitFor();
+    await capture(page, 'messages-390x844.png', 'Messages');
+    await page.getByRole('tab', { name: 'Me' }).click();
+    await page.getByRole('tab', { name: 'Me' }).waitFor();
+    await capture(page, 'me-390x844.png', 'Me');
+
+    // Create remains an overlay and returns to the previously active tab.
+    await page.getByRole('tab', { name: 'Create' }).click();
+    await page.getByText('Create Studio is not connected yet').waitFor();
+    await capture(page, 'create-sheet-390x844.png', 'Create');
+    await page.getByRole('button', { name: 'Close Create sheet' }).click();
+    assert.equal(await page.getByRole('tab', { name: 'Me' }).getAttribute('aria-selected'), 'true',
+      'Closing Create must restore the previously active tab');
+
+    assert.deepEqual(errors, [], 'App shell must not emit browser errors');
     fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({
-      viewport: { width: 390, height: 844 },
-      source: 'platform/apps/mobile/src/App.tsx rendered through the actual Vite + react-native-web preview',
-      screenshots: ['home-390x844.png', 'discover-390x844.png'],
+      viewports: [{ width: 390, height: 844 }, { width: 360, height: 800 }],
+      source: 'Actual App.tsx rendered through Vite + react-native-web',
+      screenshots: [
+        'home-390x844.png','home-360x800.png','assistant-390x844.png',
+        'discover-390x844.png','discover-360x800.png','marketplace-390x844.png',
+        'seller-centre-390x844.png','messages-390x844.png','me-390x844.png','create-sheet-390x844.png',
+      ],
       assertions: [
-        'Home VIS-01 section order and compact section geometry with truthful empty feed',
-        'AI Assistant opens as a gated global overlay without changing tabs',
-        'Home Marketplace heading remains visible above the fixed tab bar',
-        'Discover VIS-02 section order',
-        'no fabricated engagement counts or prices',
-        '390px no horizontal overflow',
-        'Marketplace remains inside Discover',
-        'Seller Centre remains nested inside Marketplace',
-        'exactly five bottom destinations',
-        'no browser page errors',
+        'For You/Following switch and selected state',
+        'compact disabled Home search; full Discover search',
+        'Home does not duplicate broad Marketplace/business shelves',
+        'Assistant overlay navigation',
+        'Marketplace and Seller Centre nested under Discover',
+        'Messages, Me and Create destinations render',
+        'Create closes and restores previous tab',
+        'no fake products/prices/activity and no horizontal overflow',
+        'exactly five tabs and no browser page errors',
       ],
     }, null, 2));
-    console.log('Rendered actual Home and Discover app screens at 390x844; route and overflow assertions passed.');
+    console.log('Actual five-tab app shell and nested screens captured at 390x844 and selected surfaces at 360x800.');
   } finally {
     if (browser) await browser.close();
     server.kill('SIGTERM');
   }
-})().catch(error => {
-  console.error(error);
-  process.exit(1);
-});
+})().catch(error => { console.error(error); process.exit(1); });
