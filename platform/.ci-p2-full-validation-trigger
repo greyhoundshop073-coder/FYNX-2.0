@@ -2,3 +2,4 @@ P2 exact-candidate marker. This shared-platform path selects backend, mobile, pr
 
 2026-12-16: Full validation is required after the consolidated PR #75 ledger/evidence refresh. This marker must keep governance, supply-chain, backend, mobile, preview, Expo, Android, emulator, iOS and round-trip jobs enabled. CI-only; no runtime feature or provider is activated.
 P2-004 account-session management API/UI and owner-isolation regression coverage were added; run the full acceptance matrix on this candidate head.
+2026-12-16: Re-run the full 14-job P2 candidate matrix after the ledger and P2-004 acceptance-evidence reconciliation; this documentation update does not waive any external or owner-only gate.
