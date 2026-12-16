@@ -254,3 +254,47 @@ The combined workflow preserves repository-history secret scanning and the depen
 - Pull-request runs now cancel only superseded pull-request runs in the same PR concurrency group. This prevents a stale failed preview/native run from blocking validation of the latest source head.
 - `workflow_dispatch` and branch push runs are not automatically cancelled. Manual acceptance runs remain available to complete without being superseded by a later PR commit.
 - The behavior is scoped to CI orchestration; it does not cancel deployments or mutate any infrastructure.
+
+
+## 10. Current exact-head P2-001 reconciliation — 2026-12-16
+
+The consolidated PR #75 candidate is currently at source HEAD `afaef74073f14be38317f72678d2e050b1d2eb02`. The immediately preceding candidate source HEAD `823f5d824d6290b9857555956f10b6bf6072ee5f` passed [workflow run #902](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49696098043). Its dependency/supply-chain job completed successfully and recorded:
+
+- 1,099 dependency package records across the backend and mobile lockfiles.
+- 1,084 allowed packages.
+- 15 review-required package records.
+- 0 blocked package records.
+- Backend lockfile: 434 allowed, 1 review-required.
+- Mobile lockfile: 650 allowed, 14 review-required.
+- Backend and mobile npm audit, licence-audit unit tests, CycloneDX SBOM generation and SBOM validation/upload passed.
+
+The 15 review-required records are:
+- `caniuse-lite@1.0.30001832` under both backend and mobile lockfiles (CC-BY-4.0): distribution attribution/notice obligations must be checked.
+- `lightningcss@1.33.0` and its platform packages (`lightningcss-android-arm64`, `lightningcss-darwin-arm64`, `lightningcss-darwin-x64`, `lightningcss-freebsd-x64`, `lightningcss-linux-arm-gnueabihf`, `lightningcss-linux-arm64-gnu`, `lightningcss-linux-arm64-musl`, `lightningcss-linux-x64-gnu`, `lightningcss-linux-x64-musl`, `lightningcss-win32-arm64-msvc`, `lightningcss-win32-x64-msvc`, all version `1.33.0`, MPL-2.0): confirm file-level source/notice obligations and whether any source modifications or distribution bundling trigger further action.
+- `node-forge@1.4.4` (BSD-3-Clause OR GPL-2.0): record the selected BSD-3-Clause alternative and verify notices.
+
+No licence has been silently reclassified as allowed, and the policy does not suppress these packages. The CI gate passes because the packages are explicitly review-required rather than blocked; **Project Owner/legal disposition remains outstanding before release**. Do not change the policy to mark them allowed without documented review.
+
+### Repository settings recheck
+
+A fresh GitHub API recheck on 2026-12-16 returned an empty repository rulesets list. Reads of classic branch protection for `appjet` and `main` returned HTTP 403 (integration lacks access). This does not establish whether classic protection exists. No settings were changed. The Project Owner must inspect GitHub Settings → Branches and verify required checks, approvals/code-owner review, force-push/deletion restrictions and administrator bypass for both branches. GitHub server-side secret scanning and push protection also remain unverified independently of the successful Gitleaks workflow scan.
+
+**Disposition:** P2-001 remains **PARTIAL**. CI dependency audit, licence inventory, SBOM generation and secret-history scan are automated and have exact passing evidence. Owner-controlled repository settings, server-side secret controls, and legal/licence notices are still acceptance gates.
+
+
+## 11. Exact-head full P2 candidate validation refresh — 2026-12-16
+
+PR #75 source HEAD `922fb4cfe90fe1399c319c16c60c8a43fdc3e476` passed [workflow run #920](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49748964485), **14/14 jobs**. The initial Android emulator attempt was blocked by Maven Central HTTP 429 responses for Kotlin Gradle Plugin 2.2.0; the failed job was retried without changing application code or relaxing validation, and the retry passed. All mandatory jobs, including Android emulator install/launch, iOS simulator build/launch, dependency/SBOM audit, secret-history scan, governance and final required-result summary, completed successfully.
+
+The run produced unexpired artifacts at the time of inspection: Android preview APK, APK manifest, Android emulator launch evidence, iOS simulator app and launch evidence, Home/Discover shell preview, 59-screen preview, Android native SBOM and Phase 2 SBOM. These artifacts belong to the PR candidate source SHA above, not to an accepted `appjet` integration SHA.
+
+### Repository settings observation — 2026-12-16 recheck
+
+- Repository rulesets API returned an empty list.
+- The repository has `.github/CODEOWNERS` containing a global owner rule for `@greyhoundshop073-coder`.
+- Classic branch-protection reads remain unavailable to this GitHub integration (HTTP 403). Therefore required status checks, approval rules, force-push/deletion restrictions and administrator bypass for `appjet` and `main` remain unverified; do not infer that they are configured or absent from the 403 response.
+- No repository settings were changed.
+
+The 15 review-required licence records from run #902 remain unresolved pending Project Owner/legal disposition. The exact package list and per-lockfile counts remain in section 10 above. The successful run #920 dependency/SBOM audit does not itself constitute legal approval or alter their review-required classification.
+
+**P2-001 remains PARTIAL.** Automated audit/SBOM/secret-history checks pass on the exact PR candidate, but server-side repository controls and owner/legal licence dispositions remain open.

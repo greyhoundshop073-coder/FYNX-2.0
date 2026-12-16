@@ -1,0 +1,1 @@
+Temporary P2 full-validation trigger. This marker selects the integrated mobile, backend, preview, Expo, Android, Android emulator, iOS and mobile-to-backend acceptance jobs for this exact candidate; it does not change application runtime behavior.

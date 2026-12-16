@@ -295,3 +295,38 @@ No Cloudflare, Railway, Neon, Firebase, PostgreSQL, repository secret or product
 - GitHub branch metadata reports `protected=false` for both `main` and `appjet`; the accessible repository rulesets list is empty. Direct branch-protection reads return 403. Required reviews/checks, force-push restrictions and admin security controls are therefore not configured or not verifiable through the connected access.
 - The latest dependency audit still has 15 review-required lockfile entries: two `caniuse-lite` entries under CC-BY-4.0 and thirteen `lightningcss`/platform-package entries under MPL-2.0. No blocked licence was reported; Owner/legal disposition is still required before declaring the licence gate closed.
 - No live resource was provisioned, mutated, deployed, restored or deleted. No new spend was incurred.
+
+
+## 7. Current owner-safe infrastructure recheck — 2026-12-16
+
+This recheck used read-only Neon and Railway inventory calls. No branch, project, service, deployment, variable, staged patch or storage resource was changed.
+
+### Neon current state
+
+Project `patient-lab-43403708` remains PostgreSQL 18 in `aws-us-east-2`, on the Free plan. All six branches now report `archived`:
+
+- `production` — default branch, archived.
+- `fynx-testing` — archived.
+- `live-recovery-20261101` — archived.
+- `fynx-dev-backend-20261122` — archived.
+- `backup-live-recovery-20261114-pre-backend-repair` — archived.
+- `fynx-cloudflare-worker-test-20261109` — archived.
+
+The project is owned by organization `org-winter-silence-22635917`; effective permission for the connected integration is ADMIN. No unarchive, restore, branch creation, migration or SQL was performed. This remains a hard P2-000/P2-003 blocker until the Project Owner explicitly chooses and authorizes the isolated FYNX 2.0 database target and its lineage. Do not select the old production branch merely because it is the default.
+
+### Railway current state
+
+The Railway account exposes three FYNX projects in the same workspace:
+
+| Project | Project ID | Current read-only result |
+|---|---|---|
+| `FYNX-Isolated-Testing` | `807bb8e2-00f4-4f2c-98cb-e393993f510a` | Service `fynx-backend-testing` still deploys old repository `greyhoundshop073-coder/FYNX`, branch `integration/fynx-single-apk-20261013`; latest deployment FAILED (2026-12-05); one replica; service has seven staged changes. Patch `0953add2-40b0-470f-9408-44e13228ab9e` remains STAGED. |
+| `FYNX-Production` | `487fd5aa-cb16-4a87-a37d-0e36ee8e35a0` | Service `fynx-backend-production` still deploys old repository `greyhoundshop073-coder/FYNX`; latest deployment CRASHED (2026-12-06); one replica; no staged patch. |
+| `FYNX-Isolated-Testing` | `2a5931d4-e0a8-4c61-965e-39b45da3c184` | Empty duplicate project: no services, volumes or buckets. |
+
+The existing testing staged patch was not accepted or deployed. Production and testing services were not modified. The empty duplicate project was not deleted. No Railway FYNX 2.0 deployment exists in this inventory.
+
+### P2-000/P2-003 disposition
+
+Existing Railway and Neon resources cannot currently serve as a proven safe FYNX 2.0 non-production environment: the connected Railway services still source the old repository, the testing service has an unresolved staged patch and failed deployment, and every branch in the known Neon project is archived. Creating a new paid project or restoring/unarchiving an existing branch would exceed the approved safety boundary. The Project Owner must explicitly approve a specific isolated database target/lineage and any required resource action before the environment can be prepared.
+

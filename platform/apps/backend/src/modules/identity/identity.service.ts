@@ -28,6 +28,13 @@ export interface SessionGrant {
   user: PublicIdentity;
 }
 
+export interface IdentitySessionSummary {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 interface IdentityRow {
   id: string;
   email: string;
@@ -205,6 +212,57 @@ export class IdentityService {
     const row = result.rows[0];
     if (!row) throw invalidCredentials();
     return { user: publicIdentity(row), sessionId: row.session_id };
+  }
+
+  async listSessions(userId: string, currentSessionId: string): Promise<IdentitySessionSummary[]> {
+    const result = await this.database.query<{
+      id: string;
+      created_at: Date | string;
+      expires_at: Date | string;
+    }>(
+      `SELECT id, created_at, expires_at
+         FROM identity_sessions
+        WHERE user_id = $1
+          AND revoked_at IS NULL
+          AND expires_at > now()
+        ORDER BY created_at DESC`,
+      [userId],
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      createdAt: new Date(row.created_at).toISOString(),
+      expiresAt: new Date(row.expires_at).toISOString(),
+      isCurrent: row.id === currentSessionId,
+    }));
+  }
+
+  async revokeOtherSession(userId: string, sessionId: string, currentSessionId: string): Promise<boolean> {
+    // Session IDs are opaque identifiers, not credentials. Reject malformed
+    // values before PostgreSQL casts them; ownership is always checked in SQL.
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
+      return false;
+    }
+    const outcome = await this.unitOfWork.run<{ revoked: boolean }>({ module: 'identity' }, async (tx) => {
+      const revoked = await tx.query<{ id: string }>(
+        `UPDATE identity_sessions
+            SET revoked_at = now()
+          WHERE id = $1
+            AND user_id = $2
+            AND id <> $3
+            AND revoked_at IS NULL
+            AND expires_at > now()
+          RETURNING id`,
+        [sessionId, userId, currentSessionId],
+      );
+      if (!revoked.rows[0]) return { response: { revoked: false } };
+      await tx.query(
+        `INSERT INTO identity_audit_events (actor_user_id, event_type, request_id, metadata)
+         VALUES ($1, 'identity.session_revoked', $2, jsonb_build_object('target_session_id', $3::text))`,
+        [userId, currentRequestId(), sessionId],
+      );
+      return { response: { revoked: true } };
+    });
+    return outcome.response.revoked;
   }
 
   async revokeSession(userId: string, sessionId: string): Promise<void> {

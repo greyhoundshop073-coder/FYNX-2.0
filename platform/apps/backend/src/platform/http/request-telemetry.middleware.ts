@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import { currentRequestId } from './request-context';
+import { currentRequestId, currentTraceId } from './request-context';
 import type { HttpMetricsService } from '../observability/http-metrics.service';
 
 /**
@@ -27,6 +27,7 @@ export function requestTelemetryMiddleware(
         JSON.stringify({
           event: 'http.request.completed',
           requestId,
+          ...(currentTraceId() ? { traceId: currentTraceId() } : {}),
           method: req.method,
           route,
           statusCode: res.statusCode,
