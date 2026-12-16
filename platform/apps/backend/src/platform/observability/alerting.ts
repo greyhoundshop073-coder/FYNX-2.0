@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 export type AlertSeverity = 'info' | 'warning' | 'critical';
 
@@ -18,6 +18,7 @@ export interface AlertSink {
  * delivery (e.g. a webhook) must be provided as an approved AlertSink with
  * verified credentials; it stays disabled until then.
  */
+@Injectable()
 export class LoggingAlertSink implements AlertSink {
   private readonly logger = new Logger('FynxAlert');
 
@@ -49,7 +50,7 @@ export interface OutboxAlertMetrics {
  */
 @Injectable()
 export class AlertNotifier {
-  constructor(private readonly sink: AlertSink = new LoggingAlertSink()) {}
+  constructor(@Inject(LoggingAlertSink) private readonly sink: AlertSink = new LoggingAlertSink()) {}
 
   async outboxBatch(report: OutboxAlertMetrics): Promise<OperationalAlert[]> {
     const alerts: OperationalAlert[] = [];
