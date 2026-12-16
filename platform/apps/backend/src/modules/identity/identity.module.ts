@@ -8,18 +8,21 @@ import { IdentityLoginAttemptLimiter } from './identity-login-attempt-limiter';
 import { IdentityRegistrationAttemptLimiter } from './identity-registration-attempt-limiter';
 import { IdentityActionRateLimiter } from './identity-action-rate-limiter';
 import { DisabledIdentityEmailDelivery, IDENTITY_EMAIL_DELIVERY } from './identity-email-delivery';
+import { AccountDeletionController } from './account-deletion.controller';
+import { AccountDeletionService } from './account-deletion.service';
 
 @Module({
   imports: [PlatformModule],
-  controllers: [IdentityController],
+  controllers: [IdentityController, AccountDeletionController],
   providers: [
     IdentityService,
+    AccountDeletionService,
     IdentityLoginAttemptLimiter,
     IdentityRegistrationAttemptLimiter,
     IdentityActionRateLimiter,
     { provide: IDENTITY_EMAIL_DELIVERY, useClass: DisabledIdentityEmailDelivery },
     { provide: APP_GUARD, useClass: SessionAuthGuard },
   ],
-  exports: [IdentityService],
+  exports: [IdentityService, AccountDeletionService],
 })
 export class IdentityModule {}
