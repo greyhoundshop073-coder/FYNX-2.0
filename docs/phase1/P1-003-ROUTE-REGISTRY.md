@@ -794,7 +794,6 @@ this is a blueprint, not an implementation.
 | `RT-062` | With all gates closed, every gated route shows an explanatory state | No enabled-looking control |
 | `RT-063` | A route requiring the seller role sends a non-seller to shop creation | Not an error screen |
 | `RT-064` | Double-tap on the same link does not stack duplicate routes | Single route |
-| `RT-065` | Home feed selector switches between `For You` and `Following` and restores the selected mode after post navigation | Correct post source, visible selected state, no extra tab/screen |
 
 ### 11.6 Retired routes
 
