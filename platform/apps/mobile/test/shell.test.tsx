@@ -157,8 +157,47 @@ describe('screen content', () => {
 
   it('states why an unconnected surface is empty', () => {
     expect(renderTab('messages')).toContain('No conversations yet');
-    expect(renderTab('create')).toContain('Create Studio is not connected yet');
+    expect(renderTab('create')).toContain('Choose a creation mode');
     expect(renderTab('discover')).toContain('Topics are not available yet');
+  });
+
+  it('renders Create Studio mode choices with honest gated and empty states', () => {
+    const html = renderTab('create');
+    expect(html).toContain('Choose a creation mode');
+    expect(html).toContain('Post');
+    expect(html).toContain('Video');
+    expect(html).toContain('Story');
+    expect(html).toContain('Drafts');
+    expect(html).toContain('Later release');
+    expect(html).toContain('Camera, microphone and photo-library permissions are not requested');
+  });
+
+  it('renders the Messages inbox structure without inventing conversations', () => {
+    const html = renderTab('messages');
+    for (const label of ['Chats', 'Groups', 'Communities', 'Orders', 'All', 'Unread', 'Archived', 'Active contacts', 'FYNX AI Shopping Assistant']) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('No conversations yet');
+    expect(html).toContain('New message');
+  });
+
+  it('renders Marketplace browse structure and Seller Centre entry without sample listings', () => {
+    const html = renderState(navigate(initialNavState, 'marketplace'));
+    for (const label of ['Categories', 'Fashion', 'Beauty', 'Tech', 'Featured and nearby shops', 'Curated collections and products', 'Seller Centre']) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('No verified shops yet');
+    expect(html).toContain('No listings yet');
+    expect(html).not.toContain('₦');
+  });
+
+  it('renders Seller Centre workspace sections without fabricated sales or orders', () => {
+    const html = renderState(navigate(initialNavState, 'sellerCentre'));
+    for (const label of ['Shop setup', 'Business profile', 'Add Product', 'Manage Products', 'Manage Orders', 'Store Settings', 'Sales overview', 'Order summary', 'Product inventory', 'Customer activity', 'Payouts']) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('No seller account connected');
+    expect(html).not.toContain('₦');
   });
 
   it('does not fabricate users, counts, prices or messages', () => {

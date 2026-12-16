@@ -107,7 +107,11 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
             <Pressable accessibilityRole="button" accessibilityLabel="Discover people to follow" onPress={onOpenDiscover} style={styles.discoverAction}>
               <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.discoverActionText, { color: colors.accent }]}>Discover people to follow</Text>
             </Pressable>
-          ) : null}
+          ) : (
+            <Pressable accessibilityRole="button" accessibilityLabel="Create a post" onPress={onOpenCreate} style={styles.discoverAction}>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.discoverActionText, { color: colors.accent }]}>Create a post</Text>
+            </Pressable>
+          )}
         </View>
       </View>
       <AssistantOverlay visible={assistantVisible} onClose={() => setAssistantVisible(false)} />
