@@ -1,0 +1,381 @@
+{
+  "screenCount": 59,
+  "captures": [
+    {
+      "id": "S-01",
+      "title": "Splash and session restore",
+      "route": "AUTH-SPLASH",
+      "screenshot": "S-01.png"
+    },
+    {
+      "id": "S-02",
+      "title": "Welcome / onboarding carousel",
+      "route": "AUTH-WELCOME",
+      "screenshot": "S-02.png"
+    },
+    {
+      "id": "S-03",
+      "title": "Sign up",
+      "route": "AUTH-SIGNUP",
+      "screenshot": "S-03.png"
+    },
+    {
+      "id": "S-04",
+      "title": "Verify code",
+      "route": "AUTH-VERIFY",
+      "screenshot": "S-04.png"
+    },
+    {
+      "id": "S-05",
+      "title": "Sign in",
+      "route": "AUTH-LOGIN",
+      "screenshot": "S-05.png"
+    },
+    {
+      "id": "S-06",
+      "title": "Password recovery",
+      "route": "AUTH-RECOVER",
+      "screenshot": "S-06.png"
+    },
+    {
+      "id": "S-07",
+      "title": "Profile setup",
+      "route": "AUTH-PROFILE-SETUP",
+      "screenshot": "S-07.png"
+    },
+    {
+      "id": "S-08",
+      "title": "Home feed",
+      "route": "HOME-FEED",
+      "screenshot": "S-08.png"
+    },
+    {
+      "id": "S-09",
+      "title": "Home search entry",
+      "route": "HOME-SEARCH-ENTRY",
+      "screenshot": "S-09.png"
+    },
+    {
+      "id": "S-10",
+      "title": "Discover hub",
+      "route": "DISC-HUB",
+      "screenshot": "S-10.png"
+    },
+    {
+      "id": "S-11",
+      "title": "Discover — people and creators",
+      "route": "DISC-PEOPLE",
+      "screenshot": "S-11.png"
+    },
+    {
+      "id": "S-12",
+      "title": "Discover — trends",
+      "route": "DISC-TRENDS",
+      "screenshot": "S-12.png"
+    },
+    {
+      "id": "S-13",
+      "title": "Marketplace home",
+      "route": "MKT-HOME",
+      "screenshot": "S-13.png"
+    },
+    {
+      "id": "S-14",
+      "title": "Category browse",
+      "route": "MKT-CATEGORY",
+      "screenshot": "S-14.png"
+    },
+    {
+      "id": "S-15",
+      "title": "Search results",
+      "route": "MKT-SEARCH",
+      "screenshot": "S-15.png"
+    },
+    {
+      "id": "S-16",
+      "title": "Product detail",
+      "route": "MKT-PRODUCT",
+      "screenshot": "S-16.png"
+    },
+    {
+      "id": "S-17",
+      "title": "Shop storefront",
+      "route": "MKT-SHOP",
+      "screenshot": "S-17.png"
+    },
+    {
+      "id": "S-18",
+      "title": "Seller Centre overview",
+      "route": "MKT-SELLER-CENTRE",
+      "screenshot": "S-18.png"
+    },
+    {
+      "id": "S-19",
+      "title": "Seller listings",
+      "route": "MKT-SELLER-LISTINGS",
+      "screenshot": "S-19.png"
+    },
+    {
+      "id": "S-20",
+      "title": "Listing editor",
+      "route": "MKT-SELLER-LISTING-EDIT",
+      "screenshot": "S-20.png"
+    },
+    {
+      "id": "S-21",
+      "title": "Seller orders",
+      "route": "MKT-SELLER-ORDERS",
+      "screenshot": "S-21.png"
+    },
+    {
+      "id": "S-22",
+      "title": "Seller onboarding",
+      "route": "MKT-SELLER-ONBOARD",
+      "screenshot": "S-22.png"
+    },
+    {
+      "id": "S-23",
+      "title": "Saved items",
+      "route": "MKT-SAVED",
+      "screenshot": "S-23.png"
+    },
+    {
+      "id": "S-24",
+      "title": "Cart",
+      "route": "MKT-CART",
+      "screenshot": "S-24.png"
+    },
+    {
+      "id": "S-25",
+      "title": "Checkout",
+      "route": "MKT-CHECKOUT",
+      "screenshot": "S-25.png"
+    },
+    {
+      "id": "S-26",
+      "title": "Order detail",
+      "route": "MKT-ORDER",
+      "screenshot": "S-26.png"
+    },
+    {
+      "id": "S-27",
+      "title": "Create — capture and compose",
+      "route": "CRT-COMPOSE",
+      "screenshot": "S-27.png"
+    },
+    {
+      "id": "S-28",
+      "title": "Create — edit and publish",
+      "route": "CRT-PUBLISH",
+      "screenshot": "S-28.png"
+    },
+    {
+      "id": "S-29",
+      "title": "Drafts",
+      "route": "CRT-DRAFTS",
+      "screenshot": "S-29.png"
+    },
+    {
+      "id": "S-30",
+      "title": "Post detail",
+      "route": "HOME-POST",
+      "screenshot": "S-30.png"
+    },
+    {
+      "id": "S-31",
+      "title": "Comments sheet",
+      "route": "HOME-POST-COMMENTS",
+      "screenshot": "S-31.png"
+    },
+    {
+      "id": "S-32",
+      "title": "Short video feed",
+      "route": "DISC-VIDEO",
+      "screenshot": "S-32.png"
+    },
+    {
+      "id": "S-33",
+      "title": "Conversation list",
+      "route": "MSG-LIST",
+      "screenshot": "S-33.png"
+    },
+    {
+      "id": "S-34",
+      "title": "Conversation",
+      "route": "MSG-THREAD",
+      "screenshot": "S-34.png"
+    },
+    {
+      "id": "S-35",
+      "title": "Message requests",
+      "route": "MSG-REQUESTS",
+      "screenshot": "S-35.png"
+    },
+    {
+      "id": "S-36",
+      "title": "New message",
+      "route": "MSG-NEW",
+      "screenshot": "S-36.png"
+    },
+    {
+      "id": "S-37",
+      "title": "Me — profile hub",
+      "route": "ME-HUB",
+      "screenshot": "S-37.png"
+    },
+    {
+      "id": "S-38",
+      "title": "Own profile",
+      "route": "ME-PROFILE",
+      "screenshot": "S-38.png"
+    },
+    {
+      "id": "S-39",
+      "title": "Edit profile",
+      "route": "ME-EDIT",
+      "screenshot": "S-39.png"
+    },
+    {
+      "id": "S-40",
+      "title": "Settings",
+      "route": "ME-SETTINGS",
+      "screenshot": "S-40.png"
+    },
+    {
+      "id": "S-41",
+      "title": "Privacy settings",
+      "route": "ME-PRIVACY",
+      "screenshot": "S-41.png"
+    },
+    {
+      "id": "S-42",
+      "title": "Notification settings",
+      "route": "ME-NOTIFICATIONS",
+      "screenshot": "S-42.png"
+    },
+    {
+      "id": "S-43",
+      "title": "Account security",
+      "route": "ME-SECURITY",
+      "screenshot": "S-43.png"
+    },
+    {
+      "id": "S-44",
+      "title": "Blocked accounts",
+      "route": "ME-BLOCKED",
+      "screenshot": "S-44.png"
+    },
+    {
+      "id": "S-45",
+      "title": "Appearance",
+      "route": "ME-SETTINGS-APPEARANCE",
+      "screenshot": "S-45.png"
+    },
+    {
+      "id": "S-46",
+      "title": "Language",
+      "route": "ME-LANGUAGE",
+      "screenshot": "S-46.png"
+    },
+    {
+      "id": "S-47",
+      "title": "Notifications centre",
+      "route": "NTF-CENTRE",
+      "screenshot": "S-47.png"
+    },
+    {
+      "id": "S-48",
+      "title": "AI Assistant",
+      "route": "AI-ASSISTANT",
+      "screenshot": "S-48.png"
+    },
+    {
+      "id": "S-49",
+      "title": "Wallet",
+      "route": "WAL-HOME",
+      "screenshot": "S-49.png"
+    },
+    {
+      "id": "S-50",
+      "title": "Wallet activity",
+      "route": "WAL-ACTIVITY",
+      "screenshot": "S-50.png"
+    },
+    {
+      "id": "S-51",
+      "title": "Business profile",
+      "route": "BUS-PROFILE",
+      "screenshot": "S-51.png"
+    },
+    {
+      "id": "S-52",
+      "title": "Identity and role switch",
+      "route": "ME-IDENTITIES",
+      "screenshot": "S-52.png"
+    },
+    {
+      "id": "S-53",
+      "title": "Report flow",
+      "route": "SAF-REPORT",
+      "screenshot": "S-53.png"
+    },
+    {
+      "id": "S-54",
+      "title": "Moderation queue",
+      "route": "ADM-MODERATION",
+      "screenshot": "S-54.png"
+    },
+    {
+      "id": "S-55",
+      "title": "Admin — user detail",
+      "route": "ADM-USER",
+      "screenshot": "S-55.png"
+    },
+    {
+      "id": "S-56",
+      "title": "Admin — audit log",
+      "route": "ADM-AUDIT",
+      "screenshot": "S-56.png"
+    },
+    {
+      "id": "S-57",
+      "title": "Legal and policy reader",
+      "route": "GLO-LEGAL",
+      "screenshot": "S-57.png"
+    },
+    {
+      "id": "S-58",
+      "title": "Delete account",
+      "route": "ME-DELETE",
+      "screenshot": "S-58.png"
+    },
+    {
+      "id": "S-59",
+      "title": "Error / not-found / offline shell",
+      "route": "GLO-ERROR",
+      "screenshot": "S-59.png"
+    }
+  ],
+  "journeys": [
+    "Onboarding",
+    "Social feed",
+    "Discover",
+    "Marketplace buyer",
+    "Seller listing",
+    "Create & publish",
+    "Messaging",
+    "AI assistance",
+    "Profile edit",
+    "Safety & account lifecycle",
+    "Trust & settings"
+  ],
+  "assertions": [
+    "59 screens render",
+    "GATED/R2 filters",
+    "Marketplace journey",
+    "seller gate remains GATED",
+    "screen search",
+    "390px no horizontal overflow",
+    "no page errors"
+  ]
+}
