@@ -117,6 +117,7 @@ describe('health contract', () => {
     expect(headers?.traceparent).toHaveLength(55);
     expect(headers?.traceparent).not.toContain(parentSpanId);
   });
+});
 
 describe('idempotent write path', () => {
   it('requires an idempotency key on a retry-safe write', async () => {
