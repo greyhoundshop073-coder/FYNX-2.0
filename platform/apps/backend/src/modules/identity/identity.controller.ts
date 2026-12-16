@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, Post, Req } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../../platform/auth/authenticated-request';
 import { PublicRoute } from '../../platform/http/public-route.decorator';
 import { IdentityService } from './identity.service';
@@ -25,6 +25,28 @@ export class IdentityController {
   @Get('me')
   me(@Req() request: AuthenticatedRequest) {
     return { user: request.identity };
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Get('sessions')
+  sessions(@Req() request: AuthenticatedRequest) {
+    if (!request.identity || !request.identitySessionId) return { sessions: [] };
+    return { sessions: this.identity.listSessions(request.identity.id, request.identitySessionId) };
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Delete('sessions/:sessionId')
+  async revokeOtherSession(
+    @Param('sessionId') sessionId: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    if (!request.identity || !request.identitySessionId) return { revoked: false };
+    const revoked = await this.identity.revokeOtherSession(
+      request.identity.id,
+      sessionId,
+      request.identitySessionId,
+    );
+    return { revoked };
   }
 
   @Header('Cache-Control', 'no-store')
