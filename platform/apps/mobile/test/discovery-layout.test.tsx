@@ -6,6 +6,8 @@ import { ThemeProvider } from '../src/theme/ThemeProvider';
 import { DiscoverScreen } from '../src/screens/DiscoverScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { MessagesScreen } from '../src/screens/MessagesScreen';
+import { homeScreenStyles } from '../src/screens/HomeScreen';
+import { discoveryFrameStyles } from '../src/components/DiscoveryFrame';
 
 const noop = () => undefined;
 
@@ -89,16 +91,17 @@ describe('VIS-02 Discover layout', () => {
 describe('compact interactive controls', () => {
   it('keeps Home feed controls and the AI action visually compact', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
-    expect(html).toContain('min-height:44px');
-    expect(html).toContain('min-height:40px');
-    expect(html).toContain('min-height:32px');
+    expect(homeScreenStyles.feedOption.minHeight).toBe(30);
+    expect(homeScreenStyles.feedOptionTouch.minHeight).toBe(44);
+    expect(homeScreenStyles.aiActionSurface.minHeight).toBe(32);
+    expect(homeScreenStyles.aiAction.minHeight).toBe(44);
     expect(html).toContain('Ask AI');
   });
 
   it('keeps Discover category pills compact within accessible touch targets', () => {
     const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
-    expect(html).toContain('min-height:28px');
-    expect(html).toContain('min-height:44px');
+    expect(discoveryFrameStyles.chip.minHeight).toBe(28);
+    expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
   });
 
   it('uses the same compact category controls in Messages', () => {

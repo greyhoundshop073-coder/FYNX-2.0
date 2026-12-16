@@ -40,17 +40,17 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       <View
         accessibilityRole="tablist"
         accessibilityLabel="Choose your Home feed"
-        style={[styles.feedSelector, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}
+        style={[homeScreenStyles.feedSelector, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}
       >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="For You feed"
           accessibilityState={{ selected: feedMode === 'for-you' }}
           onPress={() => changeFeedMode('for-you')}
-          style={styles.feedOptionTouch}
+          style={homeScreenStyles.feedOptionTouch}
         >
-          <View style={[styles.feedOption, feedMode === 'for-you' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'for-you' && styles.feedOptionTextSelected]}>For You</Text>
+          <View style={[homeScreenStyles.feedOption, feedMode === 'for-you' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedOptionText, { color: colors.textPrimary }, feedMode === 'for-you' && homeScreenStyles.feedOptionTextSelected]}>For You</Text>
           </View>
         </Pressable>
         <Pressable
@@ -58,64 +58,64 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
           accessibilityLabel="Following feed"
           accessibilityState={{ selected: feedMode === 'following' }}
           onPress={() => changeFeedMode('following')}
-          style={styles.feedOptionTouch}
+          style={homeScreenStyles.feedOptionTouch}
         >
-          <View style={[styles.feedOption, feedMode === 'following' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'following' && styles.feedOptionTextSelected]}>Following</Text>
+          <View style={[homeScreenStyles.feedOption, feedMode === 'following' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedOptionText, { color: colors.textPrimary }, feedMode === 'following' && homeScreenStyles.feedOptionTextSelected]}>Following</Text>
           </View>
         </Pressable>
       </View>
 
-      <View style={styles.section}>
+      <View style={homeScreenStyles.section}>
         <SectionHeading title="Stories" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storyRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Create your story" onPress={onOpenCreate} style={styles.storyItem}>
-            <View style={[styles.storyRing, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-              <Text style={[styles.storyPlus, { color: colors.textPrimary }]}>+</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeScreenStyles.storyRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Create your story" onPress={onOpenCreate} style={homeScreenStyles.storyItem}>
+            <View style={[homeScreenStyles.storyRing, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+              <Text style={[homeScreenStyles.storyPlus, { color: colors.textPrimary }]}>+</Text>
             </View>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.storyLabel, { color: colors.textPrimary }]}>My Story</Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.storyLabel, { color: colors.textPrimary }]}>My Story</Text>
           </Pressable>
-          <View style={[styles.storyEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.storyEmptyText, { color: colors.textSecondary }]}>
+          <View style={[homeScreenStyles.storyEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.storyEmptyText, { color: colors.textSecondary }]}>
               No stories yet
             </Text>
           </View>
         </ScrollView>
       </View>
 
-      <View style={[styles.aiCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-        <View style={[styles.aiOrb, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
-          <Text accessible={false} style={[styles.aiOrbText, { color: colors.textPrimary }]}>✦</Text>
+      <View style={[homeScreenStyles.aiCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+        <View style={[homeScreenStyles.aiOrb, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
+          <Text accessible={false} style={[homeScreenStyles.aiOrbText, { color: colors.textPrimary }]}>✦</Text>
         </View>
-        <View style={styles.aiCopy}>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiTitle, { color: colors.textPrimary }]}>FYNX AI Assistant</Text>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiDescription, { color: colors.textSecondary }]}>
+        <View style={homeScreenStyles.aiCopy}>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.aiTitle, { color: colors.textPrimary }]}>FYNX AI Assistant</Text>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.aiDescription, { color: colors.textSecondary }]}>
             Your assistant for discovery is being prepared.
           </Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Ask AI" onPress={() => setAssistantVisible(true)}
-          style={({ pressed }) => [styles.aiAction, { backgroundColor: colors.accent, opacity: pressed ? 0.72 : 1 }]}>
-          <View style={[styles.aiActionSurface, { backgroundColor: colors.accent }]}>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiActionText, { color: colors.textOnAccent }]}>Ask AI</Text>
+          style={({ pressed }) => [homeScreenStyles.aiAction, { opacity: pressed ? 0.72 : 1 }]}>
+          <View style={[homeScreenStyles.aiActionSurface, { backgroundColor: colors.accent }]}>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.aiActionText, { color: colors.textOnAccent }]}>Ask AI</Text>
           </View>
         </Pressable>
       </View>
 
-      <View style={styles.section}>
-        <View style={[styles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedEmptyTitle, { color: colors.textPrimary }]}>
+      <View style={homeScreenStyles.section}>
+        <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
             {emptyFeedTitle}
           </Text>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedEmptyDescription, { color: colors.textSecondary }]}>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
             {emptyFeedDescription}
           </Text>
           {feedMode === 'following' ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Discover people to follow" onPress={onOpenDiscover} style={styles.discoverAction}>
-              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.discoverActionText, { color: colors.accent }]}>Discover people to follow</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Discover people to follow" onPress={onOpenDiscover} style={homeScreenStyles.discoverAction}>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Discover people to follow</Text>
             </Pressable>
           ) : (
-            <Pressable accessibilityRole="button" accessibilityLabel="Create a post" onPress={onOpenCreate} style={styles.discoverAction}>
-              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.discoverActionText, { color: colors.accent }]}>Create a post</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Create a post" onPress={onOpenCreate} style={homeScreenStyles.discoverAction}>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Create a post</Text>
             </Pressable>
           )}
         </View>
@@ -125,7 +125,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
   );
 }
 
-const styles = StyleSheet.create({
+export const homeScreenStyles = StyleSheet.create({
   section: { gap: space.sm },
   feedSelector: { minHeight: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: space.xxs, flexDirection: 'row', gap: space.xxs },
   feedOptionTouch: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', padding: space.xxs },
