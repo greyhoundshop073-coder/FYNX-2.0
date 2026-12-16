@@ -113,8 +113,10 @@ describe('health contract', () => {
     );
     const headers = stored.rows[0]?.headers;
     expect(headers?.['x-fynx-request-id']).toBe('trace-request-123');
-    expect(headers?.traceparent).toMatch(new RegExp('^00-' + traceId + '-[0-9a-f]{16}-01
-});
+    expect(headers?.traceparent).toMatch(new RegExp('^00-' + traceId + '-[0-9a-f]{16}-01'));
+    expect(headers?.traceparent).toHaveLength(55);
+    expect(headers?.traceparent).not.toContain(parentSpanId);
+  });
 
 describe('idempotent write path', () => {
   it('requires an idempotency key on a retry-safe write', async () => {
