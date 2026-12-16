@@ -114,6 +114,21 @@ The combined candidate carries forward the structured, privacy-safe outbox batch
 
 The new script and CI synthetic database checks do not establish that the live Neon project has a validated backup schedule, point-in-time recovery target, measured RPO/RTO or tested recovery. No Railway or Neon resource was changed and no restore was run against the legacy testing branch. Centralized durable metrics, distributed traces, alert delivery, measured SLOs and a real incident drill remain open.
 
-## P2 completion batch status update — 2026-12-16
 
-Backend implementation batch on `appjet` (PR #75 draft line), including the composition-root `AlertNotifier` startup fix at code commit `8c875d7`, was verified locally with `npm run typecheck && npm run build && npm test -- --runInBand` (25 suites, 174 tests including PostgreSQL integration). GitHub Actions run `49829269125` passed the exact-code-commit backend, live mobile round-trip and secret-scan jobs. See [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md) for file-by-file scope, tests and gates. State remains PARTIAL/HOLD: provider, account-owner, trusted-proxy and live recovery/drill gates are not waived. No deploy, no merge, no P3 work.
+## Request-to-outbox W3C trace propagation — 2026-12-16
+
+The integrated P2 candidate now binds a validated W3C Trace Context v00 `traceparent` to each HTTP request's AsyncLocalStorage context. Incoming values are accepted only when the version/field shape and non-zero trace/span IDs are valid; invalid or duplicate header values start a server-owned trace. Request telemetry includes the trace ID while continuing to omit raw URLs, query strings, headers, bodies, cookies, IPs and user identifiers. Transactional outbox append now adds a server-generated child `traceparent` and the validated request ID to the outbox headers; server-owned propagation metadata takes precedence over caller-supplied values.
+
+A PostgreSQL integration test covers valid inbound W3C context, child-span generation, request-ID propagation and persisted outbox headers. The same batch restores the established `req_<UUID>` request-ID format using `node:crypto.randomUUID()`; run #925 exposed a regression where the new random-hex generator changed that established format and broke the health-contract assertion. The trace/request-ID code and regression test are now corrected in candidate source commit `59f49cf44a89567ce294d1a099e4b5ea052748e5`.
+
+**Verification pending:** full workflow run `49795316351` was queued against source commit `59f49cf44a89567ce294d1a099e4b5ea052748e5` at evidence refresh. P2-006 remains PARTIAL: this is application-level trace-context propagation, not a deployed collector, durable trace backend, cross-service trace viewer or alerting service. No provider, production secret, paid resource or external service was enabled.
+
+
+**Regression correction — run #932 (2026-12-16):** The first exact-head validation after trace propagation exposed an outdated P2-004 identity integration assertion. Notification outbox headers now correctly include server-owned `x-fynx-request-id` and child W3C `traceparent` alongside the existing `fynx-module`; the identity lifecycle test now asserts this complete metadata contract and the expected formats. This corrects the test to match the new cross-cutting trace propagation behavior; it does not weaken production assertions. Run #932 otherwise passed mobile builds/emulator/simulator, visual preview, SBOM/dependency audit and governance jobs. Backend total: 136 passed, 1 failed before this test correction. The duplicate-email database constraint logs came from the dedicated concurrent registration-throttling test's expected six-way race (one creation, conflicts and one rate-limit); that test itself passed. Revalidation of the new source head is pending.
+
+
+## Current-baseline trace propagation update — 2026-12-16
+
+The current candidate ports validated W3C Trace Context v00 handling into the existing request context, retains the server-owned request ID, propagates the traceparent and request ID into transactional outbox headers, and adds privacy-safe request telemetry. The telemetry must not log raw URLs/query strings, request bodies, cookies, IP addresses or user identifiers. Backend integration tests cover valid/invalid inbound trace context and outbox propagation.
+
+This completes a trace-propagation sub-slice only. P2-006 remains PARTIAL until durable metrics/tracing storage, alert delivery/SLOs, operational dashboards, live backup/restore evidence and an incident-response drill are accepted. Provider/hosted observability connections remain dormant under the Owner's sequencing instruction.

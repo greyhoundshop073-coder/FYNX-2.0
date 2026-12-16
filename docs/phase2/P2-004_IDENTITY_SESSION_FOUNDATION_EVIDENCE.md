@@ -152,7 +152,7 @@ PR #61 source head bc2a4cac55c620a579eec6b030afb1aefae588dc, run [48984987799](h
 
 PR #60 source head 019bf2eea0baddacb707f6f038b87bd48b12fb15, run [48984369940](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984369940), passed all ten jobs, including PostgreSQL registration throttling across two independent application instances. This is keyed-email defence-in-depth; do not infer trusted IP/device throttling.
 
-P2-004 remains PARTIAL: email verification, password/account recovery, MFA/passkeys, trusted privileged roles and step-up sessions, device/session-management UI, physical secure-storage validation and independent security review remain open. Production secret readiness is not proven by test fixtures.
+P2-004 remains PARTIAL: email verification, password/account recovery, MFA/passkeys, trusted privileged roles and step-up sessions, physical device identity/trust metadata, physical secure-storage validation and independent security review remain open. The active-session listing and remote-revocation UI/API are now implemented in the 2026-12-16 slice below; production secret readiness is not proven by test fixtures.
 
 ## Registration abuse-control addition — 2026-12-13
 
@@ -160,6 +160,36 @@ The combined candidate adds the PostgreSQL-backed registration attempt limiter f
 
 The limiter runs inside the identity-owned transaction and shares state across API instances. The integration test exercises two independent application instances against the same test database. This is keyed-account abuse defence, not proof of trusted proxy/client-IP throttling, device reputation, or bot mitigation. Production secret provisioning and trusted proxy semantics remain owner/operations gates.
 
-## P2 completion batch status update — 2026-12-16
 
-Backend implementation batch on `appjet` (PR #75 draft line), including the composition-root `AlertNotifier` startup fix at code commit `8c875d7`, was verified locally with `npm run typecheck && npm run build && npm test -- --runInBand` (25 suites, 174 tests including PostgreSQL integration). GitHub Actions run `49829269125` passed the exact-code-commit backend, live mobile round-trip and secret-scan jobs. See [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md) for file-by-file scope, tests and gates. State remains PARTIAL/HOLD: provider, account-owner, trusted-proxy and live recovery/drill gates are not waived. No deploy, no merge, no P3 work.
+## Owner-scoped active-session management — 2026-12-16
+
+The integrated P2-004 identity service now exposes authenticated active-session management:
+- `GET /api/v1/identity/sessions` lists only the authenticated account's unrevoked, unexpired sessions and marks the current bearer session. The response contains only opaque session ID, creation time, expiry and current-session flag; it does not expose bearer tokens, IP addresses, user-agent strings or device fingerprints.
+- `DELETE /api/v1/identity/sessions/:sessionId` revokes another active session only when it belongs to the same account. The current authorizing session is explicitly excluded from remote revocation. A successful revocation writes an identity-owned audit event.
+- The signed-in Me screen exposes an Active sessions panel with the current session distinguished from other sessions and a revoke action for other sessions. Bearer credentials remain in the existing OS-protected token store and are never placed in component state or URLs.
+
+Regression coverage was added to the PostgreSQL integration suite for owner-only listing, foreign-account isolation, refusal to revoke the current session, successful remote revocation, invalid identifiers and continued validity of the authorizing session. Mobile API tests cover the response contract, authenticated header, DELETE method and local rejection of malformed session IDs.
+
+This closes the basic session-listing and remote-revocation UI/API slice only. It does not identify physical devices, verify secure storage on the Project Owner's OPPO A5, or replace MFA/passkeys, email verification, account recovery, privileged step-up sessions, production secret/proxy controls or an independent security review. P2-004 remains PARTIAL until those gates are accepted.
+
+
+## Exact integrated-candidate verification — 2026-12-16
+
+The owner-scoped active-session implementation is present on PR #75 source HEAD `b2bc7b9b5394c8723e0dd2ab5ad5e9130fb9fcb0`. Workflow [run #906](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49701211759) completed all 14 required jobs successfully on that exact source HEAD. The run passed repository secret-history scanning, dependency/SBOM audit, governance, P2-002/P2-003 foundation checks, mobile/backend health round trip, 59-screen and Home/Discover previews, Expo native generation, standalone Android APK compilation, Android emulator install/launch, iOS simulator build/launch, visual evidence publication and required-result summary.
+
+This verifies the current automated identity regression suite as part of the integrated candidate; it does not close the remaining identity gates listed above. PR #75 remains a draft review candidate and has not been merged into `appjet` or `main`.
+
+## Latest integrated-candidate exact-head verification — 2026-12-16
+
+PR #75 source HEAD `311fa2ad2c3b04ca362df8a48f8fb1c038a4e407` passed [workflow run #49759592622](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49759592622), with all **14/14 mandatory jobs passing**. This run includes the backend PostgreSQL identity regression suite and mobile API/session contract tests as part of the full P2 candidate workflow, plus Android emulator and iOS simulator validation. The source commit is documentation-only after the previously validated session-management implementation; this run confirms the latest candidate still passes the integrated suite.
+
+Artifacts for the exact workflow were present and unexpired at inspection, including Android preview APK/manifest/emulator launch evidence, iOS simulator app/launch evidence, Home/Discover shell preview and supply-chain SBOMs.
+
+This is candidate CI evidence only. It does not close email verification, account/password recovery, MFA/passkeys, trusted privileged roles and step-up sessions, physical device identity/trust metadata, physical secure-storage verification, production secret/proxy controls or independent identity security review. P2-004 remains PARTIAL; PR #75 remains draft and unmerged.
+
+
+## Current AppJet baseline and session-contract update — 2026-12-16
+
+The current appjet identity service returns session records with: id, user-supplied deviceLabel (nullable), createdAt, lastSeenAt, expiresAt and current. The mobile API validator and signed-in Me screen are aligned to this current response shape. The UI displays the device label and last-active time, never a bearer token or device fingerprint. The server rejects revocation of the currently authorizing session with HTTP 409; foreign-account session IDs return 404; malformed IDs return 422. The session-list integration test asserts only the approved metadata fields and verifies that credentials, IP addresses, user-agent strings and fingerprints are absent.
+
+This is a verified P2-004 sub-slice, not full identity acceptance. Email verification delivery, account recovery, MFA/passkeys, device security review, physical-device acceptance and independent security review remain open. No email-sending provider is connected or activated.
