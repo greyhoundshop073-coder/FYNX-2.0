@@ -25,6 +25,11 @@ export interface AppEnv {
   readonly identityRateLimitSecret: string;
   /** Optional bearer token; metrics endpoint stays disabled until configured. */
   readonly metricsToken: string | null;
+  /**
+   * Optional 32+ byte key material for encrypting TOTP secrets at rest.
+   * MFA enrollment stays safely gated (SERVICE_UNAVAILABLE) until configured.
+   */
+  readonly identityMfaEncryptionKey: string | null;
   readonly enabledFeatureFlags: readonly FeatureFlag[];
 }
 
@@ -120,6 +125,11 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     issues.push('METRICS_TOKEN must contain at least 32 characters when configured');
   }
 
+  const mfaEncryptionKey = (source.IDENTITY_MFA_ENCRYPTION_KEY ?? '').trim();
+  if (mfaEncryptionKey !== '' && Buffer.byteLength(mfaEncryptionKey, 'utf8') < 32) {
+    issues.push('IDENTITY_MFA_ENCRYPTION_KEY must contain at least 32 UTF-8 bytes when configured');
+  }
+
   const requestedFlags = (source.FYNX_FEATURE_FLAGS ?? '').split(',').map((value) => value.trim()).filter(Boolean);
   const supportedFlags = new Set<string>(SUPPORTED_FEATURE_FLAGS);
   const unknownFlags = requestedFlags.filter((flag) => !supportedFlags.has(flag));
@@ -142,6 +152,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     workerId: (source.WORKER_ID ?? `worker-${process.pid}`).trim() || `worker-${process.pid}`,
     identityRateLimitSecret,
     metricsToken: metricsToken || null,
+    identityMfaEncryptionKey: mfaEncryptionKey || null,
     enabledFeatureFlags: Object.freeze(enabledFeatureFlags),
   });
 }
