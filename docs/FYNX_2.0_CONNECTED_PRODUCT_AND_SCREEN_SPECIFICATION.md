@@ -102,33 +102,38 @@ This catalogue is the 20-screen reference set discussed in the planning conversa
 **Earlier reference:** `watermarked_img_14831533339280642023.jpg` remains historical supporting evidence; it does not override the newer owner-supplied composition.  
 **Status:** Owner-confirmed visual reference — exact composition and layout contract recorded in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`.
 
-**Required top-to-bottom composition**
+**Required top-to-bottom composition — reconciled 2026-12-16**
 1. System status region.
-2. FYNX 2.0 brand + Lagos, NG location pill; notification bell and shopping-bag/cart action aligned at right.
+2. FYNX 2.0 brand + location pill; notification bell and shopping-bag/cart action aligned at right.
 3. Full-width universal search with search icon left and microphone/filter controls grouped right.
-4. One horizontally scrolling Stories row: My Story/add first, then people/shops/brands; circular avatars with labels immediately below.
-5. Full-width shallow FYNX AI Assistant card: orb/avatar left, title/prompt center, Ask AI action right.
-6. One horizontal shortcut-chip row, Marketplace first, followed by Fashion, Beauty, Tech & Gadgets, Food & Dining and further categories.
-7. Featured Local Businesses heading with See All; horizontal wide landscape business image cards, compact overlaid identity/descriptor and rating metadata; partial next card visible.
-8. One full-width shoppable social post card: creator header; wide landscape media; product/price/View overlay on media; caption/hashtags; engagement actions left and Shop Collection action right.
-9. Marketplace · Handpicked for You: compact two-column horizontal product cards with thumbnail at left, title/NGN price/short cue at right and Quick Add. These are compact horizontal cards, not oversized product tiles.
-10. Fixed five-tab navigation, Home active; Create remains the centered raised circular action.
+4. Visible, compact **For You | Following** selector directly below search and above Stories. For You is the default social stream; Following shows posts from followed accounts. This is a filter within Home, not another tab or screen.
+5. One horizontally scrolling Stories row: My Story/add first, then people/shops/brands; circular avatars with labels immediately below.
+6. A shallow, optional FYNX AI Assistant entry; it must not displace or crowd the social feed.
+7. Primary social feed of ordinary user/creator posts: text-only, photo and video posts with author, audience/time, caption/text and real Like, Comment and Share actions.
+8. Shoppable social posts are a distinct variant in the same feed. Show product tag/price/View and Shop Collection only when the author explicitly attaches a canonical product or collection.
+9. Fixed five-tab navigation, Home active; Create remains the centered raised circular action.
+
+**Home and Discover responsibility boundary**
+- Home is the personal social space: For You/Following, ordinary posts, Stories and relationships. It is not a second Marketplace or general exploration catalogue.
+- Discover is the exploration space: Marketplace and categories, trends, people/creator suggestions, trending Reels/Live, nearby businesses/shops and curated product collections.
+- Do not duplicate Marketplace category-chip rows, general featured-business carousels or generic product recommendation shelves on Home. Full browsing belongs in Discover/Marketplace.
+- Shared search, notifications, cart and Assistant may be reachable from both screens, but must retain consistent canonical routes and behavior.
+- The same canonical post/product/shop may be linked from different contexts only when independently relevant; do not duplicate entire section stacks.
 
 **Control/data contracts**
 - Bell → Notifications; bag/cart → Cart; search → universal Search.
 - Story avatar → authorized Story Viewer; My Story → the single Create Studio workflow.
-- AI card → FYNX AI Assistant; Marketplace/category chips → their canonical browse/filter routes.
-- Business card / See All → canonical public shopfront / business discovery list.
-- Post creator/media/product tag → canonical profile, post and product records; like/comment/share persist through backend-authoritative mutations.
-- Shop Collection → canonical collection/shop route; Quick Add → real cart mutation with option selection when required.
+- Assistant entry → FYNX AI Assistant.
+- Feed selector changes the social stream in place; preserve selected mode when returning from post detail.
+- Post creator/media/product tag → canonical profile, post and product records; Like/Comment/Share persist through backend-authoritative mutations.
+- Shop Collection → canonical collection/shop route only when the post has an attached collection.
 - No visible element may be decorative-only or claim success without a completed backend action.
 
 **Visual sizing and layout corrections**
-- Match the uploaded reference's shallow header/search bands, circular story scale, wide landscape business tiles, dominant wide post media and compact horizontal product cards.
-- Preserve shared left/right alignment and consistent gaps; no wrapping of horizontal chip/story rows.
-- Keep the bottom navigation fixed but provide scroll inset so product-card content/actions are fully reachable.
+- Keep header/search shallow, feed selector compact, Stories horizontal and the social feed visually dominant.
+- Ordinary text posts must remain first-class and must not be forced into product-card layouts.
 - Use the normalized proportions and measurement rules in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`; source screenshot pixels are not dp/points.
-- No clipping, hidden controls, duplicate search/Marketplace headings or inflated product cards.
+- No clipping, hidden controls, duplicate headings or oversized cards.
 
 ### VIS-02 — Discover
 **Primary reference:** owner-supplied `22938.jpg` (2026-12-13), repository target `docs/assets/visual-reference/discover-owner-reference-2026-12-13.jpg` (binary custody pending).  
