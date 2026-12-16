@@ -25,6 +25,8 @@ function render(node: ReactNode): string {
 describe('VIS-01 Home layout', () => {
   it('keeps Home focused on the social experience and exposes the feed selector', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+    expect(html).toContain('aria-label="Search is not available yet"');
+    expect(html).not.toContain('aria-label="Home search"');
     const order = [
       'FYNX 2.0',
       'For You',
@@ -79,6 +81,7 @@ describe('VIS-02 Discover layout', () => {
       previous = index;
     }
     expect(html).toContain('aria-label="Notifications"');
+    expect(html).toContain('aria-label="Discover search"');
     expect(html).toContain('aria-label="Marketplace"');
     expect(html).toContain('No public reels or live sessions yet');
   });

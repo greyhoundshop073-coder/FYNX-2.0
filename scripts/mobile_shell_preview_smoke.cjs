@@ -64,6 +64,7 @@ function assertSectionOrder(text, sections, screenName) {
       'No posts in your For You feed yet',
     ], 'Home');
     assert.ok(homeText.includes('Ask AI'));
+    await page.getByLabel('Search is not available yet').waitFor();
     assert.ok(!homeText.includes('Featured Local Businesses'), 'Home must not duplicate business discovery');
     assert.ok(!homeText.includes('Marketplace · Handpicked for You'), 'Home must not duplicate Marketplace product shelves');
     assert.ok(!homeText.includes('Fashion'), 'Home must not duplicate Marketplace category chips');
@@ -75,9 +76,10 @@ function assertSectionOrder(text, sections, screenName) {
     await page.getByText('No posts in your For You feed yet').waitFor();
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
     assert.equal(await page.getByRole('tab').count(), 5, 'Home must retain the fixed five-tab navigation');
-    const homeTabBar = await page.getByRole('tablist').boundingBox();
+    const homeTabBar = await page.getByRole('tablist').filter({ has: page.getByRole('tab', { name: 'Home' }) }).boundingBox();
     const homeLayoutDebug = await page.evaluate(() => {
-      const tabBar = document.querySelector('[role="tablist"]');
+      const tabBar = Array.from(document.querySelectorAll('[role="tablist"]'))
+        .find((list) => list.querySelector('[role="tab"][aria-label="Home"]')) ?? null;
       const rect = (element) => {
         if (!element) return null;
         const box = element.getBoundingClientRect();
@@ -105,9 +107,9 @@ function assertSectionOrder(text, sections, screenName) {
     await page.screenshot({ path: path.join(output, 'home-390x844.png') });
     assert.ok(homeTabBar && homeTabBar.y >= 0 && homeTabBar.y + homeTabBar.height <= 844,
       'Home five-tab navigation must remain inside the viewport; box=' + JSON.stringify(homeTabBar) + '; layout=' + JSON.stringify(homeLayoutDebug));
-    const marketplaceHeading = await page.getByRole('heading', { name: 'Marketplace · Handpicked for You' }).boundingBox();
-    assert.ok(marketplaceHeading && homeTabBar && marketplaceHeading.y + marketplaceHeading.height <= homeTabBar.y,
-      'Home Marketplace heading must be visible above the fixed tab bar; heading=' + JSON.stringify(marketplaceHeading) + '; tabBar=' + JSON.stringify(homeTabBar));
+    const homeFeedState = await page.getByText('No posts in your For You feed yet').boundingBox();
+    assert.ok(homeFeedState && homeTabBar && homeFeedState.y + homeFeedState.height <= homeTabBar.y,
+      'Home feed empty state must remain visible above the fixed tab bar; state=' + JSON.stringify(homeFeedState) + '; tabBar=' + JSON.stringify(homeTabBar));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Home must not overflow horizontally at 390px');
 
     await page.getByRole('button', { name: 'Ask AI' }).click();
@@ -117,6 +119,7 @@ function assertSectionOrder(text, sections, screenName) {
     await page.getByRole('button', { name: 'Back to Home' }).click();
     await page.getByRole('tab', { name: 'Discover' }).click();
     await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
+    await page.getByRole('textbox', { name: 'Discover search' }).waitFor();
     const discoverText = await page.locator('body').innerText();
     assertSectionOrder(discoverText, [
       'Marketplace',

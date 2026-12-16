@@ -54,11 +54,13 @@ export interface DiscoveryFrameProps {
   readonly title: string;
   readonly searchPlaceholder: string;
   readonly onOpenNotifications: () => void;
+  /** Home uses a compact header affordance; Discover retains its full search field. */
+  readonly compactSearch?: boolean;
   readonly children: ReactNode;
 }
 
 /** Shared pearl/silver Home and Discover frame. Search and cart remain gated until their real services exist. */
-export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, children }: DiscoveryFrameProps) {
+export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, compactSearch = false, children }: DiscoveryFrameProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { gutter, contentWidth } = useViewport();
@@ -73,6 +75,17 @@ export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, 
           </View>
         </View>
         <View style={styles.headerActions}>
+          {compactSearch ? (
+            <View
+              accessible
+              accessibilityLabel="Search is not available yet"
+              accessibilityHint="Universal search will be available when its route and service are ready."
+              accessibilityState={{ disabled: true }}
+              style={[styles.iconButton, styles.disabledAction, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
+            >
+              <HeaderGlyph name="search" color={colors.textSecondary} />
+            </View>
+          ) : null}
           <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={onOpenNotifications} hitSlop={8}
             style={({ pressed }) => [styles.iconButton, { borderColor: colors.hairline, backgroundColor: colors.surface, opacity: pressed ? 0.65 : 1 }]}>
             <HeaderGlyph name="bell" color={colors.textPrimary} />
@@ -85,20 +98,22 @@ export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, 
         </View>
       </View>
 
-      <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
-        <View style={[styles.search, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-          <HeaderGlyph name="search" color={colors.textSecondary} />
-          <TextInput accessibilityLabel={title + ' search'} accessibilityHint="Search is not yet connected to the discovery service."
-            editable={false} placeholder={searchPlaceholder} placeholderTextColor={colors.textSecondary}
-            maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.searchInput, { color: colors.textPrimary }]} />
-          <View accessible accessibilityLabel="Voice search is not available yet" style={styles.searchAction}>
-            <HeaderGlyph name="microphone" color={colors.textSecondary} />
-          </View>
-          <View accessible accessibilityLabel="Search filters are not available yet" style={styles.searchAction}>
-            <HeaderGlyph name="filter" color={colors.textSecondary} />
+      {compactSearch ? null : (
+        <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
+          <View style={[styles.search, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+            <HeaderGlyph name="search" color={colors.textSecondary} />
+            <TextInput accessibilityLabel={title + ' search'} accessibilityHint="Search is not yet connected to the discovery service."
+              editable={false} placeholder={searchPlaceholder} placeholderTextColor={colors.textSecondary}
+              maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.searchInput, { color: colors.textPrimary }]} />
+            <View accessible accessibilityLabel="Voice search is not available yet" style={styles.searchAction}>
+              <HeaderGlyph name="microphone" color={colors.textSecondary} />
+            </View>
+            <View accessible accessibilityLabel="Search filters are not available yet" style={styles.searchAction}>
+              <HeaderGlyph name="filter" color={colors.textSecondary} />
+            </View>
           </View>
         </View>
-      </View>
+      )}
 
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingHorizontal: gutter, paddingBottom: space.xxl + touch.tabBarHeight + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <View style={[styles.column, { maxWidth: contentWidth }]}>{children}</View>

@@ -27,7 +27,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover }
     : 'Posts from people and creators will appear here as the social community grows.';
 
   return (
-    <DiscoveryFrame title="Home" searchPlaceholder="Search products, creators, stores..." onOpenNotifications={onOpenNotifications}>
+    <DiscoveryFrame title="Home" searchPlaceholder="Search products, creators, stores..." onOpenNotifications={onOpenNotifications} compactSearch>
       <View
         accessibilityRole="tablist"
         accessibilityLabel="Choose your Home feed"
