@@ -234,3 +234,8 @@ Key cross-phase gates:
 - No P2 branch has been merged to `main` or `appjet`; branch-stack reconciliation and Owner gates remain.
 
 Authority now includes DEC-047 in addition to DEC-044/045/046.
+
+
+### P1-007 trace-context carry-forward implementation — 2026-12-16
+
+The P2 integrated candidate now propagates validated W3C Trace Context v00 from incoming HTTP requests through privacy-safe request telemetry into transactional outbox metadata. The PostgreSQL integration test checks server-generated child span and request ID persistence. Source commit `59f49cf44a89567ce294d1a099e4b5ea052748e5`; exact-head full CI run `49795316351` was queued at the time of this record. This advances application-level trace propagation only. It does not close P2-006/P1-007 distributed collection, durable trace storage, alerting, measured SLO or incident-response gates.
