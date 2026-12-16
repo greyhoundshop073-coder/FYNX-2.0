@@ -181,3 +181,8 @@ PR #75 source HEAD `311fa2ad2c3b04ca362df8a48f8fb1c038a4e407` passed [workflow r
 Artifacts from this exact run were present and unexpired when checked: Android preview APK, APK manifest, Android emulator launch evidence, iOS simulator app and launch evidence, Home/Discover mobile-shell preview, 59-screen preview, Android native SBOM, iOS native SBOM and Phase 2 SBOM. The artifact build suffix identifies the workflow's synthetic PR merge build; the validated source branch HEAD is the SHA above.
 
 **Acceptance boundary:** this is a successful full PR-candidate workflow, not acceptance of an `appjet` integration SHA and not P2 phase closure. P2 remains HOLD until the external/environment/owner gates in section 5 and protocol in section 6 are individually dispositioned. PR #75 remains draft and unmerged.
+
+
+### P2-006 trace propagation implementation update — 2026-12-16
+
+Candidate source commit `59f49cf44a89567ce294d1a099e4b5ea052748e5` contains the grouped W3C trace-context wiring and PostgreSQL integration regression test. It also corrects the request-ID format regression found in run [#49786321799](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49786321799): the trace primitives had replaced the established UUID request-ID generator with a 32-character hex value, while the existing health contract requires `req_<UUID>`. The implementation now uses `node:crypto.randomUUID()`, preserving the established contract. New exact-source workflow [#49795316351](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49795316351) was queued when this entry was prepared; no pass is claimed until it completes. See the P2-006 evidence file for behavior and remaining observability limits.
