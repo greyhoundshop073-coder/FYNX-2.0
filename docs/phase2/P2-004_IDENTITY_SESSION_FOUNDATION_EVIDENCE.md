@@ -152,7 +152,7 @@ PR #61 source head bc2a4cac55c620a579eec6b030afb1aefae588dc, run [48984987799](h
 
 PR #60 source head 019bf2eea0baddacb707f6f038b87bd48b12fb15, run [48984369940](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/48984369940), passed all ten jobs, including PostgreSQL registration throttling across two independent application instances. This is keyed-email defence-in-depth; do not infer trusted IP/device throttling.
 
-P2-004 remains PARTIAL: email verification, password/account recovery, MFA/passkeys, trusted privileged roles and step-up sessions, device/session-management UI, physical secure-storage validation and independent security review remain open. Production secret readiness is not proven by test fixtures.
+P2-004 remains PARTIAL: email verification, password/account recovery, MFA/passkeys, trusted privileged roles and step-up sessions, physical device identity/trust metadata, physical secure-storage validation and independent security review remain open. The active-session listing and remote-revocation UI/API are now implemented in the 2026-12-16 slice below; production secret readiness is not proven by test fixtures.
 
 ## Registration abuse-control addition — 2026-12-13
 
@@ -171,3 +171,10 @@ The integrated P2-004 identity service now exposes authenticated active-session 
 Regression coverage was added to the PostgreSQL integration suite for owner-only listing, foreign-account isolation, refusal to revoke the current session, successful remote revocation, invalid identifiers and continued validity of the authorizing session. Mobile API tests cover the response contract, authenticated header, DELETE method and local rejection of malformed session IDs.
 
 This closes the basic session-listing and remote-revocation UI/API slice only. It does not identify physical devices, verify secure storage on the Project Owner's OPPO A5, or replace MFA/passkeys, email verification, account recovery, privileged step-up sessions, production secret/proxy controls or an independent security review. P2-004 remains PARTIAL until those gates are accepted.
+
+
+## Exact integrated-candidate verification — 2026-12-16
+
+The owner-scoped active-session implementation is present on PR #75 source HEAD `b2bc7b9b5394c8723e0dd2ab5ad5e9130fb9fcb0`. Workflow [run #906](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49701211759) completed all 14 required jobs successfully on that exact source HEAD. The run passed repository secret-history scanning, dependency/SBOM audit, governance, P2-002/P2-003 foundation checks, mobile/backend health round trip, 59-screen and Home/Discover previews, Expo native generation, standalone Android APK compilation, Android emulator install/launch, iOS simulator build/launch, visual evidence publication and required-result summary.
+
+This verifies the current automated identity regression suite as part of the integrated candidate; it does not close the remaining identity gates listed above. PR #75 remains a draft review candidate and has not been merged into `appjet` or `main`.
