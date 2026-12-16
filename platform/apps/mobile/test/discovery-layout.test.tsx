@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
 import { DiscoverScreen } from '../src/screens/DiscoverScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
-import { DiscoverScreen } from '../src/screens/DiscoverScreen';
+import { MessagesScreen } from '../src/screens/MessagesScreen';
 
 const noop = () => undefined;
 
@@ -97,7 +97,15 @@ describe('compact interactive controls', () => {
 
   it('keeps Discover category pills compact within accessible touch targets', () => {
     const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
-    expect(html).toContain('min-height:32px');
+    expect(html).toContain('min-height:28px');
+    expect(html).toContain('min-height:44px');
+  });
+
+  it('uses the same compact category controls in Messages', () => {
+    const html = render(<MessagesScreen />);
+    expect(html).toContain('Chats');
+    expect(html).toContain('Communities');
+    expect(html).toContain('min-height:28px');
     expect(html).toContain('min-height:44px');
   });
 });

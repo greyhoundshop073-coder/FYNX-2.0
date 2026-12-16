@@ -47,18 +47,22 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
           accessibilityLabel="For You feed"
           accessibilityState={{ selected: feedMode === 'for-you' }}
           onPress={() => changeFeedMode('for-you')}
-          style={[styles.feedOption, feedMode === 'for-you' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}
+          style={styles.feedOptionTouch}
         >
+          <View style={[styles.feedOption, feedMode === 'for-you' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'for-you' && styles.feedOptionTextSelected]}>For You</Text>
+          </View>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Following feed"
           accessibilityState={{ selected: feedMode === 'following' }}
           onPress={() => changeFeedMode('following')}
-          style={[styles.feedOption, feedMode === 'following' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}
+          style={styles.feedOptionTouch}
         >
+          <View style={[styles.feedOption, feedMode === 'following' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'following' && styles.feedOptionTextSelected]}>Following</Text>
+          </View>
         </Pressable>
       </View>
 
@@ -124,7 +128,8 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
 const styles = StyleSheet.create({
   section: { gap: space.sm },
   feedSelector: { minHeight: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: space.xxs, flexDirection: 'row', gap: space.xxs },
-  feedOption: { flex: 1, minHeight: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
+  feedOptionTouch: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', padding: space.xxs },
+  feedOption: { width: '100%', minHeight: 30, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
   feedOptionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
   feedOptionTextSelected: { fontWeight: '700' },
   storyRow: { alignItems: 'center', gap: space.md, paddingRight: space.sm },

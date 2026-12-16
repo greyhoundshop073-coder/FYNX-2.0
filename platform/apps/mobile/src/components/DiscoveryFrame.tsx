@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   sectionActionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   chipTouchTarget: { minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingVertical: space.xxs, paddingHorizontal: space.xxs },
   chipStaticTarget: { alignSelf: 'flex-start' },
-  chip: { minHeight: 32, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
+  chip: { minHeight: 28, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   chipText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
   empty: { minHeight: 76, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, justifyContent: 'center', gap: space.xxs },
   emptyCompact: { minHeight: 60, paddingVertical: space.sm },
