@@ -72,3 +72,12 @@ Repository has one workflow: `.github/workflows/fynx-foundation.yml` (`FYNX foun
 - Added `phase1/visual-preview-evidence` to the workflow's `git fetch --no-tags origin` list in `.github/workflows/fynx-foundation.yml` so the handover SHA citation can resolve during PR/push validation.
 - Excluded installed `node_modules` Markdown files from the validator's local scan so dependency READMEs do not create false conflict-marker/link failures; CI runs without installed dependencies.
 - Follow-up commit `799f79a34e3331330f590334f5b7dd47c6b1c405` exact-head run `49816825663` completed **success** (jobs: secrets scan, detect-changes, governance, summary) at 2026-12-16T14:14:04Z; heavy client/native/preview jobs were skipped by change detection. Local `python3 scripts/phase1_validate.py -v` passed 83 checks with 0 failures.
+
+
+## 8. Corrective delivery on a dedicated development branch
+
+- Follow-up branch: `governance/branch-protection-workflow-remediation`, created from the current `appjet` HEAD on 2026-12-16 (base at branch creation: `cfcaa37b513d0ea56ce928d56d714867a7d5105d`).
+- The existing governance rules from sections 14 and 15 are inherited from the current `appjet` baseline; they are not being copied from the stale `governance/branch-protection-workflow` branch. That earlier branch pointed to `7bae5508a14d365c87c60d06962f8631eccd69f6`, which is behind the current `appjet` HEAD and has no unique commits ahead of it.
+- Added section 14.4 to the collaboration rules to define safe recovery after accidental AppJet auto-save: stop writes, preserve integration history, branch from current `appjet`, use a draft PR, and verify branch selection before resuming.
+- The original direct-save deviation (`c210885` and follow-up `799f79a`) is recorded transparently above. No history rewrite, force-push, deletion, merge, deployment or production change was performed as part of this correction.
+- Delivery status: dedicated branch created and governance documentation updated; draft PR and exact-head CI evidence are the next verification steps. Ruleset remains disabled.
