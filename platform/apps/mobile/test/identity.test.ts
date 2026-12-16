@@ -6,9 +6,11 @@ import { EXPECTED_API_VERSION } from '../src/api/health';
 import {
   IdentityApiError,
   getCurrentIdentity,
+  listIdentitySessions,
   loginIdentity,
   logoutIdentity,
   registerIdentity,
+  revokeIdentitySession,
   type IdentityUser,
 } from '../src/api/identity';
 
