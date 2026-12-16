@@ -95,6 +95,117 @@ describe('health contract', () => {
     const replaced = await request(http).get('/api/v1/health').set('x-request-id', 'bad id with spaces').expect(200);
     expect(replaced.headers['x-request-id']).toMatch(/^req_[0-9a-f-]{36}$/);
   });
+
+  it('propagates validated W3C trace context into the transactional outbox', async () => {
+    const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
+    const parentSpanId = '00f067aa0ba902b7';
+    const response = await request(http)
+      .post('/api/v1/system/echo')
+      .set('x-request-id', 'trace-request-123')
+      .set('traceparent', `00-${traceId}-${parentSpanId}-01`)
+      .set('Idempotency-Key', 'trace-propagation-1')
+      .send({ message: 'trace propagation' })
+      .expect(201);
+
+    expect(response.headers['x-request-id']).toBe('trace-request-123');
+    const stored = await database.query<{ headers: Record<string, string> }>(
+      "SELECT headers FROM outbox_messages WHERE topic = 'system.echo.requested' AND idempotency_key = $1",
+      ['trace-propagation-1'],
+    );
+    const headers = stored.rows[0]?.headers;
+    expect(headers?.['x-fynx-request-id']).toBe('trace-request-123');
+    expect(headers?.traceparent).toMatch(new RegExp(`^00-${traceId}-[0-9a-f]{16}-01import type { INestApplication } from '@nestjs/common';
+import { createHash, randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { Pool } from 'pg';
+import request from 'supertest';
+import type { Test } from 'supertest';
+import { createApp } from '../../src/app.factory';
+import { DatabaseService } from '../../src/platform/database/database.service';
+import { UnitOfWork } from '../../src/platform/database/unit-of-work';
+import { DomainError } from '../../src/platform/errors/domain-error';
+import { buildHandlers } from '../../src/platform/outbox/handlers';
+import { OutboxDispatcher } from '../../src/platform/outbox/outbox.dispatcher';
+import { OutboxService, type OutboxRecord } from '../../src/platform/outbox/outbox.service';
+import { configureTestEnv, testDatabaseUrl } from './test-env';
+import { DEFAULT_MIGRATIONS_DIR, runMigrations } from '../../src/platform/database/migrator';
+
+configureTestEnv();
+
+const quietLogger = { log: () => undefined, warn: () => undefined, error: () => undefined };
+
+let app: INestApplication;
+let database: DatabaseService;
+let outbox: OutboxService;
+let unitOfWork: UnitOfWork;
+let http: ReturnType<INestApplication['getHttpServer']>;
+
+async function countRows(table: string): Promise<number> {
+  const result = await database.query<{ count: string }>(`SELECT count(*)::text AS count FROM ${table}`);
+  return Number(result.rows[0]?.count ?? '0');
+}
+
+function postEcho(body: unknown, key?: string): Test {
+  const call = request(http).post('/api/v1/system/echo');
+  if (key !== undefined) call.set('Idempotency-Key', key);
+  // superagent's send() returns the same Test instance so .expect() stays chainable.
+  return call.send(body as object) as Test;
+}
+
+function newDispatcher(handlers: ReadonlyMap<string, (event: OutboxRecord) => Promise<void>>) {
+  return new OutboxDispatcher({
+    outbox,
+    handlers,
+    workerId: 'worker-integration',
+    batchSize: 25,
+    maxAttempts: 5,
+    lockSeconds: 60,
+    pollMs: 10,
+    logger: quietLogger,
+  });
+}
+
+beforeAll(async () => {
+  app = await createApp();
+  await app.init();
+  http = app.getHttpServer();
+  database = app.get(DatabaseService);
+  outbox = app.get(OutboxService);
+  unitOfWork = app.get(UnitOfWork);
+
+  const report = await database.migrate();
+  expect(report.applied.length + report.skipped.length).toBeGreaterThanOrEqual(2);
+});
+
+afterAll(async () => {
+  await app.close();
+});
+
+beforeEach(async () => {
+  await database.query('TRUNCATE outbox_messages, idempotency_keys, processed_events');
+});
+
+describe('health contract', () => {
+  it('reports liveness without depending on PostgreSQL', async () => {
+    const response = await request(http).get('/api/v1/health').expect(200);
+    expect(response.body.data.status).toBe('ok');
+    expect(response.body.data.service).toBe('fynx-api');
+    expect(response.body.meta.apiVersion).toBe('1');
+    expect(typeof response.body.meta.requestId).toBe('string');
+  });
+
+  it('reports readiness with a real PostgreSQL round trip', async () => {
+    const response = await request(http).get('/api/v1/health/ready').expect(200);
+    expect(response.body.data.status).toBe('ready');
+    expect(response.body.data.checks.database.ok).toBe(true);
+    expect(response.body.data.checks.database.serverVersion).toMatch(/^1[0-9]/);
+  });
+
+));
+    expect(headers?.traceparent).not.toContain(parentSpanId);
+  });
 });
 
 describe('idempotent write path', () => {
