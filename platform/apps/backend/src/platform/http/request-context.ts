@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 export interface TraceContext {
   readonly traceId: string;
@@ -113,5 +113,5 @@ const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 export function resolveRequestId(header: string | string[] | undefined): string {
   const candidate = Array.isArray(header) ? header[0] : header;
   if (typeof candidate === 'string' && REQUEST_ID_PATTERN.test(candidate)) return candidate;
-  return `req_${randomHex(16)}`;
+  return `req_${randomUUID()}`;
 }
