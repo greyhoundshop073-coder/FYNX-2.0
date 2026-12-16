@@ -177,3 +177,29 @@ DEC-029 and the Phase 0–12 roadmap remain part of the project decision history
 - **Phase 2 — ACTIVE / OWNER AUTHORIZED** under DEC-044, subject to the reuse-first and no-duplicate-provider controls in DEC-045.
 
 DEC-025 remains the authority for the historical isolated Phase 0 POC; it does not restrict or replace the later DEC-044 authorization. Every Phase 2 contributor must read `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md` and the current Phase 2 execution plan. Phase authorization does not authorize a merge to `main`, production customer-data use, unapproved paid provisioning, destructive infrastructure changes or live financial operations.
+
+## 14. Branch protection, development branches and pull-request workflow
+
+Status: agreed workflow for the GitHub ruleset **FYNX Protected Integration Branches** (currently created in `disabled` state by the Project Owner; the ruleset targets `main` and `appjet`). This workflow applies immediately as team practice even while the ruleset is disabled.
+
+### 14.1 Protected integration branches
+
+- `main` and `appjet` are protected integration branches. No chat, agent, workstream or contributor may make direct pushes, force-pushes, history rewrites, branch deletions or direct merges to them.
+- Every implementation or documentation change must be made on a dedicated development branch created from the latest appropriate integration branch (`appjet` for Phase 2 work unless the Project Lead explicitly assigns another base). Branch names must be descriptive and workstream-scoped, for example `governance/<task>-<summary>`, `backend/<task>-<summary>` or `project-lead/<task>-<summary>`.
+- Changes are delivered in coherent, grouped commits through a **draft pull request targeting `appjet`** (or `main` only when the Project Lead assigns `main` as the base). The draft PR title and description must include the phase, task ID(s), exact branch/commit, changed files, verification results and remaining gaps.
+- The Project Lead owns integration review and merging. A specialist may not merge, close, overwrite or take over another workstream's PR or branch without explicit coordination. Do not push to another contributor's branch without that owner's agreement.
+- Keep one coherent purpose per PR. Do not mix unrelated risky changes, and do not create tiny fragment PRs when a safe grouped change can be reviewed together.
+
+### 14.2 AppJet and ChatGPT operating rules
+
+- **AppJet:** The auto-save mechanism commits to the branch selected in AppJet. Before editing, select the dedicated development branch (never `appjet` or `main` for direct implementation) so automatic GitHub saving does not bypass the protected-branch workflow. Do not use `sync_repository` or local pushes to write to `main` or `appjet`. If a task must change an integration branch, deliver it through a development branch and draft PR for Project Lead review.
+- **ChatGPT and other contributors:** Must be able to create a branch, commit, push and open a draft PR targeting the assigned integration branch without relying on AppJet. Repository write permission and an authenticated GitHub connection are required. If branch creation, push or PR creation is denied, stop and report the exact permission or authentication error; do not work around it by pushing to a protected branch.
+- GitHub Actions must run on pull requests targeting `appjet` (and `main`). The current `.github/workflows/fynx-foundation.yml` runs on `pull_request` for both integration branches and uses read-only repository permissions at workflow level, with no PR secrets requirement. Do not introduce `pull_request_target` with write permissions or untrusted PR code execution against protected branches.
+- Required CI checks must pass on the exact PR head before a draft PR is marked ready or reviewed for merge. Pushing new commits while a long-running job is active may cancel the in-flight workflow through the workflow concurrency group; wait or re-run after the final push.
+- The ruleset itself is owned by the Project Owner/Project Lead. Chats must not enable, disable or edit ruleset rules, required checks, reviewers or bypass actors without explicit authorization.
+
+### 14.3 Pre-activation and ongoing hygiene
+
+- Verify the target branch of every PR before creation; do not open a PR against a workstream branch when `appjet` is required unless explicitly assigned.
+- Inspect open PRs for duplicate or conflicting work before starting a branch. Do not modify another workstream's files, PR or branch without coordination.
+- Report the exact development branch, PR number, commit SHA, workflow run result and any permission/workflow blocker in the handoff. See `docs/FYNX_BRANCH_PROTECTION_PREPARATION_REPORT.md` for the 2026-12-16 readiness baseline and known blockers.

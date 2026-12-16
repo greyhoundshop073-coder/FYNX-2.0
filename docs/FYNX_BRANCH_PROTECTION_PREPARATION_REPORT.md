@@ -1,0 +1,66 @@
+# FYNX 2.0 — GitHub Branch Protection Preparation Report
+
+Date: 2026-12-16
+Repository: `greyhoundshop073-coder/FYNX-2.0`
+Status: GOVERNANCE UPDATE PREPARED ON DEVELOPMENT BRANCH; ruleset NOT activated; no merge, deploy or production change performed.
+
+## 1. Agreed workflow added to governance
+
+- `main` and `appjet` are protected integration branches. No direct pushes, force-pushes, history rewrites, deletions or direct merges.
+- All implementation and documentation work uses a dedicated development branch created from the latest appropriate integration branch (`appjet` for Phase 2 unless the Project Lead assigns another base).
+- Grouped changes are delivered through draft pull requests targeting `appjet`. The Project Lead owns review and merging.
+- Other workstreams' PRs and branches must not be edited, overwritten, merged or closed without coordination.
+- AppJet must be run from a dedicated development branch selected in its branch selector because its auto-save commits to the selected branch. ChatGPT and other contributors must be able to create branches, commit, push and open draft PRs using their own GitHub authentication and repository write permission.
+- CI must run successfully on pull requests targeting `appjet`; the workflow already triggers on `pull_request` for `appjet` and `main`.
+
+Governance files updated in this PR:
+- `docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md` — new section 14.
+- `docs/FYNX_ENGINEERING_AND_DELIVERY_RULES.md` — new section 15.
+
+## 2. Existing ruleset observed (not modified)
+
+GitHub REST API read (unauthenticated) returned:
+
+- Ruleset name: `FYNX Protected Integration Branches.` (API name includes a trailing period), ID `29701300`, source type Repository.
+- Enforcement: `disabled`.
+- Conditions: `refs/heads/main`, `refs/heads/appjet`.
+- Rules: `deletion`, `non_fast_forward`, and `pull_request` with `required_approving_review_count: 0`, no required reviewers, `require_code_owner_review: false`, `require_last_push_approval: false`, required review thread resolution false; allowed merge methods: merge, squash, rebase.
+- `bypass_actors: null`; no bypass actors were observed.
+- The ruleset currently has **no required status checks rule**, no required reviewers and no code-owner review rule. Enabling it alone will block direct pushes/force-pushes/deletions and require a PR, but will not by itself require a specific CI check. Adding required checks (for example the `FYNX foundation checks` workflow jobs) should be considered before activation, with exact job names confirmed from a successful PR run. This report does not change the ruleset.
+
+## 3. CI workflow and PR observations
+
+Repository has one workflow: `.github/workflows/fynx-foundation.yml` (`FYNX foundation checks`).
+
+- Triggers: `push` to `main`/`appjet`, `pull_request` targeting `main`/`appjet`, and `workflow_dispatch`.
+- Workflow-level permission: `contents: read`. Some privileged jobs (supply-chain and native build/attestation jobs) request job-level `id-token: write`, `attestations: write`, `artifact-metadata: write`; they remain read-only for repository content. No `pull_request_target` trigger and no `secrets.*` usage were found in the workflow.
+- PR runs observed on targets to `appjet`:
+  - PR #75, head `project-lead/p2-integrated-closeout-ci-reconcile` at `7a4b591c60507ca486f6761c46aa62e4730f2197`: run `49801837854` (`pull_request`) completed **success** at 2026-12-16T12:56:52Z. URL: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49801837854
+  - PR #77, head `project-lead/home-discover-layout-revision` at `26919ee4232f26eeeb40b6f6cb75544ca2882052`: run `49755003662` completed **success** at 2026-12-16T08:36:39Z. URL: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49755003662
+  - PR #76, head `project-lead/home-feed-switch-spec-appjet` at `33427a8bdc8bfe03043d3728c6b94ab6d423f158`: latest observed run `49710098221` completed **failure** at 2026-12-16T03:27:07Z. This is an existing PR-specific CI failure, not a workflow-trigger problem; it must be diagnosed without weakening checks before PR #76 can rely on green CI.
+- Concurrency groups per PR use `cancel-in-progress: true` for non-`workflow_dispatch` runs. Pushing repeatedly while the macOS/Android jobs are running can cancel an in-flight run; make a final push and wait for the exact-head result.
+- The workflow also still has a stale Phase 2 run-name label for some jobs/tasks; this is a documentation/run-name clarity issue, not a blocker to PR triggering.
+
+## 4. Branch, PR and commit evidence
+
+- Existing `appjet` at time of inspection: `7bae5508a14d365c87c60d06962f8631eccd69f6` (workspace clean; not pushed to directly in this task).
+- Dedicated development branch created from `appjet`: `governance/branch-protection-workflow`.
+- Commits on `governance/branch-protection-workflow` (this report and the two governance edits): see the draft PR and branch history for exact final SHAs. Draft PR base: `appjet`.
+- Open PRs targeting `appjet` observed before work (all draft): #77 `project-lead/home-discover-layout-revision`; #76 `project-lead/home-feed-switch-spec-appjet`; #75 `project-lead/p2-integrated-closeout-ci-reconcile`; #74 `project-lead/p2-ci-fast-feedback-native-gate`; #73 `project-lead/p2-consolidated-closeout`; #71 `project-lead/p2-visual-preview-gallery` → `project-lead/p2-001-ci-isolated-jobs-and-wave-control`; #70 `project-lead/p2-001-ci-isolated-jobs-and-wave-control`; #11 `hardening/appjet-docs-security`. None were modified, merged or closed by this task.
+- Existing Phase 0 PRs targeting `main` and `poc/phase0-technical-validation` remain untouched.
+
+## 5. AppJet and ChatGPT permission/workflow findings and blockers
+
+1. **AppJet auto-save vs. protected branches (operating blocker until branch selection changes):** The workspace currently has `appjet` selected as the AppJet branch. Any ordinary workspace edit or `sync_repository` on that selection would attempt a direct commit to `appjet`, which is disallowed once the ruleset is active. For protected-branch work, AppJet must select `governance/...` (or another dedicated branch) before editing. This task was authored directly on `governance/branch-protection-workflow` through repository branch-aware tools, leaving the local `appjet` checkout clean and not pushing to `appjet`.
+2. **ChatGPT independent branch/PR ability — not verifiable from this workspace:** The repository is public and the workflow permits PRs from branches, but this environment has no authenticated `gh` session and GitHub API responses for Actions permission settings returned `401 Requires authentication`. Therefore ChatGPT's actual repository write permission, SSO authorization, and ability to create branches/push/open draft PRs must be confirmed by ChatGPT/Project Owner from its own GitHub connection. If ChatGPT lacks repository write access or PR permission, grant access/authenticate; no repository code change can fix that.
+3. **Ruleset required checks/reviewer gap:** With enforcement disabled and zero required approvals/checks, enabling the ruleset prevents direct pushes and requires a PR but does not enforce green CI or reviews. Before activation, Project Owner should decide whether to add required status checks and/or required reviewers and confirm exact check names from a successful PR run. No ruleset edit was made.
+4. **PR #76 failing CI:** Existing PR #76 has a failing workflow run (`49710098221`). This is a real PR-specific failure to fix before relying on it for integration. No PR was modified here.
+5. **Workflow concurrency cancellation risk:** Multiple rapid pushes cancel in-progress PR jobs. Contributors should group commits and wait for exact-head CI. No workflow change is required solely for branch-protection preparation.
+6. **No blocking workflow trigger defect observed for PRs targeting `appjet`:** The workflow has an explicit `pull_request` trigger for `main` and `appjet`, and successful PR runs were observed for #75 and #77. No `pull_request_target` or secret-dependent PR execution was observed.
+
+## 6. Not performed (explicit)
+
+- Ruleset not activated or modified.
+- No direct push to `appjet` or `main`; no merge to `main`; no PR merge/close.
+- No deployment, production change, paid provisioning or Phase 3 work.
+- No claim that ChatGPT permission has been verified; it remains an external authentication/permission check.

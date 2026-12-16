@@ -111,3 +111,16 @@ For every route verify ENTRY → DESTINATION → USE → BACK/SYSTEM BACK/GESTUR
 - Preserve approved decisions and known-good behavior; change them only with evidence and a recorded decision.
 - Do not merge protected branches or make destructive infrastructure changes without explicit authorization.
 - Keep commit history focused and reports evidence-based.
+
+## 15. Branch protection and pull-request delivery workflow
+
+`docs/FYNX_MULTI_CHAT_COLLABORATION_RULES.md` section 14 is the governing branch workflow for the GitHub ruleset **FYNX Protected Integration Branches** (currently disabled, targeting `main` and `appjet`).
+
+- `main` and `appjet` are integration branches only. Never direct-push, force-push, delete or directly merge to them.
+- Start every change on a dedicated development branch from the latest approved base branch (`appjet` for Phase 2 unless the Project Lead assigns otherwise). Use a workstream-prefixed branch name and keep commits grouped by coherent task.
+- Deliver changes through draft pull requests targeting `appjet` (or `main` only when assigned). PR descriptions must state phase/task ID, exact branch/commit, changed files, checks run and remaining limitations.
+- Do not edit, overwrite, merge or close another workstream's PR or branch without coordination. The Project Lead reviews and merges PRs.
+- Before pushing, confirm the current branch and run relevant checks locally/CI. After pushing, inspect the exact-head PR workflow result (`.github/workflows/fynx-foundation.yml` triggers on `pull_request` to `main` and `appjet`). Do not call work verified if required checks are pending, cancelled or failed.
+- AppJet auto-saves to the branch selected in its branch selector. Select a dedicated development branch before editing; never select `main` or `appjet` for direct implementation or use repository sync to bypass PR review.
+- ChatGPT and other contributors need repository write access plus GitHub authentication to create branches, push and open draft PRs independently. Missing authentication, repository write permission, SSO approval or pull-request permission is a blocker to report, not a reason to push directly to a protected branch.
+- Do not enable, disable or alter the ruleset or its required checks without explicit Project Owner/Project Lead authorization. No deploy or production change is part of branch-protection preparation.
