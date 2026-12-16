@@ -40,15 +40,15 @@ export interface ColorTokens {
 
 export const colorTokens: Readonly<Record<ThemeMode, ColorTokens>> = Object.freeze({
   light: Object.freeze({
-    canvas: '#F4F3F0',
+    canvas: '#F7F8FA',
     surface: '#FFFFFF',
-    surfaceMuted: '#ECEAE5',
-    mirrorStart: '#FDFDFC',
-    mirrorEnd: '#E7E8EA',
+    surfaceMuted: '#EEF1F4',
+    mirrorStart: '#FFFFFF',
+    mirrorEnd: '#E7EBF0',
     textPrimary: '#16181C',
     textSecondary: '#4B5058',
     textOnAccent: '#FBFBF9',
-    hairline: '#D8D6D1',
+    hairline: '#D9DEE5',
     accent: '#2B2F36',
     accentMuted: '#5A6068',
     focus: '#2F4E75',

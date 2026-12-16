@@ -121,6 +121,7 @@ describe('screen content', () => {
     expect(html).toContain('No posts in your For You feed yet');
     expect(html).toContain('aria-label="Search is not available yet"');
     expect(html).toContain('aria-label="Notifications"');
+    expect(html).toContain('Lagos, NG');
     expect(html).not.toContain('Featured Local Businesses');
     expect(html).not.toContain('Marketplace · Handpicked for You');
     expect(html).not.toContain('Fashion');
@@ -129,6 +130,7 @@ describe('screen content', () => {
   it('keeps Marketplace prominent and actionable inside Discover', () => {
     const html = renderTab('discover');
     expect(html).toContain('Marketplace');
+    expect(html).toContain('Lagos, NG');
     expect(html).toContain('aria-label="Marketplace"');
     expect(html).toContain('Trending Topics');
     expect(html).toContain('Trending Reels &amp; Live');
