@@ -5,3 +5,5 @@ P2-004 account-session management API/UI and owner-isolation regression coverage
 2026-12-16: Re-run the full 14-job P2 candidate matrix after the ledger and P2-004 acceptance-evidence reconciliation; this documentation update does not waive any external or owner-only gate.
 
 2026-12-16: Full 14-job P2 candidate validation required after recording run #49759592622 exact-head evidence in the master control ledger and P2-004 identity evidence. Re-run governance, secret-history, supply-chain, backend, mobile, preview, Expo, Android APK/emulator, iOS simulator and live round-trip checks on the updated docs head. This marker is CI-only and does not activate production features or waive P2 acceptance gates.
+
+2026-12-16: Run the full mandatory Phase 2 validation matrix after the P2-006 W3C request-to-outbox trace propagation implementation, request-ID compatibility correction, PostgreSQL integration regression test, and corresponding P2-006/P1-007/master-ledger evidence updates. Validate the exact current branch head. No checks may be weakened or skipped.
