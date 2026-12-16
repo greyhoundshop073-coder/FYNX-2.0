@@ -83,3 +83,7 @@ P2-008 remains PARTIAL: trusted Railway proxy/TLS/client-IP semantics are unveri
 The combined candidate wires the PostgreSQL/HMAC registration attempt limiter into the existing identity registration path and adds an explicit HTTP 429 RATE_LIMITED domain error. Its current policy is five attempts per normalized email in a rolling 60-minute window, followed by a 30-minute cooldown, with bounded cleanup of expired pseudonymous records.
 
 This control is additional defence-in-depth. It is not a substitute for trusted client-IP rate limiting; forwarded headers are not trusted until the actual edge proxy topology and trusted-proxy configuration are verified. No production secret, CORS allowlist, TLS/HSTS or proxy setting was changed.
+
+## P2 completion batch status update — 2026-12-16
+
+Backend implementation batch on `appjet` (PR #75 draft line): code changed and verified locally with `npm run typecheck && npm run test:unit` (22 suites, 140 tests passing) at workspace revision 46 / commits including `40eba10` and evidence commit `c8cc363`. See [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](../../phase2/P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md) for file-by-file scope, tests and gates. State remains PARTIAL/HOLD: provider, account-owner, trusted-proxy, CI exact-head and live recovery/drill gates are not waived. No deploy, no merge, no P3 work.

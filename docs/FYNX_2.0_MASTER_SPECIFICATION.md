@@ -64,3 +64,7 @@ Plan English, Nigerian Pidgin, Hausa, Igbo and Yorùbá as language options acro
 ## Approved Release 1 scope and age baseline — DEC-046
 
 The Release 1 disposition is governed by [P1-001 Release Scope Matrix](phase1/P1-001-RELEASE-SCOPE-MATRIX.md): 81/81 Feature Register IDs, 63 CORE, 14 GATED, 3 LATER and one split CORE/LATER feature (AI-005). CORE applies only to the explicitly described sub-scope; gated and later sub-capabilities must not be silently enabled or pulled into R1. The Project Owner approved an 18+ only initial public-release recommendation on 2026-12-11. This remains subject to applicable Nigerian law, current Apple App Store and Google Play rules, qualified legal review and verified age-assurance design before public release. Do not treat the recommendation as a legal conclusion or compliance certification.
+
+## P2 completion batch status update — 2026-12-16
+
+P2 code/evidence updated in the 2026-12-16 backend batch (P2-004/005/007/008/003/006): see [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](../phase2/P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md). Feature scope and release dispositions in this document are unchanged; P2 remains PARTIAL/HOLD pending external provider, owner, trusted-proxy, CI exact-head and live-recovery gates. Local verification: backend typecheck + 140 unit tests passing. Do not infer P2 acceptance or P3 authorization from this update.

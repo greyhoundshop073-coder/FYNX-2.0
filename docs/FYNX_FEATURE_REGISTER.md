@@ -181,3 +181,7 @@ A route is not a feature-completion claim. The owning feature still requires ful
 - **NTF-001 / GLO-001:** initial native notification-centre overlay, Home bell, Me entry point, unread badge, grouped list, refresh, cursor pagination and read/read-all interactions are in draft PR #55. It is an overlay, not a route. Complete target routing/deep-link authorization and offline cache remain open.
 - **NTF-002 / ME-021:** native preference route and in-context preferences panel, in-app category toggles, locked categories, quiet-hours preference storage and push-provider-unavailable state are in draft PR branch `project-lead/p2-007-native-notification-preferences`. Exact-head CI pending. Quiet-hours enforcement, offline pre-disable, FCM/device tokens/OS permission and legal/consent review remain open.
 - **NTF-003:** target resolution, cold/warm push tap handling, auth continuation, deleted/unauthorized target outcomes and all product target families remain NOT RUN / PARTIAL.
+
+## P2 completion batch status update — 2026-12-16
+
+P2 code/evidence updated in the 2026-12-16 backend batch (P2-004/005/007/008/003/006): see [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](../phase2/P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md). Feature scope and release dispositions in this document are unchanged; P2 remains PARTIAL/HOLD pending external provider, owner, trusted-proxy, CI exact-head and live-recovery gates. Local verification: backend typecheck + 140 unit tests passing. Do not infer P2 acceptance or P3 authorization from this update.

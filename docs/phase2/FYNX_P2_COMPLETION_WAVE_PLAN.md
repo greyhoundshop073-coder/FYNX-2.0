@@ -193,3 +193,7 @@ A blocker is not silently waived because it is external. Record what can safely 
 ## 8. Reporting format for every wave
 
 Report only: wave/task IDs; branch and exact source SHA; grouped file/module changes; tests and exact workflow run; failures and root causes; artifact/screenshots; unresolved blockers with owners; next wave. Never say “complete” without the acceptance evidence above.
+
+## P2 completion batch status update — 2026-12-16
+
+Backend implementation batch on `appjet` (PR #75 draft line): code changed and verified locally with `npm run typecheck && npm run test:unit` (22 suites, 140 tests passing) at workspace revision 46 / commits including `40eba10` and evidence commit `c8cc363`. See [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](../../phase2/P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md) for file-by-file scope, tests and gates. State remains PARTIAL/HOLD: provider, account-owner, trusted-proxy, CI exact-head and live recovery/drill gates are not waived. No deploy, no merge, no P3 work.

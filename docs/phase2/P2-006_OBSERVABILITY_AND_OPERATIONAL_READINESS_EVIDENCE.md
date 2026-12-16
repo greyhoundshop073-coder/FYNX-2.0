@@ -113,3 +113,7 @@ P2-006 remains PARTIAL: distributed trace propagation, durable centralized metri
 The combined candidate carries forward the structured, privacy-safe outbox batch summary and adds the operations runbook plus a synthetic PostgreSQL backup/restore verification script. The documented runbook separates a simulated test restore from any production or shared-resource recovery procedure and requires an isolated owner-approved target before a real restore exercise.
 
 The new script and CI synthetic database checks do not establish that the live Neon project has a validated backup schedule, point-in-time recovery target, measured RPO/RTO or tested recovery. No Railway or Neon resource was changed and no restore was run against the legacy testing branch. Centralized durable metrics, distributed traces, alert delivery, measured SLOs and a real incident drill remain open.
+
+## P2 completion batch status update — 2026-12-16
+
+Backend implementation batch on `appjet` (PR #75 draft line): code changed and verified locally with `npm run typecheck && npm run test:unit` (22 suites, 140 tests passing) at workspace revision 46 / commits including `40eba10` and evidence commit `c8cc363`. See [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](../../phase2/P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md) for file-by-file scope, tests and gates. State remains PARTIAL/HOLD: provider, account-owner, trusted-proxy, CI exact-head and live recovery/drill gates are not waived. No deploy, no merge, no P3 work.
