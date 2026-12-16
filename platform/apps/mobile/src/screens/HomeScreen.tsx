@@ -4,20 +4,29 @@ import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-t
 import { AssistantOverlay } from '../components/AssistantOverlay';
 import { DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
+import type { HomeFeedMode } from '../navigation/home-feed';
 
-type FeedMode = 'for-you' | 'following';
+type FeedMode = HomeFeedMode;
 
 export interface HomeScreenProps {
   readonly onOpenNotifications: () => void;
   readonly onOpenCreate: () => void;
   readonly onOpenDiscover: () => void;
+  /** Native route state is encoded in /home?feed=following. */
+  readonly feedMode?: FeedMode;
+  readonly onFeedModeChange?: (mode: FeedMode) => void;
 }
 
 /** Home is the social space: feed switching, Stories, Assistant and ordinary/shoppable posts. */
-export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover }: HomeScreenProps) {
+export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, feedMode: controlledFeedMode, onFeedModeChange }: HomeScreenProps) {
   const { colors } = useTheme();
   const [assistantVisible, setAssistantVisible] = useState(false);
-  const [feedMode, setFeedMode] = useState<FeedMode>('for-you');
+  const [localFeedMode, setLocalFeedMode] = useState<FeedMode>('for-you');
+  const feedMode = controlledFeedMode ?? localFeedMode;
+  const changeFeedMode = (nextMode: FeedMode) => {
+    if (controlledFeedMode === undefined) setLocalFeedMode(nextMode);
+    onFeedModeChange?.(nextMode);
+  };
 
   const emptyFeedTitle = feedMode === 'following'
     ? 'No posts from people you follow yet'
@@ -37,7 +46,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover }
           accessibilityRole="button"
           accessibilityLabel="For You feed"
           accessibilityState={{ selected: feedMode === 'for-you' }}
-          onPress={() => setFeedMode('for-you')}
+          onPress={() => changeFeedMode('for-you')}
           style={[styles.feedOption, feedMode === 'for-you' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}
         >
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'for-you' && styles.feedOptionTextSelected]}>For You</Text>
@@ -46,7 +55,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover }
           accessibilityRole="button"
           accessibilityLabel="Following feed"
           accessibilityState={{ selected: feedMode === 'following' }}
-          onPress={() => setFeedMode('following')}
+          onPress={() => changeFeedMode('following')}
           style={[styles.feedOption, feedMode === 'following' && { backgroundColor: colors.surface, borderColor: colors.hairline }]}
         >
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.feedOptionText, { color: colors.textPrimary }, feedMode === 'following' && styles.feedOptionTextSelected]}>Following</Text>
