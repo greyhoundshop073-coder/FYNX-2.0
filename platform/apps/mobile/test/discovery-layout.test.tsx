@@ -23,38 +23,39 @@ function render(node: ReactNode): string {
 }
 
 describe('VIS-01 Home layout', () => {
-  it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
-    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+  it('keeps Home focused on the social experience and exposes the feed selector', () => {
+    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     const order = [
       'FYNX 2.0',
+      'For You',
+      'Following',
       'Stories',
       'FYNX AI Assistant',
-      'Featured Local Businesses',
-      'No public posts yet',
-      'Marketplace · Handpicked for You',
+      'No posts in your For You feed yet',
     ];
     let previous = -1;
     for (const title of order) {
       const index = html.indexOf(title);
-      expect(index, 'missing section: ' + title).toBeGreaterThan(previous);
+      expect(index, 'missing Home element: ' + title).toBeGreaterThan(previous);
       previous = index;
     }
+    expect(html).toContain('aria-label="Choose your Home feed"');
+    expect(html).toContain('aria-label="For You feed"');
+    expect(html).toContain('aria-label="Following feed"');
     expect(html).toContain('aria-label="Notifications"');
     expect(html).toContain('aria-label="Create your story"');
-    expect(html).toContain('Local businesses will appear here');
     expect(html).toContain('Ask AI');
-    expect(html).toContain('See All');
-    expect(html).toContain('No public posts yet');
-    expect(html).toContain('Curated picks are not available yet');
-    expect(html).not.toContain('From the FYNX community');
-    expect(html).not.toContain('Your feed starts here');
-    expect(html).not.toContain('Explore');
+    expect(html).not.toContain('Featured Local Businesses');
+    expect(html).not.toContain('Marketplace · Handpicked for You');
+    expect(html).not.toContain('Tech &amp; Gadgets');
+    expect(html).not.toContain('CategoryChip');
+    expect(html).not.toContain('Quick Add');
   });
 
-  it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
-    const html = render(<HomeScreen onOpenMarketplace={noop} onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+  it('does not invent creators, products, engagement or ratings to fill the Home feed', () => {
+    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     const text = visibleText(html);
-    expect(text).not.toMatch(/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i);
+    expect(text).not.toMatch(/\\b\\d+(?:\\.\\d+)?(?:\\s*k|\\s+(?:likes|reviews|views|followers))\\b/i);
     expect(html).not.toContain('₦');
     expect(html).not.toContain('Top rated');
   });
