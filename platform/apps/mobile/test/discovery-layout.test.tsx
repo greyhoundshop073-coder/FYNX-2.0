@@ -108,7 +108,7 @@ describe('compact interactive controls', () => {
     const html = render(<MessagesScreen />);
     expect(html).toContain('Chats');
     expect(html).toContain('Communities');
-    expect(html).toContain('min-height:28px');
-    expect(html).toContain('min-height:44px');
+    expect(discoveryFrameStyles.chip.minHeight).toBe(28);
+    expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
   });
 });
