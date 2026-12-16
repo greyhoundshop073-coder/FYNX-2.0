@@ -30,6 +30,8 @@ AppJet owns P2 implementation modules and task evidence for P2-003 through P2-00
 
 **Overall P2: PARTIAL / HOLD. P3 is not authorized.**
 
+The Owner's later 2026-12-16 timing instruction is recorded in §11 and in the scope comment on PR #75. It supersedes this report's earlier assumption that all hosted/provider activations should remain immediate P2 exit tasks. It does not waive source-code security, data-integrity, privacy, CI, visual or device acceptance.
+
 ## 3. P2-000 — current infrastructure inventory
 
 ### Railway workspace
@@ -100,7 +102,7 @@ However:
 - the original owner reference JPEGs `22937.jpg` and `22938.jpg` are not in repository custody, so exact image comparison is blocked;
 - physical OPPO A5 CPH2727 install/fit/runtime and TalkBack/screen-reader, dynamic text, keyboard/focus, gesture and real-network acceptance have not been performed in this audit.
 
-**P2-002 remains PARTIAL.** CI build and simulator evidence pass on the stated candidate; physical-device and reference-based acceptance do not.
+**P2-002 remains PARTIAL.** CI build and simulator evidence on prior candidates is not physical-device acceptance. A new Owner-first UI correction is now in PR #76 (draft): source HEAD `9323cf7ecdfedf6a78102715474b7038d204840b`. It adds the compact disabled Home search affordance specified by DEC-050, preserves Discover's full search field, removes stale Home assertions for duplicated Marketplace modules, and fixes the browser smoke test's multiple-tablist selector. The exact PR merge-ref run is [#960](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49874831340), merge SHA `692e4c96f40dec565e9a1a6a89e609b42e8642cb`. On that run: mobile shell/backend foundation passed (117 mobile tests passed, 1 skipped; 25 backend suites / 174 tests passed); synthetic PostgreSQL backup/restore passed; all 59 wireframes rendered; Home/Discover browser runtime previews rendered at 390×844 with section/navigation/overflow assertions passing. The Home/Discover preview artifact is `17035748227`; the 59-wireframe artifact is `17034119411`. At the time of this report update, the standalone Android APK compile had failed because the Android SDK Manager could not read a downloaded NDK 27.1.12297006 ZIP; the Android emulator and iOS simulator jobs were still running, and the dependency/SBOM job was skipped by the UI-only path classifier. These native jobs are not counted as passes. The run's final exact outcome must be refreshed before acceptance. PR #76 is a separate draft review line based on the older `appjet` baseline `1aa89b0`; it is not integrated to the current `appjet` SHA `8d15de2`. Physical OPPO A5 and human reference acceptance remain open.
 
 ## 6. Current PR and CI reconciliation
 
@@ -148,7 +150,13 @@ Do not patch AppJet-owned implementation modules from this workstream. The final
 
 **Cannot be truthfully completed by this connected workstream:** selecting account/provider ownership, reading secret mappings, provisioning/activating isolated services, approving third-party licence obligations, enabling owner-controlled repository enforcement, running an isolated live restore/incident drill without an approved target, or physically testing the owner's OPPO A5 and accessibility settings.
 
-**Do not move these into a later feature phase as if they are irrelevant.** P2 must retain the infrastructure, security, recovery and core-shell acceptance gates needed for a safe foundation. Provider-dependent features can remain disabled after a documented BLOCKED disposition and owner acceptance, but the lack of any approved FYNX 2.0 test database/hosting target and the absent physical/accessibility validation still prevent a clean P2 GO under the current acceptance plan.
+**Superseding Owner timing instruction — 2026-12-16:** the Owner has explicitly directed the workstreams not to connect, provision, deploy or activate backend/provider services prematurely. The reason is to avoid consuming connection windows, credentials or service lifetimes before FYNX reaches the feature that needs them. Keep existing Railway/Neon staging resources dormant; do not unarchive old branches, attach source, set variables, migrate, deploy, rotate credentials, activate Resend sending, FCM/APNs, media scanning or payments. Do not alter existing Cloudflare settings or email receiving. The Owner confirms Cloudflare and email receiving are already set up; record this as Owner-confirmed, not independently verified by this connector.
+
+This is a timing and sequencing instruction, not authorization to remove existing code or weaken safety. Preserve backend modules, contracts, migration definitions and tests. Continue synthetic/local CI validation; keep storage, push, email sending, payment and other external-dependent capabilities fail-closed until their consuming feature is ready and the corresponding provider/account/legal/privacy gates pass. Separate hosted activation/production-like drills from code-level P2 verification. The missing staging/database activation and provider configuration are deferred until a feature requires them, rather than reasons to connect now.
+
+The Owner's physical OPPO A5 CPH2727 acceptance, screen-reader/dynamic text/keyboard/gesture review, human visual-reference approval, exact-current-integration validation, repository governance and required security/privacy/data-integrity controls are not waived by this instruction. The original Home/Discover reference files recorded as 22937.webp and 22938.webp remain necessary for pixel-level comparison; the older compiled reference PDF is not a substitute.
+
+P2 therefore remains **PARTIAL / HOLD** on the current evidence. The Project Lead must reconcile the phase-exit checklist and formal deferrals in the canonical decision/closeout records before declaring P2 GO. P3 is not active and no P3 implementation has started.
 
 ## 9. Required next integration actions
 
@@ -171,3 +179,43 @@ Do not patch AppJet-owned implementation modules from this workstream. The final
 - PR #78 branch-workflow verification: https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49818768458
 
 **Final state:** this report is a reviewable owner-side evidence contribution only. It does not declare P2 complete, does not merge a PR, does not activate infrastructure or providers, and does not authorize P3.
+
+
+## 11. Owner-directed sequencing update — 2026-12-16
+
+The Owner has clarified the immediate delivery priority: finish the visible FYNX app foundation and its screen presentation before spending effort on dormant backend connections. The previous task instruction to implement/activate email-sending, push-provider and other hosted integrations is superseded by this direction.
+
+### Current execution boundary
+
+- Continue the actual mobile app shell, screen layout, route/navigation, interaction states, accessibility and preview/screenshot work.
+- Do not provision, attach, connect, deploy, restore or alter Railway/Neon resources for this UI-first batch. Keep the already-created FYNX 2.0 staging project/services dormant.
+- Do not activate Resend email sending, FCM/APNs push, media transfer/scanning, payment or other external provider integrations now.
+- Preserve existing backend code, schema, API contracts, tests and fail-closed provider adapters. Do not delete or revert them.
+- Cloudflare and email receiving are Owner-confirmed existing setup. Do not recreate or modify either; this report does not independently inspect Cloudflare/email account settings or secrets.
+- No credentials, connection strings, account tokens, service values or customer data are to be read or copied into GitHub.
+
+### How this changes P2 work-package sequencing
+
+| Work package | Continue now | Intentionally dormant until a consuming feature is ready |
+|---|---|---|
+| P2-000 environment | Repository/environment inventory; document existing owner-managed Cloudflare/email setup and safe ownership boundaries | Hosted FYNX 2.0 service/database attachment, environment variables, deployment and hosted database mapping |
+| P2-001 repository/CI | Exact-head CI, secret/dependency/security checks, branch/PR hygiene and proprietary licence controls | No new infrastructure connection; repository admin/licence decisions remain owner/admin gates, not waived |
+| P2-002 app shell | Home, Discover, Create, Messages, Me, Marketplace/Seller Centre presentation, navigation, responsive states, browser/native preview and accessibility evidence | No backend activation merely to populate screens; use honest empty/gated states or clearly labelled local preview fixtures |
+| P2-003 backend/data | Preserve typed contracts, migrations, API/worker code, deterministic integration tests and synthetic PostgreSQL migration/backup/restore tests in CI | Hosted migration/restore/rollback and staging smoke tests until a feature requires a live isolated target |
+| P2-004 identity | Preserve session/auth/security code, ownership tests and mobile identity UX | Email sending/verification and recovery provider activation; do not confuse email receiving with outbound delivery |
+| P2-005 media | Preserve authorization, upload-intent/checksum contracts, lifecycle tests and fail-closed behavior | Object transfer, scanner/processor and provider activation until Create/media feature acceptance |
+| P2-006 operations | Preserve privacy-safe telemetry, metrics guards, runbooks and synthetic recovery tests | Hosted alert destination, paid monitoring, live backup/restore and incident drill until an approved environment is needed |
+| P2-007 notifications | Preserve in-app records/preferences, idempotency, ownership and deep-link authorization tests | FCM/APNs credentials, device token registration and real push dispatch until native push is actually required |
+| P2-008 API security | Continue authentication/authorization, rate-limit, validation, privacy and secure-default regression tests | Environment-specific TLS/proxy/edge validation until the actual hosting boundary is activated |
+
+This sequencing does **not** waive any critical/high security, privacy, authentication/authorization, data-integrity or legal requirement. It only prevents early activation of services whose consuming product flow is not ready. Every deferred capability must remain visibly disabled or fail-closed, with a named future dependency and a release gate.
+
+### Current branch evidence and limitations
+
+PR #76 contains the first UI correction from this independent workstream. It remains draft and unmerged. Its exact source SHA and run are recorded in §5. The current run evidence proves the Home/Discover browser previews and targeted tests described there; it does not prove that all screens are finished or that Android/iOS native acceptance passed. The P2 app-shell evidence document still needs a fresh grouped update after the native run and the broader five-destination screenshot checks.
+
+### Closeout and P3
+
+The UI-first order is now: (1) finish and verify the visible app foundation; (2) reconcile the P2 code/security/CI and provider-deferral register; (3) obtain physical-device and human visual acceptance; (4) freeze one integrated current `appjet` SHA and run the full required validation; (5) record Project Lead GO/HOLD with every P2 item and accepted deferral explicit. This report does not itself amend the canonical decision log or declare provider gates accepted; the Owner's instruction must be carried into the consolidated decision/closeout record.
+
+**P2 status: PARTIAL / HOLD. P3: NOT ACTIVE.**
