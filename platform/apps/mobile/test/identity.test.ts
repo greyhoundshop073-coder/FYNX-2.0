@@ -94,9 +94,11 @@ describe('identity API client', () => {
   it('lists authenticated sessions with validated metadata and never puts the token in the URL', async () => {
     const sessions = [{
       id: '00000000-0000-4000-8000-000000000010',
+      deviceLabel: 'Android phone',
       createdAt: '2026-12-15T12:00:00.000Z',
+      lastSeenAt: '2026-12-16T12:00:00.000Z',
       expiresAt: '2027-01-14T12:00:00.000Z',
-      isCurrent: true,
+      current: true,
     }];
     const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(envelope({ sessions })));
     await expect(listIdentitySessions(grant.accessToken, {

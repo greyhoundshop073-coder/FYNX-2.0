@@ -138,7 +138,7 @@ export function CategoryChip({ label, selected = false, onPress }: { readonly la
   const content = <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.chipText, { color: selected ? colors.textOnAccent : colors.textPrimary }]}>{label}</Text>;
   const surfaceStyle = [styles.chip, { backgroundColor: selected ? colors.accent : colors.surface, borderColor: selected ? colors.accent : colors.hairline }];
   if (onPress !== undefined) {
-    return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [surfaceStyle, { opacity: pressed ? 0.72 : 1 }]}>{content}</Pressable>;
+    return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} onPress={onPress} style={({ pressed }) => [surfaceStyle, { opacity: pressed ? 0.72 : 1 }]}>{content}</Pressable>;
   }
   return <View accessible style={surfaceStyle}>{content}</View>;
 }
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   sectionTitle: { flexShrink: 1, fontSize: typography.headline.fontSize, lineHeight: typography.headline.lineHeight, fontWeight: typography.headline.weight, letterSpacing: typography.headline.letterSpacing },
   sectionAction: { minHeight: touch.minimum, justifyContent: 'center', paddingHorizontal: space.xs },
   sectionActionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
-  chip: { minHeight: 36, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
+  chip: { minHeight: touch.minimum, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   chipText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
   empty: { minHeight: 76, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, justifyContent: 'center', gap: space.xxs },
   emptyCompact: { minHeight: 60, paddingVertical: space.sm },

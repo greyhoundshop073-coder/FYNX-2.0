@@ -101,7 +101,11 @@ async function capture(page, name, label) {
 
     // Create remains an overlay and returns to the previously active tab.
     await page.getByRole('tab', { name: 'Create' }).click();
-    await page.getByText('Create Studio is not connected yet').waitFor();
+    await page.getByText('Choose a creation mode').waitFor();
+  await page.getByText('Post', { exact: true }).waitFor();
+  await page.getByText('Video', { exact: true }).waitFor();
+  await page.getByText('Story', { exact: true }).waitFor();
+  await page.getByText('Drafts', { exact: true }).waitFor();
     await capture(page, 'create-sheet-390x844.png', 'Create');
     await page.getByRole('button', { name: 'Close Create sheet' }).click();
     assert.equal(await page.getByRole('tab', { name: 'Me', exact: true }).getAttribute('aria-selected'), 'true',

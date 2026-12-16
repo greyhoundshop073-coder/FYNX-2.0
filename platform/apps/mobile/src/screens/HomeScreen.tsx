@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
+import { maxFontSizeMultiplier, radius, space, touch, typography } from '@fynx/design-tokens';
 import { AssistantOverlay } from '../components/AssistantOverlay';
 import { DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
@@ -122,7 +122,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
 const styles = StyleSheet.create({
   section: { gap: space.sm },
   feedSelector: { minHeight: 48, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: space.xxs, flexDirection: 'row', gap: space.xxs },
-  feedOption: { flex: 1, minHeight: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
+  feedOption: { flex: 1, minHeight: touch.minimum, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
   feedOptionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
   feedOptionTextSelected: { fontWeight: '700' },
   storyRow: { alignItems: 'center', gap: space.md, paddingRight: space.sm },

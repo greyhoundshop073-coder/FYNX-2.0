@@ -345,15 +345,21 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
           {sessions.map((session) => (
             <View key={session.id} style={[styles.sessionCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
               <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.textPrimary }]}>
-                {session.isCurrent ? 'This device' : 'Other signed-in session'}
+                {session.current ? 'This device' : 'Other signed-in session'}
+              </Text>
+              <Text style={[styles.description, { color: colors.textSecondary }]}>
+                Device: {session.deviceLabel ?? 'Unlabelled device'}
               </Text>
               <Text style={[styles.description, { color: colors.textSecondary }]}>
                 Signed in: {new Date(session.createdAt).toLocaleString()}
               </Text>
               <Text style={[styles.description, { color: colors.textSecondary }]}>
+                Last active: {new Date(session.lastSeenAt).toLocaleString()}
+              </Text>
+              <Text style={[styles.description, { color: colors.textSecondary }]}>
                 Expires: {new Date(session.expiresAt).toLocaleString()}
               </Text>
-              {session.isCurrent ? (
+              {session.current ? (
                 <Text style={[styles.description, { color: colors.textSecondary }]}>This is the session currently being used.</Text>
               ) : (
                 <Pressable

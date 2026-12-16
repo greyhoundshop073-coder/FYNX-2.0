@@ -24,9 +24,11 @@ export interface IdentitySessionGrant {
 
 export interface IdentitySessionRecord {
   readonly id: string;
+  readonly deviceLabel: string | null;
   readonly createdAt: string;
+  readonly lastSeenAt: string;
   readonly expiresAt: string;
-  readonly isCurrent: boolean;
+  readonly current: boolean;
 }
 
 export interface IdentityApiOptions {
@@ -200,11 +202,14 @@ function isIdentitySessionsResult(value: unknown): value is { sessions: Identity
       session !== null &&
       typeof session.id === 'string' &&
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(session.id) &&
+      (session.deviceLabel === null || typeof session.deviceLabel === 'string') &&
       typeof session.createdAt === 'string' &&
       Number.isFinite(Date.parse(session.createdAt)) &&
+      typeof session.lastSeenAt === 'string' &&
+      Number.isFinite(Date.parse(session.lastSeenAt)) &&
       typeof session.expiresAt === 'string' &&
       Number.isFinite(Date.parse(session.expiresAt)) &&
-      typeof session.isCurrent === 'boolean'
+      typeof session.current === 'boolean'
     );
   });
 }
