@@ -186,6 +186,83 @@ describe('identity session lifecycle acceptance', () => {
     }
   });
 
+  it('lists only the account owner sessions and revokes another session without revoking the current one', async () => {
+    const email = `identity-session-list-${randomUUID()}@example.test`;
+    const otherEmail = `identity-session-other-${randomUUID()}@example.test`;
+    const password = 'correct horse battery';
+    let userId: string | undefined;
+    let otherUserId: string | undefined;
+
+    try {
+      const first = await request(http)
+        .post('/api/v1/identity/register')
+        .send({ email, password })
+        .expect(201);
+      userId = first.body.data.user.id as string;
+      const currentToken = first.body.data.accessToken as string;
+
+      const second = await request(http)
+        .post('/api/v1/identity/login')
+        .send({ email, password })
+        .expect(201);
+      const otherToken = second.body.data.accessToken as string;
+      const otherSession = await database.query<{ id: string }>(
+        'SELECT id FROM identity_sessions WHERE token_hash = $1',
+        [hashSessionToken(otherToken)],
+      );
+      const otherSessionId = otherSession.rows[0]?.id;
+      expect(otherSessionId).toBeDefined();
+
+      const otherAccount = await request(http)
+        .post('/api/v1/identity/register')
+        .send({ email: otherEmail, password })
+        .expect(201);
+      otherUserId = otherAccount.body.data.user.id as string;
+      const foreignSessionId = await database.query<{ id: string }>(
+        'SELECT id FROM identity_sessions WHERE user_id = $1',
+        [otherUserId],
+      );
+
+      const listed = await request(http)
+        .get('/api/v1/identity/sessions')
+        .set('Authorization', `Bearer ${currentToken}`)
+        .expect(200);
+      expect(listed.body.data.sessions).toHaveLength(2);
+      expect(listed.body.data.sessions.filter((session: { isCurrent: boolean }) => session.isCurrent)).toHaveLength(1);
+      expect(listed.body.data.sessions.some((session: { id: string }) => session.id === foreignSessionId.rows[0]?.id)).toBe(false);
+
+      await request(http)
+        .delete(`/api/v1/identity/sessions/${foreignSessionId.rows[0]?.id}`)
+        .set('Authorization', `Bearer ${currentToken}`)
+        .expect(200)
+        .expect((response) => expect(response.body.data.revoked).toBe(false));
+
+      await request(http)
+        .delete(`/api/v1/identity/sessions/${otherSessionId}`)
+        .set('Authorization', `Bearer ${currentToken}`)
+        .expect(200)
+        .expect((response) => expect(response.body.data.revoked).toBe(true));
+
+      await request(http)
+        .get('/api/v1/identity/me')
+        .set('Authorization', `Bearer ${otherToken}`)
+        .expect(401);
+      await request(http)
+        .get('/api/v1/identity/me')
+        .set('Authorization', `Bearer ${currentToken}`)
+        .expect(200);
+
+      await request(http)
+        .delete('/api/v1/identity/sessions/not-a-uuid')
+        .set('Authorization', `Bearer ${currentToken}`)
+        .expect(200)
+        .expect((response) => expect(response.body.data.revoked).toBe(false));
+    } finally {
+      if (userId !== undefined) await database.query('DELETE FROM identity_users WHERE id = $1', [userId]);
+      if (otherUserId !== undefined) await database.query('DELETE FROM identity_users WHERE id = $1', [otherUserId]);
+    }
+  });
+
   it('rejects missing, malformed and expired bearer sessions', async () => {
     const email = `identity-expiry-${randomUUID()}@example.test`;
     const password = 'correct horse battery';
