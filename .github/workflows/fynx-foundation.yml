@@ -320,7 +320,6 @@ jobs:
             research/architecture-security-compliance-phase0 \
             workstream/product-ux-phase0-route-journeys \
             docs/phase0-connected-product-blueprint
-            phase1/visual-preview-evidence
 
       - name: Run Phase 1 blueprint and traceability validator
         if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
