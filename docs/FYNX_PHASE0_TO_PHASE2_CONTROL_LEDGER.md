@@ -164,3 +164,12 @@ The latest owner-safe inventory is recorded in:
 
 **Disposition:** P2-000 remains BLOCKED pending an explicitly approved isolated FYNX 2.0 environment target/lineage and any required resource action. P2-001 remains PARTIAL pending branch-protection/secret-scanning verification and legal/owner disposition of review-required licences. P2-003 remains blocked by P2-000 for live migration/restore/rollback and measured RPO/RTO evidence. No paid provisioning, branch restoration/unarchiving, Railway staged-patch acceptance, production deployment, or secret change was performed.
 
+
+
+### Exact-head full validation refresh — 2026-12-16 (run #920)
+
+PR #75 source HEAD `922fb4cfe90fe1399c319c16c60c8a43fdc3e476` completed [workflow run #920](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49748964485) with **14/14 mandatory jobs passing**. The final retry completed the Android emulator job successfully after the initial attempt encountered Maven Central HTTP 429 rate limiting while resolving Kotlin Gradle Plugin 2.2.0. The retry did not change application code or weaken checks.
+
+The passing matrix includes Android APK compilation and emulator install/launch, iOS simulator build/launch, 59-screen and Home/Discover preview rendering, Expo native generation, backend/mobile foundation tests, live mobile/backend health round trip, dependency/SBOM audit, repository-history secret scan, visual-evidence publication, governance and required-result summary. Run #920 artifacts were confirmed present and unexpired at inspection: Android preview APK, APK manifest, Android emulator launch evidence, iOS simulator app and launch evidence, Home/Discover shell preview, 59-screen preview, Android native SBOM and Phase 2 SBOM. The workflow validates the PR candidate only; it does not equal accepted `appjet` integration, physical-device acceptance, or P2 phase closure.
+
+**Current status remains P2 HOLD.** P2-000 environment mapping, P2-001 owner/legal/repository-admin gates, P2-002 owner visual/accessibility and physical-device acceptance, P2-003/P2-006 isolated live recovery evidence, and the remaining P2-004/P2-005/P2-007/P2-008 external security/provider gates remain as listed in the closeout register. No gate is waived by run #920.
