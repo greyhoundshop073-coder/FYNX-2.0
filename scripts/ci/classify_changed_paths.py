@@ -71,6 +71,26 @@ def classify(paths: list[str]) -> dict[str, bool]:
         for p in normalized
     )
 
+    native_config = any(
+        p.startswith((
+            "platform/apps/mobile/android/",
+            "platform/apps/mobile/ios/",
+        ))
+        or p in {
+            "platform/apps/mobile/app.json",
+            "platform/apps/mobile/app.config.js",
+            "platform/apps/mobile/app.config.ts",
+            "platform/apps/mobile/app.config.mjs",
+            "platform/apps/mobile/eas.json",
+            "platform/apps/mobile/metro.config.js",
+            "platform/apps/mobile/babel.config.js",
+            "platform/apps/mobile/package.json",
+            "platform/apps/mobile/package-lock.json",
+            "platform/apps/mobile/.ci-native-validation-trigger",
+        }
+        for p in normalized
+    )
+
     # Native simulator/device jobs are required for mobile/shared platform
     # changes, unknown build inputs, and CI implementation changes. A workflow
     # or classifier edit can break the checks themselves, so it must exercise
