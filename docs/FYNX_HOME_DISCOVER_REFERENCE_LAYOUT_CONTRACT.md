@@ -119,3 +119,56 @@ Record the tested commit, build ID, device/emulator, OS, viewport/density, test 
 ## 7. Implementation sequencing and dependency
 
 The two screen references are design inputs, not permission to bypass phase gates. P2 must close under its existing acceptance rules before P3 production work begins. When VIS-01 and VIS-02 are implemented in their authorized phase, their shared header, search, chips, business cards, creator/post cards, product cards and bottom navigation should use shared components/tokens so both screens remain visually consistent. Do not duplicate screen-specific variants when a shared component can satisfy both compositions.
+
+## 8. Owner-approved Home/Discover role and header revision — 2026-12-16
+
+**Authority:** Project Owner's explicit direction in the 2026-12-16 project conversation. This addendum supersedes only the conflicting Home/Discover composition and Home search-placement details in sections 2–4; it does not replace the approved visual theme, five-tab navigation, content-authenticity rules, interaction/data-integrity requirements or P2/P3 phase gate.
+
+### 8.1 Distinct screen responsibilities
+
+- **Home is the personalised social home/feed.** Its primary job is to show content users want to follow regularly, with a clear feed switch between **For You** and **Following**. It must not duplicate Discover's broad exploration surface.
+- **For You** presents personalised, permission-safe recommendations. Ranking signals and ranking policy remain subject to the approved privacy, safety and relevance requirements; no private messages or private activity may be used as public/admin-visible recommendation material.
+- **Following** presents posts from accounts the signed-in user follows. It is a feed filter/view, not a new route tab or bottom-navigation destination. Switching between For You and Following must preserve a clear selected state and useful scroll behavior.
+- **Discover is the exploration destination.** It owns deliberate discovery of new creators/people, trending topics, Reels and Live, nearby/featured businesses, Marketplace categories, products and curated collections. It should not simply repeat the Home feed under another title.
+- Commerce remains connected to Home through genuine shoppable social posts, product tags and compact handpicked product recommendations. Marketplace remains a first-class destination in Discover and reachable from Home commerce content. Seller Centre remains nested inside Marketplace.
+
+### 8.2 Revised Home top-of-screen composition
+
+The Home screen order at the top is revised as follows:
+
+1. System status and safe-area region.
+2. Existing FYNX brand/location/action header, retaining the agreed identity, location, notifications and cart affordance.
+3. **Compact search icon in the header**, aligned with the other header actions. Remove the separate full-width search field from Home. Tapping the icon must open the real search experience when its route is implemented; it must not become a decorative/dead control.
+4. **For You / Following selector directly below the header**, occupying the vertical space previously used by the large Home search field. The two controls should be compact, clearly labelled, visually balanced and easy to switch. They must appear before Stories and the feed content so users can choose their feed immediately.
+5. Stories / Status, retained as a compact horizontal row.
+6. FYNX AI Assistant, retained as a shallow, accessible entry.
+7. The Home social feed, with authentic posts and videos, creator identity, captions, hashtags/mentions, and real like/comment/share/follow/save state. Shoppable posts may expose product tags and Shop Collection actions.
+8. Compact commerce recommendations may appear within or below the social feed, without displacing the primary social purpose of Home or recreating Discover's broad catalogue.
+
+The user's 2026-12-16 uploaded Home screenshot is a working visual reference for the existing visible content and correction discussion. It is cropped at the top; do not infer missing header/status-bar dimensions from the crop. Preserve the complete safe-area/header behavior specified elsewhere in this contract.
+
+### 8.3 Discover composition and non-duplication
+
+Discover retains the exploration-oriented content contract: Marketplace and category filters, trending topics, trending Reels/Live, nearby businesses/shops and curated collections/picks. Its header may retain its own search field because it serves a different exploration task; the compact-icon replacement specified above is Home-specific.
+
+Do not place the same large business-discovery and category-exploration modules on Home and Discover merely to fill space. Home may link to Marketplace and show contextual shoppable recommendations; Discover remains the main browsing surface for broad marketplace/business exploration.
+
+### 8.4 Unchanged decisions and boundaries
+
+- The five bottom destinations remain exactly **Home | Discover | Create | Messages | Me**. This revision does not resize, remove or reposition the Create action.
+- Stories and FYNX AI are retained; neither is removed to make room.
+- The pearl-white / pale-silver premium mirror-glass design direction, responsive spacing, accessibility, safe areas and bottom navigation insets remain mandatory.
+- Never fabricate users, creators, businesses, products, prices, ratings, counts, live activity or order statuses. Use truthful empty/loading/error/offline states until authorized records exist.
+- Search, notifications, cart, feed controls and content actions must be functional and accessible; no inert visual controls.
+- This addendum records product/layout direction only. It does not activate P3 or authorize production Home/Discover code before the P2 exit gate in section 7 is satisfied and P3 is formally declared active.
+
+### 8.5 Acceptance checks for the revised composition
+
+- On Home, the full-width search field is absent; a compact search icon appears in the header.
+- For You and Following are visible immediately below the header, in the space reclaimed from the former Home search field and above Stories.
+- The selected feed state is accessible and switches correctly between the two feed views.
+- Stories and FYNX AI remain present.
+- Home's primary content is a social feed; Discover's primary content is broad exploration.
+- The same large exploration modules are not duplicated across both screens.
+- Five-tab navigation and system insets remain correct; the content is scrollable without bottom-bar occlusion.
+- Runtime screenshots, interaction tests and exact-build evidence are required when implementation is authorized.
