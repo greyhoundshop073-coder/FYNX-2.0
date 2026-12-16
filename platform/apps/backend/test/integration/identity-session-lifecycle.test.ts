@@ -267,7 +267,7 @@ describe('identity session lifecycle acceptance', () => {
       await request(http)
         .delete('/api/v1/identity/sessions/not-a-uuid')
         .set('Authorization', `Bearer ${currentToken}`)
-        .expect(400);
+        .expect(422);
     } finally {
       if (userId !== undefined) await database.query('DELETE FROM identity_users WHERE id = $1', [userId]);
       if (otherUserId !== undefined) await database.query('DELETE FROM identity_users WHERE id = $1', [otherUserId]);
