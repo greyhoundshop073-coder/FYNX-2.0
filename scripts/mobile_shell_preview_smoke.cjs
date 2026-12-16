@@ -57,17 +57,22 @@ function assertSectionOrder(text, sections, screenName) {
 
     const homeText = await page.locator('body').innerText();
     assertSectionOrder(homeText, [
+      'For You',
+      'Following',
       'Stories',
       'FYNX AI Assistant',
-      'Featured Local Businesses',
-      'No public posts yet',
-      'Marketplace · Handpicked for You',
+      'No posts in your For You feed yet',
     ], 'Home');
-    assert.ok(homeText.includes('No public posts yet'));
     assert.ok(homeText.includes('Ask AI'));
-    assert.ok(!homeText.includes('Explore'), 'Home must use the reference chip row without an extra Explore heading');
-    assert.ok(!/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i.test(homeText), 'Home must not show fabricated engagement counts');
+    assert.ok(!homeText.includes('Featured Local Businesses'), 'Home must not duplicate business discovery');
+    assert.ok(!homeText.includes('Marketplace · Handpicked for You'), 'Home must not duplicate Marketplace product shelves');
+    assert.ok(!homeText.includes('Fashion'), 'Home must not duplicate Marketplace category chips');
+    assert.ok(!/\\b\\d+(?:\\.\\d+)?(?:\\s*k|\\s+(?:likes|reviews|views|followers))\\b/i.test(homeText), 'Home must not show fabricated engagement counts');
     assert.ok(!homeText.includes('₦'), 'Home must not show fabricated product prices');
+    await page.getByRole('button', { name: 'Following feed' }).click();
+    await page.getByText('No posts from people you follow yet').waitFor();
+    await page.getByRole('button', { name: 'For You feed' }).click();
+    await page.getByText('No posts in your For You feed yet').waitFor();
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
     assert.equal(await page.getByRole('tab').count(), 5, 'Home must retain the fixed five-tab navigation');
     const homeTabBar = await page.getByRole('tablist').boundingBox();
@@ -110,7 +115,7 @@ function assertSectionOrder(text, sections, screenName) {
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true',
       'AI Assistant must open as an overlay without changing the selected tab');
     await page.getByRole('button', { name: 'Back to Home' }).click();
-    await page.getByRole('button', { name: 'See All' }).click();
+    await page.getByRole('tab', { name: 'Discover' }).click();
     await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
     const discoverText = await page.locator('body').innerText();
     assertSectionOrder(discoverText, [
@@ -136,9 +141,10 @@ function assertSectionOrder(text, sections, screenName) {
       source: 'platform/apps/mobile/src/App.tsx rendered through the actual Vite + react-native-web preview',
       screenshots: ['home-390x844.png', 'discover-390x844.png'],
       assertions: [
-        'Home VIS-01 section order and compact section geometry with truthful empty feed',
+        'Home social-first section order and For You / Following feed switching',
+      'Home has no duplicated business, category or product discovery modules',
         'AI Assistant opens as a gated global overlay without changing tabs',
-        'Home Marketplace heading remains visible above the fixed tab bar',
+  
         'Discover VIS-02 section order',
         'no fabricated engagement counts or prices',
         '390px no horizontal overflow',
