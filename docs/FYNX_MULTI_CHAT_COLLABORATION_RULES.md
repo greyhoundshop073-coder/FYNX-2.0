@@ -203,3 +203,12 @@ Status: agreed workflow for the GitHub ruleset **FYNX Protected Integration Bran
 - Verify the target branch of every PR before creation; do not open a PR against a workstream branch when `appjet` is required unless explicitly assigned.
 - Inspect open PRs for duplicate or conflicting work before starting a branch. Do not modify another workstream's files, PR or branch without coordination.
 - Report the exact development branch, PR number, commit SHA, workflow run result and any permission/workflow blocker in the handoff. See `docs/FYNX_BRANCH_PROTECTION_PREPARATION_REPORT.md` for the 2026-12-16 readiness baseline and known blockers.
+
+
+### 14.4 Recovery when a contributor accidentally saves to an integration branch
+
+- If an editor or agent auto-saves to `appjet` or `main` by mistake, stop further edits immediately and record the exact commit SHA, affected files and reason in the branch-protection preparation report.
+- Do not force-push, reset, revert or otherwise rewrite the integration branch as an automatic cleanup. The Project Lead must assess whether a corrective follow-up commit or a separate reviewed PR is safest; preserve unrelated work and history.
+- Create a fresh dedicated development branch from the **current** `appjet` HEAD (not from an old workstream branch or an earlier SHA), apply any required corrective documentation/code there, and open a draft PR targeting `appjet`.
+- Verify that the new branch is based on the latest integration HEAD and that the PR contains only the intended corrective diff. An empty or stale branch is not evidence that the workflow update was delivered correctly.
+- Before resuming AppJet editing, explicitly select the new development branch in its branch selector and verify the selected branch before the next save. ChatGPT must likewise verify its branch and target before every write.
