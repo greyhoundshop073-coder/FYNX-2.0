@@ -6,7 +6,7 @@
 **Canonical integration line:** `appjet`  
 **Baseline integrated commit:** `1aa89b0339d308a01a627c2b513e938bf16c1159`  
 **Default/release branch:** `main` (not a working integration branch)  
-**Last reconciled:** 2026-12-15
+**Last reconciled:** 2026-12-16
 
 ## 1. Why this ledger exists
 
@@ -69,6 +69,14 @@ P2 is the integrated technical foundation phase, not a production launch and not
 The latest previously verified full integrated application workflow is run **#874**, on the exact integrated appjet candidate, with **12/12 jobs passing**. This includes backend/mobile validation, 59-screen preview rendering, Android APK/emulator, iOS simulator and mobile-to-backend health round trip. Recheck the latest workflow on the current exact HEAD before treating it as current acceptance evidence.
 
 The later documentation-only PR #72 workflow #876 is not a replacement for full application validation: application-specific jobs were skipped. PR #72 remains draft/unmerged unless its status has since changed.
+
+### Current consolidated review candidate — PR #75
+
+The combined PR #75 branch `project-lead/p2-integrated-closeout-ci-reconcile` has its own full workflow evidence. Candidate source HEAD: `e26ff98032ba3e0a1cd9e9d2bf91ff510c54ef5c`. Workflow [run #893](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49685355302) completed successfully with **14/14 jobs passing**, including governance, secret scan, P2-002/P2-003 foundation validation, 59-screen preview, live mobile/backend health round trip, Expo native generation, standalone Android APK, Android emulator install/launch, iOS simulator build/launch, supply-chain/SBOM and required-result summary. This is the first successful full run on the combined PR #75 candidate after correcting the classifier integration defects found in runs #890–#892.
+
+Run #893's artifact set was confirmed present and unexpired: Android preview, APK manifest, emulator launch evidence, standalone APK, Android native supply-chain report, iOS simulator app and launch evidence, mobile shell preview, 59-screen preview, iOS native SBOM and Phase 2 supply-chain SBOM. The workflow's visual evidence/gallery job also passed. The artifact suffix identifies the workflow's synthetic merge build; the PR source HEAD remains the SHA above.
+
+**Important limitation:** PR #75 is still a draft review branch, not the canonical `appjet` integration line. Run #893 validates the PR candidate, not an accepted `appjet` SHA. Physical OPPO A5 validation, owner visual/accessibility acceptance and every external/provider/live-infrastructure P2 gate remain open. P2 remains **HOLD** and P3 is not active.
 
 ## 5. Consolidated P2 closeout register
 
