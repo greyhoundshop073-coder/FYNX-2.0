@@ -390,7 +390,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: fynx
           POSTGRES_PASSWORD: fynx
@@ -431,7 +431,7 @@ jobs:
           PGPORT: "5432"
           PGUSER: fynx
           PGPASSWORD: fynx
-          POSTGRES_CLIENT_IMAGE: postgres:17
+          POSTGRES_CLIENT_IMAGE: public.ecr.aws/docker/library/postgres:17
 
   mobile-foundation:
     needs: detect-changes
@@ -1482,7 +1482,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: fynx
           POSTGRES_PASSWORD: fynx
@@ -1538,7 +1538,12 @@ jobs:
 
       - name: Show API log when the round trip fails
         if: failure()
-        run: cat "$RUNNER_TEMP/fynx-api.log"
+        run: |
+          if [ -f "$RUNNER_TEMP/fynx-api.log" ]; then
+            cat "$RUNNER_TEMP/fynx-api.log"
+          else
+            echo "API log was not created; inspect service-container startup output above."
+          fi
 
   visual-preview-gallery:
     name: Publish labelled FYNX visual evidence to the pull request
