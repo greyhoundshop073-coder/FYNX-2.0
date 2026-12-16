@@ -22,7 +22,7 @@ AppJet owns P2 implementation modules and task evidence for P2-003 through P2-00
 
 | Area | Current disposition | Safe work completed in this audit | Remaining hard gate |
 |---|---|---|---|
-| P2-000 — environment readiness | **BLOCKED / PARTIAL** | Refreshed Railway project/service and Neon branch metadata | No verified FYNX 2.0 Railway target, active isolated Neon DB, safe DATABASE_URL map, Cloudflare/R2 ownership or Firebase/FCM verification |
+| P2-000 — environment readiness | **PARTIAL / intentionally dormant** | Refreshed legacy inventory and recorded Owner-created FYNX 2.0 Railway staging project/empty API-worker services plus a READY Neon staging branch | No source attached, variables/secrets configured, DB connection or deployment; Cloudflare/R2 and Firebase/FCM ownership/usage remain separate verification items |
 | P2-001 — repository/CI/supply chain | **PARTIAL** | Verified CODEOWNERS, ruleset state, CI controls, supply-chain checks, PR ancestry and exact run summaries | Required rules are not enforced; 15 licence review entries need Owner/legal disposition; server-side security alert settings not verified; stale PR bases need reconciliation |
 | P2-002 — mobile shell/navigation | **PARTIAL** | Inspected Expo route tree, navigation model and shell/layout regression tests; confirmed native CI artifacts | Physical OPPO A5, accessibility/manual acceptance, original Home/Discover reference assets and human visual comparison remain outstanding |
 | P2-003 through P2-008 | **PARTIAL** | Reconciled latest AppJet commit and current evidence boundary | Integrated lineage, live provider checks, recovery/operations and owner/provider gates remain open |
@@ -40,9 +40,20 @@ The Owner's later 2026-12-16 timing instruction is recorded in §11 and in the s
 |---|---|---|---|
 | `FYNX-Production` — `487fd5aa-cb16-4a87-a37d-0e36ee8e35a0` | `production` / `fynx-backend-production` | `greyhoundshop073-coder/FYNX`, root `/backend` | Legacy FYNX service; no staged changes observed |
 | `FYNX-Isolated-Testing` — `807bb8e2-00f4-4f2c-98cb-e393993f510a` | `testing` / `fynx-backend-testing` | `greyhoundshop073-coder/FYNX`, root `/backend` | Legacy FYNX service; 7 staged changes remain; not accepted or deployed |
-| Duplicate `FYNX-Isolated-Testing` — `2a5931d4-e0a8-4c61-965e-39b45da3c184` | `testing` / no service | — | Empty duplicate project; not treated as a selected FYNX 2.0 target |
+| Duplicate `FYNX-Isolated-Testing` — `2a5931d4-e0a8-4c61-965e-39b45da3c184` | `testing` / no service | — | Empty duplicate legacy project |
 
-Both existing Railway services still point to the old repository. No FYNX 2.0 service was identified. The existence of an environment named "testing" or a second empty project does not prove isolation or suitability for FYNX 2.0.
+### Owner-created FYNX 2.0 staging resources — 2026-12-16
+
+A later Owner update on PR #75 confirms a separate FYNX 2.0 staging project:
+
+- Railway project `FYNX-2.0` — `eb59e621-4303-467a-aa28-d7b9a8e32540`; environment `staging` — `3490a585-7988-40f4-a7c6-f4d73492db58`.
+- Empty API service `fynx-api-staging` — `6c863099-bf0c-4000-be2b-388ac7e6233a`.
+- Empty worker service `fynx-worker-staging` — `24fa8d47-3070-4c67-b1ad-d5d58b0112b9`.
+- No source repository/branch attached, no variables configured and no deployment triggered.
+
+This Owner-reported setup supersedes the earlier statement that no FYNX 2.0 Railway service existed. The two services are separate from the three legacy/old-app projects above. Under the newer UI-first direction, leave the two new services empty and dormant; do not connect, configure or deploy them now.
+
+Both legacy Railway services still point to the old repository. Variable *names* were inspected only; `DATABASE_URL` values were never read. The existence of a project and empty services does not establish a live FYNX 2.0 runtime or database connection.
 
 Variable *names* were inspected only. Both existing services expose a `DATABASE_URL` name, but its value was not read; therefore no Railway-to-Neon project/branch mapping is established. The production service has both R2 and Neon Object Storage variable-name families; the testing service has Neon Object Storage names and staged storage changes. Selector values and Cloudflare account ownership/billing cannot be verified from the connected account. Firebase project, FCM and APNs ownership/credential scope also remain unverified.
 
@@ -52,12 +63,13 @@ Two existing projects were identified:
 
 - `patient-lab-43403708` — PostgreSQL 18, AWS `us-east-2`, history retention 21,600 seconds (six hours).
 - `spring-mode-34864088` — `fynx-dev-backend-reset-20261122`, PostgreSQL 17, same region.
+- Owner-created project `fynx-2-0-staging` — project ID `winter-base-14387579`, Free plan, AWS `eu-west-2`, PostgreSQL 18. Its default branch `staging` (`br-wild-mode-bjeq6cy9`) was read as **READY**; database `fynx_staging`, role `fynx_app`. Owner-reported compute min/max is 0.25 CU and branch history retention is 21,600 seconds (six hours). Project metadata reports `suspend_timeout_seconds=0`; verify effective compute suspension behaviour before any future workload, without changing it now.
 
-All six branches in `patient-lab-43403708` were archived on 2026-12-15: `production`, `fynx-testing`, `live-recovery-20261101`, `fynx-dev-backend-20261122`, `backup-live-recovery-20261114-pre-backend-repair` and `fynx-cloudflare-worker-test-20261109`. The `fynx-dev` branch in `spring-mode-34864088` was also archived on 2026-12-06. No active/ready FYNX 2.0 test branch exists in these inspected projects.
+All six branches in the older `patient-lab-43403708` project were archived on 2026-12-15: `production`, `fynx-testing`, `live-recovery-20261101`, `fynx-dev-backend-20261122`, `backup-live-recovery-20261114-pre-backend-repair` and `fynx-cloudflare-worker-test-20261109`. The `fynx-dev` branch in `spring-mode-34864088` was also archived on 2026-12-06. The new `fynx-2-0-staging` branch is a separate READY staging target, not one of those archived branches. No SQL, application data, bucket or secret was created/read in the Owner-reported setup; no Railway-to-Neon connection was configured.
 
 Do not unarchive, reset, restore, truncate, migrate or repurpose archived production-derived branches for a new test. A safe FYNX 2.0 database target requires an explicitly approved isolated branch/project and a secret-safe mapping from the intended Railway environment.
 
-**P2-000 exit remains BLOCKED** until the Project Owner selects/approves the FYNX 2.0 test/deployment target, confirms database mapping without disclosing secrets, verifies the single object-storage provider and Firebase configuration, and identifies a safe recovery target. This audit did not provision or change anything.
+**P2-000 is PARTIAL / intentionally dormant.** The Owner has created a separate FYNX 2.0 Railway staging project with empty API/worker services and a separate READY Neon staging project/branch. No application source is attached, no Railway environment variables/secrets or database URL are configured, and no deployment or database connection has occurred. The Owner has directed that these resources remain dormant until a consuming app feature is ready. Do not activate them now. Cloudflare/R2 account/bucket policy and Firebase/APNs ownership remain unverified through this connector; Cloudflare and email receiving are Owner-confirmed existing setup.
 
 ## 4. P2-001 — GitHub governance, CI and supply chain
 
@@ -162,7 +174,7 @@ P2 therefore remains **PARTIAL / HOLD** on the current evidence. The Project Lea
 
 1. AppJet: continue owned implementation on its dedicated development branch; submit one draft PR with the updated exact source SHA and task-level evidence. Do not write additional changes directly to `appjet`.
 2. Project Lead: reconcile the divergent PR branches and select a single integration lineage; preserve historical commits and do not force-push or merge stale PRs blindly.
-3. Project Owner/admin/legal: complete the environment, account security, licence and device acceptance gates identified above.
+3. Project Lead: preserve the Owner-created FYNX 2.0 staging resources in their current empty/dormant state. When a feature is ready to use hosted services, document the exact service/database mapping, expected usage/cost and required environment contract before any connection or deployment.
 4. Freeze one integrated candidate SHA and run the entire required suite. Distinguish pass, skipped, cancelled, blocked and pending outcomes.
 5. Update the master spec, feature register, decision log, P2 task evidence and carry-forward register, then record Project Lead GO/HOLD/NO-GO. P3 stays inactive until the P2 exit checklist is satisfied and the Project Owner approves.
 
