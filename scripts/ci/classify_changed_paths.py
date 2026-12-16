@@ -17,10 +17,6 @@ def classify(paths: list[str]) -> dict[str, bool]:
         p.startswith(".github/workflows/") or p.startswith("scripts/ci/")
         for p in normalized
     )
-    # This repository marker is the explicit P2 acceptance switch: it must
-    # force governance, supply-chain, mobile/backend, and all native jobs.
-    full_validation_marker = "platform/.ci-p2-full-validation-trigger" in normalized
-    full_validation = ci_control or full_validation_marker or unknown_paths
     known_roots = ("platform/", "docs/", "scripts/", ".github/")
     known_root_files = {
         "README.md", "AGENTS.md", "FYNX_READ_FIRST.md", "Dockerfile", "server.mjs"
@@ -29,6 +25,11 @@ def classify(paths: list[str]) -> dict[str, bool]:
         not p.startswith(known_roots) and p not in known_root_files
         for p in normalized
     )
+
+    # The full P2 marker is an explicit request for every acceptance job.
+    # It must be treated like CI implementation changes and unknown build inputs.
+    full_validation_marker = "platform/.ci-p2-full-validation-trigger" in normalized
+    full_validation = ci_control or full_validation_marker or unknown_paths
 
     mobile_app = any(p.startswith("platform/apps/mobile/") for p in normalized)
     backend_app = any(p.startswith("platform/apps/backend/") for p in normalized)
