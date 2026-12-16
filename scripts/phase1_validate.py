@@ -41,7 +41,10 @@ def read(path: Path) -> str:
 
 
 def md_files() -> list[Path]:
-    return sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
+    return sorted(
+        p for p in ROOT.rglob("*.md")
+        if ".git" not in p.parts and "node_modules" not in p.parts
+    )
 
 
 def rows_under_heading(text: str, heading_re: str) -> list[list[str]]:
