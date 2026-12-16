@@ -1,7 +1,7 @@
 # FYNX 2.0 — Home and Discover Reference Layout Contract
 
-**Status:** Owner-supplied visual references received 2026-12-13; layout authority for VIS-01 and VIS-02, subject to the existing FYNX 2.0 visual-governance hierarchy.  
-**Scope:** Home dashboard (VIS-01) and Discover (VIS-02). This document records the two newly supplied full-screen references as first-class sources; it does not authorize a theme, navigation or product-scope change.
+**Status:** Owner-supplied visual references received 2026-12-13; Home/Discover responsibilities reconciled on 2026-12-16 to prevent duplicated destinations and Home overcrowding, subject to the existing FYNX 2.0 visual-governance hierarchy.  
+**Scope:** Home dashboard (VIS-01) and Discover (VIS-02). This document records the supplied visual references and the later owner-approved responsibility split; where the original reference layouts repeat discovery/commerce modules on Home, the reconciled responsibilities in §2.1 and updated Home order take precedence.
 
 ## 1. Source assets and custody
 
@@ -45,7 +45,7 @@ Both references use the same pearl-white / pale-silver mirror-glass shell and th
 3. **Universal search field:** placeholder is product/creator/store-oriented; microphone and filter affordances remain inside the right end of the field.
 4. **Feed selector — For You | Following:** a clearly visible, compact two-option segmented control directly below universal search and above Stories. `For You` is selected by default and represents the main personalised Home feed; `Following` switches the social post stream to posts from accounts the user follows. The selected option is visibly highlighted, keyboard/screen-reader accessible, and remains selected when opening a post and returning to Home. Switching updates the feed in place without adding a bottom-navigation tab or a separate screen. The shared Home shell and its non-feed modules remain available; the selector controls the social post stream, not Marketplace, AI, stories or business discovery modules. Show loading, empty and retry states for each feed mode. Do not imply a specific ranking formula for For You until separately approved.
 5. **Stories:** section label, horizontally scrolling circular story avatars, My Story add control first, then people/shops/brands. Names/captions sit immediately below each circle. The row is compact and horizontally clipped by scrolling, not wrapped into multiple rows.
-6. **FYNX AI Assistant card:** one full-width shallow card, assistant orb/avatar at left, title and short prompt in the middle, Ask AI action at right.
+6. **Compact FYNX AI Assistant entry:** a shallow, optional Assistant entry point, not a large discovery/content module. The Assistant remains accessible elsewhere in the app; this Home entry must not displace the social feed.
 7. **Social feed — ordinary user posts:** this is the primary Home content and should receive the strongest visual emphasis. Show normal non-commercial posts from people and creators, not only shop or product cards. Support text-only posts and photo/video posts. Each ordinary post card has the author avatar/name, verification where applicable, timestamp/audience and overflow menu; the post text/caption; optional attached media; and real Like, Comment and Share actions. Do not add product tags, prices, Quick Add or Shop Collection to an ordinary post unless the author has explicitly attached a product or collection.
 8. **Shoppable social post variant:** use the same social-post foundation and scrolling feed, but show product tag/price/View and Shop Collection only when the author has explicitly attached a canonical product or collection. Ordinary and shoppable posts coexist in the same social stream; commerce must not turn every post into an advert.
 9. **Compact FYNX AI Assistant entry:** retain a shallow, optional Assistant entry point, not a large discovery/content module. The Assistant remains accessible elsewhere in the app; this Home entry must not displace the social feed.
@@ -56,10 +56,10 @@ Both references use the same pearl-white / pale-silver mirror-glass shell and th
 These are visual ratios to preserve, not hard-coded pixel dimensions:
 
 - Header and search are shallow, full-width regions with matching left/right alignment.
-- Story avatars are circular and substantially smaller than the featured business/post media; labels are directly beneath them.
+- Story avatars are circular and compact, with labels directly beneath them.
 - The optional Assistant entry is a shallow horizontal band; do not add a Home category-chip row.
 - Featured business cards are wide landscape tiles (approximately 1.8:1 image area) with compact overlaid labels.
-- The social post occupies the dominant content width. Its media is a wide landscape crop (approximately 2.3:1 in this reference); the post header, caption and engagement actions remain inside the same card.
+- Ordinary and shoppable social posts occupy the dominant content area; use responsive media crops while keeping the author, text/caption and engagement actions together in each post card.
 - Handpicked product cards are compact horizontal information cards, arranged two across in the visible width; thumbnail and text/action areas share the card rather than stacking into tall cards.
 - Bottom navigation is a fixed, shallow five-item bar; Create is a centered raised circular control.
 
