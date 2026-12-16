@@ -1,1 +1,3 @@
 P2 exact-candidate marker. This shared-platform path selects backend, mobile, preview, Android, emulator, iOS and round-trip validation for the consolidated candidate. It is CI-only and does not change application runtime behavior.
+
+2026-12-16: Full validation is required after the consolidated PR #75 ledger/evidence refresh. This marker must keep governance, supply-chain, backend, mobile, preview, Expo, Android, emulator, iOS and round-trip jobs enabled. CI-only; no runtime feature or provider is activated.
