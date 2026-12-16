@@ -70,17 +70,14 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
     expect(database.withTransaction).not.toHaveBeenCalled();
   });
 
-  it('expires stale uploads with a bounded SKIP LOCKED batch', async () => {
+  it('caps a huge sweep limit at the maximum batch size', async () => {
     const captured: unknown[][] = [];
-    const { service } = make((sql, values) => {
+    const { service } = make((_sql, values) => {
       captured.push(values ?? []);
-      if (sql.includes('WITH due')) return { rows: [{ id: ASSET_ID }], rowCount: 1 };
-      return { rows: [], rowCount: 0 };
+      return { rows: [{ id: ASSET_ID }], rowCount: 1 };
     });
     await expect(service.expireStaleUploads(5000)).resolves.toEqual({ expiredUploads: 1 });
     expect(captured[0]).toEqual([200]);
-    const sql = String(captured.length > 0 ? (make as unknown) : '');
-    expect(sql).toBeDefined();
   });
 
   it('uses SKIP LOCKED and a bounded limit when expiring uploads', async () => {
