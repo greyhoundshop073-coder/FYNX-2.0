@@ -91,7 +91,9 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Ask AI" onPress={() => setAssistantVisible(true)}
           style={({ pressed }) => [styles.aiAction, { backgroundColor: colors.accent, opacity: pressed ? 0.72 : 1 }]}>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiActionText, { color: colors.textOnAccent }]}>Ask AI</Text>
+          <View style={[styles.aiActionSurface, { backgroundColor: colors.accent }]}>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.aiActionText, { color: colors.textOnAccent }]}>Ask AI</Text>
+          </View>
         </Pressable>
       </View>
 
@@ -138,7 +140,8 @@ const styles = StyleSheet.create({
   aiCopy: { flex: 1, gap: space.xxs },
   aiTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   aiDescription: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
-  aiAction: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: space.md, justifyContent: 'center', alignItems: 'center' },
+  aiAction: { minHeight: 44, minWidth: 76, borderRadius: radius.pill, paddingHorizontal: space.xs, justifyContent: 'center', alignItems: 'center' },
+  aiActionSurface: { minHeight: 32, borderRadius: radius.pill, paddingHorizontal: space.sm, justifyContent: 'center', alignItems: 'center' },
   aiActionText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
   feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm },
   feedEmptyTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },

@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
 import { DiscoverScreen } from '../src/screens/DiscoverScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
+import { DiscoverScreen } from '../src/screens/DiscoverScreen';
 
 const noop = () => undefined;
 
@@ -82,5 +83,21 @@ describe('VIS-02 Discover layout', () => {
     expect(html).toContain('aria-label="Discover search"');
     expect(html).toContain('aria-label="Marketplace"');
     expect(html).toContain('No public reels or live sessions yet');
+  });
+});
+
+describe('compact interactive controls', () => {
+  it('keeps Home feed controls and the AI action visually compact', () => {
+    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+    expect(html).toContain('min-height:44px');
+    expect(html).toContain('min-height:40px');
+    expect(html).toContain('min-height:32px');
+    expect(html).toContain('Ask AI');
+  });
+
+  it('keeps Discover category pills compact within accessible touch targets', () => {
+    const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
+    expect(html).toContain('min-height:32px');
+    expect(html).toContain('min-height:44px');
   });
 });
