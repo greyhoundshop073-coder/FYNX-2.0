@@ -82,6 +82,14 @@ Run #893's artifact set was confirmed present and unexpired: Android preview, AP
 
 **Important limitation:** PR #75 is still a draft review branch, not the canonical `appjet` integration line. Run #893 validates the PR candidate, not an accepted `appjet` SHA. Physical OPPO A5 validation, owner visual/accessibility acceptance and every external/provider/live-infrastructure P2 gate remain open. P2 remains **HOLD** and P3 is not active.
 
+### Latest consolidated candidate verification — 2026-12-16
+
+PR #75 source HEAD `823f5d824d6290b9857555956f10b6bf6072ee5f` is validated by [workflow run #902](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/49696098043): **14/14 jobs passed**. This run includes governance and secret scanning, dependency/SBOM audit, P2-002 and P2-003 foundation checks, live mobile/backend health round trip, 59-screen and Home/Discover preview rendering, Expo native generation, standalone Android APK compilation, Android emulator install/launch, iOS simulator build/launch, visual evidence publication and required-result summary. Artifacts are present and unexpired: Android preview/APK/manifest/emulator evidence, iOS simulator app/launch, 59-screen preview, Home/Discover preview, Android/iOS native SBOMs and Phase 2 SBOM.
+
+The candidate also includes P2-004 owner-scoped active-session management (list active sessions, identify current session, revoke another session belonging to the same account) with backend ownership tests and mobile API contract tests. An integration failure on run #901 was fixed by awaiting the session-list query in the controller; run #902 passed on the corrected candidate head.
+
+This remains a PR-branch validation, not a merge or accepted `appjet` validation. P2 remains **HOLD** pending all external, physical-device, owner-approval and environment-dependent exit gates below.
+
 ## 5. Consolidated P2 closeout register
 
 Statuses use PASS / PARTIAL / BLOCKED / NOT RUN. A passing unit suite or earlier PR workflow is historical evidence unless it is on the exact integrated candidate and satisfies the relevant acceptance.
