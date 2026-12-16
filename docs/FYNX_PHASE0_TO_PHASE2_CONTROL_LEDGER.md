@@ -154,3 +154,13 @@ Never label different builds simply “latest APK”. Keep one canonical workflo
 P3 is conditionally authorized under DEC-048, but is not active until the Project Lead records P2 acceptance against one exact integrated candidate. P3 intake must start from this ledger, the Master Specification, Feature Register, roadmap and the complete Phase 0/1 carry-forward matrix. No separate chat or branch may redefine the starting baseline.
 
 **Current decision: P2 HOLD — consolidate and close the mandatory gates above before P3 activation.**
+
+
+### 2026-12-16 grouped recheck — P2-000 and P2-001
+
+The latest owner-safe inventory is recorded in:
+- `docs/phase2/FYNX_EXISTING_INFRASTRUCTURE_REUSE_INVENTORY.md` — all six branches in Neon project `patient-lab-43403708` are archived; Railway testing still targets the old FYNX repository with seven staged changes and a failed deployment; Railway production still targets the old repository and is CRASHED; the duplicate testing project is empty. No infrastructure was modified.
+- `docs/phase2/FYNX_PHASE2_REPOSITORY_CI_AUDIT.md` — workflow run #902 on source HEAD `823f5d824d6290b9857555956f10b6bf6072ee5f` passed dependency audit, licence audit tests and SBOM generation. Licence audit found 1,099 package records: 1,084 allowed, 15 review-required and zero blocked. All 15 remain for owner/legal disposition; they are not silently approved. GitHub rulesets list is empty; classic branch-protection reads returned 403, so `appjet` and `main` protection is unverified.
+
+**Disposition:** P2-000 remains BLOCKED pending an explicitly approved isolated FYNX 2.0 environment target/lineage and any required resource action. P2-001 remains PARTIAL pending branch-protection/secret-scanning verification and legal/owner disposition of review-required licences. P2-003 remains blocked by P2-000 for live migration/restore/rollback and measured RPO/RTO evidence. No paid provisioning, branch restoration/unarchiving, Railway staged-patch acceptance, production deployment, or secret change was performed.
+
