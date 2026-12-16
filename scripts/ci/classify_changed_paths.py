@@ -17,6 +17,10 @@ def classify(paths: list[str]) -> dict[str, bool]:
         p.startswith(".github/workflows/") or p.startswith("scripts/ci/")
         for p in normalized
     )
+    # This repository marker is the explicit P2 acceptance switch: it must
+    # force governance, supply-chain, mobile/backend, and all native jobs.
+    full_validation_marker = "platform/.ci-p2-full-validation-trigger" in normalized
+    full_validation = ci_control or full_validation_marker or unknown_paths
     known_roots = ("platform/", "docs/", "scripts/", ".github/")
     known_root_files = {
         "README.md", "AGENTS.md", "FYNX_READ_FIRST.md", "Dockerfile", "server.mjs"
@@ -40,12 +44,12 @@ def classify(paths: list[str]) -> dict[str, bool]:
         p in {"Dockerfile", "server.mjs"} for p in normalized
     )
 
-    governance = ci_control or unknown_paths or any(
+    governance = full_validation or any(
         p.startswith(("docs/", "scripts/", ".github/"))
         or p in {"README.md", "AGENTS.md", "FYNX_READ_FIRST.md"}
         for p in normalized
     )
-    preview = ci_control or mobile or unknown_paths or any(
+    preview = full_validation or mobile or any(
         p.startswith("docs/phase1/")
         or p in {
             "docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md",
@@ -53,8 +57,8 @@ def classify(paths: list[str]) -> dict[str, bool]:
         }
         for p in normalized
     )
-    platform = ci_control or unknown_paths or mobile or backend
-    supply_chain = ci_control or unknown_paths or any(
+    platform = full_validation or mobile or backend
+    supply_chain = full_validation or any(
         p.startswith("scripts/license")
         or p in {".npmrc", "pnpm-workspace.yaml", "Dockerfile"}
         or p.endswith((
@@ -75,13 +79,13 @@ def classify(paths: list[str]) -> dict[str, bool]:
         "governance": governance,
         "preview": preview,
         "platform": platform,
-        "mobile": ci_control or unknown_paths or mobile,
-        "backend": ci_control or unknown_paths or backend,
+        "mobile": full_validation or mobile,
+        "backend": full_validation or backend,
         "expo": native_required,
         "android": native_required,
         "emulator": native_required,
         "ios": native_required,
-        "roundtrip": ci_control or unknown_paths or mobile or backend,
+        "roundtrip": full_validation or mobile or backend,
         "supply_chain": supply_chain,
     }
 
