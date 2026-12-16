@@ -175,6 +175,8 @@ reporting, listing creation, payment — opens this route with a different `poli
 `HOME-008` is a **filter state of `HOME-001`**, not a separate route with its own back entry. It is listed here
 because the URL must be shareable/restorable; internally it is `HOME-001` with `?feed=following`.
 
+**Visible Home feed switching:** Home must expose a compact, clearly labelled `For You` / `Following` segmented selector directly below the universal search field and above Stories. `For You` is the default (`/home`); selecting `Following` changes the Home feed filter to `/home/following` (`?feed=following`) in place. The selected segment must be obvious, accessible, restored when returning from a post detail, and shareable/restorable through the registered URL. Switching must not create a sixth tab or a separate screen. The selector filters the social post stream only; shared Home modules (Stories, AI, local businesses and Marketplace content) remain part of the Home shell. The `Following` post stream contains posts from followed accounts and must not silently fall back to recommended posts when empty; show a clear empty state and an appropriate way to discover accounts to follow. Do not lock a specific ranking formula for `For You` here.
+
 ### 4.3 Discover tab (including Marketplace)
 
 | Route ID | Path | Screen | Parent | Auth | Role | Feature |
@@ -792,6 +794,7 @@ this is a blueprint, not an implementation.
 | `RT-062` | With all gates closed, every gated route shows an explanatory state | No enabled-looking control |
 | `RT-063` | A route requiring the seller role sends a non-seller to shop creation | Not an error screen |
 | `RT-064` | Double-tap on the same link does not stack duplicate routes | Single route |
+| `RT-065` | Home feed selector switches between `For You` and `Following` and restores the selected mode after post navigation | Correct post source, visible selected state, no extra tab/screen |
 
 ### 11.6 Retired routes
 
