@@ -112,7 +112,7 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
         return undefined;
       }),
     });
-    const { service } = make((sql) => {
+    const { service, query } = make((sql) => {
       if (sql.includes('storage_cleanup_pending = true AND object_key IS NOT NULL')) {
         return { rows: [{ id: ASSET_ID, object_key: 'media/aa' }], rowCount: 1 };
       }
