@@ -323,3 +323,26 @@ This was a read-only inventory. No Railway staged patch, deployment, service, va
 PR #75 remains a historical candidate, not an accepted integration: its head is 61 commits ahead / 23 behind current appjet and GitHub reports it non-mergeable. Its older identity controller/service must not overwrite the later AppJet identity implementation. The current candidate is draft PR #81, based on live appjet. It selectively ports the needed mobile session UI/API, current-session protection, W3C trace propagation and preview tooling while preserving the newer backend identity code. No branch reset, force-push to appjet/main or merge is authorized.
 
 P2 remains HOLD until the final exact-head CI, repository governance, security review and Owner-only acceptance pass. External provider connections remain intentionally dormant. The current candidate does not create hosted infrastructure or activate payment, email-sending, push or media providers.
+
+## Engineering closeout addendum — 2026-12-17 (PR #81 branch)
+
+The P2 engineering closeout on `project-lead/p2-visible-shell-completion-2026-12-16` identified and corrected the remaining feasible local engineering defects below. Code changes through `cca0a34f065d27b4bfe74e365b8b8752a6c77d6d` (followed by this documentation commit) were verified locally; this addendum does not claim P2 GO or activate P3.
+
+### Corrections delivered
+
+- **P2-005 media deletion and inspection cleanup:** `media-lifecycle.service.ts` and `media.service.ts` now treat object deletion as a prerequisite for clearing `storage_cleanup_pending`; failed storage deletion or a stale/mismatched database update cannot falsely report cleanup as completed. Regression coverage in `media-service.test.ts` and `media-lifecycle.test.ts` exercises failed deletion, retry, and exact-row cleanup behaviour.
+- **P2-002/P2-007 deep-link validation:** `navigation/paths.ts` now permits plaintext HTTP only for local preview hosts, rejecting insecure `http://fynx.app/...` links while continuing to accept reserved HTTPS hosts and the FYNX scheme. `navigation.test.ts` includes the regression assertion and retains local-preview coverage.
+- No additional defect was evidenced in the reviewed request-id/W3C trace propagation contract, media migration schema (`0006` and `0012`), mobile identity/notification API clients, five-tab navigation/route tree, or CI workflow configuration beyond the items above. Real provider, database, device and hosted checks remain external as already listed in this document.
+
+### Validation observed on this delivery
+
+| Surface | Check | Result |
+| --- | --- | --- |
+| Mobile | `cd platform/apps/mobile && npm run typecheck && npx vitest run` | **PASS** — TypeScript clean; 12 test files, **132 passed**, 1 live round-trip test skipped without a running API target. |
+| Backend | `cd platform/apps/backend && npm run typecheck && npm run build && npm run test:unit` | **PASS** — TypeScript/build clean; 22 unit suites, **141 passed**. |
+| Dependencies | Repository dependency security scan (OSV, 905 resolved npm packages) | **PASS** — 0 high/critical findings; 1 local/unknown-source package outside public advisory coverage. This is not a whole-application security proof. |
+| Backend PostgreSQL integration / live round trip | Requires an approved reachable isolated PostgreSQL database and API target | **Not executed locally on this candidate**; exact-head CI and approved hosted verification remain required. |
+
+### Current disposition
+
+P2 remains **HOLD** for Project Lead review and the external release gates already recorded (P2-000 infrastructure target/mapping, P2-001 governance/licences, P2-002 physical device/reference acceptance, P2-003/P2-006 isolated live recovery/load evidence, P2-004/P2-008 production security/privacy gates, P2-005 real approved media provider/scanner, and P2-007 approved push/deep-link verification). Payments, wallet custody, withdrawals, escrow, payouts and unapproved providers stay disabled. No merge, production deployment, P3 activation or external connection is authorized by this addendum.
