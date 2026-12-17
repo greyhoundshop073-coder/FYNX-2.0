@@ -47,7 +47,8 @@ describe('content policy', () => {
     expect(() => validateReactionKind({ reaction: 'woww' })).toThrow(DomainError);
     expect(validateStoryInput({ body: 'Story', visibility: 'followers' }).visibility).toBe('followers');
     expect(() => validateStoryInput({ body: '' })).toThrow(DomainError);
-    expect(validateStoryInput({ mediaIds: Array.from({ length: 6 }, (_, i) => `00000000-0000-4000-8000-00000000000${i}`) })).toBeDefined();
+    expect(validateStoryInput({ mediaIds: Array.from({ length: 5 }, (_, i) => `00000000-0000-4000-8000-00000000000${i}`) })).toBeDefined();
+    expect(() => validateStoryInput({ mediaIds: Array.from({ length: 6 }, (_, i) => `00000000-0000-4000-8000-00000000000${i}`) })).toThrow(DomainError);
   });
 
   it('computes story lifetime and active state from server time', () => {

@@ -171,7 +171,8 @@ export function validateCommentInput(raw: unknown): string {
 }
 
 export function validateReactionKind(raw: unknown): ReactionKind {
-  return enumValue(raw, REACTION_KINDS, 'like', 'reaction');
+  const input = recordOf(raw);
+  return enumValue(input.reaction, REACTION_KINDS, 'like', 'reaction');
 }
 
 export function validateStoryInput(raw: unknown): StoryInput {
