@@ -1,13 +1,19 @@
-name: FYNX foundation checks
-# Names the phase and tasks actually being verified. It used to advertise a
-# Phase 1 task set that is already closed, which made every run ambiguous.
-run-name: FYNX PHASE 2 | P2-002 P2-003 P2-004 P2-006 ACCEPTANCE CLOSEOUT | ${{ github.ref_name }} @ ${{ github.sha }}
+name: FYNX P3 branch validation
+# This workflow currently retains the repository's foundation checks while P3
+# adds task-specific validation. It must run on the coordinated P3 work branch.
+run-name: FYNX P3 | branch validation | ${{ github.ref_name }} @ ${{ github.sha }}
 
 on:
   push:
-    branches: [main, appjet]
+    branches:
+      - main
+      - appjet
+      - 'project-lead/**'
   pull_request:
-    branches: [main, appjet]
+    branches:
+      - main
+      - appjet
+      - 'project-lead/**'
   workflow_dispatch:
 
 permissions:
