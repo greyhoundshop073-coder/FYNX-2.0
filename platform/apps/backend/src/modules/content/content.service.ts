@@ -94,6 +94,7 @@ interface VisibilitySets {
 export interface ContentPage<T> {
   readonly items: readonly T[];
   readonly limit: number;
+  readonly nextCursor?: string | null;
 }
 
 function iso(value: Date | string): string {
@@ -142,6 +143,41 @@ function draftInputFromRow(row: DraftRow): DraftInput {
     mediaIds: parseStoredMedia(row.media_ids),
     clientKey: row.client_key,
   };
+}
+
+interface FeedCursor {
+  readonly createdAt: string;
+  readonly id: string;
+}
+
+function encodeFeedCursor(row: { readonly created_at: Date | string; readonly id: string }): string {
+  return Buffer.from(JSON.stringify({ createdAt: iso(row.created_at), id: row.id }), 'utf8').toString('base64url');
+}
+
+function parseFeedCursor(raw: unknown): FeedCursor | null {
+  if (raw === undefined || raw === null || raw === '') return null;
+  if (typeof raw !== 'string') throw new DomainError('VALIDATION_FAILED', 'cursor is invalid.');
+  try {
+    const parsed: unknown = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error('object');
+    const createdAt = (parsed as Record<string, unknown>).createdAt;
+    const id = (parsed as Record<string, unknown>).id;
+    if (typeof createdAt !== 'string' || typeof id !== 'string' || !isUuid(id)) throw new Error('fields');
+    const timestamp = new Date(createdAt);
+    if (Number.isNaN(timestamp.getTime())) throw new Error('timestamp');
+    return { createdAt: timestamp.toISOString(), id };
+  } catch {
+    throw new DomainError('VALIDATION_FAILED', 'cursor is invalid.');
+  }
+}
+
+function boundedModerationText(value: unknown, field: string, maximum: number): string {
+  if (typeof value !== 'string') throw new DomainError('VALIDATION_FAILED', `${field} is required.`);
+  const text = value.trim();
+  if (text.length === 0 || text.length > maximum) {
+    throw new DomainError('VALIDATION_FAILED', `${field} must be between 1 and ${maximum} characters.`);
+  }
+  return text;
 }
 
 @Injectable()
@@ -376,6 +412,7 @@ export class ContentService {
     viewerId: string,
     options: {
       readonly limit?: unknown;
+      readonly cursor?: unknown;
       readonly hashtag?: unknown;
       readonly authorId?: unknown;
       readonly groupId?: unknown;
@@ -383,6 +420,7 @@ export class ContentService {
     } = {},
   ): Promise<ContentPage<Awaited<ReturnType<ContentService['hydratePost']>>>> {
     const limit = boundedLimit(options.limit);
+    const cursor = parseFeedCursor(options.cursor);
     const authorId = optionalUuid(options.authorId, 'authorId');
     const groupId = optionalUuid(options.groupId, 'groupId');
     const followingOnly = options.following === true || options.following === 'true' || options.following === '1';
@@ -393,40 +431,66 @@ export class ContentService {
       if (hashtag.length === 0 || hashtag.length > 50) throw new DomainError('VALIDATION_FAILED', 'hashtag is invalid.');
     }
     const sets = await this.setsFor(viewerId);
-    const rows = await this.txn(async (tx) => {
-      const params: unknown[] = [];
+    const page = await this.txn(async (tx) => {
+      const baseParams: unknown[] = [];
       const clauses = ["p.status = 'active'"];
       if (authorId) {
-        params.push(authorId);
-        clauses.push(`p.author_id = $${params.length}`);
+        baseParams.push(authorId);
+        clauses.push(`p.author_id = $${baseParams.length}`);
       }
       if (groupId) {
-        params.push(groupId);
-        clauses.push(`p.group_id = $${params.length}`);
+        baseParams.push(groupId);
+        clauses.push(`p.group_id = $${baseParams.length}`);
       }
       if (hashtag) {
-        params.push(hashtag);
-        clauses.push(`EXISTS (SELECT 1 FROM content_post_hashtags h WHERE h.post_id = p.id AND h.hashtag = $${params.length})`);
+        baseParams.push(hashtag);
+        clauses.push(`EXISTS (SELECT 1 FROM content_post_hashtags h WHERE h.post_id = p.id AND h.hashtag = $${baseParams.length})`);
       }
-      params.push(Math.min(200, limit * 5));
-      const result = await tx.query<PostRow>(
-        `SELECT p.*, g.status AS group_status
-           FROM content_posts p
-           LEFT JOIN content_groups g ON g.id = p.group_id
-          WHERE ${clauses.join(' AND ')}
-          ORDER BY p.created_at DESC, p.id DESC
-          LIMIT $${params.length}`,
-        params,
-      );
-      const selected = result.rows
-        .filter((row) => this.visible(viewerId, row, sets))
-        .filter((row) => !followingOnly || row.author_id === viewerId || sets.following.has(row.author_id))
-        .slice(0, limit);
+      const batchSize = Math.max(100, limit * 5);
+      let scanCursor = cursor;
+      const selected: PostRow[] = [];
+      while (selected.length < limit + 1) {
+        const params = [...baseParams];
+        const pageClauses = [...clauses];
+        if (scanCursor) {
+          params.push(scanCursor.createdAt, scanCursor.id);
+          pageClauses.push(`(p.created_at, p.id) < ($${params.length - 1}::timestamptz, $${params.length}::uuid)`);
+        }
+        params.push(batchSize);
+        const result = await tx.query<PostRow>(
+          `SELECT p.*, g.status AS group_status
+             FROM content_posts p
+             LEFT JOIN content_groups g ON g.id = p.group_id
+            WHERE ${pageClauses.join(' AND ')}
+            ORDER BY p.created_at DESC, p.id DESC
+            LIMIT $${params.length}`,
+          params,
+        );
+        const batch = result.rows;
+        if (batch.length === 0) break;
+        let filledPage = false;
+        for (const row of batch) {
+          if (!this.visible(viewerId, row, sets)) continue;
+          if (followingOnly && row.author_id !== viewerId && !sets.following.has(row.author_id)) continue;
+          selected.push(row);
+          if (selected.length >= limit + 1) {
+            filledPage = true;
+            break;
+          }
+        }
+        if (filledPage) break;
+        const last = batch[batch.length - 1];
+        scanCursor = { createdAt: iso(last.created_at), id: last.id };
+        if (batch.length < batchSize) break;
+      }
+      const pageRows = selected.slice(0, limit);
+      const lastPageRow = pageRows[pageRows.length - 1];
+      const nextCursor = selected.length > limit && lastPageRow ? encodeFeedCursor(lastPageRow) : null;
       const items = [];
-      for (const row of selected) items.push(await this.hydratePost(tx, row, viewerId));
-      return items;
+      for (const row of pageRows) items.push(await this.hydratePost(tx, row, viewerId));
+      return { items, nextCursor };
     });
-    return { items: rows, limit };
+    return { items: page.items, limit, nextCursor: page.nextCursor };
   }
 
   async updatePost(authorId: string, postId: string, raw: unknown) {
@@ -1363,8 +1427,8 @@ export class ContentService {
     this.requireModeratorRole(role);
     const limit = boundedLimit(rawLimit, 50, 100);
     return this.txn(async (tx) => {
-      const result = await tx.query<{ id: string; reporter_id: string; target_kind: string; target_id: string; reason: string; details: string; status: string; created_at: Date | string }>(
-        "SELECT id, reporter_id, target_kind, target_id, reason, details, status, created_at FROM content_reports WHERE status = 'open' ORDER BY created_at ASC LIMIT $1",
+      const result = await tx.query<{ id: string; reporter_id: string; target_kind: string; target_id: string; reason: string; details: string; status: string; created_at: Date | string; reviewed_by: string | null; review_reason: string | null; reviewed_at: Date | string | null }>(
+        "SELECT id, reporter_id, target_kind, target_id, reason, details, status, created_at, reviewed_by, review_reason, reviewed_at FROM content_reports WHERE status = 'open' ORDER BY created_at ASC LIMIT $1",
         [limit],
       );
       return {
@@ -1377,19 +1441,48 @@ export class ContentService {
           details: row.details,
           status: row.status,
           createdAt: iso(row.created_at),
+          reviewedBy: row.reviewed_by,
+          reviewReason: row.review_reason,
+          reviewedAt: row.reviewed_at === null ? null : iso(row.reviewed_at),
         })),
         limit,
       };
     });
   }
 
-  async reviewReport(reportId: string, role: unknown, raw: unknown) {
+  async listModerationAudit(role: unknown, rawLimit?: unknown) {
     this.requireModeratorRole(role);
+    const limit = boundedLimit(rawLimit, 50, 100);
+    return this.txn(async (tx) => {
+      const result = await tx.query<{ id: string; report_id: string; appeal_id: string | null; moderator_id: string; decision: string; reason: string; decided_at: Date | string }>(
+        'SELECT id, report_id, appeal_id, moderator_id, decision, reason, decided_at FROM content_moderation_audit ORDER BY decided_at DESC, id DESC LIMIT $1',
+        [limit],
+      );
+      return {
+        items: result.rows.map((row) => ({
+          id: row.id,
+          reportId: row.report_id,
+          appealId: row.appeal_id,
+          moderatorId: row.moderator_id,
+          decision: row.decision,
+          reason: row.reason,
+          decidedAt: iso(row.decided_at),
+        })),
+        limit,
+      };
+    });
+  }
+
+  async reviewReport(reportId: string, moderatorId: string, role: unknown, raw: unknown) {
+    this.requireModeratorRole(role);
+    uuidField(moderatorId, 'moderatorId');
     uuidField(reportId, 'reportId');
-    const action = asRecord(raw).action;
+    const input = asRecord(raw);
+    const action = input.action;
     if (action !== 'reviewed' && action !== 'dismissed' && action !== 'remove') {
       throw new DomainError('VALIDATION_FAILED', 'action must be reviewed, dismissed or remove.');
     }
+    const reason = boundedModerationText(input.reason, 'reason', 500);
     return this.txn(async (tx) => {
       const result = await tx.query<{ id: string; target_kind: string; target_id: string; status: string }>(
         'SELECT id, target_kind, target_id, status FROM content_reports WHERE id = $1 FOR UPDATE',
@@ -1409,8 +1502,178 @@ export class ContentService {
         }
       }
       const status = action === 'dismissed' ? 'dismissed' : 'reviewed';
-      await tx.query('UPDATE content_reports SET status = $2, reviewed_at = now() WHERE id = $1', [reportId, status]);
-      return { reportId, targetKind: report.target_kind, targetId: report.target_id, status, action };
+      await tx.query(
+        'UPDATE content_reports SET status = $2, reviewed_at = now(), reviewed_by = $3, review_reason = $4 WHERE id = $1',
+        [reportId, status, moderatorId, reason],
+      );
+      const audit = await tx.query<{ decided_at: Date | string }>(
+        'INSERT INTO content_moderation_audit (id, report_id, appeal_id, moderator_id, decision, reason) VALUES ($1, $2, NULL, $3, $4, $5) RETURNING decided_at',
+        [randomUUID(), reportId, moderatorId, action, reason],
+      );
+      const decidedAt = audit.rows[0]?.decided_at ?? new Date().toISOString();
+      return { reportId, targetKind: report.target_kind, targetId: report.target_id, status, action, moderatorId, reason, decidedAt: iso(decidedAt) };
+    });
+  }
+
+  async submitAppeal(appellantId: string, reportId: string, raw: unknown) {
+    uuidField(appellantId, 'appellantId');
+    uuidField(reportId, 'reportId');
+    const statement = boundedModerationText(asRecord(raw).statement, 'statement', 1000);
+    return this.txn(async (tx) => {
+      const reportResult = await tx.query<{ id: string; reporter_id: string; target_kind: string; target_id: string; status: string }>(
+        'SELECT id, reporter_id, target_kind, target_id, status FROM content_reports WHERE id = $1 FOR UPDATE',
+        [reportId],
+      );
+      const report = reportResult.rows[0];
+      if (!report) throw new DomainError('NOT_FOUND', 'This report is unavailable.');
+      let targetOwnerId: string | null = null;
+      if (report.target_kind === 'post') {
+        const owner = await tx.query<{ owner_id: string }>('SELECT author_id AS owner_id FROM content_posts WHERE id = $1', [report.target_id]);
+        targetOwnerId = owner.rows[0]?.owner_id ?? null;
+      } else if (report.target_kind === 'comment') {
+        const owner = await tx.query<{ owner_id: string }>('SELECT author_id AS owner_id FROM content_post_comments WHERE id = $1', [report.target_id]);
+        targetOwnerId = owner.rows[0]?.owner_id ?? null;
+      } else if (report.target_kind === 'story') {
+        const owner = await tx.query<{ owner_id: string }>('SELECT author_id AS owner_id FROM content_stories WHERE id = $1', [report.target_id]);
+        targetOwnerId = owner.rows[0]?.owner_id ?? null;
+      } else {
+        const owner = await tx.query<{ owner_id: string }>('SELECT owner_id FROM content_groups WHERE id = $1', [report.target_id]);
+        targetOwnerId = owner.rows[0]?.owner_id ?? null;
+      }
+      if (report.reporter_id !== appellantId && targetOwnerId !== appellantId) {
+        throw new DomainError('FORBIDDEN', 'Only the reporter or the affected content owner may appeal.');
+      }
+      if (report.status === 'open') throw new DomainError('CONFLICT', 'Only moderation decisions can be appealed.');
+      const existing = await tx.query<{ id: string }>(
+        "SELECT id FROM content_moderation_appeals WHERE report_id = $1 AND appellant_id = $2 AND status IN ('submitted', 'under_review')",
+        [reportId, appellantId],
+      );
+      if (existing.rows[0]) throw new DomainError('CONFLICT', 'An active appeal already exists for this case.');
+      const appealId = randomUUID();
+      const inserted = await tx.query<{ created_at: Date | string }>(
+        'INSERT INTO content_moderation_appeals (id, report_id, appellant_id, statement) VALUES ($1, $2, $3, $4) RETURNING created_at',
+        [appealId, reportId, appellantId, statement],
+      );
+      return {
+        id: appealId,
+        reportId,
+        appellantId,
+        statement,
+        status: 'submitted' as const,
+        resolution: null,
+        reviewerId: null,
+        resolvedBy: null,
+        resolvedAt: null,
+        createdAt: iso(inserted.rows[0]?.created_at ?? new Date().toISOString()),
+      };
+    });
+  }
+
+  async listAppeals(role: unknown, options: { readonly status?: unknown; readonly limit?: unknown } = {}) {
+    this.requireModeratorRole(role);
+    const limit = boundedLimit(options.limit, 50, 100);
+    const statuses = ['submitted', 'under_review', 'upheld', 'overturned', 'dismissed'] as const;
+    let status: string | null = null;
+    if (options.status !== undefined && options.status !== null && options.status !== '') {
+      if (typeof options.status !== 'string' || !(statuses as readonly string[]).includes(options.status)) {
+        throw new DomainError('VALIDATION_FAILED', 'status is invalid.');
+      }
+      status = options.status;
+    }
+    return this.txn(async (tx) => {
+      const params: unknown[] = [];
+      let clause = '';
+      if (status) {
+        params.push(status);
+        clause = ` WHERE status = $${params.length}`;
+      }
+      params.push(limit);
+      const result = await tx.query<{ id: string; report_id: string; appellant_id: string; statement: string; status: string; resolution: string | null; reviewer_id: string | null; resolved_by: string | null; resolved_at: Date | string | null; created_at: Date | string; updated_at: Date | string }>(
+        `SELECT id, report_id, appellant_id, statement, status, resolution, reviewer_id, resolved_by, resolved_at, created_at, updated_at FROM content_moderation_appeals${clause} ORDER BY created_at ASC LIMIT $${params.length}`,
+        params,
+      );
+      return {
+        items: result.rows.map((row) => ({
+          id: row.id,
+          reportId: row.report_id,
+          appellantId: row.appellant_id,
+          statement: row.statement,
+          status: row.status,
+          resolution: row.resolution,
+          reviewerId: row.reviewer_id,
+          resolvedBy: row.resolved_by,
+          resolvedAt: row.resolved_at === null ? null : iso(row.resolved_at),
+          createdAt: iso(row.created_at),
+          updatedAt: iso(row.updated_at),
+        })),
+        limit,
+      };
+    });
+  }
+
+  async reviewAppeal(appealId: string, moderatorId: string, role: unknown, raw: unknown) {
+    this.requireModeratorRole(role);
+    uuidField(appealId, 'appealId');
+    uuidField(moderatorId, 'moderatorId');
+    const input = asRecord(raw);
+    const action = input.action;
+    if (action !== 'under_review' && action !== 'upheld' && action !== 'overturned' && action !== 'dismissed') {
+      throw new DomainError('VALIDATION_FAILED', 'action must be under_review, upheld, overturned or dismissed.');
+    }
+    const reason = boundedModerationText(input.reason, 'reason', 500);
+    const finalDecision = action !== 'under_review';
+    return this.txn(async (tx) => {
+      const result = await tx.query<{ id: string; report_id: string; status: string; target_kind: string; target_id: string }>(
+        'SELECT a.id, a.report_id, a.appellant_id, a.status, r.target_kind, r.target_id FROM content_moderation_appeals a JOIN content_reports r ON r.id = a.report_id WHERE a.id = $1 FOR UPDATE OF a',
+        [appealId],
+      );
+      const appeal = result.rows[0];
+      if (!appeal) throw new DomainError('NOT_FOUND', 'This appeal is unavailable.');
+      if (appeal.status !== 'submitted' && appeal.status !== 'under_review') throw new DomainError('CONFLICT', 'This appeal has already been resolved.');
+      if (action === 'under_review' && appeal.status !== 'submitted') throw new DomainError('CONFLICT', 'This appeal is already under review.');
+      if (action === 'overturned') {
+        const prior = await tx.query<{ decision: string }>(
+          'SELECT decision FROM content_moderation_audit WHERE report_id = $1 AND appeal_id IS NULL ORDER BY decided_at DESC LIMIT 1',
+          [appeal.report_id],
+        );
+        if (prior.rows[0]?.decision === 'remove') {
+          if (appeal.target_kind === 'post') {
+            await tx.query("UPDATE content_posts SET status = 'active', updated_at = now() WHERE id = $1 AND status = 'removed'", [appeal.target_id]);
+          } else if (appeal.target_kind === 'comment') {
+            await tx.query("UPDATE content_post_comments SET status = 'active', updated_at = now() WHERE id = $1 AND status = 'removed'", [appeal.target_id]);
+          } else if (appeal.target_kind === 'story') {
+            await tx.query('UPDATE content_stories SET deleted_at = NULL, updated_at = now() WHERE id = $1 AND deleted_at IS NOT NULL', [appeal.target_id]);
+          } else {
+            await tx.query("UPDATE content_groups SET status = 'active', updated_at = now() WHERE id = $1 AND status = 'suspended'", [appeal.target_id]);
+          }
+        }
+      }
+      const decision = `appeal_${action}`;
+      const audit = await tx.query<{ decided_at: Date | string }>(
+        'INSERT INTO content_moderation_audit (id, report_id, appeal_id, moderator_id, decision, reason) VALUES ($1, $2, $3, $4, $5, $6) RETURNING decided_at',
+        [randomUUID(), appeal.report_id, appealId, moderatorId, decision, reason],
+      );
+      if (finalDecision) {
+        await tx.query(
+          'UPDATE content_moderation_appeals SET status = $2, reviewer_id = $3, resolved_by = $3, resolution = $4, resolved_at = now(), updated_at = now() WHERE id = $1',
+          [appealId, action, moderatorId, reason],
+        );
+      } else {
+        await tx.query(
+          'UPDATE content_moderation_appeals SET status = $2, reviewer_id = $3, updated_at = now() WHERE id = $1',
+          [appealId, action, moderatorId],
+        );
+      }
+      return {
+        appealId,
+        reportId: appeal.report_id,
+        status: action,
+        action,
+        resolution: finalDecision ? reason : null,
+        reviewerId: moderatorId,
+        resolvedBy: finalDecision ? moderatorId : null,
+        decidedAt: iso(audit.rows[0]?.decided_at ?? new Date().toISOString()),
+      };
     });
   }
 }
