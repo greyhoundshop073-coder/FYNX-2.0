@@ -96,6 +96,35 @@ export interface ContentPage<T> {
   readonly limit: number;
 }
 
+export interface ContentGroupMember {
+  readonly userId: string;
+  readonly role: 'owner' | 'moderator' | 'member';
+  readonly status?: string;
+  readonly joinedAt: string;
+}
+
+export interface ContentJoinRequest {
+  readonly id: string;
+  readonly userId: string;
+  readonly status: string;
+  readonly createdAt: string;
+}
+
+export interface ContentInvitation {
+  readonly id: string;
+  readonly groupId: string;
+  readonly groupName?: string;
+  readonly inviterId?: string;
+  readonly inviteeId?: string;
+  readonly status: string;
+  readonly createdAt?: string;
+}
+
+export interface ContentHashtag {
+  readonly hashtag: string;
+  readonly postCount: number;
+}
+
 export interface ContentFeedOptions extends IdentityApiOptions {
   readonly limit?: number;
   readonly following?: boolean;
@@ -484,6 +513,46 @@ export function listMyContentGroups(token: string, options: IdentityApiOptions &
   );
 }
 
+function isGroupMember(value: unknown): value is ContentGroupMember {
+  const member = asRecord(value);
+  return (
+    member !== null &&
+    typeof member.userId === 'string' &&
+    (member.role === 'owner' || member.role === 'moderator' || member.role === 'member') &&
+    typeof member.joinedAt === 'string'
+  );
+}
+
+function isJoinRequest(value: unknown): value is ContentJoinRequest {
+  const request = asRecord(value);
+  return (
+    request !== null &&
+    typeof request.id === 'string' &&
+    typeof request.userId === 'string' &&
+    typeof request.status === 'string' &&
+    typeof request.createdAt === 'string'
+  );
+}
+
+function isInvitation(value: unknown): value is ContentInvitation {
+  const invitation = asRecord(value);
+  return (
+    invitation !== null &&
+    typeof invitation.id === 'string' &&
+    typeof invitation.groupId === 'string' &&
+    typeof invitation.status === 'string'
+  );
+}
+
+function isHashtag(value: unknown): value is ContentHashtag {
+  const hashtag = asRecord(value);
+  return (
+    hashtag !== null &&
+    typeof hashtag.hashtag === 'string' &&
+    typeof hashtag.postCount === 'number'
+  );
+}
+
 export function createContentGroup(token: string, input: ContentGroupInput, options: IdentityApiOptions = {}): Promise<ContentGroup> {
   return contentRequest(
     token,
@@ -505,6 +574,76 @@ export function joinContentGroup(token: string, groupId: string, options: Identi
 
 export function leaveContentGroup(token: string, groupId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
   return contentRequest(token, `/content/groups/${groupId}/leave`, { ...options, method: 'POST' }, isAck, 'leave this community', 'The community service returned an unreadable response.');
+}
+
+export function listContentGroupMembers(token: string, groupId: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentGroupMember>> {
+  return contentRequest(
+    token,
+    `/content/groups/${groupId}/members?limit=${options.limit ?? 50}`,
+    options,
+    (value): value is ContentPage<ContentGroupMember> => isPageOf(isGroupMember, value),
+    'load community members',
+    'The community service returned incomplete member information.',
+  );
+}
+
+export function listContentGroupJoinRequests(token: string, groupId: string, options: IdentityApiOptions = {}): Promise<ContentPage<ContentJoinRequest>> {
+  return contentRequest(
+    token,
+    `/content/groups/${groupId}/join-requests`,
+    options,
+    (value): value is ContentPage<ContentJoinRequest> => {
+      const page = asRecord(value);
+      return page !== null && Array.isArray(page.items) && page.items.every(isJoinRequest);
+    },
+    'load join requests',
+    'The community service returned incomplete join-request information.',
+  );
+}
+
+export function reviewContentGroupJoinRequest(token: string, groupId: string, requestId: string, decision: 'approve' | 'reject', options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/groups/${groupId}/join-requests/${requestId}/review`, { ...options, method: 'POST', body: { decision } }, isAck, 'review this join request', 'The community service returned an unreadable response.');
+}
+
+export function inviteToContentGroup(token: string, groupId: string, userId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/groups/${groupId}/invitations`, { ...options, method: 'POST', body: { userId } }, isAck, 'invite this account', 'The community service returned an unreadable response.');
+}
+
+export function listMyContentInvitations(token: string, options: IdentityApiOptions = {}): Promise<ContentPage<ContentInvitation>> {
+  return contentRequest(
+    token,
+    '/content/invitations',
+    options,
+    (value): value is ContentPage<ContentInvitation> => {
+      const page = asRecord(value);
+      return page !== null && Array.isArray(page.items) && page.items.every(isInvitation);
+    },
+    'load invitations',
+    'The community service returned incomplete invitation information.',
+  );
+}
+
+export function respondToContentInvitation(token: string, invitationId: string, decision: 'accept' | 'decline', options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/invitations/${invitationId}/respond`, { ...options, method: 'POST', body: { decision } }, isAck, 'respond to this invitation', 'The community service returned an unreadable response.');
+}
+
+export function setContentGroupMemberStatus(token: string, groupId: string, userId: string, status: 'active' | 'banned', options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/groups/${groupId}/members/${userId}/status`, { ...options, method: 'PATCH', body: { status } }, isAck, 'update this member', 'The community service returned an unreadable response.');
+}
+
+export function setContentGroupMemberRole(token: string, groupId: string, userId: string, role: 'moderator' | 'member', options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/groups/${groupId}/members/${userId}/role`, { ...options, method: 'PATCH', body: { role } }, isAck, 'update this member role', 'The community service returned an unreadable response.');
+}
+
+export function listTrendingHashtags(token: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentHashtag>> {
+  return contentRequest(
+    token,
+    `/content/hashtags/trending?limit=${options.limit ?? 10}`,
+    options,
+    (value): value is ContentPage<ContentHashtag> => isPageOf(isHashtag, value),
+    'load hashtags',
+    'The hashtag service returned incomplete hashtag information.',
+  );
 }
 
 export function listContentDrafts(token: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentDraft>> {
