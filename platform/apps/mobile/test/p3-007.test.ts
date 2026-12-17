@@ -43,6 +43,15 @@ describe('P3-007 state restoration and accessibility helpers', () => {
       mediaIdsText: MEDIA_ID,
     });
 
+    const groupPost = { ...draft, visibility: 'group' as const, groupId: '99999999-9999-4999-8999-999999999999' };
+    expect(draftToComposerState(groupPost)).toEqual({
+      mode: 'post',
+      body: 'Saved #draft body',
+      visibility: 'group',
+      groupId: '99999999-9999-4999-8999-999999999999',
+      mediaIdsText: MEDIA_ID,
+    });
+
     const story = { ...draft, kind: 'story' as const, visibility: 'public' as const };
     expect(draftToComposerState(story)).toEqual({
       mode: 'story',

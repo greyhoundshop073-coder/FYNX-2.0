@@ -6,7 +6,7 @@ import {
   unwrapSuccessEnvelope,
 } from './health';
 
-export type ContentVisibility = 'public' | 'followers' | 'private';
+export type ContentVisibility = 'public' | 'followers' | 'private' | 'group';
 export type ReactionKind = 'like' | 'love' | 'celebrate' | 'support';
 export type StoryVisibility = 'public' | 'followers' | 'close_friends' | 'private';
 export type GroupVisibility = 'public' | 'private';
@@ -181,12 +181,16 @@ function isStringArray(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
-function isVisibility(value: unknown): value is ContentVisibility {
+function isBaseVisibility(value: unknown): value is 'public' | 'followers' | 'private' {
   return value === 'public' || value === 'followers' || value === 'private';
 }
 
+function isVisibility(value: unknown): value is ContentVisibility {
+  return isBaseVisibility(value) || value === 'group';
+}
+
 function isStoryVisibility(value: unknown): value is StoryVisibility {
-  return isVisibility(value) || value === 'close_friends';
+  return isBaseVisibility(value) || value === 'close_friends';
 }
 
 function isContentPost(value: unknown): value is ContentPost {
