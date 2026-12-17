@@ -59,7 +59,7 @@ describe('VIS-02 Discover measured card geometry', () => {
     expect(discoverCardGeometry.reelWidthRatio).toBeCloseTo(0.766, 3);
     expect(discoverCardGeometry.shopImageRatio).toBe(1.9);
     expect(discoverCardGeometry.shopCardWidthRatio).toBe(0.455);
-    expect(discoverCardGeometry.productImageRatio).toBe(1.72);
+    expect(discoverCardGeometry.productImageRatio).toBe(1.88);
     expect(discoverCardGeometry.productColumns).toBe(2);
   });
   it('uses honest empty slots without inventing sellers, prices, reviews or engagement', () => {
