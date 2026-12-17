@@ -400,3 +400,17 @@ Phase 2 is Owner-authorized, but the architecture approval is not permission to 
 
 FYNX-P2-001 remains PARTIAL: the repository now has real Expo mobile and NestJS backend foundations with application CI, but CODEOWNERS, classic branch-protection confirmation, dependency/security/SBOM scanning and artifact provenance remain open. P2-002 and P2-003 implementation evidence is recorded in their task evidence documents; exact-head acceptance and Phase 1 carry-forward gates remain mandatory.
 
+
+
+## OWNER/PROJECT-LEAD PHASE TRANSITION AMENDMENT — 2026-12-17
+
+**Authority:** Project Owner's explicit instruction to the Project Lead on 2026-12-17 to close P2 and proceed; conditional transition authority previously recorded under DEC-048.
+
+- **P2 — CLOSED FOR PHASE PROGRESSION WITH RESTRICTED CARRY-FORWARD.** This is a bounded sequencing acceptance, not a declaration that every provider, physical-device, independent-review or production-readiness item is complete.
+- **P3 — ACTIVE** as of 2026-12-17. No second routine Owner transition approval is required under DEC-048 after this recorded closeout.
+- Accepted P2 baseline: PR #81 source head before this transition record, `53dec5264f2c3bcc359e5e798d2587e377dc2913`; PR validation run #50106357635 completed successfully (14/14 jobs) on the PR merge ref. The decision-record commit itself requires fresh exact-head CI before PR merge.
+- Carry-forward gates remain open: independent security/privacy review; GitHub branch protection/review enforcement; physical OPPO A5 and accessibility acceptance; exact original Home/Discover reference binary custody; hosted backup/recovery and incident/SLO evidence; provider-backed email, MFA/passkeys, real media inspection/lifecycle and FCM/APNs; legal/licence and provider ownership decisions.
+- P3 may implement against the accepted baseline, but any dependent capability lacking its provider/security gate must remain disabled or clearly unavailable. No fake upload/publish success, no live payment/wallet/custody/escrow/checkout/payout, no production deployment, and no reuse of old-app storage resources without explicit Owner approval.
+- This amendment supersedes earlier roadmap/readiness wording that P2 remains ACTIVE/HOLD and P3 is NOT ACTIVE. It does not waive critical security/data-integrity defects or grant release readiness.
+
+**Current phase status: P2 CLOSED FOR PHASE PROGRESSION — RESTRICTED CARRY-FORWARD; P3 ACTIVE; production/release readiness NOT GRANTED.**
