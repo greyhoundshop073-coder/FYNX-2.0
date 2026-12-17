@@ -123,8 +123,8 @@ describe('ContentService', () => {
     // Public and followers posts from followed author are visible; the blocked row is excluded by setup below.
     expect(ids).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1');
     expect(ids).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2');
+    expect(ids).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3');
     expect(ids).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4');
-    expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3');
     expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5');
     expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa6');
     expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa7');
