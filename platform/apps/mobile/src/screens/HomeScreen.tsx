@@ -113,7 +113,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
 export const homeScreenStyles = StyleSheet.create({
   section: { gap: space.sm },
   feedSelector: { minHeight: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: space.xxs, flexDirection: 'row', gap: space.xxs },
-  feedOptionTouch: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', padding: space.xxs },
+  feedOptionTouch: { flex: 1, minHeight: touch.minimum, justifyContent: 'center', alignItems: 'center', padding: space.xxs },
   feedOption: { width: '100%', minHeight: 30, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
   feedOptionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
   feedOptionTextSelected: { fontWeight: '700' },

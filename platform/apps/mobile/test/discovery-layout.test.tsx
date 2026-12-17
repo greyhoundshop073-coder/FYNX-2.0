@@ -78,15 +78,15 @@ describe('compact interactive controls', () => {
   it('keeps Home feed controls and the AI action visually compact', () => {
     render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     expect(homeScreenStyles.feedOption.minHeight).toBe(30);
-    expect(homeScreenStyles.feedOptionTouch.minHeight).toBe(44);
+    expect(homeScreenStyles.feedOptionTouch.minHeight).toBe(48);
     expect(assistantEntryStyles.container.minHeight).toBe(60);
     expect(assistantEntryStyles.action.minHeight).toBe(28);
-    expect(assistantEntryStyles.actionTouch.minHeight).toBe(44);
+    expect(assistantEntryStyles.actionTouch.minHeight).toBe(48);
   });
   it('keeps Discover category pills compact within accessible touch targets', () => {
     render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
-    expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
+    expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(48);
   });
   it('uses the same compact category controls and assistant strip in Messages', () => {
     const html = render(<MessagesScreen />);

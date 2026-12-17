@@ -37,7 +37,7 @@ export const assistantEntryStyles = StyleSheet.create({
   copy: { flex: 1, minWidth: 0, gap: 1 },
   title: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   description: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
-  actionTouch: { minHeight: 44, minWidth: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.xxs },
+  actionTouch: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.xxs },
   action: { minHeight: 28, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, paddingHorizontal: space.sm, justifyContent: 'center', alignItems: 'center' },
   actionText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
 });
