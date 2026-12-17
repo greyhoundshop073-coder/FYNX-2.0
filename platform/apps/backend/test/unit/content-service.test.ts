@@ -32,11 +32,19 @@ function makeHarness(overrides: {
   postRows?: unknown[];
   draftRow?: Record<string, unknown> | null;
   mediaReject?: boolean;
+  ownedGroups?: string[];
+  groupSuccessor?: string | null;
 } = {}) {
   const calls: QueryCall[] = [];
   const insertedPosts: string[] = [];
   const query = async (sql: string, values: unknown[] = []) => {
     calls.push({ sql, values });
+    if (sql.includes('SELECT id FROM content_groups WHERE owner_id = $1')) {
+      return { rows: (overrides.ownedGroups ?? []).map((id) => ({ id })), rowCount: (overrides.ownedGroups ?? []).length };
+    }
+    if (sql.includes('SELECT user_id FROM content_group_members')) {
+      return { rows: overrides.groupSuccessor ? [{ user_id: overrides.groupSuccessor }] : [], rowCount: overrides.groupSuccessor ? 1 : 0 };
+    }
     if (sql.includes('INSERT INTO content_posts')) {
       insertedPosts.push(String(values[0]));
       return { rows: [], rowCount: 1 };
@@ -89,6 +97,50 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<void
 }
 
 describe('ContentService', () => {
+  it('erases account content and transfers an owned community to an active successor', async () => {
+    const { service, calls } = makeHarness({ ownedGroups: [GROUP_ID], groupSuccessor: OTHER });
+    const result = await service.consumeAccountDeletionEvent({
+      id: '88888888-8888-4888-8888-888888888888',
+      topic: 'identity.account.deletion_requested',
+      payload: { userId: AUTHOR },
+      headers: {},
+      idempotencyKey: 'deletion-test',
+    } as never);
+    expect(result).toEqual({ applied: true });
+    const statements = calls.map((call) => call.sql);
+    expect(statements.some((sql) => sql.includes('UPDATE content_groups SET owner_id = $2') && sql.includes('owner_id = $3'))).toBe(true);
+    expect(calls.some((call) => call.sql.includes('UPDATE content_group_members') && call.values[1] === OTHER)).toBe(true);
+    expect(statements.some((sql) => sql.includes('DELETE FROM content_posts WHERE author_id = $1'))).toBe(true);
+    expect(statements.some((sql) => sql.includes('DELETE FROM content_stories WHERE author_id = $1'))).toBe(true);
+    expect(statements.some((sql) => sql.includes('DELETE FROM content_drafts WHERE owner_id = $1'))).toBe(true);
+    expect(statements.some((sql) => sql.includes('DELETE FROM content_post_comments WHERE author_id = $1'))).toBe(true);
+    expect(statements.some((sql) => sql.includes('DELETE FROM content_group_members WHERE user_id = $1'))).toBe(true);
+    expect(statements.some((sql) => sql.includes('UPDATE content_reports SET details'))).toBe(true);
+    expect(statements.some((sql) => sql.includes('DELETE FROM content_groups'))).toBe(false);
+  });
+
+  it('erases a community without a successor together with its group-scoped records', async () => {
+    const { service, calls } = makeHarness({ ownedGroups: [GROUP_ID], groupSuccessor: null });
+    await service.consumeAccountDeletionEvent({
+      id: '88888888-8888-4888-8888-888888888888',
+      topic: 'identity.account.deletion_requested',
+      payload: { userId: AUTHOR },
+    } as never);
+    expect(calls.some((call) => call.sql === 'DELETE FROM content_posts WHERE group_id = $1' && call.values[0] === GROUP_ID)).toBe(true);
+    expect(calls.some((call) => call.sql === 'DELETE FROM content_drafts WHERE group_id = $1' && call.values[0] === GROUP_ID)).toBe(true);
+    expect(calls.some((call) => call.sql.includes('DELETE FROM content_groups WHERE id = $1'))).toBe(true);
+  });
+
+  it('rejects invalid account-deletion events before opening a transaction', async () => {
+    const { service, calls } = makeHarness();
+    await expectCode(service.consumeAccountDeletionEvent({ topic: 'other', payload: {} } as never), 'VALIDATION_FAILED');
+    await expectCode(
+      service.consumeAccountDeletionEvent({ topic: 'identity.account.deletion_requested', payload: { userId: 'not-a-uuid' } } as never),
+      'VALIDATION_FAILED',
+    );
+    expect(calls).toHaveLength(0);
+  });
+
   it('creates a post only after media readiness succeeds and stores extracted relations', async () => {
     const { service, calls, insertedPosts } = makeHarness();
     const post = await service.createPost(AUTHOR, { body: 'Hello #fynx @someone', mediaIds: [MEDIA_ID] });

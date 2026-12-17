@@ -5,6 +5,8 @@ import { DatabaseService, type TxContext } from '../../platform/database/databas
 import { DomainError } from '../../platform/errors/domain-error';
 import { MEDIA_READINESS, type MediaReadiness } from '../../platform/contracts/media-readiness';
 import { SOCIAL_ACCESS, type SocialAccess } from '../../platform/contracts/social-access';
+import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
+import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import {
   canManageGroup,
   canModerateContent,
@@ -203,6 +205,71 @@ export class ContentService {
       const member = await this.requireGroupRole(tx, groupId, userId);
       if (member.status !== 'active') throw new DomainError('FORBIDDEN', 'Only active community members may publish there.');
     });
+  }
+
+  /**
+   * Applies account-deletion retention rules inside one content transaction.
+   * Authored posts, comments, stories, drafts and personal engagement are
+   * erased. Communities with an active successor are transferred; otherwise
+   * the community and its group-scoped records are erased. Moderation reports
+   * are retained for audit with free-text details redacted.
+   */
+  async consumeAccountDeletionEvent(event: OutboxRecord): Promise<{ applied: true }> {
+    if (event.topic !== IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC) {
+      throw new DomainError('VALIDATION_FAILED', 'Unsupported account deletion event topic.');
+    }
+    const userId = event.payload.userId;
+    if (!isUuid(userId)) {
+      throw new DomainError('VALIDATION_FAILED', 'The account deletion event is invalid.');
+    }
+    await this.txn(async (tx) => {
+      const owned = await tx.query<{ id: string }>('SELECT id FROM content_groups WHERE owner_id = $1 ORDER BY id', [userId]);
+      for (const group of owned.rows) {
+        const successor = await tx.query<{ user_id: string }>(
+          `SELECT user_id FROM content_group_members
+            WHERE group_id = $1 AND user_id <> $2 AND status = 'active'
+            ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, joined_at ASC
+            LIMIT 1`,
+          [group.id, userId],
+        );
+        const nextOwner = successor.rows[0]?.user_id;
+        if (nextOwner !== undefined) {
+          await tx.query(
+            'UPDATE content_groups SET owner_id = $2, updated_at = now() WHERE id = $1 AND owner_id = $3',
+            [group.id, nextOwner, userId],
+          );
+          await tx.query(
+            "UPDATE content_group_members SET role = 'owner', updated_at = now() WHERE group_id = $1 AND user_id = $2",
+            [group.id, nextOwner],
+          );
+        } else {
+          // Group-scoped posts and drafts reference the group; erase them before
+          // removing the community so ON DELETE SET NULL cannot leave orphaned
+          // group-visibility rows or violate the post visibility constraint.
+          await tx.query('DELETE FROM content_posts WHERE group_id = $1', [group.id]);
+          await tx.query('DELETE FROM content_drafts WHERE group_id = $1', [group.id]);
+          await tx.query('DELETE FROM content_groups WHERE id = $1 AND owner_id = $2', [group.id, userId]);
+        }
+      }
+      await tx.query('DELETE FROM content_post_reactions WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM content_post_saves WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM content_post_shares WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM content_story_reactions WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM content_story_views WHERE viewer_id = $1', [userId]);
+      await tx.query('DELETE FROM content_story_replies WHERE author_id = $1', [userId]);
+      await tx.query('DELETE FROM content_post_comments WHERE author_id = $1', [userId]);
+      await tx.query('DELETE FROM content_posts WHERE author_id = $1', [userId]);
+      await tx.query('DELETE FROM content_stories WHERE author_id = $1', [userId]);
+      await tx.query('DELETE FROM content_drafts WHERE owner_id = $1', [userId]);
+      await tx.query('DELETE FROM content_group_invitations WHERE inviter_id = $1 OR invitee_id = $1', [userId]);
+      await tx.query('DELETE FROM content_group_join_requests WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM content_group_members WHERE user_id = $1', [userId]);
+      await tx.query(
+        "UPDATE content_reports SET details = '' WHERE reporter_id = $1 AND details <> ''",
+        [userId],
+      );
+    });
+    return { applied: true };
   }
 
   // ---------- Posts and feed ----------
