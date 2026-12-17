@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, touch, typography } from '@fynx/design-tokens';
 import { AssistantOverlay } from '../components/AssistantOverlay';
 import { AssistantEntry } from '../components/AssistantEntry';
@@ -7,6 +7,7 @@ import { DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { useContentFeed } from '../hooks/useContentFeed';
+import { PostDetailPanel, StoriesStrip } from '../components/ContentSocialSurfaces';
 import type { HomeFeedMode } from '../navigation/home-feed';
 
 type FeedMode = HomeFeedMode;
@@ -25,14 +26,20 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
   const { colors } = useTheme();
   const [assistantVisible, setAssistantVisible] = useState(false);
   const [localFeedMode, setLocalFeedMode] = useState<FeedMode>('for-you');
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const feedMode = controlledFeedMode ?? localFeedMode;
   const identity = useIdentitySession();
   const signedIn = identity.state.phase === 'signed-in';
+  const nativeSignedIn = Platform.OS !== 'web' && signedIn;
   const feed = useContentFeed(signedIn, { following: feedMode === 'following' });
   const changeFeedMode = (nextMode: FeedMode) => {
     if (controlledFeedMode === undefined) setLocalFeedMode(nextMode);
     onFeedModeChange?.(nextMode);
   };
+
+  if (selectedPostId !== null) {
+    return <PostDetailPanel postId={selectedPostId} onBack={() => setSelectedPostId(null)} />;
+  }
 
   const emptyFeedTitle = feedMode === 'following'
     ? 'No posts from people you follow yet'
@@ -74,19 +81,23 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
 
       <View style={homeScreenStyles.section}>
         <SectionHeading title="Stories" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeScreenStyles.storyRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Create your story" onPress={onOpenCreate} style={homeScreenStyles.storyItem}>
-            <View style={[homeScreenStyles.storyRing, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-              <Text style={[homeScreenStyles.storyPlus, { color: colors.textPrimary }]}>+</Text>
+        {nativeSignedIn ? (
+          <StoriesStrip onOpenCreate={onOpenCreate} />
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeScreenStyles.storyRow}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Create your story" onPress={onOpenCreate} style={homeScreenStyles.storyItem}>
+              <View style={[homeScreenStyles.storyRing, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+                <Text style={[homeScreenStyles.storyPlus, { color: colors.textPrimary }]}>+</Text>
+              </View>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.storyLabel, { color: colors.textPrimary }]}>My Story</Text>
+            </Pressable>
+            <View style={[homeScreenStyles.storyEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.storyEmptyText, { color: colors.textSecondary }]}>
+                No stories yet
+              </Text>
             </View>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.storyLabel, { color: colors.textPrimary }]}>My Story</Text>
-          </Pressable>
-          <View style={[homeScreenStyles.storyEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.storyEmptyText, { color: colors.textSecondary }]}>
-              No stories yet
-            </Text>
-          </View>
-        </ScrollView>
+          </ScrollView>
+        )}
       </View>
 
       <AssistantEntry description="Your assistant for discovery is being prepared." onPress={() => setAssistantVisible(true)} />
@@ -94,14 +105,14 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       <View style={homeScreenStyles.section}>
         {feed.state.phase === 'ready' && feed.state.items.length > 0 ? (
           feed.state.items.map((post) => (
-            <View key={post.id} style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open post" key={post.id} onPress={() => { if (nativeSignedIn) setSelectedPostId(post.id); }} style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}> 
               <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
                 {post.body}
               </Text>
               <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
                 {post.reactionCount} reactions · {post.commentCount} comments · {post.shareCount} shares
               </Text>
-            </View>
+            </Pressable>
           ))
         ) : feed.state.phase === 'error' ? (
           <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>

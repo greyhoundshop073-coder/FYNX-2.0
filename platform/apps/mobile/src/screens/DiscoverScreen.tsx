@@ -1,7 +1,9 @@
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { CategoryChip, DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
+import { useIdentitySession } from '../hooks/useIdentitySession';
+import { CommunitiesPanel } from '../components/ContentSocialSurfaces';
 export interface DiscoverScreenProps { readonly onOpenMarketplace: () => void; readonly onOpenNotifications: () => void; }
 function EmptyMediaCard({ label, ratio, kind }: { readonly label: string; readonly ratio: number; readonly kind: 'reel' | 'shop' | 'product' }) {
   const { colors } = useTheme();
@@ -20,12 +22,15 @@ function EmptyMediaCard({ label, ratio, kind }: { readonly label: string; readon
 export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: DiscoverScreenProps) {
   const { width: viewportWidth } = useWindowDimensions();
   const { colors } = useTheme();
+  const identity = useIdentitySession();
+  const nativeSignedIn = Platform.OS !== 'web' && identity.state.phase === 'signed-in';
   const gutter = viewportWidth < 360 ? 16 : viewportWidth >= 600 ? 24 : 20;
   const contentWidth = Math.max(0, Math.min(viewportWidth - gutter * 2, 560));
   const reelWidth = Math.max(0, (contentWidth - space.md) / 2);
   const shopWidth = Math.min(162, Math.max(0, contentWidth * 0.455));
   const productWidth = Math.max(0, (contentWidth - space.md) / 2);
   return <DiscoveryFrame title="Discover" searchPlaceholder="Search Marketplace, creators, trends..." onOpenNotifications={onOpenNotifications}>
+    {nativeSignedIn ? <CommunitiesPanel /> : null}
     <View style={styles.section}><SectionHeading title="Marketplace" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         <CategoryChip label="All" /><CategoryChip label="Marketplace" selected onPress={onOpenMarketplace} />
