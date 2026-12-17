@@ -1,4 +1,11 @@
 # FYNX 2.0 — P2 Current-Baseline Reconciliation
+
+## 0. Latest exact-candidate validation (2026-12-17)
+
+The current PR head is `b30c18ca8cb546d60ef634e444f5250f083cc44d` on `project-lead/p2-visible-shell-completion-2026-12-16`. Its pull-request validation run is [50005471324](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50005471324), with the GitHub merge-test ref at `d606d750dde77903616ee2c99cd6d48a30bdf462`. All 14 registered jobs completed with **success**: secret-history scan, affected-area detection, P2-003 backend validation, Home/Discover and 59-wireframe rendering, product/governance validation, dependency audit/SBOM, Expo/Android native generation, P2-002 mobile validation, live mobile-to-backend health round trip, standalone Android APK compile, iOS simulator build/install/launch, Android emulator install/launch, visual evidence publication and final validation summary.
+
+This is green CI evidence for the PR merge-test ref, not a merge or a physical-device acceptance. PR #81 remains draft/open and unmerged. The original Home and Discover Library files were rematerialized and SHA-256 verified against the hashes in §4 below; their unchanged binary copies have **not yet been committed into this repository**, so the visual-reference custody gate remains open.
+
 **Date:** 2026-12-16  
 **Phase:** P2 — Core Platform Foundation  
 **Status:** PARTIAL / HOLD — P3 NOT ACTIVE  
