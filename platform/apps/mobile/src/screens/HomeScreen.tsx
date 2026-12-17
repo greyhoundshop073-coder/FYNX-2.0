@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, touch, typography } from '@fynx/design-tokens';
 import { AssistantOverlay } from '../components/AssistantOverlay';
+import { AssistantEntry } from '../components/AssistantEntry';
 import { DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 import type { HomeFeedMode } from '../navigation/home-feed';
@@ -83,23 +84,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
         </ScrollView>
       </View>
 
-      <View style={[homeScreenStyles.aiCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-        <View style={[homeScreenStyles.aiOrb, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
-          <Text accessible={false} style={[homeScreenStyles.aiOrbText, { color: colors.textPrimary }]}>✦</Text>
-        </View>
-        <View style={homeScreenStyles.aiCopy}>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.aiTitle, { color: colors.textPrimary }]}>FYNX AI Assistant</Text>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.aiDescription, { color: colors.textSecondary }]}>
-            Your assistant for discovery is being prepared.
-          </Text>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Ask AI" onPress={() => setAssistantVisible(true)}
-          style={({ pressed }) => [homeScreenStyles.aiAction, { opacity: pressed ? 0.72 : 1 }]}>
-          <View style={[homeScreenStyles.aiActionSurface, { backgroundColor: colors.accent }]}>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.aiActionText, { color: colors.textOnAccent }]}>Ask AI</Text>
-          </View>
-        </Pressable>
-      </View>
+      <AssistantEntry description="Your assistant for discovery is being prepared." onPress={() => setAssistantVisible(true)} />
 
       <View style={homeScreenStyles.section}>
         <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
@@ -139,15 +124,6 @@ export const homeScreenStyles = StyleSheet.create({
   storyLabel: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
   storyEmpty: { minHeight: 48, maxWidth: 180, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.sm, justifyContent: 'center' },
   storyEmptyText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
-  aiCard: { minHeight: 64, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', padding: space.sm, gap: space.sm },
-  aiOrb: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  aiOrbText: { fontSize: 21, lineHeight: 26 },
-  aiCopy: { flex: 1, gap: space.xxs },
-  aiTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
-  aiDescription: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
-  aiAction: { minHeight: 44, minWidth: 76, borderRadius: radius.pill, paddingHorizontal: space.xs, justifyContent: 'center', alignItems: 'center' },
-  aiActionSurface: { minHeight: 32, borderRadius: radius.pill, paddingHorizontal: space.sm, justifyContent: 'center', alignItems: 'center' },
-  aiActionText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
   feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm },
   feedEmptyTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   feedEmptyDescription: { fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight },

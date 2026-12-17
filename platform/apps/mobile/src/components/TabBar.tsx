@@ -24,23 +24,39 @@ function TabGlyph({ tab, color }: { tab: TabKey; color: string }) {
   const base = { borderColor: color } as const;
   switch (tab) {
     case 'home':
-      return <View style={[styles.glyph, { borderWidth: 2, borderBottomWidth: 2, borderTopLeftRadius: 6, borderTopRightRadius: 6 }, base]} />;
+      return (
+        <View style={tabBarStyles.house} accessible={false}>
+          <View style={[tabBarStyles.houseRoofLeft, { backgroundColor: color }]} />
+          <View style={[tabBarStyles.houseRoofRight, { backgroundColor: color }]} />
+          <View style={[tabBarStyles.houseBody, { borderColor: color }]} />
+          <View style={[tabBarStyles.houseDoor, { backgroundColor: color }]} />
+        </View>
+      );
     case 'discover':
-      return <View style={[styles.glyphCircle, base, { borderWidth: 2 }]} />;
+      return (
+        <View style={[tabBarStyles.compass, { borderColor: color }]} accessible={false}>
+          <View style={[tabBarStyles.compassNeedle, { backgroundColor: color }]} />
+          <View style={[tabBarStyles.compassCentre, { backgroundColor: color }]} />
+        </View>
+      );
     case 'create':
       return (
-        <View style={[styles.glyphCircle, base, { borderWidth: 2, alignItems: 'center', justifyContent: 'center' }]}>
-          <View style={[styles.plusHorizontal, { backgroundColor: color }]} />
-          <View style={[styles.plusVertical, { backgroundColor: color }]} />
+        <View style={[tabBarStyles.glyphCircle, base, { borderWidth: 2, alignItems: 'center', justifyContent: 'center' }]}>
+          <View style={[tabBarStyles.plusHorizontal, { backgroundColor: color }]} />
+          <View style={[tabBarStyles.plusVertical, { backgroundColor: color }]} />
         </View>
       );
     case 'messages':
-      return <View style={[styles.glyph, { borderWidth: 2, borderRadius: radius.sm }, base]} />;
+      return (
+        <View style={[tabBarStyles.messageBubble, { borderColor: color }]} accessible={false}>
+          <View style={[tabBarStyles.messageTail, { borderLeftColor: color }]} />
+        </View>
+      );
     case 'me':
       return (
-        <View style={styles.person}>
-          <View style={[styles.personHead, { backgroundColor: color }]} />
-          <View style={[styles.personBody, { backgroundColor: color }]} />
+        <View style={tabBarStyles.person}>
+          <View style={[tabBarStyles.personHead, { backgroundColor: color }]} />
+          <View style={[tabBarStyles.personBody, { backgroundColor: color }]} />
         </View>
       );
   }
@@ -65,7 +81,7 @@ export function TabBar({ active, onSelect }: TabBarProps) {
     <View
       accessibilityRole="tablist"
       style={[
-        styles.bar,
+        tabBarStyles.bar,
         {
           backgroundColor: colors.mirrorStart,
           borderTopColor: colors.hairline,
@@ -86,11 +102,11 @@ export function TabBar({ active, onSelect }: TabBarProps) {
             aria-selected={selected}
             accessibilityLabel={tabLabels[tab]}
             onPress={() => onSelect(tab)}
-            style={[styles.item, { minHeight: touch.tabBarHeight, opacity: selected ? 1 : 0.86 }]}
+            style={[tabBarStyles.item, { minHeight: touch.tabBarHeight, opacity: selected ? 1 : 0.86 }]}
           >
             <View
               style={[
-                styles.indicator,
+                tabBarStyles.indicator,
                 { backgroundColor: selected ? colors.accent : 'transparent' },
                 webTransition,
               ]}
@@ -100,7 +116,7 @@ export function TabBar({ active, onSelect }: TabBarProps) {
               maxFontSizeMultiplier={maxFontSizeMultiplier}
               numberOfLines={1}
               style={[
-                styles.label,
+                tabBarStyles.label,
                 { color: tint, fontWeight: selected ? '600' : typography.caption.weight },
               ]}
             >
@@ -113,7 +129,7 @@ export function TabBar({ active, onSelect }: TabBarProps) {
   );
 }
 
-const styles = StyleSheet.create({
+export const tabBarStyles = StyleSheet.create({
   bar: {
     position: 'absolute',
     left: 0,
@@ -144,11 +160,20 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
     lineHeight: typography.caption.lineHeight,
   },
-  glyph: { width: 18, height: 16 },
+  house: { width: 20, height: 20, alignItems: 'center', justifyContent: 'flex-end' },
+  houseRoofLeft: { position: 'absolute', top: 4, left: 2, width: 11, height: 1.8, borderRadius: 2, transform: [{ rotate: '-42deg' }] },
+  houseRoofRight: { position: 'absolute', top: 4, right: 2, width: 11, height: 1.8, borderRadius: 2, transform: [{ rotate: '42deg' }] },
+  houseBody: { width: 14, height: 11, borderWidth: 1.8, borderTopWidth: 0, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, marginBottom: 1 },
+  houseDoor: { position: 'absolute', bottom: 1, width: 3.5, height: 6, borderTopLeftRadius: 2, borderTopRightRadius: 2 },
+  compass: { width: 18, height: 18, borderWidth: 1.8, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  compassNeedle: { width: 2, height: 12, borderRadius: 2, transform: [{ rotate: '38deg' }] },
+  compassCentre: { position: 'absolute', width: 3, height: 3, borderRadius: radius.pill },
   glyphCircle: { width: 18, height: 18, borderRadius: radius.pill },
-  plusHorizontal: { width: 8, height: 2 },
-  plusVertical: { position: 'absolute', width: 2, height: 8 },
-  person: { width: 18, height: 18, alignItems: 'center', justifyContent: 'flex-end' },
+  plusHorizontal: { width: 8, height: 1.8 },
+  plusVertical: { position: 'absolute', width: 1.8, height: 8 },
+  messageBubble: { width: 19, height: 15, borderWidth: 1.8, borderRadius: 5, alignItems: 'flex-end', justifyContent: 'flex-end' },
+  messageTail: { position: 'absolute', left: 2, bottom: -3, width: 6, height: 6, borderLeftWidth: 1.8, borderBottomWidth: 1.8, borderBottomLeftRadius: 2, backgroundColor: 'transparent', transform: [{ rotate: '-12deg' }] },
+  person: { width: 19, height: 19, alignItems: 'center', justifyContent: 'flex-end' },
   personHead: { width: 7, height: 7, borderRadius: radius.pill, marginBottom: 2 },
-  personBody: { width: 14, height: 7, borderTopLeftRadius: 6, borderTopRightRadius: 6 },
+  personBody: { width: 15, height: 8, borderTopLeftRadius: 8, borderTopRightRadius: 8 },
 });

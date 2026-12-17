@@ -8,6 +8,8 @@ import { HomeScreen } from '../src/screens/HomeScreen';
 import { MessagesScreen } from '../src/screens/MessagesScreen';
 import { homeScreenStyles } from '../src/screens/HomeScreen';
 import { discoveryFrameStyles } from '../src/components/DiscoveryFrame';
+import { assistantEntryStyles } from '../src/components/AssistantEntry';
+import { tabBarStyles } from '../src/components/TabBar';
 
 const noop = () => undefined;
 
@@ -93,8 +95,9 @@ describe('compact interactive controls', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     expect(homeScreenStyles.feedOption.minHeight).toBe(30);
     expect(homeScreenStyles.feedOptionTouch.minHeight).toBe(44);
-    expect(homeScreenStyles.aiActionSurface.minHeight).toBe(32);
-    expect(homeScreenStyles.aiAction.minHeight).toBe(44);
+    expect(assistantEntryStyles.container.minHeight).toBe(60);
+    expect(assistantEntryStyles.action.minHeight).toBe(28);
+    expect(assistantEntryStyles.actionTouch.minHeight).toBe(44);
     expect(html).toContain('Ask AI');
   });
 
@@ -104,11 +107,21 @@ describe('compact interactive controls', () => {
     expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
   });
 
-  it('uses the same compact category controls in Messages', () => {
+  it('uses the same compact category controls and assistant strip in Messages', () => {
     const html = render(<MessagesScreen />);
     expect(html).toContain('Chats');
     expect(html).toContain('Communities');
+    expect(html).toContain('Need help finding a product or seller?');
+    expect(html).not.toContain('Not available yet');
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
     expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
+    expect(assistantEntryStyles.container.minHeight).toBe(60);
+  });
+
+  it('uses distinct recognizable line-art geometry for the five tab icons', () => {
+    expect(tabBarStyles.houseBody.width).toBe(14);
+    expect(tabBarStyles.compass.borderRadius).toBe(999);
+    expect(tabBarStyles.messageBubble.borderRadius).toBe(5);
+    expect(tabBarStyles.personHead.width).toBe(7);
   });
 });

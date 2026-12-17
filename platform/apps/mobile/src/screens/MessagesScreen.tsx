@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { radius, space } from '@fynx/design-tokens';
-import { Card } from '../components/Card';
+import { AssistantEntry } from '../components/AssistantEntry';
+import { AssistantOverlay } from '../components/AssistantOverlay';
 import { CategoryChip, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 import { Screen } from '../shell/Screen';
 import { useTheme } from '../theme/ThemeProvider';
@@ -33,6 +34,7 @@ export function MessagesScreen() {
   const { colors } = useTheme();
   const [kind, setKind] = useState<InboxKind>('chats');
   const [scope, setScope] = useState<InboxScope>('all');
+  const [assistantVisible, setAssistantVisible] = useState(false);
   const selectedEmpty = scope === 'all'
     ? emptyCopy[kind]
     : scope === 'unread'
@@ -74,16 +76,8 @@ export function MessagesScreen() {
       <SectionHeading title={inboxKinds.find((item) => item.key === kind)?.label ?? 'Chats'} />
       <EmptyCollectionState title={selectedEmpty.title} description={selectedEmpty.description} />
 
-      <Card
-        title="FYNX AI Shopping Assistant"
-        description="Product and shop answers will use verified Marketplace records when the AI service is enabled."
-        badge="Gated"
-      />
-      <Card
-        title="New message"
-        description="Starting a conversation will be available when contact discovery, message requests and messaging persistence are ready."
-        badge="Not available yet"
-      />
+      <AssistantEntry description="Need help finding a product or seller?" onPress={() => setAssistantVisible(true)} />
+      <AssistantOverlay visible={assistantVisible} onClose={() => setAssistantVisible(false)} />
     </Screen>
   );
 }
