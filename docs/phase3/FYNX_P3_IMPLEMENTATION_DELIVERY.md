@@ -36,3 +36,10 @@ Branch: `project-lead/p3-coordinated-delivery-2026-12-17`
 ## Project Lead evidence correction — 2026-12-17
 
 The original local-environment limitation above is retained, but CI evidence confirms PostgreSQL-backed integration tests did execute successfully on the exact coordinated branch head validated by run #1009. The backend job started PostgreSQL 17 and ran both Jest projects. The two identity integration suites passed. Remaining P3 work is not considered complete: account-deletion integration coverage, broader identity recovery/provider-gate acceptance, remaining native profile/social/community/Create surfaces, and the full P3-007 multi-account/privacy/moderation/accessibility/device matrix still require explicit evidence. A successful foundation workflow is not P3 phase acceptance.
+
+
+## Project Lead cross-module deletion review — 2026-12-17
+
+**Open acceptance gap:** the account-deletion event is currently dispatched by `platform/apps/backend/src/worker.ts` to media, notifications and profiles consumers. The content module's current `content.service.ts` has no corresponding `consumeAccountDeletionEvent` handler. Therefore deletion propagation for content-owned records (posts, comments, reactions, saves, stories, group memberships/invitations and related references) is not evidenced by the current worker wiring. This may require deletion, anonymisation or retention treatment by data category; it must not be guessed or silently hard-deleted. AppJet must define and implement the approved content-module disposition, with foreign-key/retention semantics, idempotent event handling and PostgreSQL integration coverage, before P3-001/P3-007 can be accepted.
+
+This is a source-level review finding, not a claim that data has already been deleted or that a production deletion flow has been exercised.
