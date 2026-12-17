@@ -31,12 +31,6 @@ function harness(options: { blocked?: boolean; followStatus?: string | null; vis
     calls.push({ sql, values });
     if (sql.includes('SELECT * FROM profiles WHERE username')) return { rows: [row], rowCount: 1 };
     if (sql.includes('SELECT * FROM profiles WHERE user_id')) return { rows: [{ ...row, user_id: VIEWER, username: 'viewer' }], rowCount: 1 };
-    if (sql.includes('SELECT blocker_id FROM profile_blocks')) {
-      return { rows: options.blocked ? [{ blocker_id: TARGET }] : [], rowCount: options.blocked ? 1 : 0 };
-    }
-    if (sql.includes('SELECT 1 FROM profile_blocks')) {
-      return { rows: options.blocked ? [{ one: 1 }] : [], rowCount: options.blocked ? 1 : 0 };
-    }
     if (sql.includes('SELECT\n         (SELECT count(*)')) {
       return { rows: [{ followers: '2', following: '3' }], rowCount: 1 };
     }
@@ -45,6 +39,12 @@ function harness(options: { blocked?: boolean; followStatus?: string | null; vis
     }
     if (sql.includes('status FROM profile_follows WHERE follower_id')) {
       return { rows: options.followStatus ? [{ status: options.followStatus }] : [], rowCount: options.followStatus ? 1 : 0 };
+    }
+    if (sql.includes('SELECT blocker_id FROM profile_blocks')) {
+      return { rows: options.blocked ? [{ blocker_id: TARGET }] : [], rowCount: options.blocked ? 1 : 0 };
+    }
+    if (sql.includes('SELECT 1 FROM profile_blocks')) {
+      return { rows: options.blocked ? [{ one: 1 }] : [], rowCount: options.blocked ? 1 : 0 };
     }
     if (sql.includes('RETURNING *')) return { rows: [{ ...row, display_name: 'Updated' }], rowCount: 1 };
     return { rows: [], rowCount: 0 };
