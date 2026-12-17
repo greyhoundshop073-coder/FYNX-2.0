@@ -4,7 +4,7 @@ import type { QueryResultRow } from 'pg';
 import { DatabaseService } from '../../platform/database/database.service';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { DomainError } from '../../platform/errors/domain-error';
-import { MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
+import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC, MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import { validateMediaUpload, type MediaUploadRequest } from './media.policy';
 import { MEDIA_STORAGE_PROVIDER, type MediaStorageProvider, type MediaStorageProviderId, type MediaUploadGrant } from './media-storage.provider';
@@ -265,6 +265,26 @@ export class MediaService {
       if (current.status === 'ready' || current.status === 'delete_pending' || current.status === 'deleted') return;
       throw new DomainError('CONFLICT', 'The media item changed while inspection was completing.');
     }
+  }
+
+  /** Queues all owner media for storage cleanup after an account deletion completes. */
+  async consumeAccountDeletionEvent(event: OutboxRecord): Promise<void> {
+    if (event.topic !== IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC) {
+      throw new DomainError('VALIDATION_FAILED', 'Unsupported account deletion event topic.');
+    }
+    const userId = event.payload.userId;
+    if (typeof userId !== 'string' || !UUID.test(userId)) {
+      throw new DomainError('VALIDATION_FAILED', 'The account deletion event is invalid.');
+    }
+    await this.database.withTransaction('media', async (tx) => {
+      await tx.query(
+        `UPDATE media_assets
+            SET status = 'delete_pending', storage_cleanup_pending = true, updated_at = now()
+          WHERE owner_user_id = $1
+            AND status NOT IN ('deleted', 'expired')`,
+        [userId],
+      );
+    });
   }
 
   async createDownloadGrant(ownerId: string, assetId: string) {
