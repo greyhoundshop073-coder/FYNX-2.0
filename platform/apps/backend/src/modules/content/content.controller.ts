@@ -22,12 +22,13 @@ export class ContentController {
   feed(
     @Req() req: AuthenticatedRequest,
     @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
     @Query('hashtag') hashtag?: string,
     @Query('authorId') authorId?: string,
     @Query('groupId') groupId?: string,
     @Query('following') following?: string,
   ) {
-    return this.content.feed(identityOf(req).id, { limit, hashtag, authorId, groupId, following });
+    return this.content.feed(identityOf(req).id, { limit, cursor, hashtag, authorId, groupId, following });
   }
 
   @Get('posts/:id')
@@ -273,8 +274,34 @@ export class ContentController {
     return this.content.listReports(identityOf(req).role, limit);
   }
 
+  @Get('moderation/audit')
+  listModerationAudit(@Req() req: AuthenticatedRequest, @Query('limit') limit?: string) {
+    return this.content.listModerationAudit(identityOf(req).role, limit);
+  }
+
   @Post('reports/:id/review')
   reviewReport(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
-    return this.content.reviewReport(id, identityOf(req).role, body);
+    const identity = identityOf(req);
+    return this.content.reviewReport(id, identity.id, identity.role, body);
+  }
+
+  @Post('reports/:id/appeals')
+  submitAppeal(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
+    return this.content.submitAppeal(identityOf(req).id, id, body);
+  }
+
+  @Get('appeals')
+  listAppeals(
+    @Req() req: AuthenticatedRequest,
+    @Query('status') status?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.content.listAppeals(identityOf(req).role, { status, limit });
+  }
+
+  @Post('appeals/:id/review')
+  reviewAppeal(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
+    const identity = identityOf(req);
+    return this.content.reviewAppeal(id, identity.id, identity.role, body);
   }
 }
