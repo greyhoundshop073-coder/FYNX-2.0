@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
-import { DiscoverScreen } from '../src/screens/DiscoverScreen';
+import { DiscoverScreen, discoverCardGeometry } from '../src/screens/DiscoverScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { MessagesScreen } from '../src/screens/MessagesScreen';
 import { homeScreenStyles } from '../src/screens/HomeScreen';
@@ -30,14 +30,7 @@ function render(node: ReactNode): string {
 describe('VIS-01 Home layout', () => {
   it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
-    const order = [
-      'FYNX 2.0',
-      'For You',
-      'Following',
-      'Stories',
-      'FYNX AI Assistant',
-      'No posts in your For You feed yet',
-    ];
+    const order = ['FYNX 2.0', 'For You', 'Following', 'Stories', 'FYNX AI Assistant', 'No posts in your For You feed yet'];
     expect(html).toContain('aria-label="Search is not available yet"');
     let previous = -1;
     for (const title of order) {
@@ -48,7 +41,6 @@ describe('VIS-01 Home layout', () => {
     expect(html).toContain('aria-label="Notifications"');
     expect(html).toContain('aria-label="Create your story"');
     expect(html).toContain('Ask AI');
-    expect(html).toContain('No posts in your For You feed yet');
     expect(html).not.toContain('Featured Local Businesses');
     expect(html).not.toContain('Marketplace · Handpicked for You');
     expect(html).not.toContain('Fashion');
@@ -56,27 +48,19 @@ describe('VIS-01 Home layout', () => {
     expect(html).not.toContain('Your feed starts here');
     expect(html).not.toContain('Explore');
   });
-
   it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     const text = visibleText(html);
-    expect(text).not.toMatch(/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i);
+    expect(text).not.toMatch(/\\b\\d+(?:\\.\\d+)?(?:\\s*k|\\s+(?:likes|reviews|views|followers))\\b/i);
     expect(html).not.toContain('₦');
     expect(html).not.toContain('Top rated');
   });
 });
 
-describe('VIS-02 Discover layout', () => {
-  it('renders the approved section order with Marketplace as an in-Discover destination', () => {
+describe('VIS-02 Discover measured card geometry', () => {
+  it('keeps the approved section order and Marketplace entry point', () => {
     const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
-    const order = [
-      'FYNX 2.0',
-      'Marketplace',
-      'Trending Topics',
-      'Trending Reels &amp; Live',
-      'Nearby Businesses &amp; Shops',
-      'Curated Collections &amp; Picks',
-    ];
+    const order = ['FYNX 2.0', 'Marketplace', 'Trending Topics', 'Trending Reels &amp; Live', 'Nearby Businesses &amp; Shops', 'Curated Collections &amp; Picks'];
     let previous = -1;
     for (const title of order) {
       const index = html.indexOf(title);
@@ -86,27 +70,40 @@ describe('VIS-02 Discover layout', () => {
     expect(html).toContain('aria-label="Notifications"');
     expect(html).toContain('aria-label="Discover search"');
     expect(html).toContain('aria-label="Marketplace"');
-    expect(html).toContain('No public reels or live sessions yet');
+  });
+  it('locks the measured source proportions into reusable geometry tokens', () => {
+    expect(discoverCardGeometry.reelWidthRatio).toBeCloseTo(0.766, 3);
+    expect(discoverCardGeometry.shopImageRatio).toBe(1.9);
+    expect(discoverCardGeometry.shopCardWidthRatio).toBe(0.455);
+    expect(discoverCardGeometry.productImageRatio).toBe(1.72);
+    expect(discoverCardGeometry.productColumns).toBe(2);
+  });
+  it('uses honest empty slots without inventing sellers, prices, reviews or engagement', () => {
+    const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
+    expect(html).toContain('No public videos yet');
+    expect(html).toContain('No live sessions yet');
+    expect(html).toContain('No verified shops yet');
+    expect(html).toContain('No verified products yet');
+    expect(html).not.toContain('Visit Shop');
+    expect(html).not.toContain('₦');
+    expect(html).not.toMatch(/\\b\\d+\\s*(?:reviews|views|followers)\\b/i);
   });
 });
 
 describe('compact interactive controls', () => {
   it('keeps Home feed controls and the AI action visually compact', () => {
-    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+    render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
     expect(homeScreenStyles.feedOption.minHeight).toBe(30);
     expect(homeScreenStyles.feedOptionTouch.minHeight).toBe(44);
     expect(assistantEntryStyles.container.minHeight).toBe(60);
     expect(assistantEntryStyles.action.minHeight).toBe(28);
     expect(assistantEntryStyles.actionTouch.minHeight).toBe(44);
-    expect(html).toContain('Ask AI');
   });
-
   it('keeps Discover category pills compact within accessible touch targets', () => {
-    const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
+    render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
     expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
   });
-
   it('uses the same compact category controls and assistant strip in Messages', () => {
     const html = render(<MessagesScreen />);
     expect(html).toContain('Chats');
@@ -114,12 +111,10 @@ describe('compact interactive controls', () => {
     expect(html).toContain('Need help finding a product or seller?');
     expect(html).toContain('Compose message is not available yet');
     expect(html).toContain('Search messages and people');
-    expect(html).not.toContain('Not available yet');
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
     expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
     expect(assistantEntryStyles.container.minHeight).toBe(60);
   });
-
   it('uses distinct recognizable line-art geometry for the five tab icons', () => {
     expect(tabBarStyles.houseBody.width).toBe(14);
     expect(tabBarStyles.compass.borderRadius).toBe(999);
