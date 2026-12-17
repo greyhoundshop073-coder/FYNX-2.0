@@ -4,24 +4,6 @@
 ALTER TABLE content_reports ADD COLUMN IF NOT EXISTS reviewed_by uuid;
 ALTER TABLE content_reports ADD COLUMN IF NOT EXISTS review_reason varchar(500);
 
-CREATE TABLE IF NOT EXISTS content_moderation_audit (
-  id uuid PRIMARY KEY,
-  report_id uuid NOT NULL REFERENCES content_reports(id) ON DELETE CASCADE,
-  appeal_id uuid,
-  moderator_id uuid NOT NULL,
-  decision varchar(32) NOT NULL,
-  reason varchar(500) NOT NULL,
-  decided_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT content_moderation_audit_decision_valid CHECK (
-    decision IN ('reviewed', 'dismissed', 'remove', 'appeal_under_review', 'appeal_upheld', 'appeal_overturned', 'appeal_dismissed')
-  ),
-  CONSTRAINT content_moderation_audit_reason_present CHECK (length(btrim(reason)) > 0)
-);
-CREATE INDEX IF NOT EXISTS content_moderation_audit_report_idx
-  ON content_moderation_audit (report_id, decided_at DESC);
-CREATE INDEX IF NOT EXISTS content_moderation_audit_decided_idx
-  ON content_moderation_audit (decided_at DESC, id DESC);
-
 CREATE TABLE IF NOT EXISTS content_moderation_appeals (
   id uuid PRIMARY KEY,
   report_id uuid NOT NULL REFERENCES content_reports(id) ON DELETE CASCADE,
@@ -49,6 +31,20 @@ CREATE UNIQUE INDEX IF NOT EXISTS content_moderation_appeals_active_uq
 CREATE INDEX IF NOT EXISTS content_moderation_appeals_queue_idx
   ON content_moderation_appeals (status, created_at ASC);
 
-ALTER TABLE content_moderation_audit
-  ADD CONSTRAINT content_moderation_audit_appeal_fk
-  FOREIGN KEY (appeal_id) REFERENCES content_moderation_appeals(id) ON DELETE CASCADE;
+CREATE TABLE IF NOT EXISTS content_moderation_audit (
+  id uuid PRIMARY KEY,
+  report_id uuid NOT NULL REFERENCES content_reports(id) ON DELETE CASCADE,
+  appeal_id uuid REFERENCES content_moderation_appeals(id) ON DELETE CASCADE,
+  moderator_id uuid NOT NULL,
+  decision varchar(32) NOT NULL,
+  reason varchar(500) NOT NULL,
+  decided_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT content_moderation_audit_decision_valid CHECK (
+    decision IN ('reviewed', 'dismissed', 'remove', 'appeal_under_review', 'appeal_upheld', 'appeal_overturned', 'appeal_dismissed')
+  ),
+  CONSTRAINT content_moderation_audit_reason_present CHECK (length(btrim(reason)) > 0)
+);
+CREATE INDEX IF NOT EXISTS content_moderation_audit_report_idx
+  ON content_moderation_audit (report_id, decided_at DESC);
+CREATE INDEX IF NOT EXISTS content_moderation_audit_decided_idx
+  ON content_moderation_audit (decided_at DESC, id DESC);

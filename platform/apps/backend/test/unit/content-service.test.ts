@@ -8,6 +8,11 @@ const POST_ID = '44444444-4444-4444-8444-444444444444';
 const DRAFT_ID = '55555555-5555-4555-8555-555555555555';
 const REPORT_ID = '66666666-6666-4666-8666-666666666666';
 const GROUP_ID = '77777777-7777-4777-8777-777777777777';
+const BLOCKED_AUTHOR = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const REPORTER = 'abababab-abab-4bab-8bab-abababababab';
+const MODERATOR = '99999999-9999-4999-8999-999999999999';
+const APPEAL_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa99';
+const HIDDEN_GROUP = '77777777-7777-4777-8777-777777777778';
 
 const POST_ROW = {
   id: POST_ID,
@@ -30,20 +35,35 @@ function makeHarness(overrides: {
   blocked?: string[];
   following?: string[];
   postRows?: unknown[];
+  activeGroups?: string[];
   draftRow?: Record<string, unknown> | null;
   mediaReject?: boolean;
   ownedGroups?: string[];
   groupSuccessor?: string | null;
+  onQuery?: (sql: string, values: unknown[]) => unknown[] | undefined;
+  report?: Record<string, unknown> | null;
+  targetOwnerId?: string | null;
+  existingAppeal?: boolean;
+  appealRow?: Record<string, unknown> | null;
+  priorAuditDecision?: string | null;
+  appealRows?: unknown[];
+  auditRows?: unknown[];
 } = {}) {
   const calls: QueryCall[] = [];
   const insertedPosts: string[] = [];
   const query = async (sql: string, values: unknown[] = []) => {
     calls.push({ sql, values });
+    const custom = overrides.onQuery?.(sql, values);
+    if (custom !== undefined) return { rows: custom, rowCount: custom.length };
     if (sql.includes('SELECT id FROM content_groups WHERE owner_id = $1')) {
       return { rows: (overrides.ownedGroups ?? []).map((id) => ({ id })), rowCount: (overrides.ownedGroups ?? []).length };
     }
     if (sql.includes('SELECT user_id FROM content_group_members')) {
       return { rows: overrides.groupSuccessor ? [{ user_id: overrides.groupSuccessor }] : [], rowCount: overrides.groupSuccessor ? 1 : 0 };
+    }
+    if (sql.includes('SELECT group_id FROM content_group_members')) {
+      const groups = overrides.activeGroups ?? [];
+      return { rows: groups.map((group_id) => ({ group_id })), rowCount: groups.length };
     }
     if (sql.includes('INSERT INTO content_posts')) {
       insertedPosts.push(String(values[0]));
@@ -58,8 +78,40 @@ function makeHarness(overrides: {
     if (sql.includes('SELECT * FROM content_drafts WHERE id = $1 AND owner_id = $2')) {
       return { rows: overrides.draftRow ? [overrides.draftRow] : [], rowCount: overrides.draftRow ? 1 : 0 };
     }
-    if (sql.includes('SELECT id, target_kind, target_id, status FROM content_reports')) {
-      return { rows: [{ id: REPORT_ID, target_kind: 'post', target_id: POST_ID, status: 'open' }], rowCount: 1 };
+    if (sql.includes('FROM content_reports WHERE id = $1 FOR UPDATE')) {
+      const report = overrides.report === undefined
+        ? { id: REPORT_ID, reporter_id: REPORTER, target_kind: 'post', target_id: POST_ID, status: 'open' }
+        : overrides.report;
+      return { rows: report ? [report] : [], rowCount: report ? 1 : 0 };
+    }
+    if (sql.includes('AS owner_id FROM content_') || sql.includes('SELECT owner_id FROM content_groups WHERE id = $1')) {
+      const ownerId = overrides.targetOwnerId === undefined ? AUTHOR : overrides.targetOwnerId;
+      return { rows: ownerId ? [{ owner_id: ownerId }] : [], rowCount: ownerId ? 1 : 0 };
+    }
+    if (sql.includes('FROM content_moderation_appeals WHERE report_id = $1')) {
+      return { rows: overrides.existingAppeal ? [{ id: APPEAL_ID }] : [], rowCount: overrides.existingAppeal ? 1 : 0 };
+    }
+    if (sql.includes('INSERT INTO content_moderation_appeals')) {
+      return { rows: [{ created_at: new Date('2026-12-17T12:00:00Z') }], rowCount: 1 };
+    }
+    if (sql.includes('FROM content_moderation_appeals a JOIN content_reports')) {
+      const row = overrides.appealRow
+        ? { report_id: REPORT_ID, appellant_id: AUTHOR, target_kind: 'post', target_id: POST_ID, ...overrides.appealRow }
+        : null;
+      return { rows: row ? [row] : [], rowCount: row ? 1 : 0 };
+    }
+    if (sql.includes('SELECT decision FROM content_moderation_audit WHERE report_id')) {
+      const decision = overrides.priorAuditDecision;
+      return { rows: decision ? [{ decision }] : [], rowCount: decision ? 1 : 0 };
+    }
+    if (sql.includes('INSERT INTO content_moderation_audit')) {
+      return { rows: [{ decided_at: new Date('2026-12-17T12:30:00Z') }], rowCount: 1 };
+    }
+    if (sql.includes('FROM content_moderation_appeals')) {
+      return { rows: overrides.appealRows ?? [], rowCount: (overrides.appealRows ?? []).length };
+    }
+    if (sql.includes('FROM content_moderation_audit ORDER BY')) {
+      return { rows: overrides.auditRows ?? [], rowCount: (overrides.auditRows ?? []).length };
     }
     if (sql.includes('FROM content_group_members WHERE user_id')) return { rows: [], rowCount: 0 };
     if (sql.includes('FROM content_post_media')) return { rows: [{ media_id: MEDIA_ID }], rowCount: 1 };
