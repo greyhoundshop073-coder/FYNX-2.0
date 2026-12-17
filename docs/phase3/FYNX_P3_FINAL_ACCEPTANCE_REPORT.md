@@ -59,3 +59,14 @@ Unapproved media-provider operations are not simulated. Create Studio accepts on
 ## Remaining outstanding implementation
 
 No unblocked P3 implementation requirement remains outstanding within the approved infrastructure. Provider-dependent media capture/upload/publishing operations remain blocked from being claimed complete, and native device E2E remains unverified. No merge to `main` or deployment was performed.
+
+## Follow-up delivery: feed pagination, moderation accountability and appeals (2026-12-17)
+
+Implemented and unit-tested on `project-lead/p3-coordinated-delivery-2026-12-17`:
+
+- Feed pagination uses a stable `(created_at, id)` descending keyset cursor, returned as `nextCursor`; visibility (privacy, blocks, active group membership) and following filters are applied across scanned batches with no duplicate or skipped visible records.
+- Moderation review passes the authenticated moderator ID, validates role authorization and a required reason, stores reviewer/reason on the report and writes a timestamped audit record. Moderator-only `GET /v1/content/moderation/audit` exposes the audit trail.
+- Appeals support submission by the reporter or affected content owner, active-duplicate and pre-decision conflicts, moderator-only queue listing/review, `submitted -> under_review -> upheld|overturned|dismissed` transitions, mandatory decision reasons, reviewer/resolver accountability and reinstatement of content removed by the original decision when overturned.
+- Migration `0016_p3_moderation_accountability.sql` adds report review fields, appeals and audit tables; content table ownership was updated.
+
+Verification: backend `npm run typecheck` passed; backend unit suite passed **180/180 tests in 26 suites** (including new pagination, moderation audit and appeal tests). Local PostgreSQL is unavailable in this environment, so the new migration was validated by the migration unit tests and boundary checks, not a live PostgreSQL run; live PostgreSQL integration remains CI-dependent. Camera/gallery capture, uploads, preview/editing and native device E2E remain honestly provider/infrastructure-gated and are not claimed complete.
