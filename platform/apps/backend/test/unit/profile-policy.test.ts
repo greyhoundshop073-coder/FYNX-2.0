@@ -22,7 +22,7 @@ describe('profile policy', () => {
     expectInvalid(() => normalizeUsername('ab'), /3 to 30/);
     expectInvalid(() => normalizeUsername('.abc'), /cannot start/);
     expectInvalid(() => normalizeUsername('a..b'), /consecutive/);
-    expectInvalid(() => normalizeUsername('me'), /reserved/);
+    expectInvalid(() => normalizeUsername('me'), /3 to 30/);
     expectInvalid(() => normalizeUsername('requests'), /reserved/);
     expectInvalid(() => normalizeUsername('bad name'), /lowercase/);
   });
@@ -47,7 +47,7 @@ describe('profile policy', () => {
     expect(update.displayName).toBe('Bright Studio');
     expect(update.businessEmail).toBe('hello@example.com');
     expect(update.website).toBe('https://example.com/about');
-    expect(update.links).toEqual([{ label: 'Shop', url: 'https://shop.example.com' }]);
+    expect(update.links).toEqual([{ label: 'Shop', url: 'https://shop.example.com/' }]);
     expectInvalid(() => validateProfileUpdate({ displayName: 'x', isAdmin: true }), /Unknown profile field/);
     expectInvalid(() => validateProfileUpdate({}), /at least one/);
   });

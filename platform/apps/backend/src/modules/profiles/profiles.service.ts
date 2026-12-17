@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService, type TxContext } from '../../platform/database/database.service';
 import { DomainError } from '../../platform/errors/domain-error';
-import type { OutboxRecord } from '../../platform/events/outbox-dispatcher';
+import type { OutboxRecord } from '../../platform/outbox/outbox.dispatcher';
 import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import {
   defaultUsernameFor,
