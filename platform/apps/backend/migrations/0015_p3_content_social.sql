@@ -200,3 +200,19 @@ CREATE TABLE IF NOT EXISTS content_drafts (
 CREATE UNIQUE INDEX IF NOT EXISTS content_drafts_client_key_uq
   ON content_drafts (owner_id, client_key) WHERE client_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS content_drafts_owner_idx ON content_drafts (owner_id, status, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS content_reports (
+  id uuid PRIMARY KEY,
+  reporter_id uuid NOT NULL REFERENCES identity_users(id) ON DELETE CASCADE,
+  target_kind varchar(16) NOT NULL,
+  target_id uuid NOT NULL,
+  reason varchar(32) NOT NULL,
+  details varchar(500) NOT NULL DEFAULT '',
+  status varchar(16) NOT NULL DEFAULT 'open',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  reviewed_at timestamptz,
+  CONSTRAINT content_reports_target_kind_valid CHECK (target_kind IN ('post', 'comment', 'story', 'group')),
+  CONSTRAINT content_reports_reason_valid CHECK (reason IN ('spam', 'harassment', 'hate', 'sexual', 'violence', 'misinformation', 'other')),
+  CONSTRAINT content_reports_status_valid CHECK (status IN ('open', 'reviewed', 'dismissed'))
+);
+CREATE INDEX IF NOT EXISTS content_reports_status_idx ON content_reports (status, created_at DESC);

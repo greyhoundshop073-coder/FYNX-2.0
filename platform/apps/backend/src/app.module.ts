@@ -5,7 +5,8 @@ import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SystemModule } from './modules/system/system.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
+import { ContentModule } from './modules/content/content.module';
 import { PlatformModule } from './platform/platform.module';
 /** Composition root for the modular monolith. */
-@Module({ imports: [PlatformModule, HealthModule, SystemModule, IdentityModule, ProfilesModule, MediaModule, NotificationsModule] })
+@Module({ imports: [PlatformModule, HealthModule, SystemModule, IdentityModule, ProfilesModule, MediaModule, NotificationsModule, ContentModule] })
 export class AppModule {}

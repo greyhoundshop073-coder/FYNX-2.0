@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService, type TxContext } from '../../platform/database/database.service';
+import type { SocialAccess } from '../../platform/contracts/social-access';
 import { DomainError } from '../../platform/errors/domain-error';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
@@ -61,7 +62,7 @@ interface ProfileRow {
 }
 
 @Injectable()
-export class ProfilesService {
+export class ProfilesService implements SocialAccess {
   constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
 
   private async ensureOwnProfile(tx: TxContext, userId: string): Promise<ProfileRow> {
@@ -412,6 +413,54 @@ export class ProfilesService {
       restricted,
       updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
     };
+  }
+
+  async isBlocked(userA: string, userB: string): Promise<boolean> {
+    if (userA === userB) return false;
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query(
+        `SELECT 1 FROM profile_blocks
+          WHERE (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1) LIMIT 1`,
+        [userA, userB],
+      );
+      return (result.rowCount ?? 0) > 0;
+    });
+  }
+
+  async isActiveFollower(followerId: string, followingId: string): Promise<boolean> {
+    if (followerId === followingId) return false;
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query(
+        `SELECT 1 FROM profile_follows
+          WHERE follower_id = $1 AND following_id = $2 AND status = 'active' LIMIT 1`,
+        [followerId, followingId],
+      );
+      return (result.rowCount ?? 0) > 0;
+    });
+  }
+
+  async getBlockedUserIds(userId: string): Promise<ReadonlySet<string>> {
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query<{ blocker_id: string; blocked_id: string }>(
+        'SELECT blocker_id, blocked_id FROM profile_blocks WHERE blocker_id = $1 OR blocked_id = $1',
+        [userId],
+      );
+      const ids = new Set<string>();
+      for (const row of result.rows) {
+        ids.add(row.blocker_id === userId ? row.blocked_id : row.blocker_id);
+      }
+      return ids;
+    });
+  }
+
+  async getActiveFollowingIds(userId: string): Promise<ReadonlySet<string>> {
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query<{ following_id: string }>(
+        "SELECT following_id FROM profile_follows WHERE follower_id = $1 AND status = 'active'",
+        [userId],
+      );
+      return new Set(result.rows.map((row) => row.following_id));
+    });
   }
 }
 

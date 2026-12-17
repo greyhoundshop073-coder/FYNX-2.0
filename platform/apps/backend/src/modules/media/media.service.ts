@@ -4,6 +4,7 @@ import type { QueryResultRow } from 'pg';
 import { DatabaseService } from '../../platform/database/database.service';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { DomainError } from '../../platform/errors/domain-error';
+import type { MediaReadiness } from '../../platform/contracts/media-readiness';
 import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC, MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import { validateMediaUpload, type MediaUploadRequest } from './media.policy';
@@ -42,7 +43,7 @@ function validExpiry(value: string): boolean {
 }
 
 @Injectable()
-export class MediaService {
+export class MediaService implements MediaReadiness {
   constructor(
     private readonly database: DatabaseService,
     private readonly unitOfWork: UnitOfWork,
@@ -452,5 +453,27 @@ export class MediaService {
       return { response: { changed: result.rowCount === 1 } };
     });
     return outcome.response.changed;
+  }
+
+  async assertReadyOwned(ownerId: string, mediaIds: readonly string[]): Promise<void> {
+    if (mediaIds.length === 0) return;
+    const unique = [...new Set(mediaIds)];
+    if (unique.length !== mediaIds.length) {
+      throw new DomainError('VALIDATION_FAILED', 'Duplicate media items are not allowed.');
+    }
+    const count = await this.database.withTransaction('media', async (tx) => {
+      const result = await tx.query<{ id: string }>(
+        `SELECT id FROM media_assets
+          WHERE owner_user_id = $1 AND status = 'ready' AND id = ANY($2::uuid[])`,
+        [ownerId, unique],
+      );
+      return result.rowCount ?? 0;
+    });
+    if (count !== unique.length) {
+      throw new DomainError(
+        'VALIDATION_FAILED',
+        'Every attached media item must be ready and owned by the publishing account.',
+      );
+    }
   }
 }
