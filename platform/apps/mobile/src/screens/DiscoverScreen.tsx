@@ -4,6 +4,7 @@ import { CategoryChip, DiscoveryFrame, SectionHeading } from '../components/Disc
 import { useTheme } from '../theme/ThemeProvider';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { CommunitiesPanel } from '../components/ContentSocialSurfaces';
+import { HashtagPanel, SavedPostsPanel } from '../components/ContentManagementSurfaces';
 export interface DiscoverScreenProps { readonly onOpenMarketplace: () => void; readonly onOpenNotifications: () => void; }
 function EmptyMediaCard({ label, ratio, kind }: { readonly label: string; readonly ratio: number; readonly kind: 'reel' | 'shop' | 'product' }) {
   const { colors } = useTheme();
@@ -31,6 +32,7 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
   const productWidth = Math.max(0, (contentWidth - space.md) / 2);
   return <DiscoveryFrame title="Discover" searchPlaceholder="Search Marketplace, creators, trends..." onOpenNotifications={onOpenNotifications}>
     {nativeSignedIn ? <CommunitiesPanel /> : null}
+    {nativeSignedIn ? <SavedPostsPanel /> : null}
     <View style={styles.section}><SectionHeading title="Marketplace" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         <CategoryChip label="All" /><CategoryChip label="Marketplace" selected onPress={onOpenMarketplace} />
@@ -38,9 +40,11 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
       </ScrollView>
     </View>
     <View style={styles.section}><SectionHeading title="Trending Topics" />
-      <View style={[styles.topicEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-        <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.emptyLabel, { color: colors.textSecondary }]}>No public trending topics yet</Text>
-      </View>
+      {nativeSignedIn ? <HashtagPanel /> : (
+        <View style={[styles.topicEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.emptyLabel, { color: colors.textSecondary }]}>No public trending topics yet</Text>
+        </View>
+      )}
     </View>
     <View style={styles.section}><SectionHeading title="Trending Reels & Live" />
       <View style={styles.twoColumn}>

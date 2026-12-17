@@ -4,6 +4,7 @@ import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-t
 import { Card } from './Card';
 import { ScreenHeader } from './ScreenHeader';
 import { useTheme } from '../theme/ThemeProvider';
+import { CommunityAdminPanel, InvitationsPanel } from './ContentManagementSurfaces';
 import { identityTokenStore } from '../security/identity-token-store';
 import {
   addPostComment,
@@ -362,6 +363,7 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
 export function CommunitiesPanel() {
   const { colors } = useTheme();
   const [groups, setGroups] = useState<readonly ContentGroup[]>([]);
+  const [selectedGroup, setSelectedGroup] = useState<ContentGroup | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
@@ -437,6 +439,10 @@ export function CommunitiesPanel() {
     }
   };
 
+  if (selectedGroup !== null) {
+    return <CommunityAdminPanel group={selectedGroup} onBack={() => setSelectedGroup(null)} />;
+  }
+
   return (
     <View style={styles.section}>
       <View style={styles.rowBetween}>
@@ -511,6 +517,7 @@ export function CommunitiesPanel() {
       {message !== null ? (
         <Text accessibilityRole="alert" style={[styles.meta, { color: colors.textSecondary }]}>{message}</Text>
       ) : null}
+      <InvitationsPanel onChanged={() => void load()} />
       {groups.length === 0 && message === null ? (
         <Card title="No communities yet" description="Create the first community or join a public group when one is available." badge="Empty" />
       ) : null}
@@ -523,20 +530,33 @@ export function CommunitiesPanel() {
             <Text style={[styles.meta, { color: colors.textSecondary }]}>
               {group.memberCount} members · {group.visibility} · {group.joinPolicy === 'open' ? 'open to join' : 'request to join'}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={() => void (
-                joined
-                  ? act((token) => leaveContentGroup(token, group.id), 'Left community.')
-                  : act((token) => joinContentGroup(token, group.id), group.joinPolicy === 'request' ? 'Join request sent.' : 'Joined community.')
-              )}
-              style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
-            >
-              <Text style={[styles.buttonText, { color: joined ? colors.danger : colors.textPrimary }]}>
-                {joined ? 'Leave' : group.joinPolicy === 'request' ? 'Request to join' : 'Join'}
-              </Text>
-            </Pressable>
+            <View style={styles.row}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => void (
+                  joined
+                    ? act((token) => leaveContentGroup(token, group.id), 'Left community.')
+                    : act((token) => joinContentGroup(token, group.id), group.joinPolicy === 'request' ? 'Join request sent.' : 'Joined community.')
+                )}
+                style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
+              >
+                <Text style={[styles.buttonText, { color: joined ? colors.danger : colors.textPrimary }]}>
+                  {joined ? 'Leave' : group.joinPolicy === 'request' ? 'Request to join' : 'Join'}
+                </Text>
+              </Pressable>
+              {group.viewerRole === 'owner' || group.viewerRole === 'moderator' ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Manage ${group.name}`}
+                  disabled={busy}
+                  onPress={() => setSelectedGroup(group)}
+                  style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
+                >
+                  <Text style={[styles.buttonText, { color: colors.accent }]}>Manage</Text>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
         );
       })}
