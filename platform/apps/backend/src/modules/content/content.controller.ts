@@ -25,8 +25,9 @@ export class ContentController {
     @Query('hashtag') hashtag?: string,
     @Query('authorId') authorId?: string,
     @Query('groupId') groupId?: string,
+    @Query('following') following?: string,
   ) {
-    return this.content.feed(identityOf(req).id, { limit, hashtag, authorId, groupId });
+    return this.content.feed(identityOf(req).id, { limit, hashtag, authorId, groupId, following });
   }
 
   @Get('posts/:id')

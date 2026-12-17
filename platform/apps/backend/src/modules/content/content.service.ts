@@ -307,11 +307,18 @@ export class ContentService {
 
   async feed(
     viewerId: string,
-    options: { readonly limit?: unknown; readonly hashtag?: unknown; readonly authorId?: unknown; readonly groupId?: unknown } = {},
+    options: {
+      readonly limit?: unknown;
+      readonly hashtag?: unknown;
+      readonly authorId?: unknown;
+      readonly groupId?: unknown;
+      readonly following?: unknown;
+    } = {},
   ): Promise<ContentPage<Awaited<ReturnType<ContentService['hydratePost']>>>> {
     const limit = boundedLimit(options.limit);
     const authorId = optionalUuid(options.authorId, 'authorId');
     const groupId = optionalUuid(options.groupId, 'groupId');
+    const followingOnly = options.following === true || options.following === 'true' || options.following === '1';
     let hashtag: string | null = null;
     if (options.hashtag !== undefined && options.hashtag !== null && options.hashtag !== '') {
       if (typeof options.hashtag !== 'string') throw new DomainError('VALIDATION_FAILED', 'hashtag must be text.');
