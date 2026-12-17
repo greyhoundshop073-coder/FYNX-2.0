@@ -72,8 +72,8 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
       const token = await identityTokenStore.read();
       if (token === null) throw new Error('Please sign in again.');
       await action(token);
-      if (success !== undefined) setMessage(success);
       await load();
+      if (success !== undefined) setMessage(success);
     } catch (error) {
       setMessage(errorMessage(error, 'FYNX could not complete that action.'));
     } finally {
@@ -249,8 +249,8 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
       const token = await identityTokenStore.read();
       if (token === null) throw new Error('Please sign in again.');
       await action(token);
-      setMessage(success);
       await load();
+      setMessage(success);
     } catch (error) {
       setMessage(errorMessage(error, 'FYNX could not complete that story action.'));
     } finally {
@@ -315,7 +315,13 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
             <Pressable
               accessibilityRole="button"
               disabled={busy}
-              onPress={() => void act((token) => replyToStory(token, selected.id, reply.trim()), 'Reply sent.')}
+              onPress={() => {
+                if (reply.trim().length === 0) {
+                  setMessage('Write a reply first.');
+                  return;
+                }
+                void act((token) => replyToStory(token, selected.id, reply.trim()), 'Reply sent.');
+              }}
               style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
             >
               <Text style={[styles.buttonText, { color: colors.textPrimary }]}>Send reply</Text>
@@ -345,7 +351,7 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
           </View>
         </View>
       ) : null}
-      {message !== null && selected === null ? (
+      {message !== null && (selected !== null || stories.length > 0) ? (
         <Text accessibilityRole="alert" style={[styles.meta, { color: colors.textSecondary }]}>{message}</Text>
       ) : null}
     </>
@@ -394,8 +400,8 @@ export function CommunitiesPanel() {
       const token = await identityTokenStore.read();
       if (token === null) throw new Error('Please sign in again.');
       await action(token);
-      setMessage(success);
       await load();
+      setMessage(success);
     } catch (error) {
       setMessage(errorMessage(error, 'FYNX could not complete that community action.'));
     } finally {
@@ -422,8 +428,8 @@ export function CommunitiesPanel() {
       setName('');
       setDescription('');
       setShowCreate(false);
-      setMessage('Community created.');
       await load();
+      setMessage('Community created.');
     } catch (error) {
       setMessage(errorMessage(error, 'FYNX could not create that community.'));
     } finally {
