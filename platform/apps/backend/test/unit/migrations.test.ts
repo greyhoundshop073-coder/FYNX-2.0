@@ -45,4 +45,15 @@ describe('database migration files (P2-003 ordering/idempotency invariants)', ()
     expect(sql).toContain("'account_deletion'");
     expect(sql).toContain("'identity.account_deletion_completed'");
   });
+
+  it('adds the P3-002 profiles and social graph schema with ownership and privacy constraints', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0014_p3_profiles_social.sql'), 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS profiles');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS profile_follows');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS profile_blocks');
+    expect(sql).toContain("status IN ('active', 'pending')");
+    expect(sql).toContain('profile_follows_not_self');
+    expect(sql).toContain('profile_blocks_not_self');
+    expect(sql).toContain('profiles_business_category_required');
+  });
 });
