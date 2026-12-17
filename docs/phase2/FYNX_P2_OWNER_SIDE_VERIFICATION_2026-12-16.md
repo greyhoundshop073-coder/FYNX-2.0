@@ -239,3 +239,7 @@ The original standalone WebP uploads 22937.webp (Home) and 22938.webp (Discover)
 - Discover 22938.webp: `dea9b8d43aeef4c1d2cb48495057b476aaf0d61f7fe46b766e07bd42ccbbcfef`.
 
 The older report's statement that the original references were unavailable was incorrect and is superseded. The sources are available in Library; their binary copies have not yet been committed unchanged into the repository target paths. Until repository custody is established, automated visual diff/pixel comparison remains open. DEC-050's later Home/Discover responsibility split governs where the old Home image repeats broad commerce sections. Keep the originals untouched as visual-reference evidence.
+
+## Owner clarification — storage resources (2026-12-17)
+
+The Owner subsequently clarified that the three storage items reviewed in the earlier setup conversation were created for the older FYNX app, not FYNX 2.0. They must not be counted as FYNX 2.0 buckets, provider readiness, or an accepted storage configuration. The earlier inventory's references to existing R2/Neon Object Storage variable-name families and storage settings are observations about existing/legacy resources only; they do not establish a new-app storage target. FYNX 2.0 storage-provider ownership, bucket mapping, access policy, credentials and end-to-end object-byte/scanning workflow remain unverified and gated. Do not connect, repurpose or activate those old-app resources for FYNX 2.0 without explicit Owner approval.
