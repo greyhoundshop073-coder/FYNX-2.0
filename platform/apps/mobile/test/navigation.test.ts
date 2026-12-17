@@ -99,8 +99,9 @@ describe('deep links', () => {
     expect(parseDeepLink('http://localhost:5173/discover')?.route).toBe('discover');
   });
 
-  it('rejects foreign hosts, unknown paths, unknown schemes and malformed links', () => {
+  it('rejects foreign hosts, insecure universal links, unknown paths, unknown schemes and malformed links', () => {
     expect(parseDeepLink('https://evil.example/discover')).toBeNull();
+    expect(parseDeepLink('http://fynx.app/discover')).toBeNull();
     expect(parseDeepLink('fynx://discover/nope')).toBeNull();
     expect(parseDeepLink('ftp://fynx.app/discover')).toBeNull();
     expect(parseDeepLink('')).toBeNull();
