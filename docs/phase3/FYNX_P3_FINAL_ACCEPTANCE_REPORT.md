@@ -1,0 +1,61 @@
+# FYNX 2.0 — Phase 3 Final Acceptance Report
+
+**Date:** 2026-12-17  
+**Branch:** `project-lead/p3-coordinated-delivery-2026-12-17`  
+**Status:** Permitted P3 implementation accepted; camera/gallery capture, media upload/provider integration and native device E2E remain provider-blocked or unverified.  
+**Delivery rule:** Not merged to `main` and not deployed.
+
+## Summary
+
+P3-001 through P3-007 are implemented against the existing modular-monolith architecture. The final closure pass completed the remaining permitted Create Studio behavior, fixed a mobile visibility-contract bug for group-scoped posts/drafts, and added P3-007 regression coverage.
+
+Unapproved media-provider operations are not simulated. Create Studio accepts only already-processed media IDs, displays the provider gate honestly, and enables draft editing, preview, save/update, publish and discard for the supported workflow.
+
+## Completed and tested requirements
+
+| Requirement | Implementation | Verification |
+| --- | --- | --- |
+| P3-001 Identity | Registration, login, email verification/recovery, session/device management, MFA/step-up, role handling, account deletion, transactional deletion events and consumer wiring. | Backend unit suites (`identity-credentials`, `account-deletion`, `api-security`, migrations) and CI PostgreSQL identity suites passed. Content deletion integration coverage added in `c990d93` and verified by CI. |
+| P3-002 Profiles | Profile read/edit, privacy, verification presentation, follow/requests/accept/reject, followers/following, block/unblock and signed-in profile surfaces. | `profiles-service.test.ts`, `profile-policy.test.ts` and mobile typecheck/tests passed. |
+| P3-003 Social | Feed with privacy/block/following filters, post detail, comments/replies, reactions, saves, sharing, mentions, hashtags, saved feed and hashtag/search surfaces. | `content-service.test.ts`, `content-policy.test.ts`, mobile shell/discovery/state tests and mobile typecheck passed. |
+| P3-004 Stories | Story creation/viewing, audience rules, expiry, view tracking, replies, reactions and deletion. | `content-service.test.ts`, `content-policy.test.ts` and mobile content API/typecheck passed. |
+| P3-005 Communities | Discovery, create, join/leave/request, invitations, roles, member moderation, ban/remove, settings/delete and community admin surfaces. | `content-service.test.ts`, `content-policy.test.ts` and mobile surface/typecheck tests passed. |
+| P3-006 Create Studio | Post/story drafting, media-ID attachment, draft edit/update, preview, publish/discard, publish-with-media-readiness gate and honest provider gate. | New mobile `p3-007.test.ts` covers draft state restoration, preview summary and PATCH privacy behavior; full mobile suite passed at revision 10. |
+| P3-007 Integrated P3 verification | Privacy, security, moderation, multi-account/deletion, accessibility and state-restoration coverage. | Backend 26 unit suites / 178 tests passed; mobile 13 passed files (1 skipped live file), 136 passed tests (1 skipped live test) passed; PostgreSQL integration suites passed in CI runs listed below. |
+
+## Final closure changes and commit SHAs
+
+- `e333ff1` — Create Studio draft editing, preview and provider-gate presentation in `platform/apps/mobile/src/screens/CreateScreen.tsx`.
+- `b5d521f` — Added P3-007 mobile state-restoration/privacy regression tests and moderation role assertion in `platform/apps/mobile/test/p3-007.test.ts` and `platform/apps/backend/test/unit/content-service.test.ts`.
+- `b30ec69` — Fixed mobile visibility contract (`group` support for posts/drafts while keeping story visibility separate) in `platform/apps/mobile/src/api/content.ts`, plus test adjustments.
+- `39b7419` — Corrected the moderator-role rejection assertion in `content-service.test.ts`.
+- `7fd09a1` — Fixed story visibility narrowing and `IdentityApiError` test import in `CreateScreen.tsx` / `p3-007.test.ts`.
+- `986236d` — Aligned the PATCH draft request assertion with the API's `clientKey: null` payload.
+- Earlier integrated delivery commits include `416d6db` (native community/invitation/saved/hashtag surfaces), `c990d93` (PostgreSQL content account-deletion integration coverage) and `b8226d8` (delivery report update).
+
+## Actual checks run
+
+- **Backend:** `cd platform/apps/backend && npm run typecheck && npm run test:unit`
+  - TypeScript typecheck passed.
+  - Jest unit project: **26 suites passed, 178 tests passed**.
+- **Mobile:** `cd platform/apps/mobile && npm run typecheck && npm test`
+  - TypeScript typecheck passed.
+  - Vitest: **13 test files passed, 1 skipped; 136 tests passed, 1 live round-trip test skipped**.
+- **Dependency security:** `run_tests(preset: "security")`
+  - Passed: **905 npm packages checked, 0 high/critical findings**.
+  - One local/unknown-source package is outside advisory coverage; this is not a source/runtime security proof.
+- **PostgreSQL integration:** Not runnable locally (`pg_isready` reports no PostgreSQL server response). Previously verified on this branch in GitHub Actions:
+  - Run [#1011](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50148763198) at `b8226d83b265c9e12457d4be4524fbf5dfc780cc` — completed successfully.
+  - Run [#1010](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50148664031) at `c990d93` — completed successfully, including the new `content-account-deletion.test.ts` integration coverage.
+  - Earlier run [#1009](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50135509214) at `d5a625a` — 29 suites / 211 tests passed against PostgreSQL 17.
+
+## Provider-blocked and unverified items
+
+1. **Camera/gallery capture and selection:** intentionally gated. No approved media provider is active and no camera/image-picker dependency is installed. Create Studio does not show fake capture or simulated success.
+2. **Media upload, preview crop/rotate editing and upload recovery:** provider-blocked. Only backend-ready media IDs can be attached; upload progress/provider operations remain unavailable until approved infrastructure is configured.
+3. **Native device E2E:** the mobile app is a React Native/Expo native-only target in this environment. TypeScript and component/helper tests passed, but native device compilation and device E2E were not executed. Android/iOS native packaging and device behavior remain unverified.
+4. **Local PostgreSQL execution:** unavailable in this workspace; database-backed integration evidence is provided by the successful GitHub Actions runs above, not by a local run.
+
+## Remaining outstanding implementation
+
+No unblocked P3 implementation requirement remains outstanding within the approved infrastructure. Provider-dependent media capture/upload/publishing operations remain blocked from being claimed complete, and native device E2E remains unverified. No merge to `main` or deployment was performed.
