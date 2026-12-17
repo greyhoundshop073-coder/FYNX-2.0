@@ -5,6 +5,8 @@ import { AssistantOverlay } from '../components/AssistantOverlay';
 import { AssistantEntry } from '../components/AssistantEntry';
 import { DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
+import { useIdentitySession } from '../hooks/useIdentitySession';
+import { useContentFeed } from '../hooks/useContentFeed';
 import type { HomeFeedMode } from '../navigation/home-feed';
 
 type FeedMode = HomeFeedMode;
@@ -24,6 +26,9 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
   const [assistantVisible, setAssistantVisible] = useState(false);
   const [localFeedMode, setLocalFeedMode] = useState<FeedMode>('for-you');
   const feedMode = controlledFeedMode ?? localFeedMode;
+  const identity = useIdentitySession();
+  const signedIn = identity.state.phase === 'signed-in';
+  const feed = useContentFeed(signedIn, { following: feedMode === 'following' });
   const changeFeedMode = (nextMode: FeedMode) => {
     if (controlledFeedMode === undefined) setLocalFeedMode(nextMode);
     onFeedModeChange?.(nextMode);
@@ -87,23 +92,45 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       <AssistantEntry description="Your assistant for discovery is being prepared." onPress={() => setAssistantVisible(true)} />
 
       <View style={homeScreenStyles.section}>
-        <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
-            {emptyFeedTitle}
-          </Text>
-          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
-            {emptyFeedDescription}
-          </Text>
-          {feedMode === 'following' ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Discover people to follow" onPress={onOpenDiscover} style={homeScreenStyles.discoverAction}>
-              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Discover people to follow</Text>
-            </Pressable>
-          ) : (
-            <Pressable accessibilityRole="button" accessibilityLabel="Create a post" onPress={onOpenCreate} style={homeScreenStyles.discoverAction}>
-              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Create a post</Text>
-            </Pressable>
-          )}
-        </View>
+        {feed.state.phase === 'ready' && feed.state.items.length > 0 ? (
+          feed.state.items.map((post) => (
+            <View key={post.id} style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+              <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
+                {post.body}
+              </Text>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+                {post.reactionCount} reactions · {post.commentCount} comments · {post.shareCount} shares
+              </Text>
+            </View>
+          ))
+        ) : feed.state.phase === 'error' ? (
+          <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
+              Feed unavailable
+            </Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+              {feed.state.message}
+            </Text>
+          </View>
+        ) : (
+          <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
+              {emptyFeedTitle}
+            </Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+              {emptyFeedDescription}
+            </Text>
+            {feedMode === 'following' ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Discover people to follow" onPress={onOpenDiscover} style={homeScreenStyles.discoverAction}>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Discover people to follow</Text>
+              </Pressable>
+            ) : (
+              <Pressable accessibilityRole="button" accessibilityLabel="Create a post" onPress={onOpenCreate} style={homeScreenStyles.discoverAction}>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Create a post</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
       </View>
       <AssistantOverlay visible={assistantVisible} onClose={() => setAssistantVisible(false)} />
     </DiscoveryFrame>

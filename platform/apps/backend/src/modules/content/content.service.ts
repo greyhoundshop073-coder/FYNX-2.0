@@ -351,7 +351,10 @@ export class ContentService {
           LIMIT $${params.length}`,
         params,
       );
-      const selected = result.rows.filter((row) => this.visible(viewerId, row, sets)).slice(0, limit);
+      const selected = result.rows
+        .filter((row) => this.visible(viewerId, row, sets))
+        .filter((row) => !followingOnly || row.author_id === viewerId || sets.following.has(row.author_id))
+        .slice(0, limit);
       const items = [];
       for (const row of selected) items.push(await this.hydratePost(tx, row, viewerId));
       return items;
