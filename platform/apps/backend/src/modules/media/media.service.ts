@@ -278,8 +278,17 @@ export class MediaService {
     const asset = await this.findOwned(ownerId, assetId);
     if (asset.status === 'deleted') return { assetId, status: 'deleted' as const };
     if (asset.status !== 'delete_pending') {
-      const marked = await this.setStatus(ownerId, assetId, 'delete_pending', asset.status);
-      if (!marked) {
+      const marked = await this.unitOfWork.run<{ changed: boolean }>({ module: 'media' }, async (tx) => {
+        const result = await tx.query(
+          `UPDATE media_assets
+              SET status='delete_pending', storage_cleanup_pending = true, updated_at=now()
+            WHERE id=$1 AND owner_user_id=$2 AND status=$3
+            RETURNING id`,
+          [assetId, ownerId, asset.status],
+        );
+        return { response: { changed: result.rowCount === 1 } };
+      });
+      if (!marked.response.changed) {
         const current = await this.findOwned(ownerId, assetId);
         if (current.status === 'deleted') return { assetId, status: 'deleted' as const };
         if (current.status !== 'delete_pending') {
@@ -290,7 +299,8 @@ export class MediaService {
     await this.requireStorage(asset.storage_provider).deleteObject(asset.object_key);
     const deleted = await this.unitOfWork.run<{ changed: boolean }>({ module: 'media' }, async (tx) => {
       const result = await tx.query(
-        `UPDATE media_assets SET status='deleted', deleted_at=now(), updated_at=now()
+        `UPDATE media_assets
+            SET status='deleted', deleted_at=now(), storage_cleanup_pending=false, updated_at=now()
           WHERE id=$1 AND owner_user_id=$2 AND status='delete_pending' RETURNING id`,
         [assetId, ownerId],
       );

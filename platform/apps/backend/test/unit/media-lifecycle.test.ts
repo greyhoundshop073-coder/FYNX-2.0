@@ -113,8 +113,8 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
       }),
     });
     const { service } = make((sql) => {
-      if (sql.includes('storage_cleanup_pending = true AND storage_key IS NOT NULL')) {
-        return { rows: [{ id: ASSET_ID, storage_key: 'media/aa' }], rowCount: 1 };
+      if (sql.includes('storage_cleanup_pending = true AND object_key IS NOT NULL')) {
+        return { rows: [{ id: ASSET_ID, object_key: 'media/aa' }], rowCount: 1 };
       }
       if (sql.includes('SET storage_cleanup_pending = false')) return { rows: [], rowCount: 1 };
       if (sql.includes('count(*)')) return { rows: [{ count: '1' }], rowCount: 1 };
@@ -123,6 +123,7 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
     await expect(service.cleanupPendingObjectDeletes(10)).resolves.toEqual({ deleted: 0, pending: 1 });
     await expect(service.cleanupPendingObjectDeletes(10)).resolves.toEqual({ deleted: 1, pending: 1 });
     expect(storage.deleteObject).toHaveBeenCalledWith('media/aa');
+    expect(query).not.toHaveBeenCalledWith(expect.stringContaining('storage_key'), expect.anything());
   });
 
   it('moves ready assets past retention to delete_pending with a default 365-day window', async () => {
@@ -147,7 +148,7 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
     await expect(service.requestMissingInspections(10)).resolves.toEqual({ inspectionsRequested: 1 });
     expect(run).toHaveBeenCalledWith({ module: 'media' }, expect.any(Function));
     expect(events).toEqual([{
-      topic: 'media.inspection.requested',
+      topic: 'media.asset.inspection_requested',
       idempotencyKey: `media-inspection:${ASSET_ID}:v1`,
       payload: { assetId: ASSET_ID },
       headers: { 'fynx-module': 'media' },
