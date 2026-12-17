@@ -110,15 +110,16 @@ describe('AccountDeletionService (P3-001 lifecycle)', () => {
       resolvedAt: null,
       completedAt: null,
     });
-    expect(getTxCalls()).toBe(4);
+    expect(getTxCalls()).toBe(5);
     const txSql = captured.filter((c) => c.sql !== 'action_limit').slice(1);
     expect(String(txSql[0]!.sql)).toContain("status = 'requested'");
     expect(txSql[1]!.values).toEqual([USER_ID, 14]);
-    expect(String(txSql[1]!.sql)).toContain("account_status = 'deletion_pending'");
-    expect(String(txSql[2]!.sql)).toContain('UPDATE identity_sessions');
-    expect(txSql[2]!.values).toEqual([USER_ID]);
-    expect(String(txSql[3]!.sql)).toContain('identity.account_deletion_requested');
-    expect(txSql[3]!.values?.[2]).toContain('revokedSessions');
+    expect(String(txSql[1]!.sql)).toContain('INSERT INTO identity_deletion_requests');
+    expect(String(txSql[2]!.sql)).toContain("account_status = 'deletion_pending'");
+    expect(String(txSql[3]!.sql)).toContain('UPDATE identity_sessions');
+    expect(txSql[3]!.values).toEqual([USER_ID]);
+    expect(String(txSql[4]!.sql)).toContain('identity.account_deletion_requested');
+    expect(txSql[4]!.values?.[2]).toContain('revokedSessions');
   });
 
   it('returns the existing pending request instead of creating a duplicate', async () => {
