@@ -112,6 +112,8 @@ describe('compact interactive controls', () => {
     expect(html).toContain('Chats');
     expect(html).toContain('Communities');
     expect(html).toContain('Need help finding a product or seller?');
+    expect(html).toContain('Compose message is not available yet');
+    expect(html).toContain('Search messages and people');
     expect(html).not.toContain('Not available yet');
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
     expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);

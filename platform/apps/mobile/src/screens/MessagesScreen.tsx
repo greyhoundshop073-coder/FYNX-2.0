@@ -42,8 +42,19 @@ export function MessagesScreen() {
       : { title: 'No archived conversations', description: 'Archived conversations will appear here when you archive a real chat.' };
 
   return (
-    <Screen title="Messages" subtitle="Chats, groups and shop conversations">
+    <Screen title="Messages" subtitle="Chats, groups and shop conversations"
+      headerAction={
+        <View accessible accessibilityRole="button" accessibilityLabel="Compose message is not available yet"
+          accessibilityState={{ disabled: true }} style={[styles.composeButton, { borderColor: colors.hairline }]}>
+          <View style={[styles.composeSquare, { borderColor: colors.textSecondary }]} />
+          <View style={[styles.composePencil, { backgroundColor: colors.textSecondary }]} />
+        </View>
+      }>
       <View style={[styles.search, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+        <View accessible={false} style={styles.searchGlyph}>
+          <View style={[styles.searchLens, { borderColor: colors.textSecondary }]} />
+          <View style={[styles.searchHandle, { backgroundColor: colors.textSecondary }]} />
+        </View>
         <TextInput
           accessibilityLabel="Search messages and people"
           accessibilityHint="Search is not connected until messaging persistence is available."
@@ -76,14 +87,20 @@ export function MessagesScreen() {
       <SectionHeading title={inboxKinds.find((item) => item.key === kind)?.label ?? 'Chats'} />
       <EmptyCollectionState title={selectedEmpty.title} description={selectedEmpty.description} />
 
-      <AssistantEntry description="Need help finding a product or seller?" onPress={() => setAssistantVisible(true)} />
+      <AssistantEntry title="FYNX AI Shopping Assistant" description="Need help finding a product or seller?" onPress={() => setAssistantVisible(true)} />
       <AssistantOverlay visible={assistantVisible} onClose={() => setAssistantVisible(false)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  search: { minHeight: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, justifyContent: 'center', paddingHorizontal: space.md },
+  search: { minHeight: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md },
+  searchGlyph: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
+  searchLens: { position: 'absolute', top: 1, left: 1, width: 11, height: 11, borderWidth: 1.5, borderRadius: radius.pill },
+  searchHandle: { position: 'absolute', right: 1, bottom: 1, width: 7, height: 1.5, borderRadius: radius.pill, transform: [{ rotate: '45deg' }] },
+  composeButton: { width: 36, height: 36, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', opacity: 0.55 },
+  composeSquare: { width: 13, height: 13, borderWidth: 1.4, borderRadius: 2 },
+  composePencil: { position: 'absolute', width: 10, height: 1.6, borderRadius: 1, transform: [{ rotate: '-45deg' }], top: 12, right: 9 },
   searchInput: { minHeight: 44, fontSize: 15, paddingVertical: space.xs },
   filters: { alignItems: 'center', gap: space.sm, paddingRight: space.sm },
 });

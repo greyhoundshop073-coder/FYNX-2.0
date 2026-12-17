@@ -3,12 +3,13 @@ import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-t
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface AssistantEntryProps {
+  readonly title?: string;
   readonly description: string;
   readonly onPress: () => void;
 }
 
 /** Compact secondary AI entry shared by Home and Messages. */
-export function AssistantEntry({ description, onPress }: AssistantEntryProps) {
+export function AssistantEntry({ title = 'FYNX AI Assistant', description, onPress }: AssistantEntryProps) {
   const { colors } = useTheme();
   return (
     <View style={[assistantEntryStyles.container, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
@@ -16,7 +17,7 @@ export function AssistantEntry({ description, onPress }: AssistantEntryProps) {
         <Text accessible={false} style={[assistantEntryStyles.orbMark, { color: colors.textPrimary }]}>✦</Text>
       </View>
       <View style={assistantEntryStyles.copy}>
-        <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[assistantEntryStyles.title, { color: colors.textPrimary }]}>FYNX AI Shopping Assistant</Text>
+        <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[assistantEntryStyles.title, { color: colors.textPrimary }]}>{title}</Text>
         <Text numberOfLines={2} maxFontSizeMultiplier={maxFontSizeMultiplier} style={[assistantEntryStyles.description, { color: colors.textSecondary }]}>{description}</Text>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Ask AI" onPress={onPress} hitSlop={6}
