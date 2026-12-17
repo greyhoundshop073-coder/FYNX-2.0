@@ -103,6 +103,37 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
     await expect(service.cleanupPendingObjectDeletes(50)).resolves.toEqual({ deleted: 0, pending: 3 });
   });
 
+  it('holds the row lock across the provider delete and pending-flag clear', async () => {
+    const order: string[] = [];
+    const storage = fakeStorage({
+      deleteObject: jest.fn(async () => {
+        order.push('delete');
+      }),
+    });
+    const { service, query, database } = make((sql) => {
+      if (sql.includes('storage_cleanup_pending = true AND object_key IS NOT NULL')) {
+        order.push('select');
+        return { rows: [{ id: ASSET_ID, object_key: 'media/locked' }], rowCount: 1 };
+      }
+      if (sql.includes('SET storage_cleanup_pending = false')) {
+        order.push('update');
+        return { rows: [], rowCount: 1 };
+      }
+      if (sql.includes('count(*)')) return { rows: [{ count: '0' }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    }, storage);
+    database.withTransaction.mockImplementation(async (_m: string, fn: (tx: { query: typeof query }) => Promise<unknown>) => {
+      order.push('begin');
+      try {
+        return await fn({ query });
+      } finally {
+        order.push('end');
+      }
+    });
+    await expect(service.cleanupPendingObjectDeletes(10)).resolves.toEqual({ deleted: 1, pending: 0 });
+    expect(order).toEqual(['begin', 'select', 'delete', 'update', 'end']);
+  });
+
   it('keeps cleanup pending when storage delete fails and clears it on success', async () => {
     let deleteAttempts = 0;
     const storage = fakeStorage({

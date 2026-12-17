@@ -288,8 +288,10 @@ describe('MediaService provider and lifecycle gates',()=>{
    .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
   const event=inspectionEvent(assetId);
   await fixture.service.consumeInspectionEvent(event);
-  expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing','rejected']);
+  expect(fixture.txQuery.mock.calls[2]?.[0]).toContain("SET status='rejected', storage_cleanup_pending=true");
+  expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing']);
   expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
+  expect(fixture.txQuery.mock.calls[3]?.[0]).toContain('SET storage_cleanup_pending=false');
  });
  it('leaves a failed inspection retryable in processing and completes on redelivery',async()=>{
   const inspect=jest.fn(async(_input:MediaContentInspectionInput):Promise<MediaContentInspectionResult>=>({
@@ -333,6 +335,7 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fixture.service.consumeInspectionEvent(event)).resolves.toBeUndefined();
   expect(deleteObject).toHaveBeenCalledTimes(2);
   expect(inspect).not.toHaveBeenCalled();
+  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('SET storage_cleanup_pending=false');
  });
 
 });
