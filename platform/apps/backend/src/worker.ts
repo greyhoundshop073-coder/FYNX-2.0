@@ -9,6 +9,7 @@ import { OutboxService } from './platform/outbox/outbox.service';
 import { NotificationRecordsService } from './modules/notifications/notification-records.service';
 import { MediaService } from './modules/media/media.service';
 import { AccountDeletionService } from './modules/identity/account-deletion.service';
+import { ProfilesService } from './modules/profiles/profiles.service';
 import {
   IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC,
   MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,
@@ -29,6 +30,7 @@ async function bootstrap(): Promise<void> {
   const notificationRecords = app.get(NotificationRecordsService);
   const media = app.get(MediaService);
   const accountDeletion = app.get(AccountDeletionService);
+  const profiles = app.get(ProfilesService);
 
   const controller = new AbortController();
   const shutdown = (signal: string): void => {
@@ -46,6 +48,7 @@ async function bootstrap(): Promise<void> {
       [IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC]: async (event) => {
         await media.consumeAccountDeletionEvent(event);
         await notificationRecords.consumeAccountDeletionEvent(event);
+        await profiles.consumeAccountDeletionEvent(event);
       },
     }),
     workerId: `${env.workerId}-${randomUUID()}`,
