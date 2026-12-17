@@ -178,7 +178,7 @@ describe('screen content', () => {
       expect(html).toContain(label);
     }
     expect(html).toContain('No conversations yet');
-    expect(html).toContain('New message');
+    expect(html).toContain('aria-label="Compose message is not available yet"');
   });
 
   it('renders Marketplace browse structure and Seller Centre entry without sample listings', () => {
