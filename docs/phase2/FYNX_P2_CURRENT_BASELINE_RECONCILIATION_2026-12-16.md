@@ -8,7 +8,7 @@ This is green CI evidence for the PR merge-test ref, not a merge or a physical-d
 
 **Date:** 2026-12-16  
 **Phase:** P2 — Core Platform Foundation  
-**Status:** PARTIAL / HOLD — P3 NOT ACTIVE  
+**Status:** P2 engineering foundation substantially implemented; final Project Lead reconciliation and formal exit decision pending — P3 NOT ACTIVE  
 **Current candidate:** [Draft PR #81](https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/81)  
 **Current source baseline:** live appjet branch at 8d15de24d2b12f5ed137e6e0b11fdaa151ffa8ee
 
@@ -51,7 +51,7 @@ The candidate includes validated W3C Trace Context v00 request context, server-o
 |---|---|---|---|
 | P2-000 Environment and integration readiness | PARTIAL / OWNER-DEFERRED | Owner has created/configured selected staging resources; Cloudflare and email receiving already exist. | No source connection, hosted migration, restore or deployment is authorized now. Verify mappings and credentials only when the Owner authorizes the connection phase. |
 | P2-001 Repository governance and CI | PARTIAL | Candidate adds full-validation triggers, separate backend/mobile checks, native builds, supply-chain/SBOM and a visual PR gallery. | Verify repository ruleset/branch protection, permissions and license review; exact final-head CI must be green. |
-| P2-002 Mobile shell and visual foundation | CANDIDATE IMPLEMENTED / ACCEPTANCE PENDING | Structured surfaces for all five tabs plus Marketplace and Seller Centre; browser runtime screenshots and 59 specification wireframes are kept distinct. | Final exact-head browser/native artifacts; physical OPPO A5 CPH2727 acceptance; original reference binary custody in the repo. |
+| P2-002 Mobile shell and visual foundation | IMPLEMENTED / OWNER VISUAL ACCEPTANCE SEPARATE | Structured surfaces for all five tabs plus Marketplace and Seller Centre; exact-head browser/native artifacts, 59-screen coverage and Android/iOS emulator launch evidence passed in run 50020154434. | Commit original reference binaries unchanged with checksum manifest. Owner's OPPO A5 CPH2727 and visual review remain a separate owner acceptance record; they do not stop engineering fixes or CI closeout. |
 | P2-003 Backend foundation and data integrity | PARTIAL | Current backend modules, local health round-trip and synthetic PostgreSQL backup/restore tests. | No hosted DB connection, live migration, restore drill or production deployment. Integrate and validate current source baseline only. |
 | P2-004 Identity and sessions | PARTIAL | Session API/UI, current-session 409 protection, foreign 404 and malformed 422 regression tests. | Email verification/recovery delivery, MFA/passkeys, independent security review and device acceptance. |
 | P2-005 Media/object storage | PARTIAL / PROVIDER-DEFERRED | Existing contracts and fail-closed behavior preserved. | Provider activation, real object-byte transfer, scanner/processor, retention and deletion tests. Keep dependent P3 capability disabled. |
@@ -85,3 +85,14 @@ PR #75 is a historical candidate, not an accepted integration. Its source was 61
 **P2 EXIT: HOLD.** The final exact integrated candidate must have all mandatory checks green, no critical/high code-level security or data-integrity defects, reconciled P2 work-package evidence, repository governance verified, security/privacy review complete and Owner-only items either accepted or explicitly carried forward with a release gate. A skipped or cancelled job is not a pass.
 
 **P3: NOT READY / NOT ACTIVE.** Do not start production P3 implementation. Once the Project Lead records P2 GO on one exact SHA, the P3 handoff must include that accepted baseline, screenshots/previews, completed/deferred task register, defects/risks, provider integrations intentionally dormant, dependencies and named owners. Media, push, payments/custody and other provider-dependent capabilities remain disabled until their own approvals and tests pass.
+
+
+## 7. Project Lead execution update — exact-head validation and separation of owner acceptance (2026-12-17)
+
+- PR #69, the grouped W0–W7 integration delivery, is **merged** into the `appjet` integration line (merge commit `a9706dfff4c6402ff4435e5ba7db93f05e4c4f2e`). This corrects earlier historical references that described it as an unmerged candidate.
+- PR #81 current head is `daf14a9cae0ff7a8c9fb465d75187f5ecdea64a8`. Exact-head workflow [50020154434](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50020154434), attempt 2, completed successfully with **14/14 jobs**. Android and iOS emulator/simulator install-and-launch checks passed; backend/mobile, live API round trip, governance, secret scan, SBOM/dependency checks, visual previews and final required-job gate passed.
+- The iOS cancellation in attempt 1 was a runner/job cancellation; attempt 2 completed successfully. No code change was required to address that cancellation.
+- The Owner's physical OPPO A5 CPH2727 test and human visual review are recorded as owner acceptance, not as a reason to suspend engineering work. They must not be reported as passed until the Owner supplies the result.
+- Original reference image binaries remain a repository-custody task. The unchanged Library source files were verified against the recorded hashes, but their commit into the repository has not yet been completed.
+- Provider- and account-dependent work remains deliberately disabled where the Owner has not authorized service activation or supplied approved credentials. These items must be individually listed as explicit carry-forward/release gates; they must not be silently described as implemented or used as a blanket reason to leave all P2 engineering work idle.
+- This reconciliation is evidence of progress, not a P2 GO decision. P2 exit still requires a single-source ledger refresh, a final code-level defect/security review, repository governance evidence or explicit owner disposition, and an explicit Project Lead exit decision. P3 remains inactive until that decision.
