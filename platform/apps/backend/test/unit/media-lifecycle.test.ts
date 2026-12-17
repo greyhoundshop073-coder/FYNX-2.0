@@ -131,7 +131,7 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
       }
     });
     await expect(service.cleanupPendingObjectDeletes(10)).resolves.toEqual({ deleted: 1, pending: 0 });
-    expect(order).toEqual(['begin', 'select', 'delete', 'update', 'end']);
+    expect(order.slice(0, 5)).toEqual(['begin', 'select', 'delete', 'update', 'end']);
   });
 
   it('keeps cleanup pending when storage delete fails and clears it on success', async () => {

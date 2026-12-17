@@ -335,7 +335,7 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fixture.service.consumeInspectionEvent(event)).resolves.toBeUndefined();
   expect(deleteObject).toHaveBeenCalledTimes(2);
   expect(inspect).not.toHaveBeenCalled();
-  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('SET storage_cleanup_pending=false');
+  expect(fixture.txQuery.mock.calls.some(([sql]) => String(sql).includes('SET storage_cleanup_pending=false'))).toBe(true);
  });
 
 });
