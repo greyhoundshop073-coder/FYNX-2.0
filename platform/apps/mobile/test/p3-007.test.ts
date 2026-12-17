@@ -111,7 +111,7 @@ describe('P3-007 state restoration and accessibility helpers', () => {
     expect(String(url)).not.toContain(TOKEN);
     expect(init?.method).toBe('PATCH');
     expect(init?.headers).toMatchObject({ authorization: `Bearer ${TOKEN}` });
-    expect(JSON.parse(String(init?.body))).toEqual(input);
+    expect(JSON.parse(String(init?.body))).toEqual({ ...input, clientKey: null });
   });
 
   it('does not expose backend internals when a private draft update is forbidden', async () => {
