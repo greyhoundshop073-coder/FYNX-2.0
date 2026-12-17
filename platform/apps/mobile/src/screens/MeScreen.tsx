@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -13,6 +13,8 @@ import { ConnectionCard } from '../components/ConnectionCard';
 import { Screen } from '../shell/Screen';
 import { useHealthCheck } from '../hooks/useHealthCheck';
 import { useIdentitySession } from '../hooks/useIdentitySession';
+import { useOwnProfile } from '../hooks/useOwnProfile';
+import type { ProfileVisibility } from '../api/profiles';
 import { useTheme } from '../theme/ThemeProvider';
 import { emitNotificationsChanged } from '../state/notification-events';
 import { NotificationsScreen } from './NotificationsScreen';
@@ -38,6 +40,43 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
   const [sessionsBusy, setSessionsBusy] = useState(false);
   const [sessionsMessage, setSessionsMessage] = useState<string | null>(null);
   const identity = useIdentitySession({ baseUrl: apiBaseUrl });
+  const signedIn = identity.state.phase === 'signed-in';
+  const ownProfile = useOwnProfile(signedIn, {
+    ...(apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl }),
+  });
+  const [profileDraft, setProfileDraft] = useState<{
+    username: string;
+    displayName: string;
+    bio: string;
+    visibility: ProfileVisibility;
+  }>({ username: '', displayName: '', bio: '', visibility: 'public' });
+  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (ownProfile.state.phase === 'ready') {
+      setProfileDraft({
+        username: ownProfile.state.profile.username,
+        displayName: ownProfile.state.profile.displayName,
+        bio: ownProfile.state.profile.bio,
+        visibility: ownProfile.state.profile.visibility,
+      });
+    }
+  }, [ownProfile.state]);
+
+  const saveProfile = async (): Promise<void> => {
+    setProfileMessage(null);
+    try {
+      await ownProfile.save({
+        username: profileDraft.username.trim(),
+        displayName: profileDraft.displayName.trim(),
+        bio: profileDraft.bio.trim(),
+        visibility: profileDraft.visibility,
+      });
+      setProfileMessage('Profile saved.');
+    } catch (error) {
+      setProfileMessage(error instanceof Error ? error.message : 'FYNX could not save your profile.');
+    }
+  };
   const health = useHealthCheck({
     autoStart: autoCheckHealth,
     ...(apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl }),
@@ -100,10 +139,132 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
     }
   };
 
-  const signedIn = identity.state.phase === 'signed-in';
-
   return (
     <Screen title="Me" subtitle="Your profile, account and settings">
+      {signedIn ? (
+        <View
+          style={[
+            styles.accountCard,
+            { backgroundColor: colors.surface, borderColor: colors.hairline },
+          ]}
+        >
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            style={[styles.cardTitle, { color: colors.textPrimary }]}
+          >
+            Public profile
+          </Text>
+          {ownProfile.state.phase === 'loading' ? (
+            <Text style={[styles.description, { color: colors.textSecondary }]}>
+              Loading your profile…
+            </Text>
+          ) : null}
+          {ownProfile.state.phase === 'error' ? (
+            <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>
+              {ownProfile.state.message}
+            </Text>
+          ) : null}
+          {ownProfile.state.phase === 'ready' ? (
+            <>
+              <TextInput
+                accessibilityLabel="Username"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!ownProfile.busy}
+                maxLength={30}
+                onChangeText={(username) => setProfileDraft((current) => ({ ...current, username }))}
+                placeholder="Username"
+                placeholderTextColor={colors.textSecondary}
+                style={[
+                  styles.input,
+                  { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surfaceMuted },
+                ]}
+                value={profileDraft.username}
+              />
+              <TextInput
+                accessibilityLabel="Display name"
+                editable={!ownProfile.busy}
+                maxLength={60}
+                onChangeText={(displayName) => setProfileDraft((current) => ({ ...current, displayName }))}
+                placeholder="Display name"
+                placeholderTextColor={colors.textSecondary}
+                style={[
+                  styles.input,
+                  { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surfaceMuted },
+                ]}
+                value={profileDraft.displayName}
+              />
+              <TextInput
+                accessibilityLabel="Bio"
+                editable={!ownProfile.busy}
+                maxLength={160}
+                multiline
+                onChangeText={(bio) => setProfileDraft((current) => ({ ...current, bio }))}
+                placeholder="Short bio"
+                placeholderTextColor={colors.textSecondary}
+                style={[
+                  styles.input,
+                  styles.bioInput,
+                  { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surfaceMuted },
+                ]}
+                value={profileDraft.bio}
+              />
+              <View style={styles.visibilityRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: profileDraft.visibility === 'public' }}
+                  disabled={ownProfile.busy}
+                  onPress={() => setProfileDraft((current) => ({ ...current, visibility: 'public' }))}
+                  style={[
+                    styles.visibilityOption,
+                    {
+                      borderColor: profileDraft.visibility === 'public' ? colors.accent : colors.hairline,
+                      backgroundColor: colors.surfaceMuted,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>Public</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: profileDraft.visibility === 'private' }}
+                  disabled={ownProfile.busy}
+                  onPress={() => setProfileDraft((current) => ({ ...current, visibility: 'private' }))}
+                  style={[
+                    styles.visibilityOption,
+                    {
+                      borderColor: profileDraft.visibility === 'private' ? colors.accent : colors.hairline,
+                      backgroundColor: colors.surfaceMuted,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>Private</Text>
+                </Pressable>
+              </View>
+              {profileMessage ? (
+                <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>
+                  {profileMessage}
+                </Text>
+              ) : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: ownProfile.busy }}
+                disabled={ownProfile.busy}
+                onPress={() => { void saveProfile(); }}
+                style={({ pressed }) => [
+                  styles.primaryAction,
+                  { backgroundColor: colors.accent, opacity: pressed || ownProfile.busy ? 0.7 : 1 },
+                ]}
+              >
+                <Text style={[styles.primaryActionText, { color: colors.textOnAccent }]}>
+                  {ownProfile.busy ? 'Saving…' : 'Save profile'}
+                </Text>
+              </Pressable>
+            </>
+          ) : null}
+        </View>
+      ) : null}
       {signedIn ? (
         <View
           style={[
@@ -428,6 +589,23 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: space.md,
     fontSize: typography.body.fontSize,
+  },
+  bioInput: {
+    minHeight: 84,
+    paddingTop: space.sm,
+    textAlignVertical: 'top',
+  },
+  visibilityRow: {
+    flexDirection: 'row',
+    gap: space.sm,
+  },
+  visibilityOption: {
+    flex: 1,
+    minHeight: 44,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   primaryAction: {
     minHeight: 50,
