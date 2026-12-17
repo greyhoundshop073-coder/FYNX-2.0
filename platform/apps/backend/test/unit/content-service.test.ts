@@ -216,6 +216,7 @@ describe('ContentService', () => {
     const { service, calls } = makeHarness();
     await expectCode(service.listReports('member'), 'FORBIDDEN');
     await expectCode(service.reviewReport(REPORT_ID, 'member', { action: 'remove' }), 'FORBIDDEN');
+    await expectCode(service.reviewReport(REPORT_ID, 'moderator', { action: 'dismiss' }), 'FORBIDDEN');
     const outcome = await service.reviewReport(REPORT_ID, 'admin', { action: 'remove' });
     expect(outcome).toMatchObject({ reportId: REPORT_ID, action: 'remove', status: 'reviewed' });
     expect(calls.some((c) => c.sql.includes("UPDATE content_posts SET status = 'removed'"))).toBe(true);
