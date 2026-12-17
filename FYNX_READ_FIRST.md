@@ -185,3 +185,8 @@ Before any P2 work, read the FYNX Phase 0–Phase 2 Control Ledger, P2 Completio
 ## 12. Owner's UI-first and external-provider boundary
 
 The current execution priority is the visible application foundation. Preserve backend code and local/synthetic tests, but do not connect or activate external services merely because they exist. Do not create or modify Railway/Neon environments, secrets, Cloudflare settings or the Owner's existing email-receiving setup. Keep payment, email-sending, push and media providers dormant until their actual phase and approvals. Record deferred integrations with owner, dependency, target phase and release gate.
+
+
+## 13. Current phase status amendment — 2026-12-17
+
+The Project Owner explicitly instructed the Project Lead to close P2 and proceed. The Project Lead has recorded `docs/phase2/P2_EXIT_DECISION_2026-12-17.md` on the coordinated P2 branch. **P2 is CLOSED FOR PHASE PROGRESSION WITH RESTRICTED CARRY-FORWARD; P3 — Identity, Social and Content Creation — is ACTIVE.** This supersedes the historical P2 ACTIVE/HOLD and P3 NOT ACTIVE statements in earlier sections of this document. P3 implementation must observe every carry-forward restriction in the decision record and the P3 readiness assessment. This transition does not grant production deployment, provider activation, live financial activity or release readiness.
