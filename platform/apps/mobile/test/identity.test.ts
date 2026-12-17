@@ -6,9 +6,11 @@ import { EXPECTED_API_VERSION } from '../src/api/health';
 import {
   IdentityApiError,
   getCurrentIdentity,
+  listIdentitySessions,
   loginIdentity,
   logoutIdentity,
   registerIdentity,
+  revokeIdentitySession,
   type IdentityUser,
 } from '../src/api/identity';
 
@@ -87,6 +89,47 @@ describe('identity API client', () => {
     })).resolves.toBe(true);
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.fynx.test/api/v1/identity/logout');
     expect(fetchImpl.mock.calls[0]?.[1]?.method).toBe('POST');
+  });
+
+  it('lists authenticated sessions with validated metadata and never puts the token in the URL', async () => {
+    const sessions = [{
+      id: '00000000-0000-4000-8000-000000000010',
+      deviceLabel: 'Android phone',
+      createdAt: '2026-12-15T12:00:00.000Z',
+      lastSeenAt: '2026-12-16T12:00:00.000Z',
+      expiresAt: '2027-01-14T12:00:00.000Z',
+      current: true,
+    }];
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(envelope({ sessions })));
+    await expect(listIdentitySessions(grant.accessToken, {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+    })).resolves.toEqual(sessions);
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.fynx.test/api/v1/identity/sessions');
+    expect(fetchImpl.mock.calls[0]?.[1]?.headers).toMatchObject({
+      authorization: `Bearer ${grant.accessToken}`,
+    });
+    expect(String(fetchImpl.mock.calls[0]?.[0])).not.toContain(grant.accessToken);
+  });
+
+  it('revokes a selected other session with DELETE and validates the response', async () => {
+    const sessionId = '00000000-0000-4000-8000-000000000010';
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(envelope({ revoked: true })));
+    await expect(revokeIdentitySession(grant.accessToken, sessionId, {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+    })).resolves.toBe(true);
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`https://api.fynx.test/api/v1/identity/sessions/${sessionId}`);
+    expect(fetchImpl.mock.calls[0]?.[1]?.method).toBe('DELETE');
+  });
+
+  it('does not send malformed session identifiers to the backend', async () => {
+    const fetchImpl = vi.fn();
+    await expect(revokeIdentitySession(grant.accessToken, 'not-a-uuid', {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+    })).resolves.toBe(false);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it('uses safe, non-sensitive errors instead of echoing backend internals', async () => {

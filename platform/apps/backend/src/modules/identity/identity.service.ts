@@ -345,8 +345,11 @@ export class IdentityService {
    * ownership is re-checked here and foreign ids are indistinguishable from
    * unknown ids (single NOT_FOUND contract).
    */
-  async revokeSessionById(userId: string, sessionIdInput: unknown): Promise<{ sessionId: string; revoked: true }> {
+  async revokeSessionById(userId: string, sessionIdInput: unknown, currentSessionId: string): Promise<{ sessionId: string; revoked: true }> {
     const sessionId = requireUuid(sessionIdInput, 'Session id is invalid.');
+    if (sessionId === currentSessionId) {
+      throw new DomainError('CONFLICT', 'The current session cannot be revoked from the active-session list.');
+    }
     const revoked = await this.revokeSession(userId, sessionId);
     if (!revoked) throw new DomainError('NOT_FOUND', 'Session not found.');
     return { sessionId, revoked: true as const };

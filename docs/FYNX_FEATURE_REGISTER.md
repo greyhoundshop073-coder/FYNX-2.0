@@ -7,7 +7,7 @@ Status: **81 feature IDs**. Release placement is approved under **DEC-046 (2026-
 | ID-002 | Identity | Personal/business profiles, verification, privacy | Proposed / V |
 | SOC-001 | Social | Feed, posts, media, comments, reactions, follows | Proposed / V |
 | SOC-002 | Social | Stories, groups, saves, sharing, discovery | Open / V |
-| MKT-001 | Marketplace | Home, curated shelves, campaigns, categories | Proposed |
+| MKT-001 | Marketplace | Marketplace Home, curated shelves, campaigns, categories | Proposed |
 | MKT-002 | Marketplace | Search, filters, sort, recommendations | Proposed |
 | MKT-003 | Marketplace | Product details, variants, stock, specifications | Proposed |
 | MKT-004 | Marketplace | Shops, seller onboarding, seller verification | Proposed |
@@ -185,3 +185,7 @@ A route is not a feature-completion claim. The owning feature still requires ful
 ## P2 completion batch status update — 2026-12-16
 
 P2 code/evidence updated in the 2026-12-16 backend batch (P2-004/005/007/008/003/006), including the composition-root `AlertNotifier` startup fix: see [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](phase2/P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md). Feature scope and release dispositions in this document are unchanged; P2 remains PARTIAL/HOLD pending external provider, owner, trusted-proxy and live-recovery gates. Verification at code commit `8c875d7`: backend typecheck/build + 25 suites / 174 tests including PostgreSQL integration passed locally; GitHub Actions run 49829269125 passed the exact-code-commit backend, live round-trip and secret-scan jobs. Do not infer P2 acceptance or P3 authorization from this update.
+
+## DEC-050 Home/Discover placement note — 2026-12-16
+
+Marketplace Home and its category/curated shelves are inside the Marketplace destination reached from Discover. They are not generic shelves on the app's social Home. App Home remains For You/Following, Stories and ordinary social posts; shoppable content appears only when the creator explicitly attaches a product/collection. Seller Centre remains nested inside Marketplace. This placement note governs MKT-001 and related Home/Discover routes without changing the 81 feature IDs or Release 1 CORE/GATED/LATER counts.

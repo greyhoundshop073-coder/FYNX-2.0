@@ -103,6 +103,37 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
     await expect(service.cleanupPendingObjectDeletes(50)).resolves.toEqual({ deleted: 0, pending: 3 });
   });
 
+  it('holds the row lock across the provider delete and pending-flag clear', async () => {
+    const order: string[] = [];
+    const storage = fakeStorage({
+      deleteObject: jest.fn(async () => {
+        order.push('delete');
+      }),
+    });
+    const { service, query, database } = make((sql) => {
+      if (sql.includes('storage_cleanup_pending = true AND object_key IS NOT NULL')) {
+        order.push('select');
+        return { rows: [{ id: ASSET_ID, object_key: 'media/locked' }], rowCount: 1 };
+      }
+      if (sql.includes('SET storage_cleanup_pending = false')) {
+        order.push('update');
+        return { rows: [], rowCount: 1 };
+      }
+      if (sql.includes('count(*)')) return { rows: [{ count: '0' }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    }, storage);
+    database.withTransaction.mockImplementation(async (_m: string, fn: (tx: { query: typeof query }) => Promise<unknown>) => {
+      order.push('begin');
+      try {
+        return await fn({ query });
+      } finally {
+        order.push('end');
+      }
+    });
+    await expect(service.cleanupPendingObjectDeletes(10)).resolves.toEqual({ deleted: 1, pending: 0 });
+    expect(order.slice(0, 5)).toEqual(['begin', 'select', 'delete', 'update', 'end']);
+  });
+
   it('keeps cleanup pending when storage delete fails and clears it on success', async () => {
     let deleteAttempts = 0;
     const storage = fakeStorage({
@@ -112,9 +143,9 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
         return undefined;
       }),
     });
-    const { service } = make((sql) => {
-      if (sql.includes('storage_cleanup_pending = true AND storage_key IS NOT NULL')) {
-        return { rows: [{ id: ASSET_ID, storage_key: 'media/aa' }], rowCount: 1 };
+    const { service, query } = make((sql) => {
+      if (sql.includes('storage_cleanup_pending = true AND object_key IS NOT NULL')) {
+        return { rows: [{ id: ASSET_ID, object_key: 'media/aa' }], rowCount: 1 };
       }
       if (sql.includes('SET storage_cleanup_pending = false')) return { rows: [], rowCount: 1 };
       if (sql.includes('count(*)')) return { rows: [{ count: '1' }], rowCount: 1 };
@@ -123,6 +154,7 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
     await expect(service.cleanupPendingObjectDeletes(10)).resolves.toEqual({ deleted: 0, pending: 1 });
     await expect(service.cleanupPendingObjectDeletes(10)).resolves.toEqual({ deleted: 1, pending: 1 });
     expect(storage.deleteObject).toHaveBeenCalledWith('media/aa');
+    expect(query).not.toHaveBeenCalledWith(expect.stringContaining('storage_key'), expect.anything());
   });
 
   it('moves ready assets past retention to delete_pending with a default 365-day window', async () => {
@@ -147,7 +179,7 @@ describe('MediaLifecycleService ownership, expiry, cleanup and retention (P2-005
     await expect(service.requestMissingInspections(10)).resolves.toEqual({ inspectionsRequested: 1 });
     expect(run).toHaveBeenCalledWith({ module: 'media' }, expect.any(Function));
     expect(events).toEqual([{
-      topic: 'media.inspection.requested',
+      topic: 'media.asset.inspection_requested',
       idempotencyKey: `media-inspection:${ASSET_ID}:v1`,
       payload: { assetId: ASSET_ID },
       headers: { 'fynx-module': 'media' },

@@ -194,6 +194,9 @@ A blocker is not silently waived because it is external. Record what can safely 
 
 Report only: wave/task IDs; branch and exact source SHA; grouped file/module changes; tests and exact workflow run; failures and root causes; artifact/screenshots; unresolved blockers with owners; next wave. Never say “complete” without the acceptance evidence above.
 
-## P2 completion batch status update — 2026-12-16
 
-Backend implementation batch on `appjet` (PR #75 draft line), including the composition-root `AlertNotifier` startup fix at code commit `8c875d7`, was verified locally with `npm run typecheck && npm run build && npm test -- --runInBand` (25 suites, 174 tests including PostgreSQL integration). GitHub Actions run `49829269125` passed the exact-code-commit backend, live mobile round-trip and secret-scan jobs. See [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md) for file-by-file scope, tests and gates. State remains PARTIAL/HOLD: provider, account-owner, trusted-proxy and live recovery/drill gates are not waived. No deploy, no merge, no P3 work.
+## Owner sequencing update — 2026-12-16
+
+The immediate execution priority is the visible application foundation. P2-002 is being completed through current-baseline UI surfaces and exact-head preview/build evidence. P2-004 and P2-006 have additional current-baseline work in draft PR #81 (session management/current-session protection and W3C trace propagation). P2 remains HOLD pending exact-head CI, security/repository governance and Owner-only acceptance. P3 is not active.
+
+External-provider wiring is intentionally dormant under the Owner's revised instruction. Do not create or activate Railway/Neon connections, hosted deployments, email sending, FCM/APNs, media scanning or payment/custody. Preserve code and synthetic tests. Provider-dependent capabilities remain disabled until their actual phase and approvals. The Owner's existing Cloudflare and email-receiving setup must not be recreated or changed.

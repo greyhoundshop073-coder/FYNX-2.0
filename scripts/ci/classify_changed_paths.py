@@ -17,7 +17,7 @@ def classify(paths: list[str]) -> dict[str, bool]:
         p.startswith(".github/workflows/") or p.startswith("scripts/ci/")
         for p in normalized
     )
-    known_roots = ("platform/", "docs/", "scripts/", ".github/")
+    known_roots = ("platform/", "docs/", "scripts/", ".github/", "phase1/")
     known_root_files = {
         "README.md", "AGENTS.md", "FYNX_READ_FIRST.md", "Dockerfile", "server.mjs"
     }
@@ -25,6 +25,11 @@ def classify(paths: list[str]) -> dict[str, bool]:
         not p.startswith(known_roots) and p not in known_root_files
         for p in normalized
     )
+
+    # The full P2 marker is an explicit request for every acceptance job.
+    # It must be treated like CI implementation changes and unknown build inputs.
+    full_validation_marker = "platform/.ci-p2-full-validation-trigger" in normalized
+    full_validation = ci_control or full_validation_marker or unknown_paths
 
     mobile_app = any(p.startswith("platform/apps/mobile/") for p in normalized)
     backend_app = any(p.startswith("platform/apps/backend/") for p in normalized)
@@ -40,21 +45,23 @@ def classify(paths: list[str]) -> dict[str, bool]:
         p in {"Dockerfile", "server.mjs"} for p in normalized
     )
 
-    governance = ci_control or unknown_paths or any(
-        p.startswith(("docs/", "scripts/", ".github/"))
+    governance = full_validation or any(
+        p.startswith(("docs/", "scripts/", ".github/", "phase1/"))
         or p in {"README.md", "AGENTS.md", "FYNX_READ_FIRST.md"}
         for p in normalized
     )
-    preview = ci_control or mobile or unknown_paths or any(
+    preview = full_validation or mobile or any(
         p.startswith("docs/phase1/")
+        or p.startswith("phase1/visual-preview-evidence/")
+        or p.startswith("docs/phase0-connected-product-blueprint/")
         or p in {
             "docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md",
             "scripts/phase1_preview_smoke.cjs",
         }
         for p in normalized
     )
-    platform = ci_control or unknown_paths or mobile or backend
-    supply_chain = ci_control or unknown_paths or any(
+    platform = full_validation or mobile or backend
+    supply_chain = full_validation or any(
         p.startswith("scripts/license")
         or p in {".npmrc", "pnpm-workspace.yaml", "Dockerfile"}
         or p.endswith((
@@ -66,22 +73,42 @@ def classify(paths: list[str]) -> dict[str, bool]:
         for p in normalized
     )
 
+    native_config = any(
+        p.startswith((
+            "platform/apps/mobile/android/",
+            "platform/apps/mobile/ios/",
+        ))
+        or p in {
+            "platform/apps/mobile/app.json",
+            "platform/apps/mobile/app.config.js",
+            "platform/apps/mobile/app.config.ts",
+            "platform/apps/mobile/app.config.mjs",
+            "platform/apps/mobile/eas.json",
+            "platform/apps/mobile/metro.config.js",
+            "platform/apps/mobile/babel.config.js",
+            "platform/apps/mobile/package.json",
+            "platform/apps/mobile/package-lock.json",
+            "platform/apps/mobile/.ci-native-validation-trigger",
+        }
+        for p in normalized
+    )
+
     # Native simulator/device jobs are required for mobile/shared platform
     # changes, unknown build inputs, and CI implementation changes. A workflow
     # or classifier edit can break the checks themselves, so it must exercise
     # the full suite rather than only the fast governance/client/backend jobs.
-    native_required = ci_control or mobile or unknown_paths
+    native_required = full_validation or native_config
     return {
         "governance": governance,
         "preview": preview,
         "platform": platform,
-        "mobile": ci_control or unknown_paths or mobile,
-        "backend": ci_control or unknown_paths or backend,
+        "mobile": full_validation or mobile,
+        "backend": full_validation or backend,
         "expo": native_required,
         "android": native_required,
         "emulator": native_required,
         "ios": native_required,
-        "roundtrip": ci_control or unknown_paths or mobile or backend,
+        "roundtrip": full_validation or mobile or backend,
         "supply_chain": supply_chain,
     }
 

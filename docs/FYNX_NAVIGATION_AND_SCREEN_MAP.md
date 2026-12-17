@@ -7,8 +7,8 @@
 
 Fixed compact-width bottom navigation, in this exact order:
 
-1. **Home** — social feed, stories/status, shoppable content, AI entry and Marketplace discovery.
-2. **Discover** — people, creators, posts, short video, trends, universal search and prominent Marketplace entry.
+1. **Home** — personal social space: For You/Following, Stories and ordinary posts. A post is shoppable only when its creator explicitly attaches a product or collection; broad Marketplace discovery does not live here.
+2. **Discover** — exploration: people, creators, posts, Reels/Live, trends, universal search, nearby businesses/shops, curated collections and prominent Marketplace/categories.
 3. **Create** — central Create Studio/camera and creation workflow.
 4. **Messages** — direct conversations, groups and message requests.
 5. **Me** — signed-in user's own profile, content, orders, saved items, Wallet entry, settings and support.
@@ -90,3 +90,15 @@ Owner Admin routes cover dashboard, users, sellers, Marketplace/listings, orders
 
 
 **ME-021 implementation note — 2026-12-12:** Draft PR adds the native `/me/settings/notifications` subroute and an in-context preferences panel from GLO-001. It does not add a sixth tab. Server-owned category locks are respected; in-app preferences and quiet-hours schedule are persisted. Push remains disabled while FCM is unconfigured. Offline pre-disable, quiet-hours enforcement, device-token/OS permission lifecycle and physical/accessibility acceptance remain open.
+
+## DEC-050 — Home and Discover responsibility split (2026-12-16)
+
+- Home is social-first: For You/Following, Stories and ordinary posts. A creator may explicitly attach a product or collection to an individual post.
+- Do not add generic Marketplace category chips, generic business carousels or generic product recommendation shelves to Home.
+- Discover owns broad exploration: Marketplace and categories, trends, creators, Reels/Live, nearby businesses/shops and curated collections. Marketplace must remain prominent and easy to reach.
+- The five bottom destinations remain Home | Discover | Create | Messages | Me. Seller Centre is a child destination of Marketplace, never a bottom tab.
+- Create Studio exposes Post, Video, Story (later release) and Drafts. Marketplace listing creation belongs in Seller Centre.
+- Messages uses Chats/Groups/Communities/Orders type filters and All/Unread/Archived scope filters; AI Shopping Assistant remains visibly gated until enabled.
+- Empty and unavailable states must be honest. Do not seed fake posts, contacts, messages, shops, products, sales, orders, prices or ratings.
+
+The current implementation/evidence candidate is tracked in draft PR #81. Browser previews, native build artifacts and physical OPPO A5 acceptance are separate evidence classes; none substitutes for another.

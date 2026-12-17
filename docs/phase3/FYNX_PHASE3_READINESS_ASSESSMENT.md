@@ -230,3 +230,10 @@ The repository's current contents at P3 start override any copied chat summary. 
 ---
 
 **Readiness conclusion (updated 2026-12-13):** The Project Owner has authorized conditional entry into the existing P3 roadmap under DEC-048. P3 is **not active yet** because P2 remains ACTIVE/PARTIAL: implementation branches are not fully integrated and mandatory provider, device, security, repository-governance and recovery evidence remains open. The Project Lead must complete the P2 exit review on one exact integrated candidate, record formal P2 closeout and activate P3 without seeking another routine Owner approval. No P3 implementation is claimed by this readiness update.
+
+
+## Project Lead activation amendment — 2026-12-17
+
+**Current status: P3 ACTIVE.** The Project Owner explicitly directed the Project Lead to close P2 and proceed. The Project Lead recorded the restricted P2 exit in `docs/phase2/P2_EXIT_DECISION_2026-12-17.md` and the transition in `docs/FYNX_ROADMAP.md`. This satisfies the conditional transition mechanism recorded under DEC-048; no second routine Owner approval is required.
+
+P2 is accepted for phase progression only, with mandatory carry-forward gates. This amendment supersedes the earlier statements in this assessment that P2 remains ACTIVE/HOLD and P3 is not active. The P2 carry-forward list remains binding. In particular, media-dependent P3 capabilities cannot be represented as complete or enabled until an approved real provider and inspection/processing lifecycle are verified. Email verification/recovery, MFA/passkeys, production push, hosted recovery and other provider-dependent capabilities remain gated. All P3 privacy, authorization, moderation, account lifecycle, accessibility and safety requirements remain mandatory; this phase transition does not waive them.

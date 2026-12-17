@@ -16,6 +16,7 @@ import { useIdentitySession } from '../hooks/useIdentitySession';
 import { useTheme } from '../theme/ThemeProvider';
 import { emitNotificationsChanged } from '../state/notification-events';
 import { NotificationsScreen } from './NotificationsScreen';
+import type { IdentitySessionRecord } from '../api/identity';
 
 export interface MeScreenProps {
   readonly apiBaseUrl?: string;
@@ -32,6 +33,10 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
   const [password, setPassword] = useState('');
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [notificationsVisible, setNotificationsVisible] = useState(false);
+  const [sessionsVisible, setSessionsVisible] = useState(false);
+  const [sessions, setSessions] = useState<IdentitySessionRecord[]>([]);
+  const [sessionsBusy, setSessionsBusy] = useState(false);
+  const [sessionsMessage, setSessionsMessage] = useState<string | null>(null);
   const identity = useIdentitySession({ baseUrl: apiBaseUrl });
   const health = useHealthCheck({
     autoStart: autoCheckHealth,
@@ -63,6 +68,35 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
           ? error.message
           : 'FYNX could not complete sign-in. Please try again.',
       );
+    }
+  };
+
+  const openSessions = async (): Promise<void> => {
+    setSessionsVisible(true);
+    setSessionsBusy(true);
+    setSessionsMessage(null);
+    try {
+      setSessions(await identity.listSessions());
+    } catch (error) {
+      setSessionsMessage(error instanceof Error ? error.message : 'FYNX could not load your active sessions.');
+    } finally {
+      setSessionsBusy(false);
+    }
+  };
+
+  const revokeOtherSession = async (sessionId: string): Promise<void> => {
+    setSessionsBusy(true);
+    setSessionsMessage(null);
+    try {
+      const revoked = await identity.revokeSession(sessionId);
+      if (!revoked) {
+        setSessionsMessage('That session is no longer active or does not belong to this account.');
+      }
+      setSessions(await identity.listSessions());
+    } catch (error) {
+      setSessionsMessage(error instanceof Error ? error.message : 'FYNX could not revoke that session.');
+    } finally {
+      setSessionsBusy(false);
     }
   };
 
@@ -274,6 +308,14 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
         description="Choose which in-app categories can notify you and set quiet hours."
         {...(onOpenNotificationPreferences === undefined ? {} : { actionLabel: 'Manage preferences', onAction: onOpenNotificationPreferences })}
       />
+      {signedIn ? (
+        <Card
+          title="Active sessions"
+          description="Review other sign-ins to your account and revoke sessions you do not recognise."
+          actionLabel="Manage sessions"
+          onAction={() => { void openSessions(); }}
+        />
+      ) : null}
       <Card
         title="Settings"
         description="Account security, privacy, language (English, Hausa, Igbo, Yoruba) and appearance."
@@ -282,6 +324,64 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
       <Modal visible={notificationsVisible} animationType="slide" onRequestClose={() => setNotificationsVisible(false)}>
         <NotificationsScreen onBack={() => setNotificationsVisible(false)} onOpenAccount={() => setNotificationsVisible(false)} apiBaseUrl={apiBaseUrl} />
       </Modal>
+      <Modal visible={sessionsVisible} animationType="slide" onRequestClose={() => setSessionsVisible(false)}>
+        <Screen title="Active sessions" subtitle="Only sessions belonging to your account are shown.">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setSessionsVisible(false)}
+            style={[styles.secondaryAction, { borderColor: colors.hairline }]}
+          >
+            <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>Back to account</Text>
+          </Pressable>
+          {sessionsBusy ? (
+            <Text style={[styles.description, { color: colors.textSecondary }]}>Loading sessions…</Text>
+          ) : null}
+          {sessionsMessage ? (
+            <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>{sessionsMessage}</Text>
+          ) : null}
+          {!sessionsBusy && sessions.length === 0 && !sessionsMessage ? (
+            <Text style={[styles.description, { color: colors.textSecondary }]}>No other active sessions were found.</Text>
+          ) : null}
+          {sessions.map((session) => (
+            <View key={session.id} style={[styles.sessionCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+              <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.textPrimary }]}>
+                {session.current ? 'This device' : 'Other signed-in session'}
+              </Text>
+              <Text style={[styles.description, { color: colors.textSecondary }]}>
+                Device: {session.deviceLabel ?? 'Unlabelled device'}
+              </Text>
+              <Text style={[styles.description, { color: colors.textSecondary }]}>
+                Signed in: {new Date(session.createdAt).toLocaleString()}
+              </Text>
+              <Text style={[styles.description, { color: colors.textSecondary }]}>
+                Last active: {new Date(session.lastSeenAt).toLocaleString()}
+              </Text>
+              <Text style={[styles.description, { color: colors.textSecondary }]}>
+                Expires: {new Date(session.expiresAt).toLocaleString()}
+              </Text>
+              {session.current ? (
+                <Text style={[styles.description, { color: colors.textSecondary }]}>This is the session currently being used.</Text>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: sessionsBusy }}
+                  disabled={sessionsBusy}
+                  onPress={() => { void revokeOtherSession(session.id); }}
+                  style={({ pressed }) => [
+                    styles.secondaryAction,
+                    { borderColor: colors.hairline, opacity: pressed || sessionsBusy ? 0.6 : 1 },
+                  ]}
+                >
+                  <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>
+                    {sessionsBusy ? 'Please wait…' : 'Revoke this session'}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          ))}
+        </Screen>
+      </Modal>
+
       <View style={[styles.footer, { borderColor: colors.hairline }]}>
         <Text
           maxFontSizeMultiplier={maxFontSizeMultiplier}
@@ -301,6 +401,13 @@ const styles = StyleSheet.create({
     padding: space.lg,
     gap: space.sm,
   },
+  sessionCard: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    gap: space.sm,
+  },
+
   cardTitle: {
     fontSize: typography.headline.fontSize,
     lineHeight: typography.headline.lineHeight,

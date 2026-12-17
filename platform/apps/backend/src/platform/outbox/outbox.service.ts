@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
 import { DatabaseService, type TxContext } from '../database/database.service';
+import { currentTraceHeaders } from '../http/request-context';
 
 export interface OutboxEventInput {
   topic: string;
@@ -101,7 +102,7 @@ export class OutboxService {
       [
         event.topic,
         JSON.stringify(event.payload),
-        JSON.stringify(event.headers ?? {}),
+        JSON.stringify({ ...(event.headers ?? {}), ...currentTraceHeaders() }),
         event.idempotencyKey,
       ],
     );

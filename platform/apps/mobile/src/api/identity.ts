@@ -22,6 +22,15 @@ export interface IdentitySessionGrant {
   readonly user: IdentityUser;
 }
 
+export interface IdentitySessionRecord {
+  readonly id: string;
+  readonly deviceLabel: string | null;
+  readonly createdAt: string;
+  readonly lastSeenAt: string;
+  readonly expiresAt: string;
+  readonly current: boolean;
+}
+
 export interface IdentityApiOptions {
   readonly baseUrl?: string;
   readonly fetchImpl?: typeof fetch;
@@ -85,7 +94,7 @@ function safeErrorMessage(code: string | null, status: number): string {
 async function requestIdentity<T>(
   options: IdentityApiOptions,
   path: string,
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'DELETE',
   body?: Record<string, unknown>,
   token?: string,
   validate?: (value: unknown) => value is T,
@@ -185,6 +194,27 @@ function isLogoutResult(value: unknown): value is { revoked: boolean } {
   return data !== null && typeof data.revoked === 'boolean';
 }
 
+function isIdentitySessionsResult(value: unknown): value is { sessions: IdentitySessionRecord[] } {
+  const data = asRecord(value);
+  return data !== null && Array.isArray(data.sessions) && data.sessions.every((item) => {
+    const session = asRecord(item);
+    return (
+      session !== null &&
+      typeof session.id === 'string' &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(session.id) &&
+      (session.deviceLabel === null || typeof session.deviceLabel === 'string') &&
+      typeof session.createdAt === 'string' &&
+      Number.isFinite(Date.parse(session.createdAt)) &&
+      typeof session.lastSeenAt === 'string' &&
+      Number.isFinite(Date.parse(session.lastSeenAt)) &&
+      typeof session.expiresAt === 'string' &&
+      Number.isFinite(Date.parse(session.expiresAt)) &&
+      typeof session.current === 'boolean'
+    );
+  });
+}
+
+
 export async function registerIdentity(
   email: string,
   password: string,
@@ -231,6 +261,46 @@ export async function getCurrentIdentity(
     isCurrentIdentity,
   );
   return result.user;
+}
+
+export async function listIdentitySessions(
+  token: string,
+  options: IdentityApiOptions = {},
+): Promise<IdentitySessionRecord[]> {
+  if (!TOKEN_PATTERN.test(token)) {
+    throw new IdentityApiError('INVALID_TOKEN', 0, 'The saved sign-in is invalid. Please sign in again.');
+  }
+  const result = await requestIdentity(
+    options,
+    '/identity/sessions',
+    'GET',
+    undefined,
+    token,
+    isIdentitySessionsResult,
+  );
+  return result.sessions;
+}
+
+export async function revokeIdentitySession(
+  token: string,
+  sessionId: string,
+  options: IdentityApiOptions = {},
+): Promise<boolean> {
+  if (!TOKEN_PATTERN.test(token)) {
+    throw new IdentityApiError('INVALID_TOKEN', 0, 'The saved sign-in is invalid. Please sign in again.');
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
+    return false;
+  }
+  const result = await requestIdentity(
+    options,
+    `/identity/sessions/${sessionId}`,
+    'DELETE',
+    undefined,
+    token,
+    isLogoutResult,
+  );
+  return result.revoked;
 }
 
 export async function logoutIdentity(
