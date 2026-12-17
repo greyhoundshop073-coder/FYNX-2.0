@@ -264,14 +264,91 @@ describe('ContentService', () => {
     expect(published.insertedPosts.length).toBe(0);
   });
 
-  it('restricts report listing and allows a moderator to remove reported content', async () => {
+  it('pages feeds with a stable cursor without duplicates, leaks or skipped visible posts', async () => {
+    const at = (day: number) => new Date(`2026-12-17T0${day}:00:00Z`);
+    const rows = [
+      { ...POST_ROW, id: '77777777-7777-4777-8777-777777777701', created_at: at(7), author_id: AUTHOR },
+      { ...POST_ROW, id: '77777777-7777-4777-8777-777777777706', created_at: at(6), author_id: OTHER, group_id: HIDDEN_GROUP, visibility: 'group', group_status: 'active' },
+      { ...POST_ROW, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1', created_at: at(5), author_id: BLOCKED_AUTHOR },
+      { ...POST_ROW, id: POST_ID, created_at: at(4), author_id: OTHER },
+      { ...POST_ROW, id: '44000000-4400-4400-8400-440000000000', created_at: at(4), author_id: AUTHOR },
+      { ...POST_ROW, id: '33333333-3333-4333-8333-333333333334', created_at: at(3), author_id: AUTHOR, group_id: GROUP_ID, visibility: 'group', group_status: 'active' },
+      { ...POST_ROW, id: '22000000-2200-4200-8200-220000000000', created_at: at(2), author_id: OTHER, visibility: 'private' },
+      { ...POST_ROW, id: '11111111-1111-4111-8111-111111111110', created_at: at(1), author_id: AUTHOR },
+    ].sort((a, b) => b.created_at.getTime() - a.created_at.getTime() || b.id.localeCompare(a.id));
+    const { service, calls } = makeHarness({
+      activeGroups: [GROUP_ID],
+      blocked: [BLOCKED_AUTHOR],
+      onQuery: (sql, values) => {
+        if (!sql.includes('ORDER BY p.created_at DESC')) return undefined;
+        let available = rows;
+        if (sql.includes('(p.created_at, p.id) <')) {
+          const [createdAt, id] = values.slice(-3, -1) as [string, string];
+          const t = new Date(createdAt).getTime();
+          available = rows.filter((row) => row.created_at.getTime() < t || (row.created_at.getTime() === t && row.id < id));
+        }
+        return available.slice(0, Number(values[values.length - 1]));
+      },
+    });
+    const first = await service.feed(AUTHOR, { limit: 2 });
+    const second = await service.feed(AUTHOR, { limit: 2, cursor: first.nextCursor });
+    const third = await service.feed(AUTHOR, { limit: 2, cursor: second.nextCursor });
+    const ids = [...first.items, ...second.items, ...third.items].map((item) => item.id);
+    expect(ids).toEqual([
+      '77777777-7777-4777-8777-777777777701',
+      POST_ID,
+      '44000000-4400-4400-8400-440000000000',
+      '33333333-3333-4333-8333-333333333334',
+      '11111111-1111-4111-8111-111111111110',
+    ]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(third.nextCursor).toBeNull();
+    expect(calls.some((c) => c.sql.includes('(p.created_at, p.id) <'))).toBe(true);
+    await expectCode(service.feed(AUTHOR, { limit: 2, cursor: 'not-a-cursor' }), 'VALIDATION_FAILED');
+  });
+
+  it('restricts moderation and records accountable reviewer decisions', async () => {
     const { service, calls } = makeHarness();
     await expectCode(service.listReports('member'), 'FORBIDDEN');
-    await expectCode(service.reviewReport(REPORT_ID, 'member', { action: 'remove' }), 'FORBIDDEN');
-    await expectCode(service.reviewReport(REPORT_ID, 'moderator', { action: 'dismiss' }), 'FORBIDDEN');
-    const outcome = await service.reviewReport(REPORT_ID, 'admin', { action: 'remove' });
-    expect(outcome).toMatchObject({ reportId: REPORT_ID, action: 'remove', status: 'reviewed' });
-    expect(calls.some((c) => c.sql.includes("UPDATE content_posts SET status = 'removed'"))).toBe(true);
-    expect(calls.some((c) => c.sql.includes('UPDATE content_reports SET status'))).toBe(true);
+    await expectCode(service.reviewReport(REPORT_ID, MODERATOR, 'member', { action: 'remove', reason: 'x' }), 'FORBIDDEN');
+    await expectCode(service.reviewReport(REPORT_ID, MODERATOR, 'admin', { action: 'remove' }), 'VALIDATION_FAILED');
+    await expectCode(service.listModerationAudit('member'), 'FORBIDDEN');
+    const outcome = await service.reviewReport(REPORT_ID, MODERATOR, 'admin', { action: 'remove', reason: 'Harassing content' });
+    expect(outcome).toMatchObject({ reportId: REPORT_ID, action: 'remove', status: 'reviewed', moderatorId: MODERATOR, reason: 'Harassing content' });
+    const update = calls.find((c) => c.sql.includes('reviewed_by = $3'));
+    expect(update?.values).toEqual([REPORT_ID, 'reviewed', MODERATOR, 'Harassing content']);
+    const audit = calls.find((c) => c.sql.includes('INSERT INTO content_moderation_audit'));
+    expect(audit?.values).toContain(MODERATOR);
+    expect(audit?.values).toContain('remove');
+    expect(audit?.values).toContain('Harassing content');
+  });
+
+  it('enforces appeal access, transitions, reviewer accountability and overturn restoration', async () => {
+    const decidedReport = { id: REPORT_ID, reporter_id: REPORTER, target_kind: 'post', target_id: POST_ID, status: 'reviewed' };
+    const unauthorized = makeHarness({ report: decidedReport, targetOwnerId: AUTHOR });
+    await expectCode(unauthorized.service.submitAppeal(OTHER, REPORT_ID, { statement: 'Please reconsider' }), 'FORBIDDEN');
+    const submitted = await unauthorized.service.submitAppeal(AUTHOR, REPORT_ID, { statement: 'Please reconsider' });
+    expect(submitted).toMatchObject({ reportId: REPORT_ID, appellantId: AUTHOR, status: 'submitted' });
+    const duplicate = makeHarness({ report: decidedReport, existingAppeal: true });
+    await expectCode(duplicate.service.submitAppeal(AUTHOR, REPORT_ID, { statement: 'Again' }), 'CONFLICT');
+    const open = makeHarness();
+    await expectCode(open.service.submitAppeal(AUTHOR, REPORT_ID, { statement: 'Too early' }), 'CONFLICT');
+    const member = makeHarness({ appealRow: { id: APPEAL_ID, status: 'submitted' } });
+    await expectCode(member.service.listAppeals('member'), 'FORBIDDEN');
+    await expectCode(member.service.reviewAppeal(APPEAL_ID, MODERATOR, 'member', { action: 'upheld', reason: 'No' }), 'FORBIDDEN');
+    const start = makeHarness({ appealRow: { id: APPEAL_ID, status: 'submitted' } });
+    const started = await start.service.reviewAppeal(APPEAL_ID, MODERATOR, 'support', { action: 'under_review', reason: 'Assigned' });
+    expect(started).toMatchObject({ status: 'under_review', resolution: null, reviewerId: MODERATOR, resolvedBy: null });
+    const final = makeHarness({ appealRow: { id: APPEAL_ID, status: 'under_review' }, priorAuditDecision: 'remove' });
+    const resolved = await final.service.reviewAppeal(APPEAL_ID, MODERATOR, 'admin', { action: 'overturned', reason: 'Context shows no violation' });
+    expect(resolved).toMatchObject({ status: 'overturned', resolution: 'Context shows no violation', reviewerId: MODERATOR, resolvedBy: MODERATOR });
+    expect(final.calls.some((c) => c.sql.includes("UPDATE content_posts SET status = 'active'") && c.values[0] === POST_ID)).toBe(true);
+    const finalUpdate = final.calls.find((c) => c.sql.includes('resolved_by = $3'));
+    expect(finalUpdate?.values).toEqual([APPEAL_ID, 'overturned', MODERATOR, 'Context shows no violation']);
+    const audit = final.calls.find((c) => c.sql.includes('INSERT INTO content_moderation_audit'));
+    expect(audit?.values).toContain('appeal_overturned');
+    expect(audit?.values).toContain(MODERATOR);
+    const terminal = makeHarness({ appealRow: { id: APPEAL_ID, status: 'upheld' } });
+    await expectCode(terminal.service.reviewAppeal(APPEAL_ID, MODERATOR, 'admin', { action: 'dismissed', reason: 'No' }), 'CONFLICT');
   });
 });
