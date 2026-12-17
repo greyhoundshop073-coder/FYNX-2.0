@@ -14,6 +14,7 @@ import {
   listContentDrafts,
   publishContentDraft,
   saveContentDraft,
+  updateContentDraft,
   type ContentDraft,
   type ContentVisibility,
 } from '../api/content';
@@ -21,6 +22,47 @@ import { useTheme } from '../theme/ThemeProvider';
 
 type CreateMode = 'post' | 'story';
 const MEDIA_ID_SPLIT = /[\s,]+/;
+const MEDIA_GATE_NOTE =
+  'Camera and gallery uploads remain unavailable until the approved media provider is configured. Only already-processed media IDs can be attached.';
+
+export interface DraftComposerState {
+  readonly mode: CreateMode;
+  readonly body: string;
+  readonly visibility: ContentVisibility;
+  readonly groupId: string;
+  readonly mediaIdsText: string;
+}
+
+export function draftToComposerState(draft: ContentDraft): DraftComposerState {
+  const visibility: ContentVisibility =
+    draft.kind === 'story' && draft.visibility === 'group' ? 'public' : draft.visibility;
+  return {
+    mode: draft.kind,
+    body: draft.body,
+    visibility,
+    groupId: draft.kind === 'post' ? draft.groupId ?? '' : '',
+    mediaIdsText: draft.mediaIds.join(', '),
+  };
+}
+
+export function createPreviewSummary(input: {
+  readonly mode: CreateMode;
+  readonly body: string;
+  readonly visibility: ContentVisibility;
+  readonly groupId: string;
+  readonly mediaIds: readonly string[];
+}): { readonly kind: string; readonly body: string; readonly visibility: string; readonly media: string } {
+  return {
+    kind: input.mode === 'post' ? 'Post preview' : '24-hour story preview',
+    body: input.body.trim().length > 0 ? input.body.trim() : 'No content written yet',
+    visibility: input.visibility === 'group' && input.mode === 'post'
+      ? `Community ${input.groupId.trim() || '(community ID required)'}`
+      : `${input.visibility.charAt(0).toUpperCase()}${input.visibility.slice(1)}`,
+    media: input.mediaIds.length === 0
+      ? 'No media attached'
+      : `${input.mediaIds.length} ready media ${input.mediaIds.length === 1 ? 'asset' : 'assets'} attached`,
+  };
+}
 
 function parseMediaIds(raw: string): string[] {
   return raw
@@ -44,6 +86,30 @@ export function CreateScreen() {
   const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<readonly ContentDraft[]>([]);
   const [draftsError, setDraftsError] = useState<string | null>(null);
+  const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const resetComposer = useCallback((): void => {
+    setEditingDraftId(null);
+    setMode('post');
+    setBody('');
+    setVisibility('public');
+    setGroupId('');
+    setMediaIdsText('');
+    setPreviewOpen(false);
+  }, []);
+
+  const editDraft = (draft: ContentDraft): void => {
+    const state = draftToComposerState(draft);
+    setEditingDraftId(draft.id);
+    setMode(state.mode);
+    setBody(state.body);
+    setVisibility(state.visibility);
+    setGroupId(state.groupId);
+    setMediaIdsText(state.mediaIdsText);
+    setPreviewOpen(true);
+    setMessage('Editing saved draft. Save changes or publish when ready.');
+  };
 
   const loadDrafts = useCallback(async (): Promise<void> => {
     if (!native || !signedIn) return;
@@ -78,27 +144,36 @@ export function CreateScreen() {
       if (token === null) throw new Error('Please sign in again.');
       const mediaIds = parseMediaIds(mediaIdsText);
       const group = mode === 'post' && groupId.trim() !== '' ? groupId.trim() : null;
+      const draftInput = {
+        kind: mode,
+        body: body.trim(),
+        visibility,
+        groupId: group,
+        mediaIds,
+      };
       if (kind === 'draft') {
-        await saveContentDraft(token, {
-          kind: mode,
-          body: body.trim(),
-          visibility,
-          groupId: group,
-          mediaIds,
-        });
-        setMessage('Draft saved.');
+        if (editingDraftId !== null) {
+          await updateContentDraft(token, editingDraftId, draftInput);
+          setMessage('Draft updated.');
+        } else {
+          await saveContentDraft(token, draftInput);
+          setMessage('Draft saved.');
+        }
         await loadDrafts();
         return;
       }
-      if (mode === 'story') {
+      if (editingDraftId !== null) {
+        await updateContentDraft(token, editingDraftId, draftInput);
+        await publishContentDraft(token, editingDraftId);
+        setMessage('Draft published.');
+      } else if (mode === 'story') {
         await createContentStory(token, { body: body.trim(), visibility, mediaIds });
         setMessage('Story published.');
       } else {
         await createContentPost(token, { body: body.trim(), visibility, groupId: group, mediaIds });
         setMessage('Post published.');
       }
-      setBody('');
-      setMediaIdsText('');
+      resetComposer();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'FYNX could not save this creation.');
     } finally {
@@ -113,6 +188,7 @@ export function CreateScreen() {
       const token = await identityTokenStore.read();
       if (token === null) throw new Error('Please sign in again.');
       await publishContentDraft(token, draftId);
+      if (editingDraftId === draftId) resetComposer();
       setMessage('Draft published.');
       await loadDrafts();
     } catch (error) {
@@ -129,6 +205,7 @@ export function CreateScreen() {
       const token = await identityTokenStore.read();
       if (token === null) throw new Error('Please sign in again.');
       await discardContentDraft(token, draftId);
+      if (editingDraftId === draftId) resetComposer();
       setMessage('Draft discarded.');
       await loadDrafts();
     } catch (error) {
@@ -198,10 +275,11 @@ export function CreateScreen() {
         ))}
       </View>
       <Card
-        title={mode === 'post' ? 'New post' : 'New 24-hour story'}
-        description="Write your content. Attach processed media IDs separated by commas or spaces."
-        badge={mode === 'post' ? 'Post' : 'Story'}
+        title={editingDraftId !== null ? 'Edit saved draft' : mode === 'post' ? 'New post' : 'New 24-hour story'}
+        description="Write your content. Attach already-processed media IDs separated by commas or spaces."
+        badge={editingDraftId !== null ? 'Editing' : mode === 'post' ? 'Post' : 'Story'}
       />
+      <ScreenState kind="gated" title="Uploads require the approved media provider" description={MEDIA_GATE_NOTE} />
       <TextInput
         accessibilityLabel="Content body"
         editable={!busy}
@@ -272,11 +350,20 @@ export function CreateScreen() {
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
+          accessibilityState={{ expanded: previewOpen }}
+          disabled={busy}
+          onPress={() => setPreviewOpen((open) => !open)}
+          style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surface }]}
+        >
+          <Text style={[styles.chipText, { color: colors.textPrimary }]}>{previewOpen ? 'Hide preview' : 'Preview'}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
           disabled={busy}
           onPress={() => void submit('publish')}
           style={[styles.primary, { backgroundColor: colors.accent, opacity: busy ? 0.6 : 1 }]}
         >
-          <Text style={[styles.primaryText, { color: colors.canvas }]}>Publish</Text>
+          <Text style={[styles.primaryText, { color: colors.canvas }]}>{editingDraftId !== null ? 'Publish draft' : 'Publish'}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -284,9 +371,34 @@ export function CreateScreen() {
           onPress={() => void submit('draft')}
           style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surface }]}
         >
-          <Text style={[styles.chipText, { color: colors.textPrimary }]}>Save draft</Text>
+          <Text style={[styles.chipText, { color: colors.textPrimary }]}>{editingDraftId !== null ? 'Update draft' : 'Save draft'}</Text>
         </Pressable>
+        {editingDraftId !== null ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => { resetComposer(); setMessage('Stopped editing draft.'); }}
+            style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surface }]}
+          >
+            <Text style={[styles.chipText, { color: colors.textPrimary }]}>Cancel edit</Text>
+          </Pressable>
+        ) : null}
       </View>
+      {previewOpen ? (
+        <View style={[styles.previewCard, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          {(() => {
+            const preview = createPreviewSummary({ mode, body, visibility, groupId, mediaIds: parseMediaIds(mediaIdsText) });
+            return (
+              <>
+                <Text accessibilityRole="header" style={[styles.draftMeta, { color: colors.textSecondary }]}>{preview.kind}</Text>
+                <Text style={[styles.draftBody, { color: colors.textPrimary }]}>{preview.body}</Text>
+                <Text style={[styles.draftMeta, { color: colors.textSecondary }]}>{preview.visibility} · {preview.media}</Text>
+                <Text style={[styles.draftMeta, { color: colors.textSecondary }]}>{MEDIA_GATE_NOTE}</Text>
+              </>
+            );
+          })()}
+        </View>
+      ) : null}
       {message !== null ? (
         <Text accessibilityRole="alert" style={[styles.message, { color: colors.textSecondary }]}>
           {message}
@@ -315,6 +427,14 @@ export function CreateScreen() {
             {draft.kind === 'story' ? 'Story draft' : 'Post draft'} · {draft.visibility}
           </Text>
           <View style={styles.row}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={() => editDraft(draft)}
+              style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
+            >
+              <Text style={[styles.chipText, { color: colors.textPrimary }]}>Edit</Text>
+            </Pressable>
             <Pressable
               accessibilityRole="button"
               disabled={busy}
@@ -351,4 +471,5 @@ const styles = StyleSheet.create({
   draftCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, gap: space.sm },
   draftBody: { fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight },
   draftMeta: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
+  previewCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, gap: space.sm },
 });
