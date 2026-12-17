@@ -280,6 +280,7 @@ export class IdentityService {
         WHERE s.token_hash = $1
           AND s.revoked_at IS NULL
           AND s.expires_at > now()
+          AND u.account_status <> 'deleted'
         LIMIT 1`,
       [hashSessionToken(token)],
     );
