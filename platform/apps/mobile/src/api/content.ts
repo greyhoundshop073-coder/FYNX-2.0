@@ -6,12 +6,18 @@ import {
   unwrapSuccessEnvelope,
 } from './health';
 
+export type ContentVisibility = 'public' | 'followers' | 'private';
+export type ReactionKind = 'like' | 'love' | 'celebrate' | 'support';
+export type StoryVisibility = 'public' | 'followers' | 'close_friends' | 'private';
+export type GroupVisibility = 'public' | 'private';
+export type GroupJoinPolicy = 'open' | 'request' | 'invite';
+
 export interface ContentPost {
   readonly id: string;
   readonly authorId: string;
   readonly groupId: string | null;
   readonly body: string;
-  readonly visibility: 'public' | 'followers' | 'private';
+  readonly visibility: ContentVisibility;
   readonly status: string;
   readonly mediaIds: readonly string[];
   readonly hashtags: readonly string[];
@@ -30,14 +36,111 @@ export interface ContentFeedPage {
   readonly limit: number;
 }
 
+export interface ContentComment {
+  readonly id: string;
+  readonly postId: string;
+  readonly authorId: string;
+  readonly body: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ContentStory {
+  readonly id: string;
+  readonly authorId: string;
+  readonly body: string;
+  readonly visibility: StoryVisibility;
+  readonly mediaIds: readonly string[];
+  readonly expiresAt: string;
+  readonly active: boolean;
+  readonly viewCount: number;
+  readonly replyCount: number;
+  readonly reactionCount: number;
+  readonly viewerReaction: string | null;
+  readonly viewerViewed: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ContentGroup {
+  readonly id: string;
+  readonly ownerId: string;
+  readonly name: string;
+  readonly description: string;
+  readonly visibility: GroupVisibility;
+  readonly joinPolicy: GroupJoinPolicy;
+  readonly status: string;
+  readonly memberCount: number;
+  readonly viewerRole: string | null;
+  readonly viewerStatus: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ContentDraft {
+  readonly id: string;
+  readonly kind: 'post' | 'story';
+  readonly body: string;
+  readonly visibility: ContentVisibility;
+  readonly groupId: string | null;
+  readonly mediaIds: readonly string[];
+  readonly clientKey: string | null;
+  readonly status: string;
+  readonly publishedEntityId: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ContentPage<T> {
+  readonly items: readonly T[];
+  readonly limit: number;
+}
+
 export interface ContentFeedOptions extends IdentityApiOptions {
   readonly limit?: number;
   readonly following?: boolean;
   readonly hashtag?: string;
 }
 
+export interface ContentPostInput {
+  readonly body: string;
+  readonly visibility: ContentVisibility;
+  readonly groupId?: string | null;
+  readonly mediaIds?: readonly string[];
+}
+
+export interface ContentStoryInput {
+  readonly body: string;
+  readonly visibility: StoryVisibility;
+  readonly mediaIds?: readonly string[];
+}
+
+export interface ContentGroupInput {
+  readonly name: string;
+  readonly description: string;
+  readonly visibility: GroupVisibility;
+  readonly joinPolicy: GroupJoinPolicy;
+}
+
+export interface ContentDraftInput {
+  readonly kind: 'post' | 'story';
+  readonly body: string;
+  readonly visibility: ContentVisibility;
+  readonly groupId?: string | null;
+  readonly mediaIds?: readonly string[];
+  readonly clientKey?: string | null;
+}
+
+export interface ContentReportInput {
+  readonly targetKind: 'post' | 'comment' | 'story' | 'group';
+  readonly targetId: string;
+  readonly reason: 'spam' | 'harassment' | 'hate' | 'sexual' | 'violence' | 'misinformation' | 'other';
+  readonly details?: string;
+}
+
 const DEFAULT_TIMEOUT_MS = 8000;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{40,64}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -49,6 +152,14 @@ function isStringArray(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
+function isVisibility(value: unknown): value is ContentVisibility {
+  return value === 'public' || value === 'followers' || value === 'private';
+}
+
+function isStoryVisibility(value: unknown): value is StoryVisibility {
+  return isVisibility(value) || value === 'close_friends';
+}
+
 function isContentPost(value: unknown): value is ContentPost {
   const post = asRecord(value);
   return (
@@ -57,7 +168,7 @@ function isContentPost(value: unknown): value is ContentPost {
     typeof post.authorId === 'string' &&
     (post.groupId === null || typeof post.groupId === 'string') &&
     typeof post.body === 'string' &&
-    (post.visibility === 'public' || post.visibility === 'followers' || post.visibility === 'private') &&
+    isVisibility(post.visibility) &&
     typeof post.status === 'string' &&
     isStringArray(post.mediaIds) &&
     isStringArray(post.hashtags) &&
@@ -72,59 +183,399 @@ function isContentPost(value: unknown): value is ContentPost {
   );
 }
 
-function contentErrorMessage(code: string | null, status: number): string {
-  if (code === 'UNAUTHENTICATED' || status === 401) return 'Your saved session has expired. Please sign in again.';
-  if (status === 0) return 'FYNX could not reach the feed. Check your connection and try again.';
-  return 'FYNX could not load the feed right now.';
+function isContentComment(value: unknown): value is ContentComment {
+  const comment = asRecord(value);
+  return (
+    comment !== null &&
+    typeof comment.id === 'string' &&
+    typeof comment.postId === 'string' &&
+    typeof comment.authorId === 'string' &&
+    typeof comment.body === 'string' &&
+    typeof comment.createdAt === 'string' &&
+    typeof comment.updatedAt === 'string'
+  );
 }
 
-export async function listContentFeed(token: string, options: ContentFeedOptions = {}): Promise<ContentFeedPage> {
+function isContentStory(value: unknown): value is ContentStory {
+  const story = asRecord(value);
+  return (
+    story !== null &&
+    typeof story.id === 'string' &&
+    typeof story.authorId === 'string' &&
+    typeof story.body === 'string' &&
+    isStoryVisibility(story.visibility) &&
+    isStringArray(story.mediaIds) &&
+    typeof story.expiresAt === 'string' &&
+    typeof story.active === 'boolean' &&
+    typeof story.viewCount === 'number' &&
+    typeof story.replyCount === 'number' &&
+    typeof story.reactionCount === 'number' &&
+    (story.viewerReaction === null || typeof story.viewerReaction === 'string') &&
+    typeof story.viewerViewed === 'boolean' &&
+    typeof story.createdAt === 'string' &&
+    typeof story.updatedAt === 'string'
+  );
+}
+
+function isContentGroup(value: unknown): value is ContentGroup {
+  const group = asRecord(value);
+  return (
+    group !== null &&
+    typeof group.id === 'string' &&
+    typeof group.ownerId === 'string' &&
+    typeof group.name === 'string' &&
+    typeof group.description === 'string' &&
+    (group.visibility === 'public' || group.visibility === 'private') &&
+    (group.joinPolicy === 'open' || group.joinPolicy === 'request' || group.joinPolicy === 'invite') &&
+    typeof group.status === 'string' &&
+    typeof group.memberCount === 'number' &&
+    (group.viewerRole === null || typeof group.viewerRole === 'string') &&
+    (group.viewerStatus === null || typeof group.viewerStatus === 'string') &&
+    typeof group.createdAt === 'string' &&
+    typeof group.updatedAt === 'string'
+  );
+}
+
+function isContentDraft(value: unknown): value is ContentDraft {
+  const draft = asRecord(value);
+  return (
+    draft !== null &&
+    typeof draft.id === 'string' &&
+    (draft.kind === 'post' || draft.kind === 'story') &&
+    typeof draft.body === 'string' &&
+    isVisibility(draft.visibility) &&
+    (draft.groupId === null || typeof draft.groupId === 'string') &&
+    isStringArray(draft.mediaIds) &&
+    (draft.clientKey === null || typeof draft.clientKey === 'string') &&
+    typeof draft.status === 'string' &&
+    (draft.publishedEntityId === null || typeof draft.publishedEntityId === 'string') &&
+    typeof draft.createdAt === 'string' &&
+    typeof draft.updatedAt === 'string'
+  );
+}
+
+function contentErrorMessage(code: string | null, status: number, subject: string): string {
+  if (code === 'UNAUTHENTICATED' || status === 401) return 'Your saved session has expired. Please sign in again.';
+  if (code === 'FORBIDDEN' || status === 403) return `You do not have permission to ${subject}.`;
+  if (code === 'NOT_FOUND' || status === 404) return `FYNX could not find that item to ${subject}.`;
+  if (code === 'CONFLICT' || status === 409) return `That action conflicts with the current state. Please refresh and try again.`;
+  if (code === 'VALIDATION_FAILED' || status === 400) return 'Please check the details and try again.';
+  if (status === 0) return 'FYNX could not reach the service. Check your connection and try again.';
+  return `FYNX could not ${subject} right now.`;
+}
+
+function assertToken(token: string): void {
   if (!TOKEN_PATTERN.test(token)) {
     throw new IdentityApiError('INVALID_TOKEN', 0, 'The saved sign-in is invalid. Please sign in again.');
   }
+}
+
+async function contentRequest<T>(
+  token: string,
+  path: string,
+  options: IdentityApiOptions & { readonly method?: string; readonly body?: unknown; readonly timeoutMs?: number },
+  validate: (value: unknown) => value is T,
+  subject: string,
+  contractMessage: string,
+): Promise<T> {
+  assertToken(token);
   const baseUrl = resolveApiBaseUrl(options.baseUrl);
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const method = options.method ?? 'GET';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const params = new URLSearchParams();
-  params.set('limit', String(options.limit ?? 20));
-  if (options.following === true) params.set('following', 'true');
-  if (options.hashtag !== undefined && options.hashtag.trim() !== '') params.set('hashtag', options.hashtag.trim());
   let response: Response;
   let responseBody: unknown = null;
   try {
-    response = await fetchImpl(`${baseUrl}/content/feed?${params.toString()}`, {
-      method: 'GET',
-      headers: { accept: 'application/json', authorization: `Bearer ${token}` },
+    response = await fetchImpl(`${baseUrl}${path}`, {
+      method,
+      headers: {
+        accept: 'application/json',
+        authorization: `Bearer ${token}`,
+        ...(options.body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
       cache: 'no-store',
       signal: controller.signal,
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     });
     const responseText = await response.text();
     try {
       responseBody = responseText === '' ? null : (JSON.parse(responseText) as unknown);
     } catch {
-      throw new IdentityApiError('INVALID_RESPONSE', response.status, 'The feed service returned an unreadable response.');
+      throw new IdentityApiError('INVALID_RESPONSE', response.status, contractMessage);
     }
   } catch (error) {
     if (error instanceof IdentityApiError) throw error;
-    if (controller.signal.aborted) throw new IdentityApiError('TIMEOUT', 0, contentErrorMessage(null, 0));
-    throw new IdentityApiError('NETWORK_ERROR', 0, contentErrorMessage(null, 0));
+    if (controller.signal.aborted) throw new IdentityApiError('TIMEOUT', 0, contentErrorMessage(null, 0, subject));
+    throw new IdentityApiError('NETWORK_ERROR', 0, contentErrorMessage(null, 0, subject));
   } finally {
     clearTimeout(timer);
   }
 
   if (!response.ok) {
     const error = readErrorEnvelope(responseBody);
-    throw new IdentityApiError(error.code ?? 'HTTP_ERROR', response.status, contentErrorMessage(error.code, response.status));
+    throw new IdentityApiError(error.code ?? 'HTTP_ERROR', response.status, contentErrorMessage(error.code, response.status, subject));
   }
   const unwrapped = unwrapSuccessEnvelope(responseBody);
   if (!unwrapped.ok || unwrapped.envelope.apiVersion !== EXPECTED_API_VERSION) {
-    throw new IdentityApiError('API_CONTRACT', response.status, 'The feed service returned a response that this version of FYNX cannot read.');
+    throw new IdentityApiError('API_CONTRACT', response.status, contractMessage);
   }
-  const page = asRecord(unwrapped.envelope.data);
-  if (page === null || !Array.isArray(page.items) || !page.items.every(isContentPost) || typeof page.limit !== 'number') {
-    throw new IdentityApiError('API_CONTRACT', response.status, 'The feed service returned incomplete post information.');
+  if (!validate(unwrapped.envelope.data)) {
+    throw new IdentityApiError('API_CONTRACT', response.status, contractMessage);
   }
-  return { items: page.items, limit: page.limit };
+  return unwrapped.envelope.data;
+}
+
+function isPageOf<T>(validateItem: (value: unknown) => value is T, value: unknown): value is ContentPage<T> {
+  const page = asRecord(value);
+  return page !== null && Array.isArray(page.items) && page.items.every(validateItem) && typeof page.limit === 'number';
+}
+
+function isAck(value: unknown): value is Record<string, unknown> {
+  return asRecord(value) !== null;
+}
+
+export async function listContentFeed(token: string, options: ContentFeedOptions = {}): Promise<ContentFeedPage> {
+  const params = new URLSearchParams();
+  params.set('limit', String(options.limit ?? 20));
+  if (options.following === true) params.set('following', 'true');
+  if (options.hashtag !== undefined && options.hashtag.trim() !== '') params.set('hashtag', options.hashtag.trim());
+  return contentRequest(
+    token,
+    `/content/feed?${params.toString()}`,
+    options,
+    (value): value is ContentFeedPage => isPageOf(isContentPost, value),
+    'load the feed',
+    'The feed service returned incomplete post information.',
+  );
+}
+
+export function getContentPost(token: string, postId: string, options: IdentityApiOptions = {}): Promise<ContentPost> {
+  if (!UUID_PATTERN.test(postId)) throw new IdentityApiError('VALIDATION_FAILED', 0, 'The post reference is invalid.');
+  return contentRequest(token, `/content/posts/${postId}`, options, isContentPost, 'load this post', 'The post service returned incomplete post information.');
+}
+
+export function createContentPost(token: string, input: ContentPostInput, options: IdentityApiOptions = {}): Promise<ContentPost> {
+  const body = {
+    body: input.body,
+    visibility: input.visibility,
+    groupId: input.groupId ?? null,
+    mediaIds: input.mediaIds ?? [],
+  };
+  return contentRequest(token, '/content/posts', { ...options, method: 'POST', body }, isContentPost, 'publish this post', 'The post service returned incomplete post information.');
+}
+
+export function deleteContentPost(token: string, postId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/posts/${postId}`, { ...options, method: 'DELETE' }, isAck, 'delete this post', 'The post service returned an unreadable response.');
+}
+
+export function listPostComments(token: string, postId: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentComment>> {
+  const limit = options.limit ?? 30;
+  return contentRequest(
+    token,
+    `/content/posts/${postId}/comments?limit=${limit}`,
+    options,
+    (value): value is ContentPage<ContentComment> => isPageOf(isContentComment, value),
+    'load comments',
+    'The comment service returned incomplete comment information.',
+  );
+}
+
+export function addPostComment(token: string, postId: string, body: string, options: IdentityApiOptions = {}): Promise<ContentComment> {
+  return contentRequest(token, `/content/posts/${postId}/comments`, { ...options, method: 'POST', body: { body } }, isContentComment, 'add a comment', 'The comment service returned incomplete comment information.');
+}
+
+export function deleteContentComment(token: string, commentId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/comments/${commentId}`, { ...options, method: 'DELETE' }, isAck, 'remove this comment', 'The comment service returned an unreadable response.');
+}
+
+export function setPostReaction(token: string, postId: string, kind: ReactionKind, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/posts/${postId}/reaction`, { ...options, method: 'PUT', body: { kind } }, isAck, 'react to this post', 'The reaction service returned an unreadable response.');
+}
+
+export function removePostReaction(token: string, postId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/posts/${postId}/reaction`, { ...options, method: 'DELETE' }, isAck, 'remove your reaction', 'The reaction service returned an unreadable response.');
+}
+
+export function saveContentPost(token: string, postId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/posts/${postId}/save`, { ...options, method: 'PUT' }, isAck, 'save this post', 'The save service returned an unreadable response.');
+}
+
+export function unsaveContentPost(token: string, postId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/posts/${postId}/save`, { ...options, method: 'DELETE' }, isAck, 'remove this saved post', 'The save service returned an unreadable response.');
+}
+
+export function shareContentPost(token: string, postId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/posts/${postId}/share`, { ...options, method: 'POST' }, isAck, 'share this post', 'The share service returned an unreadable response.');
+}
+
+export function listSavedPosts(token: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentPost>> {
+  return contentRequest(
+    token,
+    `/content/saved?limit=${options.limit ?? 20}`,
+    options,
+    (value): value is ContentPage<ContentPost> => isPageOf(isContentPost, value),
+    'load saved posts',
+    'The saved posts service returned incomplete post information.',
+  );
+}
+
+export function listContentStories(token: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentStory>> {
+  return contentRequest(
+    token,
+    `/content/stories?limit=${options.limit ?? 30}`,
+    options,
+    (value): value is ContentPage<ContentStory> => isPageOf(isContentStory, value),
+    'load stories',
+    'The story service returned incomplete story information.',
+  );
+}
+
+export function createContentStory(token: string, input: ContentStoryInput, options: IdentityApiOptions = {}): Promise<ContentStory> {
+  return contentRequest(
+    token,
+    '/content/stories',
+    { ...options, method: 'POST', body: { body: input.body, visibility: input.visibility, mediaIds: input.mediaIds ?? [] } },
+    isContentStory,
+    'publish this story',
+    'The story service returned incomplete story information.',
+  );
+}
+
+export function viewContentStory(token: string, storyId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/stories/${storyId}/view`, { ...options, method: 'POST' }, isAck, 'open this story', 'The story service returned an unreadable response.');
+}
+
+export function replyToStory(token: string, storyId: string, body: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/stories/${storyId}/replies`, { ...options, method: 'POST', body: { body } }, isAck, 'reply to this story', 'The story service returned an unreadable response.');
+}
+
+export function reactToStory(token: string, storyId: string, kind: ReactionKind, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/stories/${storyId}/reaction`, { ...options, method: 'PUT', body: { kind } }, isAck, 'react to this story', 'The story service returned an unreadable response.');
+}
+
+export function deleteContentStory(token: string, storyId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/stories/${storyId}`, { ...options, method: 'DELETE' }, isAck, 'delete this story', 'The story service returned an unreadable response.');
+}
+
+export function discoverContentGroups(token: string, options: IdentityApiOptions & { readonly search?: string; readonly limit?: number } = {}): Promise<ContentPage<ContentGroup>> {
+  const params = new URLSearchParams();
+  params.set('limit', String(options.limit ?? 20));
+  if (options.search !== undefined && options.search.trim() !== '') params.set('search', options.search.trim());
+  return contentRequest(
+    token,
+    `/content/groups/discover?${params.toString()}`,
+    options,
+    (value): value is ContentPage<ContentGroup> => isPageOf(isContentGroup, value),
+    'load communities',
+    'The community service returned incomplete community information.',
+  );
+}
+
+export function listMyContentGroups(token: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentGroup>> {
+  return contentRequest(
+    token,
+    `/content/groups/mine?limit=${options.limit ?? 20}`,
+    options,
+    (value): value is ContentPage<ContentGroup> => isPageOf(isContentGroup, value),
+    'load your communities',
+    'The community service returned incomplete community information.',
+  );
+}
+
+export function createContentGroup(token: string, input: ContentGroupInput, options: IdentityApiOptions = {}): Promise<ContentGroup> {
+  return contentRequest(
+    token,
+    '/content/groups',
+    {
+      ...options,
+      method: 'POST',
+      body: { name: input.name, description: input.description, visibility: input.visibility, joinPolicy: input.joinPolicy },
+    },
+    isContentGroup,
+    'create this community',
+    'The community service returned incomplete community information.',
+  );
+}
+
+export function joinContentGroup(token: string, groupId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/groups/${groupId}/join`, { ...options, method: 'POST' }, isAck, 'join this community', 'The community service returned an unreadable response.');
+}
+
+export function leaveContentGroup(token: string, groupId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/groups/${groupId}/leave`, { ...options, method: 'POST' }, isAck, 'leave this community', 'The community service returned an unreadable response.');
+}
+
+export function listContentDrafts(token: string, options: IdentityApiOptions & { readonly limit?: number } = {}): Promise<ContentPage<ContentDraft>> {
+  return contentRequest(
+    token,
+    `/content/drafts?limit=${options.limit ?? 20}`,
+    options,
+    (value): value is ContentPage<ContentDraft> => isPageOf(isContentDraft, value),
+    'load drafts',
+    'The draft service returned incomplete draft information.',
+  );
+}
+
+export function saveContentDraft(token: string, input: ContentDraftInput, options: IdentityApiOptions = {}): Promise<ContentDraft> {
+  return contentRequest(
+    token,
+    '/content/drafts',
+    {
+      ...options,
+      method: 'POST',
+      body: {
+        kind: input.kind,
+        body: input.body,
+        visibility: input.visibility,
+        groupId: input.groupId ?? null,
+        mediaIds: input.mediaIds ?? [],
+        clientKey: input.clientKey ?? null,
+      },
+    },
+    isContentDraft,
+    'save this draft',
+    'The draft service returned incomplete draft information.',
+  );
+}
+
+export function updateContentDraft(token: string, draftId: string, input: ContentDraftInput, options: IdentityApiOptions = {}): Promise<ContentDraft> {
+  return contentRequest(
+    token,
+    `/content/drafts/${draftId}`,
+    {
+      ...options,
+      method: 'PATCH',
+      body: {
+        kind: input.kind,
+        body: input.body,
+        visibility: input.visibility,
+        groupId: input.groupId ?? null,
+        mediaIds: input.mediaIds ?? [],
+        clientKey: input.clientKey ?? null,
+      },
+    },
+    isContentDraft,
+    'update this draft',
+    'The draft service returned incomplete draft information.',
+  );
+}
+
+export function discardContentDraft(token: string, draftId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/drafts/${draftId}`, { ...options, method: 'DELETE' }, isAck, 'discard this draft', 'The draft service returned an unreadable response.');
+}
+
+export function publishContentDraft(token: string, draftId: string, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  return contentRequest(token, `/content/drafts/${draftId}/publish`, { ...options, method: 'POST' }, isAck, 'publish this draft', 'The draft service returned an unreadable response.');
+}
+
+export function reportContent(token: string, input: ContentReportInput, options: IdentityApiOptions = {}): Promise<Record<string, unknown>> {
+  const body = {
+    targetKind: input.targetKind,
+    targetId: input.targetId,
+    reason: input.reason,
+    ...(input.details ? { details: input.details } : {}),
+  };
+  return contentRequest(token, '/content/reports', { ...options, method: 'POST', body }, isAck, 'submit this report', 'The reporting service returned an unreadable response.');
 }
