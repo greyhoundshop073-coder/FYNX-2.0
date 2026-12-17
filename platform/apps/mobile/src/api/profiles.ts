@@ -138,7 +138,7 @@ async function requestProfile<T>(
   path: string,
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   token: string,
-  body?: Record<string, unknown>,
+  body?: ProfileUpdate | Record<string, unknown>,
   validate?: (value: unknown) => value is T,
 ): Promise<T> {
   if (!TOKEN_PATTERN.test(token)) {
