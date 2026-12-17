@@ -96,7 +96,7 @@ describe('compact interactive controls', () => {
     expect(html).toContain('Compose message is not available yet');
     expect(html).toContain('Search messages and people');
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
-    expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(44);
+    expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(48);
     expect(assistantEntryStyles.container.minHeight).toBe(60);
   });
   it('uses distinct recognizable line-art geometry for the five tab icons', () => {
