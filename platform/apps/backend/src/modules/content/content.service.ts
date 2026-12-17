@@ -479,7 +479,8 @@ export class ContentService {
           }
         }
         if (filledPage) break;
-        const last = batch[batch.length - 1];
+        const last = batch.at(-1);
+        if (!last) break;
         scanCursor = { createdAt: iso(last.created_at), id: last.id };
         if (batch.length < batchSize) break;
       }
