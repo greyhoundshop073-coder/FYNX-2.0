@@ -29,5 +29,10 @@ Branch: `project-lead/p3-coordinated-delivery-2026-12-17`
 ## Remaining / unverified
 - Camera/Gallery permission flow, capture/selection, preview crop/rotate editing, upload progress/recovery and native device E2E remain unavailable because no camera/image-picker/media upload dependency is installed and the media provider is not active. The composer accepts only media IDs already marked ready by the backend media pipeline and is presented honestly without fake capture actions.
 - Full community member/invite/role moderation screens and saved-posts/hashtag search screens are not yet surfaced in the native UI; their backend endpoints and mobile API client functions exist.
-- Database-backed integration tests were not run in this environment (`ECONNREFUSED 127.0.0.1:5432`); functional validation used unit tests and TypeScript checks.
+- Database-backed integration tests were unavailable in the AppJet local environment (`ECONNREFUSED 127.0.0.1:5432`). **They were subsequently executed successfully in GitHub Actions run [#1009](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50135509214) on exact branch SHA `d5a625a6654984b8306ebe7bbd6b127f8a25c358` against the PostgreSQL 17 service:** backend `npm test` ran both Jest projects, with 29 suites and 211 tests passed, including `identity-session-lifecycle.test.ts` and `identity-registration-rate-limit.test.ts`. This proves those database integration suites ran in CI; it does not replace local execution or the additional P3 acceptance gaps listed below.
 - No deployment was performed; this branch is source delivery only.
+
+
+## Project Lead evidence correction — 2026-12-17
+
+The original local-environment limitation above is retained, but CI evidence confirms PostgreSQL-backed integration tests did execute successfully on the exact coordinated branch head validated by run #1009. The backend job started PostgreSQL 17 and ran both Jest projects. The two identity integration suites passed. Remaining P3 work is not considered complete: account-deletion integration coverage, broader identity recovery/provider-gate acceptance, remaining native profile/social/community/Create surfaces, and the full P3-007 multi-account/privacy/moderation/accessibility/device matrix still require explicit evidence. A successful foundation workflow is not P3 phase acceptance.
