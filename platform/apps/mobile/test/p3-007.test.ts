@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_API_VERSION } from '../src/api/health';
-import { IdentityApiError, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
+import { updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
+import { IdentityApiError } from '../src/api/identity';
 import { createPreviewSummary, draftToComposerState } from '../src/screens/CreateScreen';
 
 const TOKEN = 'a'.repeat(43);

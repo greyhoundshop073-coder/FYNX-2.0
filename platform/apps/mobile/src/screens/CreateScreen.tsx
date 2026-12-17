@@ -17,6 +17,7 @@ import {
   updateContentDraft,
   type ContentDraft,
   type ContentVisibility,
+  type StoryVisibility,
 } from '../api/content';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -144,10 +145,11 @@ export function CreateScreen() {
       if (token === null) throw new Error('Please sign in again.');
       const mediaIds = parseMediaIds(mediaIdsText);
       const group = mode === 'post' && groupId.trim() !== '' ? groupId.trim() : null;
+      const storyVisibility: StoryVisibility = visibility === 'group' ? 'public' : visibility;
       const draftInput = {
         kind: mode,
         body: body.trim(),
-        visibility,
+        visibility: mode === 'story' ? storyVisibility : visibility,
         groupId: group,
         mediaIds,
       };
@@ -167,7 +169,7 @@ export function CreateScreen() {
         await publishContentDraft(token, editingDraftId);
         setMessage('Draft published.');
       } else if (mode === 'story') {
-        await createContentStory(token, { body: body.trim(), visibility, mediaIds });
+        await createContentStory(token, { body: body.trim(), visibility: storyVisibility, mediaIds });
         setMessage('Story published.');
       } else {
         await createContentPost(token, { body: body.trim(), visibility, groupId: group, mediaIds });
