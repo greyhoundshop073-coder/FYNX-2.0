@@ -158,7 +158,7 @@ describe('screen content', () => {
   it('states why an unconnected surface is empty', () => {
     expect(renderTab('messages')).toContain('No conversations yet');
     expect(renderTab('create')).toContain('Choose a creation mode');
-    expect(renderTab('discover')).toContain('Topics are not available yet');
+    expect(renderTab('discover')).toContain('No public trending topics yet');
   });
 
   it('renders Create Studio mode choices with honest gated and empty states', () => {
