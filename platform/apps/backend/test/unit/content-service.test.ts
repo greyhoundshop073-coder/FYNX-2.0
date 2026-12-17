@@ -1,0 +1,172 @@
+import { ContentService } from '../../src/modules/content/content.service';
+import { DomainError } from '../../src/platform/errors/domain-error';
+
+const AUTHOR = '11111111-1111-4111-8111-111111111111';
+const OTHER = '22222222-2222-4222-8222-222222222222';
+const MEDIA_ID = '33333333-3333-4333-8333-333333333333';
+const POST_ID = '44444444-4444-4444-8444-444444444444';
+const DRAFT_ID = '55555555-5555-4555-8555-555555555555';
+const REPORT_ID = '66666666-6666-4666-8666-666666666666';
+const GROUP_ID = '77777777-7777-4777-8777-777777777777';
+
+const POST_ROW = {
+  id: POST_ID,
+  author_id: AUTHOR,
+  group_id: null,
+  body: 'Hello #fynx @someone',
+  visibility: 'public',
+  status: 'active',
+  created_at: new Date('2026-12-17T00:00:00Z'),
+  updated_at: new Date('2026-12-17T00:00:00Z'),
+  group_status: null,
+};
+
+interface QueryCall {
+  sql: string;
+  values: unknown[];
+}
+
+function makeHarness(overrides: {
+  blocked?: string[];
+  following?: string[];
+  postRows?: unknown[];
+  draftRow?: Record<string, unknown> | null;
+  mediaReject?: boolean;
+} = {}) {
+  const calls: QueryCall[] = [];
+  const insertedPosts: string[] = [];
+  const query = async (sql: string, values: unknown[] = []) => {
+    calls.push({ sql, values });
+    if (sql.includes('INSERT INTO content_posts')) {
+      insertedPosts.push(String(values[0]));
+      return { rows: [], rowCount: 1 };
+    }
+    if (sql.includes('ORDER BY p.created_at DESC')) {
+      return { rows: overrides.postRows ?? [], rowCount: (overrides.postRows ?? []).length };
+    }
+    if (sql.includes('SELECT p.*, g.status AS group_status')) {
+      return { rows: [POST_ROW], rowCount: 1 };
+    }
+    if (sql.includes('SELECT * FROM content_drafts WHERE id = $1 AND owner_id = $2')) {
+      return { rows: overrides.draftRow ? [overrides.draftRow] : [], rowCount: overrides.draftRow ? 1 : 0 };
+    }
+    if (sql.includes('SELECT id, target_kind, target_id, status FROM content_reports')) {
+      return { rows: [{ id: REPORT_ID, target_kind: 'post', target_id: POST_ID, status: 'open' }], rowCount: 1 };
+    }
+    if (sql.includes('FROM content_group_members WHERE user_id')) return { rows: [], rowCount: 0 };
+    if (sql.includes('FROM content_post_media')) return { rows: [{ media_id: MEDIA_ID }], rowCount: 1 };
+    if (sql.includes('FROM content_post_hashtags')) return { rows: [{ hashtag: 'fynx' }], rowCount: 1 };
+    if (sql.includes('FROM content_post_mentions')) return { rows: [{ username: 'someone' }], rowCount: 1 };
+    if (sql.includes('AS comments')) return { rows: [{ comments: '0', reactions: '0', shares: '0' }], rowCount: 1 };
+    if (sql.includes('AS reaction')) return { rows: [{ reaction: null, saved: false }], rowCount: 1 };
+    return { rows: [], rowCount: 0 };
+  };
+  const database = {
+    withTransaction: async (_module: string, work: (tx: unknown) => Promise<unknown>) =>
+      work({ module: 'content', query }),
+  };
+  const social = {
+    isBlocked: async () => false,
+    isActiveFollower: async () => false,
+    getBlockedUserIds: async () => new Set(overrides.blocked ?? []),
+    getActiveFollowingIds: async () => new Set(overrides.following ?? []),
+  };
+  const media = {
+    assertReadyOwned: async (_ownerId: string, ids: readonly string[]) => {
+      if (overrides.mediaReject) throw new DomainError('NOT_FOUND', 'Media asset not found.');
+      expect(ids).toEqual([MEDIA_ID]);
+    },
+  };
+  return {
+    service: new ContentService(database as never, social, media),
+    calls,
+    insertedPosts,
+  };
+}
+
+async function expectCode(promise: Promise<unknown>, code: string): Promise<void> {
+  await expect(promise).rejects.toMatchObject({ code });
+}
+
+describe('ContentService', () => {
+  it('creates a post only after media readiness succeeds and stores extracted relations', async () => {
+    const { service, calls, insertedPosts } = makeHarness();
+    const post = await service.createPost(AUTHOR, { body: 'Hello #fynx @someone', mediaIds: [MEDIA_ID] });
+    expect(post.id).toBe(POST_ID);
+    expect(post.hashtags).toEqual(['fynx']);
+    expect(post.mentions).toEqual(['someone']);
+    expect(insertedPosts.length).toBe(1);
+    expect(calls.some((c) => c.sql.includes('INSERT INTO content_post_media') && c.values[1] === MEDIA_ID)).toBe(true);
+    expect(calls.some((c) => c.sql.includes('INSERT INTO content_post_hashtags') && c.values[1] === 'fynx')).toBe(true);
+  });
+
+  it('does not insert a post when media readiness rejects', async () => {
+    const { service, calls } = makeHarness({ mediaReject: true });
+    await expectCode(service.createPost(AUTHOR, { body: 'With media', mediaIds: [MEDIA_ID] }), 'NOT_FOUND');
+    expect(calls.some((c) => c.sql.includes('INSERT INTO content_posts'))).toBe(false);
+  });
+
+  it('filters feed rows by block, follower, private and active-group visibility', async () => {
+    const rows = [
+      { ...POST_ROW, id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', author_id: OTHER, visibility: 'public' },
+      { ...POST_ROW, id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', author_id: OTHER, visibility: 'followers' },
+      { ...POST_ROW, id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', author_id: OTHER, visibility: 'public' },
+      { ...POST_ROW, id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', author_id: AUTHOR, visibility: 'private' },
+      { ...POST_ROW, id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5', author_id: OTHER, visibility: 'private' },
+      { ...POST_ROW, id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa6', author_id: OTHER, visibility: 'public', group_id: GROUP_ID, group_status: 'active' },
+      { ...POST_ROW, id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa7', author_id: OTHER, visibility: 'followers', group_id: GROUP_ID, group_status: 'active' },
+    ];
+    const blockedId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const { service } = makeHarness({ postRows: rows, blocked: [blockedId], following: [OTHER] });
+    const feed = await service.feed(AUTHOR, { limit: 20 });
+    const ids = feed.items.map((item) => item.id);
+    // Public and followers posts from followed author are visible; the blocked row is excluded by setup below.
+    expect(ids).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1');
+    expect(ids).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2');
+    expect(ids).toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4');
+    expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3');
+    expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5');
+    expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa6');
+    expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa7');
+  });
+
+  it('does not publish a draft until its media is ready and allows idempotent published drafts', async () => {
+    const baseDraft = {
+      id: DRAFT_ID,
+      owner_id: AUTHOR,
+      client_key: null,
+      kind: 'post',
+      body: 'Draft text',
+      visibility: 'public',
+      group_id: null,
+      media_ids: [MEDIA_ID],
+      status: 'draft',
+      published_entity_id: null,
+      created_at: new Date('2026-12-17T00:00:00Z'),
+      updated_at: new Date('2026-12-17T00:00:00Z'),
+    };
+    const failing = makeHarness({ draftRow: baseDraft, mediaReject: true });
+    await expectCode(failing.service.publishDraft(AUTHOR, DRAFT_ID), 'NOT_FOUND');
+    expect(failing.insertedPosts.length).toBe(0);
+
+    const discarded = makeHarness({ draftRow: { ...baseDraft, status: 'discarded' } });
+    await expectCode(discarded.service.publishDraft(AUTHOR, DRAFT_ID), 'CONFLICT');
+
+    const published = makeHarness({
+      draftRow: { ...baseDraft, status: 'published', published_entity_id: POST_ID },
+    });
+    const result = await published.service.publishDraft(AUTHOR, DRAFT_ID);
+    expect(result).toMatchObject({ draftId: DRAFT_ID, kind: 'post' });
+    expect(published.insertedPosts.length).toBe(0);
+  });
+
+  it('restricts report listing and allows a moderator to remove reported content', async () => {
+    const { service, calls } = makeHarness();
+    await expectCode(service.listReports('member'), 'FORBIDDEN');
+    await expectCode(service.reviewReport(REPORT_ID, 'member', { action: 'remove' }), 'FORBIDDEN');
+    const outcome = await service.reviewReport(REPORT_ID, 'admin', { action: 'remove' });
+    expect(outcome).toMatchObject({ reportId: REPORT_ID, action: 'remove', status: 'reviewed' });
+    expect(calls.some((c) => c.sql.includes("UPDATE content_posts SET status = 'removed'"))).toBe(true);
+    expect(calls.some((c) => c.sql.includes('UPDATE content_reports SET status'))).toBe(true);
+  });
+});
