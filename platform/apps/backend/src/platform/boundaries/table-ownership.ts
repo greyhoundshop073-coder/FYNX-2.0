@@ -5,6 +5,7 @@ export const TABLE_OWNERSHIP: Readonly<Record<string, readonly string[]>> = Obje
   identity: ['identity_users','identity_sessions','identity_audit_events','identity_login_attempts','identity_action_tokens','identity_action_attempts','identity_mfa_factors','identity_step_up_challenges','identity_deletion_requests'],
   media: ['media_assets'],
   notifications: ['notification_preferences','notification_quiet_hours','notification_push_consent_events','notification_device_tokens','notifications','notification_event_receipts'],
+  profiles: ['profiles','profile_follows','profile_blocks'],
 });
 const ALL_OWNED_TABLES: ReadonlySet<string> = new Set(Object.values(TABLE_OWNERSHIP).flat());
 export function tablesReferencedIn(sql: string): string[] {
