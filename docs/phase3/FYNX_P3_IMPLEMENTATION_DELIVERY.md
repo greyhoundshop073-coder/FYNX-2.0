@@ -17,14 +17,17 @@ Branch: `project-lead/p3-coordinated-delivery-2026-12-17`
 - Draft publishing is transactional and idempotent; discarded drafts cannot be published.
 - Mobile content feed API client and signed-in feed hook; Home renders live posts for signed-in native users and keeps the existing empty/unsupported state for web preview and signed-out native users.
 - Following feed filter supported on the server and requested by the mobile client.
+- Native social surfaces: tappable Home post detail with reactions, comments, save, share and report (`PostDetailPanel`); live Stories tray and viewer with view tracking, reactions, replies and navigation (`StoriesStrip`); Discover communities panel with discovery, join/leave, request-to-join and community creation (`CommunitiesPanel`).
+- Native Create Studio composer and drafts workflow in `CreateScreen`: Post/Story mode, visibility/community selection, ready media ID attachment, publish, save draft, publish draft and discard draft for signed-in native users. Web preview and signed-out users keep the honest gated presentation.
 
 ### Wave D — Verification
 - Backend typecheck and unit tests: **26 suites, 175 tests passed**.
-- Mobile typecheck and tests: **12 files, 132 tests passed, 1 live test skipped**.
+- Mobile typecheck and tests after adding the native social surfaces and composer: **12 files, 132 tests passed, 1 live test skipped**. Native-only UI behavior was checked by TypeScript/source verification, not a device run.
 - Dependency security scan: **905 npm packages checked, 0 high/critical findings; 1 local/unknown-source package outside advisory coverage**.
 - Focused content service tests cover media-readiness gating, privacy/following/group feed filtering, idempotent draft publishing and moderator-only report actions.
 
 ## Remaining / unverified
-- The full native Camera/Gallery → Preview/Edit → Post/Status Create Studio UI (crop/rotate, upload progress/recovery), full post-detail/comment/reaction/save/share/story/group native screens and end-to-end native device tests are not included in this increment; backend endpoints and the Home feed surface are ready for them.
+- Camera/Gallery permission flow, capture/selection, preview crop/rotate editing, upload progress/recovery and native device E2E remain unavailable because no camera/image-picker/media upload dependency is installed and the media provider is not active. The composer accepts only media IDs already marked ready by the backend media pipeline and is presented honestly without fake capture actions.
+- Full community member/invite/role moderation screens and saved-posts/hashtag search screens are not yet surfaced in the native UI; their backend endpoints and mobile API client functions exist.
 - Database-backed integration tests were not run in this environment (`ECONNREFUSED 127.0.0.1:5432`); functional validation used unit tests and TypeScript checks.
 - No deployment was performed; this branch is source delivery only.
