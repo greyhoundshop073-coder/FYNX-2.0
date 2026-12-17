@@ -243,3 +243,13 @@ The older report's statement that the original references were unavailable was i
 ## Owner clarification — storage resources (2026-12-17)
 
 The Owner subsequently clarified that the three storage items reviewed in the earlier setup conversation were created for the older FYNX app, not FYNX 2.0. They must not be counted as FYNX 2.0 buckets, provider readiness, or an accepted storage configuration. The earlier inventory's references to existing R2/Neon Object Storage variable-name families and storage settings are observations about existing/legacy resources only; they do not establish a new-app storage target. FYNX 2.0 storage-provider ownership, bucket mapping, access policy, credentials and end-to-end object-byte/scanning workflow remain unverified and gated. Do not connect, repurpose or activate those old-app resources for FYNX 2.0 without explicit Owner approval.
+
+## 2026-12-17 grouped closeout reconciliation
+
+PR #81 is the single current closeout candidate. Its pre-closeout source head `7ae0238e0f212ba14e273abe96578b7624ec267c` passed exact-head merge-test workflow [50042610743](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50042610743), attempt 2, with 14/14 jobs successful. The new grouped commit must pass a fresh full workflow before it can be considered validated.
+
+PR #78's two governance documents are carried into the current candidate; its two-commit branch is not merged. PR #75 remains divergent and is not merged wholesale. The unique `.github/PULL_REQUEST_TEMPLATE.md` is carried forward separately.
+
+Original Home/Discover binaries `22937.webp` and `22938.webp` were not available as standalone files in the active runtime or Library. The available reference-compilation PDF embeds page images at 756×1344, which do not match the previously verified original 864×1536 files or their recorded SHA-256 values. No substitutes are represented as originals. Repository custody of the exact original binaries and checksum manifest remains OPEN until those files are recovered.
+
+The three storage items reviewed in the earlier setup conversation belong to the old FYNX app and are not FYNX 2.0 storage resources. They are not counted as provider readiness and must not be repurposed without explicit Owner approval.

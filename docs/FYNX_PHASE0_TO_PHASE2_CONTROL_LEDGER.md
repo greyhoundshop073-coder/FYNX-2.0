@@ -6,7 +6,7 @@
 **Canonical integration line:** `appjet`  
 **Baseline integrated commit:** `1aa89b0339d308a01a627c2b513e938bf16c1159`  
 **Default/release branch:** `main` (not a working integration branch)  
-**Last reconciled:** 2026-12-16
+**Last reconciled:** 2026-12-17
 
 ## 1. Why this ledger exists
 
@@ -215,3 +215,9 @@ Candidate source commit `59f49cf44a89567ce294d1a099e4b5ea052748e5` contains the 
 **P2 exit decision: HOLD.** No work package is marked fully accepted solely because its route, code or test exists. All mandatory code-level gates, exact-head CI, security review, repository governance, owner-only device acceptance and documented carry-forward dispositions must be reconciled. Provider-dependent features may remain dormant only where the affected capability is explicitly gated and the Project Owner accepts the phase-exit disposition.
 
 **P3 decision: NOT READY / NOT ACTIVE.** Do not start production P3 implementation until the Project Lead records P2 GO on one exact integrated SHA and all Owner-only/legal/provider gates are dispositioned. The P3 handoff must identify that accepted SHA, screenshots, completed/deferred task register, defects, dependencies and owners.
+
+## 2026-12-17 grouped closeout candidate — PR #81
+
+PR #81 (`project-lead/p2-visible-shell-completion-2026-12-16`) is the single active P2 closeout candidate against `appjet`. Before this grouped closeout commit its source head was `7ae0238e0f212ba14e273abe96578b7624ec267c`; its exact-head merge-test workflow [#50042610743](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50042610743), attempt 2, completed with **14/14 jobs successful**, including Android APK build/emulator launch, iOS simulator build/launch, backend/mobile validation, live client-to-backend health round trip, 59-screen and Home/Discover previews, secret-history scan, dependency/SBOM audit and visual evidence publication. The grouped closeout commit must receive its own full exact-head workflow; the prior run is not inherited as evidence for a new SHA.
+
+PR #81 remains open/draft/unmerged. This candidate does not authorize production deployment, provider activation, customer data, live financial operations, a merge to `main`, or P3 activation. PR #78's two governance documents and PR #75's pull-request template are reconciled in this grouped delivery; PR #75's divergent implementation history is not merged. P2 remains HOLD pending exact-head validation, repository-admin/legal/security and owner acceptance gates.
