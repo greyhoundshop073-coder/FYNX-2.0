@@ -610,6 +610,7 @@ jobs:
               source = """pluginManagement {
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -631,6 +632,7 @@ jobs:
                   block = block[:-1] + """
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -638,8 +640,18 @@ jobs:
               else:
                   repo_end = block_end(block, repo_start)
                   repositories = block[repo_start:repo_end + 1]
+                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }'
+                  if mirror not in repositories:
+                      central_index = repositories.find("mavenCentral()")
+                      if central_index < 0:
+                          central_index = repositories.find("google()")
+                      if central_index < 0:
+                          central_index = repositories.rfind("}")
+                      repositories = repositories[:central_index] + "        " + mirror + "\n" + repositories[central_index:]
+                      block = block[:repo_start] + repositories + block[repo_end + 1:]
+                      repo_end = repo_start + len(repositories) - 1
                   additions = []
-                  for repository in ("gradlePluginPortal()", 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }', "mavenCentral()", "google()"):
+                  for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
                       if repository not in repositories:
                           additions.append(repository)
                   if additions:
@@ -1009,6 +1021,7 @@ jobs:
               source = """pluginManagement {
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -1030,6 +1043,7 @@ jobs:
                   block = block[:-1] + """
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -1037,8 +1051,18 @@ jobs:
               else:
                   repo_end = block_end(block, repo_start)
                   repositories = block[repo_start:repo_end + 1]
+                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }'
+                  if mirror not in repositories:
+                      central_index = repositories.find("mavenCentral()")
+                      if central_index < 0:
+                          central_index = repositories.find("google()")
+                      if central_index < 0:
+                          central_index = repositories.rfind("}")
+                      repositories = repositories[:central_index] + "        " + mirror + "\n" + repositories[central_index:]
+                      block = block[:repo_start] + repositories + block[repo_end + 1:]
+                      repo_end = repo_start + len(repositories) - 1
                   additions = []
-                  for repository in ("gradlePluginPortal()", 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }', "mavenCentral()", "google()"):
+                  for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
                       if repository not in repositories:
                           additions.append(repository)
                   if additions:
