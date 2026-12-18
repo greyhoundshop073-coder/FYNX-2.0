@@ -39,6 +39,11 @@ export class ProfilesController {
     return { removed: true };
   }
 
+  @Get('discover/:username')
+  discoverProfile(@Req() req: AuthenticatedRequest, @Param('username') username: string) {
+    return this.profiles.discoverProfile(req.identity!.id, username);
+  }
+
   @Get(':username')
   getProfile(@Req() req: AuthenticatedRequest, @Param('username') username: string) {
     return this.profiles.getPublicProfile(req.identity!.id, username);
