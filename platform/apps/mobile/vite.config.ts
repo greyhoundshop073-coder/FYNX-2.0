@@ -18,6 +18,8 @@ export default defineConfig({
        * stays buildable; the shipping app keeps the real library.
        */
       'react-native-safe-area-context': path.resolve(__dirname, 'preview/safe-area-web.tsx'),
+      // The browser preview never invokes native camera APIs; use a safe web stub.
+      'expo-image-picker': path.resolve(__dirname, 'test/expo-image-picker-stub.ts'),
       '@fynx/design-tokens': path.resolve(__dirname, '../../packages/design-tokens/src/index.ts'),
     },
     extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.jsx', '.js'],

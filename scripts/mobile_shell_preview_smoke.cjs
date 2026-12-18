@@ -47,7 +47,9 @@ async function capture(page, name, label) {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://127.0.0.1:4321/', { waitUntil: 'networkidle' });
+    // Vite's HMR websocket remains open, so networkidle is not a valid readiness signal.
+    await page.goto('http://127.0.0.1:4321/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.getByRole('tab').first().waitFor({ state: 'visible', timeout: 15000 });
 
     // Home / DEC-050: social first, no duplicated broad exploration shelves.
     await page.getByRole('heading', { name: 'Stories' }).waitFor();
