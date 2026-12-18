@@ -385,6 +385,12 @@ describe('ContentService', () => {
     await expectCode(unauthorized.service.submitAppeal(OTHER, REPORT_ID, { statement: 'Please reconsider' }), 'FORBIDDEN');
     const submitted = await unauthorized.service.submitAppeal(AUTHOR, REPORT_ID, { statement: 'Please reconsider' });
     expect(submitted).toMatchObject({ reportId: REPORT_ID, appellantId: AUTHOR, status: 'submitted' });
+    const anonymizedReporter = makeHarness({
+      report: { ...decidedReport, reporter_id: null },
+      targetOwnerId: AUTHOR,
+    });
+    const ownerAppeal = await anonymizedReporter.service.submitAppeal(AUTHOR, REPORT_ID, { statement: 'I own this content' });
+    expect(ownerAppeal).toMatchObject({ appellantId: AUTHOR, status: 'submitted' });
     const duplicate = makeHarness({ report: decidedReport, existingAppeal: true });
     await expectCode(duplicate.service.submitAppeal(AUTHOR, REPORT_ID, { statement: 'Again' }), 'CONFLICT');
     const open = makeHarness();

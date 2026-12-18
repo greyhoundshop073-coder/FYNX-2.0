@@ -1525,7 +1525,7 @@ export class ContentService {
     uuidField(reportId, 'reportId');
     const statement = boundedModerationText(asRecord(raw).statement, 'statement', 1000);
     return this.txn(async (tx) => {
-      const reportResult = await tx.query<{ id: string; reporter_id: string; target_kind: string; target_id: string; status: string }>(
+      const reportResult = await tx.query<{ id: string; reporter_id: string | null; target_kind: string; target_id: string; status: string }>(
         'SELECT id, reporter_id, target_kind, target_id, status FROM content_reports WHERE id = $1 FOR UPDATE',
         [reportId],
       );
