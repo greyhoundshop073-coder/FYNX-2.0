@@ -258,13 +258,13 @@ export function IdentityLifecyclePanel({
 
 const styles = StyleSheet.create({
   panel: { borderWidth: 1, borderRadius: radius.lg, padding: space.md, gap: space.sm },
-  heading: { fontSize: typography.headingSm, fontWeight: '700' },
-  subheading: { fontSize: typography.bodyMd, fontWeight: '700', marginTop: space.sm },
-  copy: { fontSize: typography.bodySm, lineHeight: 21 },
-  input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: typography.bodyMd },
+  heading: { fontSize: typography.headline.fontSize, fontWeight: '700' },
+  subheading: { fontSize: typography.body.fontSize, fontWeight: '700', marginTop: space.sm },
+  copy: { fontSize: typography.label.fontSize, lineHeight: 21 },
+  input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: typography.body.fontSize },
   button: { borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, alignItems: 'center' },
-  buttonText: { fontSize: typography.bodyMd, fontWeight: '700' },
-  link: { fontSize: typography.bodySm, fontWeight: '700' },
+  buttonText: { fontSize: typography.body.fontSize, fontWeight: '700' },
+  link: { fontSize: typography.label.fontSize, fontWeight: '700' },
   factorRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  message: { fontSize: typography.bodySm, lineHeight: 21 },
+  message: { fontSize: typography.label.fontSize, lineHeight: 21 },
 });
