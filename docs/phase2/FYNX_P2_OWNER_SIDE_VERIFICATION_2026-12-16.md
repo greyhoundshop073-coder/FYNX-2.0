@@ -1,5 +1,8 @@
 # FYNX 2.0 — P2 Owner-Side Verification and Integration Reconciliation
 
+> Historical snapshot as of 2026-12-16. Phase status and transition are superseded by `P2_EXIT_DECISION_2026-12-17.md`: P2 is closed for phase progression with restricted carry-forward and P3 is active. This note does not waive any technical, security, provider, owner, recovery or release gate recorded in this document.
+
+
 **Phase:** P2 — Core Platform Foundation  
 **Tasks:** FYNX-P2-000, FYNX-P2-001, FYNX-P2-002; W0 integration verification  
 **Status:** PARTIAL / HOLD — this report does not close P2 or authorize P3  

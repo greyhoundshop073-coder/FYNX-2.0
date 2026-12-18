@@ -1,5 +1,8 @@
 # FYNX 2.0 — P2 W0–W7 Combined Integration Record
 
+> Historical snapshot as of 2026-12-16. Phase status and transition are superseded by `P2_EXIT_DECISION_2026-12-17.md`: P2 is closed for phase progression with restricted carry-forward and P3 is active. This note does not waive any technical, security, provider, owner, recovery or release gate recorded in this document.
+
+
 **Phase:** P2 — Technical Validation and Delivery  
 **Status:** Integrated candidate assembled; fresh exact-head CI and formal acceptance pending  
 **Branch:** project-lead/p2-w0-w7-combined-delivery  

@@ -1,5 +1,8 @@
 # FYNX 2.0 — P2 Current-Baseline Reconciliation
 
+> Historical snapshot as of 2026-12-16. Phase status and transition are superseded by `P2_EXIT_DECISION_2026-12-17.md`: P2 is closed for phase progression with restricted carry-forward and P3 is active. This note does not waive any technical, security, provider, owner, recovery or release gate recorded in this document.
+
+
 ## 0. Latest exact-candidate validation (2026-12-17)
 
 The current PR #81 source head is `7ae0238e0f212ba14e273abe96578b7624ec267c` on `project-lead/p2-visible-shell-completion-2026-12-16`, based directly on `appjet` at `8d15de24d2b12f5ed137e6e0b11fdaa151ffa8ee` (35 commits ahead, 0 behind). GitHub's PR merge-test ref `7dc03951cea981e924a34c0f93b3983b4ade0067` was validated by workflow [50042610743](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50042610743). All **14/14 jobs succeeded**: affected-area detection, Gitleaks history scan, Home/Discover plus 59-screen previews, mobile validation, backend validation and synthetic PostgreSQL backup/restore, Expo/native Android generation, standalone APK build and attestation, Android emulator install/launch, product/governance checks, live mobile-to-backend health round trip, iOS simulator build/install/launch, dependency audit/SBOM, visual evidence gallery publication and final required-job summary.

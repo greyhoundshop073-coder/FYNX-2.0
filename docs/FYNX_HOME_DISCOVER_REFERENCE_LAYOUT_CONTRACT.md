@@ -119,7 +119,7 @@ Record the tested commit, build ID, device/emulator, OS, viewport/density, test 
 
 ## 7. Implementation sequencing and dependency
 
-The two screen references are design inputs, not permission to bypass phase gates. P2 must close under its existing acceptance rules before P3 production work begins. When VIS-01 and VIS-02 are implemented in their authorized phase, their shared header, search, chips, business cards, creator/post cards, product cards and bottom navigation should use shared components/tokens so both screens remain visually consistent. Do not duplicate screen-specific variants when a shared component can satisfy both compositions.
+The two screen references are design inputs, not permission to bypass phase gates. P2 phase progression was accepted under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`, and P3 is active with restricted carry-forward. P3 implementation must preserve the approved Home/Discover split and shared components/tokens. Visual asset custody, physical-device comparison and any capability blocked by P2 carry-forward remain open acceptance gates; do not claim them complete from a browser preview alone.
 
 
 ## 8. Owner-approved Home/Discover role and header revision — DEC-050 (2026-12-16)

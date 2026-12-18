@@ -174,9 +174,10 @@ DEC-029 and the Phase 0–12 roadmap remain part of the project decision history
 
 - **Phase 0 — CLOSED** under DEC-040, with the bounded limitations recorded in the exit register.
 - **Phase 1 — CLOSED / ACCEPTED WITH CARRY-FORWARD GATES** under DEC-042–DEC-044.
-- **Phase 2 — ACTIVE / OWNER AUTHORIZED** under DEC-044, subject to the reuse-first and no-duplicate-provider controls in DEC-045.
+- **Phase 2 — CLOSED FOR PHASE PROGRESSION WITH RESTRICTED CARRY-FORWARD** under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`.
+- **Phase 3 — ACTIVE** under the Project Lead activation recorded in the same P2 exit decision; all carry-forward gates remain binding.
 
-DEC-025 remains the authority for the historical isolated Phase 0 POC; it does not restrict or replace the later DEC-044 authorization. Every Phase 2 contributor must read `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md` and the current Phase 2 execution plan. Phase authorization does not authorize a merge to `main`, production customer-data use, unapproved paid provisioning, destructive infrastructure changes or live financial operations.
+DEC-025 remains the authority for the historical isolated Phase 0 POC; it does not restrict or replace the later DEC-044 authorization. Every P3 contributor must read `docs/phase3/FYNX_PHASE3_READINESS_ASSESSMENT.md`, the independent completeness review and the assigned P3 task contract, as well as the P2 carry-forward matrix. Phase progression does not authorize a merge to `main`, production customer-data use, unapproved paid provisioning, destructive infrastructure changes, live financial operations or release.
 
 ## 14. Branch protection, development branches and pull-request workflow
 

@@ -8,7 +8,7 @@
 **Mandatory quality review:** `docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md` and [Independent P3 Completeness Review](FYNX_P3_INDEPENDENT_COMPLETENESS_REVIEW.md) — required inputs to P3 task contracts and acceptance tests.
 **Activation record:** P2 phase-progression acceptance and P3 activation are recorded in `docs/phase2/P2_EXIT_DECISION_2026-12-17.md` under DEC-048. This does not close outstanding capability, security, privacy, device, legal or production/release gates listed in the carry-forward register.
 
-> The Project Owner has authorized P3 conditionally under DEC-048. This does not itself close P2 or permit P3 production implementation while mandatory P2 gates remain open. The Project Lead must verify the exact integrated candidate, formally record P2 closeout and declare P3 active before P3 implementation begins. No additional routine Project Owner approval is required after those conditions are met.
+> **Current phase status — 2026-12-17:** P2 phase progression was accepted with restricted carry-forward in `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`; P3 is ACTIVE. This assessment remains the P3 readiness and acceptance baseline, not a P3 completion certificate. P2 carry-forward restrictions and all P3 privacy, authorization, moderation, accessibility, media and safety requirements remain mandatory.
 
 ## 1. Approved P3 objective and scope
 
@@ -52,7 +52,7 @@ P3 depends on the following stable foundations. Passing isolated specialist PR w
 | P2-007 — shared platform services | Typed events, notification records/preferences and eventual notification routing | Versioned event/API contracts, durable outbox consumption, user-scope checks; P3 notification uses must not depend on disabled FCM or claim push delivery |
 | P2-008 — security/privacy defaults | Access control, rate limiting, CORS/security defaults, privacy/retention foundations | Authorization/privacy threat checks, rate-limit and safe configuration evidence, deletion/retention ownership and trusted proxy/origin rules verified or assigned explicit gate |
 
-**Critical dependency rule:** P3 cannot begin merely because a task has a draft implementation or its isolated CI is green. The Project Lead must first reconcile the branch stack, accept the P2 source state and close all mandatory P2 criteria on the exact integrated candidate. DEC-048 is the Project Owner's conditional transition authorization; do not request a second routine phase-transition approval after the Project Lead verifies the gates and records P2 closeout. If the media provider or inspection path is still disabled, P3's media-dependent journeys cannot be represented as complete or enabled with fake success.
+**Critical dependency rule:** P3 is active against the P2 source state accepted for phase progression. The Project Lead must keep each P2 carry-forward item visible and prevent dependent capabilities from being enabled or marked complete until their evidence is accepted. DEC-048 and the 2026-12-17 P2 exit decision authorize this phase progression; no second routine transition approval is required. If media storage or inspection remains disabled, media-dependent journeys must remain explicitly gated with no fake success.
 
 ## 3. Architecture, API, database and mobile dependencies
 
@@ -124,9 +124,9 @@ The following is a proposed implementation order within the approved P3 task lis
 
 Work may proceed in parallel only after API/data/event contracts and file/module ownership are explicit. The Project Lead owns integration and resolves cross-workstream conflicts before changes overlap.
 
-## 5. Work that must be complete before P3 starts
+## 5. P2 exit criteria and carry-forward disposition (historical gate record)
 
-The formal P2 exit review should verify all of the following on the exact integrated candidate SHA:
+The 2026-12-17 P2 exit decision records the exact candidate and the Project Owner-approved restricted carry-forward disposition. The following checklist is retained as historical acceptance context; any item not fully evidenced remains a binding carry-forward gate and must not be treated as passed:
 - all mandatory P2 workstreams have an accepted GREEN or explicitly owner-approved phase-exit disposition; no critical/high code-level security or data-integrity defects remain;
 - migrations run against an isolated, approved PostgreSQL test target, with integration and recovery evidence;
 - authentication, session guard, server authorization and ownership checks protect every private resource by default;
@@ -229,7 +229,7 @@ The repository's current contents at P3 start override any copied chat summary. 
 
 ---
 
-**Readiness conclusion (updated 2026-12-13):** The Project Owner has authorized conditional entry into the existing P3 roadmap under DEC-048. P3 is **not active yet** because P2 remains ACTIVE/PARTIAL: implementation branches are not fully integrated and mandatory provider, device, security, repository-governance and recovery evidence remains open. The Project Lead must complete the P2 exit review on one exact integrated candidate, record formal P2 closeout and activate P3 without seeking another routine Owner approval. No P3 implementation is claimed by this readiness update.
+**Historical readiness conclusion (2026-12-13):** This conclusion was superseded by the Project Lead activation amendment dated 2026-12-17 below, after the Project Owner directed P2 closeout and P3 progression. It is retained only for decision history; current status is P3 ACTIVE with restricted P2 carry-forward.
 
 
 ## Project Lead activation amendment — 2026-12-17

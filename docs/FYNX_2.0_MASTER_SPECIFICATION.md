@@ -67,6 +67,8 @@ The Release 1 disposition is governed by [P1-001 Release Scope Matrix](phase1/P1
 
 ## P2 completion batch status update — 2026-12-16
 
+> Historical status snapshot as of 2026-12-16. Phase status was superseded by `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`: P2 is closed for phase progression with restricted carry-forward and P3 is active. The external provider, owner, trusted-proxy and live-recovery gates recorded below remain binding carry-forward restrictions.
+
 P2 code/evidence updated in the 2026-12-16 backend batch (P2-004/005/007/008/003/006), including the composition-root `AlertNotifier` startup fix: see [P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md](phase2/P2_COMPLETION_BACKEND_REMEDIATION_2026-12-16.md). Feature scope and release dispositions in this document are unchanged; P2 remains PARTIAL/HOLD pending external provider, owner, trusted-proxy and live-recovery gates. Verification at code commit `8c875d7`: backend typecheck/build + 25 suites / 174 tests including PostgreSQL integration passed locally; GitHub Actions run 49829269125 passed the exact-code-commit backend, live round-trip and secret-scan jobs. Do not infer P2 acceptance or P3 authorization from this update.
 
 ## Owner priority and current-baseline reconciliation — 2026-12-16
