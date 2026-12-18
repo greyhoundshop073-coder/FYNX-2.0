@@ -35,7 +35,7 @@ Authenticated clients use:
 - `GET /api/v1/content/policy` — returns whether publishing is enabled, the current policy version, policy links, support contact and the signed-in user's acceptance state.
 - `POST /api/v1/content/policy/accept` — accepts only the currently configured version and requires both `termsAccepted: true` and `communityStandardsAccepted: true`.
 
-Acceptance is stored in `content_policy_acceptances` by `(user_id, policy_version)`. A policy-version change requires fresh acceptance. The server independently checks the current configuration and acceptance before post/story/group creation, content edits, comments, Story replies, drafts and draft publishing. A client-side checkbox is not trusted as authorization.
+Acceptance is stored in `content_policy_acceptances` by `(user_id, policy_version)`. A policy-version change requires fresh acceptance. The server independently checks the current configuration and acceptance before profile updates, post/story/group creation, content edits, comments, Story replies, drafts and draft publishing. A client-side checkbox is not trusted as authorization.
 
 ## Remaining work before public UGC can be enabled
 

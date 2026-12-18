@@ -1,4 +1,53 @@
 import { ProfilesService } from '../../src/modules/profiles/profiles.service';
+
+const originalUgcEnv = {
+  enabled: process.env.FYNX_UGC_ENABLED,
+  moderation: process.env.FYNX_UGC_MODERATION_ENABLED,
+  reporting: process.env.FYNX_UGC_REPORTING_VERIFIED,
+  blocking: process.env.FYNX_UGC_BLOCKING_VERIFIED,
+  filtering: process.env.FYNX_UGC_FILTERING_VERIFIED,
+  rateLimits: process.env.FYNX_UGC_RATE_LIMITS_VERIFIED,
+  escalation: process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED,
+  version: process.env.FYNX_UGC_POLICY_VERSION,
+  terms: process.env.FYNX_UGC_TERMS_URL,
+  standards: process.env.FYNX_UGC_COMMUNITY_STANDARDS_URL,
+  support: process.env.FYNX_UGC_SUPPORT_CONTACT,
+  owner: process.env.FYNX_UGC_MODERATION_RESPONSE_OWNER,
+  escalationUrl: process.env.FYNX_UGC_ESCALATION_URL,
+};
+
+beforeAll(() => {
+  process.env.FYNX_UGC_ENABLED = 'true';
+  process.env.FYNX_UGC_MODERATION_ENABLED = 'true';
+  process.env.FYNX_UGC_REPORTING_VERIFIED = 'true';
+  process.env.FYNX_UGC_BLOCKING_VERIFIED = 'true';
+  process.env.FYNX_UGC_FILTERING_VERIFIED = 'true';
+  process.env.FYNX_UGC_RATE_LIMITS_VERIFIED = 'true';
+  process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED = 'true';
+  process.env.FYNX_UGC_POLICY_VERSION = 'test-policy-v1';
+  process.env.FYNX_UGC_TERMS_URL = 'https://example.test/terms';
+  process.env.FYNX_UGC_COMMUNITY_STANDARDS_URL = 'https://example.test/community-standards';
+  process.env.FYNX_UGC_SUPPORT_CONTACT = 'support@example.test';
+  process.env.FYNX_UGC_MODERATION_RESPONSE_OWNER = 'test-owner';
+  process.env.FYNX_UGC_ESCALATION_URL = 'https://example.test/safety';
+});
+
+afterAll(() => {
+  const restore = (key: string, value: string | undefined) => value === undefined ? delete process.env[key] : void (process.env[key] = value);
+  restore('FYNX_UGC_ENABLED', originalUgcEnv.enabled);
+  restore('FYNX_UGC_MODERATION_ENABLED', originalUgcEnv.moderation);
+  restore('FYNX_UGC_REPORTING_VERIFIED', originalUgcEnv.reporting);
+  restore('FYNX_UGC_BLOCKING_VERIFIED', originalUgcEnv.blocking);
+  restore('FYNX_UGC_FILTERING_VERIFIED', originalUgcEnv.filtering);
+  restore('FYNX_UGC_RATE_LIMITS_VERIFIED', originalUgcEnv.rateLimits);
+  restore('FYNX_UGC_IP_CSAM_PROCESS_VERIFIED', originalUgcEnv.escalation);
+  restore('FYNX_UGC_POLICY_VERSION', originalUgcEnv.version);
+  restore('FYNX_UGC_TERMS_URL', originalUgcEnv.terms);
+  restore('FYNX_UGC_COMMUNITY_STANDARDS_URL', originalUgcEnv.standards);
+  restore('FYNX_UGC_SUPPORT_CONTACT', originalUgcEnv.support);
+  restore('FYNX_UGC_MODERATION_RESPONSE_OWNER', originalUgcEnv.owner);
+  restore('FYNX_UGC_ESCALATION_URL', originalUgcEnv.escalationUrl);
+});
 import { DomainError } from '../../src/platform/errors/domain-error';
 
 const VIEWER = '00000000-0000-4000-8000-0000000000a1';
@@ -24,11 +73,15 @@ const ROW = {
 
 interface QueryCall { sql: string; values: unknown[] }
 
-function harness(options: { blocked?: boolean; followStatus?: string | null; visibility?: string } = {}) {
+function harness(options: { blocked?: boolean; followStatus?: string | null; visibility?: string; ugcAccepted?: boolean } = {}) {
   const calls: QueryCall[] = [];
   const row = { ...ROW, visibility: options.visibility ?? 'public' };
   const query = async (sql: string, values: unknown[] = []) => {
     calls.push({ sql, values });
+    if (sql.includes('FROM content_policy_acceptances WHERE user_id = $1')) {
+      const rows = options.ugcAccepted === false ? [] : [{ terms_accepted_at: new Date('2026-12-18T00:00:00Z'), community_standards_accepted_at: new Date('2026-12-18T00:00:00Z') }];
+      return { rows, rowCount: rows.length };
+    }
     if (sql.includes('SELECT * FROM profiles WHERE username')) return { rows: [row], rowCount: 1 };
     if (sql.includes('SELECT * FROM profiles WHERE user_id')) return { rows: [{ ...row, user_id: VIEWER, username: 'viewer' }], rowCount: 1 };
     if (sql.includes('SELECT\n         (SELECT count(*)')) {
@@ -119,6 +172,12 @@ describe('ProfilesService', () => {
     const service = new ProfilesService(database as never);
     await expectCode(service.follow(VIEWER, 'target.user'), 'VALIDATION_FAILED');
     await expectCode(service.block(VIEWER, 'target.user'), 'VALIDATION_FAILED');
+  });
+
+  it('requires current Terms and Community Standards acceptance before profile changes', async () => {
+    const denied = harness({ ugcAccepted: false });
+    await expectCode(denied.service.updateMyProfile(VIEWER, { bio: 'New public bio' }), 'FORBIDDEN');
+    expect(denied.calls.some((call) => call.sql.includes('UPDATE profiles'))).toBe(false);
   });
 
   it('requires a business category for business profiles', async () => {

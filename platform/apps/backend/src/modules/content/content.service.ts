@@ -4,6 +4,7 @@ import type { QueryResultRow } from 'pg';
 import { DatabaseService, type TxContext } from '../../platform/database/database.service';
 import { DomainError } from '../../platform/errors/domain-error';
 import { MEDIA_READINESS, type MediaReadiness } from '../../platform/contracts/media-readiness';
+import { getUgcPolicyConfiguration } from '../../platform/contracts/ugc-policy';
 import { SOCIAL_ACCESS, type SocialAccess } from '../../platform/contracts/social-access';
 import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
@@ -193,28 +194,7 @@ export class ContentService {
   }
 
   private ugcPolicyConfiguration() {
-    const policyVersion = process.env.FYNX_UGC_POLICY_VERSION?.trim() ?? '';
-    const termsUrl = process.env.FYNX_UGC_TERMS_URL?.trim() ?? '';
-    const communityStandardsUrl = process.env.FYNX_UGC_COMMUNITY_STANDARDS_URL?.trim() ?? '';
-    const supportContact = process.env.FYNX_UGC_SUPPORT_CONTACT?.trim() ?? '';
-    const responseOwner = process.env.FYNX_UGC_MODERATION_RESPONSE_OWNER?.trim() ?? '';
-    const escalationUrl = process.env.FYNX_UGC_ESCALATION_URL?.trim() ?? '';
-    const httpsUrl = (value: string) => /^https:\/\/[^\s]+$/i.test(value);
-    const enabled =
-      process.env.FYNX_UGC_ENABLED === 'true' &&
-      process.env.FYNX_UGC_MODERATION_ENABLED === 'true' &&
-      process.env.FYNX_UGC_REPORTING_VERIFIED === 'true' &&
-      process.env.FYNX_UGC_BLOCKING_VERIFIED === 'true' &&
-      process.env.FYNX_UGC_FILTERING_VERIFIED === 'true' &&
-      process.env.FYNX_UGC_RATE_LIMITS_VERIFIED === 'true' &&
-      process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED === 'true' &&
-      policyVersion.length > 0 &&
-      httpsUrl(termsUrl) &&
-      httpsUrl(communityStandardsUrl) &&
-      supportContact.length > 0 &&
-      responseOwner.length > 0 &&
-      httpsUrl(escalationUrl);
-    return { enabled, policyVersion, termsUrl, communityStandardsUrl, supportContact };
+    return getUgcPolicyConfiguration();
   }
 
   async getUgcPolicy(userId: string) {

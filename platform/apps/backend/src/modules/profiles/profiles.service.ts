@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService, type TxContext } from '../../platform/database/database.service';
 import type { SocialAccess } from '../../platform/contracts/social-access';
+import { getUgcPolicyConfiguration } from '../../platform/contracts/ugc-policy';
 import { DomainError } from '../../platform/errors/domain-error';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
@@ -85,9 +86,28 @@ export class ProfilesService implements SocialAccess {
       this.buildView(active, userId, userId, await this.ensureOwnProfile(active, userId)));
   }
 
+  private async assertProfilePolicyAccepted(tx: TxContext, userId: string): Promise<void> {
+    const config = getUgcPolicyConfiguration();
+    if (!config.enabled) {
+      throw new DomainError('SERVICE_UNAVAILABLE', 'Profile publishing is disabled until approved policies and moderation response controls are configured.');
+    }
+    const acceptance = await tx.query<{ terms_accepted_at: Date | string; community_standards_accepted_at: Date | string }>(
+      'SELECT terms_accepted_at, community_standards_accepted_at FROM content_policy_acceptances WHERE user_id = $1 AND policy_version = $2',
+      [userId, config.policyVersion],
+    );
+    const row = acceptance.rows[0];
+    if (!row?.terms_accepted_at || !row.community_standards_accepted_at) {
+      throw new DomainError('FORBIDDEN', 'Accept the current Terms of Use and Community Standards before publishing profile information.', {
+        policyVersion: config.policyVersion,
+        requiredAction: 'accept_ugc_policy',
+      });
+    }
+  }
+
   async updateMyProfile(userId: string, body: unknown, tx?: TxContext): Promise<ProfileView> {
     const patch = validateProfileUpdate(body);
     const run = async (active: TxContext) => {
+      await this.assertProfilePolicyAccepted(active, userId);
       const current = await this.ensureOwnProfile(active, userId);
       const accountType = patch.accountType ?? current.account_type;
       const category = 'businessCategory' in patch ? patch.businessCategory : current.business_category;

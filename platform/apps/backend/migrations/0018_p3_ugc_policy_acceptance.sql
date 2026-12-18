@@ -11,5 +11,3 @@ CREATE TABLE IF NOT EXISTS content_policy_acceptances (
   PRIMARY KEY (user_id, policy_version),
   CONSTRAINT content_policy_acceptances_version_nonempty CHECK (length(trim(policy_version)) > 0)
 );
-CREATE INDEX IF NOT EXISTS content_policy_acceptances_user_idx
-  ON content_policy_acceptances (user_id, policy_version);
