@@ -35,6 +35,7 @@ export function useContentFeed(
   const native = Platform.OS !== 'web';
   const mounted = useRef(true);
   const loadingMore = useRef(false);
+  const requestVersion = useRef(0);
   const [state, setState] = useState<ContentFeedState>(
     native ? (enabled ? { phase: 'loading' } : { phase: 'unsupported' }) : { phase: 'unsupported' },
   );
@@ -54,6 +55,7 @@ export function useContentFeed(
   }, []);
 
   const refresh = useCallback(async () => {
+    const version = ++requestVersion.current;
     loadingMore.current = false;
     if (!native || !enabled) {
       setState({ phase: 'unsupported' });
@@ -64,7 +66,7 @@ export function useContentFeed(
       const token = await identityTokenStore.read();
       if (token === null) throw new IdentityApiError('UNAUTHENTICATED', 401, 'Please sign in again.');
       const page = await listContentFeed(token, requestOptions);
-      if (mounted.current) {
+      if (mounted.current && version === requestVersion.current) {
         setState({
           phase: 'ready',
           items: page.items,
@@ -74,7 +76,7 @@ export function useContentFeed(
         });
       }
     } catch (error) {
-      if (mounted.current) {
+      if (mounted.current && version === requestVersion.current) {
         setState({
           phase: 'error',
           message: error instanceof Error ? error.message : 'FYNX could not load the feed.',
@@ -86,6 +88,7 @@ export function useContentFeed(
   const loadMore = useCallback(async () => {
     if (!native || !enabled || loadingMore.current || state.phase !== 'ready' || state.nextCursor === null) return;
     loadingMore.current = true;
+    const version = requestVersion.current;
     const cursor = state.nextCursor;
     setState((current) => current.phase === 'ready'
       ? { ...current, loadingMore: true, loadMoreError: null }
@@ -94,7 +97,7 @@ export function useContentFeed(
       const token = await identityTokenStore.read();
       if (token === null) throw new IdentityApiError('UNAUTHENTICATED', 401, 'Please sign in again.');
       const page = await listContentFeed(token, { ...requestOptions, cursor });
-      if (mounted.current) {
+      if (mounted.current && version === requestVersion.current) {
         setState((current) => {
           if (current.phase !== 'ready') return current;
           const existing = new Set(current.items.map((item) => item.id));
@@ -109,7 +112,7 @@ export function useContentFeed(
         });
       }
     } catch (error) {
-      if (mounted.current) {
+      if (mounted.current && version === requestVersion.current) {
         setState((current) => current.phase === 'ready'
           ? {
               ...current,
@@ -119,7 +122,7 @@ export function useContentFeed(
           : current);
       }
     } finally {
-      loadingMore.current = false;
+      if (version === requestVersion.current) loadingMore.current = false;
     }
   }, [native, enabled, state, requestOptions]);
 
