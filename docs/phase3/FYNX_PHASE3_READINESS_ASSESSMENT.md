@@ -2,11 +2,11 @@
 
 **Phase:** 3 — Identity, Social and Content Creation  
 **Phase ID:** `FYNX-P3`  
-**Status:** OWNER-AUTHORIZED FOR CONDITIONAL ACTIVATION — P2 EXIT GATES STILL OPEN  
+**Status:** ACTIVE — P2 ACCEPTED FOR PHASE PROGRESSION WITH RESTRICTED CARRY-FORWARD  
 **Prepared:** 2026-12-13  
 **Authority:** `docs/FYNX_ROADMAP.md`, `docs/FYNX_FEATURE_REGISTER.md`, `docs/FYNX_NAVIGATION_AND_SCREEN_MAP.md`, DEC-041–DEC-048  
 **Mandatory quality review:** `docs/FYNX_PHASE_READINESS_AND_COMPLETENESS_STANDARD.md` and [Independent P3 Completeness Review](FYNX_P3_INDEPENDENT_COMPLETENESS_REVIEW.md) — required inputs to P3 task contracts and acceptance tests.
-**Transition condition:** formal P2 closeout on an exact integrated candidate after all mandatory P2 integration and safety gates pass. The Project Owner's conditional authorization is recorded in DEC-048; no second routine phase-transition approval is required.
+**Activation record:** P2 phase-progression acceptance and P3 activation are recorded in `docs/phase2/P2_EXIT_DECISION_2026-12-17.md` under DEC-048. This does not close outstanding capability, security, privacy, device, legal or production/release gates listed in the carry-forward register.
 
 > The Project Owner has authorized P3 conditionally under DEC-048. This does not itself close P2 or permit P3 production implementation while mandatory P2 gates remain open. The Project Lead must verify the exact integrated candidate, formally record P2 closeout and declare P3 active before P3 implementation begins. No additional routine Project Owner approval is required after those conditions are met.
 
@@ -41,7 +41,7 @@ Phase 4 remains Messaging, Realtime and Notifications (MSG-001–MSG-006; NTF-00
 
 P3 depends on the following stable foundations. Passing isolated specialist PR workflows does not by itself prove that all branches are integrated or accepted.
 
-| P2 foundation | P3 use | P2 exit evidence required before transition |
+| P2 foundation | P3 use | Restricted carry-forward / capability and release gates |
 |---|---|---|
 | P2-001 — repository, CI/CD and supply chain | Safe parallel development, reviewed code ownership, reproducible native builds, dependency integrity | Exact integrated-head CI; repository protection/CODEOWNERS and secrets controls; licence/SBOM/provenance disposition; no critical/high unresolved defect |
 | P2-002 — mobile shell/design system | Five-tab shell, route registry, safe areas, shared components, accessibility baseline | Exact integrated Android/iOS build checks; approved navigation and route behavior; physical OPPO A5 and accessibility/reference gates either passed or explicitly carried with owner, target and release gate |

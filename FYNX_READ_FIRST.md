@@ -52,8 +52,7 @@ Also read the exact feature register, screen/navigation specification, design sy
 - DEC-025 authorized the isolated Phase 0 technical proof of concept only, under `docs/research/FYNX_PHASE0_POC_AUTHORIZATION.md`. Phase 0 is now CLOSED under DEC-040; DEC-025 is historical POC authority, not current implementation authorization.
 - DEC-026 adopts the Professional Engineering Standard; DEC-027 establishes this mandatory document-read gate.
 - Phase 1 is CLOSED — ACCEPTED WITH CARRY-FORWARD GATES under DEC-042–DEC-044; all P1 carry-forward requirements remain traceable and must be closed or explicitly gated in the correct phase.
-- Phase 2 — Core Platform Foundation is ACTIVE and Owner-authorized under DEC-044 and DEC-048, subject to DEC-045 reuse-first controls and all current P2 integration/safety exit gates. Use the Phase 0/1 Carry-forward Matrix to preserve earlier requirements and limitations.
-- The Project Owner has conditionally authorized P3 under DEC-048. P3 becomes ACTIVE only after the Project Lead verifies and records P2 closeout on one exact integrated candidate; no second routine Owner transition approval is required after those authorized gates pass.
+- **Phase 2: CLOSED FOR PHASE PROGRESSION — RESTRICTED CARRY-FORWARD** under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`. **Phase 3: ACTIVE** from 2026-12-17 under DEC-048 and the recorded P2 exit decision. This is phase sequencing authority only; security, privacy, legal, provider, device, accessibility and production/release restrictions remain binding. P3 implementation must not enable any capability whose carry-forward gate remains open. Use the Phase 0/1 Carry-forward Matrix to preserve earlier requirements and limitations.
 - The Owner-approved starting baseline is Expo + React Native + TypeScript (DEC-041), NestJS 11.1.6 with the tested Express adapter and PostgreSQL (DEC-043), and existing infrastructure reuse (DEC-045). Approval of the baseline does not claim all POC or production acceptance tests passed.
 - Merging to `main`, paid provisioning, production credential/customer-data use, destructive migrations and live financial operations still require their separate approvals.
 - The old `greyhoundshop073-coder/FYNX` repository is read-only reference material. Never modify it.
@@ -180,7 +179,7 @@ If a later phase reveals a requirement missed in an earlier phase, record the or
 
 ## 11. Phase 2 control ledger and current reconciliation
 
-Before any P2 work, read the FYNX Phase 0–Phase 2 Control Ledger, P2 Completion Wave Plan, Phase 0/1 Carry-Forward Matrix and P2 Current-Baseline Reconciliation. Read the task-specific P2 evidence files before changing an owned workstream. P2 remains HOLD until the Project Lead records exact-SHA acceptance; P3 is not active.
+The Phase 2 control ledger, completion wave plan, carry-forward matrix and current-baseline reconciliation remain historical evidence and the source of P2 restrictions. The Project Lead recorded phase-progression acceptance in `docs/phase2/P2_EXIT_DECISION_2026-12-17.md` on 2026-12-17. P2 is CLOSED FOR PHASE PROGRESSION — RESTRICTED CARRY-FORWARD; P3 is ACTIVE. Do not interpret phase progression as closure of individual security, provider, device, legal or release gates.
 
 ## 12. Owner's UI-first and external-provider boundary
 

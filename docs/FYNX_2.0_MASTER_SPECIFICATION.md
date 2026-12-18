@@ -1,5 +1,5 @@
 # FYNX 2.0 — Master Product Specification
-Version 0.3 · Approved Release 1 product baseline · Updated 2026-12-16 · Phase 2 active; Phase 3 not active.
+Version 0.3 · Approved Release 1 product baseline · Status reconciled 2026-12-18 · P2 closed for phase progression with restricted carry-forward; P3 active.
 
 ## Product purpose
 FYNX is a connected platform where people connect socially, communicate privately, discover people/content/products, create and publish, buy and sell through a trusted marketplace, use a secure wallet and access useful AI assistance.
@@ -71,7 +71,7 @@ P2 code/evidence updated in the 2026-12-16 backend batch (P2-004/005/007/008/003
 
 ## Owner priority and current-baseline reconciliation — 2026-12-16
 
-**Current phase:** Phase 2 (P2) remains ACTIVE. P3 is conditionally authorized under DEC-048 but is NOT ACTIVE until the Project Lead verifies and records P2 closeout on one exact integrated candidate. This section supersedes earlier status notes that treated provider activation as the immediate next action.
+**Current phase:** Phase 3 (P3) is ACTIVE. P2 was accepted for phase progression with restricted carry-forward on 2026-12-17 under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`, implementing the conditional authorization in DEC-048. This is not unrestricted operational or release acceptance; all carry-forward restrictions remain binding.
 
 **Owner's revised sequencing:** finish the visible mobile application foundation first. Preserve existing backend code and tests, but keep Railway/Neon source connections, hosted deployments, payment/custody, email sending, FCM/APNs, media-provider/scanner activation and other external-provider wiring dormant until their actual implementation phase. Do not recreate or modify the Owner's existing Cloudflare setup or email-receiving setup. Local and synthetic tests remain allowed. Dormant integrations are not deleted and must have an explicit future owner, dependency and release gate.
 
@@ -91,6 +91,6 @@ P2 code/evidence updated in the 2026-12-16 backend batch (P2-004/005/007/008/003
 | P2-007 — notifications and push | PARTIAL / PROVIDER-DEFERRED | Preserve in-app notification APIs/preferences and outbox foundations. FCM/APNs, device-token lifecycle, OS permission, push delivery, quiet-hours enforcement and cold/warm push deep links remain disabled or unaccepted. |
 | P2-008 — security, privacy and compliance | PARTIAL | Preserve server-side authorization, ownership checks, rate limits and secure defaults. Trusted-proxy edge configuration, full retention/export/deletion workflows, admin/step-up review, threat review and release compliance remain open. |
 
-**P2 exit decision: HOLD.** No work package is marked fully accepted solely because its route, code or test exists. All mandatory code-level gates, exact-head CI, security review, repository governance, owner-only device acceptance and documented carry-forward dispositions must be reconciled. Provider-dependent features may remain dormant only where the affected capability is explicitly gated and the Project Owner accepts the phase-exit disposition.
+**P2 phase-progression decision: ACCEPTED WITH RESTRICTED CARRY-FORWARD** under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`. This does not mean every P2 work package or external capability is operationally complete. Outstanding security/privacy review, branch rules, owner device acceptance, reference-asset custody, hosted recovery/alerting, provider integrations, legal/licence and compliance matters remain explicit gates.
 
-**P3 decision: NOT READY / NOT ACTIVE.** Do not start production P3 implementation until the Project Lead records P2 GO on one exact integrated SHA and all Owner-only/legal/provider gates are dispositioned. The P3 handoff must identify that accepted SHA, screenshots, completed/deferred task register, defects, dependencies and owners.
+**P3 decision: ACTIVE.** P3 implementation proceeds against the accepted P2 baseline while preserving every carry-forward restriction. Provider-dependent media, email, MFA/passkeys, push and financial capabilities remain disabled until their separate approvals and evidence pass. P3 completion does not grant production/release readiness.
