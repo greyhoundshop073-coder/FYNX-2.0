@@ -7,18 +7,27 @@ const { chromium } = require('/tmp/fynx-preview/node_modules/playwright');
 const mobileRoot = path.join(process.cwd(), 'platform/apps/mobile');
 const output = path.join(process.cwd(), 'artifacts/mobile-shell-preview');
 fs.mkdirSync(output, { recursive: true });
-const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4321'], {
-  cwd: mobileRoot, env: { ...process.env, CI: '1' }, stdio: 'ignore',
+// Invoke Vite's local CLI directly: this avoids npm's platform-dependent
+// command shim and keeps startup diagnostics visible when the preview fails.
+const viteCli = path.join(mobileRoot, 'node_modules/vite/bin/vite.js');
+const server = spawn(process.execPath, [viteCli, '--config', 'vite.config.ts', '--host', '127.0.0.1', '--port', '4321'], {
+  cwd: mobileRoot, env: { ...process.env, CI: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
 });
+let serverOutput = '';
+server.stdout.on('data', chunk => { serverOutput += chunk.toString(); });
+server.stderr.on('data', chunk => { serverOutput += chunk.toString(); });
+server.on('error', error => { serverOutput += '\\nSpawn error: ' + error.message; });
 
 async function waitForServer() {
   const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error('Mobile preview server exited before ready.');
+    if (server.exitCode !== null) {
+      throw new Error('Mobile preview server exited before ready (exit ' + server.exitCode + ').\\n' + serverOutput);
+    }
     try { if ((await fetch('http://127.0.0.1:4321/')).ok) return; } catch {}
     await new Promise(resolve => setTimeout(resolve, 250));
   }
-  throw new Error('Mobile preview server did not become ready.');
+  throw new Error('Mobile preview server did not become ready.\\n' + serverOutput);
 }
 async function noOverflow(page, label) {
   const m = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));

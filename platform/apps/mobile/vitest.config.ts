@@ -16,6 +16,9 @@ export default defineConfig({
     },
     extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.jsx', '.js'],
   },
+  // Expo's async-require bootstrap reads this compile-time global during module import.
+  // Define it for the Node-based Vitest environment instead of mutating globalThis.
+  define: { __DEV__: 'true' },
   esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
