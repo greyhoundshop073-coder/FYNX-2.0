@@ -1072,7 +1072,9 @@ jobs:
         working-directory: platform/apps/mobile/android
         # Same Maven Central HTTP 429 exposure as the standalone APK step; bounded
         # retry on transient repository failures only.
-        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
+        env:
+          GRADLE_RETRY_BASE_DELAY_SECONDS: '30'
+        run: bash ../../../../scripts/ci/gradle_retry_build.sh 5 ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
 
       - name: Attest standalone Android preview APK
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
