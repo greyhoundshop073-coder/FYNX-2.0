@@ -55,7 +55,7 @@ describe('profiles API client', () => {
   });
 
   it('uses direct ProfileView responses for update, follow and unfollow', async () => {
-    const fetchImpl = vi.fn(async () => response(profile));
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(profile));
     await expect(updateMyProfile(token, { bio: 'Updated' }, { ...options, fetchImpl: fetchImpl as typeof fetch })).resolves.toEqual(profile);
     await expect(followProfile(token, 'Target.User', { ...options, fetchImpl: fetchImpl as typeof fetch })).resolves.toEqual(profile);
     await expect(unfollowProfile(token, 'Target.User', { ...options, fetchImpl: fetchImpl as typeof fetch })).resolves.toEqual(profile);
