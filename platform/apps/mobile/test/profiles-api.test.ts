@@ -3,6 +3,7 @@ import { EXPECTED_API_VERSION } from '../src/api/health';
 import {
   blockProfile,
   getMyProfile,
+  getDiscoverableProfile,
   getPublicProfile,
   followProfile,
   unfollowProfile,
@@ -52,6 +53,12 @@ describe('profiles API client', () => {
     await expect(getPublicProfile(token, ' Target.User ', { ...options, fetchImpl: fetchImpl as typeof fetch })).resolves.toEqual(profile);
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.fynx.test/api/v1/profiles/me');
     expect(fetchImpl.mock.calls[1]?.[0]).toBe('https://api.fynx.test/api/v1/profiles/target.user');
+  });
+
+  it('uses the dedicated discoverability endpoint for username search', async () => {
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response(profile));
+    await expect(getDiscoverableProfile(token, ' Target.User ', { ...options, fetchImpl: fetchImpl as typeof fetch })).resolves.toEqual(profile);
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.fynx.test/api/v1/profiles/discover/target.user');
   });
 
   it('uses direct ProfileView responses for update, follow and unfollow', async () => {
