@@ -25,12 +25,12 @@
   "assertions": [
     "For You/Following switch and selected state",
     "compact disabled Home search; full Discover search",
-    "Home does not duplicate broad Marketplace/business shelves",
+    "Home renders approved shortcut/business/story/feed/Marketplace hierarchy exactly once",
     "Assistant overlay navigation",
     "Marketplace and Seller Centre nested under Discover",
     "Messages, Me and Create destinations render",
     "Create closes and restores previous tab",
-    "no fake products/prices/activity and no horizontal overflow",
+    "no fabricated products/prices/activity; verified empty states; no horizontal overflow",
     "exactly five tabs and no browser page errors"
   ]
 }
