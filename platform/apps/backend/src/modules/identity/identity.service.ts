@@ -215,7 +215,7 @@ export class IdentityService {
       `SELECT id, email, role, email_verified_at, created_at, password_hash
          FROM identity_users
         WHERE email_normalized = $1
-          AND account_status <> 'deleted'
+          AND account_status = 'active'
         LIMIT 1`,
       [email],
     );

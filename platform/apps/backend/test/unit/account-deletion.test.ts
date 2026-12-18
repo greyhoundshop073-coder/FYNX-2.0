@@ -62,10 +62,10 @@ describe('AccountDeletionService (P3-001 lifecycle)', () => {
 
   it('requires an explicit confirmation phrase and non-empty password before any DB or limiter work', async () => {
     const { service, captured } = makeService([]);
-    await expect(service.requestDeletion(USER_ID, { password: 'x', confirmation: '' })).rejects.toMatchObject({
+    await expect(service.requestDeletion(USER_ID, '00000000-0000-4000-8000-0000000000c1', { password: 'x', confirmation: '' })).rejects.toMatchObject({
       code: 'VALIDATION_FAILED',
     });
-    await expect(service.requestDeletion(USER_ID, { password: '', confirmation: 'DELETE' })).rejects.toMatchObject({
+    await expect(service.requestDeletion(USER_ID, '00000000-0000-4000-8000-0000000000c1', { password: '', confirmation: 'DELETE' })).rejects.toMatchObject({
       code: 'UNAUTHENTICATED',
     });
     expect(captured).toHaveLength(0);
@@ -74,7 +74,7 @@ describe('AccountDeletionService (P3-001 lifecycle)', () => {
   it('rejects when the account-deletion action rate limit is exhausted', async () => {
     const { service, captured } = makeService([], false);
     await expect(
-      service.requestDeletion(USER_ID, { password: 'CorrectHorseBattery1!', confirmation: 'DELETE' }),
+      service.requestDeletion(USER_ID, '00000000-0000-4000-8000-0000000000c1', { password: 'CorrectHorseBattery1!', confirmation: 'DELETE' }),
     ).rejects.toMatchObject({ code: 'RATE_LIMITED' });
     expect(captured[0]).toMatchObject({ sql: 'action_limit', values: ['account_deletion', USER_ID] });
     expect(captured).toHaveLength(1);
@@ -83,7 +83,7 @@ describe('AccountDeletionService (P3-001 lifecycle)', () => {
   it('requires fresh password re-authentication and rejects incorrect passwords', async () => {
     const { service, captured } = makeService([[{ password_hash: passwordHash, account_status: 'active' }]]);
     await expect(
-      service.requestDeletion(USER_ID, { password: 'WrongPassword1!', confirmation: 'DELETE' }),
+      service.requestDeletion(USER_ID, '00000000-0000-4000-8000-0000000000c1', { password: 'WrongPassword1!', confirmation: 'DELETE' }),
     ).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
     expect(captured.some((c) => c.sql.includes('identity_deletion_requests'))).toBe(false);
   });
@@ -96,7 +96,7 @@ describe('AccountDeletionService (P3-001 lifecycle)', () => {
       [{ id: 'session-1' }, { id: 'session-2' }],
       [],
     ]);
-    const state = await service.requestDeletion(USER_ID, {
+    const state = await service.requestDeletion(USER_ID, '00000000-0000-4000-8000-0000000000c1', {
       password: 'CorrectHorseBattery1!',
       confirmation: 'DELETE',
       },
@@ -117,7 +117,8 @@ describe('AccountDeletionService (P3-001 lifecycle)', () => {
     expect(String(txSql[1]!.sql)).toContain('INSERT INTO identity_deletion_requests');
     expect(String(txSql[2]!.sql)).toContain("account_status = 'deletion_pending'");
     expect(String(txSql[3]!.sql)).toContain('UPDATE identity_sessions');
-    expect(txSql[3]!.values).toEqual([USER_ID]);
+    expect(txSql[3]!.values).toEqual([USER_ID, '00000000-0000-4000-8000-0000000000c1']);
+    expect(String(txSql[3]!.sql)).toContain('id <> $2');
     expect(String(txSql[4]!.sql)).toContain('identity.account_deletion_requested');
     expect(txSql[4]!.values?.[2]).toContain('revokedSessions');
   });
@@ -127,7 +128,7 @@ describe('AccountDeletionService (P3-001 lifecycle)', () => {
       [{ password_hash: passwordHash, account_status: 'deletion_pending' }],
       [ROW],
     ]);
-    const state = await service.requestDeletion(USER_ID, {
+    const state = await service.requestDeletion(USER_ID, '00000000-0000-4000-8000-0000000000c1', {
       password: 'CorrectHorseBattery1!',
       confirmation: 'DELETE',
     });

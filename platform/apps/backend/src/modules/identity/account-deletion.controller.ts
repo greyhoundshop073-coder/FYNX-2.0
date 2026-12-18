@@ -20,6 +20,7 @@ export class AccountDeletionController {
   ) {
     const deletion = await this.deletion.requestDeletion(
       request.identity!.id,
+      request.identitySessionId!,
       { password: body?.password, confirmation: body?.confirmation },
       idempotencyKey ? { idempotencyKey } : {},
     );

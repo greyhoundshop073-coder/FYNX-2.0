@@ -93,6 +93,7 @@ export class AccountDeletionService {
 
   async requestDeletion(
     userId: string,
+    currentSessionId: string,
     confirmation?: AccountDeletionConfirmation,
     options: AccountDeletionRequestOptions = {},
   ): Promise<AccountDeletionState> {
@@ -151,12 +152,14 @@ export class AccountDeletionService {
             WHERE id = $1 AND account_status = 'active'`,
           [userId],
         );
+        // Preserve the current session during the grace period so the owner can inspect or cancel deletion.
+        // All other sessions are revoked immediately.
         const revoked = await tx.query<{ id: string }>(
           `UPDATE identity_sessions
               SET revoked_at = now()
-            WHERE user_id = $1 AND revoked_at IS NULL
+            WHERE user_id = $1 AND id <> $2 AND revoked_at IS NULL
             RETURNING id`,
-          [userId],
+          [userId, currentSessionId],
         );
         await tx.query(
           `INSERT INTO identity_audit_events (actor_user_id, event_type, request_id, metadata)
