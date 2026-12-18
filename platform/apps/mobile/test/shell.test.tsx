@@ -121,8 +121,9 @@ describe('screen content', () => {
     expect(html).toContain('No posts in your For You feed yet');
     expect(html).toContain('aria-label="Search is not available yet"');
     expect(html).toContain('aria-label="Notifications"');
-    expect(html).not.toContain('Featured Local Businesses');
-    expect(html).not.toContain('Marketplace · Handpicked for You');
+    expect(html).toContain('Quick shortcuts');
+    expect(html).toContain('Featured Local Businesses');
+    expect(html).toContain('Marketplace picks');
     expect(html).not.toContain('Fashion');
   });
 
