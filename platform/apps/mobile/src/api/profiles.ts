@@ -203,6 +203,15 @@ export async function getMyProfile(token: string, options: IdentityApiOptions = 
   return requestProfile(options, '/profiles/me', 'GET', token, undefined, isProfileView);
 }
 
+export async function getDiscoverableProfile(token: string, username: string, options: IdentityApiOptions = {}): Promise<ProfileView> {
+  const normalized = username.trim().toLowerCase();
+  if (normalized.length === 0 || normalized.length > 30) {
+    throw new IdentityApiError('VALIDATION_FAILED', 0, 'Enter a valid FYNX username.');
+  }
+  return requestProfile(options, `/profiles/discover/${encodeURIComponent(normalized)}`, 'GET', token, undefined, isProfileView);
+}
+
+/** Direct profile links remain governed by visibility/follow/block rules, not the search-discoverability switch. */
 export async function getPublicProfile(token: string, username: string, options: IdentityApiOptions = {}): Promise<ProfileView> {
   const normalized = username.trim().toLowerCase();
   if (normalized.length === 0 || normalized.length > 30) {
