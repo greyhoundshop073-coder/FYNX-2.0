@@ -38,6 +38,7 @@ export function IdentityLifecyclePanel({
   const [recoveryToken, setRecoveryToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [deletionPassword, setDeletionPassword] = useState('');
+  const [deletionConfirmation, setDeletionConfirmation] = useState('');
   const [deletion, setDeletion] = useState<AccountDeletionState | null>(null);
   const [factors, setFactors] = useState<MfaFactor[]>([]);
   const [totp, setTotp] = useState<{ factorId: string; secret: string; otpauthUri: string } | null>(null);
@@ -107,9 +108,11 @@ export function IdentityLifecyclePanel({
   const startDeletion = () => run(async () => {
     const token = await identityTokenStore.read();
     if (!token) throw new Error('Please sign in again.');
+    if (deletionConfirmation.trim() !== 'DELETE') throw new Error('Type DELETE to confirm account deletion.');
     const state = await requestAccountDeletion(token, deletionPassword, options);
     setDeletion(state);
     setDeletionPassword('');
+    setDeletionConfirmation('');
     setMessage('Deletion is scheduled with a 14-day grace period. This device remains signed in so you can cancel.');
     await loadProtectedState();
   });
@@ -238,7 +241,10 @@ export function IdentityLifecyclePanel({
               <TextInput accessibilityLabel="Current password for deletion" secureTextEntry maxLength={128}
                 onChangeText={setDeletionPassword} placeholder="Current password" placeholderTextColor={colors.textSecondary}
                 style={inputStyle} value={deletionPassword} />
-              <Pressable accessibilityRole="button" disabled={busy || deletionPassword.length < 12} onPress={startDeletion} style={buttonStyle}>
+              <TextInput accessibilityLabel="Type DELETE to confirm" autoCapitalize="characters" maxLength={6}
+                onChangeText={setDeletionConfirmation} placeholder="Type DELETE to confirm" placeholderTextColor={colors.textSecondary}
+                style={inputStyle} value={deletionConfirmation} />
+              <Pressable accessibilityRole="button" disabled={busy || deletionPassword.length < 12 || deletionConfirmation.trim() !== 'DELETE'} onPress={startDeletion} style={buttonStyle}>
                 <Text style={[styles.buttonText, { color: colors.textOnAccent }]}>Request account deletion</Text>
               </Pressable>
             </>
