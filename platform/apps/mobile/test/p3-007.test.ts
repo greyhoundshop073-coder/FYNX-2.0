@@ -50,8 +50,8 @@ describe('P3-007 state restoration and accessibility helpers', () => {
     expect(loaded).toEqual(policy);
     const accepted = await acceptContentUgcPolicy(TOKEN, 'v1', { baseUrl: 'https://api.fynx.test', fetchImpl });
     expect(accepted).toMatchObject({ accepted: true, policyVersion: 'v1' });
-    expect(String(fetchImpl.mock.calls[0]?.[0])).toBe('https://api.fynx.test/api/v1/content/policy');
-    expect(String(fetchImpl.mock.calls[1]?.[0])).toBe('https://api.fynx.test/api/v1/content/policy/accept');
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toBe('https://api.fynx.test/content/policy');
+    expect(String(fetchImpl.mock.calls[1]?.[0])).toBe('https://api.fynx.test/content/policy/accept');
     expect(JSON.parse(String(fetchImpl.mock.calls[1]?.[1]?.body))).toEqual({ policyVersion: 'v1', termsAccepted: true, communityStandardsAccepted: true });
   });
 
