@@ -64,7 +64,6 @@ export interface ProfileUpdate {
 
 const DEFAULT_TIMEOUT_MS = 8000;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{40,64}$/;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -201,11 +200,15 @@ async function requestProfile<T>(
 }
 
 export async function getMyProfile(token: string, options: IdentityApiOptions = {}): Promise<ProfileView> {
-  const result = await requestProfile(options, '/profiles/me', 'GET', token, undefined, (value): value is { profile: ProfileView } => {
-    const record = asRecord(value);
-    return record !== null && isProfileView(record.profile);
-  });
-  return result.profile;
+  return requestProfile(options, '/profiles/me', 'GET', token, undefined, isProfileView);
+}
+
+export async function getPublicProfile(token: string, username: string, options: IdentityApiOptions = {}): Promise<ProfileView> {
+  const normalized = username.trim().toLowerCase();
+  if (normalized.length === 0 || normalized.length > 30) {
+    throw new IdentityApiError('VALIDATION_FAILED', 0, 'Enter a valid FYNX username.');
+  }
+  return requestProfile(options, `/profiles/${encodeURIComponent(normalized)}`, 'GET', token, undefined, isProfileView);
 }
 
 export async function updateMyProfile(
@@ -213,46 +216,43 @@ export async function updateMyProfile(
   update: ProfileUpdate,
   options: IdentityApiOptions = {},
 ): Promise<ProfileView> {
-  const result = await requestProfile(options, '/profiles/me', 'PATCH', token, update, (value): value is { profile: ProfileView } => {
-    const record = asRecord(value);
-    return record !== null && isProfileView(record.profile);
-  });
-  return result.profile;
+  return requestProfile(options, '/profiles/me', 'PATCH', token, update, isProfileView);
 }
 
 export async function followProfile(token: string, username: string, options: IdentityApiOptions = {}): Promise<ProfileView> {
-  const result = await requestProfile(
+  return requestProfile(
     options,
     `/profiles/${encodeURIComponent(username.trim().toLowerCase())}/follow`,
     'POST',
     token,
     {},
-    (value): value is { profile: ProfileView } => {
-      const record = asRecord(value);
-      return record !== null && isProfileView(record.profile);
-    },
+    isProfileView,
   );
-  return result.profile;
 }
 
 export async function unfollowProfile(token: string, username: string, options: IdentityApiOptions = {}): Promise<ProfileView> {
-  const result = await requestProfile(
+  return requestProfile(
     options,
     `/profiles/${encodeURIComponent(username.trim().toLowerCase())}/follow`,
     'DELETE',
     token,
     undefined,
-    (value): value is { profile: ProfileView } => {
-      const record = asRecord(value);
-      return record !== null && isProfileView(record.profile);
-    },
+    isProfileView,
   );
-  return result.profile;
 }
 
-export async function blockProfile(token: string, userId: string, options: IdentityApiOptions = {}): Promise<void> {
-  if (!UUID_PATTERN.test(userId)) {
+export async function blockProfile(token: string, username: string, options: IdentityApiOptions = {}): Promise<void> {
+  const normalized = username.trim().toLowerCase();
+  if (normalized.length === 0 || normalized.length > 30) {
     throw new IdentityApiError('VALIDATION_FAILED', 0, 'That profile is unavailable.');
   }
-  await requestProfile(options, `/profiles/${userId}/block`, 'POST', token, {});
+  await requestProfile(options, `/profiles/${encodeURIComponent(normalized)}/block`, 'POST', token, {});
+}
+
+export async function unblockProfile(token: string, username: string, options: IdentityApiOptions = {}): Promise<void> {
+  const normalized = username.trim().toLowerCase();
+  if (normalized.length === 0 || normalized.length > 30) {
+    throw new IdentityApiError('VALIDATION_FAILED', 0, 'That profile is unavailable.');
+  }
+  await requestProfile(options, `/profiles/${encodeURIComponent(normalized)}/block`, 'DELETE', token, undefined);
 }

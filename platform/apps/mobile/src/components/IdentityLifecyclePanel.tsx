@@ -131,7 +131,7 @@ export function IdentityLifecyclePanel({
     if (!token) throw new Error('Please sign in again.');
     const result = await enrollTotp(token, options);
     setTotp({ factorId: result.factorId, secret: result.secret, otpauthUri: result.otpauthUri });
-    setMessage('Add this secret to your authenticator app, then enter its current six-digit code.');
+    setMessage('Add this secret to your authenticator app. It will be used to verify sensitive account actions; then enter its current six-digit code.');
   });
 
   const finishTotp = () => run(async () => {
@@ -141,7 +141,7 @@ export function IdentityLifecyclePanel({
     setTotp(null);
     setTotpCode('');
     await loadProtectedState();
-    setMessage('Authenticator-based two-step verification is active.');
+    setMessage('Authenticator verification is active for sensitive account actions.');
   });
 
   const removeFactor = (factorId: string) => run(async () => {
@@ -149,7 +149,7 @@ export function IdentityLifecyclePanel({
     if (!token) throw new Error('Please sign in again.');
     await revokeMfaFactor(token, factorId, options);
     await loadProtectedState();
-    setMessage('Two-step verification factor removed.');
+    setMessage('Authenticator for sensitive actions factor removed.');
   });
 
   const inputStyle = [styles.input, { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surfaceMuted }];
