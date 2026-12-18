@@ -22,7 +22,7 @@ function render(node: ReactNode): string {
 describe('VIS-01 Home layout', () => {
   it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
-    const order = ['FYNX 2.0', 'Quick shortcuts', 'Featured Local Businesses', 'For You', 'Following', 'Stories', 'FYNX AI Assistant', 'Social feed &amp; shoppable posts', 'No posts in your For You feed yet', 'Marketplace picks'];
+    const order = ['FYNX 2.0', 'For You', 'Following', 'Quick shortcuts', 'Featured Local Businesses', 'Stories', 'FYNX AI Assistant', 'Social feed &amp; shoppable posts', 'No posts in your For You feed yet', 'Marketplace picks'];
     expect(html).toContain('aria-label="Search is not available yet"');
     let previous = -1;
     for (const title of order) { const index = html.indexOf(title); expect(index, 'missing section: ' + title).toBeGreaterThan(previous); previous = index; }
