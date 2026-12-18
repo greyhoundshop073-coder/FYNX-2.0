@@ -173,6 +173,23 @@ export class ProfilesService implements SocialAccess {
     return tx === undefined ? this.database.withTransaction('profiles', run) : run(tx);
   }
 
+  /** Username search is distinct from direct profile access: undiscoverable accounts never appear in search. */
+  async discoverProfile(viewerId: string, rawUsername: string, tx?: TxContext): Promise<ProfileView> {
+    const username = normalizeUsername(rawUsername);
+    const run = async (active: TxContext) => {
+      const result = await active.query<Pick<ProfileRow, 'user_id' | 'discoverable'>>(
+        'SELECT user_id, discoverable FROM profiles WHERE username = $1',
+        [username],
+      );
+      const row = result.rows[0];
+      if (row === undefined || (!row.discoverable && row.user_id !== viewerId)) {
+        throw new DomainError('NOT_FOUND', 'Profile not found.');
+      }
+      return this.getPublicProfile(viewerId, username, active);
+    };
+    return tx === undefined ? this.database.withTransaction('profiles', run) : run(tx);
+  }
+
   async getPublicProfile(viewerId: string, rawUsername: string, tx?: TxContext): Promise<ProfileView> {
     const username = normalizeUsername(rawUsername);
     const run = async (active: TxContext) => {
