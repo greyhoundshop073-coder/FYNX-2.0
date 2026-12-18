@@ -51,16 +51,36 @@ async function capture(page, name, label) {
     await page.goto('http://127.0.0.1:4321/', { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.getByRole('tab').first().waitFor({ state: 'visible', timeout: 15000 });
 
-    // Home / DEC-050: social first, no duplicated broad exploration shelves.
+    // Home / approved composition: shortcuts → featured businesses → Stories →
+    // Assistant → real social feed → Marketplace picks. Empty collections must stay honest.
+    await page.getByRole('heading', { name: 'Quick shortcuts' }).waitFor();
+    await page.getByRole('heading', { name: 'Featured Local Businesses' }).waitFor();
     await page.getByRole('heading', { name: 'Stories' }).waitFor();
+    await page.getByRole('heading', { name: 'Marketplace picks' }).waitFor();
     await page.getByLabel('Search is not available yet').waitFor();
     let text = await page.locator('body').innerText();
-    for (const item of ['For You', 'Following', 'Stories', 'FYNX AI Assistant', 'No posts in your For You feed yet']) {
-      assert.ok(text.includes(item), 'Home missing ' + item);
+    for (const item of [
+      'Quick shortcuts', 'Featured Local Businesses', 'For You', 'Following',
+      'Stories', 'FYNX AI Assistant', 'Social feed & shoppable posts',
+      'No posts in your For You feed yet', 'No verified local businesses yet',
+      'Marketplace picks', 'No verified product listings yet'
+    ]) {
+      assert.ok(text.includes(item), 'Home missing approved section/state: ' + item);
     }
-    for (const item of ['Featured Local Businesses', 'Marketplace · Handpicked for You', 'Fashion', '₦']) {
-      assert.ok(!text.includes(item), 'Home must not duplicate or invent ' + item);
+    for (const item of ['Marketplace · Handpicked for You']) {
+      assert.ok(!text.includes(item), 'Home must not render obsolete duplicate section ' + item);
     }
+    const homeOrder = [
+      'Quick shortcuts', 'Featured Local Businesses', 'Stories',
+      'FYNX AI Assistant', 'Social feed & shoppable posts', 'Marketplace picks'
+    ].map(item => text.indexOf(item));
+    assert.ok(homeOrder.every(index => index >= 0), 'Every required Home section must be visible');
+    assert.ok(homeOrder.every((index, i) => i === 0 || homeOrder[i - 1] < index),
+      'Home sections must follow the approved visual hierarchy');
+    assert.equal(await page.getByRole('heading', { name: 'Featured Local Businesses' }).count(), 1,
+      'Home must render Featured Local Businesses exactly once');
+    assert.equal(await page.getByRole('heading', { name: 'Marketplace picks' }).count(), 1,
+      'Home must render Marketplace picks exactly once');
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
     await page.getByRole('button', { name: 'Following feed' }).click();
     await page.getByText('No posts from people you follow yet').waitFor();
@@ -134,12 +154,12 @@ async function capture(page, name, label) {
       assertions: [
         'For You/Following switch and selected state',
         'compact disabled Home search; full Discover search',
-        'Home does not duplicate broad Marketplace/business shelves',
+        'Home renders approved shortcut/business/story/feed/Marketplace hierarchy exactly once',
         'Assistant overlay navigation',
         'Marketplace and Seller Centre nested under Discover',
         'Messages, Me and Create destinations render',
         'Create closes and restores previous tab',
-        'no fake products/prices/activity and no horizontal overflow',
+        'no fabricated products/prices/activity; verified empty states; no horizontal overflow',
         'exactly five tabs and no browser page errors',
       ],
     }, null, 2));
