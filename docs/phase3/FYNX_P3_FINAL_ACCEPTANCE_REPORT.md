@@ -2,12 +2,12 @@
 
 **Date:** 2026-12-17  
 **Branch:** `project-lead/p3-coordinated-delivery-2026-12-17`  
-**Status:** Permitted P3 implementation accepted; camera/gallery capture, media upload/provider integration and native device E2E remain provider-blocked or unverified.  
+**Status:** P3 implementation candidate delivered; P3 phase acceptance remains OPEN. Minimum UGC safety/operations, policy acceptance, media-provider and physical-device gates remain incomplete or unverified.  
 **Delivery rule:** Not merged to `main` and not deployed.
 
 ## Summary
 
-P3-001 through P3-007 are implemented against the existing modular-monolith architecture. The final closure pass completed the remaining permitted Create Studio behavior, fixed a mobile visibility-contract bug for group-scoped posts/drafts, and added P3-007 regression coverage.
+P3-001 through P3-007 have substantial implementation foundations against the existing modular-monolith architecture. This report records the candidate implementation and evidence; it does not declare P3 accepted. A subsequent Project Lead review identified missing operational UGC safeguards and versioned policy-consent enforcement, which are now being addressed on the coordinated branch.
 
 Unapproved media-provider operations are not simulated. Create Studio accepts only already-processed media IDs, displays the provider gate honestly, and enables draft editing, preview, save/update, publish and discard for the supported workflow.
 
@@ -51,14 +51,20 @@ Unapproved media-provider operations are not simulated. Create Studio accepts on
 
 ## Provider-blocked and unverified items
 
-1. **Camera/gallery capture and selection:** intentionally gated. No approved media provider is active and no camera/image-picker dependency is installed. Create Studio does not show fake capture or simulated success.
-2. **Media upload, preview crop/rotate editing and upload recovery:** provider-blocked. Only backend-ready media IDs can be attached; upload progress/provider operations remain unavailable until approved infrastructure is configured.
+1. **Camera/gallery selection:** Expo ImagePicker integration and native permission descriptions are present in the current branch. Real-device camera/gallery behavior and device E2E remain unverified; selected files stay on-device.
+2. **Media upload, trusted scanning/processing, crop/rotate workflow and upload recovery:** provider-blocked. Only backend-ready media IDs can be attached; upload progress/provider operations remain unavailable until the approved private storage and inspection lifecycle is configured.
 3. **Native device E2E:** the mobile app is a React Native/Expo native-only target in this environment. TypeScript and component/helper tests passed, but native device compilation and device E2E were not executed. Android/iOS native packaging and device behavior remain unverified.
 4. **Local PostgreSQL execution:** unavailable in this workspace; database-backed integration evidence is provided by the successful GitHub Actions runs above, not by a local run.
 
-## Remaining outstanding implementation
+## Remaining P3 acceptance blockers
 
-No unblocked P3 implementation requirement remains outstanding within the approved infrastructure. Provider-dependent media capture/upload/publishing operations remain blocked from being claimed complete, and native device E2E remains unverified. No merge to `main` or deployment was performed.
+- **Minimum UGC safety baseline:** published, owner-approved Terms of Use and Community Standards; versioned acceptance; report/block/filtering coverage across every enabled UGC surface; a named moderation response owner; published support contact; IP/CSAM and non-consensual imagery escalation; repeat-offender handling; and evidence that reports are actually monitored and answered.
+- **Abuse controls:** verified rate limits and abuse detection for registration, follows, mentions, comments, reports, group invitations and mass posting. The backend now fails closed for UGC creation unless the policy, moderation, rate-limit and escalation configuration is complete; user acceptance is stored by policy version.
+- **Account/data rights:** public web deletion request and data export/correction intake, plus documented legal-retention disposition.
+- **Media:** approved private storage provider, trusted content inspection/processing, real upload/retry/delete lifecycle and native device verification.
+- **Device/accessibility:** owner acceptance on OPPO A5 CPH2727 and representative assistive-technology/compact-screen checks.
+
+These are not silently marked complete. Until the UGC baseline is operational, public UGC creation remains disabled by the backend safety gate. No merge to `main` or deployment was performed.
 
 ## Follow-up delivery: feed pagination, moderation accountability and appeals (2026-12-17)
 
