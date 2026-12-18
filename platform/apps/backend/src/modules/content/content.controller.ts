@@ -12,6 +12,16 @@ function identityOf(req: AuthenticatedRequest) {
 export class ContentController {
   constructor(private readonly content: ContentService) {}
 
+  @Get('policy')
+  getUgcPolicy(@Req() req: AuthenticatedRequest) {
+    return this.content.getUgcPolicy(identityOf(req).id);
+  }
+
+  @Post('policy/accept')
+  acceptUgcPolicy(@Req() req: AuthenticatedRequest, @Body() body: unknown) {
+    return this.content.acceptUgcPolicy(identityOf(req).id, body);
+  }
+
   // Posts and feed
   @Post('posts')
   createPost(@Req() req: AuthenticatedRequest, @Body() body: unknown) {

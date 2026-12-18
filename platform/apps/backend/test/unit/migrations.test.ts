@@ -46,6 +46,14 @@ describe('database migration files (P2-003 ordering/idempotency invariants)', ()
     expect(sql).toContain("'identity.account_deletion_completed'");
   });
 
+  it('adds the P3 UGC policy acceptance schema for versioned Terms and Community Standards consent', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0018_p3_ugc_policy_acceptance.sql'), 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS content_policy_acceptances');
+    expect(sql).toContain('terms_accepted_at timestamptz NOT NULL');
+    expect(sql).toContain('community_standards_accepted_at timestamptz NOT NULL');
+    expect(sql).toContain('PRIMARY KEY (user_id, policy_version)');
+  });
+
   it('adds the P3-002 profiles and social graph schema with ownership and privacy constraints', () => {
     const sql = readFileSync(path.join(MIGRATIONS_DIR, '0014_p3_profiles_social.sql'), 'utf8');
     expect(sql).toContain('CREATE TABLE IF NOT EXISTS profiles');

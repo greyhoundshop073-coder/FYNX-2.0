@@ -31,6 +31,49 @@ interface QueryCall {
   values: unknown[];
 }
 
+const originalUgcEnv = {
+  enabled: process.env.FYNX_UGC_ENABLED,
+  moderation: process.env.FYNX_UGC_MODERATION_ENABLED,
+  rateLimits: process.env.FYNX_UGC_RATE_LIMITS_VERIFIED,
+  escalation: process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED,
+  version: process.env.FYNX_UGC_POLICY_VERSION,
+  terms: process.env.FYNX_UGC_TERMS_URL,
+  standards: process.env.FYNX_UGC_COMMUNITY_STANDARDS_URL,
+  support: process.env.FYNX_UGC_SUPPORT_CONTACT,
+  owner: process.env.FYNX_UGC_MODERATION_RESPONSE_OWNER,
+  escalationUrl: process.env.FYNX_UGC_ESCALATION_URL,
+};
+
+beforeAll(() => {
+  process.env.FYNX_UGC_ENABLED = 'true';
+  process.env.FYNX_UGC_MODERATION_ENABLED = 'true';
+  process.env.FYNX_UGC_RATE_LIMITS_VERIFIED = 'true';
+  process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED = 'true';
+  process.env.FYNX_UGC_POLICY_VERSION = 'test-policy-v1';
+  process.env.FYNX_UGC_TERMS_URL = 'https://example.test/terms';
+  process.env.FYNX_UGC_COMMUNITY_STANDARDS_URL = 'https://example.test/community-standards';
+  process.env.FYNX_UGC_SUPPORT_CONTACT = 'support@example.test';
+  process.env.FYNX_UGC_MODERATION_RESPONSE_OWNER = 'test-moderation-owner';
+  process.env.FYNX_UGC_ESCALATION_URL = 'https://example.test/safety-escalation';
+});
+
+afterAll(() => {
+  const restore = (key: string, value: string | undefined) => {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  };
+  restore('FYNX_UGC_ENABLED', originalUgcEnv.enabled);
+  restore('FYNX_UGC_MODERATION_ENABLED', originalUgcEnv.moderation);
+  restore('FYNX_UGC_RATE_LIMITS_VERIFIED', originalUgcEnv.rateLimits);
+  restore('FYNX_UGC_IP_CSAM_PROCESS_VERIFIED', originalUgcEnv.escalation);
+  restore('FYNX_UGC_POLICY_VERSION', originalUgcEnv.version);
+  restore('FYNX_UGC_TERMS_URL', originalUgcEnv.terms);
+  restore('FYNX_UGC_COMMUNITY_STANDARDS_URL', originalUgcEnv.standards);
+  restore('FYNX_UGC_SUPPORT_CONTACT', originalUgcEnv.support);
+  restore('FYNX_UGC_MODERATION_RESPONSE_OWNER', originalUgcEnv.owner);
+  restore('FYNX_UGC_ESCALATION_URL', originalUgcEnv.escalationUrl);
+});
+
 function makeHarness(overrides: {
   blocked?: string[];
   following?: string[];
@@ -49,6 +92,7 @@ function makeHarness(overrides: {
   appealRows?: unknown[];
   moderationCases?: unknown[];
   auditRows?: unknown[];
+  ugcAccepted?: boolean;
 } = {}) {
   const calls: QueryCall[] = [];
   const insertedPosts: string[] = [];
@@ -56,6 +100,14 @@ function makeHarness(overrides: {
     calls.push({ sql, values });
     const custom = overrides.onQuery?.(sql, values);
     if (custom !== undefined) return { rows: custom, rowCount: custom.length };
+    if (sql.includes('FROM content_policy_acceptances WHERE user_id = $1')) {
+      const accepted = overrides.ugcAccepted !== false;
+      const rows = accepted ? [{ terms_accepted_at: new Date('2026-12-18T00:00:00Z'), community_standards_accepted_at: new Date('2026-12-18T00:00:00Z') }] : [];
+      return { rows, rowCount: rows.length };
+    }
+    if (sql.includes('INSERT INTO content_policy_acceptances')) {
+      return { rows: [{ terms_accepted_at: new Date('2026-12-18T00:00:00Z'), community_standards_accepted_at: new Date('2026-12-18T00:00:00Z') }], rowCount: 1 };
+    }
     if (sql.includes('SELECT id FROM content_groups WHERE owner_id = $1')) {
       return { rows: (overrides.ownedGroups ?? []).map((id) => ({ id })), rowCount: (overrides.ownedGroups ?? []).length };
     }
@@ -198,6 +250,37 @@ describe('ContentService', () => {
       'VALIDATION_FAILED',
     );
     expect(calls).toHaveLength(0);
+  });
+
+  it('returns the configured UGC policy and records versioned dual acceptance', async () => {
+    const { service, calls } = makeHarness();
+    const policy = await service.getUgcPolicy(AUTHOR);
+    expect(policy).toMatchObject({ enabled: true, accepted: true, policyVersion: 'test-policy-v1' });
+    const accepted = await service.acceptUgcPolicy(AUTHOR, {
+      policyVersion: 'test-policy-v1', termsAccepted: true, communityStandardsAccepted: true,
+    });
+    expect(accepted).toMatchObject({ accepted: true, policyVersion: 'test-policy-v1' });
+    expect(calls.some((call) => call.sql.includes('INSERT INTO content_policy_acceptances'))).toBe(true);
+  });
+
+  it('fails closed when the moderation and policy configuration is incomplete', async () => {
+    const previous = process.env.FYNX_UGC_ENABLED;
+    delete process.env.FYNX_UGC_ENABLED;
+    try {
+      const { service, insertedPosts } = makeHarness();
+      await expectCode(service.createPost(AUTHOR, { body: 'Must remain blocked' }), 'SERVICE_UNAVAILABLE');
+      expect(insertedPosts).toHaveLength(0);
+      expect(await service.getUgcPolicy(AUTHOR)).toMatchObject({ enabled: false, accepted: false });
+    } finally {
+      if (previous === undefined) delete process.env.FYNX_UGC_ENABLED;
+      else process.env.FYNX_UGC_ENABLED = previous;
+    }
+  });
+
+  it('requires current Terms and Community Standards acceptance before UGC writes', async () => {
+    const { service, insertedPosts } = makeHarness({ ugcAccepted: false });
+    await expectCode(service.createPost(AUTHOR, { body: 'Must require acceptance' }), 'FORBIDDEN');
+    expect(insertedPosts).toHaveLength(0);
   });
 
   it('creates a post only after media readiness succeeds and stores extracted relations', async () => {

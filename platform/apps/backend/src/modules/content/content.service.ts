@@ -192,6 +192,118 @@ export class ContentService {
     return this.database.withTransaction('content', work);
   }
 
+  private ugcPolicyConfiguration() {
+    const policyVersion = process.env.FYNX_UGC_POLICY_VERSION?.trim() ?? '';
+    const termsUrl = process.env.FYNX_UGC_TERMS_URL?.trim() ?? '';
+    const communityStandardsUrl = process.env.FYNX_UGC_COMMUNITY_STANDARDS_URL?.trim() ?? '';
+    const supportContact = process.env.FYNX_UGC_SUPPORT_CONTACT?.trim() ?? '';
+    const responseOwner = process.env.FYNX_UGC_MODERATION_RESPONSE_OWNER?.trim() ?? '';
+    const escalationUrl = process.env.FYNX_UGC_ESCALATION_URL?.trim() ?? '';
+    const httpsUrl = (value: string) => /^https:\/\/[^\s]+$/i.test(value);
+    const enabled =
+      process.env.FYNX_UGC_ENABLED === 'true' &&
+      process.env.FYNX_UGC_MODERATION_ENABLED === 'true' &&
+      process.env.FYNX_UGC_RATE_LIMITS_VERIFIED === 'true' &&
+      process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED === 'true' &&
+      policyVersion.length > 0 &&
+      httpsUrl(termsUrl) &&
+      httpsUrl(communityStandardsUrl) &&
+      supportContact.length > 0 &&
+      responseOwner.length > 0 &&
+      httpsUrl(escalationUrl);
+    return { enabled, policyVersion, termsUrl, communityStandardsUrl, supportContact };
+  }
+
+  async getUgcPolicy(userId: string) {
+    uuidField(userId, 'userId');
+    const config = this.ugcPolicyConfiguration();
+    if (!config.enabled) {
+      return {
+        enabled: false,
+        accepted: false,
+        policyVersion: null,
+        termsUrl: null,
+        communityStandardsUrl: null,
+        supportContact: null,
+        acceptedAt: null,
+        message: 'UGC publishing is disabled until the approved policies and moderation response controls are configured.',
+      };
+    }
+    const result = await this.txn((tx) =>
+      tx.query<{ terms_accepted_at: Date | string; community_standards_accepted_at: Date | string }>(
+        'SELECT terms_accepted_at, community_standards_accepted_at FROM content_policy_acceptances WHERE user_id = $1 AND policy_version = $2',
+        [userId, config.policyVersion],
+      ),
+    );
+    const row = result.rows[0];
+    const accepted = Boolean(row?.terms_accepted_at && row?.community_standards_accepted_at);
+    return {
+      enabled: true,
+      accepted,
+      policyVersion: config.policyVersion,
+      termsUrl: config.termsUrl,
+      communityStandardsUrl: config.communityStandardsUrl,
+      supportContact: config.supportContact,
+      acceptedAt: accepted ? iso(row!.terms_accepted_at) : null,
+      message: accepted ? null : 'Read and accept the current Terms of Use and Community Standards before creating or publishing content.',
+    };
+  }
+
+  async acceptUgcPolicy(userId: string, raw: unknown) {
+    uuidField(userId, 'userId');
+    const config = this.ugcPolicyConfiguration();
+    if (!config.enabled) {
+      throw new DomainError('SERVICE_UNAVAILABLE', 'UGC publishing is disabled until approved policies and moderation response controls are configured.');
+    }
+    const input = asRecord(raw);
+    if (input.policyVersion !== config.policyVersion) {
+      throw new DomainError('CONFLICT', 'The policy version changed. Reload the current Terms of Use and Community Standards.');
+    }
+    if (input.termsAccepted !== true || input.communityStandardsAccepted !== true) {
+      throw new DomainError('VALIDATION_FAILED', 'Both Terms of Use and Community Standards must be accepted.');
+    }
+    const result = await this.txn((tx) =>
+      tx.query<{ terms_accepted_at: Date | string; community_standards_accepted_at: Date | string }>(
+        `INSERT INTO content_policy_acceptances
+           (user_id, policy_version, terms_accepted_at, community_standards_accepted_at)
+         VALUES ($1, $2, now(), now())
+         ON CONFLICT (user_id, policy_version) DO UPDATE
+           SET terms_accepted_at = now(), community_standards_accepted_at = now(), updated_at = now()
+         RETURNING terms_accepted_at, community_standards_accepted_at`,
+        [userId, config.policyVersion],
+      ),
+    );
+    const row = result.rows[0];
+    if (!row) throw new DomainError('INTERNAL', 'Policy acceptance could not be recorded.');
+    return {
+      accepted: true,
+      policyVersion: config.policyVersion,
+      termsAcceptedAt: iso(row.terms_accepted_at),
+      communityStandardsAcceptedAt: iso(row.community_standards_accepted_at),
+    };
+  }
+
+  private async assertUgcPolicyAccepted(userId: string): Promise<void> {
+    const config = this.ugcPolicyConfiguration();
+    if (!config.enabled) {
+      throw new DomainError('SERVICE_UNAVAILABLE', 'UGC publishing is disabled until approved policies and moderation response controls are configured.');
+    }
+    const result = await this.txn((tx) =>
+      tx.query<{ terms_accepted_at: Date | string; community_standards_accepted_at: Date | string }>(
+        'SELECT terms_accepted_at, community_standards_accepted_at FROM content_policy_acceptances WHERE user_id = $1 AND policy_version = $2',
+        [userId, config.policyVersion],
+      ),
+    );
+    const row = result.rows[0];
+    if (!row?.terms_accepted_at || !row.community_standards_accepted_at) {
+      throw new DomainError('FORBIDDEN', 'Accept the current Terms of Use and Community Standards before creating or publishing user content.', {
+        policyVersion: config.policyVersion,
+        requiredAction: 'accept_ugc_policy',
+      });
+    }
+  }
+
+
   private async setsFor(viewerId: string): Promise<VisibilitySets> {
     const [blocked, following, groups] = await Promise.all([
       this.social.getBlockedUserIds(viewerId),
@@ -315,6 +427,7 @@ export class ContentService {
   // ---------- Posts and feed ----------
 
   async createPost(authorId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(authorId);
     const input = validatePostInput(raw);
     if (input.groupId !== null) await this.assertGroupPosting(input.groupId, authorId);
     await this.media.assertReadyOwned(authorId, input.mediaIds);
@@ -499,6 +612,7 @@ export class ContentService {
   }
 
   async updatePost(authorId: string, postId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(authorId);
     uuidField(postId, 'postId');
     const existing = await this.txn((tx) => this.findPostRow(tx, postId));
     if (!existing || existing.status !== 'active' || existing.author_id !== authorId) {
@@ -563,6 +677,7 @@ export class ContentService {
   }
 
   async addComment(authorId: string, postId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(authorId);
     uuidField(postId, 'postId');
     const body = validateCommentInput(raw);
     const post = await this.requireVisiblePost(authorId, postId);
@@ -694,6 +809,7 @@ export class ContentService {
   // ---------- Stories ----------
 
   async createStory(authorId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(authorId);
     const input = validateStoryInput(raw);
     await this.media.assertReadyOwned(authorId, input.mediaIds);
     const storyId = randomUUID();
@@ -807,6 +923,7 @@ export class ContentService {
   }
 
   async replyToStory(authorId: string, storyId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(authorId);
     uuidField(storyId, 'storyId');
     const body = validateStoryReplyInput(raw);
     await this.requireVisibleStory(authorId, storyId);
@@ -875,6 +992,7 @@ export class ContentService {
   }
 
   async createGroup(ownerId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(ownerId);
     const input = validateGroupInput(raw);
     const groupId = randomUUID();
     await this.txn(async (tx) => {
@@ -946,6 +1064,7 @@ export class ContentService {
   }
 
   async updateGroup(actorId: string, groupId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(actorId);
     uuidField(groupId, 'groupId');
     const input = validateGroupInput(raw);
     return this.txn(async (tx) => {
@@ -1239,6 +1358,7 @@ export class ContentService {
   }
 
   async saveDraft(ownerId: string, raw: unknown, draftId?: string) {
+    await this.assertUgcPolicyAccepted(ownerId);
     const input = validateDraftInput(raw);
     if (input.groupId !== null) await this.assertGroupPosting(input.groupId, ownerId);
     if (draftId !== undefined) {
@@ -1267,6 +1387,7 @@ export class ContentService {
   }
 
   async updateDraft(ownerId: string, draftId: string, raw: unknown) {
+    await this.assertUgcPolicyAccepted(ownerId);
     uuidField(draftId, 'draftId');
     return this.txn(async (tx) => {
       const result = await tx.query<DraftRow>('SELECT * FROM content_drafts WHERE id = $1 FOR UPDATE', [draftId]);
@@ -1335,6 +1456,7 @@ export class ContentService {
         ? { draftId, kind: 'post' as const, entity: await this.getPost(ownerId, draftRow.published_entity_id) }
         : { draftId, kind: 'story' as const, entity: await this.getStory(ownerId, draftRow.published_entity_id) };
     }
+    await this.assertUgcPolicyAccepted(ownerId);
     const input = validateDraftInput(draftInputFromRow(draftRow));
     await this.media.assertReadyOwned(ownerId, input.mediaIds);
     if (input.groupId !== null) await this.assertGroupPosting(input.groupId, ownerId);
