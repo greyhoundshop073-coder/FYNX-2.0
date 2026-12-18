@@ -22,19 +22,21 @@ function render(node: ReactNode): string {
 describe('VIS-01 Home layout', () => {
   it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
-    const order = ['FYNX 2.0', 'For You', 'Following', 'Stories', 'FYNX AI Assistant', 'No posts in your For You feed yet'];
+    const order = ['FYNX 2.0', 'Quick shortcuts', 'Featured Local Businesses', 'For You', 'Following', 'Stories', 'FYNX AI Assistant', 'Social feed &amp; shoppable posts', 'No posts in your For You feed yet', 'Marketplace picks'];
     expect(html).toContain('aria-label="Search is not available yet"');
     let previous = -1;
     for (const title of order) { const index = html.indexOf(title); expect(index, 'missing section: ' + title).toBeGreaterThan(previous); previous = index; }
     expect(html).toContain('aria-label="Notifications"');
     expect(html).toContain('aria-label="Create your story"');
     expect(html).toContain('Ask AI');
-    expect(html).not.toContain('Featured Local Businesses');
-    expect(html).not.toContain('Marketplace · Handpicked for You');
+    expect(html).toContain('No verified local businesses yet');
+    expect(html).toContain('No verified product listings yet');
+    expect(html).toContain('Social feed &amp; shoppable posts');
+    expect(html).toContain('Marketplace picks');
     expect(html).not.toContain('Fashion');
     expect(html).not.toContain('From the FYNX community');
     expect(html).not.toContain('Your feed starts here');
-    expect(html).not.toContain('Explore');
+    expect(html).toContain('Explore');
   });
   it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
