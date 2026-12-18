@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { Card } from '../components/Card';
 import { ScreenState } from '../components/ScreenState';
@@ -24,7 +25,7 @@ import { useTheme } from '../theme/ThemeProvider';
 type CreateMode = 'post' | 'story';
 const MEDIA_ID_SPLIT = /[\s,]+/;
 const MEDIA_GATE_NOTE =
-  'Camera and gallery uploads remain unavailable until the approved media provider is configured. Only already-processed media IDs can be attached.';
+  'Selected photos and videos stay on this device until the private storage provider and content scanner are configured. Nothing is uploaded yet.';
 
 export interface DraftComposerState {
   readonly mode: CreateMode;
@@ -83,6 +84,7 @@ export function CreateScreen() {
   const [visibility, setVisibility] = useState<ContentVisibility>('public');
   const [groupId, setGroupId] = useState('');
   const [mediaIdsText, setMediaIdsText] = useState('');
+  const [selectedMedia, setSelectedMedia] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<readonly ContentDraft[]>([]);
@@ -97,6 +99,7 @@ export function CreateScreen() {
     setVisibility('public');
     setGroupId('');
     setMediaIdsText('');
+    setSelectedMedia([]);
     setPreviewOpen(false);
   }, []);
 
@@ -131,6 +134,40 @@ export function CreateScreen() {
   useEffect(() => {
     void loadDrafts();
   }, [loadDrafts]);
+
+  const chooseMedia = async (source: 'camera' | 'library'): Promise<void> => {
+    if (busy) return;
+    setMessage(null);
+    try {
+      const result = source === 'camera'
+        ? await ImagePicker.launchCameraAsync({
+            mediaTypes: ['images', 'videos'],
+            allowsEditing: true,
+            quality: 0.85,
+            videoMaxDuration: 60,
+          })
+        : await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images', 'videos'],
+            allowsEditing: true,
+            quality: 0.85,
+            videoMaxDuration: 60,
+          });
+      if (result.canceled) return;
+      const picked = result.assets.filter((asset) => asset.uri.length > 0);
+      if (picked.length === 0) {
+        setMessage('No usable media was returned by your device.');
+        return;
+      }
+      setSelectedMedia((current) => [...current, ...picked].slice(0, 5));
+      setMessage('Media selected on this device. Upload is still safely paused until storage and scanning are configured.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'FYNX could not open the camera or photo library.');
+    }
+  };
+
+  const removeSelectedMedia = (uri: string): void => {
+    setSelectedMedia((current) => current.filter((asset) => asset.uri !== uri));
+  };
 
   const submit = async (kind: 'publish' | 'draft'): Promise<void> => {
     if (!native || !signedIn) return;
@@ -282,6 +319,49 @@ export function CreateScreen() {
         badge={editingDraftId !== null ? 'Editing' : mode === 'post' ? 'Post' : 'Story'}
       />
       <ScreenState kind="gated" title="Uploads require the approved media provider" description={MEDIA_GATE_NOTE} />
+      <View style={styles.row}>
+        <Pressable accessibilityRole="button" disabled={busy}
+          onPress={() => void chooseMedia('camera')}
+          style={[styles.primary, { backgroundColor: colors.accent, opacity: busy ? 0.6 : 1 }]}>
+          <Text style={[styles.primaryText, { color: colors.canvas }]}>Open camera</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" disabled={busy}
+          onPress={() => void chooseMedia('library')}
+          style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text style={[styles.chipText, { color: colors.textPrimary }]}>Choose from gallery</Text>
+        </Pressable>
+      </View>
+      {selectedMedia.length > 0 ? (
+        <View style={[styles.previewCard, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text style={[styles.draftMeta, { color: colors.textSecondary }]}>
+            Selected on this device · {selectedMedia.length}/5 · not uploaded
+          </Text>
+          {selectedMedia.map((asset) => (
+            <View key={asset.assetId ?? asset.uri} style={styles.selectedMediaRow}>
+              {asset.type === 'video' ? (
+                <View style={[styles.mediaThumb, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
+                  <Text style={[styles.chipText, { color: colors.textPrimary }]}>VIDEO</Text>
+                </View>
+              ) : (
+                <Image source={{ uri: asset.uri }} style={styles.mediaThumb} accessibilityLabel="Selected photo preview" />
+              )}
+              <View style={styles.mediaDetails}>
+                <Text numberOfLines={1} style={[styles.draftMeta, { color: colors.textPrimary }]}>
+                  {asset.fileName ?? (asset.type === 'video' ? 'Selected video' : 'Selected photo')}
+                </Text>
+                <Text style={[styles.draftMeta, { color: colors.textSecondary }]}>
+                  {asset.type === 'video' ? 'Video' : 'Image'} · {asset.width} × {asset.height}
+                </Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Remove selected media" disabled={busy}
+                onPress={() => removeSelectedMedia(asset.uri)}
+                style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+                <Text style={[styles.chipText, { color: colors.danger }]}>Remove</Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      ) : null}
       <TextInput
         accessibilityLabel="Content body"
         editable={!busy}
@@ -466,6 +546,9 @@ const styles = StyleSheet.create({
   chipText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   input: { minHeight: 44, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight },
   bodyInput: { minHeight: 120, textAlignVertical: 'top' },
+  selectedMediaRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs },
+  mediaThumb: { width: 64, height: 64, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  mediaDetails: { flex: 1, minWidth: 0 },
   primary: { minHeight: 44, borderRadius: radius.pill, paddingHorizontal: space.lg, justifyContent: 'center', alignItems: 'center' },
   primaryText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '700' },
   secondary: { minHeight: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.md, justifyContent: 'center', alignItems: 'center' },
