@@ -332,6 +332,14 @@ describe('ContentService', () => {
     expect(appeal).toMatchObject({ reportId: REPORT_ID, appellantId: AUTHOR, status: 'submitted' });
   });
 
+  it('includes reported profile owners in their own moderation case history', async () => {
+    const { service, calls } = makeHarness({ moderationCases: [] });
+    await service.listMyModerationCases(AUTHOR);
+    expect(calls.some((call) =>
+      call.sql.includes('LEFT JOIN profiles pr') && call.sql.includes('pr.user_id = $1'),
+    )).toBe(true);
+  });
+
   it('creates a post only after media readiness succeeds and stores extracted relations', async () => {
     const { service, calls, insertedPosts } = makeHarness();
     const post = await service.createPost(AUTHOR, { body: 'Hello #fynx @someone', mediaIds: [MEDIA_ID] });
