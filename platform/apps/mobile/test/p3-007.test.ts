@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_API_VERSION } from '../src/api/health';
-import { listContentFeed, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
+import { acceptContentUgcPolicy, getContentUgcPolicy, listContentFeed, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
 import { IdentityApiError } from '../src/api/identity';
 import { createPreviewSummary, draftToComposerState } from '../src/screens/CreateScreen';
 
@@ -35,6 +35,26 @@ function envelope(data: unknown): unknown {
 }
 
 describe('P3-007 state restoration and accessibility helpers', () => {
+  it('loads the configured publishing policy and records both required acceptances', async () => {
+    const policy = {
+      enabled: true, accepted: false, policyVersion: 'v1',
+      termsUrl: 'https://fynxdi.com/terms',
+      communityStandardsUrl: 'https://fynxdi.com/community-standards',
+      supportContact: 'support@fynxdi.com', acceptedAt: null,
+      message: 'Accept both policies before creating content.',
+    };
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(response(envelope(policy)))
+      .mockResolvedValueOnce(response(envelope({ accepted: true, policyVersion: 'v1', termsAcceptedAt: '2026-12-18T00:00:00.000Z', communityStandardsAcceptedAt: '2026-12-18T00:00:00.000Z' })));
+    const loaded = await getContentUgcPolicy(TOKEN, { baseUrl: 'https://api.fynx.test', fetchImpl });
+    expect(loaded).toEqual(policy);
+    const accepted = await acceptContentUgcPolicy(TOKEN, 'v1', { baseUrl: 'https://api.fynx.test', fetchImpl });
+    expect(accepted).toMatchObject({ accepted: true, policyVersion: 'v1' });
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toBe('https://api.fynx.test/api/v1/content/policy');
+    expect(String(fetchImpl.mock.calls[1]?.[0])).toBe('https://api.fynx.test/api/v1/content/policy/accept');
+    expect(JSON.parse(String(fetchImpl.mock.calls[1]?.[1]?.body))).toEqual({ policyVersion: 'v1', termsAccepted: true, communityStandardsAccepted: true });
+  });
+
   it('restores a saved draft into the composer and clears incompatible story group visibility', () => {
     expect(draftToComposerState(draft)).toEqual({
       mode: 'post',

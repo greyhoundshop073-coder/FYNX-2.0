@@ -37,6 +37,17 @@ export interface ContentFeedPage {
   readonly nextCursor: string | null;
 }
 
+export interface ContentUgcPolicy {
+  readonly enabled: boolean;
+  readonly accepted: boolean;
+  readonly policyVersion: string | null;
+  readonly termsUrl: string | null;
+  readonly communityStandardsUrl: string | null;
+  readonly supportContact: string | null;
+  readonly acceptedAt: string | null;
+  readonly message: string | null;
+}
+
 export interface ContentComment {
   readonly id: string;
   readonly postId: string;
@@ -382,6 +393,38 @@ async function contentRequest<T>(
     throw new IdentityApiError('API_CONTRACT', response.status, contractMessage);
   }
   return unwrapped.envelope.data;
+}
+
+function isContentUgcPolicy(value: unknown): value is ContentUgcPolicy {
+  const policy = asRecord(value);
+  const nullableString = (item: unknown): item is string | null => item === null || typeof item === 'string';
+  return policy !== null &&
+    typeof policy.enabled === 'boolean' &&
+    typeof policy.accepted === 'boolean' &&
+    nullableString(policy.policyVersion) &&
+    nullableString(policy.termsUrl) &&
+    nullableString(policy.communityStandardsUrl) &&
+    nullableString(policy.supportContact) &&
+    nullableString(policy.acceptedAt) &&
+    nullableString(policy.message);
+}
+
+function isUgcPolicyAcceptance(value: unknown): value is { accepted: true; policyVersion: string; termsAcceptedAt: string; communityStandardsAcceptedAt: string } {
+  const acceptance = asRecord(value);
+  return acceptance !== null && acceptance.accepted === true && typeof acceptance.policyVersion === 'string' &&
+    typeof acceptance.termsAcceptedAt === 'string' && typeof acceptance.communityStandardsAcceptedAt === 'string';
+}
+
+export function getContentUgcPolicy(token: string, options: IdentityApiOptions = {}): Promise<ContentUgcPolicy> {
+  return contentRequest(token, '/content/policy', options, isContentUgcPolicy, 'load publishing requirements', 'The policy service returned incomplete publishing requirements.');
+}
+
+export function acceptContentUgcPolicy(token: string, policyVersion: string, options: IdentityApiOptions = {}): Promise<{ accepted: true; policyVersion: string; termsAcceptedAt: string; communityStandardsAcceptedAt: string }> {
+  return contentRequest(token, '/content/policy/accept', {
+    ...options,
+    method: 'POST',
+    body: { policyVersion, termsAccepted: true, communityStandardsAccepted: true },
+  }, isUgcPolicyAcceptance, 'accept the publishing policies', 'The policy service returned an incomplete acceptance record.');
 }
 
 function isPageOf<T>(validateItem: (value: unknown) => value is T, value: unknown): value is ContentPage<T> {

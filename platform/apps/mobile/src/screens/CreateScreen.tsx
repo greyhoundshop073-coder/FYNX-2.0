@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { Card } from '../components/Card';
@@ -9,14 +9,17 @@ import { Screen } from '../shell/Screen';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { identityTokenStore } from '../security/identity-token-store';
 import {
+  acceptContentUgcPolicy,
   createContentPost,
   createContentStory,
+  getContentUgcPolicy,
   discardContentDraft,
   listContentDrafts,
   publishContentDraft,
   saveContentDraft,
   updateContentDraft,
   type ContentDraft,
+  type ContentUgcPolicy,
   type ContentVisibility,
   type StoryVisibility,
 } from '../api/content';
@@ -89,6 +92,9 @@ export function CreateScreen() {
   const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<readonly ContentDraft[]>([]);
   const [draftsError, setDraftsError] = useState<string | null>(null);
+  const [ugcPolicy, setUgcPolicy] = useState<ContentUgcPolicy | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [standardsAccepted, setStandardsAccepted] = useState(false);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -124,6 +130,14 @@ export function CreateScreen() {
         setDraftsError('Please sign in again to load drafts.');
         return;
       }
+      try {
+        const policy = await getContentUgcPolicy(token);
+        setUgcPolicy(policy);
+        setTermsAccepted(policy.accepted);
+        setStandardsAccepted(policy.accepted);
+      } catch {
+        setUgcPolicy(null);
+      }
       const page = await listContentDrafts(token, { limit: 20 });
       setDrafts(page.items);
     } catch (error) {
@@ -134,6 +148,35 @@ export function CreateScreen() {
   useEffect(() => {
     void loadDrafts();
   }, [loadDrafts]);
+
+  const openPolicy = async (url: string | null): Promise<void> => {
+    if (url === null) return;
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setMessage('FYNX could not open that policy link. Please try again later.');
+    }
+  };
+
+  const acceptPolicies = async (): Promise<void> => {
+    if (!ugcPolicy?.enabled || ugcPolicy.policyVersion === null || !termsAccepted || !standardsAccepted || busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const token = await identityTokenStore.read();
+      if (token === null) throw new Error('Please sign in again.');
+      await acceptContentUgcPolicy(token, ugcPolicy.policyVersion);
+      const policy = await getContentUgcPolicy(token);
+      setUgcPolicy(policy);
+      setTermsAccepted(policy.accepted);
+      setStandardsAccepted(policy.accepted);
+      setMessage(policy.accepted ? 'Your acceptance has been recorded for the current policy version.' : 'FYNX could not confirm your policy acceptance.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'FYNX could not record your policy acceptance.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const chooseMedia = async (source: 'camera' | 'library'): Promise<void> => {
     if (busy) return;
@@ -171,6 +214,10 @@ export function CreateScreen() {
 
   const submit = async (kind: 'publish' | 'draft'): Promise<void> => {
     if (!native || !signedIn) return;
+    if (!ugcPolicy?.enabled || !ugcPolicy.accepted) {
+      setMessage(ugcPolicy?.message ?? 'Publishing is paused until the current Terms of Use and Community Standards can be verified and accepted.');
+      return;
+    }
     if (body.trim().length === 0) {
       setMessage('Write something before saving or publishing.');
       return;
@@ -221,6 +268,10 @@ export function CreateScreen() {
   };
 
   const publishDraft = async (draftId: string): Promise<void> => {
+    if (!ugcPolicy?.enabled || !ugcPolicy.accepted) {
+      setMessage(ugcPolicy?.message ?? 'Publishing is paused until the current Terms of Use and Community Standards can be verified and accepted.');
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {
@@ -318,6 +369,39 @@ export function CreateScreen() {
         description="Write your content. Attach already-processed media IDs separated by commas or spaces."
         badge={editingDraftId !== null ? 'Editing' : mode === 'post' ? 'Post' : 'Story'}
       />
+      {ugcPolicy?.enabled ? (
+        <View style={[styles.previewCard, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text accessibilityRole="header" style={[styles.draftMeta, { color: colors.textPrimary }]}>Safety and publishing requirements</Text>
+          <Pressable accessibilityRole="link" onPress={() => void openPolicy(ugcPolicy.termsUrl)}>
+            <Text style={[styles.chipText, { color: colors.accent }]}>Read Terms of Use</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" onPress={() => void openPolicy(ugcPolicy.communityStandardsUrl)}>
+            <Text style={[styles.chipText, { color: colors.accent }]}>Read Community Standards</Text>
+          </Pressable>
+          <Text style={[styles.draftMeta, { color: colors.textSecondary }]}>Support: {ugcPolicy.supportContact}</Text>
+          {ugcPolicy.accepted ? (
+            <Text style={[styles.draftMeta, { color: colors.textSecondary }]}>Current policy version {ugcPolicy.policyVersion} accepted.</Text>
+          ) : (
+            <>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: termsAccepted }} disabled={busy}
+                onPress={() => setTermsAccepted((value) => !value)} style={styles.row}>
+                <Text style={[styles.chipText, { color: colors.textPrimary }]}>{termsAccepted ? '☑' : '□'} I agree to the Terms of Use</Text>
+              </Pressable>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: standardsAccepted }} disabled={busy}
+                onPress={() => setStandardsAccepted((value) => !value)} style={styles.row}>
+                <Text style={[styles.chipText, { color: colors.textPrimary }]}>{standardsAccepted ? '☑' : '□'} I agree to the Community Standards</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={busy || !termsAccepted || !standardsAccepted}
+                onPress={() => void acceptPolicies()}
+                style={[styles.primary, { backgroundColor: colors.accent, opacity: busy || !termsAccepted || !standardsAccepted ? 0.5 : 1 }]}>
+                <Text style={[styles.primaryText, { color: colors.canvas }]}>Accept and continue</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+      ) : (
+        <ScreenState kind="gated" title="Publishing is paused" description={ugcPolicy?.message ?? 'The approved Terms of Use, Community Standards and moderation support controls are not yet configured. Nothing can be published.'} />
+      )}
       <ScreenState kind="gated" title="Uploads require the approved media provider" description={MEDIA_GATE_NOTE} />
       <View style={styles.row}>
         <Pressable accessibilityRole="button" disabled={busy}
@@ -441,7 +525,7 @@ export function CreateScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          disabled={busy}
+          disabled={busy || !ugcPolicy?.enabled || !ugcPolicy.accepted}
           onPress={() => void submit('publish')}
           style={[styles.primary, { backgroundColor: colors.accent, opacity: busy ? 0.6 : 1 }]}
         >
@@ -449,7 +533,7 @@ export function CreateScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          disabled={busy}
+          disabled={busy || !ugcPolicy?.enabled || !ugcPolicy.accepted}
           onPress={() => void submit('draft')}
           style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surface }]}
         >
@@ -519,7 +603,7 @@ export function CreateScreen() {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              disabled={busy}
+              disabled={busy || !ugcPolicy?.enabled || !ugcPolicy.accepted}
               onPress={() => void publishDraft(draft.id)}
               style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
             >
