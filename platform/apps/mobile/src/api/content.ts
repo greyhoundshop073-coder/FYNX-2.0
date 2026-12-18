@@ -196,7 +196,7 @@ export interface ContentDraftInput {
 }
 
 export interface ContentReportInput {
-  readonly targetKind: 'post' | 'comment' | 'story' | 'group';
+  readonly targetKind: 'post' | 'comment' | 'story' | 'group' | 'profile';
   readonly targetId: string;
   readonly reason: 'spam' | 'harassment' | 'hate' | 'sexual' | 'violence' | 'misinformation' | 'other';
   readonly details?: string;
