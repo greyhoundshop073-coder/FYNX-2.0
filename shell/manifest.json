@@ -1,0 +1,36 @@
+{
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 360,
+      "height": 800
+    }
+  ],
+  "source": "Actual App.tsx rendered through Vite + react-native-web",
+  "screenshots": [
+    "home-390x844.png",
+    "home-360x800.png",
+    "assistant-390x844.png",
+    "discover-390x844.png",
+    "discover-360x800.png",
+    "marketplace-390x844.png",
+    "seller-centre-390x844.png",
+    "messages-390x844.png",
+    "me-390x844.png",
+    "create-sheet-390x844.png"
+  ],
+  "assertions": [
+    "For You/Following switch and selected state",
+    "compact disabled Home search; full Discover search",
+    "Home does not duplicate broad Marketplace/business shelves",
+    "Assistant overlay navigation",
+    "Marketplace and Seller Centre nested under Discover",
+    "Messages, Me and Create destinations render",
+    "Create closes and restores previous tab",
+    "no fake products/prices/activity and no horizontal overflow",
+    "exactly five tabs and no browser page errors"
+  ]
+}
