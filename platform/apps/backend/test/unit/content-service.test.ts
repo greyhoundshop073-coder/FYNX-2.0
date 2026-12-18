@@ -47,6 +47,7 @@ function makeHarness(overrides: {
   appealRow?: Record<string, unknown> | null;
   priorAuditDecision?: string | null;
   appealRows?: unknown[];
+  moderationCases?: unknown[];
   auditRows?: unknown[];
 } = {}) {
   const calls: QueryCall[] = [];
@@ -93,6 +94,9 @@ function makeHarness(overrides: {
     }
     if (sql.includes('INSERT INTO content_moderation_appeals')) {
       return { rows: [{ created_at: new Date('2026-12-17T12:00:00Z') }], rowCount: 1 };
+    }
+    if (sql.includes('FROM content_reports r') && sql.includes('LEFT JOIN content_posts')) {
+      return { rows: overrides.moderationCases ?? [], rowCount: (overrides.moderationCases ?? []).length };
     }
     if (sql.includes('FROM content_moderation_appeals WHERE appellant_id = $1')) {
       return { rows: overrides.appealRows ?? [], rowCount: (overrides.appealRows ?? []).length };
@@ -308,6 +312,30 @@ describe('ContentService', () => {
     expect(third.nextCursor).toBeNull();
     expect(calls.some((c) => c.sql.includes('(p.created_at, p.id) <'))).toBe(true);
     await expectCode(service.feed(AUTHOR, { limit: 2, cursor: 'not-a-cursor' }), 'VALIDATION_FAILED');
+  });
+
+  it('lists only the signed-in user moderation decisions for appeal', async () => {
+    const { service, calls } = makeHarness({
+      moderationCases: [{
+        id: REPORT_ID,
+        target_kind: 'post',
+        target_id: POST_ID,
+        reason: 'spam',
+        status: 'dismissed',
+        review_reason: 'No policy violation found',
+        reviewed_at: new Date('2026-12-18T00:00:00Z'),
+        created_at: new Date('2026-12-17T00:00:00Z'),
+      }],
+    });
+    const page = await service.listMyModerationCases(AUTHOR, 10);
+    expect(page.items).toEqual([expect.objectContaining({
+      reportId: REPORT_ID,
+      status: 'dismissed',
+      reviewReason: 'No policy violation found',
+    })]);
+    const query = calls.find((call) => call.sql.includes('FROM content_reports r'));
+    expect(query?.values).toEqual([AUTHOR, 10]);
+    await expectCode(service.listMyModerationCases('invalid-user-id'), 'VALIDATION_FAILED');
   });
 
   it('lets users retrieve only their own appeal status and resolution', async () => {

@@ -1574,6 +1574,43 @@ export class ContentService {
     });
   }
 
+  async listMyModerationCases(userId: string, rawLimit?: unknown) {
+    uuidField(userId, 'userId');
+    const limit = boundedLimit(rawLimit, 20, 50);
+    return this.txn(async (tx) => {
+      const result = await tx.query<{
+        id: string; target_kind: string; target_id: string; reason: string;
+        status: string; review_reason: string | null; reviewed_at: Date | string | null;
+        created_at: Date | string;
+      }>(
+        `SELECT r.id, r.target_kind, r.target_id, r.reason, r.status, r.review_reason, r.reviewed_at, r.created_at
+           FROM content_reports r
+           LEFT JOIN content_posts p ON r.target_kind = 'post' AND p.id = r.target_id
+           LEFT JOIN content_post_comments c ON r.target_kind = 'comment' AND c.id = r.target_id
+           LEFT JOIN content_stories s ON r.target_kind = 'story' AND s.id = r.target_id
+           LEFT JOIN content_groups g ON r.target_kind = 'group' AND g.id = r.target_id
+          WHERE r.status IN ('reviewed', 'dismissed')
+            AND (r.reporter_id = $1 OR p.author_id = $1 OR c.author_id = $1 OR s.author_id = $1 OR g.owner_id = $1)
+          ORDER BY r.reviewed_at DESC NULLS LAST, r.created_at DESC, r.id DESC
+          LIMIT $2`,
+        [userId, limit],
+      );
+      return {
+        items: result.rows.map((row) => ({
+          reportId: row.id,
+          targetKind: row.target_kind,
+          targetId: row.target_id,
+          reason: row.reason,
+          status: row.status,
+          reviewReason: row.review_reason,
+          reviewedAt: row.reviewed_at === null ? null : iso(row.reviewed_at),
+          createdAt: iso(row.created_at),
+        })),
+        limit,
+      };
+    });
+  }
+
   async listMyAppeals(appellantId: string, rawLimit?: unknown) {
     uuidField(appellantId, 'appellantId');
     const limit = boundedLimit(rawLimit, 20, 50);

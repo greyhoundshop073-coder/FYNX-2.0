@@ -126,6 +126,28 @@ export interface ContentHashtag {
   readonly postCount: number;
 }
 
+export interface ContentModerationCase {
+  readonly reportId: string;
+  readonly targetKind: 'post' | 'comment' | 'story' | 'group';
+  readonly targetId: string;
+  readonly reason: string;
+  readonly status: 'reviewed' | 'dismissed';
+  readonly reviewReason: string | null;
+  readonly reviewedAt: string | null;
+  readonly createdAt: string;
+}
+
+export interface ContentAppeal {
+  readonly id: string;
+  readonly reportId: string;
+  readonly statement: string;
+  readonly status: 'submitted' | 'under_review' | 'upheld' | 'overturned' | 'dismissed';
+  readonly resolution: string | null;
+  readonly resolvedAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
 export interface ContentFeedOptions extends IdentityApiOptions {
   readonly limit?: number;
   readonly cursor?: string;
@@ -374,6 +396,32 @@ function isContentFeedPage(value: unknown): value is ContentFeedPage {
     && (page.nextCursor === null || typeof page.nextCursor === 'string');
 }
 
+function isContentModerationCase(value: unknown): value is ContentModerationCase {
+  const item = asRecord(value);
+  return item !== null
+    && typeof item.reportId === 'string'
+    && (item.targetKind === 'post' || item.targetKind === 'comment' || item.targetKind === 'story' || item.targetKind === 'group')
+    && typeof item.targetId === 'string'
+    && typeof item.reason === 'string'
+    && (item.status === 'reviewed' || item.status === 'dismissed')
+    && (item.reviewReason === null || typeof item.reviewReason === 'string')
+    && (item.reviewedAt === null || typeof item.reviewedAt === 'string')
+    && typeof item.createdAt === 'string';
+}
+
+function isContentAppeal(value: unknown): value is ContentAppeal {
+  const item = asRecord(value);
+  return item !== null
+    && typeof item.id === 'string'
+    && typeof item.reportId === 'string'
+    && typeof item.statement === 'string'
+    && ['submitted', 'under_review', 'upheld', 'overturned', 'dismissed'].includes(String(item.status))
+    && (item.resolution === null || typeof item.resolution === 'string')
+    && (item.resolvedAt === null || typeof item.resolvedAt === 'string')
+    && typeof item.createdAt === 'string'
+    && typeof item.updatedAt === 'string';
+}
+
 function isAck(value: unknown): value is Record<string, unknown> {
   return asRecord(value) !== null;
 }
@@ -391,6 +439,55 @@ export async function listContentFeed(token: string, options: ContentFeedOptions
     isContentFeedPage,
     'load the feed',
     'The feed service returned incomplete post information.',
+  );
+}
+
+export function listMyModerationCases(
+  token: string,
+  options: IdentityApiOptions & { readonly limit?: number } = {},
+): Promise<ContentPage<ContentModerationCase>> {
+  const params = new URLSearchParams();
+  params.set('limit', String(options.limit ?? 20));
+  return contentRequest(
+    token,
+    `/content/reports/mine?${params.toString()}`,
+    options,
+    (value): value is ContentPage<ContentModerationCase> => isPageOf(isContentModerationCase, value),
+    'load moderation decisions',
+    'The moderation service returned incomplete case information.',
+  );
+}
+
+export function listMyContentAppeals(
+  token: string,
+  options: IdentityApiOptions & { readonly limit?: number } = {},
+): Promise<ContentPage<ContentAppeal>> {
+  const params = new URLSearchParams();
+  params.set('limit', String(options.limit ?? 20));
+  return contentRequest(
+    token,
+    `/content/appeals/mine?${params.toString()}`,
+    options,
+    (value): value is ContentPage<ContentAppeal> => isPageOf(isContentAppeal, value),
+    'load your appeals',
+    'The appeals service returned incomplete appeal information.',
+  );
+}
+
+export function submitContentAppeal(
+  token: string,
+  reportId: string,
+  statement: string,
+  options: IdentityApiOptions = {},
+): Promise<ContentAppeal> {
+  if (!UUID_PATTERN.test(reportId)) throw new IdentityApiError('VALIDATION_FAILED', 0, 'The moderation case reference is invalid.');
+  return contentRequest(
+    token,
+    `/content/reports/${reportId}/appeals`,
+    { ...options, method: 'POST', body: { statement } },
+    isContentAppeal,
+    'submit this appeal',
+    'The appeals service returned incomplete appeal information.',
   );
 }
 

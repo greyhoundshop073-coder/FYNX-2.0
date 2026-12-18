@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -19,6 +19,14 @@ import { useTheme } from '../theme/ThemeProvider';
 import { emitNotificationsChanged } from '../state/notification-events';
 import { NotificationsScreen } from './NotificationsScreen';
 import type { IdentitySessionRecord } from '../api/identity';
+import { identityTokenStore } from '../security/identity-token-store';
+import {
+  listMyContentAppeals,
+  listMyModerationCases,
+  submitContentAppeal,
+  type ContentAppeal,
+  type ContentModerationCase,
+} from '../api/content';
 
 export interface MeScreenProps {
   readonly apiBaseUrl?: string;
@@ -51,6 +59,12 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
     visibility: ProfileVisibility;
   }>({ username: '', displayName: '', bio: '', visibility: 'public' });
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const [moderationCases, setModerationCases] = useState<readonly ContentModerationCase[]>([]);
+  const [moderationAppeals, setModerationAppeals] = useState<readonly ContentAppeal[]>([]);
+  const [moderationLoading, setModerationLoading] = useState(false);
+  const [moderationBusyId, setModerationBusyId] = useState<string | null>(null);
+  const [moderationMessage, setModerationMessage] = useState<string | null>(null);
+  const [appealDrafts, setAppealDrafts] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (ownProfile.state.phase === 'ready') {
@@ -62,6 +76,58 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
       });
     }
   }, [ownProfile.state]);
+
+  const loadModeration = useCallback(async (): Promise<void> => {
+    if (!signedIn) {
+      setModerationCases([]);
+      setModerationAppeals([]);
+      return;
+    }
+    setModerationLoading(true);
+    setModerationMessage(null);
+    try {
+      const token = await identityTokenStore.read();
+      if (token === null) throw new Error('Please sign in again.');
+      const options = apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl };
+      const [cases, appeals] = await Promise.all([
+        listMyModerationCases(token, options),
+        listMyContentAppeals(token, options),
+      ]);
+      setModerationCases(cases.items);
+      setModerationAppeals(appeals.items);
+    } catch (error) {
+      setModerationMessage(error instanceof Error ? error.message : 'FYNX could not load moderation decisions.');
+    } finally {
+      setModerationLoading(false);
+    }
+  }, [signedIn, apiBaseUrl]);
+
+  useEffect(() => {
+    void loadModeration();
+  }, [loadModeration]);
+
+  const submitAppeal = async (reportId: string): Promise<void> => {
+    const statement = (appealDrafts[reportId] ?? '').trim();
+    if (statement.length < 1 || statement.length > 1000) {
+      setModerationMessage('Write an appeal statement of 1–1,000 characters.');
+      return;
+    }
+    setModerationBusyId(reportId);
+    setModerationMessage(null);
+    try {
+      const token = await identityTokenStore.read();
+      if (token === null) throw new Error('Please sign in again.');
+      const options = apiBaseUrl === undefined ? {} : { baseUrl: apiBaseUrl };
+      await submitContentAppeal(token, reportId, statement, options);
+      setAppealDrafts((current) => ({ ...current, [reportId]: '' }));
+      setModerationMessage('Your appeal was submitted.');
+      await loadModeration();
+    } catch (error) {
+      setModerationMessage(error instanceof Error ? error.message : 'FYNX could not submit your appeal.');
+    } finally {
+      setModerationBusyId(null);
+    }
+  };
 
   const saveProfile = async (): Promise<void> => {
     setProfileMessage(null);
@@ -476,6 +542,69 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
           actionLabel="Manage sessions"
           onAction={() => { void openSessions(); }}
         />
+      ) : null}
+      {signedIn ? (
+        <View style={[styles.accountCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.cardTitle, { color: colors.textPrimary }]}>
+            Moderation decisions & appeals
+          </Text>
+          <Text style={[styles.description, { color: colors.textSecondary }]}>
+            Review decisions affecting content you reported or own, and submit an appeal where appropriate.
+          </Text>
+          {moderationLoading ? <Text style={[styles.description, { color: colors.textSecondary }]}>Loading moderation cases…</Text> : null}
+          {moderationMessage ? <Text accessibilityRole="alert" style={[styles.message, { color: colors.warning }]}>{moderationMessage}</Text> : null}
+          {!moderationLoading && moderationCases.length === 0 && moderationMessage === null ? (
+            <Text style={[styles.description, { color: colors.textSecondary }]}>No moderation decisions are available for your account.</Text>
+          ) : null}
+          {moderationCases.map((item) => {
+            const appeal = moderationAppeals.find((candidate) => candidate.reportId === item.reportId);
+            return (
+              <View key={item.reportId} style={[styles.sessionCard, { backgroundColor: colors.surfaceMuted, borderColor: colors.hairline }]}>
+                <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>
+                  {item.targetKind.toUpperCase()} · {item.status === 'dismissed' ? 'Report dismissed' : 'Content reviewed'}
+                </Text>
+                <Text style={[styles.description, { color: colors.textSecondary }]}>
+                  Decision reason: {item.reviewReason ?? 'No additional reason was provided.'}
+                </Text>
+                {appeal ? (
+                  <>
+                    <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>Appeal: {appeal.status.replace('_', ' ')}</Text>
+                    {appeal.resolution ? <Text style={[styles.description, { color: colors.textSecondary }]}>Resolution: {appeal.resolution}</Text> : null}
+                    {appeal.resolvedAt ? <Text style={[styles.description, { color: colors.textSecondary }]}>Resolved: {new Date(appeal.resolvedAt).toLocaleString()}</Text> : null}
+                  </>
+                ) : (
+                  <>
+                    <TextInput
+                      accessibilityLabel={`Appeal statement for ${item.targetKind}`}
+                      editable={moderationBusyId !== item.reportId}
+                      maxLength={1000}
+                      multiline
+                      onChangeText={(value) => setAppealDrafts((current) => ({ ...current, [item.reportId]: value }))}
+                      placeholder="Explain why this decision should be reconsidered"
+                      placeholderTextColor={colors.textSecondary}
+                      style={[styles.input, styles.bioInput, { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surface }]}
+                      value={appealDrafts[item.reportId] ?? ''}
+                    />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: moderationBusyId === item.reportId }}
+                      disabled={moderationBusyId === item.reportId}
+                      onPress={() => { void submitAppeal(item.reportId); }}
+                      style={({ pressed }) => [styles.primaryAction, { backgroundColor: colors.accent, opacity: pressed || moderationBusyId === item.reportId ? 0.65 : 1 }]}
+                    >
+                      <Text style={[styles.primaryActionText, { color: colors.textOnAccent }]}>
+                        {moderationBusyId === item.reportId ? 'Submitting…' : 'Submit appeal'}
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            );
+          })}
+          <Pressable accessibilityRole="button" onPress={() => { void loadModeration(); }} style={styles.secondaryAction}>
+            <Text style={[styles.secondaryActionText, { color: colors.textPrimary }]}>Refresh moderation status</Text>
+          </Pressable>
+        </View>
       ) : null}
       <Card
         title="Settings"

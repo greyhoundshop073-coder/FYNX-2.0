@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_API_VERSION } from '../src/api/health';
-import { listContentFeed, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
+import { listContentFeed, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
 import { IdentityApiError } from '../src/api/identity';
 import { createPreviewSummary, draftToComposerState } from '../src/screens/CreateScreen';
 
@@ -123,6 +123,45 @@ describe('P3-007 state restoration and accessibility helpers', () => {
     expect(page.items[0]?.id).toBe(post.id);
     expect(page.nextCursor).toBeTruthy();
     expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('cursor=cursor-next-page');
+  });
+
+  it('loads user-scoped moderation decisions and appeal resolutions and submits an appeal', async () => {
+    const reportId = '66666666-6666-4666-8666-666666666666';
+    const appealId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa99';
+    const caseItem = {
+      reportId,
+      targetKind: 'post',
+      targetId: '44444444-4444-4444-8444-444444444444',
+      reason: 'spam',
+      status: 'reviewed',
+      reviewReason: 'The removal was upheld',
+      reviewedAt: '2026-12-18T00:00:00.000Z',
+      createdAt: '2026-12-17T00:00:00.000Z',
+    };
+    const appeal = {
+      id: appealId,
+      reportId,
+      statement: 'Please reconsider',
+      status: 'overturned',
+      resolution: 'The decision was reversed',
+      resolvedAt: '2026-12-18T01:00:00.000Z',
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T01:00:00.000Z',
+    };
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(response(envelope({ items: [caseItem], limit: 20 })))
+      .mockResolvedValueOnce(response(envelope({ items: [appeal], limit: 20 })))
+      .mockResolvedValueOnce(response(envelope(appeal)));
+    const options = { baseUrl: 'https://api.fynx.test/api/v1', fetchImpl: fetchImpl as typeof fetch };
+    const cases = await listMyModerationCases(TOKEN, options);
+    const appeals = await listMyContentAppeals(TOKEN, options);
+    const submitted = await submitContentAppeal(TOKEN, reportId, 'Please reconsider', options);
+    expect(cases.items[0]?.reportId).toBe(reportId);
+    expect(appeals.items[0]?.resolution).toBe('The decision was reversed');
+    expect(submitted.status).toBe('overturned');
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('/content/reports/mine?');
+    expect(String(fetchImpl.mock.calls[1]?.[0])).toContain('/content/appeals/mine?');
+    expect(String(fetchImpl.mock.calls[2]?.[0])).toContain(`/content/reports/${reportId}/appeals`);
   });
 
   it('updates a draft via PATCH with the bearer token only in the Authorization header', async () => {
