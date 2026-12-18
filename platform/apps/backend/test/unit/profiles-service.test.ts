@@ -185,7 +185,7 @@ describe('ProfilesService', () => {
     const updated = await denied.service.updateMyProfile(VIEWER, {
       visibility: 'private',
       discoverable: false,
-      messagePolicy: 'followers',
+      messagePolicy: 'people_you_follow',
     });
     expect(updated).toBeDefined();
     expect(denied.calls.some((call) => call.sql.includes('content_policy_acceptances'))).toBe(false);
