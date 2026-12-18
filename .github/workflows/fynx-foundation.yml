@@ -523,7 +523,8 @@ jobs:
 
   android-native-build:
     needs: detect-changes
-    if: needs.detect-changes.outputs.android == 'true'
+    # Native toolchains run on PR/manual validation, not every routine push.
+    if: github.event_name != 'push' && needs.detect-changes.outputs.android == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-native-build
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -936,7 +937,8 @@ jobs:
 
   android-emulator-smoke:
     needs: detect-changes
-    if: needs.detect-changes.outputs.emulator == 'true'
+    # Emulator install/launch is reserved for PR/manual validation.
+    if: github.event_name != 'push' && needs.detect-changes.outputs.emulator == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-emulator-smoke
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -1260,7 +1262,8 @@ jobs:
 
   ios-simulator-build:
     needs: detect-changes
-    if: needs.detect-changes.outputs.ios == 'true'
+    # Simulator build/launch is reserved for PR/manual validation.
+    if: github.event_name != 'push' && needs.detect-changes.outputs.ios == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-ios-simulator-build
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -1705,11 +1708,11 @@ jobs:
           GALLERY_RESULT: ${{ needs.visual-preview-gallery.result }}
           EXPO_EXPECTED: ${{ needs.detect-changes.outputs.expo }}
           EXPO_RESULT: ${{ needs.expo-native-config.result }}
-          ANDROID_EXPECTED: ${{ needs.detect-changes.outputs.android }}
+          ANDROID_EXPECTED: ${{ github.event_name != 'push' && needs.detect-changes.outputs.android }}
           ANDROID_RESULT: ${{ needs.android-native-build.result }}
-          EMULATOR_EXPECTED: ${{ needs.detect-changes.outputs.emulator }}
+          EMULATOR_EXPECTED: ${{ github.event_name != 'push' && needs.detect-changes.outputs.emulator }}
           EMULATOR_RESULT: ${{ needs.android-emulator-smoke.result }}
-          IOS_EXPECTED: ${{ needs.detect-changes.outputs.ios }}
+          IOS_EXPECTED: ${{ github.event_name != 'push' && needs.detect-changes.outputs.ios }}
           IOS_RESULT: ${{ needs.ios-simulator-build.result }}
           ROUNDTRIP_EXPECTED: ${{ needs.detect-changes.outputs.roundtrip }}
           ROUNDTRIP_RESULT: ${{ needs.mobile-backend-roundtrip.result }}
