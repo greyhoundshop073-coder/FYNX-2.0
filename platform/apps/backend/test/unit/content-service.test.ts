@@ -34,6 +34,9 @@ interface QueryCall {
 const originalUgcEnv = {
   enabled: process.env.FYNX_UGC_ENABLED,
   moderation: process.env.FYNX_UGC_MODERATION_ENABLED,
+  reporting: process.env.FYNX_UGC_REPORTING_VERIFIED,
+  blocking: process.env.FYNX_UGC_BLOCKING_VERIFIED,
+  filtering: process.env.FYNX_UGC_FILTERING_VERIFIED,
   rateLimits: process.env.FYNX_UGC_RATE_LIMITS_VERIFIED,
   escalation: process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED,
   version: process.env.FYNX_UGC_POLICY_VERSION,
@@ -47,6 +50,9 @@ const originalUgcEnv = {
 beforeAll(() => {
   process.env.FYNX_UGC_ENABLED = 'true';
   process.env.FYNX_UGC_MODERATION_ENABLED = 'true';
+  process.env.FYNX_UGC_REPORTING_VERIFIED = 'true';
+  process.env.FYNX_UGC_BLOCKING_VERIFIED = 'true';
+  process.env.FYNX_UGC_FILTERING_VERIFIED = 'true';
   process.env.FYNX_UGC_RATE_LIMITS_VERIFIED = 'true';
   process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED = 'true';
   process.env.FYNX_UGC_POLICY_VERSION = 'test-policy-v1';
@@ -64,6 +70,9 @@ afterAll(() => {
   };
   restore('FYNX_UGC_ENABLED', originalUgcEnv.enabled);
   restore('FYNX_UGC_MODERATION_ENABLED', originalUgcEnv.moderation);
+  restore('FYNX_UGC_REPORTING_VERIFIED', originalUgcEnv.reporting);
+  restore('FYNX_UGC_BLOCKING_VERIFIED', originalUgcEnv.blocking);
+  restore('FYNX_UGC_FILTERING_VERIFIED', originalUgcEnv.filtering);
   restore('FYNX_UGC_RATE_LIMITS_VERIFIED', originalUgcEnv.rateLimits);
   restore('FYNX_UGC_IP_CSAM_PROCESS_VERIFIED', originalUgcEnv.escalation);
   restore('FYNX_UGC_POLICY_VERSION', originalUgcEnv.version);

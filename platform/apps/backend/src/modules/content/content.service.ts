@@ -203,6 +203,9 @@ export class ContentService {
     const enabled =
       process.env.FYNX_UGC_ENABLED === 'true' &&
       process.env.FYNX_UGC_MODERATION_ENABLED === 'true' &&
+      process.env.FYNX_UGC_REPORTING_VERIFIED === 'true' &&
+      process.env.FYNX_UGC_BLOCKING_VERIFIED === 'true' &&
+      process.env.FYNX_UGC_FILTERING_VERIFIED === 'true' &&
       process.env.FYNX_UGC_RATE_LIMITS_VERIFIED === 'true' &&
       process.env.FYNX_UGC_IP_CSAM_PROCESS_VERIFIED === 'true' &&
       policyVersion.length > 0 &&
