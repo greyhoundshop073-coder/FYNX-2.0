@@ -32,9 +32,6 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
   const shopWidth = Math.min(162, Math.max(0, contentWidth * 0.455));
   const productWidth = Math.max(0, (contentWidth - space.md) / 2);
   return <DiscoveryFrame title="Discover" searchPlaceholder="Search Marketplace, creators, trends..." onOpenNotifications={onOpenNotifications}>
-    {nativeSignedIn ? <ProfileDiscoveryPanel /> : null}
-    {nativeSignedIn ? <CommunitiesPanel /> : null}
-    {nativeSignedIn ? <SavedPostsPanel /> : null}
     <View style={styles.section}><SectionHeading title="Marketplace" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         <CategoryChip label="All" /><CategoryChip label="Marketplace" selected onPress={onOpenMarketplace} />
@@ -66,6 +63,10 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
         <View style={{ width: productWidth }}><EmptyMediaCard kind="product" ratio={1.88} label="Curated picks will appear here" /></View>
       </View>
     </View>
+    {/* Secondary social destinations follow the complete owner-approved Discover hierarchy. */}
+    {nativeSignedIn ? <ProfileDiscoveryPanel /> : null}
+    {nativeSignedIn ? <CommunitiesPanel /> : null}
+    {nativeSignedIn ? <SavedPostsPanel /> : null}
   </DiscoveryFrame>;
 }
 export const discoverCardGeometry = Object.freeze({ reelWidthRatio: 0.766, shopImageRatio: 1.9, shopCardWidthRatio: 0.455, productImageRatio: 1.88, productColumns: 2 });
