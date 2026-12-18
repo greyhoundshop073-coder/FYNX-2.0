@@ -1496,7 +1496,7 @@ export class ContentService {
   async reportContent(reporterId: string, raw: unknown) {
     const input = asRecord(raw);
     const targetKind = input.targetKind;
-    if (targetKind !== 'post' && targetKind !== 'comment' && targetKind !== 'story' && targetKind !== 'group') {
+    if (targetKind !== 'post' && targetKind !== 'comment' && targetKind !== 'story' && targetKind !== 'group' && targetKind !== 'profile') {
       throw new DomainError('VALIDATION_FAILED', 'targetKind is not supported.');
     }
     const targetId = uuidField(input.targetId, 'targetId');
@@ -1509,6 +1509,13 @@ export class ContentService {
     if (targetKind === 'post') await this.requireVisiblePost(reporterId, targetId);
     if (targetKind === 'story') await this.requireVisibleStory(reporterId, targetId);
     if (targetKind === 'group') await this.getGroup(reporterId, targetId);
+    if (targetKind === 'profile') {
+      if (targetId === reporterId) throw new DomainError('VALIDATION_FAILED', 'You cannot report your own profile.');
+      const target = await this.txn((tx) =>
+        tx.query<{ user_id: string }>('SELECT user_id FROM profiles WHERE user_id = $1 LIMIT 1', [targetId]),
+      );
+      if (target.rows.length === 0) throw new DomainError('NOT_FOUND', 'This profile is unavailable.');
+    }
     if (targetKind === 'comment') {
       const exists = await this.txn(async (tx) => {
         const result = await tx.query<{ post_id: string }>("SELECT post_id FROM content_post_comments WHERE id = $1 AND status = 'active'", [targetId]);
@@ -1607,8 +1614,14 @@ export class ContentService {
           await tx.query("UPDATE content_post_comments SET status = 'removed', updated_at = now() WHERE id = $1", [report.target_id]);
         } else if (report.target_kind === 'story') {
           await tx.query('UPDATE content_stories SET deleted_at = now(), updated_at = now() WHERE id = $1', [report.target_id]);
-        } else {
+        } else if (report.target_kind === 'group') {
           await tx.query("UPDATE content_groups SET status = 'suspended', updated_at = now() WHERE id = $1", [report.target_id]);
+        } else if (report.target_kind === 'profile') {
+          // Hide the reported profile without deleting the identity or its audit history.
+          await tx.query(
+            "UPDATE profiles SET visibility = 'private', discoverable = false, updated_at = now() WHERE user_id = $1",
+            [report.target_id],
+          );
         }
       }
       const status = action === 'dismissed' ? 'dismissed' : 'reviewed';
@@ -1646,8 +1659,11 @@ export class ContentService {
       } else if (report.target_kind === 'story') {
         const owner = await tx.query<{ owner_id: string }>('SELECT author_id AS owner_id FROM content_stories WHERE id = $1', [report.target_id]);
         targetOwnerId = owner.rows[0]?.owner_id ?? null;
-      } else {
+      } else if (report.target_kind === 'group') {
         const owner = await tx.query<{ owner_id: string }>('SELECT owner_id FROM content_groups WHERE id = $1', [report.target_id]);
+        targetOwnerId = owner.rows[0]?.owner_id ?? null;
+      } else if (report.target_kind === 'profile') {
+        const owner = await tx.query<{ owner_id: string }>('SELECT user_id AS owner_id FROM profiles WHERE user_id = $1', [report.target_id]);
         targetOwnerId = owner.rows[0]?.owner_id ?? null;
       }
       if (report.reporter_id !== appellantId && targetOwnerId !== appellantId) {
@@ -1694,8 +1710,9 @@ export class ContentService {
            LEFT JOIN content_post_comments c ON r.target_kind = 'comment' AND c.id = r.target_id
            LEFT JOIN content_stories s ON r.target_kind = 'story' AND s.id = r.target_id
            LEFT JOIN content_groups g ON r.target_kind = 'group' AND g.id = r.target_id
+           LEFT JOIN profiles pr ON r.target_kind = 'profile' AND pr.user_id = r.target_id
           WHERE r.status IN ('reviewed', 'dismissed')
-            AND (r.reporter_id = $1 OR p.author_id = $1 OR c.author_id = $1 OR s.author_id = $1 OR g.owner_id = $1)
+            AND (r.reporter_id = $1 OR p.author_id = $1 OR c.author_id = $1 OR s.author_id = $1 OR g.owner_id = $1 OR pr.user_id = $1)
           ORDER BY r.reviewed_at DESC NULLS LAST, r.created_at DESC, r.id DESC
           LIMIT $2`,
         [userId, limit],

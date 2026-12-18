@@ -4,6 +4,7 @@ import { CategoryChip, DiscoveryFrame, SectionHeading } from '../components/Disc
 import { useTheme } from '../theme/ThemeProvider';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { CommunitiesPanel } from '../components/ContentSocialSurfaces';
+import { ProfileDiscoveryPanel } from '../components/ProfileDiscoveryPanel';
 import { HashtagPanel, SavedPostsPanel } from '../components/ContentManagementSurfaces';
 export interface DiscoverScreenProps { readonly onOpenMarketplace: () => void; readonly onOpenNotifications: () => void; }
 function EmptyMediaCard({ label, ratio, kind }: { readonly label: string; readonly ratio: number; readonly kind: 'reel' | 'shop' | 'product' }) {
@@ -31,6 +32,7 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
   const shopWidth = Math.min(162, Math.max(0, contentWidth * 0.455));
   const productWidth = Math.max(0, (contentWidth - space.md) / 2);
   return <DiscoveryFrame title="Discover" searchPlaceholder="Search Marketplace, creators, trends..." onOpenNotifications={onOpenNotifications}>
+    {nativeSignedIn ? <ProfileDiscoveryPanel /> : null}
     {nativeSignedIn ? <CommunitiesPanel /> : null}
     {nativeSignedIn ? <SavedPostsPanel /> : null}
     <View style={styles.section}><SectionHeading title="Marketplace" />

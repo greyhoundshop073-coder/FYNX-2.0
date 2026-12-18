@@ -139,7 +139,7 @@ export interface ContentHashtag {
 
 export interface ContentModerationCase {
   readonly reportId: string;
-  readonly targetKind: 'post' | 'comment' | 'story' | 'group';
+  readonly targetKind: 'post' | 'comment' | 'story' | 'group' | 'profile';
   readonly targetId: string;
   readonly reason: string;
   readonly status: 'reviewed' | 'dismissed';

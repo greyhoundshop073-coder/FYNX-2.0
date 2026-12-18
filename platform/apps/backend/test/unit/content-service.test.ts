@@ -140,6 +140,13 @@ function makeHarness(overrides: {
     if (sql.includes('SELECT * FROM content_drafts WHERE id = $1 AND owner_id = $2')) {
       return { rows: overrides.draftRow ? [overrides.draftRow] : [], rowCount: overrides.draftRow ? 1 : 0 };
     }
+    if (sql.includes('SELECT user_id FROM profiles WHERE user_id = $1 LIMIT 1')) {
+      return { rows: [{ user_id: values[0] }], rowCount: 1 };
+    }
+    if (sql.includes('SELECT user_id AS owner_id FROM profiles WHERE user_id = $1')) {
+      const ownerId = overrides.targetOwnerId === undefined ? AUTHOR : overrides.targetOwnerId;
+      return { rows: ownerId ? [{ owner_id: ownerId }] : [], rowCount: ownerId ? 1 : 0 };
+    }
     if (sql.includes('FROM content_reports WHERE id = $1 FOR UPDATE')) {
       const report = overrides.report === undefined
         ? { id: REPORT_ID, reporter_id: REPORTER, target_kind: 'post', target_id: POST_ID, status: 'open' }
@@ -290,6 +297,39 @@ describe('ContentService', () => {
     const { service, insertedPosts } = makeHarness({ ugcAccepted: false });
     await expectCode(service.createPost(AUTHOR, { body: 'Must require acceptance' }), 'FORBIDDEN');
     expect(insertedPosts).toHaveLength(0);
+  });
+
+  it('accepts profile reports and rejects reporting your own profile', async () => {
+    const { service, calls } = makeHarness();
+    const result = await service.reportContent(REPORTER, {
+      targetKind: 'profile', targetId: AUTHOR, reason: 'harassment', details: 'Impersonation concern',
+    });
+    expect(result).toMatchObject({ targetKind: 'profile', targetId: AUTHOR, status: 'open' });
+    const insert = calls.find((call) => call.sql.includes('INSERT INTO content_reports'));
+    expect(insert?.values).toContain('profile');
+    await expectCode(service.reportContent(AUTHOR, {
+      targetKind: 'profile', targetId: AUTHOR, reason: 'other',
+    }), 'VALIDATION_FAILED');
+  });
+
+  it('hides a reported profile when a moderator removes it', async () => {
+    const { service, calls } = makeHarness({
+      report: { id: REPORT_ID, reporter_id: REPORTER, target_kind: 'profile', target_id: AUTHOR, status: 'open' },
+    });
+    await service.reviewReport(REPORT_ID, MODERATOR, 'admin', { action: 'remove', reason: 'Confirmed impersonation.' });
+    expect(calls.some((call) =>
+      call.sql.includes("UPDATE profiles SET visibility = 'private', discoverable = false") &&
+      call.values[0] === AUTHOR,
+    )).toBe(true);
+  });
+
+  it('allows the affected profile owner to appeal a profile moderation decision', async () => {
+    const { service } = makeHarness({
+      report: { id: REPORT_ID, reporter_id: REPORTER, target_kind: 'profile', target_id: AUTHOR, status: 'reviewed' },
+      targetOwnerId: AUTHOR,
+    });
+    const appeal = await service.submitAppeal(AUTHOR, REPORT_ID, { statement: 'This profile belongs to me.' });
+    expect(appeal).toMatchObject({ reportId: REPORT_ID, appellantId: AUTHOR, status: 'submitted' });
   });
 
   it('creates a post only after media readiness succeeds and stores extracted relations', async () => {
