@@ -1658,7 +1658,7 @@ export class ContentService {
         clause = ` WHERE status = $${params.length}`;
       }
       params.push(limit);
-      const result = await tx.query<{ id: string; report_id: string; appellant_id: string | null; statement: string; resolution: string | null; reviewer_id: string | null; resolved_by: string | null; resolved_at: Date | string | null; created_at: Date | string; updated_at: Date | string }>(
+      const result = await tx.query<{ id: string; report_id: string; appellant_id: string | null; statement: string; status: string; resolution: string | null; reviewer_id: string | null; resolved_by: string | null; resolved_at: Date | string | null; created_at: Date | string; updated_at: Date | string }>(
         `SELECT id, report_id, appellant_id, statement, status, resolution, reviewer_id, resolved_by, resolved_at, created_at, updated_at FROM content_moderation_appeals${clause} ORDER BY created_at ASC LIMIT $${params.length}`,
         params,
       );
