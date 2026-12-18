@@ -3,7 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { maxFontSizeMultiplier, radius, space, touch, typography } from '@fynx/design-tokens';
 import { AssistantOverlay } from '../components/AssistantOverlay';
 import { AssistantEntry } from '../components/AssistantEntry';
-import { DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
+import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { useContentFeed } from '../hooks/useContentFeed';
@@ -80,6 +80,25 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       </View>
 
       <View style={homeScreenStyles.section}>
+        <SectionHeading title="Quick shortcuts" />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeScreenStyles.shortcutRow}>
+          <CategoryChip label="Explore" selected onPress={onOpenDiscover} />
+          <CategoryChip label="Create a post" onPress={onOpenCreate} />
+          <CategoryChip label="Find people" onPress={onOpenDiscover} />
+          <CategoryChip label="Shops & products" onPress={onOpenDiscover} />
+        </ScrollView>
+      </View>
+
+      <View style={homeScreenStyles.section}>
+        <SectionHeading title="Featured Local Businesses" />
+        <EmptyCollectionState
+          compact
+          title="No verified local businesses yet"
+          description="Verified shop profiles will appear here when real business listings are available."
+        />
+      </View>
+
+      <View style={homeScreenStyles.section}>
         <SectionHeading title="Stories" />
         {nativeSignedIn ? (
           <StoriesStrip onOpenCreate={onOpenCreate} />
@@ -103,15 +122,33 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       <AssistantEntry description="Your assistant for discovery is being prepared." onPress={() => setAssistantVisible(true)} />
 
       <View style={homeScreenStyles.section}>
+        <SectionHeading title="Social feed & shoppable posts" />
         {feed.state.phase === 'ready' && feed.state.items.length > 0 ? (
           feed.state.items.map((post) => (
             <Pressable accessibilityRole="button" accessibilityLabel="Open post" key={post.id} onPress={() => { if (nativeSignedIn) setSelectedPostId(post.id); }} style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}> 
+              <View style={homeScreenStyles.postMeta}>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.postEyebrow, { color: colors.textSecondary }]}>COMMUNITY POST</Text>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.postEyebrow, { color: colors.textSecondary }]}>{post.visibility === 'public' ? 'Public' : post.visibility}</Text>
+              </View>
               <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
                 {post.body}
               </Text>
-              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
-                {post.reactionCount} reactions · {post.commentCount} comments · {post.shareCount} shares
-              </Text>
+              {post.hashtags.length > 0 ? (
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.hashtags, { color: colors.accent }]}>
+                  {post.hashtags.map((tag) => tag.startsWith('#') ? tag : `#${tag}`).join('  ')}
+                </Text>
+              ) : null}
+              {post.mediaIds.length > 0 ? (
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+                  {post.mediaIds.length} attached media item{post.mediaIds.length === 1 ? '' : 's'} · preview awaits approved private media delivery
+                </Text>
+              ) : null}
+              <View style={homeScreenStyles.postMeta}>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+                  {post.reactionCount} reactions · {post.commentCount} comments · {post.shareCount} shares
+                </Text>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.postActionText, { color: colors.accent }]}>Open post</Text>
+              </View>
             </Pressable>
           ))
         ) : feed.state.phase === 'error' ? (
@@ -143,6 +180,14 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
           </View>
         )}
       </View>
+      <View style={homeScreenStyles.section}>
+        <SectionHeading title="Marketplace picks" actionLabel="Explore" onAction={onOpenDiscover} />
+        <EmptyCollectionState
+          compact
+          title="No verified product listings yet"
+          description="Product cards, seller details and prices will appear when real marketplace listings are connected."
+        />
+      </View>
       {feed.state.phase === 'ready' && feed.state.nextCursor !== null ? (
         <View style={homeScreenStyles.section}>
           {feed.state.loadMoreError !== null ? (
@@ -171,6 +216,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
 
 export const homeScreenStyles = StyleSheet.create({
   section: { gap: space.sm },
+  shortcutRow: { alignItems: 'center', gap: space.xs, paddingRight: space.sm },
   feedSelector: { minHeight: 44, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: space.xxs, flexDirection: 'row', gap: space.xxs },
   feedOptionTouch: { flex: 1, minHeight: touch.minimum, justifyContent: 'center', alignItems: 'center', padding: space.xxs },
   feedOption: { width: '100%', minHeight: 30, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
@@ -184,6 +230,10 @@ export const homeScreenStyles = StyleSheet.create({
   storyEmpty: { minHeight: 48, maxWidth: 180, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.sm, justifyContent: 'center' },
   storyEmptyText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
   feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm },
+  postMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  postEyebrow: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600', letterSpacing: 0.5 },
+  hashtags: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
+  postActionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   feedEmptyTitle: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   feedEmptyDescription: { fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight },
   discoverAction: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
