@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { reportContent, type ContentReportInput } from '../api/content';
-import { blockProfile, followProfile, getPublicProfile, unfollowProfile, type ProfileView } from '../api/profiles';
+import { blockProfile, followProfile, getDiscoverableProfile, unfollowProfile, type ProfileView } from '../api/profiles';
 import { identityTokenStore } from '../security/identity-token-store';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -26,7 +26,7 @@ export function ProfileDiscoveryPanel() {
   const search = () => run(async () => {
     const token = await identityTokenStore.read();
     if (!token) throw new Error('Please sign in again.');
-    const result = await getPublicProfile(token, username);
+    const result = await getDiscoverableProfile(token, username);
     setProfile(result);
     setMessage(null);
   });
