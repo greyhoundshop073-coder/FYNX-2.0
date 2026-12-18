@@ -70,3 +70,14 @@ Implemented and unit-tested on `project-lead/p3-coordinated-delivery-2026-12-17`
 - Migration `0016_p3_moderation_accountability.sql` adds report review fields, appeals and audit tables; content table ownership was updated.
 
 Verification: backend `npm run typecheck` passed; backend unit suite passed **180/180 tests in 26 suites** (including new pagination, moderation audit and appeal tests). Local PostgreSQL is unavailable in this environment, so the new migration was validated by the migration unit tests and boundary checks, not a live PostgreSQL run; live PostgreSQL integration remains CI-dependent. Camera/gallery capture, uploads, preview/editing and native device E2E remain honestly provider/infrastructure-gated and are not claimed complete.
+
+## Final P3 verification only (reviewed commit f1611d0)
+
+Verification run on 2026-12-18 against reviewed commit `f1611d0025d58429f00299534791001e4ac66ec7` without changing feature behavior:
+
+- Backend checks: `npm run typecheck`, `npm run build` and `npm run test:unit` all passed.
+- Backend unit totals: **26 suites passed, 180/180 tests passed**. This includes `content-service.test.ts` covering cursor feed pagination, moderation reviewer accountability/audit records and the moderation appeals workflow (10 tests in that suite).
+- PostgreSQL 17.12 migration run: `npm run migrate` against a fresh PostgreSQL 17.12 database applied all 16 migrations, including `0016_p3_moderation_accountability.sql` (0 skipped). Schema inspection confirmed `content_reports.reviewed_by`, `content_reports.review_reason`, `content_moderation_appeals`, `content_moderation_audit`, their check/foreign-key constraints and indexes.
+- PostgreSQL account-deletion integration: `content-account-deletion.test.ts` passed **2/2 tests** against PostgreSQL 17.12, covering owned-community transfer with personal-content erasure and community/group-scoped erasure without a successor.
+- PostgreSQL moderation migration integration: a repeatable integration test was added to assert the applied 0016 migration record, review columns, appeal/audit tables, constraints and indexes in CI.
+- Provider-blocked media operations remain explicitly outstanding: camera/gallery capture, real uploads/progress/recovery, crop/rotate editing and native device E2E are not claimed complete.
