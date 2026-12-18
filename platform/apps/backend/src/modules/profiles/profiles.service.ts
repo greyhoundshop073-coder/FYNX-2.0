@@ -107,7 +107,14 @@ export class ProfilesService implements SocialAccess {
   async updateMyProfile(userId: string, body: unknown, tx?: TxContext): Promise<ProfileView> {
     const patch = validateProfileUpdate(body);
     const run = async (active: TxContext) => {
-      await this.assertProfilePolicyAccepted(active, userId);
+      // Privacy and contact-preference controls must remain available even
+      // when public UGC publishing is disabled or the user has not accepted
+      // the current publishing policy. Public-facing profile changes remain
+      // gated by the current Terms and Community Standards acceptance.
+      const changesPublicProfile = Object.keys(patch).some(
+        (key) => key !== 'visibility' && key !== 'discoverable' && key !== 'messagePolicy',
+      );
+      if (changesPublicProfile) await this.assertProfilePolicyAccepted(active, userId);
       const current = await this.ensureOwnProfile(active, userId);
       const accountType = patch.accountType ?? current.account_type;
       const category = 'businessCategory' in patch ? patch.businessCategory : current.business_category;

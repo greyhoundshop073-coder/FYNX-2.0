@@ -180,6 +180,18 @@ describe('ProfilesService', () => {
     expect(denied.calls.some((call) => call.sql.includes('UPDATE profiles'))).toBe(false);
   });
 
+  it('allows privacy and messaging controls when public UGC policy is not accepted', async () => {
+    const denied = harness({ ugcAccepted: false });
+    const updated = await denied.service.updateMyProfile(VIEWER, {
+      visibility: 'private',
+      discoverable: false,
+      messagePolicy: 'followers',
+    });
+    expect(updated).toBeDefined();
+    expect(denied.calls.some((call) => call.sql.includes('content_policy_acceptances'))).toBe(false);
+    expect(denied.calls.some((call) => call.sql.includes('UPDATE profiles'))).toBe(true);
+  });
+
   it('requires a business category for business profiles', async () => {
     const { service } = harness();
     await expectCode(service.updateMyProfile(VIEWER, { accountType: 'business' }), 'VALIDATION_FAILED');
