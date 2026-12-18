@@ -56,6 +56,19 @@ Unapproved media-provider operations are not simulated. Create Studio accepts on
 3. **Native device E2E:** the mobile app is a React Native/Expo native-only target in this environment. TypeScript and component/helper tests passed, but native device compilation and device E2E were not executed. Android/iOS native packaging and device behavior remain unverified.
 4. **Local PostgreSQL execution:** unavailable in this workspace; database-backed integration evidence is provided by the successful GitHub Actions runs above, not by a local run.
 
+## Project Lead correction batch — Home, Discover and profile discoverability (2026-12-18)
+
+Implemented on the coordinated branch after review of PR #84:
+
+- Home now follows the corrected hierarchy: quick shortcuts, Featured Local Businesses, Stories, Assistant, real social feed, and Marketplace picks. Existing For You/Following behavior, backend feed pagination and post-detail navigation are retained.
+- Home feed cards now render real post text, hashtags, visibility and engagement counts. Media attachments are not falsely rendered as playable media; the UI states that media preview awaits the approved private-media delivery path.
+- Discover now presents the required first-screen order: Marketplace/category filters → Trending Topics → Trending Reels & Live → Nearby Businesses & Shops → Curated Collections & Picks. Profile discovery, communities and saved posts follow this sequence as secondary destinations.
+- Profile search now uses a separate server-side `GET /profiles/discover/:username` endpoint. The server hides undiscoverable accounts from search, keeps owner access, and still applies existing block and private-profile follower rules. Direct profile links retain their separate visibility contract.
+
+**Honest remaining product-data limitation:** the current mobile/backend `ContentPost` contract does not expose creator display identity or attached product/price data, and no verified business/product listing source is connected to Home. The corrected hierarchy therefore uses genuine feed records and explicit empty states; it does not invent creator names, product tags, prices, shops or ratings. A complete shoppable-post card requires the approved backend contract and real listing data. This batch does not enable public UGC or media-provider gates.
+
+Backend and mobile checks for this correction batch are pending exact-head CI validation; do not treat the earlier green run as validation of these new commits.
+
 ## Remaining P3 acceptance blockers
 
 - **Minimum UGC safety baseline:** published, owner-approved Terms of Use and Community Standards; versioned acceptance; report/block/filtering coverage across every enabled UGC surface; a named moderation response owner; published support contact; IP/CSAM and non-consensual imagery escalation; repeat-offender handling; and evidence that reports are actually monitored and answered.
