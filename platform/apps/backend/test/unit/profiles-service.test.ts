@@ -73,11 +73,15 @@ const ROW = {
 
 interface QueryCall { sql: string; values: unknown[] }
 
-function harness(options: { blocked?: boolean; followStatus?: string | null; visibility?: string; ugcAccepted?: boolean } = {}) {
+function harness(options: { blocked?: boolean; followStatus?: string | null; visibility?: string; discoverable?: boolean; ugcAccepted?: boolean } = {}) {
   const calls: QueryCall[] = [];
-  const row = { ...ROW, visibility: options.visibility ?? 'public' };
+  const row = { ...ROW, visibility: options.visibility ?? 'public', discoverable: options.discoverable ?? true };
   const query = async (sql: string, values: unknown[] = []) => {
     calls.push({ sql, values });
+    if (sql.includes('SELECT user_id, discoverable FROM profiles WHERE username')) {
+      const rows = [{ user_id: row.user_id, discoverable: row.discoverable }];
+      return { rows, rowCount: rows.length };
+    }
     if (sql.includes('FROM content_policy_acceptances WHERE user_id = $1')) {
       const rows = options.ugcAccepted === false ? [] : [{ terms_accepted_at: new Date('2026-12-18T00:00:00Z'), community_standards_accepted_at: new Date('2026-12-18T00:00:00Z') }];
       return { rows, rowCount: rows.length };
@@ -114,6 +118,33 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<void
 }
 
 describe('ProfilesService', () => {
+  it('keeps undiscoverable accounts out of username search while preserving owner access', async () => {
+    const hidden = harness({ discoverable: false });
+    await expectCode(hidden.service.discoverProfile(VIEWER, 'target.user'), 'NOT_FOUND');
+
+    const owner = harness({ discoverable: false });
+    const ownProfile = await owner.service.discoverProfile(TARGET, 'target.user');
+    expect(ownProfile.userId).toBe(TARGET);
+    expect(ownProfile.discoverable).toBe(false);
+  });
+
+  it('allows discoverable private profiles in search but limits details to accepted followers', async () => {
+    const nonFollower = harness({ discoverable: true, visibility: 'private', followStatus: null });
+    const restricted = await nonFollower.service.discoverProfile(VIEWER, 'target.user');
+    expect(restricted.restricted).toBe(true);
+    expect(restricted.bio).toBe('');
+
+    const acceptedFollower = harness({ discoverable: true, visibility: 'private', followStatus: 'active' });
+    const visible = await acceptedFollower.service.discoverProfile(VIEWER, 'target.user');
+    expect(visible.restricted).toBe(false);
+    expect(visible.bio).toBe('visible bio');
+  });
+
+  it('does not return blocked profiles from username search', async () => {
+    const blocked = harness({ discoverable: true, blocked: true });
+    await expectCode(blocked.service.discoverProfile(VIEWER, 'target.user'), 'NOT_FOUND');
+  });
+
   it('returns public profile with counts and relationship state', async () => {
     const { service } = harness({ followStatus: 'active' });
     const view = await service.getPublicProfile(VIEWER, 'Target.User');
