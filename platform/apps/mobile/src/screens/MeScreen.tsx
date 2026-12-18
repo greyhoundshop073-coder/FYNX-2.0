@@ -10,6 +10,7 @@ import {
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { Card } from '../components/Card';
 import { ConnectionCard } from '../components/ConnectionCard';
+import { IdentityLifecyclePanel } from '../components/IdentityLifecyclePanel';
 import { Screen } from '../shell/Screen';
 import { useHealthCheck } from '../hooks/useHealthCheck';
 import { useIdentitySession } from '../hooks/useIdentitySession';
@@ -331,6 +332,13 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
           ) : null}
         </View>
       ) : null}
+      <IdentityLifecyclePanel
+        signedIn={signedIn}
+        email={signedIn ? identity.state.user.email : email}
+        emailVerified={signedIn && identity.state.user.emailVerified === true}
+        {...(apiBaseUrl === undefined ? {} : { apiBaseUrl })}
+        onIdentityChanged={() => { void identity.retryRestore(); }}
+      />
       {signedIn ? (
         <View
           style={[

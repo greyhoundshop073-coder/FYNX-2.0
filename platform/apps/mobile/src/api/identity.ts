@@ -13,6 +13,7 @@ export interface IdentityUser {
   readonly email: string;
   readonly role: IdentityRole;
   readonly createdAt: string;
+  readonly emailVerified?: boolean;
 }
 
 export interface IdentitySessionGrant {
@@ -317,4 +318,155 @@ export async function logoutIdentity(
     isLogoutResult,
   );
   return result.revoked;
+}
+
+
+export interface EmailWorkflowResult {
+  readonly status: 'accepted' | 'already_verified' | 'gated' | 'delivery_failed';
+  readonly delivery?: string;
+  readonly reason?: string;
+  readonly expiresAt?: string;
+}
+
+export interface RecoveryRequestResult {
+  readonly status: 'accepted';
+  readonly delivery: 'sent' | 'gated';
+  readonly reason?: string;
+}
+
+export interface AccountDeletionState {
+  readonly id: string;
+  readonly status: 'requested' | 'cancelled' | 'completed';
+  readonly requestedAt: string;
+  readonly scheduledFor: string;
+  readonly resolvedAt: string | null;
+  readonly completedAt?: string | null;
+}
+
+export interface MfaFactor {
+  readonly id: string;
+  readonly factorType: 'totp' | 'passkey';
+  readonly status: 'pending' | 'active';
+  readonly label: string | null;
+  readonly createdAt: string;
+  readonly activatedAt: string | null;
+}
+
+function isEmailWorkflowResult(value: unknown): value is EmailWorkflowResult {
+  const data = asRecord(value);
+  return data !== null && ['accepted', 'already_verified', 'gated', 'delivery_failed'].includes(String(data.status));
+}
+
+function isRecoveryRequestResult(value: unknown): value is RecoveryRequestResult {
+  const data = asRecord(value);
+  return data !== null && data.status === 'accepted' && (data.delivery === 'sent' || data.delivery === 'gated');
+}
+
+function isAccountDeletionState(value: unknown): value is AccountDeletionState {
+  const data = asRecord(value);
+  return data !== null &&
+    typeof data.id === 'string' &&
+    (data.status === 'requested' || data.status === 'cancelled' || data.status === 'completed') &&
+    typeof data.requestedAt === 'string' && Number.isFinite(Date.parse(data.requestedAt)) &&
+    typeof data.scheduledFor === 'string' && Number.isFinite(Date.parse(data.scheduledFor)) &&
+    (data.resolvedAt === null || (typeof data.resolvedAt === 'string' && Number.isFinite(Date.parse(data.resolvedAt))));
+}
+
+function isMfaFactorsResult(value: unknown): value is { factors: MfaFactor[] } {
+  const data = asRecord(value);
+  return data !== null && Array.isArray(data.factors) && data.factors.every((item) => {
+    const factor = asRecord(item);
+    return factor !== null && typeof factor.id === 'string' &&
+      (factor.factorType === 'totp' || factor.factorType === 'passkey') &&
+      (factor.status === 'pending' || factor.status === 'active') &&
+      (factor.label === null || typeof factor.label === 'string') &&
+      typeof factor.createdAt === 'string' && Number.isFinite(Date.parse(factor.createdAt)) &&
+      (factor.activatedAt === null || (typeof factor.activatedAt === 'string' && Number.isFinite(Date.parse(factor.activatedAt))));
+  });
+}
+
+export async function requestEmailVerification(token: string, options: IdentityApiOptions = {}): Promise<EmailWorkflowResult> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  return requestIdentity(options, '/identity/email-verification/request', 'POST', {}, token, isEmailWorkflowResult);
+}
+
+export async function confirmEmailVerification(token: string, verificationToken: string, options: IdentityApiOptions = {}): Promise<{ emailVerified: true }> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  return requestIdentity(options, '/identity/email-verification/confirm', 'POST', { token: verificationToken }, token,
+    (value): value is { emailVerified: true } => asRecord(value)?.emailVerified === true);
+}
+
+export async function requestPasswordRecovery(email: string, options: IdentityApiOptions = {}): Promise<RecoveryRequestResult> {
+  return requestIdentity(options, '/identity/recovery/request', 'POST', { email: email.trim() }, undefined, isRecoveryRequestResult);
+}
+
+export async function confirmPasswordRecovery(email: string, token: string, newPassword: string, options: IdentityApiOptions = {}): Promise<{ status: 'password_reset'; revokedSessions: number }> {
+  return requestIdentity(options, '/identity/recovery/confirm', 'POST', { email: email.trim(), token, newPassword }, undefined,
+    (value): value is { status: 'password_reset'; revokedSessions: number } => {
+      const data = asRecord(value);
+      return data !== null && data.status === 'password_reset' && Number.isInteger(data.revokedSessions);
+    });
+}
+
+export async function getAccountDeletionStatus(token: string, options: IdentityApiOptions = {}): Promise<{ active: AccountDeletionState | null }> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  return requestIdentity(options, '/identity/account-deletion', 'GET', undefined, token,
+    (value): value is { active: AccountDeletionState | null } => {
+      const data = asRecord(value);
+      return data !== null && (data.active === null || isAccountDeletionState(data.active));
+    });
+}
+
+export async function requestAccountDeletion(token: string, password: string, options: IdentityApiOptions = {}): Promise<AccountDeletionState> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  const result = await requestIdentity(options, '/identity/account-deletion', 'POST', { password, confirmation: 'DELETE' }, token,
+    (value): value is { deletion: AccountDeletionState } => {
+      const data = asRecord(value);
+      return data !== null && isAccountDeletionState(data.deletion);
+    });
+  return result.deletion;
+}
+
+export async function cancelAccountDeletion(token: string, options: IdentityApiOptions = {}): Promise<AccountDeletionState> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  const result = await requestIdentity(options, '/identity/account-deletion/cancel', 'POST', {}, token,
+    (value): value is { deletion: AccountDeletionState } => {
+      const data = asRecord(value);
+      return data !== null && isAccountDeletionState(data.deletion);
+    });
+  return result.deletion;
+}
+
+export async function listMfaFactors(token: string, options: IdentityApiOptions = {}): Promise<MfaFactor[]> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  const result = await requestIdentity(options, '/identity/mfa/factors', 'GET', undefined, token, isMfaFactorsResult);
+  return result.factors;
+}
+
+export async function enrollTotp(token: string, options: IdentityApiOptions = {}): Promise<{ factorId: string; secret: string; otpauthUri: string; activationExpiresAt: string }> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  return requestIdentity(options, '/identity/mfa/totp/enroll', 'POST', {}, token,
+    (value): value is { factorId: string; secret: string; otpauthUri: string; activationExpiresAt: string } => {
+      const data = asRecord(value);
+      return data !== null && typeof data.factorId === 'string' && typeof data.secret === 'string' &&
+        typeof data.otpauthUri === 'string' && typeof data.activationExpiresAt === 'string';
+    });
+}
+
+export async function activateTotp(token: string, factorId: string, code: string, options: IdentityApiOptions = {}): Promise<void> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  await requestIdentity(options, '/identity/mfa/totp/activate', 'POST', { factorId, code }, token,
+    (value): value is { factorId: string; status: 'active' } => {
+      const data = asRecord(value);
+      return data !== null && data.factorId === factorId && data.status === 'active';
+    });
+}
+
+export async function revokeMfaFactor(token: string, factorId: string, options: IdentityApiOptions = {}): Promise<void> {
+  if (!TOKEN_PATTERN.test(token)) throw new IdentityApiError('INVALID_TOKEN', 0, 'Please sign in again.');
+  await requestIdentity(options, `/identity/mfa/factors/${factorId}/revoke`, 'POST', {}, token,
+    (value): value is { factorId: string; status: 'revoked' } => {
+      const data = asRecord(value);
+      return data !== null && data.factorId === factorId && data.status === 'revoked';
+    });
 }
