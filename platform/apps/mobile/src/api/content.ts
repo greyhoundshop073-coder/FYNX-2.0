@@ -34,6 +34,7 @@ export interface ContentPost {
 export interface ContentFeedPage {
   readonly items: readonly ContentPost[];
   readonly limit: number;
+  readonly nextCursor: string | null;
 }
 
 export interface ContentComment {
@@ -127,6 +128,7 @@ export interface ContentHashtag {
 
 export interface ContentFeedOptions extends IdentityApiOptions {
   readonly limit?: number;
+  readonly cursor?: string;
   readonly following?: boolean;
   readonly hashtag?: string;
 }
@@ -365,6 +367,13 @@ function isPageOf<T>(validateItem: (value: unknown) => value is T, value: unknow
   return page !== null && Array.isArray(page.items) && page.items.every(validateItem) && typeof page.limit === 'number';
 }
 
+function isContentFeedPage(value: unknown): value is ContentFeedPage {
+  const page = asRecord(value);
+  return isPageOf(isContentPost, value)
+    && page !== null
+    && (page.nextCursor === null || typeof page.nextCursor === 'string');
+}
+
 function isAck(value: unknown): value is Record<string, unknown> {
   return asRecord(value) !== null;
 }
@@ -372,13 +381,14 @@ function isAck(value: unknown): value is Record<string, unknown> {
 export async function listContentFeed(token: string, options: ContentFeedOptions = {}): Promise<ContentFeedPage> {
   const params = new URLSearchParams();
   params.set('limit', String(options.limit ?? 20));
+  if (options.cursor !== undefined && options.cursor.length > 0) params.set('cursor', options.cursor);
   if (options.following === true) params.set('following', 'true');
   if (options.hashtag !== undefined && options.hashtag.trim() !== '') params.set('hashtag', options.hashtag.trim());
   return contentRequest(
     token,
     `/content/feed?${params.toString()}`,
     options,
-    (value): value is ContentFeedPage => isPageOf(isContentPost, value),
+    isContentFeedPage,
     'load the feed',
     'The feed service returned incomplete post information.',
   );

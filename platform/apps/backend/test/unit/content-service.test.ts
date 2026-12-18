@@ -94,6 +94,9 @@ function makeHarness(overrides: {
     if (sql.includes('INSERT INTO content_moderation_appeals')) {
       return { rows: [{ created_at: new Date('2026-12-17T12:00:00Z') }], rowCount: 1 };
     }
+    if (sql.includes('FROM content_moderation_appeals WHERE appellant_id = $1')) {
+      return { rows: overrides.appealRows ?? [], rowCount: (overrides.appealRows ?? []).length };
+    }
     if (sql.includes('FROM content_moderation_appeals a JOIN content_reports')) {
       const row = overrides.appealRow
         ? { report_id: REPORT_ID, appellant_id: AUTHOR, target_kind: 'post', target_id: POST_ID, ...overrides.appealRow }
@@ -305,6 +308,31 @@ describe('ContentService', () => {
     expect(third.nextCursor).toBeNull();
     expect(calls.some((c) => c.sql.includes('(p.created_at, p.id) <'))).toBe(true);
     await expectCode(service.feed(AUTHOR, { limit: 2, cursor: 'not-a-cursor' }), 'VALIDATION_FAILED');
+  });
+
+  it('lets users retrieve only their own appeal status and resolution', async () => {
+    const { service, calls } = makeHarness({
+      appealRows: [{
+        id: APPEAL_ID,
+        report_id: REPORT_ID,
+        statement: 'Please reconsider',
+        status: 'overturned',
+        resolution: 'The removal was incorrect',
+        resolved_at: new Date('2026-12-18T00:00:00Z'),
+        created_at: new Date('2026-12-17T00:00:00Z'),
+        updated_at: new Date('2026-12-18T00:00:00Z'),
+      }],
+    });
+    const page = await service.listMyAppeals(AUTHOR, 10);
+    expect(page.items).toEqual([expect.objectContaining({
+      id: APPEAL_ID,
+      reportId: REPORT_ID,
+      status: 'overturned',
+      resolution: 'The removal was incorrect',
+    })]);
+    const query = calls.find((call) => call.sql.includes('WHERE appellant_id = $1'));
+    expect(query?.values).toEqual([AUTHOR, 10]);
+    await expectCode(service.listMyAppeals('invalid-user-id'), 'VALIDATION_FAILED');
   });
 
   it('restricts moderation and records accountable reviewer decisions', async () => {

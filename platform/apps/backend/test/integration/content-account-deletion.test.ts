@@ -237,6 +237,53 @@ describe('content account-deletion retention and anonymisation', () => {
     expect(preserved.rows).toEqual([{ details: 'keep this audit detail' }]);
   });
 
+  it('retains moderation case and audit history after account deletion with personal text redacted', async () => {
+    const appellantId = await createUser('appeal-deleting-user');
+    const moderatorId = await createUser('appeal-moderator');
+    const targetOwnerId = await createUser('appeal-target-owner');
+    const targetPostId = randomUUID();
+    const reportId = randomUUID();
+    const appealId = randomUUID();
+    const auditId = randomUUID();
+    await database.query(
+      "INSERT INTO content_posts (id, author_id, body, visibility, status) VALUES ($1, $2, 'moderation target', 'public', 'active')",
+      [targetPostId, targetOwnerId],
+    );
+    await database.query(
+      "INSERT INTO content_reports (id, reporter_id, target_kind, target_id, reason, details, status, reviewed_by, review_reason, reviewed_at) VALUES ($1, $2, 'post', $3, 'spam', 'private reporter details', 'reviewed', $4, 'Removed after review', now())",
+      [reportId, appellantId, targetPostId, moderatorId],
+    );
+    await database.query(
+      "INSERT INTO content_moderation_appeals (id, report_id, appellant_id, statement, status, resolution, reviewer_id, resolved_by, resolved_at) VALUES ($1, $2, $3, 'My private appeal details', 'overturned', 'Decision reversed', $4, $4, now())",
+      [appealId, reportId, appellantId, moderatorId],
+    );
+    await database.query(
+      "INSERT INTO content_moderation_audit (id, report_id, appeal_id, moderator_id, decision, reason) VALUES ($1, $2, $3, $4, 'appeal_overturned', 'Decision reversed after appeal')",
+      [auditId, reportId, appealId, moderatorId],
+    );
+
+    await content.consumeAccountDeletionEvent(deletionEvent(appellantId));
+    await database.query('DELETE FROM identity_users WHERE id = $1', [appellantId]);
+    userIds.splice(userIds.indexOf(appellantId), 1);
+
+    const retainedReport = await database.query<{ reporter_id: string | null; details: string }>(
+      'SELECT reporter_id, details FROM content_reports WHERE id = $1',
+      [reportId],
+    );
+    expect(retainedReport.rows).toEqual([{ reporter_id: null, details: '' }]);
+    const retainedAppeal = await database.query<{ appellant_id: string | null; statement: string; status: string; resolution: string | null }>(
+      'SELECT appellant_id, statement, status, resolution FROM content_moderation_appeals WHERE id = $1',
+      [appealId],
+    );
+    expect(retainedAppeal.rows).toEqual([{
+      appellant_id: null,
+      statement: '[redacted: account deleted]',
+      status: 'overturned',
+      resolution: 'Decision reversed',
+    }]);
+    expect(await database.query('SELECT id FROM content_moderation_audit WHERE id = $1', [auditId])).toMatchObject({ rowCount: 1 });
+  });
+
   it('erases a community and its group-scoped content when no active successor exists', async () => {
     const ownerId = await createUser('content-solo-owner');
     const otherId = await createUser('content-solo-other');

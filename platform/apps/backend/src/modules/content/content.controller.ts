@@ -290,6 +290,11 @@ export class ContentController {
     return this.content.submitAppeal(identityOf(req).id, id, body);
   }
 
+  @Get('appeals/mine')
+  listMyAppeals(@Req() req: AuthenticatedRequest, @Query('limit') limit?: string) {
+    return this.content.listMyAppeals(identityOf(req).id, limit);
+  }
+
   @Get('appeals')
   listAppeals(
     @Req() req: AuthenticatedRequest,

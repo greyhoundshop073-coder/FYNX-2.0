@@ -71,6 +71,19 @@ describe('P3 moderation accountability migration', () => {
       ]),
     );
 
+    const retention = await database.query<{ table_name: string; column_name: string; is_nullable: string; delete_rule: string }>(
+      "SELECT c.table_name, c.column_name, c.is_nullable, rc.delete_rule FROM information_schema.columns c JOIN information_schema.key_column_usage k ON k.table_schema = c.table_schema AND k.table_name = c.table_name AND k.column_name = c.column_name JOIN information_schema.referential_constraints rc ON rc.constraint_schema = k.constraint_schema AND rc.constraint_name = k.constraint_name WHERE c.table_schema = 'public' AND ((c.table_name = 'content_reports' AND c.column_name = 'reporter_id') OR (c.table_name = 'content_moderation_appeals' AND c.column_name = 'appellant_id')) ORDER BY c.table_name",
+    );
+    expect(retention.rows).toEqual([
+      { table_name: 'content_moderation_appeals', column_name: 'appellant_id', is_nullable: 'YES', delete_rule: 'SET NULL' },
+      { table_name: 'content_reports', column_name: 'reporter_id', is_nullable: 'YES', delete_rule: 'SET NULL' },
+    ]);
+    const latestMigration = await database.query<{ name: string }>(
+      'SELECT name FROM schema_migrations WHERE name = $1',
+      ['0017_p3_moderation_retention.sql'],
+    );
+    expect(latestMigration.rows).toEqual([{ name: '0017_p3_moderation_retention.sql' }]);
+
     const indexes = await database.query<{ indexname: string }>(
       `SELECT indexname
          FROM pg_indexes

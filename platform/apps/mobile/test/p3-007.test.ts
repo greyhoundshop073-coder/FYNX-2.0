@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_API_VERSION } from '../src/api/health';
-import { updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
+import { listContentFeed, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
 import { IdentityApiError } from '../src/api/identity';
 import { createPreviewSummary, draftToComposerState } from '../src/screens/CreateScreen';
 
@@ -89,6 +89,40 @@ describe('P3-007 state restoration and accessibility helpers', () => {
       visibility: 'Public',
       media: 'No media attached',
     });
+  });
+
+  it('requests and validates the next feed page using the server cursor', async () => {
+    const post = {
+      id: '44444444-4444-4444-8444-444444444444',
+      authorId: '11111111-1111-4111-8111-111111111111',
+      groupId: null,
+      body: 'Next page',
+      visibility: 'public',
+      status: 'active',
+      mediaIds: [],
+      hashtags: [],
+      mentions: [],
+      commentCount: 0,
+      reactionCount: 0,
+      shareCount: 0,
+      viewerReaction: null,
+      viewerSaved: false,
+      createdAt: '2026-12-18T00:00:00.000Z',
+      updatedAt: '2026-12-18T00:00:00.000Z',
+    };
+    const fetchImpl = vi.fn(async (_input: string | URL | Request) => response(envelope({
+      items: [post],
+      limit: 20,
+      nextCursor: 'eyJjcmVhdGVkQXQiOiIyMDI2LTEyLTE4VDAwOjAwOjAwLjAwMFoiLCJpZCI6IjQ0NDQ0NDQ0LTQ0NDQtNDQ0NC04NDQ0LTQ0NDQ0NDQ0NDQ0NCJ9',
+    })));
+    const page = await listContentFeed(TOKEN, {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+      cursor: 'cursor-next-page',
+    });
+    expect(page.items[0]?.id).toBe(post.id);
+    expect(page.nextCursor).toBeTruthy();
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('cursor=cursor-next-page');
   });
 
   it('updates a draft via PATCH with the bearer token only in the Authorization header', async () => {

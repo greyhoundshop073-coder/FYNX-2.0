@@ -301,7 +301,11 @@ export class ContentService {
       await tx.query('DELETE FROM content_group_join_requests WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM content_group_members WHERE user_id = $1', [userId]);
       await tx.query(
-        "UPDATE content_reports SET details = '' WHERE reporter_id = $1 AND details <> ''",
+        "UPDATE content_reports SET details = '', reporter_id = NULL WHERE reporter_id = $1",
+        [userId],
+      );
+      await tx.query(
+        "UPDATE content_moderation_appeals SET statement = '[redacted: account deleted]', appellant_id = NULL WHERE appellant_id = $1",
         [userId],
       );
     });
@@ -1570,6 +1574,34 @@ export class ContentService {
     });
   }
 
+  async listMyAppeals(appellantId: string, rawLimit?: unknown) {
+    uuidField(appellantId, 'appellantId');
+    const limit = boundedLimit(rawLimit, 20, 50);
+    return this.txn(async (tx) => {
+      const result = await tx.query<{
+        id: string; report_id: string; statement: string; status: string;
+        resolution: string | null; resolved_at: Date | string | null;
+        created_at: Date | string; updated_at: Date | string;
+      }>(
+        'SELECT id, report_id, statement, status, resolution, resolved_at, created_at, updated_at FROM content_moderation_appeals WHERE appellant_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2',
+        [appellantId, limit],
+      );
+      return {
+        items: result.rows.map((row) => ({
+          id: row.id,
+          reportId: row.report_id,
+          statement: row.statement,
+          status: row.status,
+          resolution: row.resolution,
+          resolvedAt: row.resolved_at === null ? null : iso(row.resolved_at),
+          createdAt: iso(row.created_at),
+          updatedAt: iso(row.updated_at),
+        })),
+        limit,
+      };
+    });
+  }
+
   async listAppeals(role: unknown, options: { readonly status?: unknown; readonly limit?: unknown } = {}) {
     this.requireModeratorRole(role);
     const limit = boundedLimit(options.limit, 50, 100);
@@ -1589,7 +1621,7 @@ export class ContentService {
         clause = ` WHERE status = $${params.length}`;
       }
       params.push(limit);
-      const result = await tx.query<{ id: string; report_id: string; appellant_id: string; statement: string; status: string; resolution: string | null; reviewer_id: string | null; resolved_by: string | null; resolved_at: Date | string | null; created_at: Date | string; updated_at: Date | string }>(
+      const result = await tx.query<{ id: string; report_id: string; appellant_id: string | null; statement: string; resolution: string | null; reviewer_id: string | null; resolved_by: string | null; resolved_at: Date | string | null; created_at: Date | string; updated_at: Date | string }>(
         `SELECT id, report_id, appellant_id, statement, status, resolution, reviewer_id, resolved_by, resolved_at, created_at, updated_at FROM content_moderation_appeals${clause} ORDER BY created_at ASC LIMIT $${params.length}`,
         params,
       );

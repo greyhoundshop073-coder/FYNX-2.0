@@ -143,6 +143,27 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
           </View>
         )}
       </View>
+      {feed.state.phase === 'ready' && feed.state.nextCursor !== null ? (
+        <View style={homeScreenStyles.section}>
+          {feed.state.loadMoreError !== null ? (
+            <Text accessibilityRole="alert" style={[homeScreenStyles.feedEmptyDescription, { color: colors.danger }]}>
+              {feed.state.loadMoreError}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Load more posts"
+            accessibilityState={{ disabled: feed.state.loadingMore }}
+            disabled={feed.state.loadingMore}
+            onPress={() => void feed.loadMore()}
+            style={[homeScreenStyles.discoverAction, { opacity: feed.state.loadingMore ? 0.6 : 1 }]}
+          >
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>
+              {feed.state.loadingMore ? 'Loading…' : feed.state.loadMoreError ? 'Try again' : 'Load more'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
       <AssistantOverlay visible={assistantVisible} onClose={() => setAssistantVisible(false)} />
     </DiscoveryFrame>
   );
