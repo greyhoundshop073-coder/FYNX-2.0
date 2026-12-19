@@ -7,12 +7,21 @@ import {
 } from './health';
 
 export type ContentVisibility = 'public' | 'followers' | 'private' | 'group';
-export type ReactionKind = 'like' | 'love' | 'celebrate' | 'support';
-export type StoryVisibility = 'public' | 'followers' | 'close_friends' | 'private';
+export type ReactionKind = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry';
+export type StoryVisibility = 'public' | 'followers' | 'private';
 export type GroupVisibility = 'public' | 'private';
 export type GroupJoinPolicy = 'open' | 'request' | 'invite';
 
+export interface ContentAuthorSummary {
+  readonly userId: string;
+  readonly username: string;
+  readonly displayName: string;
+  readonly accountType: string;
+  readonly avatarMediaId: string | null;
+}
+
 export interface ContentPost {
+  readonly author?: ContentAuthorSummary | null;
   readonly id: string;
   readonly authorId: string;
   readonly groupId: string | null;
@@ -49,6 +58,7 @@ export interface ContentUgcPolicy {
 }
 
 export interface ContentComment {
+  readonly author?: ContentAuthorSummary | null;
   readonly id: string;
   readonly postId: string;
   readonly authorId: string;
@@ -58,6 +68,7 @@ export interface ContentComment {
 }
 
 export interface ContentStory {
+  readonly author?: ContentAuthorSummary | null;
   readonly id: string;
   readonly authorId: string;
   readonly body: string;
@@ -109,6 +120,7 @@ export interface ContentPage<T> {
 }
 
 export interface ContentGroupMember {
+  readonly profile?: ContentAuthorSummary | null;
   readonly userId: string;
   readonly role: 'owner' | 'moderator' | 'member';
   readonly status: 'active' | 'banned';
@@ -116,6 +128,7 @@ export interface ContentGroupMember {
 }
 
 export interface ContentJoinRequest {
+  readonly profile?: ContentAuthorSummary | null;
   readonly id: string;
   readonly userId: string;
   readonly status: string;
@@ -123,6 +136,7 @@ export interface ContentJoinRequest {
 }
 
 export interface ContentInvitation {
+  readonly inviter?: ContentAuthorSummary | null;
   readonly id: string;
   readonly groupId: string;
   readonly groupName?: string;
@@ -225,7 +239,17 @@ function isVisibility(value: unknown): value is ContentVisibility {
 }
 
 function isStoryVisibility(value: unknown): value is StoryVisibility {
-  return isBaseVisibility(value) || value === 'close_friends';
+  return isBaseVisibility(value);
+}
+
+function isContentAuthorSummary(value: unknown): value is ContentAuthorSummary {
+  const author = asRecord(value);
+  return author !== null &&
+    typeof author.userId === 'string' &&
+    typeof author.username === 'string' &&
+    typeof author.displayName === 'string' &&
+    typeof author.accountType === 'string' &&
+    (author.avatarMediaId === null || typeof author.avatarMediaId === 'string');
 }
 
 function isContentPost(value: unknown): value is ContentPost {
@@ -247,7 +271,8 @@ function isContentPost(value: unknown): value is ContentPost {
     (post.viewerReaction === null || typeof post.viewerReaction === 'string') &&
     typeof post.viewerSaved === 'boolean' &&
     typeof post.createdAt === 'string' &&
-    typeof post.updatedAt === 'string'
+    typeof post.updatedAt === 'string' &&
+    (post.author === undefined || post.author === null || isContentAuthorSummary(post.author))
   );
 }
 
@@ -260,7 +285,8 @@ function isContentComment(value: unknown): value is ContentComment {
     typeof comment.authorId === 'string' &&
     typeof comment.body === 'string' &&
     typeof comment.createdAt === 'string' &&
-    typeof comment.updatedAt === 'string'
+    typeof comment.updatedAt === 'string' &&
+    (comment.author === undefined || comment.author === null || isContentAuthorSummary(comment.author))
   );
 }
 
@@ -281,7 +307,8 @@ function isContentStory(value: unknown): value is ContentStory {
     (story.viewerReaction === null || typeof story.viewerReaction === 'string') &&
     typeof story.viewerViewed === 'boolean' &&
     typeof story.createdAt === 'string' &&
-    typeof story.updatedAt === 'string'
+    typeof story.updatedAt === 'string' &&
+    (story.author === undefined || story.author === null || isContentAuthorSummary(story.author))
   );
 }
 
@@ -443,7 +470,7 @@ function isContentModerationCase(value: unknown): value is ContentModerationCase
   const item = asRecord(value);
   return item !== null
     && typeof item.reportId === 'string'
-    && (item.targetKind === 'post' || item.targetKind === 'comment' || item.targetKind === 'story' || item.targetKind === 'group')
+    && (item.targetKind === 'post' || item.targetKind === 'comment' || item.targetKind === 'story' || item.targetKind === 'group' || item.targetKind === 'profile')
     && typeof item.targetId === 'string'
     && typeof item.reason === 'string'
     && (item.status === 'reviewed' || item.status === 'dismissed')
@@ -615,6 +642,18 @@ export function listContentStories(token: string, options: IdentityApiOptions & 
   );
 }
 
+export function getContentStory(token: string, storyId: string, options: IdentityApiOptions = {}): Promise<ContentStory> {
+  if (!UUID_PATTERN.test(storyId)) throw new IdentityApiError('VALIDATION_FAILED', 0, 'The Story reference is invalid.');
+  return contentRequest(
+    token,
+    `/content/stories/${storyId}`,
+    options,
+    isContentStory,
+    'open this story',
+    'The story service returned incomplete story information.',
+  );
+}
+
 export function createContentStory(token: string, input: ContentStoryInput, options: IdentityApiOptions = {}): Promise<ContentStory> {
   return contentRequest(
     token,
@@ -674,7 +713,8 @@ function isGroupMember(value: unknown): value is ContentGroupMember {
     typeof member.userId === 'string' &&
     (member.role === 'owner' || member.role === 'moderator' || member.role === 'member') &&
     (member.status === 'active' || member.status === 'banned') &&
-    typeof member.joinedAt === 'string'
+    typeof member.joinedAt === 'string' &&
+    (member.profile === undefined || member.profile === null || isContentAuthorSummary(member.profile))
   );
 }
 
@@ -685,7 +725,8 @@ function isJoinRequest(value: unknown): value is ContentJoinRequest {
     typeof request.id === 'string' &&
     typeof request.userId === 'string' &&
     typeof request.status === 'string' &&
-    typeof request.createdAt === 'string'
+    typeof request.createdAt === 'string' &&
+    (request.profile === undefined || request.profile === null || isContentAuthorSummary(request.profile))
   );
 }
 
@@ -695,7 +736,8 @@ function isInvitation(value: unknown): value is ContentInvitation {
     invitation !== null &&
     typeof invitation.id === 'string' &&
     typeof invitation.groupId === 'string' &&
-    typeof invitation.status === 'string'
+    typeof invitation.status === 'string' &&
+    (invitation.inviter === undefined || invitation.inviter === null || isContentAuthorSummary(invitation.inviter))
   );
 }
 

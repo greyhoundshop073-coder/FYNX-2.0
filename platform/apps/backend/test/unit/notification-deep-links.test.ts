@@ -34,6 +34,13 @@ describe('notification deep-link policy (P2-007)', () => {
     }
   });
 
+  it('accepts Story destinations for expiring social notifications', () => {
+    expect(parseNotificationTarget({ targetType: 'story', targetId: 'story-123' })).toEqual({
+      targetType: 'story',
+      targetId: 'story-123',
+    });
+  });
+
   it('rejects unknown target types and unsafe target ids', () => {
     for (const target of [
       { targetType: 'external_url', targetId: 'https://evil.example' },

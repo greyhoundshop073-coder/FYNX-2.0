@@ -497,6 +497,32 @@ export class ProfilesService implements SocialAccess {
     });
   }
 
+  async restrictProfileVisibility(userId: string): Promise<void> {
+    await this.database.withTransaction('profiles', (tx) =>
+      tx.query(
+        "UPDATE profiles SET visibility = 'private', discoverable = false, updated_at = now() WHERE user_id = $1",
+        [userId],
+      ),
+    );
+  }
+
+  async profileExists(userId: string): Promise<boolean> {
+    const result = await this.database.withTransaction('profiles', (tx) =>
+      tx.query<{ user_id: string }>('SELECT user_id FROM profiles WHERE user_id = $1 LIMIT 1', [userId]),
+    );
+    return result.rows.length > 0;
+  }
+
+  async getActiveFollowerIds(userId: string): Promise<ReadonlySet<string>> {
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query<{ follower_id: string }>(
+        "SELECT follower_id FROM profile_follows WHERE following_id = $1 AND status = 'active'",
+        [userId],
+      );
+      return new Set(result.rows.map((row) => row.follower_id));
+    });
+  }
+
   async getActiveFollowingIds(userId: string): Promise<ReadonlySet<string>> {
     return this.database.withTransaction('profiles', async (tx) => {
       const result = await tx.query<{ following_id: string }>(
@@ -504,6 +530,59 @@ export class ProfilesService implements SocialAccess {
         [userId],
       );
       return new Set(result.rows.map((row) => row.following_id));
+    });
+  }
+
+  async getMentionRecipients(viewerId: string, usernames: readonly string[]): Promise<readonly string[]> {
+    const normalized = [...new Set(usernames.map((username) => username.trim().toLowerCase()).filter((username) => /^[a-z0-9_.]{3,30}$/.test(username)))];
+    if (normalized.length === 0) return [];
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query<{ user_id: string }>(
+        `SELECT p.user_id
+           FROM profiles p
+          WHERE lower(p.username) = ANY($2::text[])
+            AND p.discoverable = true
+            AND NOT EXISTS (
+              SELECT 1 FROM profile_blocks b
+               WHERE (b.blocker_id = $1 AND b.blocked_id = p.user_id)
+                  OR (b.blocker_id = p.user_id AND b.blocked_id = $1)
+            )
+          ORDER BY p.user_id ASC`,
+        [viewerId, normalized],
+      );
+      return result.rows.map((row) => row.user_id);
+    });
+  }
+
+  async getPublicIdentitySummaries(viewerId: string, userIds: readonly string[]) {
+    const ids = [...new Set(userIds.filter((id) => UUID.test(id)))];
+    if (ids.length === 0) return [];
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query<{
+        user_id: string;
+        username: string;
+        display_name: string;
+        account_type: string;
+        avatar_media_id: string | null;
+      }>(
+        `SELECT p.user_id, p.username, p.display_name, p.account_type, p.avatar_media_id
+           FROM profiles p
+          WHERE p.user_id = ANY($2::uuid[])
+            AND NOT EXISTS (
+              SELECT 1 FROM profile_blocks b
+               WHERE (b.blocker_id = $1 AND b.blocked_id = p.user_id)
+                  OR (b.blocker_id = p.user_id AND b.blocked_id = $1)
+            )
+          ORDER BY p.user_id ASC`,
+        [viewerId, ids],
+      );
+      return result.rows.map((row) => ({
+        userId: row.user_id,
+        username: row.username,
+        displayName: row.display_name,
+        accountType: row.account_type,
+        avatarMediaId: row.avatar_media_id,
+      }));
     });
   }
 }

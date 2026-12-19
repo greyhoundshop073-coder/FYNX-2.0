@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, touch, typography } from '@fynx/design-tokens';
 import { AssistantOverlay } from '../components/AssistantOverlay';
@@ -19,10 +19,12 @@ export interface HomeScreenProps {
   /** Native route state is encoded in /home?feed=following. */
   readonly feedMode?: FeedMode;
   readonly onFeedModeChange?: (mode: FeedMode) => void;
+  readonly notificationTarget?: { readonly type: 'post' | 'story'; readonly id: string } | null;
+  readonly onNotificationTargetConsumed?: () => void;
 }
 
 /** Home is the social space: feed switching, Stories, Assistant and ordinary/shoppable posts. */
-export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, feedMode: controlledFeedMode, onFeedModeChange }: HomeScreenProps) {
+export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, feedMode: controlledFeedMode, onFeedModeChange, notificationTarget = null, onNotificationTargetConsumed }: HomeScreenProps) {
   const { colors } = useTheme();
   const [assistantVisible, setAssistantVisible] = useState(false);
   const [localFeedMode, setLocalFeedMode] = useState<FeedMode>('for-you');
@@ -31,7 +33,13 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
   const identity = useIdentitySession();
   const signedIn = identity.state.phase === 'signed-in';
   const nativeSignedIn = Platform.OS !== 'web' && signedIn;
-  const feed = useContentFeed(signedIn, { following: feedMode === 'following' });
+  const feed = useContentFeed(nativeSignedIn, { following: feedMode === 'following' });
+  useEffect(() => {
+    if (notificationTarget?.type !== 'post') return;
+    setSelectedPostId(notificationTarget.id);
+    onNotificationTargetConsumed?.();
+  }, [notificationTarget, onNotificationTargetConsumed]);
+
   const changeFeedMode = (nextMode: FeedMode) => {
     if (controlledFeedMode === undefined) setLocalFeedMode(nextMode);
     onFeedModeChange?.(nextMode);
@@ -84,7 +92,11 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       <View style={homeScreenStyles.section}>
         <SectionHeading title="Stories" />
         {nativeSignedIn ? (
-          <StoriesStrip onOpenCreate={onOpenCreate} />
+          <StoriesStrip
+            onOpenCreate={onOpenCreate}
+            openStoryId={notificationTarget?.type === 'story' ? notificationTarget.id : null}
+            onOpenHandled={onNotificationTargetConsumed}
+          />
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeScreenStyles.storyRow}>
             <Pressable accessibilityRole="button" accessibilityLabel="Create your story" onPress={onOpenCreate} style={homeScreenStyles.storyItem}>
@@ -95,7 +107,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
             </Pressable>
             <View style={[homeScreenStyles.storyEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
               <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.storyEmptyText, { color: colors.textSecondary }]}>
-                No stories yet
+                {signedIn ? 'Stories are available in the FYNX mobile app.' : 'Sign in to view Stories.'}
               </Text>
             </View>
           </ScrollView>
@@ -105,7 +117,11 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       <AssistantEntry description="Your assistant for discovery is being prepared." onPress={() => setAssistantVisible(true)} />
 
       <View style={homeScreenStyles.section}>
-        <SectionHeading title="Social feed" />
+        <SectionHeading
+          title="Social feed"
+          actionLabel={nativeSignedIn ? 'Refresh' : undefined}
+          onAction={nativeSignedIn ? () => void feed.refresh() : undefined}
+        />
         {feed.state.phase === 'loading' ? (
           <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
@@ -144,7 +160,10 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
           feed.state.items.map((post) => (
             <Pressable accessibilityRole="button" accessibilityLabel="Open post" key={post.id} onPress={() => { if (nativeSignedIn) setSelectedPostId(post.id); }} style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}> 
               <View style={homeScreenStyles.postMeta}>
-                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.postEyebrow, { color: colors.textSecondary }]}>COMMUNITY POST</Text>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.postEyebrow, { color: colors.textPrimary }]}>
+                  {post.author?.displayName ?? 'FYNX member'}{post.author?.username ? ` · @${post.author.username}` : ''}
+                </Text>
+                <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.postEyebrow, { color: colors.textSecondary }]}>{post.groupId !== null ? 'COMMUNITY POST' : 'POST'}</Text>
                 <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.postEyebrow, { color: colors.textSecondary }]}>{post.visibility === 'public' ? 'Public' : post.visibility}</Text>
               </View>
               <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>

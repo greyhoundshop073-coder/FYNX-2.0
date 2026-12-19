@@ -1,12 +1,18 @@
+import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 import { useIdentitySession } from '../hooks/useIdentitySession';
-import { CommunitiesPanel } from '../components/ContentSocialSurfaces';
+import { CommunitiesPanel, PostDetailPanel } from '../components/ContentSocialSurfaces';
 import { ProfileDiscoveryPanel } from '../components/ProfileDiscoveryPanel';
 import { HashtagPanel, SavedPostsPanel } from '../components/ContentManagementSurfaces';
-export interface DiscoverScreenProps { readonly onOpenMarketplace: () => void; readonly onOpenNotifications: () => void; }
+export interface DiscoverScreenProps {
+  readonly onOpenMarketplace: () => void;
+  readonly onOpenNotifications: () => void;
+  readonly notificationTarget?: { readonly type: 'group'; readonly id: string } | null;
+  readonly onNotificationTargetConsumed?: () => void;
+}
 function EmptyMediaCard({ label, ratio, kind }: { readonly label: string; readonly ratio: number; readonly kind: 'reel' | 'shop' | 'product' }) {
   const { colors } = useTheme();
   return <View accessibilityLabel={label} style={[styles.emptyCard, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
@@ -21,11 +27,15 @@ function EmptyMediaCard({ label, ratio, kind }: { readonly label: string; readon
   </View>;
 }
 /** Discover follows VIS-02 measured geometry while keeping every unavailable record visibly empty. */
-export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: DiscoverScreenProps) {
+export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notificationTarget = null, onNotificationTargetConsumed }: DiscoverScreenProps) {
   const { width: viewportWidth } = useWindowDimensions();
   const { colors } = useTheme();
   const identity = useIdentitySession();
   const nativeSignedIn = Platform.OS !== 'web' && identity.state.phase === 'signed-in';
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  if (selectedPostId !== null) {
+    return <PostDetailPanel postId={selectedPostId} onBack={() => setSelectedPostId(null)} />;
+  }
   const gutter = viewportWidth < 360 ? 16 : viewportWidth >= 600 ? 24 : 20;
   const contentWidth = Math.max(0, Math.min(viewportWidth - gutter * 2, 560));
   const reelWidth = Math.max(0, (contentWidth - space.md) / 2);
@@ -37,7 +47,7 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
       </ScrollView>
     </View>
     <View style={styles.section}><SectionHeading title="Trending Topics" />
-      {nativeSignedIn ? <HashtagPanel /> : (
+      {nativeSignedIn ? <HashtagPanel onOpenPost={setSelectedPostId} /> : (
         <View style={[styles.topicEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
           <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.emptyLabel, { color: colors.textSecondary }]}>No public trending topics yet</Text>
         </View>
@@ -57,8 +67,13 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
     </View>
     {/* Secondary social destinations follow the complete owner-approved Discover hierarchy. */}
     {nativeSignedIn ? <ProfileDiscoveryPanel /> : null}
-    {nativeSignedIn ? <CommunitiesPanel /> : null}
-    {nativeSignedIn ? <SavedPostsPanel /> : null}
+    {nativeSignedIn ? (
+      <CommunitiesPanel
+        openGroupId={notificationTarget?.type === 'group' ? notificationTarget.id : null}
+        onOpenHandled={onNotificationTargetConsumed}
+      />
+    ) : null}
+    {nativeSignedIn ? <SavedPostsPanel onOpenPost={setSelectedPostId} /> : null}
   </DiscoveryFrame>;
 }
 export const discoverCardGeometry = Object.freeze({ reelWidthRatio: 0.766, shopImageRatio: 1.9, shopCardWidthRatio: 0.455, productImageRatio: 1.88, productColumns: 2 });

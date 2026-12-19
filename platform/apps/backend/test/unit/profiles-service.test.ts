@@ -78,6 +78,23 @@ function harness(options: { blocked?: boolean; followStatus?: string | null; vis
   const row = { ...ROW, visibility: options.visibility ?? 'public', discoverable: options.discoverable ?? true };
   const query = async (sql: string, values: unknown[] = []) => {
     calls.push({ sql, values });
+    if (sql.includes('SELECT follower_id FROM profile_follows')) {
+      return { rows: [{ follower_id: TARGET }], rowCount: 1 };
+    }
+    if (sql.includes('lower(p.username) = ANY($2::text[])')) {
+      const rows = options.blocked ? [] : [{ user_id: TARGET }];
+      return { rows, rowCount: rows.length };
+    }
+    if (sql.includes('SELECT p.user_id, p.username, p.display_name, p.account_type, p.avatar_media_id')) {
+      const rows = options.blocked ? [] : [{
+        user_id: row.user_id,
+        username: row.username,
+        display_name: row.display_name,
+        account_type: row.account_type,
+        avatar_media_id: row.avatar_media_id,
+      }];
+      return { rows, rowCount: rows.length };
+    }
     if (sql.includes('SELECT user_id, discoverable FROM profiles WHERE username')) {
       const rows = [{ user_id: row.user_id, discoverable: row.discoverable }];
       return { rows, rowCount: rows.length };
@@ -118,6 +135,53 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<void
 }
 
 describe('ProfilesService', () => {
+  it('resolves only discoverable unblocked usernames for mention notifications', async () => {
+    const visible = harness();
+    expect(await visible.service.getMentionRecipients(VIEWER, ['Target.User', 'target.user'])).toEqual([TARGET]);
+    const query = visible.calls.find((call) => call.sql.includes('lower(p.username) = ANY($2::text[])'));
+    expect(query?.values).toEqual([VIEWER, ['target.user']]);
+
+    const blocked = harness({ blocked: true });
+    expect(await blocked.service.getMentionRecipients(VIEWER, ['target.user'])).toEqual([]);
+  });
+
+  it('restricts profile visibility through the Profiles-owned moderation contract', async () => {
+    const visible = harness();
+    await visible.service.restrictProfileVisibility(TARGET);
+    expect(visible.calls.some((call) => call.sql.includes("UPDATE profiles SET visibility = 'private'"))).toBe(true);
+  });
+
+  it('checks profile existence through the Profiles-owned identity contract', async () => {
+    const visible = harness();
+    expect(await visible.service.profileExists(TARGET)).toBe(true);
+    expect(visible.calls.some((call) => call.sql.includes('SELECT user_id FROM profiles WHERE user_id = $1 LIMIT 1'))).toBe(true);
+  });
+
+  it('returns active followers for audience-aware social notifications', async () => {
+    const visible = harness();
+    const followers = await visible.service.getActiveFollowerIds(VIEWER);
+    expect(followers).toEqual(new Set([TARGET]));
+    const query = visible.calls.find((call) => call.sql.includes('SELECT follower_id FROM profile_follows'));
+    expect(query?.values).toEqual([VIEWER]);
+  });
+
+  it('returns only unblocked minimal creator identity summaries in one batch', async () => {
+    const visible = harness();
+    const identities = await visible.service.getPublicIdentitySummaries(VIEWER, [TARGET, TARGET]);
+    expect(identities).toEqual([{
+      userId: TARGET,
+      username: 'target.user',
+      displayName: 'Target',
+      accountType: 'personal',
+      avatarMediaId: null,
+    }]);
+    const query = visible.calls.find((call) => call.sql.includes('SELECT p.user_id, p.username, p.display_name, p.account_type, p.avatar_media_id'));
+    expect(query?.values).toEqual([VIEWER, [TARGET]]);
+
+    const blocked = harness({ blocked: true });
+    expect(await blocked.service.getPublicIdentitySummaries(VIEWER, [TARGET])).toEqual([]);
+  });
+
   it('keeps undiscoverable accounts out of username search while preserving owner access', async () => {
     const hidden = harness({ discoverable: false });
     await expectCode(hidden.service.discoverProfile(VIEWER, 'target.user'), 'NOT_FOUND');

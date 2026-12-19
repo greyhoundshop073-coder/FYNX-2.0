@@ -33,11 +33,12 @@ export interface MeScreenProps {
   readonly apiBaseUrl?: string;
   readonly autoCheckHealth?: boolean;
   readonly onOpenNotificationPreferences?: () => void;
+  readonly onOpenNotificationTarget?: (target: { readonly type: string; readonly id: string }) => void;
 }
 
 type FormMode = 'sign-in' | 'create-account';
 
-export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificationPreferences }: MeScreenProps = {}) {
+export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificationPreferences, onOpenNotificationTarget = () => undefined }: MeScreenProps = {}) {
   const { colors } = useTheme();
   const [mode, setMode] = useState<FormMode>('sign-in');
   const [email, setEmail] = useState('');
@@ -620,7 +621,7 @@ export function MeScreen({ apiBaseUrl, autoCheckHealth = true, onOpenNotificatio
       />
       <ConnectionCard state={health.state} baseUrl={health.baseUrl} onRetry={health.retry} />
       <Modal visible={notificationsVisible} animationType="slide" onRequestClose={() => setNotificationsVisible(false)}>
-        <NotificationsScreen onBack={() => setNotificationsVisible(false)} onOpenAccount={() => setNotificationsVisible(false)} apiBaseUrl={apiBaseUrl} />
+        <NotificationsScreen onBack={() => setNotificationsVisible(false)} onOpenAccount={() => setNotificationsVisible(false)} onOpenTarget={onOpenNotificationTarget} apiBaseUrl={apiBaseUrl} />
       </Modal>
       <Modal visible={sessionsVisible} animationType="slide" onRequestClose={() => setSessionsVisible(false)}>
         <Screen title="Active sessions" subtitle="Only sessions belonging to your account are shown.">

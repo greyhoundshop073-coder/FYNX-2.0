@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { Card } from './Card';
 import { ScreenHeader } from './ScreenHeader';
@@ -11,6 +11,7 @@ import {
   createContentGroup,
   discoverContentGroups,
   getContentPost,
+  getContentStory,
   joinContentGroup,
   leaveContentGroup,
   listMyContentGroups,
@@ -45,20 +46,33 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
   const [commentBody, setCommentBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [postLoadError, setPostLoadError] = useState<string | null>(null);
+  const [commentsLoadError, setCommentsLoadError] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState<'spam' | 'harassment' | 'hate' | 'sexual' | 'violence' | 'misinformation' | 'other'>('other');
+  const [reportDetails, setReportDetails] = useState('');
 
   const load = useCallback(async (): Promise<void> => {
     setMessage(null);
+    setPostLoadError(null);
+    setCommentsLoadError(null);
+    setPost(null);
+    setComments([]);
     try {
       const token = await identityTokenStore.read();
       if (token === null) throw new Error('Please sign in again.');
-      const [nextPost, page] = await Promise.all([
+      const [postResult, commentsResult] = await Promise.allSettled([
         getContentPost(token, postId),
         listPostComments(token, postId, { limit: 50 }),
       ]);
-      setPost(nextPost);
-      setComments(page.items);
+      if (postResult.status === 'fulfilled') setPost(postResult.value);
+      else setPostLoadError(errorMessage(postResult.reason, 'FYNX could not load this post.'));
+      if (commentsResult.status === 'fulfilled') setComments(commentsResult.value.items);
+      else setCommentsLoadError(errorMessage(commentsResult.reason, 'Comments are unavailable.'));
     } catch (error) {
-      setMessage(errorMessage(error, 'FYNX could not load this post.'));
+      const failure = errorMessage(error, 'FYNX could not load this post.');
+      setPostLoadError(failure);
+      setCommentsLoadError(failure);
     }
   }, [postId]);
 
@@ -66,7 +80,7 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
     void load();
   }, [load]);
 
-  const run = async (action: (token: string) => Promise<unknown>, success?: string): Promise<void> => {
+  const run = async (action: (token: string) => Promise<unknown>, success?: string): Promise<boolean> => {
     setBusy(true);
     setMessage(null);
     try {
@@ -75,10 +89,47 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
       await action(token);
       await load();
       if (success !== undefined) setMessage(success);
+      return true;
     } catch (error) {
       setMessage(errorMessage(error, 'FYNX could not complete that action.'));
+      return false;
     } finally {
       setBusy(false);
+    }
+  };
+
+  const sharePost = async (): Promise<void> => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const token = await identityTokenStore.read();
+      if (token === null) throw new Error('Please sign in again.');
+      const result = await Share.share({
+        message: `${post?.body ?? ''}${post?.author?.username ? `\n\n@${post.author.username} on FYNX` : '\n\nShared from FYNX'}`.trim(),
+      });
+      if (result.action === Share.sharedAction && post !== null) {
+        await shareContentPost(token, post.id);
+        await load();
+        setMessage('Post shared.');
+      }
+    } catch (error) {
+      setMessage(errorMessage(error, 'FYNX could not share this post.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitReport = async (): Promise<void> => {
+    if (post === null) return;
+    const submitted = await run((token) => reportContent(token, {
+      targetKind: 'post',
+      targetId: post.id,
+      reason: reportReason,
+      ...(reportDetails.trim() ? { details: reportDetails.trim() } : {}),
+    }), 'Post reported to moderation.');
+    if (submitted) {
+      setReportOpen(false);
+      setReportDetails('');
     }
   };
 
@@ -102,11 +153,22 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
   return (
     <View style={[styles.panel, { backgroundColor: colors.canvas }]}>
       <ScreenHeader title="Post" subtitle="Post details and conversation" onBack={onBack} backLabel="Feed" />
-      {post === null && message === null ? (
+      {post === null && postLoadError === null ? (
         <Text style={[styles.meta, { color: colors.textSecondary }]}>Loading post…</Text>
+      ) : null}
+      {post === null && postLoadError !== null ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{postLoadError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry loading post" onPress={() => void load()}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry</Text>
+          </Pressable>
+        </View>
       ) : null}
       {post !== null ? (
         <View style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>
+            {post.author?.displayName ?? 'FYNX member'}{post.author?.username ? ` · @${post.author.username}` : ''}
+          </Text>
           <Text accessibilityRole="header" style={[styles.body, { color: colors.textPrimary }]}>{post.body}</Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>
             {post.reactionCount} reactions · {post.commentCount} comments · {post.shareCount} shares · {post.visibility}
@@ -146,7 +208,7 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
             <Pressable
               accessibilityRole="button"
               disabled={busy}
-              onPress={() => void run((token) => shareContentPost(token, post.id), 'Share recorded.')}
+              onPress={() => void sharePost()}
               style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
             >
               <Text style={[styles.buttonText, { color: colors.textPrimary }]}>Share</Text>
@@ -154,26 +216,70 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
             <Pressable
               accessibilityRole="button"
               disabled={busy}
-              onPress={() => void run(
-                (token) => reportContent(token, { targetKind: 'post', targetId: post.id, reason: 'spam' }),
-                'Post reported to moderation.',
-              )}
+              onPress={() => setReportOpen((value) => !value)}
               style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
             >
               <Text style={[styles.buttonText, { color: colors.danger }]}>Report</Text>
             </Pressable>
           </View>
+          {reportOpen ? (
+            <View style={styles.section}>
+              <Text style={[styles.meta, { color: colors.textSecondary }]}>Choose a report reason</Text>
+              <View style={styles.row}>
+                {(['spam', 'harassment', 'hate', 'sexual', 'violence', 'misinformation', 'other'] as const).map((reason) => (
+                  <Pressable
+                    key={reason}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: reportReason === reason }}
+                    onPress={() => setReportReason(reason)}
+                    style={[styles.button, { borderColor: colors.hairline, backgroundColor: reportReason === reason ? colors.surfaceMuted : colors.surface }]}
+                  >
+                    <Text style={[styles.buttonText, { color: colors.textPrimary }]}>{reason}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <TextInput
+                accessibilityLabel="Optional report details"
+                editable={!busy}
+                maxLength={500}
+                multiline
+                onChangeText={setReportDetails}
+                placeholder="Add details (optional)"
+                placeholderTextColor={colors.textSecondary}
+                style={[styles.input, { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surface }]}
+                value={reportDetails}
+              />
+              <Pressable accessibilityRole="button" disabled={busy} onPress={() => void submitReport()} style={[styles.primary, { backgroundColor: colors.accent }]}>
+                <Text style={[styles.buttonText, { color: colors.canvas }]}>Submit report</Text>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
       ) : null}
       {message !== null ? (
         <Text accessibilityRole="alert" style={[styles.meta, { color: colors.textSecondary }]}>{message}</Text>
       ) : null}
+      {post === null && message !== null ? (
+        <Pressable accessibilityRole="button" onPress={() => void load()} style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}>
+          <Text style={[styles.buttonText, { color: colors.accent }]}>Retry loading post</Text>
+        </Pressable>
+      ) : null}
+      {post !== null ? (
+      <>
       <Text style={[styles.heading, { color: colors.textPrimary }]}>Comments</Text>
+      {commentsLoadError !== null ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{commentsLoadError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry loading comments" onPress={() => void load()}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry comments</Text>
+          </Pressable>
+        </View>
+      ) : null}
       <View style={styles.row}>
         <TextInput
           accessibilityLabel="Add a comment"
           editable={!busy}
-          maxLength={1000}
+          maxLength={500}
           onChangeText={setCommentBody}
           placeholder="Add a comment"
           placeholderTextColor={colors.textSecondary}
@@ -189,39 +295,63 @@ export function PostDetailPanel({ postId, onBack }: { readonly postId: string; r
           <Text style={[styles.buttonText, { color: colors.canvas }]}>Send</Text>
         </Pressable>
       </View>
-      {comments.length === 0 ? (
+      {comments.length === 0 && commentsLoadError === null ? (
         <Text style={[styles.meta, { color: colors.textSecondary }]}>No comments yet</Text>
       ) : null}
       {comments.map((comment) => (
         <View key={comment.id} style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>
+            {comment.author?.displayName ?? 'FYNX member'}{comment.author?.username ? ` · @${comment.author.username}` : ''}
+          </Text>
           <Text style={[styles.bodySmall, { color: colors.textPrimary }]}>{comment.body}</Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>
             {new Date(comment.createdAt).toLocaleString()}
           </Text>
         </View>
       ))}
+      </>
+      ) : null}
     </View>
   );
 }
 
 /** Stories tray with an inline 24-hour story viewer and interaction actions. */
-export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => void }) {
+export function StoriesStrip({
+  onOpenCreate,
+  openStoryId = null,
+  onOpenHandled,
+}: {
+  readonly onOpenCreate: () => void;
+  readonly openStoryId?: string | null;
+  readonly onOpenHandled?: () => void;
+}) {
   const { colors } = useTheme();
   const [stories, setStories] = useState<readonly ContentStory[]>([]);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [reply, setReply] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    setLoadError(null);
     try {
       const token = await identityTokenStore.read();
-      if (token === null) return;
+      if (token === null) {
+        setStories([]);
+        setLoadError('Sign in to view Stories.');
+        return;
+      }
       const page = await listContentStories(token, { limit: 30 });
       setStories(page.items);
-      setMessage(null);
     } catch (error) {
-      setMessage(errorMessage(error, 'Stories unavailable.'));
+      setStories([]);
+      setSelectedIndex(null);
+      setLoadError(errorMessage(error, 'Stories unavailable.'));
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -232,15 +362,17 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
   const openStory = async (index: number): Promise<void> => {
     const story = stories[index];
     if (story === undefined) return;
-    setSelectedIndex(index);
     setReply('');
     setMessage(null);
     try {
       const token = await identityTokenStore.read();
       if (token === null) throw new Error('Please sign in again.');
       await viewContentStory(token, story.id);
+      setSelectedIndex(index);
     } catch (error) {
-      setMessage(errorMessage(error, 'FYNX could not record this story view.'));
+      setSelectedIndex(null);
+      setMessage(errorMessage(error, 'FYNX could not open this story. Refresh and try again.'));
+      await load();
     }
   };
 
@@ -259,6 +391,33 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
     }
   };
 
+  useEffect(() => {
+    if (openStoryId === null || loading || loadError !== null) return;
+    let cancelled = false;
+    const openTargetStory = async (): Promise<void> => {
+      try {
+        const token = await identityTokenStore.read();
+        if (token === null) throw new Error('Please sign in again.');
+        const story = await getContentStory(token, openStoryId);
+        await viewContentStory(token, openStoryId);
+        if (cancelled) return;
+        setStories((current) => [story, ...current.filter((item) => item.id !== story.id)]);
+        setSelectedIndex(0);
+        setReply('');
+        setMessage(null);
+      } catch (error) {
+        if (!cancelled) {
+          setSelectedIndex(null);
+          setMessage(errorMessage(error, 'This Story is no longer available to your account.'));
+        }
+      } finally {
+        if (!cancelled) onOpenHandled?.();
+      }
+    };
+    void openTargetStory();
+    return () => { cancelled = true; };
+  }, [openStoryId, loading, loadError, onOpenHandled]);
+
   const selected = selectedIndex !== null ? stories[selectedIndex] ?? null : null;
 
   return (
@@ -272,30 +431,48 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
         </Pressable>
         {stories.length === 0 ? (
           <View style={[styles.storyEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-            <Text style={[styles.storyLabel, { color: colors.textSecondary }]}>
-              {message ?? 'No stories yet'}
+            <Text accessibilityRole={loadError === null ? 'text' : 'alert'} style={[styles.storyLabel, { color: colors.textSecondary }]}>
+              {loading ? 'Loading Stories…' : loadError ?? 'No stories yet'}
             </Text>
+            {!loading && loadError !== null ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Retry loading Stories" onPress={() => void load()} disabled={busy}>
+                <Text style={[styles.buttonText, { color: colors.accent }]}>Retry</Text>
+              </Pressable>
+            ) : null}
           </View>
         ) : null}
         {stories.map((story, index) => (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Open story by ${story.authorId}`}
+            accessibilityLabel={`Open story by ${story.author?.displayName ?? 'FYNX member'}`}
             key={story.id}
             onPress={() => void openStory(index)}
             style={styles.storyItem}
           >
             <View style={[styles.storyRing, { borderColor: story.viewerViewed ? colors.hairline : colors.accent, backgroundColor: colors.surface }]}>
-              <Text style={[styles.storyInitial, { color: colors.textPrimary }]}>{story.authorId.slice(0, 1).toUpperCase()}</Text>
+              <Text style={[styles.storyInitial, { color: colors.textPrimary }]}>
+                {(story.author?.displayName ?? 'F').trim().slice(0, 1).toUpperCase() || 'F'}
+              </Text>
             </View>
-            <Text numberOfLines={1} style={[styles.storyLabel, { color: colors.textPrimary }]}>Story</Text>
+            <Text numberOfLines={1} style={[styles.storyLabel, { color: colors.textPrimary }]}>{story.author?.displayName ?? 'Story'}</Text>
           </Pressable>
         ))}
       </ScrollView>
+      {!loading && loadError !== null && stories.length > 0 ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{loadError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry refreshing Stories" onPress={() => void load()} disabled={busy}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {selected !== null && selectedIndex !== null ? (
         <View style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
           <View style={styles.rowBetween}>
-            <Text style={[styles.heading, { color: colors.textPrimary }]}>Story {selected.authorId.slice(0, 8)}</Text>
+            <Text style={[styles.heading, { color: colors.textPrimary }]}>
+              {selected.author?.displayName ?? 'FYNX member'}
+              {selected.author?.username ? ` · @${selected.author.username}` : ''}
+            </Text>
             <Pressable accessibilityRole="button" onPress={() => setSelectedIndex(null)}>
               <Text style={[styles.buttonText, { color: colors.accent }]}>Close</Text>
             </Pressable>
@@ -360,11 +537,19 @@ export function StoriesStrip({ onOpenCreate }: { readonly onOpenCreate: () => vo
 }
 
 /** Communities discovery, membership and creation panel. */
-export function CommunitiesPanel() {
+export function CommunitiesPanel({
+  openGroupId = null,
+  onOpenHandled,
+}: {
+  readonly openGroupId?: string | null;
+  readonly onOpenHandled?: () => void;
+} = {}) {
   const { colors } = useTheme();
   const [groups, setGroups] = useState<readonly ContentGroup[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<ContentGroup | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [groupsLoaded, setGroupsLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState('');
@@ -373,9 +558,14 @@ export function CommunitiesPanel() {
   const [joinPolicy, setJoinPolicy] = useState<GroupJoinPolicy>('open');
 
   const load = useCallback(async (): Promise<void> => {
+    setLoadError(null);
     try {
       const token = await identityTokenStore.read();
-      if (token === null) return;
+      if (token === null) {
+        setGroups([]);
+        setLoadError('Please sign in again to load communities.');
+        return;
+      }
       const [discovered, mine] = await Promise.all([
         discoverContentGroups(token, { limit: 30 }),
         listMyContentGroups(token, { limit: 50 }),
@@ -385,15 +575,24 @@ export function CommunitiesPanel() {
       for (const group of discovered.items) merged.set(group.id, group);
       for (const group of mine.items) merged.set(group.id, { ...group, viewerStatus: group.viewerStatus ?? 'member', viewerRole: group.viewerRole ?? (mineIds.has(group.id) ? 'owner' : null) });
       setGroups([...merged.values()]);
+      setGroupsLoaded(true);
       setMessage(null);
     } catch (error) {
-      setMessage(errorMessage(error, 'Communities are unavailable right now.'));
+      setGroups([]);
+      setLoadError(errorMessage(error, 'Communities are unavailable right now.'));
     }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (openGroupId === null || !groupsLoaded) return;
+    const group = groups.find((item) => item.id === openGroupId);
+    if (group !== undefined) setSelectedGroup(group);
+    onOpenHandled?.();
+  }, [openGroupId, groupsLoaded, groups, onOpenHandled]);
 
   const act = async (action: (token: string) => Promise<unknown>, success: string): Promise<void> => {
     setBusy(true);
@@ -451,6 +650,14 @@ export function CommunitiesPanel() {
           <Text style={[styles.buttonText, { color: colors.accent }]}>{showCreate ? 'Cancel' : 'Create community'}</Text>
         </Pressable>
       </View>
+      {loadError !== null ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{loadError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry loading communities" disabled={busy} onPress={() => void load()}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {showCreate ? (
         <View style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
           <TextInput

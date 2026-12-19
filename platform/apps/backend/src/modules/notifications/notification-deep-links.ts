@@ -13,6 +13,7 @@ import { DomainError } from '../../platform/errors/domain-error';
 export const NOTIFICATION_TARGET_TYPES = [
   'profile',
   'post',
+  'story',
   'video',
   'conversation',
   'group',

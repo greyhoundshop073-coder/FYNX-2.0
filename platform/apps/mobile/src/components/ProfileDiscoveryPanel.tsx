@@ -23,13 +23,17 @@ export function ProfileDiscoveryPanel() {
     finally { setBusy(false); }
   };
 
-  const search = () => run(async () => {
+  const search = () => {
+    setProfile(null);
+    setMessage(null);
+    return run(async () => {
     const token = await identityTokenStore.read();
     if (!token) throw new Error('Please sign in again.');
     const result = await getDiscoverableProfile(token, username);
     setProfile(result);
     setMessage(null);
-  });
+    });
+  };
 
   const toggleFollow = () => run(async () => {
     const token = await identityTokenStore.read();

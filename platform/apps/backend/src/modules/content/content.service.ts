@@ -6,8 +6,8 @@ import { DomainError } from '../../platform/errors/domain-error';
 import { MEDIA_READINESS, type MediaReadiness } from '../../platform/contracts/media-readiness';
 import { getUgcPolicyConfiguration } from '../../platform/contracts/ugc-policy';
 import { SOCIAL_ACCESS, type SocialAccess } from '../../platform/contracts/social-access';
-import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
-import type { OutboxRecord } from '../../platform/outbox/outbox.service';
+import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC, NOTIFICATION_RECORD_REQUESTED_TOPIC, type NotificationRecordType } from '../../platform/events/platform-events';
+import { OutboxService, type OutboxRecord } from '../../platform/outbox/outbox.service';
 import {
   canManageGroup,
   canModerateContent,
@@ -187,10 +187,27 @@ export class ContentService {
     private readonly database: DatabaseService,
     @Inject(SOCIAL_ACCESS) private readonly social: SocialAccess,
     @Inject(MEDIA_READINESS) private readonly media: MediaReadiness,
+    private readonly outbox: OutboxService,
   ) {}
 
   private txn<T>(work: (tx: TxContext) => Promise<T>): Promise<T> {
     return this.database.withTransaction('content', work);
+  }
+
+  private appendNotification(
+    tx: TxContext,
+    recipientUserId: string,
+    type: NotificationRecordType,
+    actorUserId: string,
+    targetId: string,
+    dedupeKey: string,
+  ): Promise<{ id: string | null; duplicate: boolean }> {
+    if (recipientUserId === actorUserId) return Promise.resolve({ id: null, duplicate: true });
+    return this.outbox.append(tx, {
+      topic: NOTIFICATION_RECORD_REQUESTED_TOPIC,
+      payload: { recipientUserId, type, actorUserId, targetId, dedupeKey },
+      idempotencyKey: `notification:${type}:${recipientUserId}:${dedupeKey}`,
+    });
   }
 
   private ugcPolicyConfiguration() {
@@ -415,6 +432,10 @@ export class ContentService {
     if (input.groupId !== null) await this.assertGroupPosting(input.groupId, authorId);
     await this.media.assertReadyOwned(authorId, input.mediaIds);
     const postId = randomUUID();
+    const mentionRecipients = await this.social.getMentionRecipients(authorId, input.mentions);
+    const activeFollowers = input.visibility === 'followers'
+      ? await this.social.getActiveFollowerIds(authorId)
+      : new Set<string>();
     await this.txn(async (tx) => {
       await tx.query(
         `INSERT INTO content_posts (id, author_id, group_id, body, visibility, status)
@@ -422,6 +443,21 @@ export class ContentService {
         [postId, authorId, input.groupId, input.body, input.visibility],
       );
       await this.writePostRelations(tx, postId, input.mediaIds, input.hashtags, input.mentions);
+      let permittedRecipients = mentionRecipients;
+      if (input.visibility === 'private') permittedRecipients = [];
+      else if (input.visibility === 'followers') {
+        permittedRecipients = mentionRecipients.filter((recipientId) => activeFollowers.has(recipientId));
+      } else if (input.visibility === 'group' && input.groupId !== null) {
+        const members = await tx.query<{ user_id: string }>(
+          "SELECT user_id FROM content_group_members WHERE group_id = $1 AND status = 'active' AND user_id = ANY($2::uuid[])",
+          [input.groupId, mentionRecipients],
+        );
+        const activeMembers = new Set(members.rows.map((row) => row.user_id));
+        permittedRecipients = mentionRecipients.filter((recipientId) => activeMembers.has(recipientId));
+      }
+      for (const recipientId of permittedRecipients) {
+        await this.appendNotification(tx, recipientId, 'social.mention', authorId, postId, `mention:${postId}:${recipientId}`);
+      }
     });
     return this.getPost(authorId, postId);
   }
@@ -463,10 +499,31 @@ export class ContentService {
     return row;
   }
 
+  private async attachAuthorIdentities<T extends { readonly authorId: string }>(
+    viewerId: string,
+    items: readonly T[],
+  ): Promise<readonly (T & { readonly author: import('../../platform/contracts/social-access').SocialIdentitySummary | null })[]> {
+    const authorIds = [...new Set(items.map((item) => item.authorId))];
+    const identities = await this.social.getPublicIdentitySummaries(viewerId, authorIds);
+    const byId = new Map(identities.map((identity) => [identity.userId, identity]));
+    return items.map((item) => ({ ...item, author: byId.get(item.authorId) ?? null }));
+  }
+
+  private async attachUserProfiles<T extends { readonly userId: string }>(
+    viewerId: string,
+    items: readonly T[],
+  ): Promise<readonly (T & { readonly profile: import('../../platform/contracts/social-access').SocialIdentitySummary | null })[]> {
+    const userIds = [...new Set(items.map((item) => item.userId))];
+    const identities = await this.social.getPublicIdentitySummaries(viewerId, userIds);
+    const byId = new Map(identities.map((identity) => [identity.userId, identity]));
+    return items.map((item) => ({ ...item, profile: byId.get(item.userId) ?? null }));
+  }
+
   async getPost(viewerId: string, postId: string) {
     uuidField(postId, 'postId');
     const row = await this.requireVisiblePost(viewerId, postId);
-    return this.txn((tx) => this.hydratePost(tx, row, viewerId));
+    const post = await this.txn((tx) => this.hydratePost(tx, row, viewerId));
+    return (await this.attachAuthorIdentities(viewerId, [post]))[0]!;
   }
 
   private async hydratePost(tx: TxContext, row: PostRow, viewerId: string) {
@@ -591,7 +648,8 @@ export class ContentService {
       for (const row of pageRows) items.push(await this.hydratePost(tx, row, viewerId));
       return { items, nextCursor };
     });
-    return { items: page.items, limit, nextCursor: page.nextCursor };
+    const items = await this.attachAuthorIdentities(viewerId, page.items);
+    return { items, limit, nextCursor: page.nextCursor };
   }
 
   async updatePost(authorId: string, postId: string, raw: unknown) {
@@ -636,27 +694,31 @@ export class ContentService {
     uuidField(postId, 'postId');
     await this.requireVisiblePost(viewerId, postId);
     const limit = boundedLimit(rawLimit, 30, 100);
-    return this.txn(async (tx) => {
+    const blocked = await this.social.getBlockedUserIds(viewerId);
+    const rows = await this.txn(async (tx) => {
       const result = await tx.query<{ id: string; author_id: string; body: string; created_at: Date | string; updated_at: Date | string }>(
         `SELECT id, author_id, body, created_at, updated_at
            FROM content_post_comments
           WHERE post_id = $1 AND status = 'active'
-          ORDER BY created_at ASC, id ASC
+            AND NOT (author_id = ANY($3::uuid[]))
+          ORDER BY created_at DESC, id DESC
           LIMIT $2`,
-        [postId, limit],
+        [postId, limit, [...blocked]],
       );
-      return {
-        items: result.rows.map((row) => ({
-          id: row.id,
-          postId,
-          authorId: row.author_id,
-          body: row.body,
-          createdAt: iso(row.created_at),
-          updatedAt: iso(row.updated_at),
-        })),
-        limit,
-      };
+      return result.rows.reverse();
     });
+    const visible = rows
+      .filter((row) => !blocked.has(row.author_id))
+      .map((row) => ({
+        id: row.id,
+        postId,
+        authorId: row.author_id,
+        body: row.body,
+        createdAt: iso(row.created_at),
+        updatedAt: iso(row.updated_at),
+      }));
+    const items = await this.attachAuthorIdentities(viewerId, visible);
+    return { items, limit };
   }
 
   async addComment(authorId: string, postId: string, raw: unknown) {
@@ -671,6 +733,7 @@ export class ContentService {
         [commentId, postId, authorId, body],
       );
       await tx.query('UPDATE content_posts SET updated_at = now() WHERE id = $1', [postId]);
+      await this.appendNotification(tx, post.author_id, 'social.reply', authorId, postId, `comment:${commentId}`);
     });
     return {
       id: commentId,
@@ -706,7 +769,7 @@ export class ContentService {
   async reactToPost(userId: string, postId: string, raw: unknown) {
     uuidField(postId, 'postId');
     const kind = validateReactionKind(raw);
-    await this.requireVisiblePost(userId, postId);
+    const post = await this.requireVisiblePost(userId, postId);
     await this.txn(async (tx) => {
       await tx.query(
         `INSERT INTO content_post_reactions (post_id, user_id, kind)
@@ -714,6 +777,7 @@ export class ContentService {
          ON CONFLICT (post_id, user_id) DO UPDATE SET kind = EXCLUDED.kind, created_at = now()`,
         [postId, userId, kind],
       );
+      await this.appendNotification(tx, post.author_id, 'social.reaction', userId, postId, `reaction:${postId}:${userId}:${kind}`);
     });
     return { postId, reaction: kind };
   }
@@ -743,7 +807,7 @@ export class ContentService {
   async listSavedPosts(viewerId: string, rawLimit?: unknown) {
     const limit = boundedLimit(rawLimit);
     const sets = await this.setsFor(viewerId);
-    return this.txn(async (tx) => {
+    const page = await this.txn(async (tx) => {
       const result = await tx.query<PostRow>(
         `SELECT p.*, g.status AS group_status
            FROM content_post_saves s
@@ -757,8 +821,10 @@ export class ContentService {
       const selected = result.rows.filter((row) => this.visible(viewerId, row, sets)).slice(0, limit);
       const items = [];
       for (const row of selected) items.push(await this.hydratePost(tx, row, viewerId));
-      return { items, limit };
+      return items;
     });
+    const items = await this.attachAuthorIdentities(viewerId, page);
+    return { items, limit };
   }
 
   async sharePost(userId: string, postId: string) {
@@ -779,7 +845,7 @@ export class ContentService {
       const result = await tx.query<{ hashtag: string; posts: string }>(
         `SELECT h.hashtag, count(*)::text AS posts
            FROM content_post_hashtags h
-           JOIN content_posts p ON p.id = h.post_id AND p.status = 'active'
+           JOIN content_posts p ON p.id = h.post_id AND p.status = 'active' AND p.visibility = 'public'
           GROUP BY h.hashtag
           ORDER BY count(*) DESC, h.hashtag ASC
           LIMIT $1`,
@@ -825,7 +891,8 @@ export class ContentService {
   async getStory(viewerId: string, storyId: string) {
     uuidField(storyId, 'storyId');
     const row = await this.requireVisibleStory(viewerId, storyId);
-    return this.txn((tx) => this.hydrateStory(tx, row, viewerId));
+    const story = await this.txn((tx) => this.hydrateStory(tx, row, viewerId));
+    return (await this.attachAuthorIdentities(viewerId, [story]))[0]!;
   }
 
   private async hydrateStory(tx: TxContext, row: StoryRow, viewerId: string) {
@@ -870,31 +937,50 @@ export class ContentService {
     const limit = boundedLimit(options.limit, 30, 100);
     const authorId = optionalUuid(options.authorId, 'authorId');
     const sets = await this.setsFor(viewerId);
-    return this.txn(async (tx) => {
-      const params: unknown[] = [Math.min(200, limit * 5)];
-      let authorClause = '';
-      if (authorId) {
-        params.push(authorId);
-        authorClause = `AND author_id = $${params.length}`;
+    const page = await this.txn(async (tx) => {
+      const selected: StoryRow[] = [];
+      let scanCursor: { readonly createdAt: string; readonly id: string } | null = null;
+      const batchSize = Math.max(100, limit * 5);
+      while (selected.length < limit) {
+        const params: unknown[] = [];
+        const clauses = ['deleted_at IS NULL', 'expires_at > now()'];
+        if (authorId) {
+          params.push(authorId);
+          clauses.push(`author_id = ${params.length}`);
+        }
+        if (scanCursor) {
+          params.push(scanCursor.createdAt, scanCursor.id);
+          clauses.push(`(created_at, id) < (${params.length - 1}::timestamptz, ${params.length}::uuid)`);
+        }
+        params.push(batchSize);
+        const result = await tx.query<StoryRow>(
+          `SELECT * FROM content_stories
+            WHERE ${clauses.join(' AND ')}
+            ORDER BY created_at DESC, id DESC
+            LIMIT ${params.length}`,
+          params,
+        );
+        if (result.rows.length === 0) break;
+        for (const row of result.rows) {
+          if (this.visible(viewerId, row, sets)) selected.push(row);
+          if (selected.length >= limit) break;
+        }
+        const last = result.rows.at(-1);
+        if (!last || result.rows.length < batchSize) break;
+        scanCursor = { createdAt: iso(last.created_at), id: last.id };
       }
-      const result = await tx.query<StoryRow>(
-        `SELECT * FROM content_stories
-          WHERE deleted_at IS NULL AND expires_at > now() ${authorClause}
-          ORDER BY created_at DESC, id DESC
-          LIMIT $1`,
-        params,
-      );
-      const selected = result.rows.filter((row) => this.visible(viewerId, row, sets)).slice(0, limit);
       const items = [];
       for (const row of selected) items.push(await this.hydrateStory(tx, row, viewerId));
-      return { items, limit };
+      return items;
     });
+    const items = await this.attachAuthorIdentities(viewerId, page);
+    return { items, limit };
   }
 
   async viewStory(viewerId: string, storyId: string) {
     uuidField(storyId, 'storyId');
     const row = await this.requireVisibleStory(viewerId, storyId);
-    return this.txn(async (tx) => {
+    const story = await this.txn(async (tx) => {
       await tx.query(
         `INSERT INTO content_story_views (story_id, viewer_id, viewed_at)
          VALUES ($1, $2, now())
@@ -903,32 +989,35 @@ export class ContentService {
       );
       return this.hydrateStory(tx, row, viewerId);
     });
+    return (await this.attachAuthorIdentities(viewerId, [story]))[0]!;
   }
 
   async replyToStory(authorId: string, storyId: string, raw: unknown) {
     await this.assertUgcPolicyAccepted(authorId);
     uuidField(storyId, 'storyId');
     const body = validateStoryReplyInput(raw);
-    await this.requireVisibleStory(authorId, storyId);
+    const story = await this.requireVisibleStory(authorId, storyId);
     const replyId = randomUUID();
-    await this.txn((tx) =>
-      tx.query('INSERT INTO content_story_replies (id, story_id, author_id, body) VALUES ($1, $2, $3, $4)', [replyId, storyId, authorId, body]),
-    );
+    await this.txn(async (tx) => {
+      await tx.query('INSERT INTO content_story_replies (id, story_id, author_id, body) VALUES ($1, $2, $3, $4)', [replyId, storyId, authorId, body]);
+      await this.appendNotification(tx, story.author_id, 'social.story.reply', authorId, storyId, `story-reply:${replyId}`);
+    });
     return { id: replyId, storyId, authorId, body, createdAt: new Date().toISOString() };
   }
 
   async reactToStory(userId: string, storyId: string, raw: unknown) {
     uuidField(storyId, 'storyId');
     const kind = validateReactionKind(raw);
-    await this.requireVisibleStory(userId, storyId);
-    await this.txn((tx) =>
-      tx.query(
+    const story = await this.requireVisibleStory(userId, storyId);
+    await this.txn(async (tx) => {
+      await tx.query(
         `INSERT INTO content_story_reactions (story_id, user_id, kind)
          VALUES ($1, $2, $3)
          ON CONFLICT (story_id, user_id) DO UPDATE SET kind = EXCLUDED.kind, created_at = now()`,
         [storyId, userId, kind],
-      ),
-    );
+      );
+      await this.appendNotification(tx, story.author_id, 'social.story.reaction', userId, storyId, `story-reaction:${storyId}:${userId}:${kind}`);
+    });
     return { storyId, reaction: kind };
   }
 
@@ -1081,6 +1170,13 @@ export class ContentService {
 
   async joinGroup(userId: string, groupId: string) {
     uuidField(groupId, 'groupId');
+    const groupOwner = await this.txn(async (tx) => {
+      const result = await tx.query<{ owner_id: string }>("SELECT owner_id FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
+      return result.rows[0]?.owner_id ?? null;
+    });
+    if (groupOwner === null) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+    const blockedAccounts = await this.social.getBlockedUserIds(userId);
+    if (blockedAccounts.has(groupOwner)) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
     return this.txn(async (tx) => {
       const groupResult = await tx.query<GroupRow>("SELECT * FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
       const group = groupResult.rows[0];
@@ -1117,6 +1213,14 @@ export class ContentService {
         "INSERT INTO content_group_join_requests (id, group_id, user_id, status) VALUES ($1, $2, $3, 'pending')",
         [requestId, groupId, userId],
       );
+      const managers = await tx.query<{ user_id: string }>(
+        "SELECT user_id FROM content_group_members WHERE group_id = $1 AND role IN ('owner', 'moderator') AND status = 'active'",
+        [groupId],
+      );
+      for (const manager of managers.rows) {
+        if (blockedAccounts.has(manager.user_id)) continue;
+        await this.appendNotification(tx, manager.user_id, 'social.group.join_request', userId, groupId, `group-join-request:${requestId}:${manager.user_id}`);
+      }
       return { groupId, status: 'pending' as const, requestId };
     });
   }
@@ -1135,7 +1239,7 @@ export class ContentService {
   async listGroupMembers(viewerId: string, groupId: string, rawLimit?: unknown) {
     uuidField(groupId, 'groupId');
     const limit = boundedLimit(rawLimit, 50, 100);
-    return this.txn(async (tx) => {
+    const page = await this.txn(async (tx) => {
       const groupResult = await tx.query<GroupRow>('SELECT * FROM content_groups WHERE id = $1', [groupId]);
       const group = groupResult.rows[0];
       if (!group || group.status === 'removed') throw new DomainError('NOT_FOUND', 'This community is unavailable.');
@@ -1156,21 +1260,22 @@ export class ContentService {
         limit,
       };
     });
+    const items = await this.attachUserProfiles(viewerId, page.items);
+    return { items, limit };
   }
 
   async listJoinRequests(managerId: string, groupId: string) {
     uuidField(groupId, 'groupId');
-    return this.txn(async (tx) => {
+    const items = await this.txn(async (tx) => {
       const member = await this.requireGroupRole(tx, groupId, managerId);
       if (!canManageGroup(member.role, member.status)) throw new DomainError('FORBIDDEN', 'Moderator access is required.');
       const result = await tx.query<{ id: string; user_id: string; status: string; created_at: Date | string }>(
         "SELECT id, user_id, status, created_at FROM content_group_join_requests WHERE group_id = $1 AND status = 'pending' ORDER BY created_at ASC",
         [groupId],
       );
-      return {
-        items: result.rows.map((row) => ({ id: row.id, userId: row.user_id, status: row.status, createdAt: iso(row.created_at) })),
-      };
+      return result.rows.map((row) => ({ id: row.id, userId: row.user_id, status: row.status, createdAt: iso(row.created_at) }));
     });
+    return { items: await this.attachUserProfiles(managerId, items) };
   }
 
   async reviewJoinRequest(managerId: string, groupId: string, requestId: string, raw: unknown) {
@@ -1198,9 +1303,11 @@ export class ContentService {
           [groupId, request.user_id],
         );
         await tx.query("UPDATE content_group_join_requests SET status = 'approved', responded_at = now() WHERE id = $1", [requestId]);
+        await this.appendNotification(tx, request.user_id, 'social.group.join_request_result', managerId, groupId, `join-request-result:${requestId}:approved`);
         return { requestId, status: 'approved' as const, userId: request.user_id };
       }
       await tx.query("UPDATE content_group_join_requests SET status = 'rejected', responded_at = now() WHERE id = $1", [requestId]);
+      await this.appendNotification(tx, request.user_id, 'social.group.join_request_result', managerId, groupId, `join-request-result:${requestId}:rejected`);
       return { requestId, status: 'rejected' as const, userId: request.user_id };
     });
   }
@@ -1209,6 +1316,15 @@ export class ContentService {
     uuidField(groupId, 'groupId');
     const inviteeId = uuidField(asRecord(raw).userId, 'userId');
     if (inviteeId === inviterId) throw new DomainError('VALIDATION_FAILED', 'You cannot invite yourself.');
+    const groupOwner = await this.txn(async (tx) => {
+      const result = await tx.query<{ owner_id: string }>("SELECT owner_id FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
+      return result.rows[0]?.owner_id ?? null;
+    });
+    if (groupOwner === null) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+    const blockedAccounts = await this.social.getBlockedUserIds(inviterId);
+    if (blockedAccounts.has(inviteeId) || blockedAccounts.has(groupOwner)) {
+      throw new DomainError('FORBIDDEN', 'You cannot invite an account involved in a block relationship with the community owner or inviter.');
+    }
     return this.txn(async (tx) => {
       const member = await this.requireGroupRole(tx, groupId, inviterId);
       if (!canManageGroup(member.role, member.status)) throw new DomainError('FORBIDDEN', 'Moderator access is required.');
@@ -1225,12 +1341,13 @@ export class ContentService {
         "INSERT INTO content_group_invitations (id, group_id, inviter_id, invitee_id, status) VALUES ($1, $2, $3, $4, 'pending')",
         [invitationId, groupId, inviterId, inviteeId],
       );
+      await this.appendNotification(tx, inviteeId, 'social.group.invitation', inviterId, groupId, `group-invite:${invitationId}`);
       return { invitationId, groupId, inviteeId, status: 'pending' as const };
     });
   }
 
   async listMyInvitations(viewerId: string) {
-    return this.txn(async (tx) => {
+    const items = await this.txn(async (tx) => {
       const result = await tx.query<{ id: string; group_id: string; inviter_id: string; status: string; created_at: Date | string; group_name: string }>(
         `SELECT i.id, i.group_id, i.inviter_id, i.status, i.created_at, g.name AS group_name
            FROM content_group_invitations i JOIN content_groups g ON g.id = i.group_id
@@ -1238,17 +1355,18 @@ export class ContentService {
           ORDER BY i.created_at DESC`,
         [viewerId],
       );
-      return {
-        items: result.rows.map((row) => ({
-          id: row.id,
-          groupId: row.group_id,
-          groupName: row.group_name,
-          inviterId: row.inviter_id,
-          status: row.status,
-          createdAt: iso(row.created_at),
-        })),
-      };
+      return result.rows.map((row) => ({
+        id: row.id,
+        groupId: row.group_id,
+        groupName: row.group_name,
+        inviterId: row.inviter_id,
+        status: row.status,
+        createdAt: iso(row.created_at),
+      }));
     });
+    const identities = await this.social.getPublicIdentitySummaries(viewerId, items.map((item) => item.inviterId));
+    const byId = new Map(identities.map((identity) => [identity.userId, identity]));
+    return { items: items.map((item) => ({ ...item, inviter: byId.get(item.inviterId) ?? null })) };
   }
 
   async respondToInvitation(viewerId: string, invitationId: string, raw: unknown) {
@@ -1342,7 +1460,6 @@ export class ContentService {
   }
 
   async saveDraft(ownerId: string, raw: unknown, draftId?: string) {
-    await this.assertUgcPolicyAccepted(ownerId);
     const input = validateDraftInput(raw);
     if (input.groupId !== null) await this.assertGroupPosting(input.groupId, ownerId);
     if (draftId !== undefined) {
@@ -1371,7 +1488,6 @@ export class ContentService {
   }
 
   async updateDraft(ownerId: string, draftId: string, raw: unknown) {
-    await this.assertUgcPolicyAccepted(ownerId);
     uuidField(draftId, 'draftId');
     return this.txn(async (tx) => {
       const result = await tx.query<DraftRow>('SELECT * FROM content_drafts WHERE id = $1 FOR UPDATE', [draftId]);
@@ -1512,10 +1628,7 @@ export class ContentService {
     if (targetKind === 'group') await this.getGroup(reporterId, targetId);
     if (targetKind === 'profile') {
       if (targetId === reporterId) throw new DomainError('VALIDATION_FAILED', 'You cannot report your own profile.');
-      const target = await this.txn((tx) =>
-        tx.query<{ user_id: string }>('SELECT user_id FROM profiles WHERE user_id = $1 LIMIT 1', [targetId]),
-      );
-      if (target.rows.length === 0) throw new DomainError('NOT_FOUND', 'This profile is unavailable.');
+      if (!(await this.social.profileExists(targetId))) throw new DomainError('NOT_FOUND', 'This profile is unavailable.');
     }
     if (targetKind === 'comment') {
       const exists = await this.txn(async (tx) => {
@@ -1618,11 +1731,8 @@ export class ContentService {
         } else if (report.target_kind === 'group') {
           await tx.query("UPDATE content_groups SET status = 'suspended', updated_at = now() WHERE id = $1", [report.target_id]);
         } else if (report.target_kind === 'profile') {
-          // Hide the reported profile without deleting the identity or its audit history.
-          await tx.query(
-            "UPDATE profiles SET visibility = 'private', discoverable = false, updated_at = now() WHERE user_id = $1",
-            [report.target_id],
-          );
+          // Profiles owns its persistence; Content only requests the policy action.
+          await this.social.restrictProfileVisibility(report.target_id);
         }
       }
       const status = action === 'dismissed' ? 'dismissed' : 'reviewed';
@@ -1664,9 +1774,8 @@ export class ContentService {
         const owner = await tx.query<{ owner_id: string }>('SELECT owner_id FROM content_groups WHERE id = $1', [report.target_id]);
         targetOwnerId = owner.rows[0]?.owner_id ?? null;
       } else if (report.target_kind === 'profile') {
-        const owner = await tx.query<{ owner_id: string }>('SELECT user_id AS owner_id FROM profiles WHERE user_id = $1', [report.target_id]);
-        targetOwnerId = owner.rows[0]?.owner_id ?? null;
-      }
+        targetOwnerId = report.target_id;
+
       if (report.reporter_id !== appellantId && targetOwnerId !== appellantId) {
         throw new DomainError('FORBIDDEN', 'Only the reporter or the affected content owner may appeal.');
       }

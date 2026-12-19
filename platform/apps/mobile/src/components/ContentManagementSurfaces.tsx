@@ -4,6 +4,7 @@ import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-t
 import { Card } from './Card';
 import { ScreenHeader } from './ScreenHeader';
 import { useTheme } from '../theme/ThemeProvider';
+import { getDiscoverableProfile } from '../api/profiles';
 import { identityTokenStore } from '../security/identity-token-store';
 import {
   listContentFeed,
@@ -45,15 +46,18 @@ export function InvitationsPanel({ onChanged }: { readonly onChanged?: () => voi
   const { colors } = useTheme();
   const [invitations, setInvitations] = useState<readonly ContentInvitation[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
+    setLoadError(null);
     try {
       const token = await readToken();
       const page = await listMyContentInvitations(token);
       setInvitations(page.items);
     } catch (error) {
-      setMessage(errorMessage(error, 'FYNX could not load your invitations.'));
+      setInvitations([]);
+      setLoadError(errorMessage(error, 'FYNX could not load your invitations.'));
     }
   }, []);
 
@@ -77,12 +81,20 @@ export function InvitationsPanel({ onChanged }: { readonly onChanged?: () => voi
     }
   };
 
-  if (invitations.length === 0 && message === null) return null;
+  if (invitations.length === 0 && message === null && loadError === null) return null;
   return (
     <View style={styles.section}>
       <Text style={[styles.heading, { color: colors.textPrimary }]}>Community invitations</Text>
       {message !== null ? (
         <Text accessibilityRole="alert" style={[styles.meta, { color: colors.textSecondary }]}>{message}</Text>
+      ) : null}
+      {loadError !== null ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{loadError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry loading invitations" disabled={busy} onPress={() => void load()}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry</Text>
+          </Pressable>
+        </View>
       ) : null}
       {invitations.map((invitation) => (
         <View key={invitation.id} style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
@@ -90,7 +102,8 @@ export function InvitationsPanel({ onChanged }: { readonly onChanged?: () => voi
             {invitation.groupName ?? `Community ${shortId(invitation.groupId)}`}
           </Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>
-            {invitation.createdAt !== undefined ? new Date(invitation.createdAt).toLocaleString() : invitation.status}
+            {invitation.inviter?.displayName ? `Invited by ${invitation.inviter.displayName}` : 'Community invitation'}
+            {invitation.createdAt !== undefined ? ` · ${new Date(invitation.createdAt).toLocaleString()}` : ''}
           </Text>
           <View style={styles.row}>
             <Pressable
@@ -140,6 +153,8 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
       setRequests(requestPage.items);
       setLoadError(null);
     } catch (error) {
+      setMembers([]);
+      setRequests([]);
       setLoadError(errorMessage(error, 'FYNX could not load community management data.'));
     }
   }, [group.id]);
@@ -148,7 +163,7 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
     void load();
   }, [load]);
 
-  const act = async (action: (token: string) => Promise<unknown>, success: string): Promise<void> => {
+  const act = async (action: (token: string) => Promise<unknown>, success: string): Promise<boolean> => {
     setBusy(true);
     setMessage(null);
     try {
@@ -156,21 +171,27 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
       await action(token);
       await load();
       setMessage(success);
+      return true;
     } catch (error) {
       setMessage(errorMessage(error, 'FYNX could not complete that community action.'));
+      return false;
     } finally {
       setBusy(false);
     }
   };
 
   const invite = async (): Promise<void> => {
-    const userId = inviteeId.trim();
-    if (userId.length === 0) {
-      setMessage('Enter the FYNX account ID to invite.');
+    const username = inviteeId.trim().replace(/^@/, '');
+    if (username.length === 0) {
+      setMessage('Enter the FYNX username to invite.');
       return;
     }
-    await act((token) => inviteToContentGroup(token, group.id, userId), 'Invitation sent.');
-    setInviteeId('');
+    const invited = await act(async (token) => {
+      const profile = await getDiscoverableProfile(token, username);
+      if (profile.userId === group.ownerId) throw new Error('The community owner is already a member.');
+      await inviteToContentGroup(token, group.id, profile.userId);
+    }, `Invitation sent to @${username}.`);
+    if (invited) setInviteeId('');
   };
 
   return (
@@ -182,15 +203,24 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
       {message !== null ? (
         <Text accessibilityRole="alert" style={[styles.meta, { color: colors.textSecondary }]}>{message}</Text>
       ) : null}
+      {loadError !== null ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{loadError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry community management load" disabled={busy} onPress={() => void load()}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry loading management data</Text>
+          </Pressable>
+        </View>
+      ) : null}
       <Text style={[styles.heading, { color: colors.textPrimary }]}>Invite a member</Text>
       <View style={styles.row}>
         <TextInput
-          accessibilityLabel="Account ID to invite"
+          accessibilityLabel="FYNX username to invite"
           autoCapitalize="none"
           autoCorrect={false}
           editable={!busy}
           onChangeText={setInviteeId}
-          placeholder="FYNX account UUID"
+          maxLength={30}
+          placeholder="@username"
           placeholderTextColor={colors.textSecondary}
           style={[styles.input, styles.flex, { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surface }]}
           value={inviteeId}
@@ -205,12 +235,15 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
         </Pressable>
       </View>
       <Text style={[styles.heading, { color: colors.textPrimary }]}>Join requests</Text>
-      {requests.length === 0 ? (
+      {loadError === null && requests.length === 0 ? (
         <Text style={[styles.meta, { color: colors.textSecondary }]}>No pending join requests.</Text>
       ) : null}
       {requests.map((request) => (
         <View key={request.id} style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
-          <Text style={[styles.bodySmall, { color: colors.textPrimary }]}>Account {shortId(request.userId)}</Text>
+          <Text style={[styles.bodySmall, { color: colors.textPrimary }]}>
+            {request.profile?.displayName ?? 'FYNX member'}
+            {request.profile?.username ? ` · @${request.profile.username}` : ''}
+          </Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>{new Date(request.createdAt).toLocaleString()}</Text>
           <View style={styles.row}>
             <Pressable
@@ -235,13 +268,15 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
         </View>
       ))}
       <Text style={[styles.heading, { color: colors.textPrimary }]}>Members</Text>
-      {members.length === 0 ? (
+      {loadError === null && members.length === 0 ? (
         <Card title="No active members" description="Active community members will appear here." badge="Empty" />
       ) : null}
       {members.map((member) => (
         <View key={member.userId} style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
           <Text style={[styles.bodySmall, { color: colors.textPrimary }]}>
-            Account {shortId(member.userId)} · {member.role}
+            {member.profile?.displayName ?? 'Community member'}
+            {member.profile?.username ? ` · @${member.profile.username}` : ''} · {member.role}
+            {member.status === 'banned' ? ' · banned' : ''}
           </Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>Joined {new Date(member.joinedAt).toLocaleDateString()}</Text>
           {member.role !== 'owner' ? (
@@ -269,15 +304,22 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
                   </Pressable>
                 )
               ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Ban ${member.userId}`}
-                disabled={busy}
-                onPress={() => void act((token) => setContentGroupMemberStatus(token, group.id, member.userId, 'banned'), 'Member banned.')}
-                style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
-              >
-                <Text style={[styles.buttonText, { color: colors.danger }]}>Ban</Text>
-              </Pressable>
+              {(member.role === 'member' || canAssignRoles) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={member.status === 'banned' ? 'Restore community member' : 'Ban community member'}
+                  disabled={busy}
+                  onPress={() => void act(
+                    (token) => setContentGroupMemberStatus(token, group.id, member.userId, member.status === 'banned' ? 'active' : 'banned'),
+                    member.status === 'banned' ? 'Member restored.' : 'Member banned.',
+                  )}
+                  style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}
+                >
+                  <Text style={[styles.buttonText, { color: member.status === 'banned' ? colors.accent : colors.danger }]}>
+                    {member.status === 'banned' ? 'Restore member' : 'Ban'}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -287,20 +329,23 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
 }
 
 /** Saved posts for the signed-in member. */
-export function SavedPostsPanel() {
+export function SavedPostsPanel({ onOpenPost }: { readonly onOpenPost?: (postId: string) => void } = {}) {
   const { colors } = useTheme();
   const [posts, setPosts] = useState<readonly ContentPost[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
+    setLoadError(null);
     try {
       const token = await readToken();
       const page = await listSavedPosts(token, { limit: 30 });
       setPosts(page.items);
       setMessage(null);
     } catch (error) {
-      setMessage(errorMessage(error, 'FYNX could not load your saved posts.'));
+      setPosts([]);
+      setLoadError(errorMessage(error, 'FYNX could not load your saved posts.'));
     }
   }, []);
 
@@ -328,15 +373,31 @@ export function SavedPostsPanel() {
       {message !== null ? (
         <Text accessibilityRole="alert" style={[styles.meta, { color: colors.textSecondary }]}>{message}</Text>
       ) : null}
-      {posts.length === 0 && message === null ? (
+      {loadError !== null ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{loadError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry loading saved posts" disabled={busy} onPress={() => void load()}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {posts.length === 0 && message === null && loadError === null ? (
         <Card title="No saved posts yet" description="Posts you save from the feed will appear here." badge="Empty" />
       ) : null}
       {posts.map((post) => (
         <View key={post.id} style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>
+            {post.author?.displayName ?? 'FYNX member'}{post.author?.username ? ` · @${post.author.username}` : ''}
+          </Text>
           <Text style={[styles.body, { color: colors.textPrimary }]}>{post.body}</Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>
             {post.reactionCount} reactions · {post.commentCount} comments · {post.shareCount} shares
           </Text>
+          {onOpenPost !== undefined ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Open saved post" disabled={busy} onPress={() => onOpenPost(post.id)} style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}>
+              <Text style={[styles.buttonText, { color: colors.accent }]}>Open post</Text>
+            </Pressable>
+          ) : null}
           {post.hashtags.length > 0 ? (
             <Text style={[styles.meta, { color: colors.textSecondary }]}>
               {post.hashtags.map((tag) => `#${tag}`).join(' ')}
@@ -358,9 +419,10 @@ export function SavedPostsPanel() {
 }
 
 /** Trending and searched hashtag discovery with matching active posts. */
-export function HashtagPanel() {
+export function HashtagPanel({ onOpenPost }: { readonly onOpenPost?: (postId: string) => void } = {}) {
   const { colors } = useTheme();
   const [trending, setTrending] = useState<readonly ContentHashtag[]>([]);
+  const [trendingError, setTrendingError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [results, setResults] = useState<readonly ContentPost[]>([]);
@@ -368,12 +430,14 @@ export function HashtagPanel() {
   const [busy, setBusy] = useState(false);
 
   const loadTrending = useCallback(async (): Promise<void> => {
+    setTrendingError(null);
     try {
       const token = await readToken();
       const page = await listTrendingHashtags(token, { limit: 10 });
       setTrending(page.items);
     } catch (error) {
-      setMessage(errorMessage(error, 'FYNX could not load trending hashtags.'));
+      setTrending([]);
+      setTrendingError(errorMessage(error, 'FYNX could not load trending hashtags.'));
     }
   }, []);
 
@@ -411,6 +475,7 @@ export function HashtagPanel() {
           autoCorrect={false}
           editable={!busy}
           onChangeText={setQuery}
+          maxLength={50}
           placeholder="#tag"
           placeholderTextColor={colors.textSecondary}
           style={[styles.input, styles.flex, { borderColor: colors.hairline, color: colors.textPrimary, backgroundColor: colors.surface }]}
@@ -447,17 +512,36 @@ export function HashtagPanel() {
       {message !== null ? (
         <Text accessibilityRole="alert" style={[styles.meta, { color: colors.textSecondary }]}>{message}</Text>
       ) : null}
+      {trendingError !== null ? (
+        <View>
+          <Text accessibilityRole="alert" style={[styles.meta, { color: colors.danger }]}>{trendingError}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry loading trending hashtags" disabled={busy} onPress={() => void loadTrending()}>
+            <Text style={[styles.buttonText, { color: colors.accent }]}>Retry trending topics</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {activeTag !== null ? (
         <Text style={[styles.meta, { color: colors.textSecondary }]}>
           {results.length} active {results.length === 1 ? 'post' : 'posts'} for #{activeTag}
         </Text>
       ) : null}
+      {activeTag !== null && results.length === 0 && message === null ? (
+        <Text style={[styles.meta, { color: colors.textSecondary }]}>No public posts found for #{activeTag}.</Text>
+      ) : null}
       {results.map((post) => (
         <View key={post.id} style={[styles.card, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>
+            {post.author?.displayName ?? 'FYNX member'}{post.author?.username ? ` · @${post.author.username}` : ''}
+          </Text>
           <Text style={[styles.body, { color: colors.textPrimary }]}>{post.body}</Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>
             {post.reactionCount} reactions · {post.commentCount} comments · {post.shareCount} shares
           </Text>
+          {onOpenPost !== undefined ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Open hashtag post" onPress={() => onOpenPost(post.id)} style={[styles.button, { borderColor: colors.hairline, backgroundColor: colors.surfaceMuted }]}>
+              <Text style={[styles.buttonText, { color: colors.accent }]}>Open post</Text>
+            </Pressable>
+          ) : null}
         </View>
       ))}
     </View>

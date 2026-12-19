@@ -92,6 +92,9 @@ function makeHarness(overrides: {
   mediaReject?: boolean;
   ownedGroups?: string[];
   groupSuccessor?: string | null;
+  blockedPair?: boolean;
+  mentionRecipients?: readonly string[];
+  followers?: readonly string[];
   onQuery?: (sql: string, values: unknown[]) => unknown[] | undefined;
   report?: Record<string, unknown> | null;
   targetOwnerId?: string | null;
@@ -201,21 +204,44 @@ function makeHarness(overrides: {
       work({ module: 'content', query }),
   };
   const social = {
-    isBlocked: async () => false,
+    isBlocked: async () => Boolean(overrides.blockedPair),
     isActiveFollower: async () => false,
-    getBlockedUserIds: async () => new Set(overrides.blocked ?? []),
+    getBlockedUserIds: async () => new Set([
+      ...(overrides.blocked ?? []),
+      ...(overrides.blockedPair ? [OTHER] : []),
+    ]),
     getActiveFollowingIds: async () => new Set(overrides.following ?? []),
+    getPublicIdentitySummaries: async (_viewerId: string, userIds: readonly string[]) =>
+      userIds.includes(AUTHOR) ? [{
+        userId: AUTHOR,
+        username: 'fynx.creator',
+        displayName: 'FYNX Creator',
+        accountType: 'personal',
+        avatarMediaId: null,
+      }] : [],
+    getMentionRecipients: async () => overrides.mentionRecipients ?? [],
+    getActiveFollowerIds: async () => new Set(overrides.followers ?? []),
+    profileExists: async () => true,
+    restrictProfileVisibility: async () => undefined,
   };
   const media = {
     assertReadyOwned: async (_ownerId: string, ids: readonly string[]) => {
       if (overrides.mediaReject) throw new DomainError('NOT_FOUND', 'Media asset not found.');
-      expect(ids).toEqual([MEDIA_ID]);
+      if (ids.length > 0) expect(ids).toEqual([MEDIA_ID]);
+    },
+  };
+  const outboxEvents: Array<{ topic: string; payload: Record<string, unknown>; idempotencyKey: string }> = [];
+  const outbox = {
+    append: async (_tx: unknown, event: { topic: string; payload: Record<string, unknown>; idempotencyKey: string }) => {
+      outboxEvents.push(event);
+      return { id: null, duplicate: false };
     },
   };
   return {
-    service: new ContentService(database as never, social, media),
+    service: new ContentService(database as never, social, media, outbox as never),
     calls,
     insertedPosts,
+    outboxEvents,
   };
 }
 
@@ -224,6 +250,139 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<void
 }
 
 describe('ContentService', () => {
+  it('continues scanning stories past hidden rows until it finds visible stories', async () => {
+    let batches = 0;
+    const hidden = Array.from({ length: 100 }, (_, index) => ({
+      id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+      author_id: OTHER,
+      body: 'Private story',
+      visibility: 'private',
+      expires_at: new Date('2026-12-20T00:00:00Z'),
+      deleted_at: null,
+      created_at: new Date('2026-12-19T00:00:00Z'),
+      updated_at: new Date('2026-12-19T00:00:00Z'),
+    }));
+    const visible = {
+      id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      author_id: AUTHOR,
+      body: 'Visible story',
+      visibility: 'public',
+      expires_at: new Date('2026-12-20T00:00:00Z'),
+      deleted_at: null,
+      created_at: new Date('2026-12-18T00:00:00Z'),
+      updated_at: new Date('2026-12-18T00:00:00Z'),
+    };
+    const { service, calls } = makeHarness({
+      onQuery: (sql) => {
+        if (!sql.includes('SELECT * FROM content_stories')) return undefined;
+        batches += 1;
+        return batches === 1 ? hidden : [visible];
+      },
+    });
+    const page = await service.listActiveStories(REPORTER, { limit: 1 });
+    expect(batches).toBe(2);
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]).toMatchObject({ id: visible.id, body: 'Visible story', author: { username: 'fynx.creator' } });
+    expect(calls.filter((call) => call.sql.includes('SELECT * FROM content_stories'))).toHaveLength(2);
+  });
+
+  it('does not expose comments from blocked accounts and enriches visible commenters', async () => {
+    const { service, calls } = makeHarness({
+      blocked: [BLOCKED_AUTHOR],
+      onQuery: (sql) => sql.includes('FROM content_post_comments')
+        ? [
+            { id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', author_id: BLOCKED_AUTHOR, body: 'Hidden comment', created_at: new Date('2026-12-18T00:00:00Z'), updated_at: new Date('2026-12-18T00:00:00Z') },
+            { id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', author_id: AUTHOR, body: 'Visible comment', created_at: new Date('2026-12-19T00:00:00Z'), updated_at: new Date('2026-12-19T00:00:00Z') },
+          ]
+        : undefined,
+    });
+    const page = await service.listComments(REPORTER, POST_ID);
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]).toMatchObject({ body: 'Visible comment', author: { username: 'fynx.creator' } });
+    expect(calls.some((call) => call.sql.includes('FROM content_post_comments'))).toBe(true);
+  });
+
+  it('keeps trending hashtags limited to public posts', async () => {
+    const { service, calls } = makeHarness();
+    await service.trendingHashtags();
+    const query = calls.find((call) => call.sql.includes('FROM content_post_hashtags'));
+    expect(query?.sql).toContain("p.visibility = 'public'");
+  });
+
+  it('notifies active community managers when a join request is created', async () => {
+    const group = {
+      id: GROUP_ID,
+      owner_id: AUTHOR,
+      name: 'FYNX community',
+      description: 'A group',
+      visibility: 'public',
+      join_policy: 'request',
+      status: 'active',
+      created_at: new Date('2026-12-17T00:00:00Z'),
+      updated_at: new Date('2026-12-17T00:00:00Z'),
+    };
+    const { service, outboxEvents } = makeHarness({
+      onQuery: (sql) => {
+        if (sql.includes('SELECT owner_id FROM content_groups')) return [{ owner_id: AUTHOR }];
+        if (sql.includes('SELECT * FROM content_groups')) return [group];
+        if (sql.includes("SELECT user_id FROM content_group_members WHERE group_id = $1 AND role IN ('owner', 'moderator')")) {
+          return [{ user_id: AUTHOR }];
+        }
+        return undefined;
+      },
+    });
+    await service.joinGroup(OTHER, GROUP_ID);
+    expect(outboxEvents).toHaveLength(1);
+    expect(outboxEvents[0]?.payload).toMatchObject({
+      recipientUserId: AUTHOR,
+      type: 'social.group.join_request',
+      actorUserId: OTHER,
+      targetId: GROUP_ID,
+    });
+  });
+
+  it('emits an in-app notification for a newly created community invitation', async () => {
+    const { service, outboxEvents } = makeHarness({
+      onQuery: (sql, values) => {
+        if (sql.includes('SELECT owner_id FROM content_groups')) return [{ owner_id: AUTHOR }];
+        if (sql.includes('SELECT role, status FROM content_group_members WHERE group_id = $1 AND user_id = $2')) {
+          return values[1] === AUTHOR ? [{ role: 'owner', status: 'active' }] : [];
+        }
+        if (sql.includes("SELECT id FROM content_group_invitations WHERE group_id = $1")) return [];
+        return undefined;
+      },
+    });
+    await service.inviteToGroup(AUTHOR, GROUP_ID, { userId: OTHER });
+    expect(outboxEvents).toHaveLength(1);
+    expect(outboxEvents[0]?.payload).toMatchObject({
+      recipientUserId: OTHER,
+      type: 'social.group.invitation',
+      actorUserId: AUTHOR,
+      targetId: GROUP_ID,
+    });
+  });
+
+  it('rejects community invitations across a block relationship', async () => {
+    const { service, calls } = makeHarness({
+      blockedPair: true,
+      onQuery: (sql) => sql.includes('SELECT owner_id FROM content_groups') ? [{ owner_id: AUTHOR }] : undefined,
+    });
+    await expectCode(service.inviteToGroup(AUTHOR, GROUP_ID, { userId: OTHER }), 'FORBIDDEN');
+    expect(calls.some((call) => call.sql.includes('INSERT INTO content_group_invitations'))).toBe(false);
+  });
+
+  it('enriches visible posts with privacy-filtered creator identity', async () => {
+    const { service } = makeHarness();
+    const post = await service.getPost(REPORTER, POST_ID);
+    expect(post.author).toEqual({
+      userId: AUTHOR,
+      username: 'fynx.creator',
+      displayName: 'FYNX Creator',
+      accountType: 'personal',
+      avatarMediaId: null,
+    });
+  });
+
   it('lists banned community members only to authorized managers so they can be restored safely', async () => {
     const rows = [
       { user_id: AUTHOR, role: 'owner', status: 'active', joined_at: new Date('2026-12-17T00:00:00Z') },
@@ -241,8 +400,20 @@ describe('ContentService', () => {
     });
     const page = await manager.service.listGroupMembers(AUTHOR, GROUP_ID);
     expect(page.items).toEqual([
-      { userId: AUTHOR, role: 'owner', status: 'active', joinedAt: '2026-12-17T00:00:00.000Z' },
-      { userId: OTHER, role: 'member', status: 'banned', joinedAt: '2026-12-18T00:00:00.000Z' },
+      {
+        userId: AUTHOR,
+        role: 'owner',
+        status: 'active',
+        joinedAt: '2026-12-17T00:00:00.000Z',
+        profile: {
+          userId: AUTHOR,
+          username: 'fynx.creator',
+          displayName: 'FYNX Creator',
+          accountType: 'personal',
+          avatarMediaId: null,
+        },
+      },
+      { userId: OTHER, role: 'member', status: 'banned', joinedAt: '2026-12-18T00:00:00.000Z', profile: null },
     ]);
     const membersQuery = manager.calls.find((call) => call.sql.includes('SELECT user_id, role, status, joined_at FROM content_group_members'));
     expect(membersQuery?.values).toEqual([GROUP_ID, 50, true]);
@@ -420,6 +591,95 @@ describe('ContentService', () => {
     expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5');
     expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa6');
     expect(ids).not.toContain('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa7');
+  });
+
+  it('emits an in-app notification event when someone comments on another member post', async () => {
+    const { service, outboxEvents } = makeHarness();
+    await service.addComment(REPORTER, POST_ID, { body: 'A useful reply' });
+    expect(outboxEvents).toHaveLength(1);
+    expect(outboxEvents[0]).toMatchObject({
+      topic: 'notifications.record.requested',
+      payload: {
+        recipientUserId: AUTHOR,
+        type: 'social.reply',
+        actorUserId: REPORTER,
+        targetId: POST_ID,
+      },
+    });
+  });
+
+  it('emits a post reaction notification without notifying the actor', async () => {
+    const { service, outboxEvents } = makeHarness();
+    await service.reactToPost(REPORTER, POST_ID, { kind: 'like' });
+    expect(outboxEvents).toHaveLength(1);
+    expect(outboxEvents[0]?.payload).toMatchObject({
+      recipientUserId: AUTHOR,
+      type: 'social.reaction',
+      actorUserId: REPORTER,
+      targetId: POST_ID,
+    });
+
+    const ownPost = makeHarness();
+    await ownPost.service.reactToPost(AUTHOR, POST_ID, { kind: 'like' });
+    expect(ownPost.outboxEvents).toHaveLength(0);
+  });
+
+  it('emits mention notifications only for resolved discoverable recipients', async () => {
+    const { service, outboxEvents } = makeHarness({ mentionRecipients: [OTHER] });
+    await service.createPost(AUTHOR, { body: 'Hello @other.user', visibility: 'public', mentions: ['other.user'] });
+    expect(outboxEvents).toHaveLength(1);
+    expect(outboxEvents[0]?.payload).toMatchObject({
+      recipientUserId: OTHER,
+      type: 'social.mention',
+      actorUserId: AUTHOR,
+    });
+  });
+
+  it('accepts profile reports through the Profiles-owned existence contract', async () => {
+    const { service, calls } = makeHarness();
+    const report = await service.reportContent(REPORTER, {
+      targetKind: 'profile',
+      targetId: OTHER,
+      reason: 'harassment',
+      details: 'Repeated unwanted contact',
+    });
+    expect(report).toMatchObject({ targetKind: 'profile', targetId: OTHER, status: 'open' });
+    expect(calls.some((call) => call.sql.includes('FROM profiles'))).toBe(false);
+  });
+
+  it('does not notify mentioned accounts that cannot view followers-only or private posts', async () => {
+    const followersOnly = makeHarness({ mentionRecipients: [OTHER], followers: [] });
+    await followersOnly.service.createPost(AUTHOR, { body: 'Hello @other.user', visibility: 'followers' });
+    expect(followersOnly.outboxEvents).toHaveLength(0);
+
+    const permittedFollower = makeHarness({ mentionRecipients: [OTHER], followers: [OTHER] });
+    await permittedFollower.service.createPost(AUTHOR, { body: 'Hello @other.user', visibility: 'followers' });
+    expect(permittedFollower.outboxEvents).toHaveLength(1);
+
+    const privatePost = makeHarness({ mentionRecipients: [OTHER], followers: [OTHER] });
+    await privatePost.service.createPost(AUTHOR, { body: 'Hello @other.user', visibility: 'private' });
+    expect(privatePost.outboxEvents).toHaveLength(0);
+  });
+
+  it('allows private drafts to be saved before public UGC policy acceptance', async () => {
+    const baseDraft = {
+      id: DRAFT_ID,
+      owner_id: AUTHOR,
+      client_key: null,
+      kind: 'post',
+      body: 'Private draft text',
+      visibility: 'public',
+      group_id: null,
+      media_ids: [],
+      status: 'draft',
+      published_entity_id: null,
+      created_at: new Date('2026-12-17T00:00:00Z'),
+      updated_at: new Date('2026-12-17T00:00:00Z'),
+    };
+    const { service, calls } = makeHarness({ draftRow: baseDraft, ugcAccepted: false });
+    const draft = await service.saveDraft(AUTHOR, { kind: 'post', body: 'Private draft text', visibility: 'public' });
+    expect(draft).toMatchObject({ id: DRAFT_ID, body: 'Private draft text', status: 'draft' });
+    expect(calls.some((call) => call.sql.includes('content_policy_acceptances'))).toBe(false);
   });
 
   it('does not publish a draft until its media is ready and allows idempotent published drafts', async () => {

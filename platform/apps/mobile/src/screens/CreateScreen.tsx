@@ -214,8 +214,8 @@ export function CreateScreen() {
 
   const submit = async (kind: 'publish' | 'draft'): Promise<void> => {
     if (!native || !signedIn) return;
-    if (!ugcPolicy?.enabled || !ugcPolicy.accepted) {
-      setMessage(ugcPolicy?.message ?? 'Publishing is paused until the current Terms of Use and Community Standards can be verified and accepted.');
+    if (kind === 'publish' && (!ugcPolicy?.enabled || !ugcPolicy.accepted)) {
+      setMessage(ugcPolicy?.message ?? 'Publishing is paused until the current Terms of Use and Community Standards can be verified and accepted. You can still save a private draft.');
       return;
     }
     if (body.trim().length === 0) {
@@ -449,7 +449,7 @@ export function CreateScreen() {
       <TextInput
         accessibilityLabel="Content body"
         editable={!busy}
-        maxLength={2000}
+        maxLength={mode === 'story' ? 200 : 2000}
         multiline
         onChangeText={setBody}
         placeholder={mode === 'post' ? 'What do you want to share?' : 'Add a story caption'}

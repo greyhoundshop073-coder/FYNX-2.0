@@ -611,7 +611,7 @@ jobs:
               source = """pluginManagement {
               repositories {
                   gradlePluginPortal()
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   mavenCentral()
                   google()
               }
@@ -633,7 +633,7 @@ jobs:
                   block = block[:-1] + """
               repositories {
                   gradlePluginPortal()
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   mavenCentral()
                   google()
               }
@@ -641,7 +641,7 @@ jobs:
               else:
                   repo_end = block_end(block, repo_start)
                   repositories = block[repo_start:repo_end + 1]
-                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }'
+                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }'
                   if mirror not in repositories:
                       central_index = repositories.find("mavenCentral()")
                       if central_index < 0:
@@ -913,7 +913,7 @@ jobs:
           NODE
 
       - name: Upload exact-build APK identity manifest
-        if: always()
+        if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fynx-android-apk-manifest-${{ github.sha }}
@@ -1023,7 +1023,7 @@ jobs:
               source = """pluginManagement {
               repositories {
                   gradlePluginPortal()
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   mavenCentral()
                   google()
               }
@@ -1045,7 +1045,7 @@ jobs:
                   block = block[:-1] + """
               repositories {
                   gradlePluginPortal()
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   mavenCentral()
                   google()
               }
@@ -1053,7 +1053,7 @@ jobs:
               else:
                   repo_end = block_end(block, repo_start)
                   repositories = block[repo_start:repo_end + 1]
-                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }'
+                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }'
                   if mirror not in repositories:
                       central_index = repositories.find("mavenCentral()")
                       if central_index < 0:

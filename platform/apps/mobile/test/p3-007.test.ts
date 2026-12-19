@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_API_VERSION } from '../src/api/health';
-import { acceptContentUgcPolicy, getContentUgcPolicy, listContentFeed, listContentGroupMembers, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
+import { acceptContentUgcPolicy, getContentStory, getContentUgcPolicy, listContentFeed, listContentGroupMembers, listContentStories, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
 import { IdentityApiError } from '../src/api/identity';
 import { createPreviewSummary, draftToComposerState } from '../src/screens/CreateScreen';
 
@@ -52,6 +52,64 @@ describe('P3-007 state restoration and accessibility helpers', () => {
     expect(page.items[0]).toMatchObject({ role: 'member', status: 'banned' });
     expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('/content/groups/99999999-9999-4999-8999-999999999999/members?limit=50');
   });
+  it('loads an individually targeted Story for notification navigation', async () => {
+    const fetchImpl = vi.fn(async (_input: string | URL | Request) => response(envelope({
+      id: '44444444-4444-4444-8444-444444444444',
+      authorId: '11111111-1111-4111-8111-111111111111',
+      author: {
+        userId: '11111111-1111-4111-8111-111111111111',
+        username: 'test.creator',
+        displayName: 'Test Creator',
+        accountType: 'personal',
+        avatarMediaId: null,
+      },
+      body: 'A directly addressed Story',
+      visibility: 'public',
+      mediaIds: [],
+      expiresAt: '2026-12-20T00:00:00.000Z',
+      active: true,
+      viewCount: 0,
+      replyCount: 0,
+      reactionCount: 0,
+      viewerReaction: null,
+      viewerViewed: false,
+      createdAt: '2026-12-19T00:00:00.000Z',
+      updatedAt: '2026-12-19T00:00:00.000Z',
+    })));
+    const story = await getContentStory(TOKEN, '44444444-4444-4444-8444-444444444444', {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+    });
+    expect(story.author?.username).toBe('test.creator');
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('/content/stories/44444444-4444-4444-8444-444444444444');
+  });
+
+  it('rejects story audience values that the backend does not support', async () => {
+    const fetchImpl = vi.fn(async (_input: string | URL | Request) => response(envelope({
+      items: [{
+        id: '44444444-4444-4444-8444-444444444444',
+        authorId: '11111111-1111-4111-8111-111111111111',
+        body: 'Private audience mismatch',
+        visibility: 'close_friends',
+        mediaIds: [],
+        expiresAt: '2026-12-20T00:00:00.000Z',
+        active: true,
+        viewCount: 0,
+        replyCount: 0,
+        reactionCount: 0,
+        viewerReaction: null,
+        viewerViewed: false,
+        createdAt: '2026-12-19T00:00:00.000Z',
+        updatedAt: '2026-12-19T00:00:00.000Z',
+      }],
+      limit: 30,
+    })));
+    await expect(listContentStories(TOKEN, {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+    })).rejects.toMatchObject({ code: 'API_CONTRACT' });
+  });
+
   it('loads the configured publishing policy and records both required acceptances', async () => {
     const policy = {
       enabled: true, accepted: false, policyVersion: 'v1',
@@ -132,6 +190,13 @@ describe('P3-007 state restoration and accessibility helpers', () => {
     const post = {
       id: '44444444-4444-4444-8444-444444444444',
       authorId: '11111111-1111-4111-8111-111111111111',
+      author: {
+        userId: '11111111-1111-4111-8111-111111111111',
+        username: 'test.creator',
+        displayName: 'Test Creator',
+        accountType: 'personal',
+        avatarMediaId: null,
+      },
       groupId: null,
       body: 'Next page',
       visibility: 'public',
@@ -158,6 +223,7 @@ describe('P3-007 state restoration and accessibility helpers', () => {
       cursor: 'cursor-next-page',
     });
     expect(page.items[0]?.id).toBe(post.id);
+    expect(page.items[0]?.author?.displayName).toBe('Test Creator');
     expect(page.nextCursor).toBeTruthy();
     expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('cursor=cursor-next-page');
   });
