@@ -145,7 +145,16 @@ export function CategoryChip({ label, selected = false, onPress }: { readonly la
       </Pressable>
     );
   }
-  return <View accessible style={[discoveryFrameStyles.chipTouchTarget, discoveryFrameStyles.chipStaticTarget]}><View style={surfaceStyle}>{content}</View></View>;
+  return (
+    <View
+      accessible
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: true }}
+      style={[discoveryFrameStyles.chipTouchTarget, discoveryFrameStyles.chipStaticTarget, discoveryFrameStyles.chipUnavailable]}
+    >
+      <View style={surfaceStyle}>{content}</View>
+    </View>
+  );
 }
 
 export function EmptyCollectionState({ title, description, compact = false }: { readonly title: string; readonly description: string; readonly compact?: boolean }) {
@@ -201,6 +210,7 @@ export const discoveryFrameStyles = StyleSheet.create({
   sectionActionText: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '600' },
   chipTouchTarget: { minHeight: touch.minimum, minWidth: touch.minimum, justifyContent: 'center', alignItems: 'center', paddingVertical: space.xxs, paddingHorizontal: space.xxs },
   chipStaticTarget: { alignSelf: 'flex-start' },
+  chipUnavailable: { opacity: 0.58 },
   chip: { minHeight: 28, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth },
   chipText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },
   empty: { minHeight: 76, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, justifyContent: 'center', gap: space.xxs },
