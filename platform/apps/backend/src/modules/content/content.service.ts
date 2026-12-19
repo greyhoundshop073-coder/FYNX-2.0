@@ -1775,6 +1775,7 @@ export class ContentService {
         targetOwnerId = owner.rows[0]?.owner_id ?? null;
       } else if (report.target_kind === 'profile') {
         targetOwnerId = report.target_id;
+      }
 
       if (report.reporter_id !== appellantId && targetOwnerId !== appellantId) {
         throw new DomainError('FORBIDDEN', 'Only the reporter or the affected content owner may appeal.');
