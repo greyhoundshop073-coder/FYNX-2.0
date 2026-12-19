@@ -222,7 +222,7 @@ function makeHarness(overrides: {
     getMentionRecipients: async () => overrides.mentionRecipients ?? [],
     getActiveFollowerIds: async () => new Set(overrides.followers ?? []),
     profileExists: async () => true,
-    restrictProfileVisibility: async () => undefined,
+    restrictProfileVisibility: async (userId: string) => { calls.push({ sql: 'SOCIAL restrictProfileVisibility', values: [userId] }); },
   };
   const media = {
     assertReadyOwned: async (_ownerId: string, ids: readonly string[]) => {
@@ -530,7 +530,7 @@ describe('ContentService', () => {
     });
     await service.reviewReport(REPORT_ID, MODERATOR, 'admin', { action: 'remove', reason: 'Confirmed impersonation.' });
     expect(calls.some((call) =>
-      call.sql.includes("UPDATE profiles SET visibility = 'private', discoverable = false") &&
+      call.sql === 'SOCIAL restrictProfileVisibility' &&
       call.values[0] === AUTHOR,
     )).toBe(true);
   });

@@ -103,6 +103,7 @@ function harness(options: { blocked?: boolean; followStatus?: string | null; vis
       const rows = options.ugcAccepted === false ? [] : [{ terms_accepted_at: new Date('2026-12-18T00:00:00Z'), community_standards_accepted_at: new Date('2026-12-18T00:00:00Z') }];
       return { rows, rowCount: rows.length };
     }
+    if (sql.includes('SELECT user_id FROM profiles WHERE user_id = $1 LIMIT 1')) return { rows: [{ user_id: TARGET }], rowCount: 1 };
     if (sql.includes('SELECT * FROM profiles WHERE username')) return { rows: [row], rowCount: 1 };
     if (sql.includes('SELECT * FROM profiles WHERE user_id')) return { rows: [{ ...row, user_id: VIEWER, username: 'viewer' }], rowCount: 1 };
     if (sql.includes('SELECT\n         (SELECT count(*)')) {
