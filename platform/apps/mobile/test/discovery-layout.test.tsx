@@ -30,6 +30,7 @@ describe('VIS-01 Home layout', () => {
     expect(html).toContain('aria-label="Create your story"');
     expect(html).toContain('Ask AI');
     expect(html).toContain('Social feed');
+    expect(html).toContain('Feed available in the FYNX mobile app');
     expect(html).not.toContain('Marketplace picks');
     expect(html).not.toContain('Quick shortcuts');
     expect(html).not.toContain('Featured Local Businesses');
