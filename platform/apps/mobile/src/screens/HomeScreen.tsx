@@ -59,6 +59,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
           accessibilityRole="button"
           accessibilityLabel="For You feed"
           accessibilityState={{ selected: feedMode === 'for-you' }}
+          aria-pressed={feedMode === 'for-you'}
           onPress={() => changeFeedMode('for-you')}
           style={homeScreenStyles.feedOptionTouch}
         >
@@ -70,6 +71,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
           accessibilityRole="button"
           accessibilityLabel="Following feed"
           accessibilityState={{ selected: feedMode === 'following' }}
+          aria-pressed={feedMode === 'following'}
           onPress={() => changeFeedMode('following')}
           style={homeScreenStyles.feedOptionTouch}
         >
