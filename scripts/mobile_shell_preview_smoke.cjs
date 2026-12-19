@@ -98,6 +98,12 @@ async function capture(page, name, label) {
     for (const item of ['Marketplace','Trending Topics','Trending Reels & Live','Nearby Businesses & Shops','Curated Collections & Picks']) {
       assert.ok(text.includes(item), 'Discover missing ' + item);
     }
+    assert.equal(await page.getByRole('button', { name: 'Fashion' }).count(), 0,
+      'Unavailable category filters must not be exposed as active buttons');
+    assert.equal(await page.getByText('No verified shops yet', { exact: true }).count(), 1,
+      'Discover must show one honest shop empty state, not duplicate placeholder cards');
+    assert.equal(await page.getByText('No verified products yet', { exact: true }).count(), 1,
+      'Discover must show one honest product empty state, not duplicate placeholder cards');
     await capture(page, 'discover-390x844.png', 'Discover 390x844');
     await page.setViewportSize({ width: 360, height: 800 });
     await capture(page, 'discover-360x800.png', 'Discover 360x800');
@@ -146,7 +152,8 @@ async function capture(page, name, label) {
       ],
       assertions: [
         'For You/Following switch and selected state; honest unsupported/loading/error/empty feed states',
-        'compact disabled Home search; full Discover search',
+        'compact disabled Home search; full Discover search; unavailable category filters disabled',
+        'Discover shows single honest shop/product empty states rather than duplicate placeholders',
         'Home follows DEC-050 social-first hierarchy without duplicated discovery shelves',
         'Assistant overlay navigation',
         'Marketplace and Seller Centre nested under Discover',
