@@ -80,25 +80,6 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       </View>
 
       <View style={homeScreenStyles.section}>
-        <SectionHeading title="Quick shortcuts" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeScreenStyles.shortcutRow}>
-          <CategoryChip label="Explore" selected onPress={onOpenDiscover} />
-          <CategoryChip label="Create a post" onPress={onOpenCreate} />
-          <CategoryChip label="Find people" onPress={onOpenDiscover} />
-          <CategoryChip label="Shops & products" onPress={onOpenDiscover} />
-        </ScrollView>
-      </View>
-
-      <View style={homeScreenStyles.section}>
-        <SectionHeading title="Featured Local Businesses" />
-        <EmptyCollectionState
-          compact
-          title="No verified local businesses yet"
-          description="Verified shop profiles will appear here when real business listings are available."
-        />
-      </View>
-
-      <View style={homeScreenStyles.section}>
         <SectionHeading title="Stories" />
         {nativeSignedIn ? (
           <StoriesStrip onOpenCreate={onOpenCreate} />
@@ -122,7 +103,7 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
       <AssistantEntry description="Your assistant for discovery is being prepared." onPress={() => setAssistantVisible(true)} />
 
       <View style={homeScreenStyles.section}>
-        <SectionHeading title="Social feed & shoppable posts" />
+        <SectionHeading title="Social feed" />
         {feed.state.phase === 'ready' && feed.state.items.length > 0 ? (
           feed.state.items.map((post) => (
             <Pressable accessibilityRole="button" accessibilityLabel="Open post" key={post.id} onPress={() => { if (nativeSignedIn) setSelectedPostId(post.id); }} style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}> 
@@ -179,14 +160,6 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
             )}
           </View>
         )}
-      </View>
-      <View style={homeScreenStyles.section}>
-        <SectionHeading title="Marketplace picks" actionLabel="Explore" onAction={onOpenDiscover} />
-        <EmptyCollectionState
-          compact
-          title="No verified product listings yet"
-          description="Product cards, seller details and prices will appear when real marketplace listings are connected."
-        />
       </View>
       {feed.state.phase === 'ready' && feed.state.nextCursor !== null ? (
         <View style={homeScreenStyles.section}>
