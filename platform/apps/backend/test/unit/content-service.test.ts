@@ -206,9 +206,9 @@ function makeHarness(overrides: {
   const social = {
     isBlocked: async () => Boolean(overrides.blockedPair),
     isActiveFollower: async () => false,
-    getBlockedUserIds: async () => new Set([
+    getBlockedUserIds: async (userId: string) => new Set([
       ...(overrides.blocked ?? []),
-      ...(overrides.blockedPair ? [OTHER] : []),
+      ...(overrides.blockedPair ? [userId === AUTHOR ? OTHER : AUTHOR] : []),
     ]),
     getActiveFollowingIds: async () => new Set(overrides.following ?? []),
     getPublicIdentitySummaries: async (_viewerId: string, userIds: readonly string[]) =>
@@ -399,6 +399,24 @@ describe('ContentService', () => {
       actorUserId: AUTHOR,
       targetId: GROUP_ID,
     });
+  });
+
+  it('does not reveal community existence to a non-manager inviting another account', async () => {
+    const { service, calls } = makeHarness();
+    await expectCode(service.inviteToGroup(OTHER, GROUP_ID, { userId: AUTHOR }), 'FORBIDDEN');
+    expect(calls.some((call) => call.sql.includes('SELECT owner_id FROM content_groups'))).toBe(false);
+  });
+
+  it('hides a community from an account blocked by its owner', async () => {
+    const { service, calls } = makeHarness({
+      blockedPair: true,
+      onQuery: (sql) => sql.includes('SELECT * FROM content_groups WHERE id = $1') ? [{
+        id: GROUP_ID, owner_id: AUTHOR, name: 'Test group', description: '',
+        visibility: 'public', join_policy: 'request', status: 'active',
+      }] : undefined,
+    });
+    await expectCode(service.joinGroup(OTHER, GROUP_ID), 'NOT_FOUND');
+    expect(calls.some((call) => call.sql.includes('INSERT INTO content_group_join_requests'))).toBe(false);
   });
 
   it('rejects community invitations across a block relationship', async () => {

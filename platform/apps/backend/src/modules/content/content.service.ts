@@ -1315,18 +1315,16 @@ export class ContentService {
     uuidField(groupId, 'groupId');
     const inviteeId = uuidField(asRecord(raw).userId, 'userId');
     if (inviteeId === inviterId) throw new DomainError('VALIDATION_FAILED', 'You cannot invite yourself.');
-    const groupOwner = await this.txn(async (tx) => {
-      const result = await tx.query<{ owner_id: string }>("SELECT owner_id FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
-      return result.rows[0]?.owner_id ?? null;
-    });
-    if (groupOwner === null) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
     const blockedAccounts = await this.social.getBlockedUserIds(inviterId);
-    if (blockedAccounts.has(inviteeId) || blockedAccounts.has(groupOwner)) {
-      throw new DomainError('FORBIDDEN', 'You cannot invite an account involved in a block relationship with the community owner or inviter.');
-    }
     return this.txn(async (tx) => {
       const member = await this.requireGroupRole(tx, groupId, inviterId);
       if (!canManageGroup(member.role, member.status)) throw new DomainError('FORBIDDEN', 'Moderator access is required.');
+      const ownerResult = await tx.query<{ owner_id: string }>("SELECT owner_id FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
+      const groupOwner = ownerResult.rows[0]?.owner_id ?? null;
+      if (groupOwner === null) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+      if (blockedAccounts.has(inviteeId) || blockedAccounts.has(groupOwner)) {
+        throw new DomainError('FORBIDDEN', 'You cannot invite an account involved in a block relationship with the community owner or inviter.');
+      }
       const invitee = await this.requireGroupRole(tx, groupId, inviteeId);
       if (invitee.status === 'active') throw new DomainError('CONFLICT', 'This account is already a member.');
       if (invitee.status === 'banned') throw new DomainError('CONFLICT', 'A banned account cannot be invited.');
