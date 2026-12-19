@@ -148,7 +148,8 @@ export function CategoryChip({ label, selected = false, onPress }: { readonly la
   return (
     <View
       accessible
-      accessibilityLabel={label}
+      accessibilityLabel={`${label}, filter unavailable`}
+      accessibilityHint="This category filter is not connected yet."
       accessibilityState={{ disabled: true }}
       style={[discoveryFrameStyles.chipTouchTarget, discoveryFrameStyles.chipStaticTarget, discoveryFrameStyles.chipUnavailable]}
     >
