@@ -1170,17 +1170,11 @@ export class ContentService {
 
   async joinGroup(userId: string, groupId: string) {
     uuidField(groupId, 'groupId');
-    const groupOwner = await this.txn(async (tx) => {
-      const result = await tx.query<{ owner_id: string }>("SELECT owner_id FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
-      return result.rows[0]?.owner_id ?? null;
-    });
-    if (groupOwner === null) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
     const blockedAccounts = await this.social.getBlockedUserIds(userId);
-    if (blockedAccounts.has(groupOwner)) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
     return this.txn(async (tx) => {
       const groupResult = await tx.query<GroupRow>("SELECT * FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
       const group = groupResult.rows[0];
-      if (!group) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+      if (!group || blockedAccounts.has(group.owner_id)) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
       if (group.visibility === 'private') {
         const member = await this.requireGroupRole(tx, groupId, userId);
         if (member.status !== 'active' && group.join_policy === 'invite') {
@@ -1284,6 +1278,7 @@ export class ContentService {
     const input = asRecord(raw);
     const approve = input.decision;
     if (approve !== 'approve' && approve !== 'reject') throw new DomainError('VALIDATION_FAILED', 'decision must be approve or reject.');
+    const blockedAccounts = await this.social.getBlockedUserIds(managerId);
     return this.txn(async (tx) => {
       const member = await this.requireGroupRole(tx, groupId, managerId);
       if (!canManageGroup(member.role, member.status)) throw new DomainError('FORBIDDEN', 'Moderator access is required.');
@@ -1303,11 +1298,15 @@ export class ContentService {
           [groupId, request.user_id],
         );
         await tx.query("UPDATE content_group_join_requests SET status = 'approved', responded_at = now() WHERE id = $1", [requestId]);
-        await this.appendNotification(tx, request.user_id, 'social.group.join_request_result', managerId, groupId, `join-request-result:${requestId}:approved`);
+        if (!blockedAccounts.has(request.user_id)) {
+          await this.appendNotification(tx, request.user_id, 'social.group.join_request_result', managerId, groupId, `join-request-result:${requestId}:approved`);
+        }
         return { requestId, status: 'approved' as const, userId: request.user_id };
       }
       await tx.query("UPDATE content_group_join_requests SET status = 'rejected', responded_at = now() WHERE id = $1", [requestId]);
-      await this.appendNotification(tx, request.user_id, 'social.group.join_request_result', managerId, groupId, `join-request-result:${requestId}:rejected`);
+      if (!blockedAccounts.has(request.user_id)) {
+        await this.appendNotification(tx, request.user_id, 'social.group.join_request_result', managerId, groupId, `join-request-result:${requestId}:rejected`);
+      }
       return { requestId, status: 'rejected' as const, userId: request.user_id };
     });
   }

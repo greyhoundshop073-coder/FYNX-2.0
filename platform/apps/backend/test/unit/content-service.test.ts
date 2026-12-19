@@ -341,6 +341,45 @@ describe('ContentService', () => {
     });
   });
 
+  it('does not notify an applicant about a join-request decision across a block relationship', async () => {
+    const { service, outboxEvents } = makeHarness({
+      blockedPair: true,
+      onQuery: (sql, values) => {
+        if (sql.includes('SELECT role, status FROM content_group_members WHERE group_id = $1 AND user_id = $2')) {
+          return values[1] === AUTHOR ? [{ role: 'owner', status: 'active' }] : [];
+        }
+        if (sql.includes('SELECT id, user_id, status FROM content_group_join_requests')) {
+          return [{ id: 'request-123', user_id: OTHER, status: 'pending' }];
+        }
+        return undefined;
+      },
+    });
+    await service.reviewJoinRequest(AUTHOR, GROUP_ID, 'request-123', { decision: 'reject' });
+    expect(outboxEvents).toHaveLength(0);
+  });
+
+  it('notifies an applicant when an unblocked join request is rejected', async () => {
+    const { service, outboxEvents } = makeHarness({
+      onQuery: (sql, values) => {
+        if (sql.includes('SELECT role, status FROM content_group_members WHERE group_id = $1 AND user_id = $2')) {
+          return values[1] === AUTHOR ? [{ role: 'owner', status: 'active' }] : [];
+        }
+        if (sql.includes('SELECT id, user_id, status FROM content_group_join_requests')) {
+          return [{ id: 'request-124', user_id: OTHER, status: 'pending' }];
+        }
+        return undefined;
+      },
+    });
+    await service.reviewJoinRequest(AUTHOR, GROUP_ID, 'request-124', { decision: 'reject' });
+    expect(outboxEvents).toHaveLength(1);
+    expect(outboxEvents[0]?.payload).toMatchObject({
+      recipientUserId: OTHER,
+      type: 'social.group.join_request_result',
+      actorUserId: AUTHOR,
+      targetId: GROUP_ID,
+    });
+  });
+
   it('emits an in-app notification for a newly created community invitation', async () => {
     const { service, outboxEvents } = makeHarness({
       onQuery: (sql, values) => {
