@@ -124,6 +124,7 @@ describe('screen content', () => {
     expect(html).not.toContain('Quick shortcuts');
     expect(html).not.toContain('Featured Local Businesses');
     expect(html).not.toContain('Marketplace picks');
+    expect(html).toContain('Feed available in the FYNX mobile app');
     expect(html).not.toContain('Fashion');
   });
 
