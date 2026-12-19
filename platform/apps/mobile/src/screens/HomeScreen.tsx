@@ -104,7 +104,41 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
 
       <View style={homeScreenStyles.section}>
         <SectionHeading title="Social feed" />
-        {feed.state.phase === 'ready' && feed.state.items.length > 0 ? (
+        {feed.state.phase === 'loading' ? (
+          <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
+              Loading your feed…
+            </Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+              FYNX is checking for updates from people and creators.
+            </Text>
+          </View>
+        ) : feed.state.phase === 'error' ? (
+          <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
+              Feed unavailable
+            </Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+              {feed.state.message}
+            </Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Retry feed" onPress={() => void feed.refresh()} style={homeScreenStyles.discoverAction}>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Try again</Text>
+            </Pressable>
+          </View>
+        ) : feed.state.phase === 'unsupported' ? (
+          <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
+              {identity.state.phase === 'signed-out' ? 'Sign in to see your feed' : identity.state.phase === 'restoring' ? 'Checking your sign-in…' : 'Feed available in the FYNX mobile app'}
+            </Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
+              {identity.state.phase === 'signed-out'
+                ? 'Your For You and Following posts will appear here after you sign in.'
+                : identity.state.phase === 'restoring'
+                  ? 'Your saved session is being checked before loading your feed.'
+                  : 'Open FYNX on your phone to load your personal social feed.'}
+            </Text>
+          </View>
+        ) : feed.state.items.length > 0 ? (
           feed.state.items.map((post) => (
             <Pressable accessibilityRole="button" accessibilityLabel="Open post" key={post.id} onPress={() => { if (nativeSignedIn) setSelectedPostId(post.id); }} style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}> 
               <View style={homeScreenStyles.postMeta}>
@@ -132,15 +166,6 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
               </View>
             </Pressable>
           ))
-        ) : feed.state.phase === 'error' ? (
-          <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-            <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
-              Feed unavailable
-            </Text>
-            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>
-              {feed.state.message}
-            </Text>
-          </View>
         ) : (
           <View style={[homeScreenStyles.feedCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[homeScreenStyles.feedEmptyTitle, { color: colors.textPrimary }]}>
