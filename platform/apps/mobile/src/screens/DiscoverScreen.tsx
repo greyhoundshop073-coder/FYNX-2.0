@@ -1,6 +1,6 @@
 import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
-import { CategoryChip, DiscoveryFrame, SectionHeading } from '../components/DiscoveryFrame';
+import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { CommunitiesPanel } from '../components/ContentSocialSurfaces';
@@ -29,8 +29,6 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
   const gutter = viewportWidth < 360 ? 16 : viewportWidth >= 600 ? 24 : 20;
   const contentWidth = Math.max(0, Math.min(viewportWidth - gutter * 2, 560));
   const reelWidth = Math.max(0, (contentWidth - space.md) / 2);
-  const shopWidth = Math.min(162, Math.max(0, contentWidth * 0.455));
-  const productWidth = Math.max(0, (contentWidth - space.md) / 2);
   return <DiscoveryFrame title="Discover" searchPlaceholder="Search Marketplace, creators, trends..." onOpenNotifications={onOpenNotifications}>
     <View style={styles.section}><SectionHeading title="Marketplace" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
@@ -52,16 +50,10 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
       </View>
     </View>
     <View style={styles.section}><SectionHeading title="Nearby Businesses & Shops" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalCards}>
-        <View style={{ width: shopWidth }}><EmptyMediaCard kind="shop" ratio={1.9} label="No verified shops yet" /></View>
-        <View style={{ width: shopWidth }}><EmptyMediaCard kind="shop" ratio={1.9} label="Shop listings will appear here" /></View>
-      </ScrollView>
+      <EmptyCollectionState compact title="No verified shops yet" description="Verified business profiles will appear here when real shop records are connected." />
     </View>
     <View style={styles.section}><SectionHeading title="Curated Collections & Picks" />
-      <View style={styles.twoColumn}>
-        <View style={{ width: productWidth }}><EmptyMediaCard kind="product" ratio={1.88} label="No verified products yet" /></View>
-        <View style={{ width: productWidth }}><EmptyMediaCard kind="product" ratio={1.88} label="Curated picks will appear here" /></View>
-      </View>
+      <EmptyCollectionState compact title="No verified products yet" description="Product and collection cards will appear here when the canonical Marketplace catalogue is connected." />
     </View>
     {/* Secondary social destinations follow the complete owner-approved Discover hierarchy. */}
     {nativeSignedIn ? <ProfileDiscoveryPanel /> : null}
@@ -72,7 +64,7 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications }: Disco
 export const discoverCardGeometry = Object.freeze({ reelWidthRatio: 0.766, shopImageRatio: 1.9, shopCardWidthRatio: 0.455, productImageRatio: 1.88, productColumns: 2 });
 const styles = StyleSheet.create({
   section: { gap: space.sm }, chipRow: { alignItems: 'center', gap: space.xs, paddingRight: space.sm },
-  twoColumn: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }, horizontalCards: { gap: space.md, paddingRight: space.sm },
+  twoColumn: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   emptyCard: { width: '100%', overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg },
   mediaWell: { width: '100%', alignItems: 'center', justifyContent: 'center', padding: space.sm },
   productMediaWell: { width: undefined, margin: space.sm },
