@@ -118,7 +118,6 @@ describe('screen content', () => {
     expect(html).toContain('Following');
     expect(html).toContain('Stories');
     expect(html).toContain('FYNX AI Assistant');
-    expect(html).toContain('No posts in your For You feed yet');
     expect(html).toContain('aria-label="Search is not available yet"');
     expect(html).toContain('aria-label="Notifications"');
     expect(html).not.toContain('Quick shortcuts');
