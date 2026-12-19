@@ -125,6 +125,7 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
   const [requests, setRequests] = useState<readonly ContentJoinRequest[]>([]);
   const [inviteeId, setInviteeId] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const canAssignRoles = group.viewerRole === 'owner';
 
@@ -137,8 +138,9 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
       ]);
       setMembers(memberPage.items);
       setRequests(requestPage.items);
+      setLoadError(null);
     } catch (error) {
-      setMessage(errorMessage(error, 'FYNX could not load community management data.'));
+      setLoadError(errorMessage(error, 'FYNX could not load community management data.'));
     }
   }, [group.id]);
 
@@ -244,7 +246,7 @@ export function CommunityAdminPanel({ group, onBack }: { readonly group: Content
           <Text style={[styles.meta, { color: colors.textSecondary }]}>Joined {new Date(member.joinedAt).toLocaleDateString()}</Text>
           {member.role !== 'owner' ? (
             <View style={styles.row}>
-              {canAssignRoles ? (
+              {canAssignRoles && member.status === 'active' ? (
                 member.role === 'member' ? (
                   <Pressable
                     accessibilityRole="button"

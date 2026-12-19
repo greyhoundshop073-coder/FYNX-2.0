@@ -1143,15 +1143,16 @@ export class ContentService {
       if (group.visibility === 'private' && viewerMembership.status !== 'active') {
         throw new DomainError('NOT_FOUND', 'This community is unavailable.');
       }
-      const result = await tx.query<{ user_id: string; role: GroupRole; joined_at: Date | string }>(
-        `SELECT user_id, role, joined_at FROM content_group_members
-          WHERE group_id = $1 AND status = 'active'
+      const canManage = canManageGroup(viewerMembership.role, viewerMembership.status);
+      const result = await tx.query<{ user_id: string; role: GroupRole; status: 'active' | 'banned'; joined_at: Date | string }>(
+        `SELECT user_id, role, status, joined_at FROM content_group_members
+          WHERE group_id = $1 AND (status = 'active' OR $3::boolean)
           ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, joined_at ASC
           LIMIT $2`,
-        [groupId, limit],
+        [groupId, limit, canManage],
       );
       return {
-        items: result.rows.map((row) => ({ userId: row.user_id, role: row.role, joinedAt: iso(row.joined_at) })),
+        items: result.rows.map((row) => ({ userId: row.user_id, role: row.role, status: row.status, joinedAt: iso(row.joined_at) })),
         limit,
       };
     });

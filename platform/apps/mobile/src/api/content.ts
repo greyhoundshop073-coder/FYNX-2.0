@@ -111,7 +111,7 @@ export interface ContentPage<T> {
 export interface ContentGroupMember {
   readonly userId: string;
   readonly role: 'owner' | 'moderator' | 'member';
-  readonly status?: string;
+  readonly status: 'active' | 'banned';
   readonly joinedAt: string;
 }
 
@@ -673,6 +673,7 @@ function isGroupMember(value: unknown): value is ContentGroupMember {
     member !== null &&
     typeof member.userId === 'string' &&
     (member.role === 'owner' || member.role === 'moderator' || member.role === 'member') &&
+    (member.status === 'active' || member.status === 'banned') &&
     typeof member.joinedAt === 'string'
   );
 }

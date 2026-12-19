@@ -224,6 +224,47 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<void
 }
 
 describe('ContentService', () => {
+  it('lists banned community members only to authorized managers so they can be restored safely', async () => {
+    const rows = [
+      { user_id: AUTHOR, role: 'owner', status: 'active', joined_at: new Date('2026-12-17T00:00:00Z') },
+      { user_id: OTHER, role: 'member', status: 'banned', joined_at: new Date('2026-12-18T00:00:00Z') },
+    ];
+    const manager = makeHarness({
+      onQuery: (sql) => {
+        if (sql.includes('SELECT * FROM content_groups WHERE id = $1')) {
+          return [{ id: GROUP_ID, owner_id: AUTHOR, name: 'Test group', description: '', visibility: 'public', join_policy: 'open', status: 'active' }];
+        }
+        if (sql.includes('SELECT role, status FROM content_group_members WHERE group_id = $1 AND user_id = $2')) return [{ role: 'owner', status: 'active' }];
+        if (sql.includes('SELECT user_id, role, status, joined_at FROM content_group_members')) return rows;
+        return undefined;
+      },
+    });
+    const page = await manager.service.listGroupMembers(AUTHOR, GROUP_ID);
+    expect(page.items).toEqual([
+      { userId: AUTHOR, role: 'owner', status: 'active', joinedAt: '2026-12-17T00:00:00.000Z' },
+      { userId: OTHER, role: 'member', status: 'banned', joinedAt: '2026-12-18T00:00:00.000Z' },
+    ]);
+    const membersQuery = manager.calls.find((call) => call.sql.includes('SELECT user_id, role, status, joined_at FROM content_group_members'));
+    expect(membersQuery?.values).toEqual([GROUP_ID, 50, true]);
+  });
+
+  it('does not expose banned member records to ordinary community viewers', async () => {
+    const viewer = makeHarness({
+      onQuery: (sql) => {
+        if (sql.includes('SELECT * FROM content_groups WHERE id = $1')) {
+          return [{ id: GROUP_ID, owner_id: AUTHOR, name: 'Test group', description: '', visibility: 'public', join_policy: 'open', status: 'active' }];
+        }
+        if (sql.includes('SELECT user_id, role, status, joined_at FROM content_group_members')) {
+          return [{ user_id: OTHER, role: 'member', status: 'active', joined_at: new Date('2026-12-18T00:00:00Z') }];
+        }
+        return undefined;
+      },
+    });
+    const page = await viewer.service.listGroupMembers(REPORTER, GROUP_ID);
+    expect(page.items).toHaveLength(1);
+    const membersQuery = viewer.calls.find((call) => call.sql.includes('SELECT user_id, role, status, joined_at FROM content_group_members'));
+    expect(membersQuery?.values).toEqual([GROUP_ID, 50, false]);
+  });
   it('erases account content and transfers an owned community to an active successor', async () => {
     const { service, calls } = makeHarness({ ownedGroups: [GROUP_ID], groupSuccessor: OTHER });
     const result = await service.consumeAccountDeletionEvent({

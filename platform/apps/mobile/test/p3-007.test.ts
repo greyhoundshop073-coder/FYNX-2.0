@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_API_VERSION } from '../src/api/health';
-import { acceptContentUgcPolicy, getContentUgcPolicy, listContentFeed, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
+import { acceptContentUgcPolicy, getContentUgcPolicy, listContentFeed, listContentGroupMembers, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
 import { IdentityApiError } from '../src/api/identity';
 import { createPreviewSummary, draftToComposerState } from '../src/screens/CreateScreen';
 
@@ -35,6 +35,23 @@ function envelope(data: unknown): unknown {
 }
 
 describe('P3-007 state restoration and accessibility helpers', () => {
+  it('accepts active and banned member states in the community management API contract', async () => {
+    const fetchImpl = vi.fn(async (_input: string | URL | Request) => response(envelope({
+      items: [{
+        userId: '11111111-1111-4111-8111-111111111111',
+        role: 'member',
+        status: 'banned',
+        joinedAt: '2026-12-18T00:00:00.000Z',
+      }],
+      limit: 50,
+    })));
+    const page = await listContentGroupMembers(TOKEN, '99999999-9999-4999-8999-999999999999', {
+      baseUrl: 'https://api.fynx.test/api/v1',
+      fetchImpl: fetchImpl as typeof fetch,
+    });
+    expect(page.items[0]).toMatchObject({ role: 'member', status: 'banned' });
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain('/content/groups/99999999-9999-4999-8999-999999999999/members?limit=50');
+  });
   it('loads the configured publishing policy and records both required acceptances', async () => {
     const policy = {
       enabled: true, accepted: false, policyVersion: 'v1',
