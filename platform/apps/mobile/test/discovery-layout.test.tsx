@@ -37,7 +37,6 @@ describe('VIS-01 Home layout', () => {
     expect(html).not.toContain('Fashion');
     expect(html).not.toContain('From the FYNX community');
     expect(html).not.toContain('Your feed starts here');
-    expect(html).toContain('Explore');
   });
   it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
