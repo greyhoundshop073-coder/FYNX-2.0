@@ -23,9 +23,10 @@
     "create-sheet-390x844.png"
   ],
   "assertions": [
-    "For You/Following switch and selected state",
-    "compact disabled Home search; full Discover search",
-    "Home renders approved shortcut/business/story/feed/Marketplace hierarchy exactly once",
+    "For You/Following switch and selected state; honest unsupported/loading/error/empty feed states",
+    "compact disabled Home search; full Discover search; unavailable category filters disabled",
+    "Discover shows single honest shop/product empty states rather than duplicate placeholders",
+    "Home follows DEC-050 social-first hierarchy without duplicated discovery shelves",
     "Assistant overlay navigation",
     "Marketplace and Seller Centre nested under Discover",
     "Messages, Me and Create destinations render",
