@@ -349,12 +349,12 @@ describe('ContentService', () => {
           return values[1] === AUTHOR ? [{ role: 'owner', status: 'active' }] : [];
         }
         if (sql.includes('SELECT id, user_id, status FROM content_group_join_requests')) {
-          return [{ id: 'request-123', user_id: OTHER, status: 'pending' }];
+          return [{ id: '00000000-0000-4000-8000-000000000123', user_id: OTHER, status: 'pending' }];
         }
         return undefined;
       },
     });
-    await service.reviewJoinRequest(AUTHOR, GROUP_ID, 'request-123', { decision: 'reject' });
+    await service.reviewJoinRequest(AUTHOR, GROUP_ID, '00000000-0000-4000-8000-000000000123', { decision: 'reject' });
     expect(outboxEvents).toHaveLength(0);
   });
 
@@ -365,12 +365,12 @@ describe('ContentService', () => {
           return values[1] === AUTHOR ? [{ role: 'owner', status: 'active' }] : [];
         }
         if (sql.includes('SELECT id, user_id, status FROM content_group_join_requests')) {
-          return [{ id: 'request-124', user_id: OTHER, status: 'pending' }];
+          return [{ id: '00000000-0000-4000-8000-000000000124', user_id: OTHER, status: 'pending' }];
         }
         return undefined;
       },
     });
-    await service.reviewJoinRequest(AUTHOR, GROUP_ID, 'request-124', { decision: 'reject' });
+    await service.reviewJoinRequest(AUTHOR, GROUP_ID, '00000000-0000-4000-8000-000000000124', { decision: 'reject' });
     expect(outboxEvents).toHaveLength(1);
     expect(outboxEvents[0]?.payload).toMatchObject({
       recipientUserId: OTHER,
