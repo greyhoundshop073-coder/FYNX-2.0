@@ -22,7 +22,7 @@ function render(node: ReactNode): string {
 describe('VIS-01 Home layout', () => {
   it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
     const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
-    const order = ['FYNX 2.0', 'For You', 'Following', 'Stories', 'FYNX AI Assistant', 'Social feed', 'No posts in your For You feed yet'];
+    const order = ['FYNX 2.0', 'For You', 'Following', 'Stories', 'FYNX AI Assistant', 'Social feed', 'Feed available in the FYNX mobile app'];
     expect(html).toContain('aria-label="Search is not available yet"');
     let previous = -1;
     for (const title of order) { const index = html.indexOf(title); expect(index, 'missing section: ' + title).toBeGreaterThan(previous); previous = index; }
@@ -92,7 +92,7 @@ describe('compact interactive controls', () => {
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
     expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(48);
     expect(discoveryFrameStyles.chipUnavailable.opacity).toBeLessThan(1);
-    expect(staticChip).toContain('aria-disabled="true"');
+    expect(staticChip).toContain('aria-label="Fashion, filter unavailable"');
   });
   it('uses the same compact category controls and assistant strip in Messages', () => {
     const html = render(<MessagesScreen />);
