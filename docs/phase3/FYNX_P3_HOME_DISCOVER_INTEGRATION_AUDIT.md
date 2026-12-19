@@ -21,7 +21,10 @@
 3. Renamed the feed section from “Social feed & shoppable posts” to “Social feed”; the current post API does not support canonical product/collection attachment, so calling the whole feed shoppable was an unsupported claim.
 4. Added explicit Home feed states for loading, signed-out, session-restoring, unsupported web preview, service error and empty feed. The error state now has a real retry action.
 5. Updated Home layout tests, five-tab shell regression tests and the browser preview smoke contract to reject the duplicate Home shelves and verify the honest unsupported state.
-6. Reconciled the P3 task acceptance tracker with the corrected Home responsibility and the remaining data/provider dependencies.
+6. Removed duplicate shop/product placeholder cards from Discover and replaced each collection with one clear, honest empty state.
+7. Marked category chips without an implemented filter route as disabled, visually subdued, and non-button accessibility elements; only the Marketplace destination remains actionable.
+8. Updated the Discover preview smoke checks to reject active-looking unavailable filters and duplicate empty cards.
+9. Reconciled the P3 task acceptance tracker with the corrected Home responsibility and the remaining data/provider dependencies.
 
 These changes are source edits. Their acceptance still depends on exact-head CI and visual/runtime review.
 
@@ -72,7 +75,7 @@ Confirmed gaps:
 - No canonical product catalogue/collection source is connected.
 - Search is explicitly unavailable; microphone and filter affordances must remain disabled until real search/voice/filter contracts exist.
 - Marketplace is the only currently actionable category chip. Other category chips are static, not interactive controls; do not describe them as working filters.
-- Empty visual cards are placeholders for future data-backed sections, not implementation of the corresponding discovery features.
+- Reels/Live remain explicit empty media states. Shop and product sections now use a single empty state rather than duplicated placeholder cards. Static category labels are disabled, not working filters.
 
 Required treatment:
 - Do not populate these sections with fixture-like or invented creators, shops, products, prices, ratings, views or live sessions.
