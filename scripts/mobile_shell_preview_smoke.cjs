@@ -77,11 +77,11 @@ async function capture(page, name, label) {
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
     await page.getByRole('button', { name: 'Following feed' }).click();
     await page.getByText('Feed available in the FYNX mobile app').waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Following feed' }).getAttribute('aria-selected'), 'true',
+    assert.equal(await page.getByRole('button', { name: 'Following feed' }).getAttribute('aria-pressed'), 'true',
       'Following selection must remain active while the web feed is unsupported');
     await page.getByRole('button', { name: 'For You feed' }).click();
     await page.getByText('Feed available in the FYNX mobile app').waitFor();
-    assert.equal(await page.getByRole('button', { name: 'For You feed' }).getAttribute('aria-selected'), 'true',
+    assert.equal(await page.getByRole('button', { name: 'For You feed' }).getAttribute('aria-pressed'), 'true',
       'For You selection must remain active while the web feed is unsupported');
     await capture(page, 'home-390x844.png', 'Home 390x844');
     await page.setViewportSize({ width: 360, height: 800 });
