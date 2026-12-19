@@ -13,7 +13,8 @@
     "migrate": "ts-node -T src/cli/migrate.ts",
     "test": "jest --runInBand",
     "test:unit": "jest --selectProjects unit --runInBand",
-    "test:integration": "jest --selectProjects integration --runInBand"
+    "test:integration": "jest --selectProjects integration --runInBand",
+    "test:integration:p3": "jest --selectProjects integration --runInBand test/integration/moderation-migration.test.ts test/integration/content-account-deletion.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",

@@ -210,8 +210,10 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fixture.service.deleteAsset(OWNER,assetId)).resolves.toMatchObject({assetId,status:'deleted'});
   expect(deleteObject).toHaveBeenCalledWith(objectKey);
   expect(fixture.txQuery).toHaveBeenCalledTimes(2);
-  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('status=$4');
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('storage_cleanup_pending = true');
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('status=$3');
   expect(fixture.txQuery.mock.calls[1]?.[0]).toContain("status='delete_pending'");
+  expect(fixture.txQuery.mock.calls[1]?.[0]).toContain('storage_cleanup_pending=false');
   fixture.query.mockResolvedValue({rows:[{id:assetId,storage_provider:'cloudflare-r2',object_key:objectKey,content_type:'image/jpeg',declared_size_bytes:1000,expected_checksum_sha256:'a'.repeat(64),status:'deleted',upload_expires_at:new Date(Date.now()+60_000).toISOString()}],rowCount:1} as never);
   await expect(fixture.service.deleteAsset(OWNER,assetId)).resolves.toMatchObject({assetId,status:'deleted'});
   expect(deleteObject).toHaveBeenCalledTimes(1);
@@ -224,6 +226,7 @@ describe('MediaService provider and lifecycle gates',()=>{
   fixture.txQuery.mockResolvedValue({rows:[{id:assetId}],rowCount:1} as never);
   await expect(fixture.service.deleteAsset(OWNER,assetId)).rejects.toThrow('provider unavailable');
   expect(fixture.txQuery).toHaveBeenCalledTimes(1);
+  expect(fixture.txQuery.mock.calls[0]?.[0]).toContain('storage_cleanup_pending = true');
   expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
  });
  it('does not delete storage for an asset owned by another user',async()=>{
@@ -285,8 +288,10 @@ describe('MediaService provider and lifecycle gates',()=>{
    .mockResolvedValueOnce({rows:[{id:assetId}],rowCount:1} as never);
   const event=inspectionEvent(assetId);
   await fixture.service.consumeInspectionEvent(event);
-  expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing','rejected']);
+  expect(fixture.txQuery.mock.calls[2]?.[0]).toContain("SET status='rejected', storage_cleanup_pending=true");
+  expect(fixture.txQuery.mock.calls[2]?.[1]).toEqual([assetId,'processing']);
   expect(deleteObject).toHaveBeenCalledWith('media/'+OWNER+'/'+assetId);
+  expect(fixture.txQuery.mock.calls[3]?.[0]).toContain('SET storage_cleanup_pending=false');
  });
  it('leaves a failed inspection retryable in processing and completes on redelivery',async()=>{
   const inspect=jest.fn(async(_input:MediaContentInspectionInput):Promise<MediaContentInspectionResult>=>({
@@ -330,6 +335,7 @@ describe('MediaService provider and lifecycle gates',()=>{
   await expect(fixture.service.consumeInspectionEvent(event)).resolves.toBeUndefined();
   expect(deleteObject).toHaveBeenCalledTimes(2);
   expect(inspect).not.toHaveBeenCalled();
+  expect(fixture.txQuery.mock.calls.some(([sql]) => String(sql).includes('SET storage_cleanup_pending=false'))).toBe(true);
  });
 
 });

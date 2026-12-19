@@ -50,7 +50,7 @@ export class IdentityController {
   @Header('Cache-Control', 'no-store')
   @Delete('sessions/:sessionId')
   async revokeSession(@Req() request: AuthenticatedRequest, @Param('sessionId') sessionId: string) {
-    return this.identity.revokeSessionById(request.identity!.id, sessionId);
+    return this.identity.revokeSessionById(request.identity!.id, sessionId, request.identitySessionId!);
   }
 
   @Header('Cache-Control', 'no-store')

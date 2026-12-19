@@ -98,40 +98,44 @@ Use responsive regions, not hard-coded device pixel coordinates. The visual refe
 This catalogue is the 20-screen reference set discussed in the planning conversations through 2026-12-08. It is not the complete route count for the application. Additional transactional, onboarding, detail, safety, owner-administration and settings routes are listed later in this document.
 
 ### VIS-01 — Home Dashboard
-**Primary reference:** owner-supplied `22937.jpg` (2026-12-13), repository target `docs/assets/visual-reference/home-dashboard-owner-reference-2026-12-13.jpg` (binary custody pending).  
-**Earlier reference:** `watermarked_img_14831533339280642023.jpg` remains historical supporting evidence; it does not override the newer owner-supplied composition.  
-**Status:** Owner-confirmed visual reference — exact composition and layout contract recorded in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`.
+**Primary reference:** Owner-supplied `22937.webp` (2026-12-13), repository target `docs/assets/visual-reference/home-dashboard-owner-reference-2026-12-13.webp` (binary custody pending).
+**Earlier reference:** `watermarked_img_14831533339280642023.jpg` remains historical supporting evidence; it does not override the newer owner-supplied composition.
+**Status:** Owner-confirmed visual reference, reconciled by DEC-050 (2026-12-16). The later Home/Discover responsibility split takes precedence over duplicated discovery/commerce modules visible in the original Home image.
 
-**Required top-to-bottom composition**
-1. System status region.
-2. FYNX 2.0 brand + Lagos, NG location pill; notification bell and shopping-bag/cart action aligned at right.
-3. Full-width universal search with search icon left and microphone/filter controls grouped right.
-4. One horizontally scrolling Stories row: My Story/add first, then people/shops/brands; circular avatars with labels immediately below.
-5. Full-width shallow FYNX AI Assistant card: orb/avatar left, title/prompt center, Ask AI action right.
-6. One horizontal shortcut-chip row, Marketplace first, followed by Fashion, Beauty, Tech & Gadgets, Food & Dining and further categories.
-7. Featured Local Businesses heading with See All; horizontal wide landscape business image cards, compact overlaid identity/descriptor and rating metadata; partial next card visible.
-8. One full-width shoppable social post card: creator header; wide landscape media; product/price/View overlay on media; caption/hashtags; engagement actions left and Shop Collection action right.
-9. Marketplace · Handpicked for You: compact two-column horizontal product cards with thumbnail at left, title/NGN price/short cue at right and Quick Add. These are compact horizontal cards, not oversized product tiles.
-10. Fixed five-tab navigation, Home active; Create remains the centered raised circular action.
+**Required top-to-bottom composition — reconciled 2026-12-16**
+1. System status and safe-area region.
+2. FYNX 2.0 brand/location/action header: brand and location at left; compact search icon, notifications and cart affordances at right. Home does not use the separate full-width search field.
+3. Compact **For You | Following** selector directly below the header and above Stories. For You is the default; Following displays posts from followed accounts. This is a filter within Home, not a new route tab or bottom-navigation destination.
+4. One horizontally scrolling Stories row, with My Story/add first, then authorized people/shops/brands.
+5. A shallow FYNX AI Assistant entry. It remains accessible without displacing the social feed.
+6. Primary social feed of ordinary text/photo/video posts from people and creators. Cards show author identity, audience/time, text/caption, optional media and real Like, Comment and Share actions.
+7. Shoppable posts are a variant in the same feed. Product tags, prices and Shop Collection are shown only when the author has explicitly attached a canonical product or collection. Compact contextual product recommendations may appear within or below the social feed; do not recreate a general Marketplace product shelf.
+8. Fixed five-tab navigation, Home active; Create remains the centered raised circular action.
+
+**Home and Discover responsibility boundary**
+- Home is the personal social space: For You/Following, Stories, relationships and ordinary/shoppable social posts. It is not a second Marketplace or broad exploration catalogue.
+- Discover owns new people/creator exploration, trends, Reels/Live, nearby businesses/shops, Marketplace categories and curated product collections.
+- Do not duplicate Marketplace category-chip rows, general featured-business carousels or generic product recommendation shelves on Home.
+- Marketplace remains prominent in Discover. Seller Centre remains nested within Marketplace.
+- Universal search, notifications, cart and FYNX AI Assistant may remain shared entry points, but must resolve through canonical routes.
 
 **Control/data contracts**
-- Bell → Notifications; bag/cart → Cart; search → universal Search.
-- Story avatar → authorized Story Viewer; My Story → the single Create Studio workflow.
-- AI card → FYNX AI Assistant; Marketplace/category chips → their canonical browse/filter routes.
-- Business card / See All → canonical public shopfront / business discovery list.
-- Post creator/media/product tag → canonical profile, post and product records; like/comment/share persist through backend-authoritative mutations.
-- Shop Collection → canonical collection/shop route; Quick Add → real cart mutation with option selection when required.
-- No visible element may be decorative-only or claim success without a completed backend action.
+- Compact Home search must resolve to the canonical universal Search route when implemented. Until that screen is wired, show an accessible disabled affordance rather than a misleading active/decorative control.
+- Feed switching changes the social stream in place, restores the selected state on return, and shows distinct loading/empty/error/offline states for each mode.
+- Stories and My Story open the authorized Story Viewer/Create workflow.
+- Post creator/media/product tags resolve to canonical records; Like/Comment/Share persist through backend-authoritative mutations with loading, failure and retry behavior.
+- Product tags and Shop Collection are shown only for explicit canonical product/collection attachments. Never imply commerce success without a completed cart/order action.
+- Search, notifications and cart controls must not claim unavailable functions are working.
 
 **Visual sizing and layout corrections**
-- Match the uploaded reference's shallow header/search bands, circular story scale, wide landscape business tiles, dominant wide post media and compact horizontal product cards.
-- Preserve shared left/right alignment and consistent gaps; no wrapping of horizontal chip/story rows.
-- Keep the bottom navigation fixed but provide scroll inset so product-card content/actions are fully reachable.
-- Use the normalized proportions and measurement rules in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`; source screenshot pixels are not dp/points.
-- No clipping, hidden controls, duplicate search/Marketplace headings or inflated product cards.
+- Keep the header shallow; search stays compact within the Home action row; feed selector is directly below it and above Stories.
+- Stories remain a compact horizontal scroller with circular avatars and labels.
+- Assistant entry is shallow; ordinary and shoppable social posts receive the strongest visual emphasis.
+- Preserve shared alignment, touch targets, responsive spacing, bottom navigation and scroll insets. Do not copy screenshot pixels as dp/points.
+- No clipping, hidden controls, duplicate headings or oversized cards.
 
 ### VIS-02 — Discover
-**Primary reference:** owner-supplied `22938.jpg` (2026-12-13), repository target `docs/assets/visual-reference/discover-owner-reference-2026-12-13.jpg` (binary custody pending).  
+**Primary reference:** owner-supplied `22938.webp` (2026-12-13), repository target `docs/assets/visual-reference/discover-owner-reference-2026-12-13.webp` (binary custody pending).  
 **Earlier reference:** `watermarked_img_8993534357623637653.jpg` remains historical supporting evidence; it does not override the newer owner-supplied composition.  
 **Status:** Owner-confirmed visual reference — exact composition and layout contract recorded in `docs/FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md`.
 

@@ -215,6 +215,7 @@ export class IdentityService {
       `SELECT id, email, role, email_verified_at, created_at, password_hash
          FROM identity_users
         WHERE email_normalized = $1
+          AND account_status = 'active'
         LIMIT 1`,
       [email],
     );
@@ -280,6 +281,7 @@ export class IdentityService {
         WHERE s.token_hash = $1
           AND s.revoked_at IS NULL
           AND s.expires_at > now()
+          AND u.account_status <> 'deleted'
         LIMIT 1`,
       [hashSessionToken(token)],
     );
@@ -345,8 +347,11 @@ export class IdentityService {
    * ownership is re-checked here and foreign ids are indistinguishable from
    * unknown ids (single NOT_FOUND contract).
    */
-  async revokeSessionById(userId: string, sessionIdInput: unknown): Promise<{ sessionId: string; revoked: true }> {
+  async revokeSessionById(userId: string, sessionIdInput: unknown, currentSessionId: string): Promise<{ sessionId: string; revoked: true }> {
     const sessionId = requireUuid(sessionIdInput, 'Session id is invalid.');
+    if (sessionId === currentSessionId) {
+      throw new DomainError('CONFLICT', 'The current session cannot be revoked from the active-session list.');
+    }
     const revoked = await this.revokeSession(userId, sessionId);
     if (!revoked) throw new DomainError('NOT_FOUND', 'Session not found.');
     return { sessionId, revoked: true as const };

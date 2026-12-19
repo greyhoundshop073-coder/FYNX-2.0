@@ -1,7 +1,7 @@
 # FYNX 2.0 — Home and Discover Reference Layout Contract
 
-**Status:** Owner-supplied visual references received 2026-12-13; layout authority for VIS-01 and VIS-02, subject to the existing FYNX 2.0 visual-governance hierarchy.  
-**Scope:** Home dashboard (VIS-01) and Discover (VIS-02). This document records the two newly supplied full-screen references as first-class sources; it does not authorize a theme, navigation or product-scope change.
+**Status:** Owner-supplied visual references received 2026-12-13; Home/Discover responsibilities reconciled on 2026-12-16 under DEC-050, subject to the existing FYNX 2.0 visual-governance hierarchy.  
+**Scope:** Home dashboard (VIS-01) and Discover (VIS-02). This document records the supplied references and the later Owner-approved responsibility split; where the original Home reference repeats broad discovery/commerce modules, the revised responsibilities below take precedence.
 
 ## 1. Source assets and custody
 
@@ -19,49 +19,50 @@ Both references use the same pearl-white / pale-silver mirror-glass shell and th
 - Portrait composition, with a narrow centered phone canvas and rounded device frame in the supplied reference.
 - Respect system status bar and bottom system gesture/navigation inset.
 - Header: FYNX 2.0 wordmark at left; Lagos, NG location selector beside it; notification bell and shopping-bag/cart at right.
-- Search is a separate full-width rounded field directly below the header. Search leading icon is at left; microphone and filter controls are grouped at right.
+- Discover uses a separate full-width rounded search field directly below the header, with leading search and grouped microphone/filter affordances. Home uses a compact search icon in its header action row instead of a full-width search field.
 - Bottom navigation is fixed to the screen bottom, with five evenly distributed destinations. Create is the centered raised circular action, not a sixth tab. Active tab is visually emphasized; inactive tabs remain legible.
 - The app content scrolls beneath the fixed bottom navigation. Add bottom content inset so the last card/action can be fully reached; do not copy any apparent screenshot crop/occlusion as a functional clipping defect.
 - Preserve the light neutral surfaces, fine silver outlines, restrained soft shadows, charcoal typography, rounded cards and compact icon controls. Do not replace this with dark navy/blue-purple, saturated gradients or a generic dashboard template.
 
 **Sizing rule:** the source files are 864 × 1536 pixels and include a device frame. They are visual measurement references, not a device-density declaration. Implement with responsive constraints and measured design tokens in dp/points. Do not copy screenshot pixels as Android dp or iOS points. Use the component proportions, alignment, gaps and image aspect ratios below as the target. Validate the result at the reference OPPO A5 CPH2727 viewport and equivalent iOS viewport.
 
+## 2.1 Home and Discover have distinct jobs
+
+**Home is the user's social space:** it prioritizes updates from people and creators, ordinary text/photo/video posts, Stories and relationships. Its feed selector switches the social stream between For You and Following. Shoppable posts are allowed when the author explicitly attaches a product or collection. Home is not a second Marketplace or a general discovery catalogue.
+
+**Discover is the exploration space:** it helps users find things beyond their existing social circle, including Marketplace categories, trends, new people/creators, trending Reels/Live, nearby businesses and curated product collections. Full category browsing, broad shop discovery and product collection browsing belong here.
+
+**Avoid duplicated modules:** do not repeat Marketplace category chips, featured-business carousels or generic product recommendation shelves on Home. Compact contextual product recommendations may appear within or immediately below the social feed, consistent with DEC-050, but broad browsing remains in Discover/Marketplace.
+
+**Shared services are not duplicated destinations:** universal search, notifications, cart and FYNX AI Assistant may be accessible from both screens, while retaining consistent canonical routes.
+
 ## 3. VIS-01 — Home dashboard (22937.webp)
 
 ### Required top-to-bottom order
 
-1. **System status region.**
-2. **Brand/location/action header:** FYNX 2.0 logo and Lagos, NG pill on the left; bell and bag/cart icons on the right.
-3. **Universal search field:** placeholder is product/creator/store-oriented; microphone and filter affordances remain inside the right end of the field.
-4. **Stories:** section label, horizontally scrolling circular story avatars, My Story add control first, then people/shops/brands. Names/captions sit immediately below each circle. The row is compact and horizontally clipped by scrolling, not wrapped into multiple rows.
-5. **FYNX AI Assistant card:** one full-width shallow card, assistant orb/avatar at left, title and short prompt in the middle, Ask AI action at right.
-6. **Horizontal discovery shortcut chips:** Marketplace first, then Fashion, Beauty, Tech & Gadgets, Food & Dining and additional categories. Chips are compact, equal-height rounded pills in a single horizontal row.
-7. **Featured Local Businesses:** heading and See All action on one line; horizontal image-led business cards below. Each card uses a wide landscape image with business name and concise descriptor overlaid near the bottom; rating/metadata is a small overlay near the top/right. Show a partial next card at the viewport edge to communicate horizontal scrolling.
-8. **Shoppable social post card:** one full-width rounded card. Header row contains creator avatar, name/handle, verification indicator, location/time and overflow menu. Large landscape media follows. Product tag/price/View affordance overlays the lower-left of the media. Caption and hashtags follow the image. Engagement row (like, comment, share) is at lower-left; a distinct Shop Collection action is at lower-right.
-9. **Marketplace · Handpicked for You:** heading followed by a two-column horizontal/scrollable compact product-card row. Each card has a square-ish product thumbnail at left, title and NGN price/short fulfilment or rating cue at right, and a compact Quick Add action. Do not enlarge these into oversized product tiles.
-10. **Fixed five-tab navigation:** Home active; Discover, centered Create, Messages, Me in the agreed order.
+1. **System status and safe-area region.**
+2. **Brand/location/action header:** FYNX 2.0 identity and location at left; compact search icon, notifications and cart at right. Home does not show the separate full-width search field used on Discover.
+3. **For You | Following selector:** a compact, clearly labelled two-option control directly below the header and above Stories. For You is selected by default; Following filters the social stream to accounts the user follows. This remains an in-place Home feed filter, not another tab or separate destination. It must have a clear selected state, accessible labels, keyboard/touch operation and distinct loading/empty/error/offline states.
+4. **Stories:** horizontal row, My Story/add first, then authorized people/shops/brands; circular avatars with labels beneath, no wrapping into multiple rows.
+5. **FYNX AI Assistant:** a shallow, accessible entry point that does not displace the feed.
+6. **Primary social feed:** normal text/photo/video posts from people and creators, with author identity, timestamp/audience, caption/text, optional media and Like/Comment/Share actions. Ordinary posts remain first-class and are not forced into product-card layouts.
+7. **Shoppable post variant and contextual commerce:** product tag/price/View and Shop Collection appear only for an explicitly attached canonical product/collection. Small contextual product recommendations may appear within or below the social feed; no generic Marketplace shelf or category list on Home.
+8. **Fixed five-tab navigation:** Home active; Discover, centered Create, Messages, Me in their approved order.
 
-### Relative component proportions from the supplied screenshot
-
-These are visual ratios to preserve, not hard-coded pixel dimensions:
-
-- Header and search are shallow, full-width regions with matching left/right alignment.
-- Story avatars are circular and substantially smaller than the featured business/post media; labels are directly beneath them.
-- AI card and category-chip row are each shallow horizontal bands.
-- Featured business cards are wide landscape tiles (approximately 1.8:1 image area) with compact overlaid labels.
-- The social post occupies the dominant content width. Its media is a wide landscape crop (approximately 2.3:1 in this reference); the post header, caption and engagement actions remain inside the same card.
-- Handpicked product cards are compact horizontal information cards, arranged two across in the visible width; thumbnail and text/action areas share the card rather than stacking into tall cards.
-- Bottom navigation is a fixed, shallow five-item bar; Create is a centered raised circular control.
+### Relative component proportions
+- Header and feed selector are shallow, with consistent horizontal alignment and clear spacing.
+- Stories are compact and horizontally scrollable.
+- Assistant entry is a shallow band.
+- Social posts occupy the dominant content area. Keep author, content and engagement actions together.
+- Bottom navigation is fixed and shallow; Create remains centered and raised.
 
 ### Interaction/data integrity
-
-- Stories load real authorized story data and open the Story Viewer; My Story opens the approved Create Studio workflow.
-- AI card opens the FYNX Assistant; it must not display a non-functional decorative prompt.
-- Marketplace shortcut opens Marketplace Home; category chips open their mapped filtered destination.
-- Featured shop cards open the canonical public shopfront; See All opens the corresponding business discovery list.
-- Post creator, media, product tag, caption, engagement controls and Shop Collection all bind to the same canonical post/product/shop records. Like/comment/share must persist through backend-authoritative mutations with loading, failure and retry behavior.
-- Quick Add must mutate the real cart for the selected variant or request required options; never simulate a successful add.
-- Search, notification and cart icons must route to their real destinations. No decorative or dead controls.
+- The compact search affordance resolves to canonical universal Search when that route is implemented. Until then, show an accessible disabled state; do not ship a dead active icon.
+- For You/Following switch only the social feed and preserve the selected mode when returning from post detail.
+- My Story opens the approved Create Studio workflow; story data must be authorized.
+- Post identity, media, tags and engagement all bind to canonical records. Like/comment/share persist through backend-authoritative mutations with loading, failure and retry behavior.
+- No fake activity, counts, ratings, names, prices, listings or reviews. Use honest empty/loading/error/offline states until authorized records exist.
+- Do not add broad discovery content back to Home to fill space.
 
 ## 4. VIS-02 — Discover (22938.webp)
 
@@ -118,4 +119,29 @@ Record the tested commit, build ID, device/emulator, OS, viewport/density, test 
 
 ## 7. Implementation sequencing and dependency
 
-The two screen references are design inputs, not permission to bypass phase gates. P2 must close under its existing acceptance rules before P3 production work begins. When VIS-01 and VIS-02 are implemented in their authorized phase, their shared header, search, chips, business cards, creator/post cards, product cards and bottom navigation should use shared components/tokens so both screens remain visually consistent. Do not duplicate screen-specific variants when a shared component can satisfy both compositions.
+The two screen references are design inputs, not permission to bypass phase gates. P2 phase progression was accepted under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`, and P3 is active with restricted carry-forward. P3 implementation must preserve the approved Home/Discover split and shared components/tokens. Visual asset custody, physical-device comparison and any capability blocked by P2 carry-forward remain open acceptance gates; do not claim them complete from a browser preview alone.
+
+
+## 8. Owner-approved Home/Discover role and header revision — DEC-050 (2026-12-16)
+
+**Authority:** Project Owner direction recorded in DEC-050. This section clarifies the two screen responsibilities and supersedes conflicting Home composition/search placement above. It does not change the visual theme, five-tab navigation, authenticity rules or P2/P3 phase gate.
+
+### 8.1 Distinct screen responsibilities
+- Home is the personalised social space/feed with For You and Following views, Stories and creator/user posts.
+- Discover is the broader exploration surface: new creators/people, trending topics, Reels/Live, businesses, Marketplace categories and curated products.
+- Marketplace remains first-class in Discover. Seller Centre remains inside Marketplace. Home may connect commerce through explicitly shoppable posts and compact contextual recommendations, not duplicated broad catalogues.
+
+### 8.2 Home header and feed selector
+- Keep the FYNX brand/location/action header and safe areas.
+- Replace Home's full-width search field with a compact search icon in the header. Discover retains its full-width search field.
+- Place For You/Following directly below the Home header and above Stories, using the vertical space reclaimed from the former Home search field.
+- Retain Stories and FYNX AI. Do not change the Create action.
+- Preserve ordinary text/photo/video posts; shoppable content is a variant when a canonical product/collection is explicitly attached.
+
+### 8.3 Acceptance checks
+- Home has no full-width search bar; an accessible compact search affordance occupies the header.
+- For You and Following are visible, selected state is clear, switching is in-place and the five-tab navigation remains exactly unchanged.
+- Stories and FYNX AI remain present.
+- Home is social-first; Discover is exploration-first; generic Marketplace/business shelves are not duplicated on Home.
+- Screen safe areas, scrolling, touch targets, text scaling and bottom-nav insets remain correct.
+- Runtime screenshots, interaction tests and exact-build evidence are required. Physical OPPO A5 CPH2727 acceptance remains a separate Owner check.

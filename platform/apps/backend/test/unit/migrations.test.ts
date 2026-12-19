@@ -36,4 +36,32 @@ describe('database migration files (P2-003 ordering/idempotency invariants)', ()
     expect(sql).toContain('CREATE TABLE IF NOT EXISTS identity_deletion_requests');
     expect(sql).toContain('token_sha256 char(64) NOT NULL UNIQUE');
   });
+
+  it('adds the P3-001 account lifecycle schema with deletion confirmation and retention state', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0013_p3_identity_account_lifecycle.sql'), 'utf8');
+    expect(sql).toContain('account_status text NOT NULL');
+    expect(sql).toContain("confirmation_method");
+    expect(sql).toContain('completed_at timestamptz');
+    expect(sql).toContain("'account_deletion'");
+    expect(sql).toContain("'identity.account_deletion_completed'");
+  });
+
+  it('adds the P3 UGC policy acceptance schema for versioned Terms and Community Standards consent', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0018_p3_ugc_policy_acceptance.sql'), 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS content_policy_acceptances');
+    expect(sql).toContain('terms_accepted_at timestamptz NOT NULL');
+    expect(sql).toContain('community_standards_accepted_at timestamptz NOT NULL');
+    expect(sql).toContain('PRIMARY KEY (user_id, policy_version)');
+  });
+
+  it('adds the P3-002 profiles and social graph schema with ownership and privacy constraints', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0014_p3_profiles_social.sql'), 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS profiles');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS profile_follows');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS profile_blocks');
+    expect(sql).toContain("status IN ('active', 'pending')");
+    expect(sql).toContain('profile_follows_not_self');
+    expect(sql).toContain('profile_blocks_not_self');
+    expect(sql).toContain('profiles_business_category_required');
+  });
 });

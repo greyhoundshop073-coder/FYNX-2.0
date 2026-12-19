@@ -17,8 +17,8 @@ The supporting investigation, conflict analysis, feature crosswalk and current s
 |---|---|---|---|
 | 0 | Product Discovery and Technical Validation | CLOSED — DEC-040 (Approved by Project Owner, 2026-12-09); entry verified present in `docs/FYNX_DECISION_LOG.md` | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
 | 1 | Product Blueprint and Architecture Lock | CLOSED — OWNER ACCEPTED WITH CARRY-FORWARD GATES (DEC-042–DEC-044, 2026-12-10) | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
-| 2 | Core Platform Foundation | IN_PROGRESS — ACTIVE — OWNER AUTHORIZED (DEC-044, 2026-12-10) | Reproducible mobile/backend foundation, identity/session/security primitives, design system, APIs/data, media, telemetry and delivery controls. |
-| 3 | Identity, Social and Content Creation | NOT_STARTED | Complete account/profile/social/feed/post/Status/group and creation journeys. |
+| 2 | Core Platform Foundation | CLOSED FOR PHASE PROGRESSION — RESTRICTED CARRY-FORWARD (P2 exit decision, 2026-12-17) | Shared foundation accepted for phase progression; unresolved security, provider, device, governance, legal and operational items remain explicit capability/release gates. |
+| 3 | Identity, Social and Content Creation | IN_PROGRESS — ACTIVE (P2 exit decision, 2026-12-17) | Complete account/profile/social/feed/post/Status/group and creation journeys while observing P2 carry-forward and P3 safety/media gates. |
 | 4 | Messaging, Realtime and Notifications | NOT_STARTED | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
 | 5 | Discovery, Marketplace Core and Seller Operations | NOT_STARTED | Complete discovery, catalogue, product, shop, seller onboarding/listing and seller operations without unapproved live transactions. |
 | 6 | AI Assistant and AI Studio | NOT_STARTED | Safe, useful, user-controlled AI capabilities integrated with authorized FYNX domains. |
@@ -128,7 +128,7 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 
 ### Phase 3 — Identity, Social and Content Creation
 **Phase ID:** `FYNX-P3`  
-**Readiness handoff:** [FYNX Phase 3 Readiness Assessment](phase3/FYNX_PHASE3_READINESS_ASSESSMENT.md) and [Independent P3 Completeness Review](phase3/FYNX_P3_INDEPENDENT_COMPLETENESS_REVIEW.md) — preparatory only; P2 closeout and formal P3 activation under DEC-048 are required before implementation. No second routine Owner approval is required once the authorized P2 gates are verified and closeout is recorded.  
+**Active phase handoff:** [FYNX Phase 3 Readiness Assessment](phase3/FYNX_PHASE3_READINESS_ASSESSMENT.md) and [Independent P3 Completeness Review](phase3/FYNX_P3_INDEPENDENT_COMPLETENESS_REVIEW.md). P3 is ACTIVE under the recorded P2 phase-progression decision dated 2026-12-17. All restricted carry-forward and capability/release gates remain binding.  
 **Primary feature IDs:** ID-001–ID-004; SOC-001–SOC-007; CRT-001–CRT-004.
 
 **Tasks**
@@ -346,9 +346,9 @@ Cross-cutting requirements begin in Phase 1/2 and are tested in every phase; the
 
 **Phase 1 — CLOSED, accepted with carry-forward gates** under DEC-042–DEC-044. P1-001 release scope is approved under DEC-046 (2026-12-11). P1-002, P1-003, P1-006 and P1-007 have completed specification/traceability deliverables. P1-004 and P1-005 remain honestly PARTIAL: native/device/accessibility and visual-reference acceptance, plus the remaining architecture evidence gates, carry forward into Phase 2 and affected release acceptance. P1-008 records the Project Owner's bounded Phase 1 acceptance; it does not relabel those residuals as complete.
 
-**Phase 2 — ACTIVE, Project Owner authorized** under DEC-044. The approved starting baseline is Expo + React Native + TypeScript; NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as durable source of truth; Redis only for justified supporting workloads; modular monolith plus worker process roles. DEC-045 requires reuse-first infrastructure and prohibits duplicate/new paid providers without a documented gap and explicit approval.
+**Phase 2 — CLOSED FOR PHASE PROGRESSION WITH RESTRICTED CARRY-FORWARD** under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`. The accepted baseline is the integrated P2 candidate recorded in that decision. The approved architecture remains Expo + React Native + TypeScript; NestJS 11.1.6 with the tested default Express adapter; PostgreSQL as durable source of truth; Redis only for justified supporting workloads; modular monolith plus worker process roles. DEC-045's reuse-first controls remain binding.
 
-**Current Phase 2 implementation focus:** FYNX-P2-004 — identity, session and authorization foundation, integrated after the P2-003 outbox lease-fencing prerequisite. P2-000/P2-001 reuse and repository/CI work remains under review; P2-003 and P2-004 exact-head CI/security acceptance remains required. Work stays on `appjet` and owned feature branches. This authorization does not permit a merge to `main`, live financial activity, Wallet custody/escrow, checkout, funding, withdrawals, transfers or payouts.
+**Current phase: Phase 3 — ACTIVE.** P3 owns identity, profiles, relationships, feed/content, Stories, communities and Create Studio within the approved scope. P2 carry-forward items (including security/privacy review, repository rules, device/accessibility acceptance, reference-asset custody, hosted recovery/alerting and provider/legal decisions) remain explicit gates. This phase progression does not authorize a merge to `main`, live financial activity, Wallet custody/escrow, checkout, funding, withdrawals, transfers, payouts or production deployment.
 
 The Phase 1 handover pack under `docs/phase1/` is supporting evidence; canonical product scope remains in the Master Specification, Feature Register, Decision Log and the linked release matrix. Historical phase-state text is superseded by the dated decisions above.
 
@@ -400,3 +400,17 @@ Phase 2 is Owner-authorized, but the architecture approval is not permission to 
 
 FYNX-P2-001 remains PARTIAL: the repository now has real Expo mobile and NestJS backend foundations with application CI, but CODEOWNERS, classic branch-protection confirmation, dependency/security/SBOM scanning and artifact provenance remain open. P2-002 and P2-003 implementation evidence is recorded in their task evidence documents; exact-head acceptance and Phase 1 carry-forward gates remain mandatory.
 
+
+
+## OWNER/PROJECT-LEAD PHASE TRANSITION AMENDMENT — 2026-12-17
+
+**Authority:** Project Owner's explicit instruction to the Project Lead on 2026-12-17 to close P2 and proceed; conditional transition authority previously recorded under DEC-048.
+
+- **P2 — CLOSED FOR PHASE PROGRESSION WITH RESTRICTED CARRY-FORWARD.** This is a bounded sequencing acceptance, not a declaration that every provider, physical-device, independent-review or production-readiness item is complete.
+- **P3 — ACTIVE** as of 2026-12-17. No second routine Owner transition approval is required under DEC-048 after this recorded closeout.
+- Accepted P2 baseline: PR #81 source head before this transition record, `53dec5264f2c3bcc359e5e798d2587e377dc2913`; PR validation run #50106357635 completed successfully (14/14 jobs) on the PR merge ref. The decision-record commit itself requires fresh exact-head CI before PR merge.
+- Carry-forward gates remain open: independent security/privacy review; GitHub branch protection/review enforcement; physical OPPO A5 and accessibility acceptance; exact original Home/Discover reference binary custody; hosted backup/recovery and incident/SLO evidence; provider-backed email, MFA/passkeys, real media inspection/lifecycle and FCM/APNs; legal/licence and provider ownership decisions.
+- P3 may implement against the accepted baseline, but any dependent capability lacking its provider/security gate must remain disabled or clearly unavailable. No fake upload/publish success, no live payment/wallet/custody/escrow/checkout/payout, no production deployment, and no reuse of old-app storage resources without explicit Owner approval.
+- This amendment supersedes earlier roadmap/readiness wording that P2 remains ACTIVE/HOLD and P3 is NOT ACTIVE. It does not waive critical security/data-integrity defects or grant release readiness.
+
+**Current phase status: P2 CLOSED FOR PHASE PROGRESSION — RESTRICTED CARRY-FORWARD; P3 ACTIVE; production/release readiness NOT GRANTED.**

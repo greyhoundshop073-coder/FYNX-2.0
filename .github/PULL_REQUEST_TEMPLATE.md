@@ -68,3 +68,11 @@
 - Runtime/device evidence:
 - Known gaps / blockers:
 - Related decision IDs:
+
+## Visual preview evidence (for screen/navigation/design changes)
+- [ ] Exact-workflow inline gallery is present for the validated PR run.
+- [ ] Current Home/Discover shell render is distinguished from the specification-driven 59-screen wireframe catalogue.
+- [ ] Wireframes are not represented as completed native screens or APK runtime captures.
+- [ ] Native APK, emulator, iOS simulator and physical-device evidence are reported separately.
+- [ ] The exact source SHA and tested merge/workflow SHA are recorded.
+- [ ] Visual defects found during review are listed with affected screen/route IDs.

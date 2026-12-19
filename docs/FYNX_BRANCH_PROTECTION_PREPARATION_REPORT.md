@@ -72,3 +72,18 @@ Repository has one workflow: `.github/workflows/fynx-foundation.yml` (`FYNX foun
 - Added `phase1/visual-preview-evidence` to the workflow's `git fetch --no-tags origin` list in `.github/workflows/fynx-foundation.yml` so the handover SHA citation can resolve during PR/push validation.
 - Excluded installed `node_modules` Markdown files from the validator's local scan so dependency READMEs do not create false conflict-marker/link failures; CI runs without installed dependencies.
 - Follow-up commit `799f79a34e3331330f590334f5b7dd47c6b1c405` exact-head run `49816825663` completed **success** (jobs: secrets scan, detect-changes, governance, summary) at 2026-12-16T14:14:04Z; heavy client/native/preview jobs were skipped by change detection. Local `python3 scripts/phase1_validate.py -v` passed 83 checks with 0 failures.
+
+
+## 8. Corrective delivery on a dedicated development branch
+
+- Follow-up branch: `governance/branch-protection-workflow-remediation`, created from the current `appjet` HEAD on 2026-12-16 (base at branch creation: `cfcaa37b513d0ea56ce928d56d714867a7d5105d`).
+- The existing governance rules from sections 14 and 15 are inherited from the current `appjet` baseline; they are not being copied from the stale `governance/branch-protection-workflow` branch. That earlier branch pointed to `7bae5508a14d365c87c60d06962f8631eccd69f6`, which is behind the current `appjet` HEAD and has no unique commits ahead of it.
+- Added section 14.4 to the collaboration rules to define safe recovery after accidental AppJet auto-save: stop writes, preserve integration history, branch from current `appjet`, use a draft PR, and verify branch selection before resuming.
+- The original direct-save deviation (`c210885` and follow-up `799f79a`) is recorded transparently above. No history rewrite, force-push, deletion, merge, deployment or production change was performed as part of this correction.
+- Delivery status: dedicated branch created and governance documentation updated; draft PR and exact-head CI evidence are the next verification steps. Ruleset remains disabled.
+
+## 9. Current-state reconciliation — 2026-12-17
+
+The corrective development branch was compared against the then-current `appjet` and showed 2 commits ahead / 2 behind because its base was stale. Its exact-head workflow #49818768458 completed successfully, but application-specific build/test jobs were skipped by change detection. The two governance documents are therefore incorporated into the current PR #81 candidate as content-only reconciliation, not by merging this divergent branch.
+
+Current integration review candidate: PR #81, base `appjet`, source branch `project-lead/p2-visible-shell-completion-2026-12-16`. Its pre-closeout head `7ae0238e0f212ba14e273abe96578b7624ec267c` passed workflow #50042610743 attempt 2 with 14/14 jobs successful. A fresh full run is required after the grouped closeout commit. The ruleset remains disabled; this report does not activate it or modify repository administration settings.

@@ -12,7 +12,7 @@ PGHOST="${PGHOST:-127.0.0.1}"
 PGPORT="${PGPORT:-5432}"
 PGUSER="${PGUSER:-fynx}"
 PGPASSWORD="${PGPASSWORD:?PGPASSWORD must be set for the disposable CI PostgreSQL service}"
-POSTGRES_CLIENT_IMAGE="${POSTGRES_CLIENT_IMAGE:-postgres:17}"
+POSTGRES_CLIENT_IMAGE="${POSTGRES_CLIENT_IMAGE:-public.ecr.aws/docker/library/postgres:17}"
 
 case "$PGHOST" in
   127.0.0.1|localhost) ;;

@@ -24,6 +24,7 @@ export type NotificationTargetType =
 
 export const NOTIFICATION_RECORD_REQUESTED_TOPIC = 'notifications.record.requested';
 export const MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC = 'media.asset.inspection_requested';
+export const IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC = 'identity.account.deletion_requested';
 
 export interface NotificationRecordRequestedPayload {
   readonly recipientUserId: string;
@@ -38,6 +39,7 @@ export interface PlatformEventPayloadMap {
   'identity.user.registered': { readonly userId: string; readonly emailVerified: boolean };
   'media.asset.ready': { readonly assetId: string; readonly ownerUserId: string; readonly mediaKind: 'image' | 'video' | 'audio' };
   'media.asset.inspection_requested': { readonly assetId: string };
+  'identity.account.deletion_requested': { readonly userId: string; readonly deletionRequestId: string };
   'notifications.delivery.requested': { readonly userId: string; readonly notificationId: string; readonly category: string };
   'notifications.record.requested': NotificationRecordRequestedPayload;
   'system.echo.requested': { readonly message: string };

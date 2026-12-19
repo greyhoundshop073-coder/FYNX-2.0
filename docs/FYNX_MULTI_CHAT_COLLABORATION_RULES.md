@@ -174,9 +174,10 @@ DEC-029 and the Phase 0–12 roadmap remain part of the project decision history
 
 - **Phase 0 — CLOSED** under DEC-040, with the bounded limitations recorded in the exit register.
 - **Phase 1 — CLOSED / ACCEPTED WITH CARRY-FORWARD GATES** under DEC-042–DEC-044.
-- **Phase 2 — ACTIVE / OWNER AUTHORIZED** under DEC-044, subject to the reuse-first and no-duplicate-provider controls in DEC-045.
+- **Phase 2 — CLOSED FOR PHASE PROGRESSION WITH RESTRICTED CARRY-FORWARD** under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`.
+- **Phase 3 — ACTIVE** under the Project Lead activation recorded in the same P2 exit decision; all carry-forward gates remain binding.
 
-DEC-025 remains the authority for the historical isolated Phase 0 POC; it does not restrict or replace the later DEC-044 authorization. Every Phase 2 contributor must read `docs/phase2/FYNX_PHASE0_PHASE1_CARRY_FORWARD_MATRIX.md` and the current Phase 2 execution plan. Phase authorization does not authorize a merge to `main`, production customer-data use, unapproved paid provisioning, destructive infrastructure changes or live financial operations.
+DEC-025 remains the authority for the historical isolated Phase 0 POC; it does not restrict or replace the later DEC-044 authorization. Every P3 contributor must read `docs/phase3/FYNX_PHASE3_READINESS_ASSESSMENT.md`, the independent completeness review and the assigned P3 task contract, as well as the P2 carry-forward matrix. Phase progression does not authorize a merge to `main`, production customer-data use, unapproved paid provisioning, destructive infrastructure changes, live financial operations or release.
 
 ## 14. Branch protection, development branches and pull-request workflow
 
@@ -203,3 +204,16 @@ Status: agreed workflow for the GitHub ruleset **FYNX Protected Integration Bran
 - Verify the target branch of every PR before creation; do not open a PR against a workstream branch when `appjet` is required unless explicitly assigned.
 - Inspect open PRs for duplicate or conflicting work before starting a branch. Do not modify another workstream's files, PR or branch without coordination.
 - Report the exact development branch, PR number, commit SHA, workflow run result and any permission/workflow blocker in the handoff. See `docs/FYNX_BRANCH_PROTECTION_PREPARATION_REPORT.md` for the 2026-12-16 readiness baseline and known blockers.
+
+
+### 14.4 Recovery when a contributor accidentally saves to an integration branch
+
+- If an editor or agent auto-saves to `appjet` or `main` by mistake, stop further edits immediately and record the exact commit SHA, affected files and reason in the branch-protection preparation report.
+- Do not force-push, reset, revert or otherwise rewrite the integration branch as an automatic cleanup. The Project Lead must assess whether a corrective follow-up commit or a separate reviewed PR is safest; preserve unrelated work and history.
+- Create a fresh dedicated development branch from the **current** `appjet` HEAD (not from an old workstream branch or an earlier SHA), apply any required corrective documentation/code there, and open a draft PR targeting `appjet`.
+- Verify that the new branch is based on the latest integration HEAD and that the PR contains only the intended corrective diff. An empty or stale branch is not evidence that the workflow update was delivered correctly.
+- Before resuming AppJet editing, explicitly select the new development branch in its branch selector and verify the selected branch before the next save. ChatGPT must likewise verify its branch and target before every write.
+
+## 15. Current closeout branch discipline — 2026-12-17
+
+The current P2 closeout is consolidated in PR #81 against `appjet`; do not create parallel implementation branches for already integrated work. PR #78's governance changes are copied into the current candidate after review, not merged from its stale/divergent base. PR #75's divergent implementation branch is not merged wholesale; only individually verified unique content may be carried forward. Any final grouped commit must receive a fresh exact-head workflow before review. The Project Lead recorded P2 phase-progression acceptance with restricted carry-forward in `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`; P3 is ACTIVE. P2 carry-forward restrictions remain binding and must be tracked in P3 task acceptance. The Project Owner alone controls ruleset activation and other repository-admin changes.

@@ -1,13 +1,19 @@
-name: FYNX foundation checks
-# Names the phase and tasks actually being verified. It used to advertise a
-# Phase 1 task set that is already closed, which made every run ambiguous.
-run-name: FYNX PHASE 2 | P2-002 P2-003 ACCEPTANCE CLOSEOUT | ${{ github.ref_name }} @ ${{ github.sha }}
+name: FYNX P3 branch validation
+# This workflow currently retains the repository's foundation checks while P3
+# adds task-specific validation. It must run on the coordinated P3 work branch.
+run-name: FYNX P3 | branch validation | ${{ github.ref_name }} @ ${{ github.sha }}
 
 on:
   push:
-    branches: [main, appjet]
+    branches:
+      - main
+      - appjet
+      - 'project-lead/**'
   pull_request:
-    branches: [main, appjet]
+    branches:
+      - main
+      - appjet
+      - 'project-lead/**'
   workflow_dispatch:
 
 permissions:
@@ -56,6 +62,7 @@ jobs:
           git fetch --no-tags origin "$BASE_SHA" "$HEAD_SHA"
           git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/fynx-changed-paths.txt"
           python3 scripts/ci/test_classify_changed_paths.py
+          python3 scripts/ci/test_build_visual_preview_gallery.py
           python3 scripts/ci/classify_changed_paths.py "$RUNNER_TEMP/fynx-changed-paths.txt"
 
   secret-scan:
@@ -318,8 +325,7 @@ jobs:
             poc/fynx-visual-preview \
             research/architecture-security-compliance-phase0 \
             workstream/product-ux-phase0-route-journeys \
-            docs/phase0-connected-product-blueprint \
-            phase1/visual-preview-evidence
+            docs/phase0-connected-product-blueprint
 
       - name: Run Phase 1 blueprint and traceability validator
         if: github.ref_name == 'appjet' || github.event_name == 'pull_request'
@@ -331,7 +337,7 @@ jobs:
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-preview-rendering
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
-    name: Render all 59 P1-004 screen previews
+    name: Render 59 specification wireframes and the Home/Discover shell previews
     # Pin the screenshot runner to Ubuntu 24.04. On Ubuntu 26.04, Playwright's
     # --with-deps attempted to refresh a Microsoft apt source returning HTTP 403,
     # so Chromium never installed and the preview/artifact steps could not run.
@@ -379,20 +385,18 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  platform-foundation:
+  backend-foundation:
     needs: detect-changes
-    if: needs.detect-changes.outputs.platform == 'true'
+    if: needs.detect-changes.outputs.backend == 'true'
     concurrency:
-      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-platform-foundation
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-backend-foundation
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
-    name: Validate P2-002 client shell and P2-003 backend foundation
-    # Node 22 is the floor for React Native 0.88 (`engines`) and satisfies the
-    # backend's >=20 requirement, so one runtime covers both packages.
+    name: Validate the P2-003 backend foundation
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     services:
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: fynx
           POSTGRES_PASSWORD: fynx
@@ -405,7 +409,6 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # Integration tests create their own fynx_test database from this server.
       DATABASE_URL: postgres://fynx:fynx@localhost:5432/fynx
     steps:
       - name: Check out repository
@@ -415,8 +418,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: platform/apps/backend/package-lock.json
 
-      - name: Install, typecheck and test the backend foundation
+      - name: Install, typecheck, build and test the backend
         working-directory: platform/apps/backend
         run: |
           npm ci --no-audit --no-fund
@@ -432,8 +437,29 @@ jobs:
           PGPORT: "5432"
           PGUSER: fynx
           PGPASSWORD: fynx
-          POSTGRES_CLIENT_IMAGE: postgres:17
-      - name: Install, typecheck and test the client shell
+          POSTGRES_CLIENT_IMAGE: public.ecr.aws/docker/library/postgres:17
+
+  mobile-foundation:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.mobile == 'true'
+    concurrency:
+      group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-mobile-foundation
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+    name: Validate the P2-002 mobile shell foundation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/apps/mobile/package-lock.json
+
+      - name: Install, typecheck, test and build the mobile shell
         working-directory: platform/apps/mobile
         run: |
           npm ci --no-audit --no-fund
@@ -497,7 +523,8 @@ jobs:
 
   android-native-build:
     needs: detect-changes
-    if: needs.detect-changes.outputs.android == 'true'
+    # Native toolchains run on PR/manual validation, not every routine push.
+    if: github.event_name != 'push' && needs.detect-changes.outputs.android == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-native-build
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -584,6 +611,7 @@ jobs:
               source = """pluginManagement {
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -605,6 +633,7 @@ jobs:
                   block = block[:-1] + """
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -612,6 +641,16 @@ jobs:
               else:
                   repo_end = block_end(block, repo_start)
                   repositories = block[repo_start:repo_end + 1]
+                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }'
+                  if mirror not in repositories:
+                      central_index = repositories.find("mavenCentral()")
+                      if central_index < 0:
+                          central_index = repositories.find("google()")
+                      if central_index < 0:
+                          central_index = repositories.rfind("}")
+                      repositories = repositories[:central_index] + "        " + mirror + "\n" + repositories[central_index:]
+                      block = block[:repo_start] + repositories + block[repo_end + 1:]
+                      repo_end = repo_start + len(repositories) - 1
                   additions = []
                   for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
                       if repository not in repositories:
@@ -828,6 +867,60 @@ jobs:
           fi
           echo "Release APK is standalone, signed and bundles the FYNX shell."
 
+      - name: Create exact-build APK identity manifest
+        working-directory: platform/apps/mobile
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTED_SHA: ${{ github.sha }}
+          SOURCE_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          apk="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$apk"
+          npx expo config --json > "$RUNNER_TEMP/fynx-expo-build-config.json"
+          node - "$apk" "$RUNNER_TEMP/fynx-expo-build-config.json" "$RUNNER_TEMP/fynx-android-apk-manifest.json" <<'NODE'
+          const fs = require("node:fs");
+          const crypto = require("node:crypto");
+          const { execFileSync } = require("node:child_process");
+          const [apk, configPath, outputPath] = process.argv.slice(2);
+          const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+          const apkBytes = fs.readFileSync(apk);
+          const entries = execFileSync("unzip", ["-Z1", apk], { encoding: "utf8" }).split(/\r?\n/);
+          const abis = [...new Set(entries.map((entry) => entry.match(/^lib\/([^/]+)\//)?.[1]).filter(Boolean))].sort();
+          const manifest = {
+            schemaVersion: 1,
+            product: "FYNX 2.0",
+            repository: process.env.GITHUB_REPOSITORY,
+            sourceBranch: process.env.SOURCE_BRANCH,
+            sourceCommitSha: process.env.SOURCE_SHA,
+            testedWorkflowCommitSha: process.env.TESTED_SHA,
+            workflow: process.env.GITHUB_WORKFLOW,
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowRunAttempt: process.env.GITHUB_RUN_ATTEMPT,
+            workflowUrl: process.env.GITHUB_SERVER_URL + "/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + process.env.GITHUB_RUN_ID,
+            appVersion: config.version ?? null,
+            androidPackage: config.android?.package ?? null,
+            buildVariant: "release-preview",
+            supportedAbis: abis,
+            signing: "apksigner-verified Android debug keystore; internal testing only, not Play Store production signing",
+            apkFile: "app-release.apk",
+            apkSizeBytes: apkBytes.length,
+            apkSha256: crypto.createHash("sha256").update(apkBytes).digest("hex"),
+          };
+          if (!manifest.androidPackage || abis.length === 0) throw new Error("APK manifest is missing package or ABI metadata");
+          fs.writeFileSync(outputPath, JSON.stringify(manifest, null, 2) + "\n");
+          console.log(JSON.stringify(manifest, null, 2));
+          NODE
+
+      - name: Upload exact-build APK identity manifest
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fynx-android-apk-manifest-${{ github.sha }}
+          path: ${{ runner.temp }}/fynx-android-apk-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Attest standalone Android release APK
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
@@ -844,7 +937,8 @@ jobs:
 
   android-emulator-smoke:
     needs: detect-changes
-    if: needs.detect-changes.outputs.emulator == 'true'
+    # Emulator install/launch is reserved for PR/manual validation.
+    if: github.event_name != 'push' && needs.detect-changes.outputs.emulator == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-android-emulator-smoke
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -929,6 +1023,7 @@ jobs:
               source = """pluginManagement {
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -950,6 +1045,7 @@ jobs:
                   block = block[:-1] + """
               repositories {
                   gradlePluginPortal()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }
                   mavenCentral()
                   google()
               }
@@ -957,6 +1053,16 @@ jobs:
               else:
                   repo_end = block_end(block, repo_start)
                   repositories = block[repo_start:repo_end + 1]
+                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2"); content { includeGroup("org.jetbrains.kotlin") } }'
+                  if mirror not in repositories:
+                      central_index = repositories.find("mavenCentral()")
+                      if central_index < 0:
+                          central_index = repositories.find("google()")
+                      if central_index < 0:
+                          central_index = repositories.rfind("}")
+                      repositories = repositories[:central_index] + "        " + mirror + "\n" + repositories[central_index:]
+                      block = block[:repo_start] + repositories + block[repo_end + 1:]
+                      repo_end = repo_start + len(repositories) - 1
                   additions = []
                   for repository in ("gradlePluginPortal()", "mavenCentral()", "google()"):
                       if repository not in repositories:
@@ -992,7 +1098,9 @@ jobs:
         working-directory: platform/apps/mobile/android
         # Same Maven Central HTTP 429 exposure as the standalone APK step; bounded
         # retry on transient repository failures only.
-        run: bash ../../../../scripts/ci/gradle_retry_build.sh 3 ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
+        env:
+          GRADLE_RETRY_BASE_DELAY_SECONDS: '30'
+        run: bash ../../../../scripts/ci/gradle_retry_build.sh 5 ./gradlew --no-daemon --stacktrace --info -PreactNativeArchitectures=x86_64 assembleRelease
 
       - name: Attest standalone Android preview APK
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -1154,7 +1262,8 @@ jobs:
 
   ios-simulator-build:
     needs: detect-changes
-    if: needs.detect-changes.outputs.ios == 'true'
+    # Simulator build/launch is reserved for PR/manual validation.
+    if: github.event_name != 'push' && needs.detect-changes.outputs.ios == 'true'
     concurrency:
       group: fynx-foundation-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}-ios-simulator-build
       cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -1408,7 +1517,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: fynx
           POSTGRES_PASSWORD: fynx
@@ -1464,7 +1573,102 @@ jobs:
 
       - name: Show API log when the round trip fails
         if: failure()
-        run: cat "$RUNNER_TEMP/fynx-api.log"
+        run: |
+          if [ -f "$RUNNER_TEMP/fynx-api.log" ]; then
+            cat "$RUNNER_TEMP/fynx-api.log"
+          else
+            echo "API log was not created; inspect service-container startup output above."
+          fi
+
+  visual-preview-gallery:
+    name: Publish labelled FYNX visual evidence to the pull request
+    needs:
+      - preview-rendering
+    if: ${{ github.event_name == 'pull_request' && needs.preview-rendering.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: fynx-visual-gallery-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out the validated source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download Home/Discover shell runtime previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/fynx-visual-gallery/shell" "$RUNNER_TEMP/fynx-visual-gallery/wireframes"
+          gh run download "$GITHUB_RUN_ID" \
+            --name "fynx-mobile-shell-home-discover-$GITHUB_SHA" \
+            --dir "$RUNNER_TEMP/fynx-visual-gallery/shell"
+
+      - name: Download the 59 specification wireframes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" \
+            --name "fynx-phase1-59-screen-preview-$GITHUB_SHA" \
+            --dir "$RUNNER_TEMP/fynx-visual-gallery/wireframes"
+
+      - name: Build the labelled pull-request gallery comment
+        env:
+          PREVIEW_DIR: ${{ runner.temp }}/fynx-visual-gallery
+          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/fynx-visual-previews/pr-${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+          TESTED_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OUTPUT_FILE: ${{ runner.temp }}/fynx-visual-gallery-comment.md
+        run: python3 scripts/ci/build_visual_preview_gallery.py
+
+      - name: Publish screenshots and refresh the single pull-request comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMENT_FILE: ${{ runner.temp }}/fynx-visual-gallery-comment.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview_branch="fynx-visual-previews/pr-$PR_NUMBER"
+          publish_dir="$RUNNER_TEMP/fynx-visual-gallery-publish"
+          mkdir -p "$publish_dir"
+          git -C "$publish_dir" init -q
+          git -C "$publish_dir" config user.name "github-actions[bot]"
+          git -C "$publish_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$publish_dir" remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+
+          if git -C "$publish_dir" ls-remote --exit-code --heads origin "$preview_branch" >/dev/null 2>&1; then
+            git -C "$publish_dir" fetch -q origin "refs/heads/$preview_branch"
+            git -C "$publish_dir" checkout -q -B "$preview_branch" FETCH_HEAD
+            find "$publish_dir" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          else
+            git -C "$publish_dir" checkout -q --orphan "$preview_branch"
+          fi
+
+          cp -R "$RUNNER_TEMP/fynx-visual-gallery/." "$publish_dir/"
+          git -C "$publish_dir" add .
+          if ! git -C "$publish_dir" diff --cached --quiet; then
+            git -C "$publish_dir" commit -q -m "Update labelled visual evidence for PR #$PR_NUMBER"
+            git -C "$publish_dir" push --force origin "HEAD:refs/heads/$preview_branch"
+          fi
+
+          marker='<!-- fynx-visual-preview-gallery -->'
+          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.body | contains(\"$marker\")) | .id" | tail -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              -F body=@"$COMMENT_FILE" >/dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+              -F body=@"$COMMENT_FILE" >/dev/null
+          fi
 
   validation-summary:
     name: Summarize required validation results
@@ -1475,7 +1679,9 @@ jobs:
       - supply-chain
       - foundation-integrity
       - preview-rendering
-      - platform-foundation
+      - backend-foundation
+      - mobile-foundation
+      - visual-preview-gallery
       - expo-native-config
       - android-native-build
       - android-emulator-smoke
@@ -1494,15 +1700,19 @@ jobs:
           GOVERNANCE_RESULT: ${{ needs.foundation-integrity.result }}
           PREVIEW_EXPECTED: ${{ needs.detect-changes.outputs.preview }}
           PREVIEW_RESULT: ${{ needs.preview-rendering.result }}
-          PLATFORM_EXPECTED: ${{ needs.detect-changes.outputs.platform }}
-          PLATFORM_RESULT: ${{ needs.platform-foundation.result }}
+          BACKEND_EXPECTED: ${{ needs.detect-changes.outputs.backend }}
+          BACKEND_RESULT: ${{ needs.backend-foundation.result }}
+          MOBILE_EXPECTED: ${{ needs.detect-changes.outputs.mobile }}
+          MOBILE_RESULT: ${{ needs.mobile-foundation.result }}
+          GALLERY_EXPECTED: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.detect-changes.outputs.preview == 'true' }}
+          GALLERY_RESULT: ${{ needs.visual-preview-gallery.result }}
           EXPO_EXPECTED: ${{ needs.detect-changes.outputs.expo }}
           EXPO_RESULT: ${{ needs.expo-native-config.result }}
-          ANDROID_EXPECTED: ${{ needs.detect-changes.outputs.android }}
+          ANDROID_EXPECTED: ${{ github.event_name != 'push' && needs.detect-changes.outputs.android }}
           ANDROID_RESULT: ${{ needs.android-native-build.result }}
-          EMULATOR_EXPECTED: ${{ needs.detect-changes.outputs.emulator }}
+          EMULATOR_EXPECTED: ${{ github.event_name != 'push' && needs.detect-changes.outputs.emulator }}
           EMULATOR_RESULT: ${{ needs.android-emulator-smoke.result }}
-          IOS_EXPECTED: ${{ needs.detect-changes.outputs.ios }}
+          IOS_EXPECTED: ${{ github.event_name != 'push' && needs.detect-changes.outputs.ios }}
           IOS_RESULT: ${{ needs.ios-simulator-build.result }}
           ROUNDTRIP_EXPECTED: ${{ needs.detect-changes.outputs.roundtrip }}
           ROUNDTRIP_RESULT: ${{ needs.mobile-backend-roundtrip.result }}
@@ -1529,8 +1739,10 @@ jobs:
           check "repository-history secret scan" "true" "$SECRET_SCAN_RESULT"
           check "dependency/SBOM and licence audit" "$SUPPLY_CHAIN_EXPECTED" "$SUPPLY_CHAIN_RESULT"
           check "product/phase governance" "$GOVERNANCE_EXPECTED" "$GOVERNANCE_RESULT"
-          check "59-screen rendering" "$PREVIEW_EXPECTED" "$PREVIEW_RESULT"
-          check "mobile/backend foundation" "$PLATFORM_EXPECTED" "$PLATFORM_RESULT"
+          check "59 wireframe + shell rendering" "$PREVIEW_EXPECTED" "$PREVIEW_RESULT"
+          check "backend foundation" "$BACKEND_EXPECTED" "$BACKEND_RESULT"
+          check "mobile shell foundation" "$MOBILE_EXPECTED" "$MOBILE_RESULT"
+          check "pull-request visual gallery" "$GALLERY_EXPECTED" "$GALLERY_RESULT"
           check "Expo native configuration" "$EXPO_EXPECTED" "$EXPO_RESULT"
           check "standalone Android APK" "$ANDROID_EXPECTED" "$ANDROID_RESULT"
           check "Android emulator install/launch" "$EMULATOR_EXPECTED" "$EMULATOR_RESULT"

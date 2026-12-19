@@ -3,6 +3,7 @@ import { DatabaseService } from '../../platform/database/database.service';
 import { DomainError } from '../../platform/errors/domain-error';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { MEDIA_STORAGE_PROVIDER, type MediaStorageProvider } from './media-storage.provider';
+import { MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 
 const MAX_BATCH = 200;
 const DEFAULT_RETENTION_DAYS = 365;
@@ -19,7 +20,7 @@ interface AssetRow {
   id: string;
   owner_user_id?: string;
   status: string;
-  storage_key?: string;
+  object_key?: string;
 }
 
 /**
@@ -109,34 +110,35 @@ export class MediaLifecycleService {
       });
       return { deleted: 0, pending };
     }
-    const rows = await this.database.withTransaction('media', async (tx) => {
+    const storage = this.storage;
+    let deleted = 0;
+    // Keep the row locks for the provider-delete attempt so concurrent workers
+    // using SKIP LOCKED cannot claim and count the same object twice. A provider
+    // failure leaves pending=true and commits no state change for that row.
+    await this.database.withTransaction('media', async (tx) => {
       const due = await tx.query<AssetRow>(
-        `SELECT id, storage_key FROM media_assets
-          WHERE storage_cleanup_pending = true AND storage_key IS NOT NULL
+        `SELECT id, object_key FROM media_assets
+          WHERE storage_cleanup_pending = true AND object_key IS NOT NULL
           ORDER BY updated_at
           LIMIT $1
           FOR UPDATE SKIP LOCKED`,
         [bounded],
       );
-      return due.rows;
-    });
-    let deleted = 0;
-    for (const row of rows) {
-      try {
-        await this.storage.deleteObject(row.storage_key!);
-      } catch {
-        continue; // Leave pending=true so the next sweep retries.
-      }
-      await this.database.withTransaction('media', async (tx) => {
-        await tx.query(
+      for (const row of due.rows) {
+        try {
+          await storage.deleteObject(row.object_key!);
+        } catch {
+          continue; // Leave pending=true so the next sweep retries.
+        }
+        const cleared = await tx.query(
           `UPDATE media_assets
-              SET storage_cleanup_pending = false, storage_key = NULL, updated_at = now()
+              SET storage_cleanup_pending = false, updated_at = now()
             WHERE id = $1 AND storage_cleanup_pending = true`,
           [row.id],
         );
-      });
-      deleted += 1;
-    }
+        if (cleared.rowCount === 1) deleted += 1;
+      }
+    });
     const remaining = await this.database.withTransaction('media', async (tx) => {
       const counted = await tx.query<{ count: string }>(
         'SELECT count(*)::text AS count FROM media_assets WHERE storage_cleanup_pending = true',
@@ -195,7 +197,7 @@ export class MediaLifecycleService {
       await this.unitOfWork.run({ module: 'media' }, async () => ({
         response: null,
         events: [{
-          topic: 'media.inspection.requested',
+          topic: MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,
           payload: { assetId: row.id },
           idempotencyKey: `media-inspection:${row.id}:v1`,
           headers: { 'fynx-module': 'media' },

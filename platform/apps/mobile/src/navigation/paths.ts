@@ -115,7 +115,9 @@ export function parseDeepLink(url: string): DeepLink | null {
     rawPath = parsed.host === '' ? parsed.pathname : '/' + parsed.host + parsed.pathname;
   } else if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
     const host = parsed.hostname.toLowerCase();
-    if (![...universalLinkHosts, ...localLinkHosts].includes(host)) return null;
+    const allowedHosts =
+      parsed.protocol === 'https:' ? [...universalLinkHosts, ...localLinkHosts] : localLinkHosts;
+    if (!allowedHosts.includes(host)) return null;
     rawPath = parsed.pathname;
   } else {
     return null;
