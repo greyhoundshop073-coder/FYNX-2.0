@@ -76,9 +76,13 @@ async function capture(page, name, label) {
     assert.ok(!text.includes('Quick shortcuts'), 'Home must preserve the approved compact hierarchy');
     assert.equal(await page.getByRole('tab', { name: 'Home' }).getAttribute('aria-selected'), 'true');
     await page.getByRole('button', { name: 'Following feed' }).click();
-    await page.getByText('No posts from people you follow yet').waitFor();
+    await page.getByText('Feed available in the FYNX mobile app').waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Following feed' }).getAttribute('aria-selected'), 'true',
+      'Following selection must remain active while the web feed is unsupported');
     await page.getByRole('button', { name: 'For You feed' }).click();
-    await page.getByText('No posts in your For You feed yet').waitFor();
+    await page.getByText('Feed available in the FYNX mobile app').waitFor();
+    assert.equal(await page.getByRole('button', { name: 'For You feed' }).getAttribute('aria-selected'), 'true',
+      'For You selection must remain active while the web feed is unsupported');
     await capture(page, 'home-390x844.png', 'Home 390x844');
     await page.setViewportSize({ width: 360, height: 800 });
     await capture(page, 'home-360x800.png', 'Home 360x800');
