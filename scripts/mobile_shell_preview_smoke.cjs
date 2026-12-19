@@ -58,7 +58,7 @@ async function capture(page, name, label) {
     let text = await page.locator('body').innerText();
     for (const item of [
       'For You', 'Following', 'Stories', 'FYNX AI Assistant',
-      'Social feed', 'No posts in your For You feed yet'
+      'Social feed', 'Feed available in the FYNX mobile app'
     ]) {
       assert.ok(text.includes(item), 'Home missing approved section/state: ' + item);
     }
@@ -145,7 +145,7 @@ async function capture(page, name, label) {
         'seller-centre-390x844.png','messages-390x844.png','me-390x844.png','create-sheet-390x844.png',
       ],
       assertions: [
-        'For You/Following switch and selected state',
+        'For You/Following switch and selected state; honest unsupported/loading/error/empty feed states',
         'compact disabled Home search; full Discover search',
         'Home follows DEC-050 social-first hierarchy without duplicated discovery shelves',
         'Assistant overlay navigation',
