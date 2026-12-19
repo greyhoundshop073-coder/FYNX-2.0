@@ -7,7 +7,7 @@ import { DiscoverScreen, discoverCardGeometry } from '../src/screens/DiscoverScr
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { MessagesScreen } from '../src/screens/MessagesScreen';
 import { homeScreenStyles } from '../src/screens/HomeScreen';
-import { discoveryFrameStyles } from '../src/components/DiscoveryFrame';
+import { CategoryChip, discoveryFrameStyles } from '../src/components/DiscoveryFrame';
 import { assistantEntryStyles } from '../src/components/AssistantEntry';
 import { tabBarStyles } from '../src/components/TabBar';
 
@@ -86,10 +86,13 @@ describe('compact interactive controls', () => {
     expect(assistantEntryStyles.action.minHeight).toBe(28);
     expect(assistantEntryStyles.actionTouch.minHeight).toBe(48);
   });
-  it('keeps Discover category pills compact within accessible touch targets', () => {
+  it('keeps Discover category pills compact and marks unavailable filters disabled', () => {
     render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
+    const staticChip = render(<CategoryChip label="Fashion" />);
     expect(discoveryFrameStyles.chip.minHeight).toBe(28);
     expect(discoveryFrameStyles.chipTouchTarget.minHeight).toBe(48);
+    expect(discoveryFrameStyles.chipUnavailable.opacity).toBeLessThan(1);
+    expect(staticChip).toContain('aria-disabled="true"');
   });
   it('uses the same compact category controls and assistant strip in Messages', () => {
     const html = render(<MessagesScreen />);
