@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'vitest';
 import {
   listMessageConversations,
   listConversationMessages,
@@ -24,7 +25,7 @@ function response(status: number, data: unknown): Response {
 
 describe('messaging mobile API', () => {
   it('loads a typed conversation inbox with the bearer token', async () => {
-    const fetchImpl = jest.fn(async () => response(200, {
+    const fetchImpl = vi.fn(async () => response(200, {
       items: [{
         id: conversationId,
         kind: 'direct',
@@ -55,7 +56,7 @@ describe('messaging mobile API', () => {
   });
 
   it('loads conversation history and sends a retry-safe message identifier', async () => {
-    const historyFetch = jest.fn(async () => response(200, {
+    const historyFetch = vi.fn(async () => response(200, {
       items: [{
         id: messageId,
         conversationId,
@@ -72,7 +73,7 @@ describe('messaging mobile API', () => {
     });
     expect(history.items[0]?.body).toBe('Hello');
 
-    const sendFetch = jest.fn(async () => response(201, {
+    const sendFetch = vi.fn(async () => response(201, {
       conversationId,
       requestState: 'accepted',
       message: {
@@ -93,7 +94,7 @@ describe('messaging mobile API', () => {
   });
 
   it('creates a direct message request with an explicit recipient and stable client id', async () => {
-    const fetchImpl = jest.fn(async () => response(201, {
+    const fetchImpl = vi.fn(async () => response(201, {
       conversationId,
       requestState: 'outgoing',
       message: {
@@ -114,7 +115,7 @@ describe('messaging mobile API', () => {
   });
 
   it('rejects incomplete conversation data rather than rendering a fake inbox', async () => {
-    const fetchImpl = jest.fn(async () => response(200, { items: [], nextCursor: null, unreadCount: 0 }));
+    const fetchImpl = vi.fn(async () => response(200, { items: [], nextCursor: null, unreadCount: 0 }));
     await expect(listMessageConversations(token, {}, { fetchImpl }))
       .rejects.toBeInstanceOf(MessagingApiError);
   });
