@@ -386,6 +386,17 @@ export function MessagesScreen() {
       ) : null}
 
       <SectionHeading title="Inbox" />
+      <TextInput
+        accessibilityLabel="Search conversations"
+        autoCapitalize="none"
+        autoCorrect={false}
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search conversations"
+        placeholderTextColor={colors.textSecondary}
+        returnKeyType="search"
+        style={[styles.composeInput, styles.searchInput, { color: colors.textPrimary, borderColor: colors.hairline, backgroundColor: colors.surface }]}
+      />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
         {inboxKinds.map((item) => (
           <CategoryChip key={item.key} label={item.label} selected={kind === item.key} onPress={() => {
@@ -500,6 +511,7 @@ const styles = StyleSheet.create({
   composePanel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, gap: space.sm },
   composeInput: { minHeight: 46, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, paddingHorizontal: space.md, fontSize: 15 },
   composeMessageInput: { minHeight: 88, paddingTop: space.sm, textAlignVertical: 'top' },
+  searchInput: { minHeight: 42, paddingVertical: space.xs },
   helper: { fontSize: 12, lineHeight: 18 },
   filters: { alignItems: 'center', gap: space.sm, paddingRight: space.sm },
   loading: { minHeight: 80, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },

@@ -180,6 +180,7 @@ describe('screen content', () => {
       expect(html).toContain(label);
     }
     expect(html).toContain('Search conversations');
+    expect(html).toContain('aria-label="Search conversations"');
     expect(html).toContain('Compose new message');
     expect(html).not.toContain('Compose message is not available yet');
     expect(html).not.toContain('Active contacts');

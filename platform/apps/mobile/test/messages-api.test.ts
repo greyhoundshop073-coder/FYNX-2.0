@@ -115,7 +115,7 @@ describe('messaging mobile API', () => {
   });
 
   it('rejects incomplete conversation data rather than rendering a fake inbox', async () => {
-    const fetchImpl = vi.fn(async () => response(200, { items: [], nextCursor: null, unreadCount: 0 }));
+    const fetchImpl = vi.fn(async () => response(200, { items: [{ id: 'not-a-conversation' }], nextCursor: null }));
     await expect(listMessageConversations(token, {}, { fetchImpl }))
       .rejects.toBeInstanceOf(MessagingApiError);
   });
