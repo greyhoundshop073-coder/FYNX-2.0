@@ -115,19 +115,11 @@ export class MessagingService {
       if (self.participant_state === 'requested') {
         throw new DomainError('FORBIDDEN', 'Accept the incoming message request before replying.');
       }
-      if (self.participant_state === 'declined' || self.participant_state === 'left') {
-        await tx.query(
-          'UPDATE messaging_participants SET participant_state = $3, updated_at = now() ' +
-          'WHERE conversation_id = $1 AND user_id = $2',
-          [conversationId, senderId, 'active'],
-        );
+      if (self.participant_state !== 'active') {
+        throw new DomainError('NOT_FOUND', 'The conversation was not found.');
       }
       if (peer.participant_state === 'declined' || peer.participant_state === 'left') {
-        await tx.query(
-          'UPDATE messaging_participants SET participant_state = $3, joined_at = now(), updated_at = now() ' +
-          'WHERE conversation_id = $1 AND user_id = $2',
-          [conversationId, parsed.recipientUserId, 'requested'],
-        );
+        throw new DomainError('FORBIDDEN', 'The recipient declined or left this conversation.');
       }
 
       if (peer.participant_state === 'requested') {
@@ -213,7 +205,7 @@ export class MessagingService {
 
   async listMessages(userId: string, conversationId: string, query: Record<string, unknown>) {
     const access = await this.getConversationAccess(userId, conversationId);
-    if (await this.social.isBlocked(userId, access.peerUserId)) {
+    if (await this.social.isBlocked(userId, access.peer_user_id)) {
       throw new DomainError('NOT_FOUND', 'The conversation was not found.');
     }
     const page = parsePaginationQuery(query);
@@ -236,8 +228,8 @@ export class MessagingService {
   async sendMessage(userId: string, conversationId: string, input: unknown) {
     const parsed = parseSendMessageInput(input);
     const access = await this.getConversationAccess(userId, conversationId);
-    if (await this.social.isBlocked(userId, access.peerUserId) ||
-        !(await this.social.canReceiveMessageFrom(userId, access.peerUserId))) {
+    if (await this.social.isBlocked(userId, access.peer_user_id) ||
+        !(await this.social.canReceiveMessageFrom(userId, access.peer_user_id))) {
       throw new DomainError('FORBIDDEN', 'Messaging is not available under the current privacy settings.');
     }
     if (access.self_state !== 'active') {
