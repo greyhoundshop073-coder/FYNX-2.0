@@ -222,6 +222,7 @@ function makeHarness(overrides: {
     getMentionRecipients: async () => overrides.mentionRecipients ?? [],
     getActiveFollowerIds: async () => new Set(overrides.followers ?? []),
     profileExists: async () => true,
+    canReceiveMessageFrom: async () => true,
     restrictProfileVisibility: async (userId: string) => { calls.push({ sql: 'SOCIAL restrictProfileVisibility', values: [userId] }); },
   };
   const media = {
