@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EXPECTED_API_VERSION } from '../src/api/health';
 import { acceptContentUgcPolicy, getContentStory, getContentUgcPolicy, listContentFeed, listContentGroupMembers, listContentStories, listMyContentAppeals, listMyModerationCases, submitContentAppeal, updateContentDraft, type ContentDraft, type ContentDraftInput } from '../src/api/content';
 import { IdentityApiError } from '../src/api/identity';
-import { createPreviewSummary, draftToComposerState } from '../src/screens/CreateScreen';
+import { createPreviewSummary, draftToComposerState, getCreateActionAvailability } from '../src/screens/CreateScreen';
 
 const TOKEN = 'a'.repeat(43);
 const DRAFT_ID = '55555555-5555-4555-8555-555555555555';
@@ -304,4 +304,16 @@ describe('P3-007 state restoration and accessibility helpers', () => {
       fetchImpl: fetchImpl as typeof fetch,
     })).rejects.toBeInstanceOf(IdentityApiError);
   });
+  it('keeps private draft save available while public UGC publishing is fail-closed', () => {
+    expect(getCreateActionAvailability(false, null)).toEqual({ canSaveDraft: true, canPublish: false });
+    expect(getCreateActionAvailability(false, { enabled: false, accepted: false })).toEqual({ canSaveDraft: true, canPublish: false });
+    expect(getCreateActionAvailability(false, { enabled: true, accepted: false })).toEqual({ canSaveDraft: true, canPublish: false });
+    expect(getCreateActionAvailability(false, { enabled: true, accepted: true })).toEqual({ canSaveDraft: true, canPublish: true });
+  });
+
+  it('disables draft saving and publishing while a request is in progress', () => {
+    expect(getCreateActionAvailability(true, null)).toEqual({ canSaveDraft: false, canPublish: false });
+    expect(getCreateActionAvailability(true, { enabled: true, accepted: true })).toEqual({ canSaveDraft: false, canPublish: false });
+  });
+
 });

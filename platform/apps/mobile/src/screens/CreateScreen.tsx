@@ -26,6 +26,16 @@ import {
 import { useTheme } from '../theme/ThemeProvider';
 
 type CreateMode = 'post' | 'story';
+
+export function getCreateActionAvailability(
+  busy: boolean,
+  policy: Pick<ContentUgcPolicy, 'enabled' | 'accepted'> | null,
+): { readonly canSaveDraft: boolean; readonly canPublish: boolean } {
+  return {
+    canSaveDraft: !busy,
+    canPublish: !busy && policy?.enabled === true && policy.accepted === true,
+  };
+}
 const MEDIA_ID_SPLIT = /[\s,]+/;
 const MEDIA_GATE_NOTE =
   'Selected photos and videos stay on this device until the private storage provider and content scanner are configured. Nothing is uploaded yet.';
@@ -97,6 +107,7 @@ export function CreateScreen() {
   const [standardsAccepted, setStandardsAccepted] = useState(false);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const actionAvailability = getCreateActionAvailability(busy, ugcPolicy);
 
   const resetComposer = useCallback((): void => {
     setEditingDraftId(null);
@@ -311,29 +322,31 @@ export function CreateScreen() {
         <SectionHeading title="Choose a creation mode" />
         <Card
           title="Post"
-          description="Prepare a text, photo or video post for your social feed. The composer opens when the media pipeline is ready."
-          badge="Not ready"
+          description="Write a text post and save it as a private draft after signing in. Public publishing is paused until the approved UGC safety controls are operational."
+          badge="Sign-in required"
         />
         <Card
-          title="Video"
-          description="Capture or select a clip, then edit and publish it. Camera and upload actions are not active in this foundation build."
-          badge="Not ready"
+          title="Photo and video"
+          description="Select photos or videos after signing in on a supported device. Upload remains paused until private storage and trusted content inspection are configured."
+          badge="Provider-gated"
         />
         <Card
           title="Story"
-          description="Story creation is planned for a later release and will remain unavailable until its approved social workflow ships."
-          badge="Later release"
+          description="Create and save Story drafts in the signed-in Create Studio. Public Story publishing remains subject to the UGC safety gate."
+          badge="Safety-gated"
         />
         <SectionHeading title="Drafts" />
         <Card
-          title="No drafts yet"
-          description="Saved drafts will appear here when the local-first draft store is implemented. Nothing is being stored in this preview."
-          badge="Empty"
+          title="Private drafts"
+          description="Sign in to save, edit and discard private drafts. A draft is not public until it is explicitly published and all server-side safety checks pass."
+          badge="Sign-in required"
         />
         <ScreenState
           kind="gated"
-          title="Creation tools are paused"
-          description="Camera, microphone and photo-library permissions are not requested at this stage. Nothing is uploaded or saved."
+          title={native ? "Sign in to use Create Studio" : "Create Studio requires the installed app"}
+          description={native
+            ? "Sign in to write posts, create Stories and manage private drafts. Public publishing remains paused until the UGC safety gate is enabled; media upload remains provider-gated."
+            : "The browser preview does not provide native account storage or camera/gallery access. Install FYNX and sign in to use Create Studio."}
         />
       </Screen>
     );
@@ -525,7 +538,7 @@ export function CreateScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          disabled={busy || !ugcPolicy?.enabled || !ugcPolicy.accepted}
+          disabled={!actionAvailability.canPublish}
           onPress={() => void submit('publish')}
           style={[styles.primary, { backgroundColor: colors.accent, opacity: busy ? 0.6 : 1 }]}
         >
@@ -533,7 +546,7 @@ export function CreateScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          disabled={busy || !ugcPolicy?.enabled || !ugcPolicy.accepted}
+          disabled={!actionAvailability.canSaveDraft}
           onPress={() => void submit('draft')}
           style={[styles.secondary, { borderColor: colors.hairline, backgroundColor: colors.surface }]}
         >
