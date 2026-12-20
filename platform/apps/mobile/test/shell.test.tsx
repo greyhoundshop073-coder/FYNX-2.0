@@ -166,11 +166,12 @@ describe('screen content', () => {
     const html = renderTab('create');
     expect(html).toContain('Choose a creation mode');
     expect(html).toContain('Post');
-    expect(html).toContain('Video');
+    expect(html).toContain('Photo and video');
     expect(html).toContain('Story');
     expect(html).toContain('Drafts');
-    expect(html).toContain('Later release');
-    expect(html).toContain('Camera, microphone and photo-library permissions are not requested');
+    expect(html).toContain('Provider-gated');
+    expect(html).toContain('Safety-gated');
+    expect(html).toContain('Create Studio requires the installed app');
   });
 
   it('renders the Messages inbox structure without inventing conversations', () => {

@@ -30,10 +30,11 @@ type CreateMode = 'post' | 'story';
 export function getCreateActionAvailability(
   busy: boolean,
   policy: Pick<ContentUgcPolicy, 'enabled' | 'accepted'> | null,
+  hasUnuploadedMedia = false,
 ): { readonly canSaveDraft: boolean; readonly canPublish: boolean } {
   return {
-    canSaveDraft: !busy,
-    canPublish: !busy && policy?.enabled === true && policy.accepted === true,
+    canSaveDraft: !busy && !hasUnuploadedMedia,
+    canPublish: !busy && !hasUnuploadedMedia && policy?.enabled === true && policy.accepted === true,
   };
 }
 const MEDIA_ID_SPLIT = /[\s,]+/;
@@ -107,7 +108,7 @@ export function CreateScreen() {
   const [standardsAccepted, setStandardsAccepted] = useState(false);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const actionAvailability = getCreateActionAvailability(busy, ugcPolicy);
+  const actionAvailability = getCreateActionAvailability(busy, ugcPolicy, selectedMedia.length > 0);
 
   const resetComposer = useCallback((): void => {
     setEditingDraftId(null);
@@ -227,6 +228,10 @@ export function CreateScreen() {
     if (!native || !signedIn) return;
     if (kind === 'publish' && (!ugcPolicy?.enabled || !ugcPolicy.accepted)) {
       setMessage(ugcPolicy?.message ?? 'Publishing is paused until the current Terms of Use and Community Standards can be verified and accepted. You can still save a private draft.');
+      return;
+    }
+    if (selectedMedia.length > 0) {
+      setMessage('These photos or videos are only selected on this device; they have not been uploaded or attached to your draft. Remove the selected files before saving or publishing text-only content. Upload is paused until private storage and trusted scanning are enabled.');
       return;
     }
     if (body.trim().length === 0) {
@@ -457,6 +462,9 @@ export function CreateScreen() {
               </Pressable>
             </View>
           ))}
+          <Text style={[styles.draftMeta, { color: colors.warning }]}>
+            These files are not attached to a saved draft or post. Remove them before saving text-only content; uploads remain provider-gated.
+          </Text>
         </View>
       ) : null}
       <TextInput

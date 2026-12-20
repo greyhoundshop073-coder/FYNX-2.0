@@ -316,4 +316,10 @@ describe('P3-007 state restoration and accessibility helpers', () => {
     expect(getCreateActionAvailability(true, { enabled: true, accepted: true })).toEqual({ canSaveDraft: false, canPublish: false });
   });
 
+  it('does not discard locally selected media when the upload provider is unavailable', () => {
+    expect(getCreateActionAvailability(false, null, true)).toEqual({ canSaveDraft: false, canPublish: false });
+    expect(getCreateActionAvailability(false, { enabled: true, accepted: true }, true)).toEqual({ canSaveDraft: false, canPublish: false });
+    expect(getCreateActionAvailability(false, null, false)).toEqual({ canSaveDraft: true, canPublish: false });
+  });
+
 });
