@@ -24,6 +24,8 @@ export interface SocialAccess {
   isBlocked(userA: string, userB: string): Promise<boolean>;
   /** True only for an accepted follow relationship. */
   isActiveFollower(followerId: string, followingId: string): Promise<boolean>;
+  /** Check the recipient profile message policy for a potential sender. */
+  canReceiveMessageFrom(senderId: string, recipientId: string): Promise<boolean>;
   /** Users with a block in either direction against this user. */
   getBlockedUserIds(userId: string): Promise<ReadonlySet<string>>;
   /** Users this user actively follows. */

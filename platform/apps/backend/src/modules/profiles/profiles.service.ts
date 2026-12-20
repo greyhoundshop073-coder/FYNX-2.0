@@ -471,6 +471,23 @@ export class ProfilesService implements SocialAccess {
     });
   }
 
+  async canReceiveMessageFrom(senderId: string, recipientId: string): Promise<boolean> {
+    if (senderId === recipientId || await this.isBlocked(senderId, recipientId)) return false;
+    return this.database.withTransaction('profiles', async (tx) => {
+      const result = await tx.query<{ message_policy: string; recipient_follows_sender: boolean }>(
+        'SELECT message_policy, ' +
+          'EXISTS (SELECT 1 FROM profile_follows ' +
+          'WHERE follower_id = profiles.user_id AND following_id = $2 AND status = \'active\') ' +
+          'AS recipient_follows_sender FROM profiles WHERE user_id = $1 LIMIT 1',
+        [recipientId, senderId],
+      );
+      const policy = result.rows[0];
+      if (!policy || policy.message_policy === 'no_one') return false;
+      if (policy.message_policy === 'people_you_follow') return policy.recipient_follows_sender;
+      return policy.message_policy === 'everyone';
+    });
+  }
+
   async isActiveFollower(followerId: string, followingId: string): Promise<boolean> {
     if (followerId === followingId) return false;
     return this.database.withTransaction('profiles', async (tx) => {

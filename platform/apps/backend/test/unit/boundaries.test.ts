@@ -185,3 +185,20 @@ describe('table ownership', () => {
     expect(findTableAccessViolations('marketplace', ['SELECT * FROM fynx_wallets'])).toEqual([]);
   });
 });
+
+
+describe('messaging table ownership', () => {
+  it('assigns conversation, participant and message records to messaging', () => {
+    expect(isKnownTable('messaging_conversations')).toBe(true);
+    expect(isKnownTable('messaging_participants')).toBe(true);
+    expect(isKnownTable('messaging_messages')).toBe(true);
+    expect(findTableAccessViolations('messaging', [
+      'INSERT INTO messaging_conversations (id, created_by) VALUES ($1, $2)',
+      'SELECT * FROM messaging_participants',
+      'INSERT INTO messaging_messages (id, conversation_id) VALUES ($1, $2)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('content', [
+      'SELECT * FROM messaging_conversations',
+    ])).toEqual([{ module: 'content', table: 'messaging_conversations', owner: 'messaging' }]);
+  });
+});
