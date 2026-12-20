@@ -25,7 +25,9 @@ describe('Cloudflare R2 storage adapter', () => {
     expect(url.hostname).toBe('44193ab3b6a3f77bd44e3f9643c3bc0e.r2.cloudflarestorage.com');
     expect(url.searchParams.get('X-Amz-Expires')).toBe('300');
     expect(url.searchParams.get('X-Amz-SignedHeaders')).toContain('content-type');
-    expect(url.searchParams.get('X-Amz-SignedHeaders')).toContain('x-amz-checksum-sha256');
+    expect(url.searchParams.get('X-Amz-SignedHeaders')).toContain('x-amz-meta-fynx-sha256');
+    expect(url.searchParams.get('X-Amz-SignedHeaders')).toContain('x-amz-meta-fynx-size');
+    expect(url.searchParams.get('X-Amz-SignedHeaders')).not.toContain('x-amz-checksum-sha256');
     expect(grant.headers['content-type']).toBe('image/jpeg');
     expect(grant.headers['x-amz-meta-fynx-sha256']).toBe('ab'.repeat(32));
     expect(grant.headers['x-amz-meta-fynx-size']).toBe('1024');
