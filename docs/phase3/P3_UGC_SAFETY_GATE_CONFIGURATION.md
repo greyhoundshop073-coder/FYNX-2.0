@@ -48,3 +48,14 @@ Acceptance is stored in `content_policy_acceptances` by `(user_id, policy_versio
 7. Project Lead records evidence and requests the separate Project Owner approval to enable public UGC.
 
 Until then, the backend remains fail-closed. Do not set these variables to `true` merely to make a preview or test pass.
+
+
+## Project Lead exact-head update — 2026-12-20
+
+The exact integrated source head `a0877e1ed0074818a6e8ffcde0d6bdff81c4b1fa` passed [full PR validation #50533538983](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50533538983), with all 14 required jobs successful. The push validation [#50533534885](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50533534885) also passed backend typecheck/build, 31 suites / 261 tests, PostgreSQL backup/restore, secret-history scan and live health round trip.
+
+The source now includes a Profiles-owned identity summary contract, audience-aware mention notifications, block-aware community invitation/join behavior, manager-gated invitation lookup and profile-report target support in the content reporting model. These source-level safeguards do not replace end-to-end multi-account verification or staffed operations.
+
+The backend safety gate remains fail-closed. Owner authorization to proceed is acknowledged, but boolean environment flags must not be enabled until each operational requirement has been configured and independently evidenced. In particular, a policy URL/version, monitored support contact, named response owner, staffed coverage, approved IP/CSAM escalation, tested filters/rate limits, and trusted private-media provider/inspection credentials must exist before public UGC or uploads can be enabled.
+
+Account/profile reporting support in the API/schema does not by itself prove that every profile screen exposes the report action or that reports are monitored and resolved. Verify the end-user path and operational response before UGC acceptance.

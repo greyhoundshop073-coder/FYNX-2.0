@@ -53,3 +53,22 @@ This run proves the workflow's checks passed at this exact source head. It does 
 - No fake upload, scan, moderation, email delivery, notification or payment success.
 - No live wallet funding, withdrawal, custody, escrow, transfers or payouts without separate provider/legal authorization.
 - Do not merge this PR to `main`, deploy production services or activate P4 without explicit owner authorization.
+
+
+## Project Lead exact-head reconciliation — 2026-12-20
+
+**Current source head reviewed:** `a0877e1ed0074818a6e8ffcde0d6bdff81c4b1fa`  
+**Exact-head full PR validation:** [run #50533538983](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50533538983) — completed successfully, all 14 required jobs passed.  
+**Exact-head push validation:** [run #50533534885](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50533534885) — backend typecheck/build, 31 suites / 261 tests, PostgreSQL backup/restore, secret-history scan and live mobile/backend health round trip passed.
+
+The earlier status rows above are historical snapshots and are superseded by this exact-head review:
+
+- P3-002/P3-003 creator identity is no longer an unimplemented contract gap. Content consumes the Profiles-owned `SocialAccess.getPublicIdentitySummaries` contract; the contract returns minimal username, display name, account type and avatar media ID only when neither account has blocked the other. Feed/post/comment/story/community member surfaces use this profile-owned identity path. Content does not query Profiles tables directly.
+- Post detail renders the creator display name and username, and has an explicit load-error retry. Stories distinguish loading, signed-out, empty and failed states and support retry; notification deep links fetch the target Story by ID and still pass server visibility/expiry checks.
+- Community administration exposes invitation, join-request and member controls. Banned-member details remain manager-only; managers can restore members. Join/invitation flows enforce block relationships, manager authorization and block-aware notification behavior.
+- Mention notifications are audience-limited (public, eligible followers or group members); private posts do not fan out mention notifications. Share tracking occurs only after the native share sheet reports a completed share.
+- Create Studio supports private draft editing before policy acceptance; publishing remains subject to the server policy and media-readiness gates.
+
+**Still open for P3 acceptance:** full cross-account privacy and relationship-change matrix; profile/account reporting UX and end-to-end abuse-response evidence; operational moderation staffing and policy publication; provider-backed media upload/inspection/delivery/deletion; public data-rights intake and retention sign-off; accessibility/assistive-technology checks; offline/reconnect/idempotency and load/abuse testing; and physical OPPO A5 CPH2727 acceptance. Emulator and simulator success is not physical-device acceptance.
+
+The current PR remains draft and unmerged. This validation does not authorize production deployment, public UGC activation, wallet/payment operations or P4.

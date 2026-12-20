@@ -124,3 +124,20 @@ Required treatment:
 ## 7. Acceptance status
 
 This audit is **not** a P3 completion certificate. The Home hierarchy correction is a bounded source correction. Creator identity, media delivery, shoppable product attachment, Discover catalogue/business/video/search services, full accessibility and operational UGC readiness remain incomplete or gated as described above.
+
+
+## Project Lead correction — exact integrated candidate review (2026-12-20)
+
+The earlier audit sections record the initial audit baseline and must not be read as a description of the current source head.
+
+At `a0877e1ed0074818a6e8ffcde0d6bdff81c4b1fa`:
+- Creator identity is now resolved through the Profiles-owned `SocialAccess.getPublicIdentitySummaries` contract. It returns minimal identity fields and suppresses identity across either-direction block relationships. Content does not query Profiles tables directly.
+- The Home social-feed section is no longer described as shoppable. No product/collection attachment exists in the P3 post contract; Marketplace product tagging remains dependent on canonical Marketplace listing and seller-authorization contracts.
+- Stories now have explicit loading, signed-out, empty and failed states with retry. Deep-link opening fetches the requested Story and relies on server visibility and expiry checks.
+- Community invite/join flows now check block relationships; invite owner lookup is performed only after manager authorization. Join-decision notification delivery is suppressed across block relationships.
+- Mention notification fan-out is constrained to the post's actual audience; private posts do not generate mention notifications.
+- The current Home/Discover preview and 59 specification wireframes were rendered by CI; Android APK compile/emulator launch and iOS simulator build/launch passed on the exact source head.
+
+Exact-head evidence: [full PR validation #50533538983](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50533538983) — 14/14 required jobs passed; [push validation #50533534885](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50533534885) — backend 31 suites / 261 tests, PostgreSQL backup/restore, secret-history scan and live health round trip passed.
+
+Still not implemented/accepted: real private media storage and trusted inspection; Reels/Live service; verified shop/product catalogue and ratings/reviews; permission-aware universal search and working category filters; public UGC operational moderation and support; complete data-rights intake; full cross-account privacy/device/accessibility matrix; and physical OPPO A5 acceptance. Keep the empty/gated states. Do not create fake data or claim these services are live.
