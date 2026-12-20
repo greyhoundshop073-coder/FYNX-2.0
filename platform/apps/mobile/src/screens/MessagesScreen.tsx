@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
+import { maxFontSizeMultiplier, radius, space } from '@fynx/design-tokens';
 import { AssistantEntry } from '../components/AssistantEntry';
 import { AssistantOverlay } from '../components/AssistantOverlay';
 import { CategoryChip, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
@@ -302,7 +302,7 @@ export function MessagesScreen() {
         ) : (
           <View style={styles.messageList}>
             {messages.map((item) => {
-              const own = token !== null && item.senderUserId === selected.peer.userId ? false : item.senderUserId !== selected.peer.userId;
+              const own = item.senderUserId !== selected.peer.userId;
               return (
                 <View key={item.id} style={[styles.messageBubble, own ? styles.ownBubble : styles.peerBubble, {
                   backgroundColor: own ? colors.surfaceMuted : colors.surface,
@@ -489,7 +489,7 @@ function ActionButton({
         },
       ]}
     >
-      <Text style={[styles.actionText, { color: secondary ? colors.textPrimary : colors.onAccent ?? '#FFFFFF' }]}>{label}</Text>
+      <Text style={[styles.actionText, { color: secondary ? colors.textPrimary : colors.textOnAccent }]}>{label}</Text>
     </Pressable>
   );
 }

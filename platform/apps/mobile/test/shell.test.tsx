@@ -156,8 +156,8 @@ describe('screen content', () => {
     expect(html).not.toContain('Add money');
   });
 
-  it('states why an unconnected surface is empty', () => {
-    expect(renderTab('messages')).toContain('No conversations yet');
+  it('renders a truthful initial Messages loading state while inbox data is fetched', () => {
+    expect(renderTab('messages')).toContain('Loading your inbox');
     expect(renderTab('create')).toContain('Choose a creation mode');
     expect(renderTab('discover')).toContain('No public trending topics yet');
   });
@@ -174,13 +174,15 @@ describe('screen content', () => {
     expect(html).toContain('Create Studio requires the installed app');
   });
 
-  it('renders the Messages inbox structure without inventing conversations', () => {
+  it('renders the connected Messages inbox controls without inventing active contacts', () => {
     const html = renderTab('messages');
-    for (const label of ['Chats', 'Groups', 'Communities', 'Orders', 'All', 'Unread', 'Archived', 'Active contacts', 'FYNX AI Shopping Assistant']) {
+    for (const label of ['Chats', 'Groups', 'Communities', 'Orders', 'All', 'Unread', 'Archived', 'FYNX AI Shopping Assistant']) {
       expect(html).toContain(label);
     }
-    expect(html).toContain('No conversations yet');
-    expect(html).toContain('aria-label="Compose message is not available yet"');
+    expect(html).toContain('Search conversations');
+    expect(html).toContain('Compose new message');
+    expect(html).not.toContain('Compose message is not available yet');
+    expect(html).not.toContain('Active contacts');
   });
 
   it('renders Marketplace browse structure and Seller Centre entry without sample listings', () => {
