@@ -72,3 +72,19 @@ The earlier status rows above are historical snapshots and are superseded by thi
 **Still open for P3 acceptance:** full cross-account privacy and relationship-change matrix; profile/account reporting UX and end-to-end abuse-response evidence; operational moderation staffing and policy publication; provider-backed media upload/inspection/delivery/deletion; public data-rights intake and retention sign-off; accessibility/assistive-technology checks; offline/reconnect/idempotency and load/abuse testing; and physical OPPO A5 CPH2727 acceptance. Emulator and simulator success is not physical-device acceptance.
 
 The current PR remains draft and unmerged. This validation does not authorize production deployment, public UGC activation, wallet/payment operations or P4.
+
+
+## Project Lead exact-head reconciliation — 2026-12-20 (current branch head)
+
+**Reviewed source head:** `a60b872310d98e6b6bba0605b1bf29946c69957f`  
+**Exact-head push validation:** [run #50560964033](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50560964033) — completed successfully. This documentation-only push selected governance and secret-history checks; native/backend jobs were skipped by the workflow's path classifier and are not claimed as having run in this push workflow.  
+**Exact-head PR validation:** [run #50560967478](https://github.com/greyhoundshop073-coder/FYNX-2.0/actions/runs/50560967478) — completed successfully. The full PR run included backend/mobile validation, live mobile-to-backend health round trip, visual previews, Android APK build plus emulator install/launch, iOS simulator build/launch, dependency/license/SBOM checks, secret-history scan and governance checks.
+
+### Reconciliation of earlier review findings against current source and decisions
+
+- **Discover ordering:** current `DiscoverScreen.tsx` follows Marketplace/categories → Trending Topics → Reels & Live → Nearby Businesses & Shops → Curated Collections & Picks, with profile discovery, communities and saved posts after the approved first-screen hierarchy.
+- **Username discoverability:** the current Profiles service exposes `discoverProfile`, the controller exposes the dedicated discovery route, and the mobile profile-discovery panel calls the discoverable-profile API. The unit suite includes undiscoverable-account denial, owner access, private-profile follower rules and blocked-actor denial. Keep this regression coverage.
+- **Home composition:** DEC-050 and section 8 of `FYNX_HOME_DISCOVER_REFERENCE_LAYOUT_CONTRACT.md` govern the current Home layout. Home is social-first; do not reintroduce generic Marketplace categories, featured-business carousels or generic product shelves. P3 does not own the canonical Marketplace product/collection contract, so product tagging and shoppable catalogue cards remain deferred to the Marketplace phase. The current Home feed uses actual post records and honest media-readiness messaging; private media delivery remains gated.
+- **Current evidence is not P3 acceptance:** successful CI, emulator launch and simulator launch do not replace physical OPPO A5 acceptance, accessibility/assistive-technology review, the full cross-account privacy/relationship-change matrix, operational UGC moderation/support, public data-rights intake and legal retention disposition, or approved private-media storage/inspection/delivery.
+
+PR #84 remains open and unmerged. No provider activation, production deployment, public UGC activation or P4 work is authorized by this reconciliation.
