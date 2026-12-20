@@ -806,6 +806,20 @@ jobs:
           echo "APK: $apk"
           ls -l "$apk"
 
+          # The user-facing preview APK must target physical Android devices,
+          # including ARM-based phones. Fail closed if the build accidentally
+          # produces an emulator-only x86 artifact.
+          abis=$(unzip -Z1 "$apk" | sed -n 's#^lib/\\([^/]*\\)/.*#\\1#p' | sort -u | tr '\\n' ' ')
+          echo "APK native ABIs: $abis"
+          case " $abis " in
+            *" arm64-v8a "*) good "APK includes arm64-v8a for modern Android phones" ;;
+            *) bad "APK is missing arm64-v8a; do not publish an emulator-only APK" ;;
+          esac
+          case " $abis " in
+            *" x86_64 "*) bad "physical-device preview unexpectedly contains emulator x86_64 ABI" ;;
+            *) good "APK does not contain emulator-only x86_64 ABI" ;;
+          esac
+
           # 1. The launcher must be FYNX's own activity, never the Expo dev launcher.
           manifest=android/app/src/main/AndroidManifest.xml
           grep -q 'android.intent.action.MAIN' "$manifest" && good "manifest declares a launcher intent" \
@@ -930,7 +944,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fynx-android-preview-${{ github.sha }}
+          name: fynx-android-emulator-x86_64-${{ github.sha }}
           path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
           retention-days: 14
