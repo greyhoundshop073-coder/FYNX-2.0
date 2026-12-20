@@ -944,7 +944,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fynx-android-emulator-x86_64-${{ github.sha }}
+          name: fynx-android-preview-apk-${{ github.sha }}
           path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
           retention-days: 14
@@ -1124,7 +1124,7 @@ jobs:
       - name: Upload standalone Android preview APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fynx-android-preview-apk-${{ github.sha }}
+          name: fynx-android-emulator-x86_64-${{ github.sha }}
           path: platform/apps/mobile/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
