@@ -147,7 +147,7 @@ describe('P3 cross-account privacy and relationship-change matrix', () => {
     try {
       await database.query(
         `INSERT INTO content_groups (id, owner_id, name, description, visibility, join_policy, status)
-         VALUES ($1, $2, 'Private acceptance group', 'P3 privacy fixture', 'private', 'approval', 'active')`,
+         VALUES ($1, $2, 'Private acceptance group', 'P3 privacy fixture', 'private', 'request', 'active')`,
         [groupId, owner.id],
       );
       await database.query(
