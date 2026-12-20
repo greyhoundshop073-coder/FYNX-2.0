@@ -1,6 +1,8 @@
 # FYNX 2.0 — Initial Feature Register
 Status: **81 feature IDs**. Release placement is approved under **DEC-046 (2026-12-11)** and recorded in `docs/phase1/P1-001-RELEASE-SCOPE-MATRIX.md`: **63 CORE, 14 GATED, 3 LATER and one split CORE/LATER feature (AI-005)**. All 81 IDs are mapped exactly once. Money Planner remains EXCLUDED under DEC-004 and carries no Feature Register ID. The per-row `Status` column below records the **original inventory** state (Proposed / Open / gated) and is retained unchanged for traceability — it is **not** the release disposition. V means mentioned in old repository documentation, not runtime verified.
 
+**Phase placement amendment — DEC-051 (2026-12-20):** The Owner's P3 assignment brings core journeys for MSG-001/002/004–006, NTF-001–003, SRCH-001–003, MKT-001–006, the core Seller Centre/listing/inventory sub-scope of MKT-009, MKT-010 and BIZ-001–002 into active P3 tasks P3-008/P3-009/P3-010. This changes sequencing only; DEC-046 release dispositions are unchanged. Calls (MSG-003), live transactions, checkout, escrow/protected funds, Wallet operations, advertising, advanced analytics and provider-dependent push/media remain gated or later. See `docs/phase3/FYNX_P3_COMPLETE_MOBILE_APPLICATION_DELIVERY.md`.
+
 | ID | Domain | Feature groups | Status |
 |---|---|---|---|
 | ID-001 | Identity | Registration, login, recovery, sessions | Proposed |

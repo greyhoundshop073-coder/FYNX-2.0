@@ -18,9 +18,9 @@ The supporting investigation, conflict analysis, feature crosswalk and current s
 | 0 | Product Discovery and Technical Validation | CLOSED — DEC-040 (Approved by Project Owner, 2026-12-09); entry verified present in `docs/FYNX_DECISION_LOG.md` | Evidence-backed UX, architecture, platform, security and performance findings; isolated POC accepted or limitations explicitly unresolved. |
 | 1 | Product Blueprint and Architecture Lock | CLOSED — OWNER ACCEPTED WITH CARRY-FORWARD GATES (DEC-042–DEC-044, 2026-12-10) | Approved product/release blueprint, complete feature/route contracts, dependencies and architecture decisions. |
 | 2 | Core Platform Foundation | CLOSED FOR PHASE PROGRESSION — RESTRICTED CARRY-FORWARD (P2 exit decision, 2026-12-17) | Shared foundation accepted for phase progression; unresolved security, provider, device, governance, legal and operational items remain explicit capability/release gates. |
-| 3 | Identity, Social and Content Creation | IN_PROGRESS — ACTIVE (P2 exit decision, 2026-12-17) | Complete account/profile/social/feed/post/Status/group and creation journeys while observing P2 carry-forward and P3 safety/media gates. |
-| 4 | Messaging, Realtime and Notifications | NOT_STARTED | Complete conversation, message, attachment, reconnect, notification and deep-link journeys. |
-| 5 | Discovery, Marketplace Core and Seller Operations | NOT_STARTED | Complete discovery, catalogue, product, shop, seller onboarding/listing and seller operations without unapproved live transactions. |
+| 3 | Complete Mobile Application Delivery (DEC-051 expanded) | IN_PROGRESS — ACTIVE | Complete identity, social, creation, core messaging/in-app notifications, discovery/search, Marketplace browsing and Seller Centre journeys while preserving every safety/provider/financial gate. |
+| 4 | Messaging, Realtime and Notifications | NOT_STARTED — named core journeys transferred into P3 by DEC-051; no separate P4 activation | Only capabilities not included in the P3 assignment remain future work; conventional calling stays separately gated. |
+| 5 | Discovery, Marketplace Core and Seller Operations | NOT_STARTED — named core journeys transferred into P3 by DEC-051; no separate P5 activation | Residual advanced/gated commerce and seller capabilities remain future work; no live transactions are authorized. |
 | 6 | AI Assistant and AI Studio | NOT_STARTED | Safe, useful, user-controlled AI capabilities integrated with authorized FYNX domains. |
 | 7 | Wallet Foundation and Ledger | NOT_STARTED | Accurate wallet records, ledger, receipts and sandbox/non-live flows; no unapproved customer-fund movement. |
 | 8 | Marketplace Transactions and Financial Activation | NOT_STARTED | Full cart/order/payment/protected-funds/fulfillment/refund/dispute/payout lifecycle, only where lawful and provider-approved. |
@@ -126,10 +126,10 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 - Observability, security, privacy, rollback and environment controls demonstrably work.
 - Adaptive shell and shared components pass representative viewport/text-scale screenshot checks.
 
-### Phase 3 — Identity, Social and Content Creation
+### Phase 3 — Complete Mobile Application Delivery (Owner scope amendment DEC-051)
 **Phase ID:** `FYNX-P3`  
 **Active phase handoff:** [FYNX Phase 3 Readiness Assessment](phase3/FYNX_PHASE3_READINESS_ASSESSMENT.md) and [Independent P3 Completeness Review](phase3/FYNX_P3_INDEPENDENT_COMPLETENESS_REVIEW.md). P3 is ACTIVE under the recorded P2 phase-progression decision dated 2026-12-17. All restricted carry-forward and capability/release gates remain binding.  
-**Primary feature IDs:** ID-001–ID-004; SOC-001–SOC-007; CRT-001–CRT-004.
+**Primary feature IDs:** ID-001–ID-004; SOC-001–SOC-007; CRT-001–CRT-004; MSG-001/002/004–006; NTF-001–003; SRCH-001–003; MKT-001–006; core Seller Centre/listing/inventory sub-scope of MKT-009; MKT-010; BIZ-001–002. DEC-051 and `docs/phase3/FYNX_P3_COMPLETE_MOBILE_APPLICATION_DELIVERY.md` define transferred scope and exclusions.
 
 **Tasks**
 - `FYNX-P3-001` — Registration, sign-in, verification, recovery, session/device management and account deletion.
@@ -139,6 +139,9 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 - `FYNX-P3-005` — Groups/communities: discovery, create/join, membership, roles, invitations, feed and moderation.
 - `FYNX-P3-006` — Create → Post / Status; camera/gallery, drafts, preview, crop/rotate/basic editing, photo/video upload and publishing.
 - `FYNX-P3-007` — End-to-end social privacy, moderation, notification and state-restoration tests.
+- `FYNX-P3-008` — Persistent one-to-one/group messaging, requests, history, send/receive, search, delivery/read state where supported, retry/reconnect and in-app notifications.
+- `FYNX-P3-009` — Discover/universal search, Marketplace categories/catalogue/product detail/shopfront, basic seller setup, Seller Centre listings and inventory.
+- `FYNX-P3-010` — Integrated cross-domain app acceptance and exact Android/iOS release-candidate evidence.
 
 **Exit criteria**
 - Complete account/profile/social/content creation journeys with authoritative backend state.
@@ -146,9 +149,15 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 - Media upload/retry and publish idempotency work; no fake success.
 - All relevant loading/empty/error/offline/retry/success states and accessibility requirements pass.
 - No isolated controls or local-only business state.
+- All DEC-051 user journeys, including Messages and core Marketplace/Seller Centre, use authoritative backend state; empty shells do not pass acceptance.
+- Messaging authorization, membership, request state, ordering/idempotency, reconnect/retry and notification privacy are tested across accounts.
+- Search is permission-aware; product/shop identity, price, stock and seller ownership are authoritative. No fabricated catalogue, reviews or engagement.
+- Marketplace browsing and Seller Centre work without activating checkout or money movement.
 
-### Phase 4 — Messaging, Realtime and Notifications
-**Phase ID:** `FYNX-P4`  
+### Phase 4 — Residual Messaging and Advanced Realtime Extensions
+**Phase ID:** `FYNX-P4`
+
+> DEC-051 transfers the core user-facing Messages, persistent conversations, group conversations, reconnect and in-app notification journeys to active P3 tasks P3-008/P3-010. This phase remains NOT_STARTED and is not activated by the P3 assignment. Conventional calling and other residual/gated advanced capabilities remain future work.  
 **Primary feature IDs:** MSG-001–MSG-006; NTF-001–NTF-003.
 
 **Tasks**
@@ -167,8 +176,10 @@ The roadmap does not silently remove features. Release placement is tracked sepa
 - Keyboard, accessibility, offline and device behaviors pass.
 - Conventional voice/video calling remains separately decision-gated; AI voice is handled in Phase 6.
 
-### Phase 5 — Discovery, Marketplace Core and Seller Operations
-**Phase ID:** `FYNX-P5`  
+### Phase 5 — Residual Marketplace and Seller Extensions
+**Phase ID:** `FYNX-P5`
+
+> DEC-051 transfers core Discover/search, Marketplace browsing/catalogue/product detail/shopfront and basic Seller Centre listing/inventory journeys to active P3 tasks P3-009/P3-010. This phase remains NOT_STARTED and is not activated by the P3 assignment. Live transactions, advertising and other advanced/gated capabilities remain outside this scope.  
 **Primary feature IDs:** MKT-001–MKT-006, MKT-009–MKT-010; BIZ-001–BIZ-002; SRCH-001–SRCH-003.
 
 **Tasks**
@@ -414,3 +425,8 @@ FYNX-P2-001 remains PARTIAL: the repository now has real Expo mobile and NestJS 
 - This amendment supersedes earlier roadmap/readiness wording that P2 remains ACTIVE/HOLD and P3 is NOT ACTIVE. It does not waive critical security/data-integrity defects or grant release readiness.
 
 **Current phase status: P2 CLOSED FOR PHASE PROGRESSION — RESTRICTED CARRY-FORWARD; P3 ACTIVE; production/release readiness NOT GRANTED.**
+
+
+## Owner-approved complete mobile application scope amendment — DEC-051 (2026-12-20)
+
+P3 remains the only active phase. The Owner's written assignment transfers the named core Messaging/in-app notification and Discover/search/Marketplace/Seller Centre journeys into P3 tasks P3-008–P3-010. This does not activate P4/P5. Conventional calling, live checkout/payment/orders, protected funds, custody/escrow, Wallet funding/transfers/withdrawals/payouts, seller advertising, advanced analytics and provider-dependent push/media/email/MFA capabilities remain separately gated or later. DEC-046 Release 1 CORE/GATED/LATER dispositions are unchanged. See `docs/phase3/FYNX_P3_COMPLETE_MOBILE_APPLICATION_DELIVERY.md`.

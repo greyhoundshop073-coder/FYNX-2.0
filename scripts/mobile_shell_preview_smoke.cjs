@@ -137,7 +137,7 @@ async function capture(page, name, label) {
     await page.getByRole('tab', { name: 'Create' }).click();
     await page.getByText('Choose a creation mode').waitFor();
   await page.getByText('Post', { exact: true }).waitFor();
-  await page.getByText('Video', { exact: true }).waitFor();
+  await page.getByText('Photo and video', { exact: true }).waitFor();
   await page.getByText('Story', { exact: true }).waitFor();
   await page.getByText('Drafts', { exact: true }).waitFor();
     await capture(page, 'create-sheet-390x844.png', 'Create');
