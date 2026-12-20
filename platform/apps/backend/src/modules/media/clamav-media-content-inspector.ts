@@ -72,7 +72,7 @@ export class ClamAvMediaContentInspector implements MediaContentInspector {
       const hash = createHash('sha256');
       let size = 0;
       let prefix = Buffer.alloc(0);
-      for await (const raw of input.openObjectStream()) {
+      for await (const raw of await input.openObjectStream()) {
         const chunk = Buffer.isBuffer(raw) ? raw : Buffer.from(raw as Uint8Array);
         if (chunk.length === 0) continue;
         size += chunk.length;
