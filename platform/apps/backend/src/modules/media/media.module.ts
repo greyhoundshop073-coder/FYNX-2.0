@@ -6,6 +6,7 @@ import { MEDIA_CONTENT_INSPECTOR } from './media-content-inspector';
 import { MediaController } from './media.controller';
 import { MediaService } from './media.service';
 import { MediaLifecycleService } from './media-lifecycle.service';
+import { createR2StorageProviderFromEnv } from './cloudflare-r2-storage.provider';
 
 @Global()
 @Module({
@@ -14,10 +15,13 @@ import { MediaLifecycleService } from './media-lifecycle.service';
   providers: [
     MediaService,
     MediaLifecycleService,
-    // Fail closed until P2-000 confirms one suitable existing object store.
-    { provide: MEDIA_STORAGE_PROVIDER, useValue: null },
-    // No uploads are accepted until the Project Owner verifies an existing
-    // object store and an approved private-byte inspection implementation.
+    {
+      provide: MEDIA_STORAGE_PROVIDER,
+      useFactory: () => createR2StorageProviderFromEnv(),
+    },
+    // Deliberately fail closed: R2 storage is not a malware/content scanner.
+    // Uploads stay unavailable until an independently approved byte inspector
+    // is configured and verified in staging.
     { provide: MEDIA_CONTENT_INSPECTOR, useValue: null },
     { provide: MEDIA_READINESS, useExisting: MediaService },
   ],
