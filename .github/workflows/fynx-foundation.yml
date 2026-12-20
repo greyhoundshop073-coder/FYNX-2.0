@@ -396,7 +396,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:17
+        image: postgres:17
         env:
           POSTGRES_USER: fynx
           POSTGRES_PASSWORD: fynx
@@ -437,7 +437,7 @@ jobs:
           PGPORT: "5432"
           PGUSER: fynx
           PGPASSWORD: fynx
-          POSTGRES_CLIENT_IMAGE: public.ecr.aws/docker/library/postgres:17
+          POSTGRES_CLIENT_IMAGE: postgres:17
 
   mobile-foundation:
     needs: detect-changes
@@ -1517,7 +1517,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:17
+        image: postgres:17
         env:
           POSTGRES_USER: fynx
           POSTGRES_PASSWORD: fynx
