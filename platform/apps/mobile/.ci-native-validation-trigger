@@ -1,1 +1,1 @@
-# Native acceptance trigger: require Android and iOS validation for this mobile baseline.
+# P3 release-candidate native acceptance trigger: run Android ARM APK, emulator install/launch, and iOS simulator validation for the current mobile source.
