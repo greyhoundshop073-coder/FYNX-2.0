@@ -11,6 +11,7 @@ import { MediaService } from './modules/media/media.service';
 import { AccountDeletionService } from './modules/identity/account-deletion.service';
 import { ProfilesService } from './modules/profiles/profiles.service';
 import { ContentService } from './modules/content/content.service';
+import { MessagingService } from './modules/messaging/messaging.service';
 import {
   IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC,
   MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,
@@ -33,6 +34,7 @@ async function bootstrap(): Promise<void> {
   const accountDeletion = app.get(AccountDeletionService);
   const profiles = app.get(ProfilesService);
   const content = app.get(ContentService);
+  const messaging = app.get(MessagingService);
 
   const controller = new AbortController();
   const shutdown = (signal: string): void => {
@@ -52,6 +54,7 @@ async function bootstrap(): Promise<void> {
         await notificationRecords.consumeAccountDeletionEvent(event);
         await profiles.consumeAccountDeletionEvent(event);
         await content.consumeAccountDeletionEvent(event);
+        await messaging.consumeAccountDeletionEvent(event);
       },
     }),
     workerId: `${env.workerId}-${randomUUID()}`,
