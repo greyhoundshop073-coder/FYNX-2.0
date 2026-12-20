@@ -85,7 +85,7 @@ export class CloudflareR2StorageProvider implements MediaStorageProvider {
 
   private authorization(method: string, url: URL, headers: Record<string, string>, payloadHash: string): Record<string, string> {
     const timestamp = amzTimestamp(this.clock());
-    const signed = { ...headers, host: url.host, 'x-amz-content-sha256': payloadHash, 'x-amz-date': timestamp.date };
+    const signed: Record<string, string> = { ...headers, host: url.host, 'x-amz-content-sha256': payloadHash, 'x-amz-date': timestamp.date };
     const names = Object.keys(signed).map((name) => name.toLowerCase()).sort();
     const canonicalHeaders = names.map((name) => `${name}:${signed[name]!.trim().replace(/\s+/g, ' ')}\n`).join('');
     const signedHeaders = names.join(';');
@@ -112,7 +112,7 @@ export class CloudflareR2StorageProvider implements MediaStorageProvider {
     const url = this.objectUrl(key);
     const timestamp = amzTimestamp(this.clock());
     const scope = `${timestamp.day}/auto/s3/aws4_request`;
-    const normalizedHeaders = { ...signedHeaders, host: url.host };
+    const normalizedHeaders: Record<string, string> = { ...signedHeaders, host: url.host };
     const names = Object.keys(normalizedHeaders).map((name) => name.toLowerCase()).sort();
     const canonicalHeaders = names.map((name) =>
       `${name}:${normalizedHeaders[name]!.trim().replace(/\s+/g, ' ')}\n`).join('');
