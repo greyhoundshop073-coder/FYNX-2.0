@@ -229,7 +229,7 @@ export class ProfilesService implements SocialAccess {
       if (existing.rows[0] === undefined) {
         await active.query(
           `INSERT INTO profile_follows (follower_id, following_id, status, accepted_at)
-           VALUES ($1, $2, $3, CASE WHEN $3 = 'active' THEN now() ELSE NULL END)`,
+           VALUES ($1, $2, $3::varchar, CASE WHEN $3::varchar = 'active' THEN now() ELSE NULL END)`,
           [viewerId, target.user_id, status],
         );
       } else if (existing.rows[0].status === 'pending' && status === 'active') {
