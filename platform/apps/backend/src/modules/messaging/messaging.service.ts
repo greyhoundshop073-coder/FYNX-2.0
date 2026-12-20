@@ -81,7 +81,7 @@ export class MessagingService {
     return this.database.withTransaction('messaging', async (tx) => {
       const insertedConversation = await tx.query<{ id: string }>(
         'INSERT INTO messaging_conversations (id, kind, created_by, direct_key) ' +
-        'VALUES ($1, $2, $3, $4) ON CONFLICT (direct_key) DO NOTHING RETURNING id',
+        'VALUES ($1, $2, $3, $4) ON CONFLICT (direct_key) WHERE direct_key IS NOT NULL DO NOTHING RETURNING id',
         [randomUUID(), 'direct', senderId, directKey],
       );
       let conversationId = insertedConversation.rows[0]?.id;
