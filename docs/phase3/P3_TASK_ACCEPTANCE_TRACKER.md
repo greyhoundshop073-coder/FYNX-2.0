@@ -1,6 +1,6 @@
 # FYNX 2.0 — Phase 3 Task Acceptance Tracker
 
-**Phase status:** P3 active; not accepted or complete. P2 is closed for phase progression with restricted carry-forward. P4 is not authorized.  
+**Phase status:** P3 active; expanded by Owner DEC-051 on 2026-12-20; not accepted or complete. P2 is closed for phase progression with restricted carry-forward. No separate P4/P5 phase activation is authorized.  
 **Branch:** `project-lead/p3-coordinated-delivery-2026-12-17`  
 **Pull request:** [#84](https://github.com/greyhoundshop073-coder/FYNX-2.0/pull/84) — draft, targets `appjet`, not merged.  
 **Latest validated source head:** `72d905057955b26a339a76eca53295d93cf3fd61`  
@@ -88,3 +88,25 @@ The current PR remains draft and unmerged. This validation does not authorize pr
 - **Current evidence is not P3 acceptance:** successful CI, emulator launch and simulator launch do not replace physical OPPO A5 acceptance, accessibility/assistive-technology review, the full cross-account privacy/relationship-change matrix, operational UGC moderation/support, public data-rights intake and legal retention disposition, or approved private-media storage/inspection/delivery.
 
 PR #84 remains open and unmerged. No provider activation, production deployment, public UGC activation or P4 work is authorized by this reconciliation.
+
+
+## Owner-issued complete mobile application scope — DEC-051 (2026-12-20)
+
+The original P3-001–P3-007 rows above describe the previous source snapshot. The new Owner-authorized P3 backlog adds the following, and neither is currently accepted:
+
+| Task | Scope | Verified current source state | Required implementation/acceptance |
+|---|---|---|---|
+| P3-008 — Messaging and in-app notifications | Direct/group conversations, message requests, persistent send/receive/history, search, delivery/read state where supported, active-session updates, retry/reconnect, in-app notification centre and safe routing. | **Not implemented end-to-end.** There is no Messaging backend domain module in the current repository; Messages is a shell and does not persist real conversations. | Domain contracts and migrations; secure request/conversation lifecycle; ordering/idempotency; membership, block and report enforcement; cross-account privacy; retry/reconnect; notification records/privacy/deep links; wired mobile UI; end-to-end tests. Attachments/push stay provider-gated where appropriate. |
+| P3-009 — Discover/search/Marketplace/Seller Centre | Permission-aware search; people/content/groups/products/shops; Marketplace categories/catalogue/product detail; shopfront; basic seller setup; listing create/edit/unlist and inventory. | **Partially present visually only.** Discover contains some social discovery panels, but no universal search or verified product/shop catalogue. There is no Marketplace backend domain module; Marketplace/Seller Centre screens are empty shells. | Catalogue and seller domain models/migrations; search/catalogue APIs; seller ownership/roles; listing/inventory lifecycle; product detail and stock consistency; permission-aware search/pagination; functional mobile journeys and tests. |
+| P3-010 — Integrated app acceptance | Complete end-to-end journeys across identity, social, Create, Messages, Discover, Marketplace and Seller Centre. | **Not accepted.** Current CI covers selected existing slices, not the expanded complete-app scope. | Exact-head unit/API/DB/privacy/E2E/security/accessibility/offline-retry tests; Android ARM APK/emulator; iOS simulator; physical OPPO A5 acceptance and final evidence review. |
+
+### DEC-051 exclusions and binding gates
+
+- Checkout, payment processing, protected-fund order state, custody/escrow, fees/settlement and Wallet funding/transfers/withdrawals/payouts remain gated and must not be presented as operational.
+- Conventional voice/video calling, seller advertising and advanced seller analytics remain future/gated.
+- Email delivery, MFA/passkey configuration, FCM/APNs and private-media byte transfer/scanning/delivery/deletion require approved existing-provider configuration and verification.
+- Public UGC publishing remains fail-closed until terms/policy, report/block/filter, moderation response ownership, appeal/support and applicable escalation controls are operational.
+- No fake conversations, people, products, shopfronts, prices, stock, reviews, orders, uploads, moderation or notification success.
+- PR #84 remains on the existing coordinated branch/base; no main merge, production deployment or separate P4/P5 activation is authorized.
+
+The scope record and active task contracts are in `docs/phase3/FYNX_P3_COMPLETE_MOBILE_APPLICATION_DELIVERY.md`. The browser smoke script was also corrected in commit `57039c559f34411a822c944550370da435cab977` to expect the actual `Photo and video` Create label; exact-head CI is pending and no artifact from a failed/cancelled run is accepted.

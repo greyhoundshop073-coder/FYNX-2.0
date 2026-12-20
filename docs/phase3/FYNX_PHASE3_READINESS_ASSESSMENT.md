@@ -12,7 +12,7 @@
 
 ## 1. Approved P3 objective and scope
 
-The approved roadmap defines Phase 3 as **Identity, Social and Content Creation**. Its primary feature IDs are **ID-001–ID-004, SOC-001–SOC-007 and CRT-001–CRT-004**. This assessment does not add or remove product features.
+The original P3 scope covered **Identity, Social and Content Creation**. By the Project Owner's written DEC-051 assignment dated 2026-12-20, active P3 is expanded to deliver the complete usable mobile app's named core journeys. P3 now covers **ID-001–ID-004, SOC-001–SOC-007, CRT-001–CRT-004, MSG-001/002/004–006, NTF-001–003, SRCH-001–003, MKT-001–006, core Seller Centre/listing/inventory sub-scope of MKT-009, MKT-010, and BIZ-001–002**. This is a P3 sequencing amendment, not activation of P4 or P5.
 
 The seven approved tasks are:
 
@@ -25,6 +25,9 @@ The seven approved tasks are:
 | `FYNX-P3-005` | Groups/communities: discovery, create/join, membership, roles, invitations, feed and moderation | SOC-006, SOC-007 |
 | `FYNX-P3-006` | Create → Post / Status; camera/gallery, drafts, preview, crop/rotate/basic editing, photo/video upload and publishing | CRT-001–CRT-004 |
 | `FYNX-P3-007` | End-to-end social privacy, moderation, notification and state-restoration tests | Cross-cutting P3 scope |
+| `FYNX-P3-008` | Persistent one-to-one/group messaging, requests, inbox/history, send/receive, search, delivery/read state where supported, retry/reconnect and in-app notifications | MSG-001, MSG-002, MSG-004–006; NTF-001–003 |
+| `FYNX-P3-009` | Discover/universal search, Marketplace category/catalogue/product detail/shopfront, basic seller onboarding, Seller Centre listings and inventory | SRCH-001–003; MKT-001–006; core sub-scope of MKT-009; MKT-010; BIZ-001–002 |
+| `FYNX-P3-010` | Integrated cross-domain app acceptance and exact Android/iOS release-candidate verification | All active P3 feature IDs and DEC-051 journeys |
 
 **Roadmap exit criteria (preserved):**
 - Complete account/profile/social/content-creation journeys use authoritative backend state.
@@ -35,7 +38,7 @@ The seven approved tasks are:
 - Account security, deletion/data-rights propagation, multi-account privacy matrix, media metadata/content inspection, story-expiry recovery and abuse/rate-limit behavior pass the acceptance matrix in the independent P3 review.
 - No isolated controls or local-only business state.
 
-Phase 4 remains Messaging, Realtime and Notifications (MSG-001–MSG-006; NTF-001–NTF-003). P3 may use the existing notification contracts as dependencies, but must not silently absorb the full Phase 4 messaging/realtime scope.
+**DEC-051 scope boundary:** The Owner has explicitly transferred the core user-facing messaging, group conversation, reconnect and in-app notification journeys into active P3 tasks P3-008/P3-010. P4 is not activated. Conventional voice/video calling and any remaining separately gated advanced messaging capability remain future work. Likewise, the core Discover/search/Marketplace/Seller Centre journeys assigned by DEC-051 are delivered in P3; P5 is not activated. Financial/transactional Marketplace features remain gated and are not part of this scope.
 
 ## 2. What P3 builds on from P2
 
@@ -237,3 +240,14 @@ The repository's current contents at P3 start override any copied chat summary. 
 **Current status: P3 ACTIVE.** The Project Owner explicitly directed the Project Lead to close P2 and proceed. The Project Lead recorded the restricted P2 exit in `docs/phase2/P2_EXIT_DECISION_2026-12-17.md` and the transition in `docs/FYNX_ROADMAP.md`. This satisfies the conditional transition mechanism recorded under DEC-048; no second routine Owner approval is required.
 
 P2 is accepted for phase progression only, with mandatory carry-forward gates. This amendment supersedes the earlier statements in this assessment that P2 remains ACTIVE/HOLD and P3 is not active. The P2 carry-forward list remains binding. In particular, media-dependent P3 capabilities cannot be represented as complete or enabled until an approved real provider and inspection/processing lifecycle are verified. Email verification/recovery, MFA/passkeys, production push, hosted recovery and other provider-dependent capabilities remain gated. All P3 privacy, authorization, moderation, account lifecycle, accessibility and safety requirements remain mandatory; this phase transition does not waive them.
+
+
+## Owner-directed complete-app scope amendment — DEC-051 (2026-12-20)
+
+The written “P3 Complete Mobile Application Delivery” assignment is the controlling scope addition for this active phase. Implement actual vertical journeys, not static routes:
+
+- **P3-008 Messaging and in-app notifications:** durable conversations; direct and group conversations; message requests; authorized inbox/history; send/receive; search; stable ordering/idempotency; appropriate active-session updates; reconnect/retry; unread/read state where supported; safe in-app notification records and destination routing. No fake successful send, push or attachment.
+- **P3-009 Discover/search/Marketplace/Seller Centre:** people/content/community search; permission-aware universal search; Marketplace navigation/categories; real catalogue and product detail; variants/stock; shopfront; basic seller setup; create/edit/unlist listings; inventory updates; seller ownership and moderation checks. No fabricated people/products/prices/reviews/stock.
+- **P3-010 integrated app acceptance:** verify end-to-end user journeys across Account → Profile → Discover → Follow → Create → Feed/Story → Messages → Marketplace → Seller Centre, including privacy/abuse, offline/retry, accessibility and native release-candidate evidence.
+
+Conventional voice/video calls; live checkout/payment/order settlement; custody/escrow/protected funds; Wallet operations; advertising/advanced analytics; FCM/APNs, outbound email, MFA/passkey key configuration and real private-media byte transfer/scanning/delivery remain outside this authorization or gated pending approved existing-provider configuration. No user-visible capability may claim success while its provider is inactive. The work transferred by DEC-051 is executed under active P3 only; no independent P4/P5 phase activation follows.
