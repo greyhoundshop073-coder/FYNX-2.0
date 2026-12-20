@@ -7,6 +7,7 @@ import { MediaController } from './media.controller';
 import { MediaService } from './media.service';
 import { MediaLifecycleService } from './media-lifecycle.service';
 import { createR2StorageProviderFromEnv } from './cloudflare-r2-storage.provider';
+import { createClamAvInspectorFromEnv } from './clamav-media-content-inspector';
 
 @Global()
 @Module({
@@ -19,10 +20,8 @@ import { createR2StorageProviderFromEnv } from './cloudflare-r2-storage.provider
       provide: MEDIA_STORAGE_PROVIDER,
       useFactory: () => createR2StorageProviderFromEnv(),
     },
-    // Deliberately fail closed: R2 storage is not a malware/content scanner.
-    // Uploads stay unavailable until an independently approved byte inspector
-    // is configured and verified in staging.
-    { provide: MEDIA_CONTENT_INSPECTOR, useValue: null },
+    // No configured scanner means uploads remain fail-closed.
+    { provide: MEDIA_CONTENT_INSPECTOR, useFactory: () => createClamAvInspectorFromEnv() },
     { provide: MEDIA_READINESS, useExisting: MediaService },
   ],
   exports: [MediaService, MediaLifecycleService, MEDIA_READINESS],
