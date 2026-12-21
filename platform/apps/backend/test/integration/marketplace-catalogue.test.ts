@@ -89,7 +89,7 @@ describe('P3 Marketplace catalogue', () => {
         .send({ email, password: 'correct horse battery' }).expect(201);
       userId = account.body.data.user.id as string;
       await request(http).get('/api/v1/marketplace/products?category=not-real')
-        .set('Authorization', 'Bearer ' + (account.body.data.accessToken as string)).expect(400);
+        .set('Authorization', 'Bearer ' + (account.body.data.accessToken as string)).expect(422);
     } finally {
       if (userId) await database.query('DELETE FROM identity_users WHERE id = $1', [userId]);
     }

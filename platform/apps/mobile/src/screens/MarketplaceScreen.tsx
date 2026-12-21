@@ -102,12 +102,12 @@ export function MarketplaceScreen({ onBack, onOpenSellerCentre }: MarketplaceScr
         ))}
       </ScrollView>
 
-      {identity.state.phase === 'restoring' ? (
+      {Platform.OS === 'web' ? (
+        <ScreenState kind="gated" title="Open the installed FYNX app" description="Marketplace data is available through secure sign-in in the installed mobile app." />
+      ) : identity.state.phase === 'restoring' ? (
         <ScreenState kind="loading" title="Restoring your FYNX session" description="Checking your secure sign-in before loading Marketplace." />
       ) : !signedIn ? (
         <ScreenState kind="gated" title="Sign in to browse Marketplace" description="Your FYNX account is needed to load verified seller and listing information." />
-      ) : Platform.OS === 'web' ? (
-        <ScreenState kind="gated" title="Open the installed FYNX app" description="Marketplace data is available through secure sign-in in the installed mobile app." />
       ) : loading && products.length === 0 ? (
         <ScreenState kind="loading" title="Loading Marketplace" description="Checking verified sellers and current listings." />
       ) : error !== null ? (
