@@ -230,6 +230,9 @@ function makeHarness(overrides: {
       if (overrides.mediaReject) throw new DomainError('NOT_FOUND', 'Media asset not found.');
       if (ids.length > 0) expect(ids).toEqual([MEDIA_ID]);
     },
+    createMarketplaceDownloadGrant: async () => {
+      throw new DomainError('NOT_FOUND', 'Marketplace media is not available in this content fixture.');
+    },
   };
   const outboxEvents: Array<{ topic: string; payload: Record<string, unknown>; idempotencyKey: string }> = [];
   const outbox = {

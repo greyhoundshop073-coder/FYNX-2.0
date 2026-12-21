@@ -50,7 +50,7 @@ describe('VIS-01 Home layout', () => {
 describe('VIS-02 Discover measured card geometry', () => {
   it('keeps the approved section order and Marketplace entry point', () => {
     const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
-    const order = ['FYNX 2.0', 'Marketplace', 'Trending Topics', 'Trending Reels &amp; Live', 'Nearby Businesses &amp; Shops', 'Curated Collections &amp; Picks'];
+    const order = ['FYNX 2.0', 'Marketplace', 'Trending Topics', 'Trending Reels &amp; Live', 'Verified Businesses &amp; Shops', 'Latest Marketplace Listings'];
     let previous = -1;
     for (const title of order) { const index = html.indexOf(title); expect(index, 'missing section: ' + title).toBeGreaterThan(previous); previous = index; }
     expect(html).toContain('aria-label="Notifications"');
@@ -68,8 +68,8 @@ describe('VIS-02 Discover measured card geometry', () => {
     const html = render(<DiscoverScreen onOpenMarketplace={noop} onOpenNotifications={noop} />);
     expect(html).toContain('No public videos yet');
     expect(html).toContain('No live sessions yet');
-    expect(html).toContain('No verified shops yet');
-    expect(html).toContain('No verified products yet');
+    expect(html).toContain('Sign in to browse verified shops');
+    expect(html).toContain('Sign in to browse product listings');
     expect(html).not.toContain('Visit Shop');
     expect(html).not.toContain('₦');
     expect(html).not.toMatch(/\b\d+\s*(?:reviews|views|followers)\b/i);
