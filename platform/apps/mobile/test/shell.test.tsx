@@ -66,7 +66,7 @@ describe('five-tab shell', () => {
 describe('navigation destinations render their own screen', () => {
   it('opens Marketplace from the shell state with a real Back control', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
-    expect(html).toContain('No listings yet');
+    expect(html).toContain('Search Marketplace');
     expect(html).toContain('aria-label="Back to Discover"');
     expect(html).toContain('Open Seller Centre');
   });
@@ -188,11 +188,14 @@ describe('screen content', () => {
 
   it('renders Marketplace browse structure and Seller Centre entry without sample listings', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
-    for (const label of ['Categories', 'Fashion', 'Beauty', 'Tech', 'Featured and nearby shops', 'Curated collections and products', 'Seller Centre']) {
+    for (const label of ['Categories', 'All', 'Fashion', 'Beauty', 'Tech', 'Home & Art', 'Food & Dining', 'Seller Centre']) {
       expect(html).toContain(label);
     }
-    expect(html).toContain('No verified shops yet');
-    expect(html).toContain('No listings yet');
+    expect(html).toContain('Search Marketplace');
+    expect(html).toContain('Open the installed FYNX app');
+    expect(html).not.toContain('Featured and nearby shops');
+    expect(html).not.toContain('No verified shops yet');
+    expect(html).not.toContain('No listings yet');
     expect(html).not.toContain('₦');
   });
 

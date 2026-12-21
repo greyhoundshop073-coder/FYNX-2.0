@@ -9,21 +9,23 @@ function userIdOf(request: AuthenticatedRequest): string {
 }
 
 @Controller({ path: 'marketplace', version: '1' })
-@Header('Cache-Control', 'no-store')
 export class MarketplaceController {
   constructor(private readonly marketplace: MarketplaceService) {}
 
+  @Header('Cache-Control', 'no-store')
   @Get('categories')
   listCategories(@Req() request: AuthenticatedRequest) {
     userIdOf(request);
     return this.marketplace.listCategories();
   }
 
+  @Header('Cache-Control', 'no-store')
   @Get('products')
   listProducts(@Req() request: AuthenticatedRequest, @Query() query: Record<string, unknown>) {
     return this.marketplace.listProducts(userIdOf(request), query);
   }
 
+  @Header('Cache-Control', 'no-store')
   @Get('products/:id')
   getProduct(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
     return this.marketplace.getProduct(userIdOf(request), id);

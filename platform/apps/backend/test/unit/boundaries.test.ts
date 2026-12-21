@@ -202,3 +202,20 @@ describe('messaging table ownership', () => {
     ])).toEqual([{ module: 'content', table: 'messaging_conversations', owner: 'messaging' }]);
   });
 });
+
+
+describe('Marketplace table ownership', () => {
+  it('assigns shop and product catalogue records to the Marketplace module', () => {
+    expect(isKnownTable('marketplace_shops')).toBe(true);
+    expect(isKnownTable('marketplace_products')).toBe(true);
+    expect(findTableAccessViolations('marketplace', [
+      'INSERT INTO marketplace_shops (id, owner_user_id) VALUES ($1, $2)',
+      'SELECT * FROM marketplace_products',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('profiles', [
+      'SELECT * FROM marketplace_products',
+    ])).toEqual([
+      { module: 'profiles', table: 'marketplace_products', owner: 'marketplace' },
+    ]);
+  });
+});
