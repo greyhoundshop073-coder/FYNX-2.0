@@ -114,14 +114,14 @@ async function capture(page, name, label) {
     await page.setViewportSize({ width: 390, height: 844 });
 
     await page.getByRole('button', { name: 'Marketplace' }).click();
-    await page.getByText('No listings yet').waitFor();
+    await page.getByText('Open the installed FYNX app').waitFor();
     assert.equal(await page.getByRole('tab', { name: 'Discover' }).getAttribute('aria-selected'), 'true');
     await capture(page, 'marketplace-390x844.png', 'Marketplace');
     await page.getByRole('button', { name: 'Open Seller Centre' }).click();
-    await page.getByText('No seller account connected').waitFor();
+    await page.getByText('Open the installed FYNX app').waitFor();
     await capture(page, 'seller-centre-390x844.png', 'Seller Centre');
     await page.getByRole('button', { name: 'Back to Marketplace' }).click();
-    await page.getByText('No listings yet').waitFor();
+    await page.getByText('Open the installed FYNX app').waitFor();
     await page.getByRole('button', { name: 'Back to Discover' }).click();
     await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
 
