@@ -133,6 +133,8 @@ describe('screen content', () => {
     expect(html).toContain('aria-label="Marketplace"');
     expect(html).toContain('Trending Topics');
     expect(html).toContain('Trending Reels &amp; Live');
+    expect(html).toContain('Verified Businesses &amp; Shops');
+    expect(html).toContain('Latest Marketplace Listings');
   });
 
   it('provides a Me entry point to notification preferences', () => {

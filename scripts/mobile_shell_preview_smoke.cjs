@@ -99,7 +99,7 @@ async function capture(page, name, label) {
     await page.getByRole('heading', { name: 'Trending Topics' }).waitFor();
     await page.getByRole('textbox', { name: 'Discover search' }).waitFor();
     text = await page.locator('body').innerText();
-    for (const item of ['Marketplace','Trending Topics','Trending Reels & Live','Nearby Businesses & Shops','Curated Collections & Picks']) {
+    for (const item of ['Marketplace','Trending Topics','Trending Reels & Live','Verified Businesses & Shops','Latest Marketplace Listings']) {
       assert.ok(text.includes(item), 'Discover missing ' + item);
     }
     assert.equal(await page.getByRole('button', { name: 'Fashion' }).count(), 0,

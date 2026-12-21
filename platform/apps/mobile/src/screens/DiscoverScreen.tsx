@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
@@ -7,11 +7,20 @@ import { useIdentitySession } from '../hooks/useIdentitySession';
 import { CommunitiesPanel, PostDetailPanel } from '../components/ContentSocialSurfaces';
 import { ProfileDiscoveryPanel } from '../components/ProfileDiscoveryPanel';
 import { HashtagPanel, SavedPostsPanel } from '../components/ContentManagementSurfaces';
+import { ScreenState } from '../components/ScreenState';
+import { identityTokenStore } from '../security/identity-token-store';
+import { listMarketplaceProducts, type MarketplaceProduct } from '../api/marketplace';
 export interface DiscoverScreenProps {
   readonly onOpenMarketplace: () => void;
   readonly onOpenNotifications: () => void;
   readonly notificationTarget?: { readonly type: 'group'; readonly id: string } | null;
   readonly onNotificationTargetConsumed?: () => void;
+}
+function formatMarketplacePrice(priceMinor: string): string {
+  const amount = Number(priceMinor) / 100;
+  return Number.isFinite(amount)
+    ? '₦' + amount.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : 'Price unavailable';
 }
 function EmptyMediaCard({ label, ratio, kind }: { readonly label: string; readonly ratio: number; readonly kind: 'reel' | 'shop' | 'product' }) {
   const { colors } = useTheme();
@@ -33,6 +42,51 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
   const identity = useIdentitySession();
   const nativeSignedIn = Platform.OS !== 'web' && identity.state.phase === 'signed-in';
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [featuredProducts, setFeaturedProducts] = useState<readonly MarketplaceProduct[]>([]);
+  const [marketplaceLoadState, setMarketplaceLoadState] = useState<'gated' | 'loading' | 'ready' | 'error'>('gated');
+  const [marketplaceRetry, setMarketplaceRetry] = useState(0);
+
+  const loadMarketplacePreview = useCallback(async (): Promise<void> => {
+    if (!nativeSignedIn) {
+      setFeaturedProducts([]);
+      setMarketplaceLoadState('gated');
+      return;
+    }
+    setMarketplaceLoadState('loading');
+    try {
+      const token = await identityTokenStore.read();
+      if (token === null) throw new Error('Please sign in again to browse verified listings.');
+      const page = await listMarketplaceProducts(token, { limit: 6 });
+      setFeaturedProducts(page.items);
+      setMarketplaceLoadState('ready');
+    } catch {
+      setMarketplaceLoadState('error');
+    }
+  }, [nativeSignedIn]);
+
+  useEffect(() => {
+    let active = true;
+    if (!nativeSignedIn) {
+      setFeaturedProducts([]);
+      setMarketplaceLoadState('gated');
+      return () => { active = false; };
+    }
+    setMarketplaceLoadState('loading');
+    void (async () => {
+      try {
+        const token = await identityTokenStore.read();
+        if (token === null) throw new Error('Sign in again.');
+        const page = await listMarketplaceProducts(token, { limit: 6 });
+        if (active) {
+          setFeaturedProducts(page.items);
+          setMarketplaceLoadState('ready');
+        }
+      } catch {
+        if (active) setMarketplaceLoadState('error');
+      }
+    })();
+    return () => { active = false; };
+  }, [nativeSignedIn, marketplaceRetry]);
   if (selectedPostId !== null) {
     return <PostDetailPanel postId={selectedPostId} onBack={() => setSelectedPostId(null)} />;
   }
@@ -59,11 +113,56 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
         <View style={{ width: reelWidth }}><EmptyMediaCard kind="reel" ratio={0.766} label="No live sessions yet" /></View>
       </View>
     </View>
-    <View style={styles.section}><SectionHeading title="Nearby Businesses & Shops" />
-      <EmptyCollectionState compact title="No verified shops yet" description="Verified business profiles will appear here when real shop records are connected." />
+    <View style={styles.section}><SectionHeading title="Verified Businesses & Shops" />
+      {marketplaceLoadState === 'loading' ? (
+        <ScreenState kind="loading" title="Loading verified shops" description="Checking shops with published Marketplace listings." />
+      ) : marketplaceLoadState === 'error' ? (
+        <ScreenState kind="error" title="Shops could not load" description="FYNX could not retrieve the verified Marketplace catalogue." onRetry={() => setMarketplaceRetry((value) => value + 1)} />
+      ) : marketplaceLoadState === 'gated' ? (
+        <EmptyCollectionState compact title="Sign in to browse verified shops" description="Verified shop cards are loaded from published listings in your signed-in FYNX app." />
+      ) : Array.from(new Map(featuredProducts.map((product) => [product.seller.shopId, product.seller])).values()).length === 0 ? (
+        <EmptyCollectionState compact title="No verified shops with listings yet" description="Verified shops appear here when they have published products available in the real catalogue." />
+      ) : (
+        <View style={styles.listingStack}>
+          {Array.from(new Map(featuredProducts.map((product) => [product.seller.shopId, product.seller])).values()).map((seller) => (
+            <Pressable key={seller.shopId} accessibilityRole="button" accessibilityLabel={'Browse ' + seller.shopName} onPress={onOpenMarketplace}
+              style={({ pressed }) => [styles.shopPreview, { borderColor: colors.hairline, backgroundColor: colors.surface, opacity: pressed ? 0.75 : 1 }]}>
+              <Text style={[styles.previewTitle, { color: colors.textPrimary }]}>{seller.shopName}</Text>
+              <Text style={[styles.previewMeta, { color: colors.textSecondary }]}>{seller.location || 'Location not provided'} · Verified shop</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </View>
-    <View style={styles.section}><SectionHeading title="Curated Collections & Picks" />
-      <EmptyCollectionState compact title="No verified products yet" description="Product and collection cards will appear here when the canonical Marketplace catalogue is connected." />
+    <View style={styles.section}><SectionHeading title="Latest Marketplace Listings" />
+      {marketplaceLoadState === 'loading' ? (
+        <ScreenState kind="loading" title="Loading product listings" description="Loading published products from verified shops." />
+      ) : marketplaceLoadState === 'error' ? (
+        <ScreenState kind="error" title="Listings could not load" description="FYNX could not retrieve the verified Marketplace catalogue." onRetry={() => setMarketplaceRetry((value) => value + 1)} />
+      ) : marketplaceLoadState === 'gated' ? (
+        <EmptyCollectionState compact title="Sign in to browse product listings" description="Only published products from verified shops are shown here." />
+      ) : featuredProducts.length === 0 ? (
+        <EmptyCollectionState compact title="No verified products yet" description="Published product details and prices will appear here when sellers have approved, live listings." />
+      ) : (
+        <View style={styles.listingStack}>
+          {featuredProducts.map((product) => (
+            <Pressable key={product.id} accessibilityRole="button"
+              accessibilityLabel={product.title + ', ' + formatMarketplacePrice(product.priceMinor)}
+              onPress={onOpenMarketplace}
+              style={({ pressed }) => [styles.productPreview, { borderColor: colors.hairline, backgroundColor: colors.surface, opacity: pressed ? 0.75 : 1 }]}>
+              <View style={styles.productPreviewTop}>
+                <Text numberOfLines={2} style={[styles.previewTitle, styles.previewProductTitle, { color: colors.textPrimary }]}>{product.title}</Text>
+                <Text style={[styles.previewPrice, { color: colors.textPrimary }]}>{formatMarketplacePrice(product.priceMinor)}</Text>
+              </View>
+              <Text style={[styles.previewMeta, { color: colors.textSecondary }]}>{product.category.name} · {product.seller.shopName}</Text>
+              <Text style={[styles.previewMeta, { color: colors.textSecondary }]}>{product.seller.location || 'Location not provided'}</Text>
+            </Pressable>
+          ))}
+          <Pressable accessibilityRole="button" accessibilityLabel="See all Marketplace listings" onPress={onOpenMarketplace} style={styles.viewAll}>
+            <Text style={[styles.viewAllText, { color: colors.focus }]}>See all Marketplace listings</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
     {/* Secondary social destinations follow the complete owner-approved Discover hierarchy. */}
     {nativeSignedIn ? <ProfileDiscoveryPanel /> : null}
@@ -87,4 +186,14 @@ const styles = StyleSheet.create({
   cardFooter: { minHeight: 32, paddingHorizontal: space.sm, paddingVertical: space.xs, justifyContent: 'center' },
   productFooter: { minHeight: 48 }, footerText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
   topicEmpty: { minHeight: 42, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, justifyContent: 'center', paddingHorizontal: space.md },
+  listingStack: { gap: space.sm },
+  shopPreview: { minHeight: 58, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, padding: space.md, gap: space.xs, justifyContent: 'center' },
+  productPreview: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, padding: space.md, gap: space.xs },
+  productPreviewTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, justifyContent: 'space-between' },
+  previewTitle: { fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight, fontWeight: '700' },
+  previewProductTitle: { flex: 1 },
+  previewPrice: { fontSize: typography.label.fontSize, fontWeight: '700' },
+  previewMeta: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
+  viewAll: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  viewAllText: { fontSize: typography.label.fontSize, fontWeight: '700' },
 });
