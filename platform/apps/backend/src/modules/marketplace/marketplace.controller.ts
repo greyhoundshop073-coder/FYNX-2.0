@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Param, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, Post, Query, Req } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../../platform/auth/authenticated-request';
 import { DomainError } from '../../platform/errors/domain-error';
 import { MarketplaceService } from './marketplace.service';
@@ -29,5 +29,41 @@ export class MarketplaceController {
   @Get('products/:id')
   getProduct(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
     return this.marketplace.getProduct(userIdOf(request), id);
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Get('seller/shop')
+  getSellerShop(@Req() request: AuthenticatedRequest) {
+    return this.marketplace.getSellerShop(userIdOf(request));
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post('seller/shop')
+  createSellerShop(@Req() request: AuthenticatedRequest, @Body() body: Record<string, unknown>) {
+    return this.marketplace.createSellerShop(userIdOf(request), body);
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Get('seller/products')
+  listSellerProducts(@Req() request: AuthenticatedRequest) {
+    return this.marketplace.listSellerProducts(userIdOf(request));
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post('seller/products')
+  createSellerProductDraft(@Req() request: AuthenticatedRequest, @Body() body: Record<string, unknown>) {
+    return this.marketplace.createSellerProductDraft(userIdOf(request), body);
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post('seller/products/:id/publish')
+  publishSellerProduct(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.marketplace.publishSellerProduct(userIdOf(request), id);
+  }
+
+  @Header('Cache-Control', 'no-store')
+  @Post('seller/products/:id/unlist')
+  unlistSellerProduct(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.marketplace.unlistSellerProduct(userIdOf(request), id);
   }
 }

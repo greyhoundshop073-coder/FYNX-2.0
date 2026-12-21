@@ -455,7 +455,7 @@ export class MediaService implements MediaReadiness {
     return outcome.response.changed;
   }
 
-  async assertReadyOwned(ownerId: string, mediaIds: readonly string[]): Promise<void> {
+  async assertReadyOwned(ownerId: string, mediaIds: readonly string[], purpose?: string): Promise<void> {
     if (mediaIds.length === 0) return;
     const unique = [...new Set(mediaIds)];
     if (unique.length !== mediaIds.length) {
@@ -464,8 +464,9 @@ export class MediaService implements MediaReadiness {
     const count = await this.database.withTransaction('media', async (tx) => {
       const result = await tx.query<{ id: string }>(
         `SELECT id FROM media_assets
-          WHERE owner_user_id = $1 AND status = 'ready' AND id = ANY($2::uuid[])`,
-        [ownerId, unique],
+          WHERE owner_user_id = $1 AND status = 'ready' AND id = ANY($2::uuid[])
+            AND ($3::text IS NULL OR purpose = $3)`,
+        [ownerId, unique, purpose ?? null],
       );
       return result.rowCount ?? 0;
     });
