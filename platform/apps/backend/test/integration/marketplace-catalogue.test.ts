@@ -102,8 +102,6 @@ describe('P3 Marketplace catalogue', () => {
       if (userId) await database.query('DELETE FROM identity_users WHERE id = $1', [userId]);
     }
   });
-});
-
 
   it('supports seller onboarding, owned drafts and publication only after shop and media approval', async () => {
     const email = 'market-seller-flow-' + randomUUID() + '@example.test';

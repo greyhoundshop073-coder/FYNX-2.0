@@ -199,12 +199,13 @@ describe('screen content', () => {
     expect(html).not.toContain('₦');
   });
 
-  it('renders Seller Centre workspace sections without fabricated sales or orders', () => {
+  it('gates Seller Centre in the browser preview without fabricating seller operations', () => {
     const html = renderState(navigate(initialNavState, 'sellerCentre'));
-    for (const label of ['Shop setup', 'Business profile', 'Add Product', 'Manage Products', 'Manage Orders', 'Store Settings', 'Sales overview', 'Order summary', 'Product inventory', 'Customer activity', 'Payouts']) {
-      expect(html).toContain(label);
-    }
-    expect(html).toContain('No seller account connected');
+    expect(html).toContain('Seller Centre');
+    expect(html).toContain('Open the installed FYNX app');
+    expect(html).not.toContain('Sales overview');
+    expect(html).not.toContain('Manage Orders');
+    expect(html).not.toContain('Payouts');
     expect(html).not.toContain('₦');
   });
 

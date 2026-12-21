@@ -39,6 +39,60 @@ export interface MarketplaceProductPage {
   readonly items: readonly MarketplaceProduct[];
   readonly nextCursor: string | null;
 }
+export type MarketplaceShopVerificationState = 'pending' | 'verified' | 'rejected';
+export type MarketplaceSellerProductStatus = 'draft' | 'published' | 'unlisted' | 'removed';
+export interface MarketplaceSellerShop {
+  readonly id: string;
+  readonly ownerUserId: string;
+  readonly shopName: string;
+  readonly slug: string;
+  readonly category: { readonly id: string; readonly name: string };
+  readonly description: string;
+  readonly location: string;
+  readonly verificationState: MarketplaceShopVerificationState;
+  readonly createdAt: string;
+}
+export interface MarketplaceSellerProduct {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly category: { readonly id: string; readonly name: string };
+  readonly priceMinor: string;
+  readonly currency: 'NGN';
+  readonly condition: 'new' | 'used' | 'refurbished';
+  readonly stockQuantity: number;
+  readonly mediaAssetIds: readonly string[];
+  readonly status: MarketplaceSellerProductStatus;
+  readonly seller: {
+    readonly userId: string;
+    readonly shopId: string;
+    readonly shopName: string;
+    readonly slug: string;
+    readonly location: string;
+    readonly verificationState: MarketplaceShopVerificationState;
+  };
+  readonly createdAt: string;
+}
+export interface MarketplaceSellerProductPage {
+  readonly items: readonly MarketplaceSellerProduct[];
+}
+export interface CreateMarketplaceShopInput {
+  readonly shopName: string;
+  readonly category: string;
+  readonly description?: string;
+  readonly location?: string;
+}
+export interface CreateMarketplaceProductDraftInput {
+  readonly title: string;
+  readonly description?: string;
+  readonly category: string;
+  /** Price in kobo, represented as an integer string to avoid floating point loss. */
+  readonly priceMinor: string;
+  readonly stockQuantity: number;
+  readonly condition?: 'new' | 'used' | 'refurbished';
+  readonly mediaAssetIds?: readonly string[];
+}
+
 export class MarketplaceApiError extends Error {
   constructor(readonly code: string, readonly status: number, message: string) {
     super(message);
@@ -63,6 +117,10 @@ function isCategory(value: unknown): value is MarketplaceCategory {
     typeof item.name === 'string' && typeof item.productCount === 'number' &&
     Number.isSafeInteger(item.productCount) && item.productCount >= 0;
 }
+function isCategoryValue(value: unknown): value is { readonly id: string; readonly name: string } {
+  const item = asRecord(value);
+  return item !== null && typeof item.id === 'string' && CATEGORY_PATTERN.test(item.id) && typeof item.name === 'string';
+}
 function isProduct(value: unknown): value is MarketplaceProduct {
   const item = asRecord(value);
   const category = asRecord(item?.category);
@@ -80,6 +138,36 @@ function isProduct(value: unknown): value is MarketplaceProduct {
     typeof seller.shopName === 'string' && typeof seller.slug === 'string' &&
     typeof seller.location === 'string' && seller.verificationState === 'verified' && isDate(item.createdAt);
 }
+function isSellerShop(value: unknown): value is MarketplaceSellerShop {
+  const item = asRecord(value);
+  return item !== null && typeof item.id === 'string' && UUID_PATTERN.test(item.id) &&
+    typeof item.ownerUserId === 'string' && UUID_PATTERN.test(item.ownerUserId) &&
+    typeof item.shopName === 'string' && typeof item.slug === 'string' &&
+    isCategoryValue(item.category) && typeof item.description === 'string' &&
+    typeof item.location === 'string' &&
+    (item.verificationState === 'pending' || item.verificationState === 'verified' || item.verificationState === 'rejected') &&
+    isDate(item.createdAt);
+}
+function isSellerProduct(value: unknown): value is MarketplaceSellerProduct {
+  const item = asRecord(value);
+  const category = asRecord(item?.category);
+  const seller = asRecord(item?.seller);
+  return item !== null && typeof item.id === 'string' && UUID_PATTERN.test(item.id) &&
+    typeof item.title === 'string' && typeof item.description === 'string' &&
+    category !== null && typeof category.id === 'string' && CATEGORY_PATTERN.test(category.id) &&
+    typeof category.name === 'string' && typeof item.priceMinor === 'string' &&
+    /^[1-9][0-9]{0,14}$/.test(item.priceMinor) && item.currency === 'NGN' &&
+    (item.condition === 'new' || item.condition === 'used' || item.condition === 'refurbished') &&
+    typeof item.stockQuantity === 'number' && Number.isSafeInteger(item.stockQuantity) && item.stockQuantity >= 0 &&
+    Array.isArray(item.mediaAssetIds) && item.mediaAssetIds.every((id) => typeof id === 'string' && UUID_PATTERN.test(id)) &&
+    (item.status === 'draft' || item.status === 'published' || item.status === 'unlisted' || item.status === 'removed') &&
+    seller !== null && typeof seller.userId === 'string' && UUID_PATTERN.test(seller.userId) &&
+    typeof seller.shopId === 'string' && UUID_PATTERN.test(seller.shopId) &&
+    typeof seller.shopName === 'string' && typeof seller.slug === 'string' &&
+    typeof seller.location === 'string' &&
+    (seller.verificationState === 'pending' || seller.verificationState === 'verified' || seller.verificationState === 'rejected') &&
+    isDate(item.createdAt);
+}
 function isProductPage(value: unknown): value is MarketplaceProductPage {
   const page = asRecord(value);
   return page !== null && Array.isArray(page.items) && page.items.every(isProduct) &&
@@ -89,15 +177,40 @@ function isCategoryPage(value: unknown): value is MarketplaceCategoryPage {
   const page = asRecord(value);
   return page !== null && Array.isArray(page.items) && page.items.every(isCategory);
 }
-function safeMessage(code: string | null, status: number): string {
-  if (code === 'UNAUTHENTICATED') return 'Your FYNX sign-in has expired. Sign in again to browse Marketplace.';
-  if (code === 'VALIDATION_FAILED') return 'Check your Marketplace search or category and try again.';
-  if (code === 'NOT_FOUND') return 'This Marketplace listing is no longer available.';
-  if (status === 0) return 'FYNX could not reach Marketplace. Check your connection and try again.';
-  return 'FYNX could not load Marketplace (HTTP ' + status + '). Please try again.';
+function isSellerShopResult(value: unknown): value is { readonly shop: MarketplaceSellerShop | null } {
+  const result = asRecord(value);
+  return result !== null && (result.shop === null || isSellerShop(result.shop));
 }
-async function request<T>(options: IdentityApiOptions, path: string, token: string, validate: (value: unknown) => value is T): Promise<T> {
-  if (!TOKEN_PATTERN.test(token)) throw new MarketplaceApiError('INVALID_TOKEN', 0, 'Sign in again to browse Marketplace.');
+function isSellerShopCreated(value: unknown): value is { readonly shop: MarketplaceSellerShop } {
+  const result = asRecord(value);
+  return result !== null && isSellerShop(result.shop);
+}
+function isSellerProductPage(value: unknown): value is MarketplaceSellerProductPage {
+  const result = asRecord(value);
+  return result !== null && Array.isArray(result.items) && result.items.every(isSellerProduct);
+}
+function isSellerProductResult(value: unknown): value is { readonly product: MarketplaceSellerProduct } {
+  const result = asRecord(value);
+  return result !== null && isSellerProduct(result.product);
+}
+function safeMessage(code: string | null, status: number): string {
+  if (code === 'UNAUTHENTICATED') return 'Your FYNX sign-in has expired. Sign in again to use Seller Centre.';
+  if (code === 'VALIDATION_FAILED') return 'Check the information you entered and try again.';
+  if (code === 'NOT_FOUND') return 'This Marketplace listing is no longer available.';
+  if (code === 'FORBIDDEN') return 'Your shop or listing is not approved for this action yet.';
+  if (code === 'CONFLICT') return 'This seller action cannot be completed in the current shop or listing state.';
+  if (status === 0) return 'FYNX could not reach Marketplace. Check your connection and try again.';
+  return 'FYNX could not complete the Marketplace request (HTTP ' + status + '). Please try again.';
+}
+async function request<T>(
+  options: IdentityApiOptions,
+  path: string,
+  token: string,
+  validate: (value: unknown) => value is T,
+  method: 'GET' | 'POST' = 'GET',
+  payload?: Record<string, unknown>,
+): Promise<T> {
+  if (!TOKEN_PATTERN.test(token)) throw new MarketplaceApiError('INVALID_TOKEN', 0, 'Sign in again to use Marketplace.');
   const baseUrl = resolveApiBaseUrl(options.baseUrl);
   const fetchImpl = options.fetchImpl ?? fetch;
   const controller = new AbortController();
@@ -106,8 +219,13 @@ async function request<T>(options: IdentityApiOptions, path: string, token: stri
   let body: unknown = null;
   try {
     response = await fetchImpl(baseUrl + path, {
-      method: 'GET',
-      headers: { accept: 'application/json', authorization: 'Bearer ' + token },
+      method,
+      headers: {
+        accept: 'application/json',
+        authorization: 'Bearer ' + token,
+        ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+      ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
       cache: 'no-store',
       signal: controller.signal,
     });
@@ -130,7 +248,7 @@ async function request<T>(options: IdentityApiOptions, path: string, token: stri
     throw new MarketplaceApiError('API_CONTRACT', response.status, 'Marketplace returned an unsupported response.');
   }
   const data: unknown = unwrapped.envelope.data;
-  if (!validate(data)) throw new MarketplaceApiError('API_CONTRACT', response.status, 'Marketplace returned incomplete listing information.');
+  if (!validate(data)) throw new MarketplaceApiError('API_CONTRACT', response.status, 'Marketplace returned incomplete information.');
   return data;
 }
 
@@ -159,4 +277,45 @@ export async function listMarketplaceProducts(
 export async function getMarketplaceProduct(token: string, id: string, options: IdentityApiOptions = {}): Promise<MarketplaceProduct> {
   if (!UUID_PATTERN.test(id)) throw new MarketplaceApiError('INVALID_ID', 0, 'The product reference is invalid.');
   return request(options, '/marketplace/products/' + encodeURIComponent(id), token, isProduct);
+}
+export async function getSellerShop(token: string, options: IdentityApiOptions = {}) {
+  return request(options, '/marketplace/seller/shop', token, isSellerShopResult);
+}
+export async function createSellerShop(
+  token: string,
+  input: CreateMarketplaceShopInput,
+  options: IdentityApiOptions = {},
+): Promise<{ readonly shop: MarketplaceSellerShop }> {
+  return request(options, '/marketplace/seller/shop', token, isSellerShopCreated, 'POST', {
+    shopName: input.shopName,
+    category: input.category,
+    description: input.description ?? '',
+    location: input.location ?? '',
+  });
+}
+export async function listSellerProducts(token: string, options: IdentityApiOptions = {}): Promise<MarketplaceSellerProductPage> {
+  return request(options, '/marketplace/seller/products', token, isSellerProductPage);
+}
+export async function createSellerProductDraft(
+  token: string,
+  input: CreateMarketplaceProductDraftInput,
+  options: IdentityApiOptions = {},
+): Promise<{ readonly product: MarketplaceSellerProduct }> {
+  return request(options, '/marketplace/seller/products', token, isSellerProductResult, 'POST', {
+    title: input.title,
+    description: input.description ?? '',
+    category: input.category,
+    priceMinor: input.priceMinor,
+    stockQuantity: input.stockQuantity,
+    condition: input.condition ?? 'new',
+    mediaAssetIds: input.mediaAssetIds ?? [],
+  });
+}
+export async function publishSellerProduct(token: string, id: string, options: IdentityApiOptions = {}) {
+  if (!UUID_PATTERN.test(id)) throw new MarketplaceApiError('INVALID_ID', 0, 'The product reference is invalid.');
+  return request(options, '/marketplace/seller/products/' + encodeURIComponent(id) + '/publish', token, isSellerProductResult, 'POST', {});
+}
+export async function unlistSellerProduct(token: string, id: string, options: IdentityApiOptions = {}) {
+  if (!UUID_PATTERN.test(id)) throw new MarketplaceApiError('INVALID_ID', 0, 'The product reference is invalid.');
+  return request(options, '/marketplace/seller/products/' + encodeURIComponent(id) + '/unlist', token, isSellerProductResult, 'POST', {});
 }
