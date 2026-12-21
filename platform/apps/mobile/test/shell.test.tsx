@@ -82,9 +82,9 @@ describe('navigation destinations render their own screen', () => {
 
   it('nests Seller Centre inside Marketplace with Back pointing at Marketplace', () => {
     const html = renderState(navigate(initialNavState, 'sellerCentre'));
-    expect(html).toContain('No seller account connected');
+    expect(html).toContain('Open the installed FYNX app');
     expect(html).toContain('aria-label="Back to Marketplace"');
-    expect(html).toContain('Inside Marketplace');
+    expect(html).toContain('Manage your shop inside Marketplace');
     expect(selectedTabLabels(html)).toEqual(['Discover']);
   });
 
