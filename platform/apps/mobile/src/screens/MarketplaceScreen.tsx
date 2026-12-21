@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { EmptyCollectionState, CategoryChip, SectionHeading } from '../components/DiscoveryFrame';
 import { ScreenState } from '../components/ScreenState';
 import { Screen } from '../shell/Screen';
 import { useIdentitySession } from '../hooks/useIdentitySession';
 import { identityTokenStore } from '../security/identity-token-store';
-import { listMarketplaceCategories, listMarketplaceProducts, type MarketplaceCategory, type MarketplaceProduct } from '../api/marketplace';
+import { getMarketplaceProductMediaDownloadUrl, listMarketplaceCategories, listMarketplaceProducts, type MarketplaceCategory, type MarketplaceProduct } from '../api/marketplace';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface MarketplaceScreenProps {
@@ -41,6 +41,9 @@ export function MarketplaceScreen({ onBack, onOpenSellerCentre }: MarketplaceScr
   const [categories, setCategories] = useState<readonly MarketplaceCategory[]>(INITIAL_CATEGORIES);
   const [products, setProducts] = useState<readonly MarketplaceProduct[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<MarketplaceProduct | null>(null);
+  const [selectedMediaUrl, setSelectedMediaUrl] = useState<string | null>(null);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaUnavailable, setMediaUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -66,6 +69,33 @@ export function MarketplaceScreen({ onBack, onOpenSellerCentre }: MarketplaceScr
   }, [signedIn, appliedSearch, category, refreshVersion]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const selectedProductId = selectedProduct?.id ?? null;
+  const selectedProductMediaId = selectedProduct?.mediaAssetIds[0] ?? null;
+
+  useEffect(() => {
+    let active = true;
+    setSelectedMediaUrl(null);
+    setMediaUnavailable(false);
+    if (!signedIn || Platform.OS === 'web' || selectedProductId === null || selectedProductMediaId === null) {
+      setMediaLoading(false);
+      return () => { active = false; };
+    }
+    setMediaLoading(true);
+    void (async () => {
+      try {
+        const token = await identityTokenStore.read();
+        if (token === null) throw new Error('Sign in again to view product photos.');
+        const grant = await getMarketplaceProductMediaDownloadUrl(token, selectedProductId, selectedProductMediaId);
+        if (active) setSelectedMediaUrl(grant.url);
+      } catch {
+        if (active) setMediaUnavailable(true);
+      } finally {
+        if (active) setMediaLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [signedIn, selectedProductId, selectedProductMediaId]);
 
   const submitSearch = useCallback(() => {
     setSelectedProduct(null);
@@ -141,6 +171,20 @@ export function MarketplaceScreen({ onBack, onOpenSellerCentre }: MarketplaceScr
           {selectedProduct !== null ? (
             <View style={[styles.detail, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
               <Text accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.detailTitle, { color: colors.textPrimary }]}>{selectedProduct.title}</Text>
+              {selectedMediaUrl !== null ? (
+                <Image
+                  accessibilityLabel={selectedProduct.title + ' product photo'}
+                  source={{ uri: selectedMediaUrl }}
+                  resizeMode="cover"
+                  style={styles.productImage}
+                />
+              ) : selectedProductMediaId !== null ? (
+                <Text style={[styles.meta, { color: colors.textSecondary }]}>
+                  {mediaLoading ? 'Loading approved product photo…' : mediaUnavailable ? 'Product photo is temporarily unavailable.' : 'Product photo unavailable.'}
+                </Text>
+              ) : (
+                <Text style={[styles.meta, { color: colors.textSecondary }]}>No product photos are attached to this listing.</Text>
+              )}
               <Text style={[styles.price, { color: colors.textPrimary }]}>{formatPrice(selectedProduct.priceMinor, selectedProduct.currency)}</Text>
               <Text style={[styles.detailBody, { color: colors.textSecondary }]}>{selectedProduct.description || 'The seller has not provided a description.'}</Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>Shop: {selectedProduct.seller.shopName}</Text>
@@ -179,6 +223,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
   stock: { fontSize: typography.caption.fontSize, fontWeight: '500' },
   detail: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md, gap: space.sm },
+  productImage: { width: '100%', height: 190, borderRadius: radius.md, backgroundColor: '#F1F1EE' },
   detailTitle: { fontSize: typography.headline.fontSize, fontWeight: '700', lineHeight: typography.headline.lineHeight },
   detailBody: { fontSize: typography.body.fontSize, lineHeight: typography.body.lineHeight },
   gated: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600' },

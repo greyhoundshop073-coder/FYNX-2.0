@@ -154,3 +154,37 @@ describe('Seller Centre mobile API', () => {
     expect(hidden.product.status).toBe('unlisted');
   });
 });
+
+
+describe('Marketplace product media API', () => {
+  it('fetches a short-lived private photo URL for an authenticated product media reference', async () => {
+    const mediaId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    const grant = {
+      assetId: mediaId,
+      url: 'https://media.example.test/private-image?signature=fixture',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const fetchImpl = vi.fn(async () => response(200, grant));
+    const api = await import('../src/api/marketplace');
+    const result = await api.getMarketplaceProductMediaDownloadUrl(token, productId, mediaId, {
+      baseUrl: 'https://api.fynxdi.com/api/v1',
+      fetchImpl,
+    });
+    expect(result.url).toBe(grant.url);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      'https://api.fynxdi.com/api/v1/marketplace/products/' + productId + '/media/' + mediaId,
+      expect.objectContaining({
+        method: 'GET',
+        headers: expect.objectContaining({ authorization: 'Bearer ' + token }),
+      }),
+    );
+  });
+
+  it('rejects invalid product and media references before the network request', async () => {
+    const fetchImpl = vi.fn();
+    const api = await import('../src/api/marketplace');
+    await expect(api.getMarketplaceProductMediaDownloadUrl(token, 'invalid', 'invalid', { fetchImpl }))
+      .rejects.toBeInstanceOf(MarketplaceApiError);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});

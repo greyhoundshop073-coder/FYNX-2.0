@@ -278,6 +278,39 @@ export async function getMarketplaceProduct(token: string, id: string, options: 
   if (!UUID_PATTERN.test(id)) throw new MarketplaceApiError('INVALID_ID', 0, 'The product reference is invalid.');
   return request(options, '/marketplace/products/' + encodeURIComponent(id), token, isProduct);
 }
+
+export interface MarketplaceProductMediaGrant {
+  readonly assetId: string;
+  readonly url: string;
+  readonly expiresAt: string;
+}
+function isProductMediaGrant(value: unknown): value is MarketplaceProductMediaGrant {
+  const grant = asRecord(value);
+  return grant !== null &&
+    typeof grant.assetId === 'string' &&
+    UUID_PATTERN.test(grant.assetId) &&
+    typeof grant.url === 'string' &&
+    /^https:\/\//i.test(grant.url) &&
+    typeof grant.expiresAt === 'string' &&
+    Number.isFinite(Date.parse(grant.expiresAt)) &&
+    Date.parse(grant.expiresAt) > Date.now();
+}
+export async function getMarketplaceProductMediaDownloadUrl(
+  token: string,
+  productId: string,
+  mediaId: string,
+  options: IdentityApiOptions = {},
+): Promise<MarketplaceProductMediaGrant> {
+  if (!UUID_PATTERN.test(productId) || !UUID_PATTERN.test(mediaId)) {
+    throw new MarketplaceApiError('INVALID_ID', 0, 'The product media reference is invalid.');
+  }
+  return request(
+    options,
+    '/marketplace/products/' + encodeURIComponent(productId) + '/media/' + encodeURIComponent(mediaId),
+    token,
+    isProductMediaGrant,
+  );
+}
 export async function getSellerShop(token: string, options: IdentityApiOptions = {}) {
   return request(options, '/marketplace/seller/shop', token, isSellerShopResult);
 }
