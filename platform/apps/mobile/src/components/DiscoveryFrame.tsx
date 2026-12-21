@@ -56,14 +56,19 @@ export interface DiscoveryFrameProps {
   readonly onOpenNotifications: () => void;
   /** Home uses a compact header affordance; Discover retains its full search field. */
   readonly compactSearch?: boolean;
+  /** When provided, the Discover search field submits live catalogue queries. */
+  readonly searchValue?: string;
+  readonly onSearchChange?: (value: string) => void;
+  readonly onSearchSubmit?: () => void;
   readonly children: ReactNode;
 }
 
 /** Shared pearl/silver Home and Discover frame. Search and cart remain gated until their real services exist. */
-export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, compactSearch = false, children }: DiscoveryFrameProps) {
+export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, compactSearch = false, searchValue, onSearchChange, onSearchSubmit, children }: DiscoveryFrameProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { gutter, contentWidth } = useViewport();
+  const searchEnabled = onSearchChange !== undefined && onSearchSubmit !== undefined;
 
   return (
     <View style={[discoveryFrameStyles.root, { backgroundColor: colors.canvas }]}>
@@ -99,9 +104,23 @@ export function DiscoveryFrame({ title, searchPlaceholder, onOpenNotifications, 
         <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
           <View style={[discoveryFrameStyles.search, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
             <HeaderGlyph name="search" color={colors.textSecondary} />
-            <TextInput accessibilityLabel={title + ' search'} accessibilityHint="Search is not yet connected to the discovery service."
-              editable={false} placeholder={searchPlaceholder} placeholderTextColor={colors.textSecondary}
+            <TextInput accessibilityLabel={title + ' search'}
+              accessibilityHint={searchEnabled
+                ? 'Search product titles, descriptions and verified shop names. Find People below searches usernames.'
+                : 'Search is not yet connected to the discovery service.'}
+              editable={searchEnabled}
+              value={searchEnabled ? searchValue ?? '' : undefined}
+              onChangeText={searchEnabled ? onSearchChange : undefined}
+              onSubmitEditing={searchEnabled ? onSearchSubmit : undefined}
+              returnKeyType={searchEnabled ? 'search' : undefined}
+              placeholder={searchPlaceholder} placeholderTextColor={colors.textSecondary}
               maxFontSizeMultiplier={maxFontSizeMultiplier} style={[discoveryFrameStyles.searchInput, { color: colors.textPrimary }]} />
+            {searchEnabled ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Submit Discover search" onPress={onSearchSubmit}
+                style={[discoveryFrameStyles.submitSearch, { backgroundColor: colors.accent }]}>
+                <Text style={[discoveryFrameStyles.submitSearchText, { color: colors.textOnAccent }]}>Search</Text>
+              </Pressable>
+            ) : null}
             <View accessible accessibilityLabel="Voice search is not available yet" style={discoveryFrameStyles.searchAction}>
               <HeaderGlyph name="microphone" color={colors.textSecondary} />
             </View>
@@ -201,6 +220,8 @@ export const discoveryFrameStyles = StyleSheet.create({
   search: { minHeight: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, gap: space.sm },
   searchGlyph: { fontSize: 20, lineHeight: 24 },
   searchInput: { flex: 1, minWidth: 0, fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, paddingVertical: space.xs },
+  submitSearch: { minHeight: 34, minWidth: 62, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.sm },
+  submitSearchText: { fontSize: typography.caption.fontSize, fontWeight: '700' },
   trailingGlyph: { fontSize: 18, lineHeight: 22, paddingHorizontal: space.xxs },
   scroll: { flex: 1, minHeight: 0 },
   content: { paddingTop: space.md },

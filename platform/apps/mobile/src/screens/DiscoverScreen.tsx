@@ -42,6 +42,9 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
   const identity = useIdentitySession();
   const nativeSignedIn = Platform.OS !== 'web' && identity.state.phase === 'signed-in';
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [featuredProducts, setFeaturedProducts] = useState<readonly MarketplaceProduct[]>([]);
   const [marketplaceLoadState, setMarketplaceLoadState] = useState<'gated' | 'loading' | 'ready' | 'error'>('gated');
   const [marketplaceRetry, setMarketplaceRetry] = useState(0);
@@ -58,7 +61,7 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
       try {
         const token = await identityTokenStore.read();
         if (token === null) throw new Error('Sign in again.');
-        const page = await listMarketplaceProducts(token, { limit: 6 });
+        const page = await listMarketplaceProducts(token, { limit: 6, q: appliedSearch, category: categoryFilter });
         if (active) {
           setFeaturedProducts(page.items);
           setMarketplaceLoadState('ready');
@@ -68,18 +71,37 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
       }
     })();
     return () => { active = false; };
-  }, [nativeSignedIn, marketplaceRetry]);
+  }, [nativeSignedIn, marketplaceRetry, appliedSearch, categoryFilter]);
   if (selectedPostId !== null) {
     return <PostDetailPanel postId={selectedPostId} onBack={() => setSelectedPostId(null)} />;
   }
   const gutter = viewportWidth < 360 ? 16 : viewportWidth >= 600 ? 24 : 20;
   const contentWidth = Math.max(0, Math.min(viewportWidth - gutter * 2, 560));
   const reelWidth = Math.max(0, (contentWidth - space.md) / 2);
-  return <DiscoveryFrame title="Discover" searchPlaceholder="Search Marketplace, creators, trends..." onOpenNotifications={onOpenNotifications}>
+  const submitSearch = () => setAppliedSearch(searchText.trim());
+  const clearMarketplaceFilters = () => {
+    setSearchText('');
+    setAppliedSearch('');
+    setCategoryFilter('all');
+  };
+  const hasMarketplaceFilter = appliedSearch.length > 0 || categoryFilter !== 'all';
+  return <DiscoveryFrame
+    title="Discover"
+    searchPlaceholder="Search products and shops"
+    onOpenNotifications={onOpenNotifications}
+    searchValue={searchText}
+    onSearchChange={setSearchText}
+    onSearchSubmit={submitSearch}
+  >
     <View style={styles.section}><SectionHeading title="Marketplace" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-        <CategoryChip label="All" /><CategoryChip label="Marketplace" selected onPress={onOpenMarketplace} />
-        <CategoryChip label="Fashion" /><CategoryChip label="Beauty" /><CategoryChip label="Tech" /><CategoryChip label="Home & Art" />
+        <CategoryChip label="All" selected={categoryFilter === 'all'} onPress={() => setCategoryFilter('all')} />
+        <CategoryChip label="Marketplace" onPress={onOpenMarketplace} />
+        <CategoryChip label="Fashion" selected={categoryFilter === 'fashion'} onPress={() => setCategoryFilter('fashion')} />
+        <CategoryChip label="Beauty" selected={categoryFilter === 'beauty'} onPress={() => setCategoryFilter('beauty')} />
+        <CategoryChip label="Tech" selected={categoryFilter === 'tech'} onPress={() => setCategoryFilter('tech')} />
+        <CategoryChip label="Home & Art" selected={categoryFilter === 'home-art'} onPress={() => setCategoryFilter('home-art')} />
+        <CategoryChip label="Food & Dining" selected={categoryFilter === 'food-dining'} onPress={() => setCategoryFilter('food-dining')} />
       </ScrollView>
     </View>
     <View style={styles.section}><SectionHeading title="Trending Topics" />
@@ -103,7 +125,9 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
       ) : marketplaceLoadState === 'gated' ? (
         <EmptyCollectionState compact title="Sign in to browse verified shops" description="Verified shop cards are loaded from published listings in your signed-in FYNX app." />
       ) : Array.from(new Map(featuredProducts.map((product) => [product.seller.shopId, product.seller])).values()).length === 0 ? (
-        <EmptyCollectionState compact title="No verified shops with listings yet" description="Verified shops appear here when they have published products available in the real catalogue." />
+        <EmptyCollectionState compact
+          title={hasMarketplaceFilter ? 'No matching verified shops' : 'No verified shops with listings yet'}
+          description="Verified shops appear here when they have published products available in the real catalogue." />
       ) : (
         <View style={styles.listingStack}>
           {Array.from(new Map(featuredProducts.map((product) => [product.seller.shopId, product.seller])).values()).map((seller) => (
@@ -116,7 +140,12 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
         </View>
       )}
     </View>
-    <View style={styles.section}><SectionHeading title="Latest Marketplace Listings" />
+    <View style={styles.section}>
+      <SectionHeading
+        title={hasMarketplaceFilter ? 'Marketplace Search Results' : 'Latest Marketplace Listings'}
+        actionLabel={hasMarketplaceFilter ? 'Clear filters' : undefined}
+        onAction={hasMarketplaceFilter ? clearMarketplaceFilters : undefined}
+      />
       {marketplaceLoadState === 'loading' ? (
         <ScreenState kind="loading" title="Loading product listings" description="Loading published products from verified shops." />
       ) : marketplaceLoadState === 'error' ? (
@@ -124,7 +153,11 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
       ) : marketplaceLoadState === 'gated' ? (
         <EmptyCollectionState compact title="Sign in to browse product listings" description="Only published products from verified shops are shown here." />
       ) : featuredProducts.length === 0 ? (
-        <EmptyCollectionState compact title="No verified products yet" description="Published product details and prices will appear here when sellers have approved, live listings." />
+        <EmptyCollectionState compact
+          title={hasMarketplaceFilter ? 'No matching Marketplace listings' : 'No verified products yet'}
+          description={hasMarketplaceFilter
+            ? 'Try another product name, shop name or category.'
+            : 'Published product details and prices will appear here when sellers have approved, live listings.'} />
       ) : (
         <View style={styles.listingStack}>
           {featuredProducts.map((product) => (

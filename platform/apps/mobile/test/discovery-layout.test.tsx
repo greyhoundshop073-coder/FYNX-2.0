@@ -56,6 +56,11 @@ describe('VIS-02 Discover measured card geometry', () => {
     expect(html).toContain('aria-label="Notifications"');
     expect(html).toContain('aria-label="Discover search"');
     expect(html).toContain('aria-label="Marketplace"');
+    expect(html).toContain('Search products and shops');
+    expect(html).toContain('aria-label="Submit Discover search"');
+    for (const category of ['Fashion', 'Beauty', 'Tech', 'Home & Art', 'Food & Dining']) {
+      expect(html).toContain('aria-label="' + category + '"');
+    }
   });
   it('locks the measured source proportions into reusable geometry tokens', () => {
     expect(discoverCardGeometry.reelWidthRatio).toBeCloseTo(0.766, 3);

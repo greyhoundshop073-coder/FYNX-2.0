@@ -102,8 +102,12 @@ async function capture(page, name, label) {
     for (const item of ['Marketplace','Trending Topics','Trending Reels & Live','Verified Businesses & Shops','Latest Marketplace Listings']) {
       assert.ok(text.includes(item), 'Discover missing ' + item);
     }
-    assert.equal(await page.getByRole('button', { name: 'Fashion' }).count(), 0,
-      'Unavailable category filters must not be exposed as active buttons');
+    assert.equal(await page.getByRole('button', { name: 'Fashion' }).count(), 1,
+      'Fashion must be an actionable Marketplace category filter');
+    assert.equal(await page.getByRole('textbox', { name: 'Discover search' }).isEnabled(), true,
+      'Discover product and shop search must be editable');
+    await page.getByRole('textbox', { name: 'Discover search' }).fill('linen jacket');
+    await page.getByRole('button', { name: 'Submit Discover search' }).click();
     assert.equal(await page.getByText('Sign in to browse verified shops', { exact: true }).count(), 1,
       'Discover must show one honest shop empty state, not duplicate placeholder cards');
     assert.equal(await page.getByText('Sign in to browse product listings', { exact: true }).count(), 1,
