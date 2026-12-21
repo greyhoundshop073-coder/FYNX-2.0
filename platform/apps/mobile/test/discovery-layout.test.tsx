@@ -58,7 +58,7 @@ describe('VIS-02 Discover measured card geometry', () => {
     expect(html).toContain('aria-label="Marketplace"');
     expect(html).toContain('Search products and shops');
     expect(html).toContain('aria-label="Submit Discover search"');
-    for (const category of ['Fashion', 'Beauty', 'Tech', 'Home & Art', 'Food & Dining']) {
+    for (const category of ['Fashion', 'Beauty', 'Tech', 'Home &amp; Art', 'Food &amp; Dining']) {
       expect(html).toContain('aria-label="' + category + '"');
     }
   });
