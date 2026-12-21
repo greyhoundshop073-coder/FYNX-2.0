@@ -188,7 +188,7 @@ describe('screen content', () => {
 
   it('renders Marketplace browse structure and Seller Centre entry without sample listings', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
-    for (const label of ['Categories', 'All', 'Fashion', 'Beauty', 'Tech', 'Home & Art', 'Food & Dining', 'Seller Centre']) {
+    for (const label of ['Categories', 'All', 'Fashion', 'Beauty', 'Tech', 'Home &amp; Art', 'Food &amp; Dining', 'Seller Centre']) {
       expect(html).toContain(label);
     }
     expect(html).toContain('Search Marketplace');
