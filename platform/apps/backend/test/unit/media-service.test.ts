@@ -338,4 +338,38 @@ describe('MediaService provider and lifecycle gates',()=>{
   expect(fixture.txQuery.mock.calls.some(([sql]) => String(sql).includes('SET storage_cleanup_pending=false'))).toBe(true);
  });
 
+  it('creates buyer grants only for ready Marketplace listing media', async () => {
+    const createDownloadGrant = jest.fn(fake.createDownloadGrant);
+    const fixture = make({ ...fake, createDownloadGrant });
+    const assetId = '00000000-0000-4000-8000-000000000099';
+    fixture.txQuery.mockResolvedValue({ rows: [{
+      id: assetId, owner_user_id: OWNER, storage_provider: 'cloudflare-r2',
+      object_key: 'media/' + OWNER + '/' + assetId, purpose: 'marketplace_listing',
+      media_kind: 'image', content_type: 'image/jpeg', declared_size_bytes: 1000,
+      expected_checksum_sha256: 'a'.repeat(64), size_bytes: 1000, checksum_sha256: 'a'.repeat(64),
+      status: 'ready', upload_expires_at: new Date(Date.now() + 60_000).toISOString(),
+    }], rowCount: 1 } as never);
+    await expect(fixture.service.createMarketplaceDownloadGrant(assetId))
+      .resolves.toMatchObject({ url: 'https://storage.example.test/download' });
+    expect(createDownloadGrant).toHaveBeenCalledWith({
+      objectKey: 'media/' + OWNER + '/' + assetId, expiresInSeconds: 300,
+    });
+  });
+
+  it('does not issue buyer grants for assets outside Marketplace purpose or ready state', async () => {
+    const createDownloadGrant = jest.fn(fake.createDownloadGrant);
+    const fixture = make({ ...fake, createDownloadGrant });
+    const assetId = '00000000-0000-4000-8000-000000000099';
+    fixture.txQuery.mockResolvedValue({ rows: [{
+      id: assetId, owner_user_id: OWNER, storage_provider: 'cloudflare-r2',
+      object_key: 'media/' + OWNER + '/' + assetId, purpose: 'feed_post',
+      media_kind: 'image', content_type: 'image/jpeg', declared_size_bytes: 1000,
+      expected_checksum_sha256: 'a'.repeat(64), size_bytes: 1000, checksum_sha256: 'a'.repeat(64),
+      status: 'ready', upload_expires_at: new Date(Date.now() + 60_000).toISOString(),
+    }], rowCount: 1 } as never);
+    await expect(fixture.service.createMarketplaceDownloadGrant(assetId)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(createDownloadGrant).not.toHaveBeenCalled();
+  });
+
+
 });

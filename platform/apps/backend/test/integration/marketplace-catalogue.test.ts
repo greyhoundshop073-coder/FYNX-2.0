@@ -176,6 +176,9 @@ describe('P3 Marketplace catalogue', () => {
 
       const publicListing = await request(http).get('/api/v1/marketplace/products/' + productId).set(auth).expect(200);
       expect(publicListing.body.data.title).toBe('Canvas Tote');
+      // A private image link must never be issued for a media ID not attached to this public listing.
+      await request(http).get('/api/v1/marketplace/products/' + productId + '/media/' + randomUUID())
+        .set(auth).expect(404);
       const unlisted = await request(http).post('/api/v1/marketplace/seller/products/' + productId + '/unlist')
         .set(auth).expect(201);
       expect(unlisted.body.data.product.status).toBe('unlisted');

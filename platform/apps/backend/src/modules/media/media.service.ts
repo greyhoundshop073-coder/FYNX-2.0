@@ -301,6 +301,23 @@ export class MediaService implements MediaReadiness {
     return grant;
   }
 
+  /** Buyer grants are issued only for ready assets explicitly reserved for Marketplace listings. */
+  async createMarketplaceDownloadGrant(assetId: string) {
+    if (!UUID.test(assetId)) throw new DomainError('NOT_FOUND', 'Media item was not found.');
+    const asset = await this.findById(assetId);
+    if (asset.status !== 'ready' || asset.purpose !== 'marketplace_listing') {
+      throw new DomainError('NOT_FOUND', 'Media item was not found.');
+    }
+    const grant = await this.requireStorage(asset.storage_provider).createDownloadGrant({
+      objectKey: asset.object_key,
+      expiresInSeconds: 300,
+    });
+    if (!https(grant.url) || !validExpiry(grant.expiresAt)) {
+      throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider returned an invalid download grant.');
+    }
+    return grant;
+  }
+
   async deleteAsset(ownerId: string, assetId: string) {
     const asset = await this.findOwned(ownerId, assetId);
     if (asset.status === 'deleted') return { assetId, status: 'deleted' as const };

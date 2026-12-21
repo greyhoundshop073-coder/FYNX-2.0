@@ -171,6 +171,16 @@ export class MarketplaceService {
     return this.productView(row);
   }
 
+  async getProductMediaGrant(viewerId: string, productId: string, mediaId: string) {
+    if (!UUID.test(mediaId)) throw new DomainError('NOT_FOUND', 'Media item was not found.');
+    const product = await this.getProduct(viewerId, productId);
+    if (!product.mediaAssetIds.includes(mediaId)) {
+      throw new DomainError('NOT_FOUND', 'Media item was not found.');
+    }
+    const grant = await this.mediaReadiness.createMarketplaceDownloadGrant(mediaId);
+    return { assetId: mediaId, url: grant.url, expiresAt: grant.expiresAt };
+  }
+
   async getSellerShop(ownerId: string) {
     const shop = await this.findOwnShop(ownerId);
     return { shop: shop ? this.shopView(shop) : null };

@@ -26,6 +26,16 @@ export class MarketplaceController {
   }
 
   @Header('Cache-Control', 'no-store')
+  @Get('products/:id/media/:mediaId')
+  getProductMedia(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('mediaId') mediaId: string,
+  ) {
+    return this.marketplace.getProductMediaGrant(userIdOf(request), id, mediaId);
+  }
+
+  @Header('Cache-Control', 'no-store')
   @Get('products/:id')
   getProduct(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
     return this.marketplace.getProduct(userIdOf(request), id);
