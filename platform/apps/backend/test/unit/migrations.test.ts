@@ -40,7 +40,7 @@ describe('database migration files (P2-003 ordering/idempotency invariants)', ()
   it('adds the P3-001 account lifecycle schema with deletion confirmation and retention state', () => {
     const sql = readFileSync(path.join(MIGRATIONS_DIR, '0013_p3_identity_account_lifecycle.sql'), 'utf8');
     expect(sql).toContain('account_status text NOT NULL');
-    expect(sql).toContain("confirmation_method");
+    expect(sql).toContain('confirmation_method');
     expect(sql).toContain('completed_at timestamptz');
     expect(sql).toContain("'account_deletion'");
     expect(sql).toContain("'identity.account_deletion_completed'");
@@ -63,5 +63,16 @@ describe('database migration files (P2-003 ordering/idempotency invariants)', ()
     expect(sql).toContain('profile_follows_not_self');
     expect(sql).toContain('profile_blocks_not_self');
     expect(sql).toContain('profiles_business_category_required');
+  });
+
+  it('adds the P3 Marketplace catalogue with verified-shop publication and inventory invariants', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0021_p3_marketplace_catalogue.sql'), 'utf8');
+    expect(sql).toContain('CREATE TABLE marketplace_shops');
+    expect(sql).toContain('CREATE TABLE marketplace_products');
+    expect(sql).toContain("verification_state IN ('pending','verified','rejected')");
+    expect(sql).toContain("status IN ('draft','published','unlisted','removed')");
+    expect(sql).toContain('marketplace_products_published_media_required');
+    expect(sql).toContain('price_minor > 0');
+    expect(sql).toContain('stock_quantity >= 0');
   });
 });
