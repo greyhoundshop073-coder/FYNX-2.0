@@ -162,6 +162,26 @@ export class ContentController {
     return this.content.listMyGroups(identityOf(req).id, limit);
   }
 
+  @Get('groups/messages/inbox')
+  listGroupMessageInbox(@Req() req: AuthenticatedRequest, @Query('limit') limit?: string) {
+    return this.content.listGroupMessageInbox(identityOf(req).id, limit);
+  }
+
+  @Get('groups/:id/messages')
+  listGroupMessages(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
+    return this.content.listGroupMessages(identityOf(req).id, id, { limit, cursor });
+  }
+
+  @Post('groups/:id/messages')
+  sendGroupMessage(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
+    return this.content.sendGroupMessage(identityOf(req).id, id, body);
+  }
+
+  @Post('groups/:id/messages/read')
+  markGroupMessagesRead(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.content.markGroupMessagesRead(identityOf(req).id, id);
+  }
+
   @Get('groups/:id')
   getGroup(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
     return this.content.getGroup(identityOf(req).id, id);

@@ -197,4 +197,67 @@ describe('P3 cross-account privacy and relationship-change matrix', () => {
       await database.query('DELETE FROM identity_users WHERE id = ANY($1::uuid[])', [[owner.id, member.id, banned.id]]);
     }
   });
+  it('restricts group conversations to active members and maintains unread counts', async () => {
+    const owner = await registerAccount('group-chat-owner');
+    const member = await registerAccount('group-chat-member');
+    const banned = await registerAccount('group-chat-banned');
+    const outsider = await registerAccount('group-chat-outsider');
+    const groupId = randomUUID();
+    const clientMessageId = randomUUID();
+    try {
+      await database.query(
+        'INSERT INTO content_groups (id, owner_id, name, description, visibility, join_policy, status) ' +
+        "VALUES ($1, $2, 'Group Chat Fixture', 'Privacy tested group chat', 'private', 'invite', 'active')",
+        [groupId, owner.id],
+      );
+      await database.query(
+        'INSERT INTO content_group_members (group_id, user_id, role, status, messages_last_read_at) ' +
+        "VALUES ($1, $2, 'owner', 'active', now() - interval '1 hour'), " +
+        "($1, $3, 'member', 'active', now() - interval '1 hour'), " +
+        "($1, $4, 'member', 'banned', now() - interval '1 hour')",
+        [groupId, owner.id, member.id, banned.id],
+      );
+      const first = await request(http).post('/api/v1/content/groups/' + groupId + '/messages')
+        .set('Authorization', 'Bearer ' + owner.token)
+        .send({ body: 'Welcome to the group.', clientMessageId }).expect(201);
+      expect(first.body.data).toMatchObject({ groupId, senderUserId: owner.id, body: 'Welcome to the group.' });
+      const repeated = await request(http).post('/api/v1/content/groups/' + groupId + '/messages')
+        .set('Authorization', 'Bearer ' + owner.token)
+        .send({ body: 'Welcome to the group.', clientMessageId }).expect(201);
+      expect(repeated.body.data.id).toBe(first.body.data.id);
+
+      const memberInbox = await request(http).get('/api/v1/content/groups/messages/inbox')
+        .set('Authorization', 'Bearer ' + member.token).expect(200);
+      expect(memberInbox.body.data.items).toEqual(expect.arrayContaining([
+        expect.objectContaining({ groupId, name: 'Group Chat Fixture', unreadCount: 1 }),
+      ]));
+      const outsiderInbox = await request(http).get('/api/v1/content/groups/messages/inbox')
+        .set('Authorization', 'Bearer ' + outsider.token).expect(200);
+      expect(outsiderInbox.body.data.items).toHaveLength(0);
+      await request(http).get('/api/v1/content/groups/' + groupId + '/messages')
+        .set('Authorization', 'Bearer ' + outsider.token).expect(404);
+      await request(http).post('/api/v1/content/groups/' + groupId + '/messages')
+        .set('Authorization', 'Bearer ' + outsider.token)
+        .send({ body: 'I should not be here.', clientMessageId: randomUUID() }).expect(404);
+
+      await request(http).get('/api/v1/content/groups/' + groupId + '/messages')
+        .set('Authorization', 'Bearer ' + banned.token).expect(403);
+      await request(http).post('/api/v1/content/groups/' + groupId + '/messages')
+        .set('Authorization', 'Bearer ' + banned.token)
+        .send({ body: 'Banned sender.', clientMessageId: randomUUID() }).expect(403);
+
+      const history = await request(http).get('/api/v1/content/groups/' + groupId + '/messages')
+        .set('Authorization', 'Bearer ' + member.token).expect(200);
+      expect(history.body.data.items).toHaveLength(1);
+      expect(history.body.data.items[0]).toMatchObject({ id: first.body.data.id, body: 'Welcome to the group.' });
+      await request(http).post('/api/v1/content/groups/' + groupId + '/messages/read')
+        .set('Authorization', 'Bearer ' + member.token).expect(201);
+      const readInbox = await request(http).get('/api/v1/content/groups/messages/inbox')
+        .set('Authorization', 'Bearer ' + member.token).expect(200);
+      expect(readInbox.body.data.items[0].unreadCount).toBe(0);
+    } finally {
+      await database.query('DELETE FROM identity_users WHERE id = ANY($1::uuid[])', [[owner.id, member.id, banned.id, outsider.id]]);
+    }
+  });
+
 });

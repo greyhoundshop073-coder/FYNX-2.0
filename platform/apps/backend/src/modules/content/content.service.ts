@@ -1135,6 +1135,154 @@ export class ContentService {
     });
   }
 
+  async listGroupMessageInbox(userId: string, rawLimit?: unknown) {
+    uuidField(userId, 'userId');
+    const limit = boundedLimit(rawLimit, 30, 100);
+    return this.txn(async (tx) => {
+      const result = await tx.query<{
+        group_id: string; name: string; visibility: GroupVisibility; join_policy: GroupJoinPolicy;
+        role: GroupRole; member_count: number; unread_count: number;
+        last_message_id: string | null; last_message_body: string | null;
+        last_message_sender_user_id: string | null; last_message_created_at: Date | string | null;
+        updated_at: Date | string;
+      }>(
+        'SELECT g.id AS group_id, g.name, g.visibility, g.join_policy, m.role, ' +
+        "(SELECT count(*)::int FROM content_group_members active_members WHERE active_members.group_id = g.id AND active_members.status = 'active') AS member_count, " +
+        "(SELECT count(*)::int FROM content_group_messages unread WHERE unread.group_id = g.id AND unread.sender_user_id <> $1 AND unread.created_at > COALESCE(m.messages_last_read_at, m.joined_at)) AS unread_count, " +
+        'latest.id AS last_message_id, latest.body AS last_message_body, latest.sender_user_id AS last_message_sender_user_id, ' +
+        'latest.created_at AS last_message_created_at, GREATEST(g.updated_at, COALESCE(latest.created_at, g.updated_at)) AS updated_at ' +
+        'FROM content_group_members m JOIN content_groups g ON g.id = m.group_id ' +
+        'LEFT JOIN LATERAL (SELECT id, body, sender_user_id, created_at FROM content_group_messages WHERE group_id = g.id ORDER BY created_at DESC, id DESC LIMIT 1) latest ON true ' +
+        "WHERE m.user_id = $1 AND m.status = 'active' AND g.status = 'active' " +
+        'ORDER BY GREATEST(g.updated_at, COALESCE(latest.created_at, g.updated_at)) DESC, g.id DESC LIMIT $2',
+        [userId, limit],
+      );
+      return {
+        items: result.rows.map((row) => ({
+          groupId: row.group_id,
+          name: row.name,
+          visibility: row.visibility,
+          joinPolicy: row.join_policy,
+          role: row.role,
+          memberCount: Number(row.member_count),
+          unreadCount: Number(row.unread_count),
+          lastMessage: row.last_message_id === null ? null : {
+            id: row.last_message_id,
+            body: row.last_message_body ?? '',
+            senderUserId: row.last_message_sender_user_id ?? '',
+            createdAt: iso(row.last_message_created_at ?? row.updated_at),
+          },
+          updatedAt: iso(row.updated_at),
+        })),
+        limit,
+      };
+    });
+  }
+
+  async listGroupMessages(userId: string, groupId: string, raw: { readonly limit?: unknown; readonly cursor?: unknown } = {}) {
+    uuidField(userId, 'userId');
+    uuidField(groupId, 'groupId');
+    const limit = boundedLimit(raw.limit, 50, 100);
+    const cursor = parseFeedCursor(raw.cursor);
+    const membership = await this.txn(async (tx) => {
+      const group = await tx.query<GroupRow>("SELECT * FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
+      if (!group.rows[0]) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+      return this.requireGroupRole(tx, groupId, userId);
+    });
+    if (membership.status === 'banned') throw new DomainError('FORBIDDEN', 'You cannot read messages in this community.');
+    if (membership.status !== 'active') throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+    const page = await this.txn(async (tx) => {
+      const result = await tx.query<{
+        id: string; group_id: string; sender_user_id: string; body: string;
+        created_at: Date | string; username: string | null; display_name: string | null;
+      }>(
+        'SELECT message.id, message.group_id, message.sender_user_id, message.body, message.created_at, profile.username, profile.display_name ' +
+        'FROM content_group_messages message LEFT JOIN profiles profile ON profile.user_id = message.sender_user_id ' +
+        'WHERE message.group_id = $1 AND ($2::timestamptz IS NULL OR (message.created_at, message.id) < ($2::timestamptz, $3::uuid)) ' +
+        'ORDER BY message.created_at DESC, message.id DESC LIMIT $4',
+        [groupId, cursor?.createdAt ?? null, cursor?.id ?? null, limit + 1],
+      );
+      return result.rows;
+    });
+    const hasMore = page.length > limit;
+    const chronological = page.slice(0, limit).reverse();
+    return {
+      items: chronological.map((row) => ({
+        id: row.id,
+        groupId: row.group_id,
+        senderUserId: row.sender_user_id,
+        body: row.body,
+        createdAt: iso(row.created_at),
+        sender: row.username === null ? null : {
+          username: row.username,
+          displayName: row.display_name ?? row.username,
+        },
+      })),
+      limit,
+      nextCursor: hasMore && chronological.length > 0
+        ? encodeFeedCursor(chronological[0] as { created_at: Date | string; id: string })
+        : null,
+    };
+  }
+
+  async sendGroupMessage(userId: string, groupId: string, raw: unknown) {
+    uuidField(userId, 'userId');
+    uuidField(groupId, 'groupId');
+    const input = asRecord(raw);
+    const body = boundedModerationText(input.body, 'Message', 4000);
+    const clientMessageId = uuidField(input.clientMessageId, 'clientMessageId');
+    return this.txn(async (tx) => {
+      const group = await tx.query<GroupRow>("SELECT * FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
+      if (!group.rows[0]) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+      const membership = await this.requireGroupRole(tx, groupId, userId);
+      if (membership.status === 'banned') throw new DomainError('FORBIDDEN', 'You cannot send messages in this community.');
+      if (membership.status !== 'active') throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+      const inserted = await tx.query<{
+        id: string; group_id: string; sender_user_id: string; body: string; created_at: Date | string;
+      }>(
+        'INSERT INTO content_group_messages (id, group_id, sender_user_id, client_message_id, body) ' +
+        'VALUES ($1, $2, $3, $4, $5) ON CONFLICT (sender_user_id, client_message_id) DO NOTHING ' +
+        'RETURNING id, group_id, sender_user_id, body, created_at',
+        [randomUUID(), groupId, userId, clientMessageId, body],
+      );
+      let message = inserted.rows[0];
+      if (!message) {
+        const duplicate = await tx.query<{
+          id: string; group_id: string; sender_user_id: string; body: string; created_at: Date | string;
+        }>(
+          'SELECT id, group_id, sender_user_id, body, created_at FROM content_group_messages WHERE sender_user_id = $1 AND client_message_id = $2',
+          [userId, clientMessageId],
+        );
+        message = duplicate.rows[0];
+        if (!message || message.group_id !== groupId || message.body !== body) {
+          throw new DomainError('CONFLICT', 'This message reference was already used for a different message.');
+        }
+      }
+      await tx.query('UPDATE content_groups SET updated_at = now() WHERE id = $1', [groupId]);
+      return {
+        id: message.id, groupId: message.group_id, senderUserId: message.sender_user_id,
+        body: message.body, createdAt: iso(message.created_at),
+      };
+    });
+  }
+
+  async markGroupMessagesRead(userId: string, groupId: string) {
+    uuidField(userId, 'userId');
+    uuidField(groupId, 'groupId');
+    return this.txn(async (tx) => {
+      const group = await tx.query<GroupRow>("SELECT * FROM content_groups WHERE id = $1 AND status = 'active'", [groupId]);
+      if (!group.rows[0]) throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+      const membership = await this.requireGroupRole(tx, groupId, userId);
+      if (membership.status === 'banned') throw new DomainError('FORBIDDEN', 'You cannot read messages in this community.');
+      if (membership.status !== 'active') throw new DomainError('NOT_FOUND', 'This community is unavailable.');
+      await tx.query(
+        "UPDATE content_group_members SET messages_last_read_at = now(), updated_at = now() WHERE group_id = $1 AND user_id = $2 AND status = 'active'",
+        [groupId, userId],
+      );
+      return { groupId, read: true };
+    });
+  }
+
   async updateGroup(actorId: string, groupId: string, raw: unknown) {
     await this.assertUgcPolicyAccepted(actorId);
     uuidField(groupId, 'groupId');

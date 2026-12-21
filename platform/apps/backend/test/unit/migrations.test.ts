@@ -75,4 +75,13 @@ describe('database migration files (P2-003 ordering/idempotency invariants)', ()
     expect(sql).toContain('price_minor > 0');
     expect(sql).toContain('stock_quantity >= 0');
   });
+  it('adds permission-checked group conversations with unread watermarks and client idempotency', () => {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, '0022_p3_group_messages.sql'), 'utf8');
+    expect(sql).toContain('CREATE TABLE content_group_messages');
+    expect(sql).toContain('UNIQUE (sender_user_id, client_message_id)');
+    expect(sql).toContain('messages_last_read_at');
+    expect(sql).toContain('content_group_messages_group_created_idx');
+    expect(sql).toContain('body_valid');
+  });
+
 });

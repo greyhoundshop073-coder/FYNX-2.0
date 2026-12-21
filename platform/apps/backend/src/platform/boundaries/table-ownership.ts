@@ -6,7 +6,7 @@ export const TABLE_OWNERSHIP: Readonly<Record<string, readonly string[]>> = Obje
   media: ['media_assets'],
   notifications: ['notification_preferences','notification_quiet_hours','notification_push_consent_events','notification_device_tokens','notifications','notification_event_receipts'],
   profiles: ['profiles','profile_follows','profile_blocks'],
-  content: ['content_groups','content_group_members','content_group_invitations','content_group_join_requests','content_stories','content_story_media','content_story_views','content_story_replies','content_story_reactions','content_posts','content_post_media','content_post_hashtags','content_post_mentions','content_post_comments','content_post_reactions','content_post_saves','content_post_shares','content_drafts','content_reports','content_moderation_appeals','content_moderation_audit'],
+  content: ['content_groups','content_group_members','content_group_messages','content_group_invitations','content_group_join_requests','content_stories','content_story_media','content_story_views','content_story_replies','content_story_reactions','content_posts','content_post_media','content_post_hashtags','content_post_mentions','content_post_comments','content_post_reactions','content_post_saves','content_post_shares','content_drafts','content_reports','content_moderation_appeals','content_moderation_audit'],
   messaging: ['messaging_conversations','messaging_participants','messaging_messages'],
   marketplace: ['marketplace_shops','marketplace_products'],
 });
