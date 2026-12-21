@@ -104,9 +104,9 @@ async function capture(page, name, label) {
     }
     assert.equal(await page.getByRole('button', { name: 'Fashion' }).count(), 0,
       'Unavailable category filters must not be exposed as active buttons');
-    assert.equal(await page.getByText('No verified shops yet', { exact: true }).count(), 1,
+    assert.equal(await page.getByText('Sign in to browse verified shops', { exact: true }).count(), 1,
       'Discover must show one honest shop empty state, not duplicate placeholder cards');
-    assert.equal(await page.getByText('No verified products yet', { exact: true }).count(), 1,
+    assert.equal(await page.getByText('Sign in to browse product listings', { exact: true }).count(), 1,
       'Discover must show one honest product empty state, not duplicate placeholder cards');
     await capture(page, 'discover-390x844.png', 'Discover 390x844');
     await page.setViewportSize({ width: 360, height: 800 });
