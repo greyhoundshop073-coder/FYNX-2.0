@@ -117,12 +117,15 @@ describe('screen content', () => {
     expect(html).toContain('For You');
     expect(html).toContain('Following');
     expect(html).toContain('Stories');
+    expect(html).toContain('Marketplace');
+    expect(html).toContain('Browse Marketplace');
     expect(html).toContain('FYNX AI Assistant');
     expect(html).toContain('aria-label="Search is not available yet"');
     expect(html).toContain('aria-label="Notifications"');
     expect(html).not.toContain('Quick shortcuts');
     expect(html).not.toContain('Featured Local Businesses');
     expect(html).not.toContain('Marketplace picks');
+    expect(html).not.toContain('Featured Local Businesses');
     expect(html).toContain('Feed available in the FYNX mobile app');
     expect(html).not.toContain('Fashion');
   });

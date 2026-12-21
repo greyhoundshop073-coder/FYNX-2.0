@@ -46,6 +46,7 @@ function RouteContent({ route, onNavigate, onBack, notificationTarget, onNotific
           onOpenNotifications={() => onNavigate('notifications')}
           onOpenCreate={() => onNavigate('create')}
           onOpenDiscover={() => onNavigate('discover')}
+          onOpenMarketplace={() => onNavigate('marketplace')}
           notificationTarget={notificationTarget !== null && (notificationTarget.type === 'post' || notificationTarget.type === 'story') ? notificationTarget : null}
           onNotificationTargetConsumed={onNotificationTargetConsumed}
         />

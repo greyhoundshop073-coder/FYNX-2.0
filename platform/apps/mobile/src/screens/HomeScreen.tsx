@@ -6,6 +6,8 @@ import { AssistantEntry } from '../components/AssistantEntry';
 import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
 import { useTheme } from '../theme/ThemeProvider';
 import { useIdentitySession } from '../hooks/useIdentitySession';
+import { identityTokenStore } from '../security/identity-token-store';
+import { listMarketplaceProducts, type MarketplaceProduct } from '../api/marketplace';
 import { useContentFeed } from '../hooks/useContentFeed';
 import { PostDetailPanel, StoriesStrip } from '../components/ContentSocialSurfaces';
 import type { HomeFeedMode } from '../navigation/home-feed';
@@ -16,6 +18,7 @@ export interface HomeScreenProps {
   readonly onOpenNotifications: () => void;
   readonly onOpenCreate: () => void;
   readonly onOpenDiscover: () => void;
+  readonly onOpenMarketplace: () => void;
   /** Native route state is encoded in /home?feed=following. */
   readonly feedMode?: FeedMode;
   readonly onFeedModeChange?: (mode: FeedMode) => void;
@@ -24,7 +27,7 @@ export interface HomeScreenProps {
 }
 
 /** Home is the social space: feed switching, Stories, Assistant and ordinary/shoppable posts. */
-export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, feedMode: controlledFeedMode, onFeedModeChange, notificationTarget = null, onNotificationTargetConsumed }: HomeScreenProps) {
+export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, onOpenMarketplace, feedMode: controlledFeedMode, onFeedModeChange, notificationTarget = null, onNotificationTargetConsumed }: HomeScreenProps) {
   const { colors } = useTheme();
   const [assistantVisible, setAssistantVisible] = useState(false);
   const [localFeedMode, setLocalFeedMode] = useState<FeedMode>('for-you');
@@ -34,6 +37,34 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
   const signedIn = identity.state.phase === 'signed-in';
   const nativeSignedIn = Platform.OS !== 'web' && signedIn;
   const feed = useContentFeed(nativeSignedIn, { following: feedMode === 'following' });
+  const [marketplaceProducts, setMarketplaceProducts] = useState<readonly MarketplaceProduct[]>([]);
+  const [marketplaceStatus, setMarketplaceStatus] = useState<'gated' | 'loading' | 'ready' | 'error'>('gated');
+  const [marketplaceRetry, setMarketplaceRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    if (!nativeSignedIn) {
+      setMarketplaceProducts([]);
+      setMarketplaceStatus('gated');
+      return () => { active = false; };
+    }
+    setMarketplaceStatus('loading');
+    void (async () => {
+      try {
+        const token = await identityTokenStore.read();
+        if (token === null) throw new Error('Sign in again to browse Marketplace.');
+        const page = await listMarketplaceProducts(token, { limit: 4 });
+        if (active) {
+          setMarketplaceProducts(page.items);
+          setMarketplaceStatus('ready');
+        }
+      } catch {
+        if (active) setMarketplaceStatus('error');
+      }
+    })();
+    return () => { active = false; };
+  }, [nativeSignedIn, marketplaceRetry]);
+
   useEffect(() => {
     if (notificationTarget?.type !== 'post') return;
     setSelectedPostId(notificationTarget.id);
@@ -111,6 +142,56 @@ export function HomeScreen({ onOpenNotifications, onOpenCreate, onOpenDiscover, 
               </Text>
             </View>
           </ScrollView>
+        )}
+      </View>
+
+      <View style={homeScreenStyles.section}>
+        <SectionHeading title="Marketplace" actionLabel="Browse all" onAction={onOpenMarketplace} />
+        {marketplaceStatus === 'loading' ? (
+          <View style={[homeScreenStyles.marketplaceEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+            <Text style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>Loading published listings from verified shops…</Text>
+          </View>
+        ) : marketplaceStatus === 'error' ? (
+          <View style={[homeScreenStyles.marketplaceEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+            <Text style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>Marketplace listings could not load.</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Retry Home Marketplace listings" onPress={() => setMarketplaceRetry((value) => value + 1)} style={homeScreenStyles.discoverAction}>
+              <Text style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Try again</Text>
+            </Pressable>
+          </View>
+        ) : marketplaceStatus === 'gated' ? (
+          <View style={[homeScreenStyles.marketplaceEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+            <Text style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>Sign in to browse published products from verified FYNX shops.</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Browse Marketplace" onPress={onOpenMarketplace} style={homeScreenStyles.discoverAction}>
+              <Text style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Browse Marketplace</Text>
+            </Pressable>
+          </View>
+        ) : marketplaceProducts.length === 0 ? (
+          <View style={[homeScreenStyles.marketplaceEmpty, { borderColor: colors.hairline, backgroundColor: colors.surface }]}>
+            <Text style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>No published products from verified shops yet.</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Browse Marketplace" onPress={onOpenMarketplace} style={homeScreenStyles.discoverAction}>
+              <Text style={[homeScreenStyles.discoverActionText, { color: colors.accent }]}>Browse Marketplace</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={homeScreenStyles.marketplaceList}>
+            {marketplaceProducts.map((product) => (
+              <Pressable
+                key={product.id}
+                accessibilityRole="button"
+                accessibilityLabel={'Browse ' + product.title + ' in Marketplace'}
+                onPress={onOpenMarketplace}
+                style={({ pressed }) => [homeScreenStyles.marketplaceCard, { borderColor: colors.hairline, backgroundColor: colors.surface, opacity: pressed ? 0.75 : 1 }]}
+              >
+                <View style={homeScreenStyles.marketplaceProductTop}>
+                  <Text numberOfLines={2} style={[homeScreenStyles.marketplaceProductTitle, { color: colors.textPrimary }]}>{product.title}</Text>
+                  <Text style={[homeScreenStyles.marketplacePrice, { color: colors.textPrimary }]}>
+                    {'₦' + (Number(product.priceMinor) / 100).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </Text>
+                </View>
+                <Text style={[homeScreenStyles.feedEmptyDescription, { color: colors.textSecondary }]}>{product.category.name} · {product.seller.shopName}</Text>
+              </Pressable>
+            ))}
+          </View>
         )}
       </View>
 
@@ -249,6 +330,12 @@ export const homeScreenStyles = StyleSheet.create({
   storyEmpty: { minHeight: 48, maxWidth: 180, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.sm, justifyContent: 'center' },
   storyEmptyText: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight },
   feedCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm },
+  marketplaceList: { gap: space.sm },
+  marketplaceEmpty: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.xs },
+  marketplaceCard: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.xs },
+  marketplaceProductTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.sm },
+  marketplaceProductTitle: { flex: 1, fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight, fontWeight: '700' },
+  marketplacePrice: { fontSize: typography.label.fontSize, fontWeight: '700' },
   postMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   postEyebrow: { fontSize: typography.caption.fontSize, lineHeight: typography.caption.lineHeight, fontWeight: '600', letterSpacing: 0.5 },
   hashtags: { fontSize: typography.label.fontSize, lineHeight: typography.label.lineHeight },
