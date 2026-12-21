@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { maxFontSizeMultiplier, radius, space, typography } from '@fynx/design-tokens';
 import { CategoryChip, DiscoveryFrame, EmptyCollectionState, SectionHeading } from '../components/DiscoveryFrame';
@@ -45,24 +45,6 @@ export function DiscoverScreen({ onOpenMarketplace, onOpenNotifications, notific
   const [featuredProducts, setFeaturedProducts] = useState<readonly MarketplaceProduct[]>([]);
   const [marketplaceLoadState, setMarketplaceLoadState] = useState<'gated' | 'loading' | 'ready' | 'error'>('gated');
   const [marketplaceRetry, setMarketplaceRetry] = useState(0);
-
-  const loadMarketplacePreview = useCallback(async (): Promise<void> => {
-    if (!nativeSignedIn) {
-      setFeaturedProducts([]);
-      setMarketplaceLoadState('gated');
-      return;
-    }
-    setMarketplaceLoadState('loading');
-    try {
-      const token = await identityTokenStore.read();
-      if (token === null) throw new Error('Please sign in again to browse verified listings.');
-      const page = await listMarketplaceProducts(token, { limit: 6 });
-      setFeaturedProducts(page.items);
-      setMarketplaceLoadState('ready');
-    } catch {
-      setMarketplaceLoadState('error');
-    }
-  }, [nativeSignedIn]);
 
   useEffect(() => {
     let active = true;
