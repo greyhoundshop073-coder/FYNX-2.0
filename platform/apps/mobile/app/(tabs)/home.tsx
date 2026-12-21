@@ -15,6 +15,7 @@ export default function HomeRoute() {
       onOpenNotifications={() => router.navigate(paths.notifications)}
       onOpenCreate={() => router.navigate(paths.create)}
       onOpenDiscover={() => router.navigate(paths.discover)}
+      onOpenMarketplace={() => router.navigate(paths.marketplace)}
       feedMode={feedMode}
       onFeedModeChange={handleFeedModeChange}
     />

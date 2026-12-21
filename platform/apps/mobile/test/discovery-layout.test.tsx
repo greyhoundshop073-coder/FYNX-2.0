@@ -21,7 +21,7 @@ function render(node: ReactNode): string {
 
 describe('VIS-01 Home layout', () => {
   it('keeps the approved section order and real Marketplace/Create/notification entry points', () => {
-    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} onOpenMarketplace={noop} />);
     const order = ['FYNX 2.0', 'For You', 'Following', 'Stories', 'FYNX AI Assistant', 'Social feed', 'Feed available in the FYNX mobile app'];
     expect(html).toContain('aria-label="Search is not available yet"');
     let previous = -1;
@@ -39,7 +39,7 @@ describe('VIS-01 Home layout', () => {
     expect(html).not.toContain('Your feed starts here');
   });
   it('does not invent creators, products, engagement or ratings to fill the reference layout', () => {
-    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+    const html = render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} onOpenMarketplace={noop} />);
     const text = visibleText(html);
     expect(text).not.toMatch(/\b\d+(?:\.\d+)?(?:\s*k|\s+(?:likes|reviews|views|followers))\b/i);
     expect(html).not.toContain('₦');
@@ -83,7 +83,7 @@ describe('VIS-02 Discover measured card geometry', () => {
 
 describe('compact interactive controls', () => {
   it('keeps Home feed controls and the AI action visually compact', () => {
-    render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} />);
+    render(<HomeScreen onOpenNotifications={noop} onOpenCreate={noop} onOpenDiscover={noop} onOpenMarketplace={noop} />);
     expect(homeScreenStyles.feedOption.minHeight).toBe(30);
     expect(homeScreenStyles.feedOptionTouch.minHeight).toBe(48);
     expect(assistantEntryStyles.container.minHeight).toBe(60);
