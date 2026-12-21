@@ -111,6 +111,70 @@ export function MessagesScreen() {
     void loadInbox();
   }, [loadInbox]);
 
+  // The backend currently exposes authenticated REST messaging rather than a socket stream.
+  // Refresh the inbox quietly while it is visible so new requests and unread counts appear.
+  useEffect(() => {
+    if (token === null || selected !== null || composeOpen) return undefined;
+    let active = true;
+    let inFlight = false;
+    const refreshInbox = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const page = await listMessageConversations(token, { limit: 50 });
+        if (active) setConversations(page.items);
+      } catch {
+        // Preserve the last successful inbox. Manual pull-to-refresh exposes errors.
+      } finally {
+        inFlight = false;
+      }
+    };
+    const interval = setInterval(() => { void refreshInbox(); }, 15000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [token, selected, composeOpen]);
+
+  // Keep an open accepted conversation current. A newly received peer message is
+  // marked read, then the inbox badge is refreshed without interrupting the composer.
+  useEffect(() => {
+    if (token === null || selected === null || selected.requestState !== 'accepted') return undefined;
+    let active = true;
+    let inFlight = false;
+    let latestMessageId: string | null = null;
+    const conversationId = selected.id;
+    const peerUserId = selected.peer.userId;
+    const refreshConversation = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const history = await listConversationMessages(token, conversationId, { limit: 100 });
+        const nextMessages = [...history.items].reverse();
+        const latest = nextMessages[nextMessages.length - 1] ?? null;
+        const receivedNewMessage = latest !== null &&
+          latest.id !== latestMessageId &&
+          latest.senderUserId === peerUserId;
+        if (receivedNewMessage) await markConversationRead(token, conversationId);
+        const inbox = await listMessageConversations(token, { limit: 50 });
+        if (active) {
+          latestMessageId = latest?.id ?? null;
+          setMessages(nextMessages);
+          setConversations(inbox.items);
+        }
+      } catch {
+        // Keep the last message history on transient network failures.
+      } finally {
+        inFlight = false;
+      }
+    };
+    const interval = setInterval(() => { void refreshConversation(); }, 8000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [token, selected?.id, selected?.requestState, selected?.peer.userId]);
+
   const filteredConversations = useMemo(() => {
     const normalized = search.trim().replace(/^@/u, '').toLowerCase();
     return conversations.filter((item) => {
