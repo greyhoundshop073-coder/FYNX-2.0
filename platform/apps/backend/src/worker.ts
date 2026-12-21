@@ -8,7 +8,15 @@ import { buildHandlers } from './platform/outbox/handlers';
 import { OutboxService } from './platform/outbox/outbox.service';
 import { NotificationRecordsService } from './modules/notifications/notification-records.service';
 import { MediaService } from './modules/media/media.service';
-import { MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC, NOTIFICATION_RECORD_REQUESTED_TOPIC } from './platform/events/platform-events';
+import { AccountDeletionService } from './modules/identity/account-deletion.service';
+import { ProfilesService } from './modules/profiles/profiles.service';
+import { ContentService } from './modules/content/content.service';
+import { MessagingService } from './modules/messaging/messaging.service';
+import {
+  IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC,
+  MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC,
+  NOTIFICATION_RECORD_REQUESTED_TOPIC,
+} from './platform/events/platform-events';
 
 /**
  * Background worker process. It shares the same composition root as the API but
@@ -23,6 +31,10 @@ async function bootstrap(): Promise<void> {
   const outbox = app.get(OutboxService);
   const notificationRecords = app.get(NotificationRecordsService);
   const media = app.get(MediaService);
+  const accountDeletion = app.get(AccountDeletionService);
+  const profiles = app.get(ProfilesService);
+  const content = app.get(ContentService);
+  const messaging = app.get(MessagingService);
 
   const controller = new AbortController();
   const shutdown = (signal: string): void => {
@@ -37,6 +49,13 @@ async function bootstrap(): Promise<void> {
     handlers: buildHandlers(app, {}, {
       [NOTIFICATION_RECORD_REQUESTED_TOPIC]: (event) => notificationRecords.consumeOutboxEvent(event),
       [MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC]: (event) => media.consumeInspectionEvent(event),
+      [IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC]: async (event) => {
+        await media.consumeAccountDeletionEvent(event);
+        await notificationRecords.consumeAccountDeletionEvent(event);
+        await profiles.consumeAccountDeletionEvent(event);
+        await content.consumeAccountDeletionEvent(event);
+        await messaging.consumeAccountDeletionEvent(event);
+      },
     }),
     workerId: `${env.workerId}-${randomUUID()}`,
     batchSize: env.outboxBatchSize,
@@ -45,7 +64,15 @@ async function bootstrap(): Promise<void> {
     pollMs: env.outboxPollMs,
   });
 
+  const deletionTimer = setInterval(() => {
+    accountDeletion.executeDueDeletions().catch(() => {
+      console.error('Scheduled account deletion sweep failed; will retry on the next interval.');
+    });
+  }, 60_000);
+  deletionTimer.unref();
+
   await dispatcher.start(controller.signal);
+  clearInterval(deletionTimer);
   await app.close();
 }
 

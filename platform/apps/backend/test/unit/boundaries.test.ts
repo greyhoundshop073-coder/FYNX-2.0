@@ -185,3 +185,37 @@ describe('table ownership', () => {
     expect(findTableAccessViolations('marketplace', ['SELECT * FROM fynx_wallets'])).toEqual([]);
   });
 });
+
+
+describe('messaging table ownership', () => {
+  it('assigns conversation, participant and message records to messaging', () => {
+    expect(isKnownTable('messaging_conversations')).toBe(true);
+    expect(isKnownTable('messaging_participants')).toBe(true);
+    expect(isKnownTable('messaging_messages')).toBe(true);
+    expect(findTableAccessViolations('messaging', [
+      'INSERT INTO messaging_conversations (id, created_by) VALUES ($1, $2)',
+      'SELECT * FROM messaging_participants',
+      'INSERT INTO messaging_messages (id, conversation_id) VALUES ($1, $2)',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('content', [
+      'SELECT * FROM messaging_conversations',
+    ])).toEqual([{ module: 'content', table: 'messaging_conversations', owner: 'messaging' }]);
+  });
+});
+
+
+describe('Marketplace table ownership', () => {
+  it('assigns shop and product catalogue records to the Marketplace module', () => {
+    expect(isKnownTable('marketplace_shops')).toBe(true);
+    expect(isKnownTable('marketplace_products')).toBe(true);
+    expect(findTableAccessViolations('marketplace', [
+      'INSERT INTO marketplace_shops (id, owner_user_id) VALUES ($1, $2)',
+      'SELECT * FROM marketplace_products',
+    ])).toEqual([]);
+    expect(findTableAccessViolations('profiles', [
+      'SELECT * FROM marketplace_products',
+    ])).toEqual([
+      { module: 'profiles', table: 'marketplace_products', owner: 'marketplace' },
+    ]);
+  });
+});

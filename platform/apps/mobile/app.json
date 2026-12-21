@@ -17,7 +17,17 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": true
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow FYNX to let you choose photos and videos to share.",
+          "cameraPermission": "Allow FYNX to use your camera to capture photos and videos.",
+          "microphonePermission": false
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": false
     },

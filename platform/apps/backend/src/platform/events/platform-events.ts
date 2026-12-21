@@ -11,6 +11,12 @@ export const NOTIFICATION_RECORD_DEFINITIONS = {
   'message.mention': { category: 'messages', targetType: 'conversation' },
   'social.reply': { category: 'social', targetType: 'post' },
   'social.reaction': { category: 'social', targetType: 'post' },
+  'social.mention': { category: 'social', targetType: 'post' },
+  'social.story.reply': { category: 'social', targetType: 'story' },
+  'social.story.reaction': { category: 'social', targetType: 'story' },
+  'social.group.invitation': { category: 'social', targetType: 'group' },
+  'social.group.join_request': { category: 'social', targetType: 'group' },
+  'social.group.join_request_result': { category: 'social', targetType: 'group' },
   'marketplace.order.updated': { category: 'orders', targetType: 'order' },
   'marketplace.listing.updated': { category: 'marketplace', targetType: 'listing' },
   'security.sign_in': { category: 'security', targetType: 'account' },
@@ -24,6 +30,7 @@ export type NotificationTargetType =
 
 export const NOTIFICATION_RECORD_REQUESTED_TOPIC = 'notifications.record.requested';
 export const MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC = 'media.asset.inspection_requested';
+export const IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC = 'identity.account.deletion_requested';
 
 export interface NotificationRecordRequestedPayload {
   readonly recipientUserId: string;
@@ -38,6 +45,7 @@ export interface PlatformEventPayloadMap {
   'identity.user.registered': { readonly userId: string; readonly emailVerified: boolean };
   'media.asset.ready': { readonly assetId: string; readonly ownerUserId: string; readonly mediaKind: 'image' | 'video' | 'audio' };
   'media.asset.inspection_requested': { readonly assetId: string };
+  'identity.account.deletion_requested': { readonly userId: string; readonly deletionRequestId: string };
   'notifications.delivery.requested': { readonly userId: string; readonly notificationId: string; readonly category: string };
   'notifications.record.requested': NotificationRecordRequestedPayload;
   'system.echo.requested': { readonly message: string };

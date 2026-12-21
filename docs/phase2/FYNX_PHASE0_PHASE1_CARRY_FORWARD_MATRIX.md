@@ -234,3 +234,21 @@ Key cross-phase gates:
 - No P2 branch has been merged to `main` or `appjet`; branch-stack reconciliation and Owner gates remain.
 
 Authority now includes DEC-047 in addition to DEC-044/045/046.
+
+
+### P1-007 trace-context carry-forward implementation — 2026-12-16
+
+The P2 integrated candidate now propagates validated W3C Trace Context v00 from incoming HTTP requests through privacy-safe request telemetry into transactional outbox metadata. The PostgreSQL integration test checks server-generated child span and request ID persistence. Source commit `59f49cf44a89567ce294d1a099e4b5ea052748e5`; exact-head full CI run `49795316351` was queued at the time of this record. This advances application-level trace propagation only. It does not close P2-006/P1-007 distributed collection, durable trace storage, alerting, measured SLO or incident-response gates.
+
+
+## 2026-12-16 carry-forward disposition
+
+- Owner-only: physical acceptance on OPPO A5 CPH2727, review of the final APK/screenshots, and any legal/provider approval.
+- P2-001: repository ruleset/branch protection and license review remain open until verified from the current repository settings.
+- P2-002: current candidate provides Home/Discover, Create Studio, Messages, Me, Marketplace and Seller Centre structures with honest empty/gated states. Browser screenshots, Android emulator/APK, iOS simulator and physical-device evidence are separate. The original reference binaries are verified in the Owner's Library but still need repository custody.
+- P2-003: local health and synthetic PostgreSQL backup/restore are test evidence only; no hosted database is connected or restored.
+- P2-004: active-session UI and server-side revocation protection are being integrated; email delivery/verification, recovery and MFA/passkey acceptance remain open.
+- P2-005/P2-007: media and push providers remain intentionally dormant; affected capabilities must remain disabled.
+- P2-006/P2-008: trace propagation is being integrated; durable operations, trusted-proxy, retention/deletion and security-review gates remain open.
+
+These are carry-forward items, not silent waivers. Each must retain an owner, target phase, dependency and acceptance test. P2 remains HOLD until the Project Lead records a complete disposition and exact-SHA GO; P3 is not active.

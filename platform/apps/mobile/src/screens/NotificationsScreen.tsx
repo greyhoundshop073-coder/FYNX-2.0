@@ -12,6 +12,7 @@ import { useTheme } from '../theme/ThemeProvider';
 export interface NotificationsScreenProps {
   readonly onBack: () => void;
   readonly onOpenAccount: () => void;
+  readonly onOpenTarget?: (target: { readonly type: string; readonly id: string }) => void;
   readonly apiBaseUrl?: string;
 }
 
@@ -24,6 +25,12 @@ function notificationTitle(type: string): string {
     case 'message.mention': return 'You were mentioned in a conversation';
     case 'social.reply': return 'Someone replied to your post';
     case 'social.reaction': return 'Someone reacted to your post';
+    case 'social.mention': return 'Someone mentioned you in a post';
+    case 'social.story.reply': return 'Someone replied to your Story';
+    case 'social.story.reaction': return 'Someone reacted to your Story';
+    case 'social.group.invitation': return 'You were invited to a community';
+    case 'social.group.join_request': return 'A member requested to join your community';
+    case 'social.group.join_request_result': return 'Your community join request was reviewed';
     case 'marketplace.order.updated': return 'An order was updated';
     case 'marketplace.listing.updated': return 'A marketplace listing was updated';
     case 'account.updated': return 'Your account was updated';
@@ -49,7 +56,7 @@ function formatTime(value: string): string {
   return new Date(value).toLocaleString();
 }
 
-export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: NotificationsScreenProps) {
+export function NotificationsScreen({ onBack, onOpenAccount, onOpenTarget = () => undefined, apiBaseUrl }: NotificationsScreenProps) {
   const { colors } = useTheme();
   const [phase, setPhase] = useState<ScreenPhase>('loading');
   const [items, setItems] = useState<readonly NotificationRecord[]>([]);
@@ -174,10 +181,12 @@ export function NotificationsScreen({ onBack, onOpenAccount, apiBaseUrl }: Notif
     if (!marked) return;
     if (item.target.type === 'account') {
       onOpenAccount();
+    } else if (item.target.type === 'post' || item.target.type === 'story' || item.target.type === 'group') {
+      onOpenTarget(item.target);
     } else {
       setNotice('This notification destination is not available in this build yet.');
     }
-  }, [markRead, onOpenAccount]);
+  }, [markRead, onOpenAccount, onOpenTarget]);
 
   const refreshControl = (
     <RefreshControl refreshing={refreshing} onRefresh={() => { void refresh(); }} tintColor={colors.accent} />

@@ -3,7 +3,7 @@ import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { EnvService } from '../../platform/env';
 import { hashLoginIdentifier } from './credentials';
 
-export type IdentityActionScope = 'email_verification' | 'password_recovery';
+export type IdentityActionScope = 'email_verification' | 'password_recovery' | 'account_deletion';
 
 const MAX_REQUESTS_PER_WINDOW = 5;
 const WINDOW_MINUTES = 60;

@@ -5,9 +5,12 @@ import {
   IdentityApiError,
   loginIdentity,
   logoutIdentity,
+  listIdentitySessions,
+  revokeIdentitySession,
   registerIdentity,
   type IdentityApiOptions,
   type IdentityUser,
+  type IdentitySessionRecord,
 } from '../api/identity';
 import { identitySessionEvents } from '../security/identity-session-events';
 import { identityTokenStore } from '../security/identity-token-store';
@@ -29,6 +32,8 @@ export interface IdentitySessionHandle {
   readonly createAccount: (email: string, password: string) => Promise<void>;
   readonly signOut: () => Promise<void>;
   readonly retryRestore: () => Promise<void>;
+  readonly listSessions: () => Promise<IdentitySessionRecord[]>;
+  readonly revokeSession: (sessionId: string) => Promise<boolean>;
 }
 
 /**
@@ -186,5 +191,19 @@ export function useIdentitySession(options: UseIdentitySessionOptions = {}): Ide
     }
   }, [native, state, baseUrl, fetchImpl, timeoutMs]);
 
-  return { state, busy, signIn, createAccount, signOut, retryRestore };
+  const listSessions = useCallback(async () => {
+    if (!native) throw new IdentityApiError('NATIVE_STORAGE_REQUIRED', 0, 'Secure session management is available in the installed FYNX app.');
+    const token = await identityTokenStore.read();
+    if (token === null) throw new IdentityApiError('UNAUTHENTICATED', 401, 'Please sign in again.');
+    return listIdentitySessions(token, apiOptions);
+  }, [native, baseUrl, fetchImpl, timeoutMs]);
+
+  const revokeSession = useCallback(async (sessionId: string) => {
+    if (!native) throw new IdentityApiError('NATIVE_STORAGE_REQUIRED', 0, 'Secure session management is available in the installed FYNX app.');
+    const token = await identityTokenStore.read();
+    if (token === null) throw new IdentityApiError('UNAUTHENTICATED', 401, 'Please sign in again.');
+    return revokeIdentitySession(token, sessionId, apiOptions);
+  }, [native, baseUrl, fetchImpl, timeoutMs]);
+
+  return { state, busy, signIn, createAccount, signOut, retryRestore, listSessions, revokeSession };
 }

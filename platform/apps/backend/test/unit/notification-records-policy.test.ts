@@ -25,6 +25,37 @@ describe('notification record event policy', () => {
     });
   });
 
+  it('routes social mention, Story and community invitation notifications to their canonical targets', () => {
+    expect(parseNotificationRecordRequest({
+      recipientUserId: recipient,
+      type: 'social.mention',
+      actorUserId: actor,
+      targetId: 'post-123',
+      dedupeKey: 'mention:post-123:recipient-1',
+    })).toMatchObject({ category: 'social', targetType: 'post' });
+    expect(parseNotificationRecordRequest({
+      recipientUserId: recipient,
+      type: 'social.story.reply',
+      actorUserId: actor,
+      targetId: 'story-123',
+      dedupeKey: 'story-reply:reply-123',
+    })).toMatchObject({ category: 'social', targetType: 'story' });
+    expect(parseNotificationRecordRequest({
+      recipientUserId: recipient,
+      type: 'social.group.invitation',
+      actorUserId: actor,
+      targetId: 'group-123',
+      dedupeKey: 'group-invite:invite-123',
+    })).toMatchObject({ category: 'social', targetType: 'group' });
+    expect(parseNotificationRecordRequest({
+      recipientUserId: recipient,
+      type: 'social.group.join_request',
+      actorUserId: actor,
+      targetId: 'group-123',
+      dedupeKey: 'group-join-request:request-123',
+    })).toMatchObject({ category: 'social', targetType: 'group' });
+  });
+
   it('rejects unsupported notification types and user-authored copy or routing overrides', () => {
     for (const input of [
       { recipientUserId: recipient, type: 'unknown.event', actorUserId: null, targetId: 'id-1', dedupeKey: 'd-1' },

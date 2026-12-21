@@ -66,7 +66,7 @@ describe('five-tab shell', () => {
 describe('navigation destinations render their own screen', () => {
   it('opens Marketplace from the shell state with a real Back control', () => {
     const html = renderState(navigate(initialNavState, 'marketplace'));
-    expect(html).toContain('No listings yet');
+    expect(html).toContain('Search Marketplace');
     expect(html).toContain('aria-label="Back to Discover"');
     expect(html).toContain('Open Seller Centre');
   });
@@ -82,9 +82,9 @@ describe('navigation destinations render their own screen', () => {
 
   it('nests Seller Centre inside Marketplace with Back pointing at Marketplace', () => {
     const html = renderState(navigate(initialNavState, 'sellerCentre'));
-    expect(html).toContain('No seller account connected');
+    expect(html).toContain('Open the installed FYNX app');
     expect(html).toContain('aria-label="Back to Marketplace"');
-    expect(html).toContain('Inside Marketplace');
+    expect(html).toContain('Manage your shop inside Marketplace');
     expect(selectedTabLabels(html)).toEqual(['Discover']);
   });
 
@@ -112,14 +112,22 @@ describe('native safe-area layout', () => {
 });
 
 describe('screen content', () => {
-  it('renders Home in the approved story, AI, business, social and compact Marketplace order', () => {
+  it('renders Home as the approved social-first feed without duplicated discovery modules', () => {
     const html = renderTab('home');
+    expect(html).toContain('For You');
+    expect(html).toContain('Following');
     expect(html).toContain('Stories');
+    expect(html).toContain('Marketplace');
+    expect(html).toContain('Browse Marketplace');
     expect(html).toContain('FYNX AI Assistant');
-    expect(html).toContain('Featured Local Businesses');
-    expect(html).toContain('No public posts yet');
-    expect(html).toContain('Marketplace · Handpicked for You');
+    expect(html).toContain('aria-label="Search is not available yet"');
     expect(html).toContain('aria-label="Notifications"');
+    expect(html).not.toContain('Quick shortcuts');
+    expect(html).not.toContain('Featured Local Businesses');
+    expect(html).not.toContain('Marketplace picks');
+    expect(html).not.toContain('Featured Local Businesses');
+    expect(html).toContain('Feed available in the FYNX mobile app');
+    expect(html).not.toContain('Fashion');
   });
 
   it('keeps Marketplace prominent and actionable inside Discover', () => {
@@ -128,6 +136,8 @@ describe('screen content', () => {
     expect(html).toContain('aria-label="Marketplace"');
     expect(html).toContain('Trending Topics');
     expect(html).toContain('Trending Reels &amp; Live');
+    expect(html).toContain('Verified Businesses &amp; Shops');
+    expect(html).toContain('Latest Marketplace Listings');
   });
 
   it('provides a Me entry point to notification preferences', () => {
@@ -151,10 +161,57 @@ describe('screen content', () => {
     expect(html).not.toContain('Add money');
   });
 
-  it('states why an unconnected surface is empty', () => {
-    expect(renderTab('messages')).toContain('No conversations yet');
-    expect(renderTab('create')).toContain('Create Studio is not connected yet');
-    expect(renderTab('discover')).toContain('Topics are not available yet');
+  it('renders a truthful initial Messages loading state while inbox data is fetched', () => {
+    expect(renderTab('messages')).toContain('Loading your inbox');
+    expect(renderTab('create')).toContain('Choose a creation mode');
+    expect(renderTab('discover')).toContain('No public trending topics yet');
+  });
+
+  it('renders Create Studio mode choices with honest gated and empty states', () => {
+    const html = renderTab('create');
+    expect(html).toContain('Choose a creation mode');
+    expect(html).toContain('Post');
+    expect(html).toContain('Photo and video');
+    expect(html).toContain('Story');
+    expect(html).toContain('Drafts');
+    expect(html).toContain('Provider-gated');
+    expect(html).toContain('Safety-gated');
+    expect(html).toContain('Create Studio requires the installed app');
+  });
+
+  it('renders the connected Messages inbox controls without inventing active contacts', () => {
+    const html = renderTab('messages');
+    for (const label of ['Chats', 'Groups', 'Communities', 'Orders', 'All', 'Unread', 'Archived', 'FYNX AI Shopping Assistant']) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('Search conversations');
+    expect(html).toContain('aria-label="Search conversations"');
+    expect(html).toContain('Compose new message');
+    expect(html).not.toContain('Compose message is not available yet');
+    expect(html).not.toContain('Active contacts');
+  });
+
+  it('renders Marketplace browse structure and Seller Centre entry without sample listings', () => {
+    const html = renderState(navigate(initialNavState, 'marketplace'));
+    for (const label of ['Categories', 'All', 'Fashion', 'Beauty', 'Tech', 'Home &amp; Art', 'Food &amp; Dining', 'Seller Centre']) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('Search Marketplace');
+    expect(html).toContain('Open the installed FYNX app');
+    expect(html).not.toContain('Featured and nearby shops');
+    expect(html).not.toContain('No verified shops yet');
+    expect(html).not.toContain('No listings yet');
+    expect(html).not.toContain('₦');
+  });
+
+  it('gates Seller Centre in the browser preview without fabricating seller operations', () => {
+    const html = renderState(navigate(initialNavState, 'sellerCentre'));
+    expect(html).toContain('Seller Centre');
+    expect(html).toContain('Open the installed FYNX app');
+    expect(html).not.toContain('Sales overview');
+    expect(html).not.toContain('Manage Orders');
+    expect(html).not.toContain('Payouts');
+    expect(html).not.toContain('₦');
   });
 
   it('does not fabricate users, counts, prices or messages', () => {

@@ -1,8 +1,9 @@
 # FYNX 2.0 — Independent Phase 3 Completeness and Gap Review
 
 **Phase:** FYNX-P3 — Identity, Social and Content Creation  
-**Review date:** 2026-12-13  
-**Review status:** YELLOW — scope is directionally sound; acceptance requirements need strengthening before P3 implementation contracts are frozen.  
+**Original review date:** 2026-12-13  
+**Governance/status update:** 2026-12-18 — P3 is ACTIVE under `docs/phase2/P2_EXIT_DECISION_2026-12-17.md`; this review's safety and acceptance requirements remain mandatory.  
+**Review status:** YELLOW — scope is directionally sound; acceptance requirements need strengthening before P3 acceptance.  
 **Authority:** Existing approved Feature Register, Roadmap, Master Specification, DEC-046, DEC-048 and P3 Readiness Assessment.  
 **Method:** Repository crosswalk plus current primary engineering, security, accessibility, privacy and app-store sources. This review clarifies acceptance depth of existing approved features; it does not authorize unrelated product scope.
 
@@ -14,7 +15,7 @@ However, the current readiness assessment is stronger on architecture and broad 
 
 The most important correction is that P3 cannot implement public UGC first and leave all moderation capability until Phase 9. Phase 9 may deliver the fuller staff/admin console and scaled moderation operations, but every UGC surface enabled in P3 needs a minimum functioning safety system and an accountable response process from its first release.
 
-**Recommendation:** Keep the approved P3 scope and seven task IDs, but strengthen their task contracts and exit criteria with the requirements in this report. Do not start P3 production implementation until P2 is formally closed on the exact integrated candidate under DEC-048.
+**Recommendation:** Keep the approved P3 scope and seven task IDs. P3 implementation is active following the restricted P2 exit decision, but public UGC must remain disabled until the minimum safety baseline in P3-A is operating and evidenced. Do not treat phase activation as production or public-release approval.
 
 ## 2. Confirmed scope — retain
 
@@ -185,4 +186,4 @@ These references are engineering and policy baselines, not certification or lega
 
 **P3 scope: RETAIN WITH REQUIRED ACCEPTANCE-CRITERIA EXPANSION.** No new bottom tab or parallel social subsystem is recommended. Keep the seven approved tasks, but include P3-A through P3-F in the task contracts and test matrix before assigning parallel implementation. The P3-007 cross-cutting task owns integrated verification; it does not own all implementation.
 
-**Phase status: NOT ACTIVE.** P2 integration and safety exit gates remain open. This report is a readiness review, not a P2 closeout, P3 activation or production implementation authorization.
+**Phase status: P3 ACTIVE (2026-12-17).** P2 phase progression was accepted with restricted carry-forward. This report remains an independent acceptance-gap review, not a claim that P3 is complete or that public UGC/production release is authorized.

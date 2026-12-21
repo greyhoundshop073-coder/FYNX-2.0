@@ -4,7 +4,7 @@ import type { QueryResultRow } from 'pg';
 import { DatabaseService } from '../../platform/database/database.service';
 import { DomainError } from '../../platform/errors/domain-error';
 import { createPageResult, decodePageCursor, parsePaginationQuery } from '../../platform/contracts/pagination';
-import { NOTIFICATION_RECORD_REQUESTED_TOPIC } from '../../platform/events/platform-events';
+import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC, NOTIFICATION_RECORD_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import { parseNotificationRecordRequest } from './notification-records.policy';
 
@@ -101,6 +101,24 @@ export class NotificationRecordsService {
         'UPDATE notification_event_receipts SET outcome = $2 WHERE event_id = $1',
         [event.id, outcome],
       );
+    });
+  }
+
+  /** Purges notification-owned data for a completed account deletion, idempotently. */
+  async consumeAccountDeletionEvent(event: OutboxRecord): Promise<void> {
+    if (event.topic !== IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC) {
+      throw new DomainError('VALIDATION_FAILED', 'Unsupported account deletion event topic.');
+    }
+    const userId = event.payload.userId;
+    if (typeof userId !== 'string' || !UUID.test(userId)) {
+      throw new DomainError('VALIDATION_FAILED', 'The account deletion event is invalid.');
+    }
+    await this.database.withTransaction('notifications', async (tx) => {
+      await tx.query('DELETE FROM notifications WHERE recipient_user_id = $1 OR actor_user_id = $1', [userId]);
+      await tx.query('DELETE FROM notification_preferences WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM notification_quiet_hours WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM notification_push_consent_events WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM notification_device_tokens WHERE user_id = $1', [userId]);
     });
   }
 

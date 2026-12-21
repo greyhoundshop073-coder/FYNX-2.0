@@ -95,6 +95,28 @@ describe('health contract', () => {
     const replaced = await request(http).get('/api/v1/health').set('x-request-id', 'bad id with spaces').expect(200);
     expect(replaced.headers['x-request-id']).toMatch(/^req_[0-9a-f-]{36}$/);
   });
+  it('propagates validated W3C trace context into the transactional outbox', async () => {
+    const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
+    const parentSpanId = '00f067aa0ba902b7';
+    const response = await request(http)
+      .post('/api/v1/system/echo')
+      .set('x-request-id', 'trace-request-123')
+      .set('traceparent', '00-' + traceId + '-' + parentSpanId + '-01')
+      .set('Idempotency-Key', 'trace-propagation-1')
+      .send({ message: 'trace propagation' })
+      .expect(201);
+
+    expect(response.headers['x-request-id']).toBe('trace-request-123');
+    const stored = await database.query<{ headers: Record<string, string> }>(
+      "SELECT headers FROM outbox_messages WHERE topic = 'system.echo.requested' AND idempotency_key = $1",
+      ['trace-propagation-1'],
+    );
+    const headers = stored.rows[0]?.headers;
+    expect(headers?.['x-fynx-request-id']).toBe('trace-request-123');
+    expect(headers?.traceparent).toMatch(new RegExp('^00-' + traceId + '-[0-9a-f]{16}-01'));
+    expect(headers?.traceparent).toHaveLength(55);
+    expect(headers?.traceparent).not.toContain(parentSpanId);
+  });
 });
 
 describe('idempotent write path', () => {

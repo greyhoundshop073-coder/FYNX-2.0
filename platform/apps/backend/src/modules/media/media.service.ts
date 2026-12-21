@@ -4,7 +4,8 @@ import type { QueryResultRow } from 'pg';
 import { DatabaseService } from '../../platform/database/database.service';
 import { UnitOfWork } from '../../platform/database/unit-of-work';
 import { DomainError } from '../../platform/errors/domain-error';
-import { MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
+import type { MediaReadiness } from '../../platform/contracts/media-readiness';
+import { IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC, MEDIA_ASSET_INSPECTION_REQUESTED_TOPIC } from '../../platform/events/platform-events';
 import type { OutboxRecord } from '../../platform/outbox/outbox.service';
 import { validateMediaUpload, type MediaUploadRequest } from './media.policy';
 import { MEDIA_STORAGE_PROVIDER, type MediaStorageProvider, type MediaStorageProviderId, type MediaUploadGrant } from './media-storage.provider';
@@ -42,7 +43,7 @@ function validExpiry(value: string): boolean {
 }
 
 @Injectable()
-export class MediaService {
+export class MediaService implements MediaReadiness {
   constructor(
     private readonly database: DatabaseService,
     private readonly unitOfWork: UnitOfWork,
@@ -99,8 +100,8 @@ export class MediaService {
       /^[a-z0-9-]{1,80}$/i.test(key) && typeof value === 'string' &&
       value.length <= 1024 && !/[\\r\\n]/.test(value));
     if (!https(grant.url) || !validExpiry(grant.expiresAt) || !safeHeaders) {
-      await this.setStatus(ownerId, assetId, 'failed', 'upload_pending').catch(() => false);
-      await storage.deleteObject(objectKey).catch(() => undefined);
+      await this.setStatus(ownerId, assetId, 'failed', 'upload_pending', true).catch(() => false);
+      await this.deleteAndClearCleanup(ownerId, assetId, objectKey, storage);
       throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider returned an invalid upload grant.');
     }
 
@@ -118,13 +119,13 @@ export class MediaService {
         return { response: { updated: result.rowCount === 1 } };
       });
       if (!persisted.response.updated) {
-        await this.setStatus(ownerId, assetId, 'failed', 'upload_pending').catch(() => false);
-        await storage.deleteObject(objectKey).catch(() => undefined);
+        await this.setStatus(ownerId, assetId, 'failed', 'upload_pending', true).catch(() => false);
+        await this.deleteAndClearCleanup(ownerId, assetId, objectKey, storage);
         throw new DomainError('CONFLICT', 'The media upload intent changed before the grant could be issued.');
       }
     } catch (error) {
-      await this.setStatus(ownerId, assetId, 'failed', 'upload_pending').catch(() => false);
-      await storage.deleteObject(objectKey).catch(() => undefined);
+      await this.setStatus(ownerId, assetId, 'failed', 'upload_pending', true).catch(() => false);
+      await this.deleteAndClearCleanup(ownerId, assetId, objectKey, storage);
       if (error instanceof DomainError) throw error;
       throw new DomainError('SERVICE_UNAVAILABLE', 'The media upload grant could not be safely committed.');
     }
@@ -157,9 +158,11 @@ export class MediaService {
       asset.expected_checksum_sha256 !== null &&
       object.checksumSha256.toLowerCase() === asset.expected_checksum_sha256;
     if (!valid) {
-      const changed = await this.setStatus(ownerId, assetId, 'rejected', 'upload_pending');
+      const changed = await this.setStatus(ownerId, assetId, 'rejected', 'upload_pending', true);
       if (!changed) throw new DomainError('CONFLICT', 'The upload state changed while the file was being checked. Refresh and retry.');
-      await storage.deleteObject(asset.object_key).catch(() => undefined);
+      // The cleanup flag is committed with the rejection, so a failed or
+      // interrupted delete is retried by lifecycle maintenance.
+      await this.deleteAndClearCleanup(ownerId, assetId, asset.object_key, storage);
       throw new DomainError('VALIDATION_FAILED', 'The uploaded file did not match the approved type, size or integrity requirements.');
     }
 
@@ -207,6 +210,7 @@ export class MediaService {
       // A previous scan may have rejected the file before object deletion failed.
       // Repeated outbox delivery retries cleanup without re-running the scan.
       await storage.deleteObject(asset.object_key);
+      await this.clearStorageCleanup(asset.owner_user_id, asset.id).catch(() => undefined);
       return;
     }
     const inspector = this.requireInspector();
@@ -240,7 +244,7 @@ export class MediaService {
       result.checksumSha256.toLowerCase() === (asset.expected_checksum_sha256 ?? '').toLowerCase();
 
     if (!approved) {
-      const rejected = await this.transitionStatus(asset.id, 'processing', 'rejected');
+      const rejected = await this.rejectAndQueueCleanup(asset.id, 'processing');
       if (!rejected) {
         const current = await this.findById(assetId);
         if (current.status !== 'rejected' && current.status !== 'delete_pending' && current.status !== 'deleted') {
@@ -248,7 +252,10 @@ export class MediaService {
         }
       }
       if (rejected || (await this.findById(assetId)).status === 'rejected') {
+        // Throw on provider failure so the outbox redelivers cleanup; the
+        // persisted cleanup flag also lets lifecycle maintenance retry.
         await storage.deleteObject(asset.object_key);
+        await this.clearStorageCleanup(asset.owner_user_id, asset.id).catch(() => undefined);
       }
       return;
     }
@@ -259,6 +266,26 @@ export class MediaService {
       if (current.status === 'ready' || current.status === 'delete_pending' || current.status === 'deleted') return;
       throw new DomainError('CONFLICT', 'The media item changed while inspection was completing.');
     }
+  }
+
+  /** Queues all owner media for storage cleanup after an account deletion completes. */
+  async consumeAccountDeletionEvent(event: OutboxRecord): Promise<void> {
+    if (event.topic !== IDENTITY_ACCOUNT_DELETION_REQUESTED_TOPIC) {
+      throw new DomainError('VALIDATION_FAILED', 'Unsupported account deletion event topic.');
+    }
+    const userId = event.payload.userId;
+    if (typeof userId !== 'string' || !UUID.test(userId)) {
+      throw new DomainError('VALIDATION_FAILED', 'The account deletion event is invalid.');
+    }
+    await this.database.withTransaction('media', async (tx) => {
+      await tx.query(
+        `UPDATE media_assets
+            SET status = 'delete_pending', storage_cleanup_pending = true, updated_at = now()
+          WHERE owner_user_id = $1
+            AND status NOT IN ('deleted', 'expired')`,
+        [userId],
+      );
+    });
   }
 
   async createDownloadGrant(ownerId: string, assetId: string) {
@@ -274,12 +301,38 @@ export class MediaService {
     return grant;
   }
 
+  /** Buyer grants are issued only for ready assets explicitly reserved for Marketplace listings. */
+  async createMarketplaceDownloadGrant(assetId: string) {
+    if (!UUID.test(assetId)) throw new DomainError('NOT_FOUND', 'Media item was not found.');
+    const asset = await this.findById(assetId);
+    if (asset.status !== 'ready' || asset.purpose !== 'marketplace_listing') {
+      throw new DomainError('NOT_FOUND', 'Media item was not found.');
+    }
+    const grant = await this.requireStorage(asset.storage_provider).createDownloadGrant({
+      objectKey: asset.object_key,
+      expiresInSeconds: 300,
+    });
+    if (!https(grant.url) || !validExpiry(grant.expiresAt)) {
+      throw new DomainError('SERVICE_UNAVAILABLE', 'The media provider returned an invalid download grant.');
+    }
+    return grant;
+  }
+
   async deleteAsset(ownerId: string, assetId: string) {
     const asset = await this.findOwned(ownerId, assetId);
     if (asset.status === 'deleted') return { assetId, status: 'deleted' as const };
     if (asset.status !== 'delete_pending') {
-      const marked = await this.setStatus(ownerId, assetId, 'delete_pending', asset.status);
-      if (!marked) {
+      const marked = await this.unitOfWork.run<{ changed: boolean }>({ module: 'media' }, async (tx) => {
+        const result = await tx.query(
+          `UPDATE media_assets
+              SET status='delete_pending', storage_cleanup_pending = true, updated_at=now()
+            WHERE id=$1 AND owner_user_id=$2 AND status=$3
+            RETURNING id`,
+          [assetId, ownerId, asset.status],
+        );
+        return { response: { changed: result.rowCount === 1 } };
+      });
+      if (!marked.response.changed) {
         const current = await this.findOwned(ownerId, assetId);
         if (current.status === 'deleted') return { assetId, status: 'deleted' as const };
         if (current.status !== 'delete_pending') {
@@ -290,7 +343,8 @@ export class MediaService {
     await this.requireStorage(asset.storage_provider).deleteObject(asset.object_key);
     const deleted = await this.unitOfWork.run<{ changed: boolean }>({ module: 'media' }, async (tx) => {
       const result = await tx.query(
-        `UPDATE media_assets SET status='deleted', deleted_at=now(), updated_at=now()
+        `UPDATE media_assets
+            SET status='deleted', deleted_at=now(), storage_cleanup_pending=false, updated_at=now()
           WHERE id=$1 AND owner_user_id=$2 AND status='delete_pending' RETURNING id`,
         [assetId, ownerId],
       );
@@ -358,19 +412,86 @@ export class MediaService {
     });
   }
 
-  private async setStatus(ownerId: string, assetId: string, status: string, expectedStatus?: string): Promise<boolean> {
+  private async rejectAndQueueCleanup(assetId: string, expected: string): Promise<boolean> {
+    return this.database.withTransaction('media', async (tx) => {
+      const result = await tx.query(
+        `UPDATE media_assets
+            SET status='rejected', storage_cleanup_pending=true, updated_at=now()
+          WHERE id=$1 AND status=$2 RETURNING id`,
+        [assetId, expected],
+      );
+      return result.rowCount === 1;
+    });
+  }
+
+  private async deleteAndClearCleanup(
+    ownerId: string,
+    assetId: string,
+    objectKey: string,
+    storage: MediaStorageProvider,
+  ): Promise<void> {
+    try {
+      await storage.deleteObject(objectKey);
+    } catch {
+      return; // storage_cleanup_pending remains true for maintenance retry.
+    }
+    await this.clearStorageCleanup(ownerId, assetId).catch(() => undefined);
+  }
+
+  private async clearStorageCleanup(ownerId: string, assetId: string): Promise<void> {
+    await this.database.withTransaction('media', async (tx) => {
+      await tx.query(
+        `UPDATE media_assets
+            SET storage_cleanup_pending=false, updated_at=now()
+          WHERE id=$1 AND owner_user_id=$2 AND storage_cleanup_pending=true`,
+        [assetId, ownerId],
+      );
+    });
+  }
+
+  private async setStatus(
+    ownerId: string,
+    assetId: string,
+    status: string,
+    expectedStatus?: string,
+    queueCleanup = false,
+  ): Promise<boolean> {
+    const cleanupSql = queueCleanup ? ', storage_cleanup_pending=true' : '';
     const outcome = await this.unitOfWork.run<{ changed: boolean }>({ module: 'media' }, async (tx) => {
       const result = expectedStatus === undefined
         ? await tx.query(
-            'UPDATE media_assets SET status=$3, updated_at=now() WHERE id=$1 AND owner_user_id=$2 RETURNING id',
+            `UPDATE media_assets SET status=$3${cleanupSql}, updated_at=now() WHERE id=$1 AND owner_user_id=$2 RETURNING id`,
             [assetId, ownerId, status],
           )
         : await tx.query(
-            'UPDATE media_assets SET status=$3, updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status=$4 RETURNING id',
+            `UPDATE media_assets SET status=$3${cleanupSql}, updated_at=now() WHERE id=$1 AND owner_user_id=$2 AND status=$4 RETURNING id`,
             [assetId, ownerId, status, expectedStatus],
           );
       return { response: { changed: result.rowCount === 1 } };
     });
     return outcome.response.changed;
+  }
+
+  async assertReadyOwned(ownerId: string, mediaIds: readonly string[], purpose?: string): Promise<void> {
+    if (mediaIds.length === 0) return;
+    const unique = [...new Set(mediaIds)];
+    if (unique.length !== mediaIds.length) {
+      throw new DomainError('VALIDATION_FAILED', 'Duplicate media items are not allowed.');
+    }
+    const count = await this.database.withTransaction('media', async (tx) => {
+      const result = await tx.query<{ id: string }>(
+        `SELECT id FROM media_assets
+          WHERE owner_user_id = $1 AND status = 'ready' AND id = ANY($2::uuid[])
+            AND ($3::text IS NULL OR purpose = $3)`,
+        [ownerId, unique, purpose ?? null],
+      );
+      return result.rowCount ?? 0;
+    });
+    if (count !== unique.length) {
+      throw new DomainError(
+        'VALIDATION_FAILED',
+        'Every attached media item must be ready and owned by the publishing account.',
+      );
+    }
   }
 }
